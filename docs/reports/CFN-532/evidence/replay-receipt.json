@@ -1,0 +1,42 @@
+{
+  "schema": "cfn532-one-command-replay-v1",
+  "commit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "tree": "86002e46e162730961598399502d3df233e17bb6",
+  "inputClosure": "VERIFIED",
+  "matrixCases": 1894,
+  "matrixRoutes": 9470,
+  "matrixRowsSha256": "566662deeecacc18a1f8f4626975fdc7e5d8e4e174e5f31de98750210671df23",
+  "frozenRowsMatch": true,
+  "parts": {
+    "transactions": {
+      "cases": 15,
+      "passed": 15,
+      "failed": 0,
+      "negativeControlsKilled": 1
+    },
+    "budget": {
+      "cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "negativeControlsKilled": 1
+    },
+    "reuse": {
+      "cases": 20,
+      "passed": 20,
+      "failed": 0,
+      "assertions": 180
+    }
+  },
+  "oracleSelfTests": 55,
+  "geometryControls": 7,
+  "nativeSourceAssertions": 58725,
+  "NOT_RUN": [
+    "native MovieClip transforms",
+    "CS6 compile",
+    "AVM1 timing",
+    "actual HP/dodge/armor/event settlement",
+    "on-screen player experience",
+    "cowboy production shared-trigger routing"
+  ],
+  "note": "Known candidate defects are retained; this is research reproducibility, not production acceptance."
+}

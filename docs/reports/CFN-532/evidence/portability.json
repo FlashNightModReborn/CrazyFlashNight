@@ -1,0 +1,25 @@
+{
+  "baseline": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "files_verified": 99,
+  "source_bytes": 3525997,
+  "first_rows_sha256": "566662deeecacc18a1f8f4626975fdc7e5d8e4e174e5f31de98750210671df23",
+  "second_rows_sha256": "566662deeecacc18a1f8f4626975fdc7e5d8e4e174e5f31de98750210671df23",
+  "exact_rows_match": true,
+  "second_location_has_git": false,
+  "second_location_cwd": "outside-source-root",
+  "transactions": {
+    "cases": 15,
+    "passed": 15
+  },
+  "budget": {
+    "cases": 7,
+    "passed": 7
+  },
+  "reuse": {
+    "cases": 20,
+    "passed": 20,
+    "assertions": 180
+  },
+  "native": "NOT_RUN",
+  "one_command": "EXECUTED"
+}

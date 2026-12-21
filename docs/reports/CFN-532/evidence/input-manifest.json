@@ -1,0 +1,705 @@
+{
+  "schema": "cfn532-frozen-input-closure-v1",
+  "commit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "tree": "86002e46e162730961598399502d3df233e17bb6",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "gitBlob": "45146dd2096df9113e53fa33ddb14e7d9349c94f",
+      "size": 11020,
+      "sha256": "1b9d2afac5cefd2b994c2ca61f35e0ab89986577facb64a2613038654fedc5e6",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "LICENSE",
+      "gitBlob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "size": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "data/items/equipment_mods/高等材料_枪械专用.xml",
+      "gitBlob": "f2004a45bc6aa745f3b50f0d3beb26afa535b8ae",
+      "size": 65636,
+      "sha256": "aee374280d4c23b9391db1e0c43e62c967693aab6cda9fa23cd1228f67b4c3ce",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "data/items/武器_长枪_压制机枪.xml",
+      "gitBlob": "84e206b8de7f76a85ee4304c3789cf4c1e410574",
+      "size": 30367,
+      "sha256": "7cf919554d38aad490cc7c0614dadfe10ed5518b023ae93ffd57e25e0b154ad7",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "data/stages/books/cowboy-test.json",
+      "gitBlob": "caaba71ecad6ddbdcb8308710a87973164d3815d",
+      "size": 3293,
+      "sha256": "e0c7bea19eb9210af37f6d026ab4e4e37270fbca3ccddf48c79074e82b7b660f",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/new/cowboy_utils/CowboyLongGunPoseData.as",
+      "gitBlob": "6810a68587df8449e60ab097b21d50335bad25ef",
+      "size": 10564,
+      "sha256": "ceacf164b5f429d283a0000c8a47e8f3e6dc444f5a85a88635c48ce4e286cea5",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-地图元件/LIBRARY/shape/Symbol 482.xml",
+      "gitBlob": "f32b06aa0dfabd32c0bc77ccfef97b6555176d92",
+      "size": 1068,
+      "sha256": "8d4cb28b49716d19f0bada2efb373c30a426c0c80de756a8d76ed857ed43bf11",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-地图元件/LIBRARY/sprite/透明控件.xml",
+      "gitBlob": "ed1068f2a65b1e55d0a87faa87eef9ca7a6f3408",
+      "size": 963,
+      "sha256": "79d03b6ad7dea69ea7643cca2bd4d06d4bee6170e9b3ed20f6f91103fc740d9d",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-地图元件/LIBRARY/健身房沙袋.xml",
+      "gitBlob": "6229151349e22afdbd8970c0feff0a7e619f590a",
+      "size": 5288,
+      "sha256": "566a07ae42f194d41306c4de95c0c88541c5a7e07dac7780b05925b9e61ab287",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-双枪.xml",
+      "gitBlob": "687499bf087345a734bc7be6fd6d101c4ec0077b",
+      "size": 6948,
+      "sha256": "28d909c2ad91552ae4a5fe89e3b71b014e1eab6c069565c393c0a5cd47b4ba68",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-手枪.xml",
+      "gitBlob": "db1d1574443b4e96c4e0927bb8cf6d5f668bd53e",
+      "size": 6339,
+      "sha256": "ee092cb5da8b000caff6217fc940eff89dc08c036b6c2f57e6532aa144114c56",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-手枪2.xml",
+      "gitBlob": "b58f9eca1296202374e01109507afd1c61de635e",
+      "size": 6342,
+      "sha256": "6fa0b59eade44372ef3b7467fc104fe7fbb4240d609cb4fe5711946af8557b0a",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AK47.xml",
+      "gitBlob": "1846384f7fca71d35c4c44fcb54fecd772b466dc",
+      "size": 1109025,
+      "sha256": "1e90a504f085d80832cb543217de6c281c661d904567c41cd7a33913138698ad",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M134.xml",
+      "gitBlob": "16ef571accc766d5c9b22a31c619f40fed5f409f",
+      "size": 129331,
+      "sha256": "b593363cbf8a351a29bc07b06d5a8e7ecc2529ed301e1b74412ef9630545d91f",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M4A1.xml",
+      "gitBlob": "dd02ca113ab74e017b24942cb9e922d31a010f47",
+      "size": 533349,
+      "sha256": "b16e69d1f4c2d90e8a4948e9206523431ce1a386dc0d05b96b869955b0062ce2",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/macros/FLAG_EXPLOSIVE.as",
+      "gitBlob": "ec79e49ed609d806e5d30ce65a5ecff8a074d116",
+      "size": 1182,
+      "sha256": "7c10a32d10e798035706a6817bf3c8a34a615d81cb7117768dba46bbe7abd580",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/FLAG_MELEE.as",
+      "gitBlob": "70ff56b3c0125b5ebcfc385b81cbfe50f692cad2",
+      "size": 1035,
+      "sha256": "0c1a1f129a298c4d7b453de26a18c547f510b4b2ce71250d19c9fcf2e84c962e",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/FLAG_NORMAL.as",
+      "gitBlob": "4bd86f01b7c8ca72d8f3d8f001e18d5ce5d740f1",
+      "size": 1174,
+      "sha256": "f983f72e940c11fb900cbb9e468a9a52730e10236960204c13db9005491520ca",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/FLAG_PIERCE.as",
+      "gitBlob": "ef577f6c17dd06dddb59ea5b311c8aa3fe425096",
+      "size": 1021,
+      "sha256": "f5f609db18103f05ed55df0589d2c534ae42f085d9ea2f8e889d32776151c4f3",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/FLAG_TRANSPARENCY.as",
+      "gitBlob": "1f69fca00c8c0e49ef5da075ad0c83bac13ba81a",
+      "size": 1137,
+      "sha256": "d23d4a02950eb6d96d30234da20060cc870872ff5368fa285001f650d51ccbbc",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/STATE_HIT_MAP.as",
+      "gitBlob": "8a1a82b393e08424ad7effab335807fa709b37d9",
+      "size": 1051,
+      "sha256": "39bc4abe6e9542842a1b795c31fa6057d097e4a214524e84fd95d8baf9b4f0ca",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/STATE_LONG_RANGE.as",
+      "gitBlob": "8403ab3a5cc0983acbd02fefcaf95812ab40bf7c",
+      "size": 995,
+      "sha256": "f06a5305ae204f3969c21a1f840c4d187319cd24f3af939add28e7bddb5e75df",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/WHEEL_MASK_MACRO.as",
+      "gitBlob": "3c34b0bb9f61dfb7c7c083f5c3b8fe538edf9229",
+      "size": 1288,
+      "sha256": "bf020c71a5fccbc3d380025d63fbd149cabc4c1428d6e3041f1879eba72184f6",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/macros/WHEEL_SIZE_MACRO.as",
+      "gitBlob": "189dc17f5c1579dc797a617a522ff08b54469499",
+      "size": 1366,
+      "sha256": "0e330f6a2d8c1cdf9aab95dbc6b2c3e5d1ab471ac355f69c2752b7a48e1145b9",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_随机数引擎.as",
+      "gitBlob": "95921611f62a5b3173c33f1951fff53d0d9d59b7",
+      "size": 3041,
+      "sha256": "455deac369641c493a9aaf8a768b90167961d74eda0ba481b22bfcf8fbb72a14",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "gitBlob": "7cab7b4e2cdb4a8983c59c9c044384a673310a24",
+      "size": 14104,
+      "sha256": "bec263f8ed74c94cf568f53bab01b196376212a92d9c535f72c7444ad7ac7724",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainUnitManager.as",
+      "gitBlob": "9380c312f62ceaf9673ff8c5c5293e065bb61077",
+      "size": 31823,
+      "sha256": "4ff3a8b9e052188787d5d66a5940e62377ea683ecd3e77ba62791c68b34af900",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "gitBlob": "75abef168cde71e5e18f3c45f5dd05e0e22cb1a0",
+      "size": 8200,
+      "sha256": "ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as",
+      "gitBlob": "73088b399108a1ccfc51180540dd6cbd1504e87d",
+      "size": 19303,
+      "sha256": "7bed375869b18856c9d9901471670fa4aad7d4437d9e47a958c4eb5b54a0f27f",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/PolygonCollider.as",
+      "gitBlob": "9b961c8e8a13e32f9851a93f1fe42484143e6d96",
+      "size": 41511,
+      "sha256": "3b6871b7a56431d4c9d65739160bb16bee1f75887b285a363630a8e5c1fbf892",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as",
+      "gitBlob": "06dd2681712c38f640f99b468136958fd469a55f",
+      "size": 6933,
+      "sha256": "7157eaadd6ec82ca48abe9ae00e2ab132cddd129f7d7a8bd150cd8db4e053dd6",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/ChainObjectLifecycle.as",
+      "gitBlob": "edd0df3837b46d97a72748999617326a8a64b9a5",
+      "size": 3977,
+      "sha256": "da390a8a7b8bcb2b67f12dfe8a8e1966bb65e14af0eba816e783d8451f882691",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as",
+      "gitBlob": "22dcf782a283369710b003d7401a97c5cbcbe0d4",
+      "size": 5660,
+      "sha256": "7fcf8dcc28ad4f69f20974613327726db06df4996fd1659a141851595440eb2c",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "gitBlob": "ea4bc5636cdfd9874cf04404f8350ac5cfcf8af9",
+      "size": 5941,
+      "sha256": "66e153f5c6cf8f87e4f953e662bea61ea7aaeae441df31205a7fac8b8543c777",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "gitBlob": "f4415bc879d71c2204862b2264da24a8e45e9362",
+      "size": 228396,
+      "sha256": "3986cb7f5e7d8bf1a0561e0a4a5ad79314146e78bd3bc3e694d0daa394f07df6",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as",
+      "gitBlob": "709982e581344a2fed17210e33dd389ce16703fe",
+      "size": 3860,
+      "sha256": "a4f3738abcc82c65906a1d83bb62caac5a8cf94df111fbd323bb0eb933cfb202",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+      "gitBlob": "2f08a668ecff213c4348a223318b9b1da66c613f",
+      "size": 25615,
+      "sha256": "350cfc56f1c11d5bab79bddde0b48a286b0e7d0a72a45b7d917672973cdba530",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "gitBlob": "55ff6f61151b65faabaf0f8f46e1baad4605cab1",
+      "size": 3831,
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "gitBlob": "fe45b81a8b750db8edf45edaf1166f71fa99643f",
+      "size": 3185,
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "gitBlob": "1fbd829b7e864648a7018a39fcdecedb5a359863",
+      "size": 11955,
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "gitBlob": "007cc7d185ed124e5b87a6b77da0f6b5cbcd518d",
+      "size": 2402,
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "gitBlob": "7f62b7acccf3123bc972f87d3ca76898860ebc12",
+      "size": 89760,
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "gitBlob": "fe438e983e35c7ac658e2767d4404e8e0545affd",
+      "size": 2803,
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "gitBlob": "7fd46beebb736c728f1e65801515bd50cca4b975",
+      "size": 16982,
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "gitBlob": "456e1480f0b446b157523dc8f0e55a57114b48b6",
+      "size": 2117,
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "gitBlob": "137c4c5978476c525bbddf156edd791ce91fd90b",
+      "size": 21074,
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "gitBlob": "689e79b6d9b56c800dfb7b7a6f2ea7e907f2cd80",
+      "size": 2517,
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Collider/CollisionResult.as",
+      "gitBlob": "f902960a1f60e74118a23e8ce2477a76993c505b",
+      "size": 5129,
+      "sha256": "a6e81a38abb2300664a185cb57f61f4ef11d08616140b7dfa162e65a41254439",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+      "gitBlob": "72746065cec51b26ee8a51fdabfa5ecaa02cc3fc",
+      "size": 7913,
+      "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/AimPointResolver.as",
+      "gitBlob": "2f1b2cdffdba8b6cf84ff6e49897048d4806c9f2",
+      "size": 1695,
+      "sha256": "91b20001c641438b66a9b3d40fb2cc63de9b39e57d077c71222eb517c5491ad6",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+      "gitBlob": "9477d25896bd3d423aac859c375aff7f3658d34c",
+      "size": 38129,
+      "sha256": "0e87033f2238900bd13ab29b29eefaee390b0477384e8d1d4d2c8b0866459921",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+      "gitBlob": "cef4013c61f540fe3886b195fdcd57f57b894e0a",
+      "size": 2892,
+      "sha256": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+      "gitBlob": "a445dff0915438a58d8009ee346a5917cc70cad3",
+      "size": 11747,
+      "sha256": "a774c5ab33cfa85af1f92b202bcc520d8fb52d961f2ab32f9671c987477d86ed",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseTransition.as",
+      "gitBlob": "c90100d1355a87fefe3fba9bc487b49fb8558430",
+      "size": 19710,
+      "sha256": "d4ec364cb5408cea7b789b47a1838b81b049df78e23fec87c683c4a564578f21",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as",
+      "gitBlob": "617bb39e8cbfed4115548e377cd18091622298f8",
+      "size": 2684,
+      "sha256": "2e689c8d3bb4483515bb26a58d19c64a45568f4a82eba27c4c233b4482d6b27e",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadData.as",
+      "gitBlob": "fd282b0e7100203512426a66e9a5ef6af2517ab7",
+      "size": 39285,
+      "sha256": "25f9f030c9896995a65b0ce84ee1ff872362de7b8d287a2d9cd71a9e805a57e7",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadDriver.as",
+      "gitBlob": "d0c16f8c7ab1a2af862f633a5dffc020e5423b6a",
+      "size": 10033,
+      "sha256": "63f9965c614acd1fa2006514b61509f7ab927f6472307c83e18a7c2a89e51359",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRigPolicy.as",
+      "gitBlob": "d3f916d286b3dc4785819cbb069ea2f0f04d50d7",
+      "size": 657,
+      "sha256": "ba0be453a39d5870178d5a94d7dca5228ee273591ac0140c72cb7f76dd13765e",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+      "gitBlob": "ee55a4fc1843b419b5240cbf1faf55f4528dde3d",
+      "size": 29724,
+      "sha256": "a66d99fcbca7d41edf06c25781ef3ce75ba770281c9e5586fed4ce4102e1b8fd",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as",
+      "gitBlob": "82a9398a400b2caa6684e2a5c77e6ae8ded80e18",
+      "size": 33675,
+      "sha256": "1374c180afec28cc509673ad0bc755f23810b496e1ceb06bf6f762ccfeafd419",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",
+      "gitBlob": "1c3969e1c5a7505121c2eb3153071add3c52cd45",
+      "size": 71000,
+      "sha256": "9b7efebf1617d001f4fd0bcddf6f7481d71e22e691e090f2cb7db8fe2c6352dd",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+      "gitBlob": "6206d257ff09361e9a0f3aee259b966e6387375c",
+      "size": 62276,
+      "sha256": "e22c8c306804be6bd3b4c827f6bf618ca0e5a92e1c657c8d5d64b8aa3f77cafd",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+      "gitBlob": "e75ed147a642c2e1807b2bcdca00d42ac4043c86",
+      "size": 47774,
+      "sha256": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+      "gitBlob": "a6cfd2a280789d856bed42fbc9b7c25f33c89bbe",
+      "size": 35914,
+      "sha256": "c4bc42140f9dc8500e6533849aa21310d36274ae28ccd3e6f973b2d0cbeb8182",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as",
+      "gitBlob": "d171e549478d4ec1785978ad928690e80f41dd7e",
+      "size": 17566,
+      "sha256": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "gitBlob": "98827de50b8684b5763c5e94998de0d2da90d42f",
+      "size": 25613,
+      "sha256": "cacb0da03c0d5db5dbeb8b378cd6ddac2a5f18f0745e086423acd0e2058756b2",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupReferenceManager.as",
+      "gitBlob": "ece15c8e1a97931978619b3a3b9d371d843c599b",
+      "size": 23738,
+      "sha256": "ae5ea505b8afcd60a7c96f3db38379110ae1a1112e4ff389f80cfc4d9fad3569",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/SkinReadyClass.as",
+      "gitBlob": "b6e16bfbaa880ad2dc28a1078f86469b6183cb60",
+      "size": 2707,
+      "sha256": "e19873e1720b4ed7421e7614ff04f76a1f3e6c029a771afb65a9b6cf2f5d43a9",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+      "gitBlob": "101bf71f04c11e672b6056f99a97ed412bb82b6a",
+      "size": 2459,
+      "sha256": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+      "gitBlob": "4bb00e0b3e92a6616dbcadbb133170e068b5413c",
+      "size": 5285,
+      "sha256": "eac6a0d43556fdef8cc66f5f2e4cc346837546b899f7536d5685ee7c36d59737",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+      "gitBlob": "b43ab70f0ff96e4a6250a369e679235bc0e90284",
+      "size": 6247,
+      "sha256": "47f93896f8a38273eeb18d7ae91e7aed8ced853b4cb7039b024cd3d15280c059",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+      "gitBlob": "8e24e8b892fcdeda5a469fdef9285f6ae0faa245",
+      "size": 11569,
+      "sha256": "655a9b4ecf391aa0d36444716d09e9f41d40dbfcf8a5eb58cb1c285f72117a34",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+      "gitBlob": "58b2172867209b37026d5277ad51a7227f11010f",
+      "size": 8264,
+      "sha256": "433b3b5e30310906b8979a2c9fd2728de13ec83fe95b5c16d328f5b30b324408",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+      "gitBlob": "16372bac4f3f21ed35783e9db6c740ea3961ff05",
+      "size": 6597,
+      "sha256": "065f79cfc883735596a06f378456948908aa7653e00dca85852316af85449aa4",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+      "gitBlob": "328010c4d769ff816575987e5eef2aaca1ef66a0",
+      "size": 9628,
+      "sha256": "17434030b332f3bea4151946833b92f40c3cd0b1159b06ce54dfe5aa2b469cda",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+      "gitBlob": "11a2775d753181338e6081e4468a335c5d237704",
+      "size": 3701,
+      "sha256": "b406070d16ba0310eeeecd5b5bbfb0407b1790fc2086afa20f3287ba6208bcba",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+      "gitBlob": "d14ede290b12ce07a4c52d45a3b2dedb2e96308c",
+      "size": 10603,
+      "sha256": "2d5dec3818184c4140d81acdc5a669fa7ba8cb022374d99927db324b3a900c60",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitUtil.as",
+      "gitBlob": "aca56c072c049698b6e311fdf05131468784cd11",
+      "size": 6545,
+      "sha256": "bf4bba3a0791f88d67e90aac5afe8ebd0d21f1d42993f00c2f120b845eba4d4c",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "gitBlob": "ef2a172f28821a48fd185d90cf788b7a57ad0195",
+      "size": 7966,
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as",
+      "gitBlob": "93622d278b97c6e4ec065754f1112c61d1492469",
+      "size": 38597,
+      "sha256": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "gitBlob": "5deaf093367c4807017356d4f1106ca06262e451",
+      "size": 5986,
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+      "gitBlob": "29e3119d74dc601e6287d73d1aa511eb9f3aa0b9",
+      "size": 12254,
+      "sha256": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+      "gitBlob": "b76046d6f9dfe391543005152ddf5975cc40b766",
+      "size": 21796,
+      "sha256": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/AABB.as",
+      "gitBlob": "443b78fd5914e9085f4cf9d5b781a657f9b11c9a",
+      "size": 28399,
+      "sha256": "d46b862a318814cb174ffa815f9d5647753c3140682f59a4ddfedbf0bf1d6661",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/PointSet.as",
+      "gitBlob": "55a907161744458e37f58daaac4659b4e307a253",
+      "size": 6874,
+      "sha256": "6c582c52285d971b89f65385dc3e931d8a7f025abc64f7ca5d453b9260ada0fa",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/RectanglePointSet.as",
+      "gitBlob": "e9406b35ca5ba8da5e5494c23fe2f4ea9f3e7b84",
+      "size": 3477,
+      "sha256": "b1fa22def883b897d06e572b66f7aa7116f6fe7c77daf37c2a304c289505420d",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/Vector.as",
+      "gitBlob": "1603e41e2ad9ab90cf96d36fb952baaddc831893",
+      "size": 14668,
+      "sha256": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as",
+      "gitBlob": "9f54b7ed88422282c6b280cbacc92ff40c78d5b2",
+      "size": 61380,
+      "sha256": "a354eb6e35d9a5c3d0fb52fd0cd3b354a6d1990c897c85f77e3a7e0baa3f4728",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as",
+      "gitBlob": "cf521d08f85d6bdc37595bfb0186c3708f562aa2",
+      "size": 8883,
+      "sha256": "8d4cdb6ed963832e24b73145284455baf884b47bc3a1bfaf7166f029a967c19c",
+      "role": "static-or-asset-and-runtime-input"
+    },
+    {
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "gitBlob": "005620b9a4111b8082dc557a0c6bfd6e522f78d8",
+      "size": 54897,
+      "sha256": "64fab28a98f198ea2ae539220934052c93c89bd7385f1bb583d176c138b6cae6",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "gitBlob": "40bb441985c8a7fbb36a9e264be39a3c713029a9",
+      "size": 3352,
+      "sha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cfn-107/persistent-tests.js",
+      "gitBlob": "d6f39b571ac7886bfb8f09d3db07b7df2addb660",
+      "size": 24533,
+      "sha256": "b7d14af98884dfd1bbba1038b50d9091fa63eded83381ebc1efe77230a22aa8b",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cfn-107/rig-tests.js",
+      "gitBlob": "4db0a0a929799bb472aeb176f8dcd08277fb804d",
+      "size": 23700,
+      "sha256": "52c67a3ad497922b9455e5c50e78d74dab526b7d72a01d87481acbc39b202525",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cfn-107/test-aim-rig-integration.js",
+      "gitBlob": "4a14a303d8fc91b94bdfded0b3c31ee2053ac761",
+      "size": 27479,
+      "sha256": "350c4a989735b7672e263703a7d809d323a21479dd8cad476666e14fcc1a121e",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cfn-107/test-tactical-fire.js",
+      "gitBlob": "103a6587a1f616bd887e75a72b1ec21a1faa077f",
+      "size": 50499,
+      "sha256": "b3f639ec57be97a02e669499be09d2f88a416496d2b16a558e1327165ac86d2b",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "gitBlob": "ea5eb2ce6d10082ff842627a56aeaffc5cda0a3f",
+      "size": 10081,
+      "sha256": "2ec2e09d570b3911fd858dbd37e10cc0b50b138e0e89de3c971635ae2d27447f",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/fire-cadence/shoot-tests.js",
+      "gitBlob": "7360aace0ca91d42c6636ca4d43a3b239de4ecd8",
+      "size": 25399,
+      "sha256": "d8c8e0b4b9181a744d87ec22b8c666358373e7f9631287d67d0530133636ec1e",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/fire-cadence/syntax-check.js",
+      "gitBlob": "3cc504a348eabbbc8859b1cf2851a08cafe76f2a",
+      "size": 10873,
+      "sha256": "260624d80544ea932c01e5a396545ba184f84e42bd2383193fe6c157810ac74c",
+      "role": "observed-runtime-read"
+    },
+    {
+      "path": "tools/fire-cadence/timer-source.js",
+      "gitBlob": "b2ea04d3c31b8a17a47aed53b79858d1f327149e",
+      "size": 4224,
+      "sha256": "3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0",
+      "role": "observed-runtime-read"
+    }
+  ],
+  "notes": [
+    "Source-only snapshot; no production SWF/FLA or executable game.",
+    "Recorded Node source-body ports are not an AVM1 emulator.",
+    "R0 and task-input records are research artifacts, not files from the baseline tree."
+  ]
+}

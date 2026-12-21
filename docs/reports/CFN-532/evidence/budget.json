@@ -1,0 +1,2630 @@
+{
+  "schema": "CFN-532-budget-v1",
+  "frozenCommit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "seed": 1394627360,
+  "evidenceLevel": "AS2_SOURCE_METHOD_EXECUTION_WITH_SCRIPTED_CONTACT_INPUTS",
+  "replay": "node docs/reports/CFN-532/research/budget.cjs --game-root <absolute-source-root> --out <absolute-results.json> --seed 1394627360",
+  "executed": [
+    "FireCadenceState.prepare/commit",
+    "ChainGroup constructor/bindVerticalGun",
+    "纵向联弹组装/更新/生成单元体/渲染组",
+    "LinearBulletMovement",
+    "HalfPierceBudget methods",
+    "LinearCongruentialEngine.randomOffset/captureState/restoreState"
+  ],
+  "ports": [
+    "pool and native render sink",
+    "move-then-update frame driver",
+    "scripted admissible contact spend/miss tuples"
+  ],
+  "notRun": [
+    "BulletFactory",
+    "BulletQueueProcessor",
+    "Damage/HP/armor/dodge/hit/death settlement",
+    "native MovieClip/map.hitTest",
+    "native same-frame ordering",
+    "AVM1 frame time",
+    "full-game shared RNG interleaving"
+  ],
+  "randomSemantics": {
+    "scatter": "production _root.随机偏移 binds LinearCongruentialEngine.randomOffset; integer offsets and Number multiply/modulo retained",
+    "half": "production independent HalfPierceBudget.seed/nextWord; one word per <=32 trials at 50%, zero for pure carry and all MISS",
+    "isolation": "both streams reset to the provided seed for each pair; this is not a captured live game stream",
+    "rootSourcePortReview": "continuous xorshift scatter is a synthetic port, not production randomOffset; use source LCG or label that limitation. Do not substitute Math.imul for Number arithmetic."
+  },
+  "sources": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "methods": 0
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "methods": 9
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "methods": 3
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "methods": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "methods": 12
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "methods": 26
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "methods": 21
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "methods": 69
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as",
+      "sha256": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+      "methods": 57
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c",
+      "methods": 13
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "sha256": "ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c",
+      "methods": 14
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "sha256": "bec263f8ed74c94cf568f53bab01b196376212a92d9c535f72c7444ad7ac7724",
+      "methods": 7
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+      "sha256": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+      "methods": 5
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "sha256": "66e153f5c6cf8f87e4f953e662bea61ea7aaeae441df31205a7fac8b8543c777",
+      "methods": 9
+    },
+    {
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "sha256": "64fab28a98f198ea2ae539220934052c93c89bd7385f1bb583d176c138b6cae6"
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_随机数引擎.as",
+      "sha256": "455deac369641c493a9aaf8a768b90167961d74eda0ba481b22bfcf8fbb72a14"
+    }
+  ],
+  "cases": [
+    {
+      "id": "B01-real-cadence-and-birth-pairs",
+      "status": "PASS",
+      "evidence": {
+        "cadence150ms": [
+          5,
+          4,
+          5,
+          4,
+          5,
+          4
+        ],
+        "cadence300ms": [
+          9,
+          9,
+          9
+        ],
+        "pairs": [
+          {
+            "period": 4,
+            "baseline": {
+              "period": 4,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 2,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 3,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 199.23893961834912,
+                  "y": -26.14672282429745,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "candidate": {
+              "period": 4,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 2,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 3,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 199.23893961834912,
+                  "y": -26.14672282429745,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "addedBirths": [],
+            "lostBirths": []
+          },
+          {
+            "period": 5,
+            "baseline": {
+              "period": 5,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 4,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 2,
+                  "accumulator": 3,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 3,
+                  "accumulator": 2,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 4,
+                  "accumulator": 1,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 7,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                2,
+                3,
+                4,
+                5
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 249.0486745229364,
+                  "y": -30.504509961680355,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "candidate": {
+              "period": 5,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 1,
+                  "accumulator": 4,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 2,
+                  "accumulator": 3,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 3,
+                  "accumulator": 2,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 4,
+                  "accumulator": 1,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 7,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                2,
+                3,
+                4,
+                5
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 249.0486745229364,
+                  "y": -30.504509961680355,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "addedBirths": [],
+            "lostBirths": []
+          },
+          {
+            "period": 9,
+            "baseline": {
+              "period": 9,
+              "profile": "magnetic-M134-full-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 4,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 8,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 5,
+                  "accumulator": 3,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 0,
+                  "totalBorn": 2,
+                  "liveBudget": 5,
+                  "accumulator": 7,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 5,
+                  "accumulator": 2,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 3,
+                  "liveBudget": 5,
+                  "accumulator": 6,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 7,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 5,
+                  "accumulator": 1,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 8,
+                  "born": 0,
+                  "totalBorn": 4,
+                  "liveBudget": 5,
+                  "accumulator": 5,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 9,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 10,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 11,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                3,
+                5,
+                7,
+                9
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 448.28761414128553,
+                  "y": -47.93565851121198,
+                  "rot": -5
+                },
+                {
+                  "x": 356.356568610482,
+                  "y": 41.811385307061386,
+                  "rot": 6
+                },
+                {
+                  "x": 251.23893961834915,
+                  "y": -26.14672282429745,
+                  "rot": -5
+                },
+                {
+                  "x": 150.93908270190957,
+                  "y": -6.979899340500194,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": false,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "candidate": {
+              "period": 9,
+              "profile": "magnetic-M134-full-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 4,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 5,
+                  "accumulator": 8,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 5,
+                  "accumulator": 3,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 0,
+                  "totalBorn": 2,
+                  "liveBudget": 5,
+                  "accumulator": 7,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 5,
+                  "accumulator": 2,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 3,
+                  "liveBudget": 5,
+                  "accumulator": 6,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 7,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 5,
+                  "accumulator": 1,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 8,
+                  "born": 0,
+                  "totalBorn": 4,
+                  "liveBudget": 5,
+                  "accumulator": 5,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 9,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 10,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 11,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 5,
+                  "accumulator": 0,
+                  "denominator": 9,
+                  "halfBirthTotal": null,
+                  "halfCarry": null,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                3,
+                5,
+                7,
+                9
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": null,
+              "finalUnits": [
+                {
+                  "x": 448.28761414128553,
+                  "y": -47.93565851121198,
+                  "rot": -5
+                },
+                {
+                  "x": 356.356568610482,
+                  "y": 41.811385307061386,
+                  "rot": 6
+                },
+                {
+                  "x": 251.23893961834915,
+                  "y": -26.14672282429745,
+                  "rot": -5
+                },
+                {
+                  "x": 150.93908270190957,
+                  "y": -6.979899340500194,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": false,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "addedBirths": [],
+            "lostBirths": []
+          }
+        ],
+        "scope": "real source arithmetic and method calls; same-tick native queue order NOT_RUN"
+      }
+    },
+    {
+      "id": "B02-same-seed-noop-first-carry",
+      "status": "PASS",
+      "evidence": {
+        "baseline": {
+          "events": [
+            {
+              "target": "front",
+              "spent": 5,
+              "misses": 0,
+              "granted": 1,
+              "before": {
+                "live": 5,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 0,
+                "lcgState": 1394627360,
+                "halfState": 1394627360
+              },
+              "after": {
+                "live": 1,
+                "carry": 1,
+                "locked": 1,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            },
+            {
+              "target": "rear",
+              "spent": 1,
+              "misses": 0,
+              "granted": 0,
+              "before": {
+                "live": 1,
+                "carry": 1,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              },
+              "after": {
+                "live": 0,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            }
+          ],
+          "words": [
+            {
+              "before": 1394627360,
+              "word": 1909166018,
+              "after": 1909166018
+            }
+          ],
+          "final": {
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018
+          },
+          "live": 0,
+          "damage": "NOT_RUN",
+          "contactInputs": "scripted admissible spend/miss tuples, not BQP output"
+        },
+        "candidate": {
+          "events": [
+            {
+              "target": "front",
+              "spent": 5,
+              "misses": 0,
+              "granted": 1,
+              "before": {
+                "live": 5,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 0,
+                "lcgState": 1394627360,
+                "halfState": 1394627360
+              },
+              "after": {
+                "live": 1,
+                "carry": 1,
+                "locked": 1,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            },
+            {
+              "target": "rear",
+              "spent": 1,
+              "misses": 0,
+              "granted": 0,
+              "before": {
+                "live": 1,
+                "carry": 1,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              },
+              "after": {
+                "live": 0,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            }
+          ],
+          "words": [
+            {
+              "before": 1394627360,
+              "word": 1909166018,
+              "after": 1909166018
+            }
+          ],
+          "final": {
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018
+          },
+          "live": 0,
+          "damage": "NOT_RUN",
+          "contactInputs": "scripted admissible spend/miss tuples, not BQP output"
+        },
+        "addedBudgetEvents": [],
+        "lostBudgetEvents": [],
+        "invariant": "carry consumed on a different target does not acquire another continuation chance"
+      }
+    },
+    {
+      "id": "B03-mixed-first-carry-partial-miss",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "precondition": "source grantCarry(prior,2); 3 fresh + 2 carry",
+            "spent": 4,
+            "misses": 1,
+            "firstUsed": 3,
+            "secondUsed": 1,
+            "granted": 2,
+            "before": {
+              "live": 5,
+              "carry": 2,
+              "lockedA": 2,
+              "offsetCalls": 0,
+              "halfWords": 0,
+              "lcgState": 1394627360,
+              "halfState": 1394627360
+            },
+            "after": {
+              "live": 3,
+              "carry": 3,
+              "lockedA": 1,
+              "lockedB": 2,
+              "offsetCalls": 0,
+              "halfWords": 2,
+              "lcgState": 1394627360,
+              "halfState": 105526459
+            },
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              },
+              {
+                "before": 1909166018,
+                "word": 105526459,
+                "after": 105526459
+              }
+            ]
+          },
+          {
+            "precondition": "source grantCarry(prior,2); 3 fresh + 2 carry",
+            "spent": 4,
+            "misses": 4,
+            "firstUsed": 3,
+            "secondUsed": 1,
+            "granted": 0,
+            "before": {
+              "live": 5,
+              "carry": 2,
+              "lockedA": 2,
+              "offsetCalls": 0,
+              "halfWords": 0,
+              "lcgState": 1394627360,
+              "halfState": 1394627360
+            },
+            "after": {
+              "live": 1,
+              "carry": 1,
+              "lockedA": 1,
+              "lockedB": 0,
+              "offsetCalls": 0,
+              "halfWords": 0,
+              "lcgState": 1394627360,
+              "halfState": 1394627360
+            },
+            "words": []
+          }
+        ],
+        "damage": "NOT_RUN",
+        "misses": "supplied counts; no Dodge call"
+      }
+    },
+    {
+      "id": "B04-50-percent-word-batches-and-trim",
+      "status": "PASS",
+      "evidence": {
+        "samples": [
+          {
+            "count": 0,
+            "percent": 50,
+            "granted": 0,
+            "offsetCalls": 0,
+            "halfWords": 0,
+            "lcgState": 1394627360,
+            "halfState": 1394627360,
+            "words": []
+          },
+          {
+            "count": 1,
+            "percent": 50,
+            "granted": 0,
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              }
+            ]
+          },
+          {
+            "count": 5,
+            "percent": 50,
+            "granted": 1,
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              }
+            ]
+          },
+          {
+            "count": 31,
+            "percent": 50,
+            "granted": 17,
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              }
+            ]
+          },
+          {
+            "count": 32,
+            "percent": 50,
+            "granted": 17,
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              }
+            ]
+          },
+          {
+            "count": 33,
+            "percent": 50,
+            "granted": 18,
+            "offsetCalls": 0,
+            "halfWords": 2,
+            "lcgState": 1394627360,
+            "halfState": 105526459,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              },
+              {
+                "before": 1909166018,
+                "word": 105526459,
+                "after": 105526459
+              }
+            ]
+          },
+          {
+            "count": 64,
+            "percent": 50,
+            "granted": 31,
+            "offsetCalls": 0,
+            "halfWords": 2,
+            "lcgState": 1394627360,
+            "halfState": 105526459,
+            "words": [
+              {
+                "before": 1394627360,
+                "word": 1909166018,
+                "after": 1909166018
+              },
+              {
+                "before": 1909166018,
+                "word": 105526459,
+                "after": 105526459
+              }
+            ]
+          }
+        ],
+        "percent100Words": 0,
+        "trim": {
+          "startingLive": 5,
+          "remainingLive": 3,
+          "carry": 3
+        },
+        "damage": "NOT_RUN"
+      }
+    },
+    {
+      "id": "B05-negative-control-extra-half-word",
+      "status": "PASS",
+      "evidence": {
+        "negativeControl": "KILLED",
+        "mutation": "extra HalfPierceBudget.nextWord before settle",
+        "detector": "paired word consumption/state and ledger mismatch",
+        "baseline": {
+          "events": [
+            {
+              "target": "front",
+              "spent": 5,
+              "misses": 0,
+              "granted": 1,
+              "before": {
+                "live": 5,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 0,
+                "lcgState": 1394627360,
+                "halfState": 1394627360
+              },
+              "after": {
+                "live": 1,
+                "carry": 1,
+                "locked": 1,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            },
+            {
+              "target": "rear",
+              "spent": 1,
+              "misses": 0,
+              "granted": 0,
+              "before": {
+                "live": 1,
+                "carry": 1,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              },
+              "after": {
+                "live": 0,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 1,
+                "lcgState": 1394627360,
+                "halfState": 1909166018
+              }
+            }
+          ],
+          "words": [
+            {
+              "before": 1394627360,
+              "word": 1909166018,
+              "after": 1909166018
+            }
+          ],
+          "final": {
+            "offsetCalls": 0,
+            "halfWords": 1,
+            "lcgState": 1394627360,
+            "halfState": 1909166018
+          },
+          "live": 0,
+          "damage": "NOT_RUN",
+          "contactInputs": "scripted admissible spend/miss tuples, not BQP output"
+        },
+        "mutated": {
+          "events": [
+            {
+              "target": "front",
+              "spent": 5,
+              "misses": 0,
+              "granted": 4,
+              "before": {
+                "live": 5,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 0,
+                "lcgState": 1394627360,
+                "halfState": 1394627360
+              },
+              "after": {
+                "live": 4,
+                "carry": 4,
+                "locked": 4,
+                "offsetCalls": 0,
+                "halfWords": 2,
+                "lcgState": 1394627360,
+                "halfState": 105526459
+              }
+            },
+            {
+              "target": "rear",
+              "spent": 4,
+              "misses": 0,
+              "granted": 0,
+              "before": {
+                "live": 4,
+                "carry": 4,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 2,
+                "lcgState": 1394627360,
+                "halfState": 105526459
+              },
+              "after": {
+                "live": 0,
+                "carry": 0,
+                "locked": 0,
+                "offsetCalls": 0,
+                "halfWords": 3,
+                "lcgState": 1394627360,
+                "halfState": 1534324341
+              }
+            }
+          ],
+          "words": [
+            {
+              "before": 1394627360,
+              "word": 1909166018,
+              "after": 1909166018
+            },
+            {
+              "before": 1909166018,
+              "word": 105526459,
+              "after": 105526459
+            },
+            {
+              "before": 105526459,
+              "word": 1534324341,
+              "after": 1534324341
+            }
+          ],
+          "final": {
+            "offsetCalls": 0,
+            "halfWords": 3,
+            "lcgState": 1394627360,
+            "halfState": 1534324341
+          },
+          "live": 0,
+          "damage": "NOT_RUN",
+          "contactInputs": "scripted admissible spend/miss tuples, not BQP output"
+        }
+      }
+    },
+    {
+      "id": "B06-distinct-source-random-streams",
+      "status": "PASS",
+      "evidence": {
+        "before": {
+          "offsetCalls": 0,
+          "halfWords": 0,
+          "lcgState": 1394627360,
+          "halfState": 1394627360
+        },
+        "offsets": [
+          {
+            "range": 0,
+            "value": 0
+          },
+          {
+            "range": 7,
+            "value": 6
+          },
+          {
+            "range": 7,
+            "value": 5
+          },
+          {
+            "range": 13,
+            "value": -10
+          }
+        ],
+        "offsetTransitions": [
+          {
+            "range": 0,
+            "before": 1394627360,
+            "value": 0,
+            "after": 606390016
+          },
+          {
+            "range": 7,
+            "before": 606390016,
+            "value": 6,
+            "after": 3881480832
+          },
+          {
+            "range": 7,
+            "before": 3881480832,
+            "value": 5,
+            "after": 3493485568
+          },
+          {
+            "range": 13,
+            "before": 3493485568,
+            "value": -10,
+            "after": 604975104
+          }
+        ],
+        "afterOffset": {
+          "offsetCalls": 4,
+          "halfWords": 0,
+          "lcgState": 604975104,
+          "halfState": 1394627360
+        },
+        "granted": 1,
+        "afterHalf": {
+          "offsetCalls": 4,
+          "halfWords": 1,
+          "lcgState": 604975104,
+          "halfState": 1909166018
+        },
+        "finding": "even range=0 consumes one actual LCG transition; half-pierce is a distinct state"
+      }
+    },
+    {
+      "id": "B07-live-depletion-does-not-cancel-planned-births",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "period": 4,
+            "depleted": {
+              "period": 4,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 0,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 1,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 2,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 3,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 4,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": {
+                "spent": 1,
+                "misses": 1,
+                "granted": 0,
+                "remaining": 0,
+                "damage": "NOT_RUN"
+              },
+              "finalUnits": [
+                {
+                  "x": 199.23893961834912,
+                  "y": -26.14672282429745,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "addedBirths": [],
+            "lostBirths": []
+          },
+          {
+            "period": 5,
+            "depleted": {
+              "period": 5,
+              "profile": "original-M134-half-pierce",
+              "frames": [
+                {
+                  "frame": 0,
+                  "born": 1,
+                  "totalBorn": 1,
+                  "liveBudget": 0,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 1,
+                  "born": 0,
+                  "totalBorn": 1,
+                  "liveBudget": 0,
+                  "accumulator": 4,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 1,
+                  "halfWords": 0,
+                  "lcgState": 606390016,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 2,
+                  "born": 1,
+                  "totalBorn": 2,
+                  "liveBudget": 1,
+                  "accumulator": 3,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 3,
+                  "halfWords": 0,
+                  "lcgState": 3493485568,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 3,
+                  "born": 1,
+                  "totalBorn": 3,
+                  "liveBudget": 2,
+                  "accumulator": 2,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 5,
+                  "halfWords": 0,
+                  "lcgState": 2423497600,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 4,
+                  "born": 1,
+                  "totalBorn": 4,
+                  "liveBudget": 3,
+                  "accumulator": 1,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 7,
+                  "halfWords": 0,
+                  "lcgState": 2219353856,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 5,
+                  "born": 1,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 6,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                },
+                {
+                  "frame": 7,
+                  "born": 0,
+                  "totalBorn": 5,
+                  "liveBudget": 4,
+                  "accumulator": 0,
+                  "denominator": 5,
+                  "halfBirthTotal": 5,
+                  "halfCarry": 0,
+                  "offsetCalls": 9,
+                  "halfWords": 0,
+                  "lcgState": 1466574592,
+                  "halfState": 1394627360
+                }
+              ],
+              "birthFrames": [
+                0,
+                2,
+                3,
+                4,
+                5
+              ],
+              "offsets": [
+                {
+                  "range": 7,
+                  "before": 1394627360,
+                  "value": -5,
+                  "after": 606390016
+                },
+                {
+                  "range": 7,
+                  "before": 606390016,
+                  "value": 6,
+                  "after": 3881480832
+                },
+                {
+                  "range": 13,
+                  "before": 3881480832,
+                  "value": 8,
+                  "after": 3493485568
+                },
+                {
+                  "range": 7,
+                  "before": 3493485568,
+                  "value": -5,
+                  "after": 604975104
+                },
+                {
+                  "range": 14,
+                  "before": 604975104,
+                  "value": 2,
+                  "after": 2423497600
+                },
+                {
+                  "range": 7,
+                  "before": 2423497600,
+                  "value": -2,
+                  "after": 1524634624
+                },
+                {
+                  "range": 15,
+                  "before": 1524634624,
+                  "value": 1,
+                  "after": 2219353856
+                },
+                {
+                  "range": 7,
+                  "before": 2219353856,
+                  "value": -1,
+                  "after": 1920308224
+                },
+                {
+                  "range": 16,
+                  "before": 1920308224,
+                  "value": -5,
+                  "after": 1466574592
+                }
+              ],
+              "halfWords": [],
+              "scriptedBirthContact": {
+                "spent": 1,
+                "misses": 1,
+                "granted": 0,
+                "remaining": 0,
+                "damage": "NOT_RUN"
+              },
+              "finalUnits": [
+                {
+                  "x": 249.0486745229364,
+                  "y": -30.504509961680355,
+                  "rot": -5
+                },
+                {
+                  "x": 207.17828430524102,
+                  "y": 26.132115816913366,
+                  "rot": 6
+                },
+                {
+                  "x": 151.61946980917457,
+                  "y": -17.431148549531635,
+                  "rot": -5
+                },
+                {
+                  "x": 100.96954135095478,
+                  "y": -5.234924505375146,
+                  "rot": -2
+                },
+                {
+                  "x": 45,
+                  "y": -1.7452406437283512,
+                  "rot": -1
+                }
+              ],
+              "final": {
+                "offsetCalls": 9,
+                "halfWords": 0,
+                "lcgState": 1466574592,
+                "halfState": 1394627360
+              },
+              "halfBound": true,
+              "ports": [
+                "pool allocation",
+                "native render sink",
+                "frame driver uses move then group update"
+              ]
+            },
+            "addedBirths": [],
+            "lostBirths": []
+          }
+        ],
+        "contactCaller": "modeled live-count assignment after actual source settle; no BQP damage"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 7,
+    "passed": 7,
+    "failed": 0,
+    "negativeControlsKilled": 1
+  }
+}

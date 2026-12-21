@@ -1,0 +1,36 @@
+{
+  "schema": "cfn532.native-source-check.v1",
+  "baseline": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "layers": {
+    "bom": "PASS",
+    "erased_research_method_bodies": "PASS",
+    "native_compile": "NOT_RUN",
+    "native_transforms": "NOT_RUN",
+    "real_GunPoseMath": "NOT_RUN",
+    "real_WeaponFireCore": "NOT_RUN",
+    "actual_settlement": "NOT_RUN",
+    "visuals": "NOT_RUN",
+    "AVM1": "NOT_RUN"
+  },
+  "assertions": 58725,
+  "seed": "0x532cafe",
+  "randomComparatorRows": 10000,
+  "stress": {
+    "frames": 300,
+    "attemptsPerFrame": 128,
+    "fullAnalyses": 600,
+    "maxPerFrame": 2
+  },
+  "epsilon": 0.000001,
+  "negativeControls": [
+    "ammo-before-rejection detected",
+    "repeat-request denied"
+  ],
+  "hashes": {
+    "ContactMain.as": "194d870f3a578a1272c4b87c81e7272f392c31bdcfd3c1c7c2bb7cbfe0a4c98d",
+    "ProjectionMain.as": "cc1efa5e9675d9d7c5df747368d9ce2ef2fc14901977812548c31f45240b213d",
+    "cfn532/ContactKernel.as": "ebed0f1538bafe5b750b1fee46ba97141c79d9b0ba44754adb621e92fc1d7949",
+    "cfn532/ContactProbe.as": "a2f2c09fcea81334bd0a04a650e7db7d167c6d6c31f2752fc9a93745b66e365a",
+    "cfn532/ContactProjectionProbe.as": "1e5334d96e79088f25b25d20308b19f99dc46fbffb26aec9ced5c0248e6a01bd"
+  }
+}
