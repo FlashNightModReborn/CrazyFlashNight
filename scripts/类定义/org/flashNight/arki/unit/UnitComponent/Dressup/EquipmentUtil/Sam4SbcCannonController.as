@@ -39,6 +39,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private var committing:Boolean;
     private var forwardingReload:Boolean;
     private var chargeSoundFrames:Number;
+    // 满蓄自动开火后仍按住按键：同一按压续蓄的新手势在松键时静默取消，避免再打出一发一档弹。
+    private var autoChain:Boolean;
+    private var autoChainPress:Number;
+    // 满蓄自动开火的载荷尚未成功提交时，后续帧继续重试。
+    private var autoPending:Boolean;
 
     public static function initialize(ref:Object, param:Object):Void {
         if (ref.gunBinding != null && ref.装备类型 != "长枪") {
@@ -61,6 +66,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         chargeFrames = chargeStage = 0;
         waitForRelease = !!unit.动作A;
         pressFloor = ref.inputPressFloor || 0;
+        autoChain = false;
+        autoChainPress = -1;
+        autoPending = false;
 
         stage2Frames = Math.max(2, Math.ceil(readNumber(param.stage2Frames, 21, 1)));
         stage3Frames = Math.max(stage2Frames + 1, Math.ceil(readNumber(param.stage3Frames, 45, 1)));
@@ -191,10 +199,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         if (passive ? !(press > pressFloor) : waitForRelease) return;
         if (passive) pressFloor = press;
 
+        // 自动开火后同一次按压续蓄的链式手势：松键时取消，不再补发一档弹。
+        var chained:Boolean = autoChain && (!passive || press === autoChainPress);
+        if (passive && !chained) { autoChain = false; autoChainPress = -1; }
         gesture = {world:StageReturnFlow.worldIdentity(_root.gameworld), start:startIdentity(),
             reloadGeneration:ReloadManager.getReloadGeneration(unit.man), input:passive ? input : null,
             key:unit.A键, press:press, actorInc:input.actorInc, epoch:passive ? input.getKeyboardEpoch() : 0,
-            cancelSerial:input.cancelSerial, configInc:input.configInc};
+            cancelSerial:input.cancelSerial, configInc:input.configInc, autoChain:chained};
         charging = true;
         chargeFrames = chargeStage = 1;
         lastChargeFrame = EnhancedCooldownWheel.nowGameFrame();
@@ -230,19 +241,34 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         if (!ownsEquipment()) { dispose(); return; }
         if (!ref.是否为主角) return;
         observeStart();
-        if (!_root.暂停 && !unit.动作A) waitForRelease = false;
+        if (!_root.暂停 && !unit.动作A) { waitForRelease = false; autoChain = false; autoChainPress = -1; }
         if (unit.攻击模式 != "长枪" || !combatReady() || unit.动作C || unit.man.换弹标签 || !hasAmmo()) {
             cancelCharge();
             return;
         }
         if (gesture == null) {
             // 跑姿切换可先卸载控制块，令本帧没有开始射击调用。保留已投影的一帧按压。
+            // 满蓄自动开火后的连续发射：按住期间即使处于其它长枪姿态也立即续蓄下一发；
+            // 续蓄只在新的有效帧推进后才开始，同一帧重复 tick 不会重播蓄力起音。
             var state:String = unit.状态;
+            var chainedRecharge:Boolean = autoChain && unit.动作A && unit.__borrowedLongGunShot == null
+                && _root.server.gameFrameAdvanced === true
+                && state != null && state.indexOf("长枪") == 0;
             if (unit.动作A && unit.__borrowedLongGunShot == null
-                    && (state == "长枪站立" || state == "长枪行走" || state == "长枪跑")) beginCharge();
+                    && (state == "长枪站立" || state == "长枪行走" || state == "长枪跑" || chainedRecharge)) beginCharge();
             return;
         }
         if (!gestureCurrent()) { cancelCharge(); return; }
+
+        if (autoPending) {
+            if (pendingShot == null) {
+                autoPending = false;
+            } else {
+                tryCommitHeld();
+                if (pendingShot == null) autoPending = false;
+                return;
+            }
+        }
 
         if (charging) {
             var held:Boolean = !!unit.动作A;
@@ -266,13 +292,97 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
                         chargeSoundFrames = soundFrames(320);
                     }
                 }
+                if (chargeStage == 3 && chargeFrames >= stage3Frames) {
+                    autoFire();
+                    return;
+                }
                 syncVisual();
                 return;
             }
             pendingShot = stages[chargeStage];
             clearChargeVisual();
+            if (gesture.autoChain == true) { cancelCharge(); return; }
         }
         commitRelease();
+    }
+
+    /** 同一次按压续蓄：autoChain 标记松键时静默取消而非补发一档弹。 */
+    private function allowHeldRecharge():Void {
+        waitForRelease = false;
+        var input:Object = _root.GameInput;
+        if (input == null || input.passiveActive !== true) return;
+        var press:Number = 0;
+        try { press = Number(input.getActorPress(unit, unit.A键)); } catch (ePress:Error) { press = 0; }
+        if (isFinite(press) && press > 0) pressFloor = press - 1;
+    }
+
+    /** 松手提交路径要求 unit.动作A 为假；自动开火时按键仍被按住，暂借该门提交同一发载荷。 */
+    private function tryCommitHeld():Boolean {
+        var held:Boolean = (unit.动作A == true);
+        unit.动作A = false;
+        try {
+            commitRelease();
+        } catch (eCommit:Error) {
+        } finally {
+            if (unit.dispatcher === dispatcher) unit.动作A = held;
+        }
+        return pendingShot == null;
+    }
+
+    /** 移除主手半自动锁：发射后 ShootCore 为 singleshoot 武器布防，只在看到按键松开后才解锁；
+     *  满蓄自动开火时按键仍按住，不清理会让后续连发全部被拒。 */
+    private static function releaseSemiLock(core:Object):Void {
+        if (core == null) return;
+        var wheel:Object = null;
+        try { wheel = EnhancedCooldownWheel.I(); } catch (e0:Error) { wheel = null; }
+        if (wheel == null) return;
+        var params:Object = ShootCore.primaryParams;
+        var taskName:String = (params != null && params.taskName != null)
+            ? String(params.taskName) : "keepshooting";
+        var lockProp:String = "_semiLock_" + taskName;
+        try {
+            var fn:Function = ShootCore["_cleanupSemiLock"];
+            if (typeof fn == "function") fn.call(ShootCore, core, wheel, lockProp);
+        } catch (e1:Error) {}
+        if (core[lockProp] !== undefined || core[lockProp + "_owner"] !== undefined) {
+            var owner:Object = core[lockProp + "_owner"];
+            if (owner != null) {
+                try { if (owner.pendingId != null) wheel.removeTask(owner.pendingId); } catch (e2:Error) {}
+                try { if (owner.pollId != null) wheel.removeTask(owner.pollId); } catch (e3:Error) {}
+            }
+            delete core[lockProp + "_owner"];
+            var val = core[lockProp];
+            if (val != null) {
+                if (typeof val == "number") {
+                    try { wheel.removeTask(val); } catch (e4:Error) {}
+                }
+                delete core[lockProp];
+            }
+        }
+    }
+
+    /** 满蓄立即自动开火（三档），不等待松键；按住则续蓄下一发，松开则静默收尾。 */
+    private function autoFire():Void {
+        if (committing || pendingShot != null) return;
+        var stage:Object = stages[3];
+        if (stage == null) stage = stages[stages.length - 1];
+        if (stage == null) return;
+        releaseSemiLock(unit);
+        pendingShot = stage;
+        clearChargeVisual();
+        waitForRelease = false;
+        allowHeldRecharge();
+        var heldNow:Boolean = (unit.动作A == true);
+        autoChain = heldNow;
+        autoChainPress = -1;
+        if (heldNow) {
+            var gi:Object = _root.GameInput;
+            if (gi != null && gi.passiveActive === true) {
+                try { autoChainPress = Number(gi.getActorPress(unit, unit.A键)); } catch (e5:Error) { autoChainPress = -1; }
+            }
+        }
+        tryCommitHeld();
+        autoPending = pendingShot != null;
     }
 
     private function commitRelease():Void {
@@ -388,6 +498,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             if (press > pressFloor) pressFloor = press;
         }
         gesture = pendingShot = null;
+        autoPending = false;
         clearChargeVisual();
     }
 
@@ -400,6 +511,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         if (!active) return;
         active = false;
         gesture = pendingShot = null;
+        autoPending = false;
+        autoChain = false;
+        autoChainPress = -1;
         clearChargeVisual();
         releaseStart();
         if (wrappedAttack != null && unit.攻击 === wrappedAttack) unit.攻击 = oldAttack;
