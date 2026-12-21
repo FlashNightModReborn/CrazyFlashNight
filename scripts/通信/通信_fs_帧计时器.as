@@ -105,7 +105,7 @@ _root.帧计时器.初始化任务栈 = function():Void {
         if (_root.server.gameFrameAdvanced) {
             _root.帧计时器.unitUpdateWheel.tick();
             // NAVIGATION_PUMP_BEGIN：搜索逐有效帧推进；AI 决策仍走原四帧时间轮。
-            var navigation:Object = _root.gameworld.__navigationService;
+            var navigation:Object = _root.gameworld == null ? null : _root.gameworld.__navigationService;
             if (navigation != null && navigation.hasPending()) {
                 navigation = org.flashNight.neur.Navigation.SceneNavigation.forWorld(
                     _root.gameworld, _root.collisionLayer,
@@ -115,7 +115,8 @@ _root.帧计时器.初始化任务栈 = function():Void {
                     _root.Xmax == undefined ? Stage.width : _root.Xmax,
                     _root.Ymax == undefined ? Stage.height : _root.Ymax);
                 if (navigation != null) navigation.pump(_root.server.gameFrame,
-                    _root.gameworld.__stageIntroExecutionHeld === true || _root.gameworld.__combatAdmitted === false,
+                    _root.暂停 === true || _root.gameworld.__stageIntroExecutionHeld === true
+                        || _root.gameworld.__combatAdmitted === false,
                     org.flashNight.arki.collision.CollisionLayerRenderer.revision);
             }
             // NAVIGATION_PUMP_END

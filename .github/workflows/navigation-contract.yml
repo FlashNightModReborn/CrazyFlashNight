@@ -15,6 +15,7 @@ on:
       - 'scripts/run-navigation-contract-tests.ps1'
       - 'data/environment/scene_environment.xml'
       - 'tools/*navigation*.js'
+      - 'tools/test-game-frame-pause.js'
       - 'tools/lib/navigation-as2-source.js'
       - 'tools/navigation-contract/**'
       - '.github/workflows/navigation-contract.yml'
@@ -42,6 +43,7 @@ jobs:
             /tools/run-navigation-checks.js
             /tools/test-navigation-budget.js
             /tools/test-ground-navigation.js
+            /tools/test-game-frame-pause.js
             /tools/lib/navigation-as2-source.js
             /tools/navigation-contract/
       - uses: actions/setup-node@v4

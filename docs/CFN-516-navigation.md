@@ -84,6 +84,7 @@ Wandering等待/建图/冷却不消耗15–50行动的漫游执行窗口；成�
 ```sh
 node tools/run-navigation-checks.js --baseline 7dec25f1acabc77ae7a2dad04075d83f9700a5bf --output tmp/navigation-contract-results
 node tools/test-humanoid-ai.cjs
+node tools/test-game-frame-pause.js
 python -B tools/build-asloader-modules.py --check --check-projects
 node tools/assemble-collapsed-frame.js --check
 ```
@@ -96,6 +97,7 @@ node tools/assemble-collapsed-frame.js --check
 | 执行器实际方法体 | 37场景；连同差分共2434断言 | 模拟了MovieClip重绑定/所有AVM1类型语义 |
 | FSM整链 | 35场景，实际FSM/策略/服务/执行器/模板/Mover方法体；含6类特殊控制×3状态接管后思考标签消失、归还并恢复到达的整链负控 | 录屏现场复现 |
 | 现役Hero回归 | test-humanoid-ai.cjs通过 | 战斗真人验收通过 |
+| 现役帧时钟/暂停回归 | 4桶×4096暂停序列及生命周期测试；补晚获取/释放暂停、缺世界、stage/combat hold与服务撤销 | 实际事件派发顺序已原生验收 |
 | 原生生成器/回执解析器 | 从canonical人形/敌人函数提取；解析器2正控、10负控，拒绝旧成功覆盖新未完成记录 | 编译0/0已取得 |
 
 整链固定seed516中：U形障碍到达；不可达门诚实lifetime-timeout；医务室XML多边形上3个合成NPC全部到达；默认非人形3个全部到达。1/4/12/24空场压力分别全到达，48为47到达、1生命周期超时。门和出生点为合成输入，不能冒充现场门对象。压力门明确要求前四组全到达、48至少47到达，防“全超时也PASS”。
@@ -109,6 +111,8 @@ node tools/assemble-collapsed-frame.js --check
 48组最大排队497帧、19152展开、14962次hitTest、4038个路径点对象、96个路径数组。平均与尾部不能混写；这组不是医务室生产容量。
 
 方法体适配器不是通用AS2解释器。整链适配增加了局部变量优先级、逗号声明和方法this身份负控；原生undefined/NaN比较、twip量化、MC同名重绑、时间轴卸载仍单独验。
+
+PR联动的旧game-frame-pause门暴露了缺gameworld时的JS宿主差异；入口现显式跳过缺失world，并补齐任务回调在frame entry之后获取暂停权的真实时序：gameFrameAdvanced仍为true时，导航pump也必须检查live `_root.暂停`。原暂停测试保持缺world的负控，没有用补假world掩盖入口边界。
 
 ## 6. 实际退役与新增代价
 
