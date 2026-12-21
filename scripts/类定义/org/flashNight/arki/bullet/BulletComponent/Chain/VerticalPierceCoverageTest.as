@@ -6,6 +6,8 @@ import org.flashNight.arki.component.Collider.ColliderFactoryRegistry;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.bullet.Factory.BulletFactory;
 import org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;
+import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
+import org.flashNight.arki.unit.Action.Skill.WeaponSkillPower;
 import org.flashNight.arki.bullet.BulletComponent.Utils.ShootingAngleCalculator;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor;
 import org.flashNight.arki.bullet.BulletComponent.Chain.*;
@@ -242,6 +244,11 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
         var props:Object={发射者:hero._name,是否为敌人:false,子弹种类:"纵向机枪联弹-"+unitType,子弹速度:50,霰弹值:5,
             最小霰弹值:1,发射计划帧数:period,子弹散射度:0,武器扩散倍率:1,子弹威力:100,伤害类型:"真伤",命中率:100,
             Z轴攻击范围:25,shootX:0,shootY:125,shootZ:200,角度偏移:0,击倒率:10};
+        var low:Boolean=scenario!=null && scenario.indexOf("low-")==0;
+        if (low) {
+            props.shootY=200; props.shootZ=scenario=="low-thin" ? 190 : 194;
+            hero.man.子弹属性=props;
+        }
         if (pointGround) {
             props.速度X=50; props.速度Y=25; props.ZY比例=0; props.Z偏移=200;
             props.fixedRotation=Math.atan2(25,50)*180/Math.PI;
@@ -254,6 +261,15 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
         BulletFactory.prepareBulletData(props,hero);
         var b:Object=BulletFactory.createBullet(props,hero,angle);
         var group:ChainGroup=b.chainGroup;
+        if (low) {
+            var initialZ:Number=scenario=="low-thin" ? 190 : 194;
+            check(b.shootZ==initialZ && props.__tacticalDepth.originalZ==initialZ,label+" original depth");
+            check((group.gunEntry>0)==(scenario=="low-hit" || scenario=="low-thin"),label+" entry gate");
+            if (group.gunEntry>0) {
+                check(group.gunEntry>12 && group.gunEntry<group.axialAdvance,label+" entry inside first step");
+                check(!group.gunReachable(b,{x:0,y:200}),label+" no underground contact");
+            }
+        }
         check(group.verticalGun && group.补弹分母==period,label+" actual vertical factory");
         check(Math.abs(Math.sin(b._rotation*Math.PI/180)*group.axialAdvance-props.速度Y)<0.001,label+" heading and step");
         if(unitType=="次级穿刺子弹")check(b.pierceLimit==15 && group.halfPierce==null,label+" full budget");
@@ -269,7 +285,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
         trace("[CFN489_GUN] case="+label+" first="+first+" segments="+b.hitCount+" hpLoss="+(before-enemy.hp)+" born="+group.count+" exit="+framesRun);
         if(pointGround) {
             check(framesRun==3 && group.count==2 && b.hitCount==0 && enemy.hp==before,label+" cursor endpoint independent of candidates");
-        } else if(scenario=="wall" || scenario=="beyond") {
+        } else if(scenario=="wall" || scenario=="beyond" || (low && scenario!="low-hit")) {
             check(first==0 && b.hitCount==0 && enemy.hp==before,label+" no contact past blocker or range");
         } else {
             check(first>0 && before>enemy.hp,label+" damage through authentic pipeline");
@@ -308,7 +324,67 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
         gunCase(95,14,75,9,round,false,false,"front");
         _root.collisionLayer=oldMap;
         wall.removeMovieClip();
+        verifyScope();
         _root.随机偏移=old;
+    }
+    private static function verifyScope():Void {
+        var oldMap:Object=_root.collisionLayer;
+        var round:String="次级穿刺子弹";
+        hero.攻击模式="长枪"; hero.长枪属性={power:100};
+        hero.自瞄特效=library.createEmptyMovieClip("scope",library.getNextHighestDepth());
+        WeaponSkillPower.scope(hero,1,1000);
+        var s:Object=hero.__tacticalAimSession;
+        check(s.scope!=null && s.reticle===hero.自瞄特效,"scope session bound");
+        s.clipLowMuzzle=false;
+        gunCase(90,220,75,9,round,false,false,"low-off");
+        gunCase(90,220,75,4,"加强普通子弹",false,false,"low-off");
+        s.clipLowMuzzle=true;
+        gunCase(90,220,75,9,round,false,false,"low-hit");
+        gunCase(-90,220,75,9,round,false,false,"low-hit");
+        gunCase(90,220,75,4,"加强普通子弹",false,false,"low-hit");
+        gunCase(-90,220,75,5,"加强普通子弹",false,false,"low-hit");
+        // 低 10px，让第一处采样与交点相距足够多的整像素。薄墙只包住原路径
+        // 的 12px 样本，不覆盖枪口或交点，也不覆盖直接抬 Z 得到的错误路径。
+        var wall:MovieClip=shape(library,"thinWall",4,203,5,6);
+        _root.collisionLayer=wall;
+        check(wall.hitTest(6.33,206.17,true) && !wall.hitTest(10.59,217.06,true)
+            && !wall.hitTest(6.33,216.4,true) && !wall.hitTest(0,190,true),"thin wall placement");
+        gunCase(90,220,75,9,round,false,false,"low-thin");
+        gunCase(90,220,75,4,"加强普通子弹",false,false,"low-thin");
+        wall.removeMovieClip();
+        wall=shape(library,"originWall",-1,193,2,2);
+        _root.collisionLayer=wall;
+        gunCase(90,220,75,9,round,false,false,"low-origin");
+        gunCase(90,220,75,5,"加强普通子弹",false,false,"low-origin");
+        wall.removeMovieClip(); _root.collisionLayer=oldMap;
+        // 交点落在首步之外，仍按旧地面规则退场。
+        gunCase(90,220,10,9,round,false,false,"low-late");
+        var p:Object=hero.man.子弹属性;
+        enemy.area._x=38; enemy.中心高度=200;
+        check(s.placeScopeReticle(hero,hero.自瞄特效,enemy),"live reticle callback");
+        var rect:Object=enemy.area.getRect(library);
+        var x:Number=rect.xMin+4, y:Number=rect.yMin+4;
+        check(Math.abs(hero.自瞄特效._x-x)<0.1 && Math.abs(hero.自瞄特效._y-y)<0.1,"off-center area on display");
+        WeaponFireCore.applyAimingLogic(hero,"长枪",p,null);
+        check(Math.abs(p.速度X*p.__tacticalDepth.frames-x)<0.1
+            && Math.abs(p.速度Y*p.__tacticalDepth.frames+200-y)<0.1 && p.__tacticalDepth.z==420,"live geometry reaches projection");
+        enemy.area._x=0; enemy.中心高度=75;
+        check(s.placeScopeReticle(hero,hero.自瞄特效,enemy) && hero.自瞄特效._x==90 && hero.自瞄特效._y==345,"in-box point unchanged");
+        // AB/BA 同靶同输出。只量选定目标的取点成本，不把批次耗时解释为整帧。
+        for (var i:Number=-2;i<24;i++) {
+            var live:Boolean=(i&3)==1 || (i&3)==2;
+            s.constrainPoint=live;
+            var start:Number=getTimer();
+            for (var j:Number=0;j<512;j++) TacticalAimController.scopePoint(hero,enemy,p);
+            var elapsed:Number=getTimer()-start;
+            if (i>=0) trace("[CFN525_POINT] pair="+Math.floor(i/2)+" live="+live+" n=512 ms="+elapsed);
+        }
+        TacticalAimController.end(hero);
+        hero.buffManager.removeBuff("skill.weapon.tacticalScope");
+        hero.buffManager.update(0);
+        check(!s.placeScopeReticle(hero,hero.自瞄特效,enemy),"retired scope denied");
+        hero.自瞄特效.removeMovieClip();
+        trace("[CFN525_SCOPE] low=11 point=live");
     }
     private static function verifyCrossCases():Void {
         check(results["flat-far"].segments==results["epsilon-plus"].segments

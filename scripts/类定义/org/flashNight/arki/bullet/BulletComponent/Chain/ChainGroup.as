@@ -109,6 +109,8 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
     public var axialAdvance:Number;
     public var depthSlope:Number;
     public var depthStop:Number;
+    // #525 低枪口俯射在首步内与地面相交的位置。仅该点之后有可命中弹道。
+    public var gunEntry:Number;
     private var checkedTravel:Number;
     private var blockedTravel:Number;
 
@@ -129,6 +131,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
         verticalGun = true;
         checkedTravel = 0;
         blockedTravel = Infinity;
+        gunEntry = 0;
         axialAdvance = vy == 0 ? Math.abs(vx) : Math.sqrt(vx * vx + vy * vy);
         depthSlope = 0;
         if (!explicit || !(axialAdvance > 0)) return;
@@ -136,6 +139,23 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
         if (aim != null && aim.frames > 0 && isFinite(aim.step)) {
             depthStop = aim.frames * axialAdvance;
             depthSlope = aim.step / axialAdvance;
+            // 身体 Z 固定，长枪枪口的屏幕投影可能低于脚底。保留真实枪口、原 X/Z
+            // 和射程。只裁掉首步内不在地面之上的区段，不抬 Z，也不延长射线。
+            if (aim.scopeGun && aim.automatic && vy > 0 && aim.frames >= 1 && b.shootY > b.shootZ) {
+                var below:Number = b.shootY - b.shootZ;
+                var rise:Number = aim.step - vy;
+                if (rise > below) {
+                    var t:Number = below / rise;
+                    var map:MovieClip = _root.collisionLayer;
+                    // 起点、交点也查实体。其余沿程采样仍从原枪口按 12px 推进。
+                    if (map.hitTest(b.shootX,b.shootZ,true)
+                            || map.hitTest(b.shootX+t*vx,b.shootZ+t*aim.step,true)) {
+                        blockedTravel = -Infinity;
+                    } else {
+                        gunEntry = t * axialAdvance;
+                    }
+                }
+            }
         } else if (isFinite(b.ZY比例)) {
             depthStop = Infinity;
             depthSlope = vy * b.ZY比例 / axialAdvance;
@@ -153,6 +173,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
 
     public function resetGunPath(b:Object, speed:Number):Void {
         depthSlope = 0;
+        gunEntry = 0;
         axialAdvance = speed;
         运动方向系数 = b.xmov < 0 ? -1 : 1;
         原始坐标x = b._x;
@@ -166,7 +187,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
     public function gunReachable(b:Object, point:Object):Boolean {
         #include "../macros/STATE_LONG_RANGE.as"
         var distance:Number = (point.x - 原始坐标x) * rcos + (point.y - 原始坐标y) * rsin;
-        if (distance >= blockedTravel) return false;
+        if (distance >= blockedTravel || (gunEntry > 0 && distance <= gunEntry)) return false;
         if (!(b.stateFlags & STATE_LONG_RANGE)) {
             var limit:Number = org.flashNight.arki.bullet.BulletComponent.Lifecycle.ChainObjectLifecycle.BASIC_RANGE;
             if (Math.abs(point.x - b.shootX) > limit || Math.abs(point.y - b.shootY) > limit) return false;
@@ -180,7 +201,8 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
             step += 12;
             if (step > distance) step = distance;
             if (depthSlope != 0) z = b.shootZ + (step < depthStop ? step : depthStop) * depthSlope;
-            if (原始坐标y + step * rsin > z || map.hitTest(原始坐标x + step * rcos, z, true)) {
+            if ((原始坐标y + step * rsin > z && step > gunEntry)
+                    || map.hitTest(原始坐标x + step * rcos, z, true)) {
                 blockedTravel = step;
                 return false;
             }
