@@ -1,0 +1,34 @@
+{
+  "id": "local-center-static-narrow",
+  "D": 4,
+  "n": 5,
+  "muzzle": [
+    0.0,
+    125.0,
+    200.0
+  ],
+  "vx": 50.0,
+  "vy": 0.0,
+  "zy_ratio": 0.0,
+  "z_offset": 200.0,
+  "rotation": 0.0,
+  "base_angle": 0.0,
+  "speed": 50.0,
+  "spread": 0,
+  "seed": 1,
+  "jitter": false,
+  "dispersion_scale": 1.0,
+  "z_range": 25.0,
+  "frames": 32,
+  "ballistic_type": "secondary",
+  "target": {
+    "id": "target",
+    "x": 300.0,
+    "width": 20.0,
+    "y_min": 95.0,
+    "y_max": 155.0,
+    "z": 200.0
+  },
+  "range": 900.0,
+  "birth_policy": "quantized_tick_with_multi_birth_subdivision"
+}

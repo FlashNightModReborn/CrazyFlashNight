@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "exit_code": 0,
+  "repo_locations": [
+    "/workspace/scratch/a46bf717cdbc/CrazyFlashNight",
+    "/workspace/scratch/a46bf717cdbc/portability checkout"
+  ],
+  "tool_locations": [
+    "/workspace/scratch/a46bf717cdbc/chain489",
+    "/workspace/scratch/a46bf717cdbc/portable tool with spaces"
+  ],
+  "second_cwd": "/tmp",
+  "comparison_excludes": [
+    "wall-clock measurement",
+    "elapsed_seconds"
+  ],
+  "summary_equal_without_elapsed": true,
+  "files": [
+    {
+      "artifact": "cases.jsonl",
+      "first_sha256": "95b95990a2792197dd3636eb776427a9c45f7da95e44331018938150666d05cb",
+      "second_sha256": "95b95990a2792197dd3636eb776427a9c45f7da95e44331018938150666d05cb",
+      "same": true
+    },
+    {
+      "artifact": "comparisons.jsonl",
+      "first_sha256": "90564df7c179530c1ebf18308984c5e756f57a5a88183db763a6cee38a3895a5",
+      "second_sha256": "90564df7c179530c1ebf18308984c5e756f57a5a88183db763a6cee38a3895a5",
+      "same": true
+    },
+    {
+      "artifact": "failures.jsonl",
+      "first_sha256": "b889a94fb344e13eae899e9949cb4866b5d5b2076fd494d50d7b8ede01661d59",
+      "second_sha256": "b889a94fb344e13eae899e9949cb4866b5d5b2076fd494d50d7b8ede01661d59",
+      "same": true
+    },
+    {
+      "artifact": "stratified.json",
+      "first_sha256": "9a15713f7802851e77f86e61e4e417b51689377cafa5bf379e942deaa34ef229",
+      "second_sha256": "9a15713f7802851e77f86e61e4e417b51689377cafa5bf379e942deaa34ef229",
+      "same": true
+    },
+    {
+      "artifact": "metamorphic.json",
+      "first_sha256": "e947df06a1ab29ac9c3fb4eb9369321069f4b45447ee155652a39a94d00c08e4",
+      "second_sha256": "e947df06a1ab29ac9c3fb4eb9369321069f4b45447ee155652a39a94d00c08e4",
+      "same": true
+    },
+    {
+      "artifact": "mutants.json",
+      "first_sha256": "d56e8aa96d75a7dd3c40577c407e8bc268dc4e0abb1ad39a6b580f4fb6e52fb4",
+      "second_sha256": "d56e8aa96d75a7dd3c40577c407e8bc268dc4e0abb1ad39a6b580f4fb6e52fb4",
+      "same": true
+    },
+    {
+      "artifact": "recipes.json",
+      "first_sha256": "8c6ee461975cc3e62afa6dfa6519b2bccabd39086f1a4d5c71bed69313503daa",
+      "second_sha256": "8c6ee461975cc3e62afa6dfa6519b2bccabd39086f1a4d5c71bed69313503daa",
+      "same": true
+    },
+    {
+      "artifact": "lifecycle/lifecycle-results.json",
+      "first_sha256": "87c6f2bbbda25309a1d8d79b1a76902ca543f09e97fc5673f6efd3dbb10f97b3",
+      "second_sha256": "87c6f2bbbda25309a1d8d79b1a76902ca543f09e97fc5673f6efd3dbb10f97b3",
+      "same": true
+    }
+  ],
+  "second_benchmark": "SKIPPED_INTENTIONALLY; portability checks deterministic semantics, not host timings"
+}

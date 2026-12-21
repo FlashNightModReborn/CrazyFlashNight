@@ -1,0 +1,6 @@
+{
+  "exact_indexed_contacts": "0 whole-shot misses, 0 phantom shots, identical frame multiplicity; time abs<=1e-7",
+  "hard_gates": "No illegal wall/ground/range contact, candidate-dependent life, mirrored allocation or uncontrolled budget; otherwise no production recommendation",
+  "local_model": "Whole-shot misses/phantom shots are severe; <=1 frame phase difference reported separately; no silent tolerance for broad blind zones",
+  "native_performance": "NOT_RUN; no approval from Python timings or asymptotic labels"
+}

@@ -1,0 +1,39 @@
+{
+  "origin": [
+    0,
+    -75,
+    0
+  ],
+  "velocity": [
+    10,
+    0,
+    0
+  ],
+  "births": [
+    {
+      "id": 0,
+      "time": 0
+    },
+    {
+      "id": 1,
+      "time": 10
+    }
+  ],
+  "targets": [
+    {
+      "id": "gap",
+      "box": [
+        149,
+        -150,
+        151,
+        0
+      ],
+      "z": 0
+    }
+  ],
+  "radius_xy": 0,
+  "z_range": 25,
+  "range": 900,
+  "frames": 300,
+  "frame_dt": 0.1
+}

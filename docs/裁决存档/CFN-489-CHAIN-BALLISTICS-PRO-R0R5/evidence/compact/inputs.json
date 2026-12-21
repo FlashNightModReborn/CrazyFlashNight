@@ -1,0 +1,284 @@
+{
+  "actual_checkout_commit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+  "actual_checkout_tree": "cae7209853c8cb1e0bd8c1b9415406b70ad7a606",
+  "checkout_matches_freeze": true,
+  "files": [
+    {
+      "bytes": 11020,
+      "frozen_blob": "45146dd2096df9113e53fa33ddb14e7d9349c94f",
+      "git_blob": "45146dd2096df9113e53fa33ddb14e7d9349c94f",
+      "matches_freeze": true,
+      "path": "AGENTS.md",
+      "sha256": "1b9d2afac5cefd2b994c2ca61f35e0ab89986577facb64a2613038654fedc5e6"
+    },
+    {
+      "bytes": 25338,
+      "frozen_blob": "40bb4d5a2ddeb9962e74db186747cce6c5305e38",
+      "git_blob": "40bb4d5a2ddeb9962e74db186747cce6c5305e38",
+      "matches_freeze": true,
+      "path": "agentsDoc/as2-anti-hallucination.md",
+      "sha256": "20ac5cc9cc7cce11ca405169010a6d50b2f8a68a9c117621ecec96d5ad15ae01"
+    },
+    {
+      "bytes": 23924,
+      "frozen_blob": "8c4d77ae5e02f201d93c5023081b3d10fa3cdc18",
+      "git_blob": "8c4d77ae5e02f201d93c5023081b3d10fa3cdc18",
+      "matches_freeze": true,
+      "path": "agentsDoc/as2-performance.md",
+      "sha256": "6fc82000dfbbf5dc05dcfbf6b4e85117c02c3c6c458b995105d07788163710e1"
+    },
+    {
+      "bytes": 19833,
+      "frozen_blob": "3e7e1257b311d944640cd5c0bdb336425fc2969c",
+      "git_blob": "3e7e1257b311d944640cd5c0bdb336425fc2969c",
+      "matches_freeze": true,
+      "path": "agentsDoc/testing-guide.md",
+      "sha256": "e7ef3ad6f81781129cc19f02d072ba1e3185caf0737fa7b375787382062b9e6a"
+    },
+    {
+      "bytes": 9821,
+      "frozen_blob": "e4fc7e407a69598792e7ad87286f2c9efdd085df",
+      "git_blob": "e4fc7e407a69598792e7ad87286f2c9efdd085df",
+      "matches_freeze": true,
+      "path": "agentsDoc/documentation-governance.md",
+      "sha256": "de5fb087bcb8caf423d38927287e6215cc4f68b90b81cebdad46545edfaf7a4e"
+    },
+    {
+      "bytes": 30407,
+      "frozen_blob": "844cf6b9558931a418a57d83d31d8850f91c5987",
+      "git_blob": "844cf6b9558931a418a57d83d31d8850f91c5987",
+      "matches_freeze": true,
+      "path": "data/items/武器_长枪_压制机枪.xml",
+      "sha256": "5739b339f0009539c8d1c385dd51a1f25773d978bc6dc36e924636ae98f9569f"
+    },
+    {
+      "bytes": 65636,
+      "frozen_blob": "f2004a45bc6aa745f3b50f0d3beb26afa535b8ae",
+      "git_blob": "f2004a45bc6aa745f3b50f0d3beb26afa535b8ae",
+      "matches_freeze": true,
+      "path": "data/items/equipment_mods/高等材料_枪械专用.xml",
+      "sha256": "aee374280d4c23b9391db1e0c43e62c967693aab6cda9fa23cd1228f67b4c3ce"
+    },
+    {
+      "bytes": 53568,
+      "frozen_blob": "8f27ed83329a0240c642896965ffec4c688b8f0b",
+      "git_blob": "8f27ed83329a0240c642896965ffec4c688b8f0b",
+      "matches_freeze": true,
+      "path": "data/items/bullets_cases.xml",
+      "sha256": "242aaa7f75bbea2f62a81a2dd9fcf37c09299a7748013c04a83d34f699810fa3"
+    },
+    {
+      "bytes": 54844,
+      "frozen_blob": "8c0e744bd13074d5d7f4626c4e6b184cb2c5efda",
+      "git_blob": "8c0e744bd13074d5d7f4626c4e6b184cb2c5efda",
+      "matches_freeze": true,
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "sha256": "cd553387dcfe407906ced51d8b1410edd26df218b31bd017b0a64701589b263d"
+    },
+    {
+      "bytes": 24051,
+      "frozen_blob": "ae9c1da7717fe064e298a06232dfb8d992f5e17e",
+      "git_blob": "ae9c1da7717fe064e298a06232dfb8d992f5e17e",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "sha256": "db7e812d7c1af6c2969579bb1b9d916b289ef19a39a846c89d6b1e8387c63225"
+    },
+    {
+      "bytes": 25615,
+      "frozen_blob": "2f08a668ecff213c4348a223318b9b1da66c613f",
+      "git_blob": "2f08a668ecff213c4348a223318b9b1da66c613f",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+      "sha256": "350cfc56f1c11d5bab79bddde0b48a286b0e7d0a72a45b7d917672973cdba530"
+    },
+    {
+      "bytes": 5649,
+      "frozen_blob": "ae3d87daca63bd4acee0b209ce925567bca4dbae",
+      "git_blob": "ae3d87daca63bd4acee0b209ce925567bca4dbae",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "sha256": "a810060e67c7f2c1ec7a291ca758931c5a711cf7b310f8b48629abf76c124662"
+    },
+    {
+      "bytes": 5220,
+      "frozen_blob": "bfc9606c125b4c5c9c21c394b0dfee05d8d234ff",
+      "git_blob": "bfc9606c125b4c5c9c21c394b0dfee05d8d234ff",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as",
+      "sha256": "9c5026e6172c4af1e7c4812759abe54f8a637b96921b9d848dfd375fa0989e76"
+    },
+    {
+      "bytes": 31823,
+      "frozen_blob": "9380c312f62ceaf9673ff8c5c5293e065bb61077",
+      "git_blob": "9380c312f62ceaf9673ff8c5c5293e065bb61077",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainUnitManager.as",
+      "sha256": "4ff3a8b9e052188787d5d66a5940e62377ea683ecd3e77ba62791c68b34af900"
+    },
+    {
+      "bytes": 8953,
+      "frozen_blob": "dd14f8801339b8a90f5c4d6393bf3ab5985b9aad",
+      "git_blob": "dd14f8801339b8a90f5c4d6393bf3ab5985b9aad",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "sha256": "dfff5b1fe7fbd940c6735a32795a342128914b5d37f3f335e3110225ca3c859a"
+    },
+    {
+      "bytes": 8200,
+      "frozen_blob": "75abef168cde71e5e18f3c45f5dd05e0e22cb1a0",
+      "git_blob": "75abef168cde71e5e18f3c45f5dd05e0e22cb1a0",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "sha256": "ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c"
+    },
+    {
+      "bytes": 9689,
+      "frozen_blob": "640bc615f8c08c00a89d42a90bf1b1270559cc1a",
+      "git_blob": "640bc615f8c08c00a89d42a90bf1b1270559cc1a",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HorizontalShotCoverage.as",
+      "sha256": "a1089865b78b7f8ae16967a6dbd940c39d2984381e482bddcd62d254aa7c0bec"
+    },
+    {
+      "bytes": 39460,
+      "frozen_blob": "90b57585cbdab9d25adec84eabdfda441bd60f15",
+      "git_blob": "90b57585cbdab9d25adec84eabdfda441bd60f15",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/PolygonCollider.as",
+      "sha256": "6653837b87004a05dc07bf0c477e3cf16fff801c88e795971aea086512165d16"
+    },
+    {
+      "bytes": 19303,
+      "frozen_blob": "73088b399108a1ccfc51180540dd6cbd1504e87d",
+      "git_blob": "73088b399108a1ccfc51180540dd6cbd1504e87d",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as",
+      "sha256": "7bed375869b18856c9d9901471670fa4aad7d4437d9e47a958c4eb5b54a0f27f"
+    },
+    {
+      "bytes": 226644,
+      "frozen_blob": "23f5d68fc7ed6cd178634f8bbaa48146036a42d1",
+      "git_blob": "23f5d68fc7ed6cd178634f8bbaa48146036a42d1",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "sha256": "900ed86e42b908c037115afdcb91c4add6dbd296b6cdea3dd3c12ba42659f620"
+    },
+    {
+      "bytes": 17172,
+      "frozen_blob": "092f14f06e39cdc636a03891cd10bb243167cc69",
+      "git_blob": "092f14f06e39cdc636a03891cd10bb243167cc69",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletCancelQueueProcessor.as",
+      "sha256": "7c387d2f178436622b510532a396c9915ab44da2011001aa6d6da64486bda15b"
+    },
+    {
+      "bytes": 20398,
+      "frozen_blob": "06ae1f79e6f7705c74391e20b9be1e8f228dca35",
+      "git_blob": "06ae1f79e6f7705c74391e20b9be1e8f228dca35",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "sha256": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a"
+    },
+    {
+      "bytes": 14823,
+      "frozen_blob": "f99a5bd433781964b8b61e4114c63b5f3e8165c5",
+      "git_blob": "f99a5bd433781964b8b61e4114c63b5f3e8165c5",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Loader/ChainBulletConfigResolver.as",
+      "sha256": "643fabf0fea3d189cc6ec9c08f7db2078efa6a22a9f601a43cb0241979ec19ef"
+    },
+    {
+      "bytes": 14859,
+      "frozen_blob": "4e1411a8833d4651c88a1e903a62b82f7f3f7f50",
+      "git_blob": "4e1411a8833d4651c88a1e903a62b82f7f3f7f50",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as",
+      "sha256": "5e8b85d1ac31f11c6095762a7bf461b551de461aab8fa597e454c184420fb4f0"
+    },
+    {
+      "bytes": 20214,
+      "frozen_blob": "603b5bf4023d4e18db7065a46bbb61dcf1bd89ba",
+      "git_blob": "603b5bf4023d4e18db7065a46bbb61dcf1bd89ba",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/MultiShotDamageHandle.as",
+      "sha256": "5d99556472a9af5a13a338bf1d60f3bd2c12e123a7f6c636281fa1bbf71af7db"
+    },
+    {
+      "bytes": 17478,
+      "frozen_blob": "eb937e4af4ef6a109946f7cd055872aa7f3db899",
+      "git_blob": "eb937e4af4ef6a109946f7cd055872aa7f3db899",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as",
+      "sha256": "4481805449cc52797f33e35b55efaa35d41f961b77efafa406e4f6489f366755"
+    },
+    {
+      "bytes": 22666,
+      "frozen_blob": "93d3a5fcffffcba5524d6d15b79eb1d961f57d2b",
+      "git_blob": "93d3a5fcffffcba5524d6d15b79eb1d961f57d2b",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageResult.as",
+      "sha256": "99d852320817bb463837077fd07692cb6b96efa99698666781f116c877b1533a"
+    },
+    {
+      "bytes": 3860,
+      "frozen_blob": "709982e581344a2fed17210e33dd389ce16703fe",
+      "git_blob": "709982e581344a2fed17210e33dd389ce16703fe",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as",
+      "sha256": "a4f3738abcc82c65906a1d83bb62caac5a8cf94df111fbd323bb0eb933cfb202"
+    },
+    {
+      "bytes": 14334,
+      "frozen_blob": "2d03f2b83c9d41b8f61619d0623943d00bcb373e",
+      "git_blob": "2d03f2b83c9d41b8f61619d0623943d00bcb373e",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/arki/render/ChainVisualBridge.as",
+      "sha256": "1e5a3497358d4e7573f4be33aaaba0c8d00070cd28937aee27e839986e3ff14d"
+    },
+    {
+      "bytes": 5986,
+      "frozen_blob": "5deaf093367c4807017356d4f1106ca06262e451",
+      "git_blob": "5deaf093367c4807017356d4f1106ca06262e451",
+      "matches_freeze": true,
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c"
+    },
+    {
+      "bytes": 1368,
+      "frozen_blob": "e22c3252ef85dff4a462cdb7a4de80e3a27f0e57",
+      "git_blob": "e22c3252ef85dff4a462cdb7a4de80e3a27f0e57",
+      "matches_freeze": true,
+      "path": "scripts/run-vertical-pierce-coverage-tests.ps1",
+      "sha256": "07ff28955fa51b2f048726cab30f29365fa63e4a5bc91dc950270ec8e30c00dc"
+    },
+    {
+      "bytes": 7813,
+      "frozen_blob": "34e84a76ffffd686f88cc3ea412efd60ae4594d1",
+      "git_blob": "34e84a76ffffd686f88cc3ea412efd60ae4594d1",
+      "matches_freeze": true,
+      "path": "scripts/run-shotgun-pattern-tests.ps1",
+      "sha256": "1ef4d3b27423acdbca0f1130ab3bfe7af5733b2bc7bbf6409f99c6e70197138a"
+    },
+    {
+      "bytes": 3064,
+      "frozen_blob": "5d5a0c3ae39403cc17c595f8f6604d61344a5a8f",
+      "git_blob": "5d5a0c3ae39403cc17c595f8f6604d61344a5a8f",
+      "matches_freeze": true,
+      "path": "scripts/run-chain-aggregate-tests.ps1",
+      "sha256": "5ee8d5e2915b9ddf6db108effec9f3d972c95c5def72f1b4af745c613731893c"
+    },
+    {
+      "bytes": 43366,
+      "frozen_blob": "25ba3cdbd6e991454f866fe0d169480accf350f2",
+      "git_blob": "25ba3cdbd6e991454f866fe0d169480accf350f2",
+      "matches_freeze": true,
+      "path": "scripts/test-runners/run-focused-testloader.ps1",
+      "sha256": "bae49b1f3f75eb52c08291d5abdfd2cb08a3d8063627b9f3a745a7a9c62a145d"
+    }
+  ],
+  "source_commit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+  "source_inputs_match_freeze": true,
+  "source_policy": "Repository is read only; source files are fingerprinted.",
+  "source_tree": "cae7209853c8cb1e0bd8c1b9415406b70ad7a606",
+  "tool_version": "cfn489-r0r5-1.0"
+}

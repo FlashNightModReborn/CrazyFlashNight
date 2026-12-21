@@ -1,0 +1,275 @@
+{
+  "cases": [
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.0,
+      "discrete_center_count": 5,
+      "n": 5,
+      "source_estimate": 5.0,
+      "target_normal_window": [
+        -25,
+        25
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": -0.25,
+      "discrete_center_count": 1,
+      "n": 5,
+      "source_estimate": 0.75,
+      "target_normal_window": [
+        -5,
+        5
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.3,
+      "discrete_center_count": 0,
+      "n": 5,
+      "source_estimate": 0.3,
+      "target_normal_window": [
+        3,
+        7
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.007500000000000062,
+      "discrete_center_count": 1,
+      "n": 5,
+      "source_estimate": 1.0075,
+      "target_normal_window": [
+        -20,
+        -19.9
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.007500000000000062,
+      "discrete_center_count": 1,
+      "n": 5,
+      "source_estimate": 1.0075,
+      "target_normal_window": [
+        19.9,
+        20
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.0,
+      "discrete_center_count": 12,
+      "n": 12,
+      "source_estimate": 12.0,
+      "target_normal_window": [
+        -25,
+        25
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.5,
+      "discrete_center_count": 2,
+      "n": 12,
+      "source_estimate": 2.5,
+      "target_normal_window": [
+        -5,
+        5
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.0,
+      "discrete_center_count": 1,
+      "n": 12,
+      "source_estimate": 1.0,
+      "target_normal_window": [
+        3,
+        7
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.025000000000000355,
+      "discrete_center_count": 1,
+      "n": 12,
+      "source_estimate": 1.0250000000000004,
+      "target_normal_window": [
+        -20,
+        -19.9
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.025000000000000355,
+      "discrete_center_count": 1,
+      "n": 12,
+      "source_estimate": 1.0250000000000004,
+      "target_normal_window": [
+        19.9,
+        20
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.0,
+      "discrete_center_count": 64,
+      "n": 64,
+      "source_estimate": 64.0,
+      "target_normal_window": [
+        -25,
+        25
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": -0.5,
+      "discrete_center_count": 16,
+      "n": 64,
+      "source_estimate": 15.5,
+      "target_normal_window": [
+        -5,
+        5
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.20000000000000018,
+      "discrete_center_count": 6,
+      "n": 64,
+      "source_estimate": 6.2,
+      "target_normal_window": [
+        3,
+        7
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.15500000000000225,
+      "discrete_center_count": 1,
+      "n": 64,
+      "source_estimate": 1.1550000000000022,
+      "target_normal_window": [
+        -20,
+        -19.9
+      ]
+    },
+    {
+      "band": [
+        -20,
+        20
+      ],
+      "difference": 0.15500000000000225,
+      "discrete_center_count": 1,
+      "n": 64,
+      "source_estimate": 1.1550000000000022,
+      "target_normal_window": [
+        19.9,
+        20
+      ]
+    }
+  ],
+  "decision": "Reuse frame sampling/query-window separation and batch projection; do not attach the field alone or copy coeval-band density into delayed births.",
+  "dispatch": [
+    {
+      "group": "existing_horizontal_shotgun",
+      "horizontalPierce": false,
+      "path": "shotgun dedicated",
+      "polygon": false,
+      "shotCoverage": true,
+      "shotgun": true
+    },
+    {
+      "group": "existing_horizontal_pierce",
+      "horizontalPierce": true,
+      "path": "horizontal dedicated",
+      "polygon": false,
+      "shotCoverage": true,
+      "shotgun": false
+    },
+    {
+      "group": "vertical_only_assign_shotCoverage",
+      "horizontalPierce": false,
+      "path": "generic AABB overlapRatio=1",
+      "polygon": false,
+      "shotCoverage": true,
+      "shotgun": false
+    }
+  ],
+  "evidence": "OFFLINE_SOURCE_ARITHMETIC_ONLY",
+  "kinetic_curves": [
+    {
+      "distance": 150,
+      "n": 12,
+      "source_cover_before_rounding": 12,
+      "speed": 50
+    },
+    {
+      "distance": 300,
+      "n": 12,
+      "source_cover_before_rounding": 12,
+      "speed": 50
+    },
+    {
+      "distance": 450,
+      "n": 12,
+      "source_cover_before_rounding": 10.572687224669604,
+      "speed": 50
+    },
+    {
+      "distance": 900,
+      "n": 12,
+      "source_cover_before_rounding": 6.629834254143646,
+      "speed": 50
+    }
+  ],
+  "limits": [
+    "Covers countBetween and kinetic arithmetic, not whole horizontal collision/damage.",
+    "No conclusion on production horizontal error rate.",
+    "Existing 13/27 and slow-residence/overshoot assertions remain in production, native regression NOT_RUN."
+  ],
+  "native": "NOT_RUN",
+  "source": "HorizontalShotCoverage.as:42-171; BulletQueueProcessor.as:3313-3359,3569-3686"
+}

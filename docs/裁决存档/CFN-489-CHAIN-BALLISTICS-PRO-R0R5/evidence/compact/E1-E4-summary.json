@@ -1,0 +1,391 @@
+{
+  "E1_paired_summary": {
+    "denominator": 256,
+    "cross_z_shot_contact": {
+      "4": 256,
+      "5": 256,
+      "9": 0
+    },
+    "same_z_shot_contact": {
+      "4": 256,
+      "5": 256,
+      "9": 256
+    },
+    "short_both_hit_long_misses": 256,
+    "warning": "Synthetic paired shots; not a player miss-rate estimate. Random stream dedicated to unit angles/jitter, excludes factory init side effects."
+  },
+  "E2": [
+    {
+      "mode": "manual",
+      "dx": 600.0,
+      "dy": -300.0,
+      "projection": "ACCEPTED",
+      "zy_ratio": 0.0,
+      "fixed_angle": -26.56505117707799,
+      "rotation": -26.56505117707799,
+      "explicit_velocity": [
+        50.0,
+        -25.0
+      ],
+      "xmov_ymov": [
+        44.721359549995796,
+        -22.360679774997898
+      ],
+      "old_local_step": 44.721359549995796,
+      "new_local_projection": [
+        55.90169943749474,
+        0.0
+      ],
+      "actual_displacement": 55.90169943749474,
+      "nativeAdvance": 44.721359549995796,
+      "old_world_displacement": [
+        40.0,
+        -20.0
+      ],
+      "drift_per_old_step": 11.180339887498945,
+      "only_truthy_gate_fix_sufficient": false
+    },
+    {
+      "mode": "manual",
+      "dx": 600,
+      "dy": 0,
+      "projection": "ACCEPTED",
+      "zy_ratio": 0.0,
+      "fixed_angle": 0.0,
+      "rotation": 0.0,
+      "explicit_velocity": [
+        50.0,
+        0.0
+      ],
+      "xmov_ymov": [
+        50.0,
+        0.0
+      ],
+      "old_local_step": 50.0,
+      "new_local_projection": [
+        50.0,
+        0.0
+      ],
+      "actual_displacement": 50.0,
+      "nativeAdvance": 50.0,
+      "old_world_displacement": [
+        50.0,
+        0.0
+      ],
+      "drift_per_old_step": 0.0,
+      "only_truthy_gate_fix_sufficient": true
+    },
+    {
+      "mode": "auto",
+      "dx": 600,
+      "dy": -300,
+      "projection": "ACCEPTED",
+      "zy_ratio": 1,
+      "fixed_angle": 0.0,
+      "rotation": 333.434948822922,
+      "explicit_velocity": [
+        50.0,
+        -25.0
+      ],
+      "xmov_ymov": [
+        50.0,
+        0.0
+      ],
+      "old_local_step": 50.0,
+      "new_local_projection": [
+        55.90169943749474,
+        1.4210854715202004e-14
+      ],
+      "actual_displacement": 55.90169943749474,
+      "nativeAdvance": 50.0,
+      "old_world_displacement": [
+        44.72135954999579,
+        -22.36067977499791
+      ],
+      "drift_per_old_step": 5.901699437494742,
+      "only_truthy_gate_fix_sufficient": false
+    },
+    {
+      "mode": "auto",
+      "dx": 600,
+      "dy": 0,
+      "projection": "ACCEPTED",
+      "zy_ratio": 0,
+      "fixed_angle": 0.0,
+      "rotation": 0.0,
+      "explicit_velocity": [
+        50.0,
+        0.0
+      ],
+      "xmov_ymov": [
+        50.0,
+        0.0
+      ],
+      "old_local_step": 50.0,
+      "new_local_projection": [
+        50.0,
+        0.0
+      ],
+      "actual_displacement": 50.0,
+      "nativeAdvance": 50.0,
+      "old_world_displacement": [
+        50.0,
+        0.0
+      ],
+      "drift_per_old_step": 0.0,
+      "only_truthy_gate_fix_sufficient": true
+    },
+    {
+      "mode": "manual",
+      "dx": 0,
+      "dy": -300,
+      "projection": "ACCEPTED",
+      "zy_ratio": 0,
+      "fixed_angle": -90.0,
+      "rotation": -90.0,
+      "explicit_velocity": [
+        0.0,
+        -50.0
+      ],
+      "xmov_ymov": [
+        3.061616997868383e-15,
+        -50.0
+      ],
+      "old_local_step": 3.061616997868383e-15,
+      "new_local_projection": [
+        50.0,
+        -3.061616997868383e-15
+      ],
+      "actual_displacement": 50.0,
+      "nativeAdvance": 3.061616997868383e-15,
+      "old_world_displacement": [
+        1.8746997283273221e-31,
+        -3.061616997868383e-15
+      ],
+      "drift_per_old_step": 50.0,
+      "only_truthy_gate_fix_sufficient": false
+    },
+    {
+      "mode": "auto",
+      "dx": 0,
+      "dy": -300,
+      "projection": "ACCEPTED",
+      "zy_ratio": 1,
+      "fixed_angle": 0.0,
+      "rotation": 0.0,
+      "explicit_velocity": [
+        0.0,
+        -50.0
+      ],
+      "xmov_ymov": [
+        50.0,
+        0.0
+      ],
+      "old_local_step": 50.0,
+      "new_local_projection": [
+        0.0,
+        -50.0
+      ],
+      "actual_displacement": 50.0,
+      "nativeAdvance": 50.0,
+      "old_world_displacement": [
+        50.0,
+        0.0
+      ],
+      "drift_per_old_step": 0.0,
+      "only_truthy_gate_fix_sufficient": false
+    },
+    {
+      "mode": "manual",
+      "dx": -600,
+      "dy": 300,
+      "projection": "ACCEPTED",
+      "zy_ratio": 0,
+      "fixed_angle": 153.434948822922,
+      "rotation": 153.434948822922,
+      "explicit_velocity": [
+        -50.0,
+        25.0
+      ],
+      "xmov_ymov": [
+        -44.721359549995796,
+        22.360679774997905
+      ],
+      "old_local_step": 44.721359549995796,
+      "new_local_projection": [
+        55.90169943749475,
+        7.105427357601002e-15
+      ],
+      "actual_displacement": 55.90169943749474,
+      "nativeAdvance": 44.721359549995796,
+      "old_world_displacement": [
+        -40.0,
+        20.000000000000007
+      ],
+      "drift_per_old_step": 11.180339887498945,
+      "only_truthy_gate_fix_sufficient": false
+    },
+    {
+      "mode": "manual",
+      "pose_allowed": false,
+      "projection": "REJECTED_BEFORE_FACTORY"
+    }
+  ],
+  "E3": [
+    {
+      "case": "E3",
+      "target_present": false,
+      "post_move_empty": false,
+      "retire_frame": 10,
+      "born": 5
+    },
+    {
+      "case": "E3",
+      "target_present": true,
+      "post_move_empty": false,
+      "retire_frame": 3,
+      "born": 2
+    },
+    {
+      "case": "E3",
+      "target_present": false,
+      "post_move_empty": true,
+      "retire_frame": 3,
+      "born": 2
+    },
+    {
+      "case": "E3",
+      "target_present": true,
+      "post_move_empty": true,
+      "retire_frame": 3,
+      "born": 2
+    }
+  ],
+  "E4_checks": [
+    {
+      "name": "E3 baseline empty retires10 born5",
+      "passed": true
+    },
+    {
+      "name": "E3 baseline irrelevant target retires3 born2",
+      "passed": true
+    },
+    {
+      "name": "E3 local post-move patch removes candidate dependence",
+      "passed": true
+    },
+    {
+      "name": "E3 no target actual interaction",
+      "passed": true
+    },
+    {
+      "name": "E4 formula four",
+      "passed": true
+    },
+    {
+      "name": "E4 right near wins",
+      "passed": true
+    },
+    {
+      "name": "E4 left far wins",
+      "passed": true
+    },
+    {
+      "name": "E4 postcheck overshoots one",
+      "passed": true
+    },
+    {
+      "name": "E4 direction fixes mirror without silently clipping",
+      "passed": true
+    },
+    {
+      "name": "E4 enumeration invariant after authoritative sorting",
+      "passed": true
+    },
+    {
+      "name": "C10 allMISS still charged",
+      "passed": true
+    },
+    {
+      "name": "C10 allMISS actual events zero and shield called",
+      "passed": true
+    },
+    {
+      "name": "E4 whole-shot reaches12 alive",
+      "passed": true
+    },
+    {
+      "name": "E4 whole-shot retires8 at16",
+      "passed": true
+    }
+  ],
+  "C10": [
+    {
+      "label": "all_miss",
+      "judged": 4,
+      "actual": 0,
+      "hp_loss": 0,
+      "hit_events": 0,
+      "legacy_hooks": 0,
+      "shield_calls": 1,
+      "shield_input": 0,
+      "accounting": "hitCount+=4"
+    },
+    {
+      "label": "shield_absorbs_all",
+      "judged": 4,
+      "actual": 4,
+      "hp_loss": 0,
+      "hit_events": 1,
+      "legacy_hooks": 1,
+      "shield_calls": 1,
+      "shield_input": 400,
+      "accounting": "hitCount+=4"
+    },
+    {
+      "label": "partial_shield_break",
+      "judged": 4,
+      "actual": 4,
+      "surrogate_hp_loss": 150,
+      "surrogate_shield_before": 250,
+      "surrogate_shield_after": 0,
+      "hit_events": 1,
+      "legacy_hooks": 1,
+      "shield_calls": 1,
+      "accounting": "hitCount+=4"
+    },
+    {
+      "label": "low_hp_kill",
+      "judged": 1,
+      "actual": 1,
+      "surrogate_hp_loss": 50,
+      "hit_events": 1,
+      "legacy_hooks": 1,
+      "kill_events": 1,
+      "enemyKilled_events": 1,
+      "accounting": "hitCount+=1; B=hp/per-segment clamps n"
+    },
+    {
+      "label": "invulnerable_NULL",
+      "judged": 1,
+      "actual": 0,
+      "hp_loss": 0,
+      "hit_events": 1,
+      "legacy_hooks": 0,
+      "shield_calls": 0,
+      "accounting": "DamageResult.NULL inherits reset actualScatterUsed=1; BQP unconditionally charges 1 before NULL classification; legacy geometric hit retained"
+    },
+    {
+      "label": "added_damage",
+      "status": "NOT_MODELED",
+      "reason": "production attribute, crit, poison and added-damage handles remain native authority; geometry must not equate event count to segment count"
+    }
+  ],
+  "native": "NOT_RUN",
+  "unobserved": [
+    "CS6/FP20 NOT_RUN",
+    "real custom shields/poison/extra damage NOT_RUN",
+    "MC load/update order NOT_RUN",
+    "cancellation bounce integration NOT_RUN"
+  ]
+}
