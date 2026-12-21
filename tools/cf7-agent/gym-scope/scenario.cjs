@@ -187,6 +187,7 @@ async function scenario(call, slot, report, record, variant) {
       );
     }
     span.ledger = await collect(before, (offset) => call('combat_hit_ledger', { offset, limit: 100 }));
+    span.ledgerPage = await ledger(100);
     // The near sample is diagnostic. A zero delta must stay visible for #532.
     span.contact = span.ledger.segments > 0 ? 'POSITIVE_DAMAGE' : 'NO_POSITIVE_DAMAGE';
     if (!near) assert(span.ledger.segments > 0, 'no positive new bag damage');
@@ -202,7 +203,7 @@ async function scenario(call, slot, report, record, variant) {
     await phase('off', false, 0, false, 194);
     await sleep(1700);
     const seq =
-      report.profile === 'short'
+      report.profile === 'short' || report.profile === 'crit'
         ? [['expiry', 0, false, 423]]
         : [
             ['expiry', 0, false, 423],
