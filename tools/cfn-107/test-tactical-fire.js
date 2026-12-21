@@ -29,7 +29,7 @@ function setup(options={}){
  const samples={valid:true,x:500,y:-75,revocations:[],owners:[],targets:[]};
  c.ServerManager={instance:{sampleWorldAim(owner,world,out){samples.owners.push(owner);if(!samples.valid)return false;Object.assign(out,{x:samples.x,y:samples.y,pointerEpoch:5,geometryVersion:2,sequence:4,lastReleaseSequence:samples.lastReleaseSequence,trigger:samples.trigger||0,secondary:samples.secondary||0,turn:samples.turn||0});return true;},revokeWorldAim(owner){samples.revocations.push(owner);}}};
  c.TargetCacheManager.getCachedEnemy=()=>samples.targets;
- for(const [name,folder] of [['StageReturnFlow','arki/scene/'],['UnitUtil','arki/unit/'],['GunRigPolicy','arki/unit/Action/Shoot/'],['GunPoseMath','arki/unit/Action/Shoot/'],['TacticalAimController','arki/unit/Action/Shoot/']])loadClass(c,path.join(ROOT,PREFIX,folder,name+'.as'),name,['Matrix']);
+ for(const [name,folder] of [['StageReturnFlow','arki/scene/'],['UnitUtil','arki/unit/'],['GunRigPolicy','arki/unit/Action/Shoot/'],['GunPoseMath','arki/unit/Action/Shoot/'],['AimPointResolver','arki/unit/Action/Shoot/'],['TacticalAimController','arki/unit/Action/Shoot/']])loadClass(c,path.join(ROOT,PREFIX,folder,name+'.as'),name,['Matrix']);
  c.org.flashNight.arki.unit.Action.Shoot.TacticalAimController=c.TacticalAimController;
  const f=e.fixture(options),{u,m}=f;
  u.兵种="主角-男";r.gameworld[r.控制目标]=u;
@@ -610,6 +610,56 @@ test('scope auto freezes ordinary grenade and vertical machine gun depth and rel
   const e=setup();e.m.子弹属性.子弹种类=type;e.f.start();
   eq(e.emissions[0].__tacticalDepth,undefined);ok(Number.isFinite(e.emissions[0].速度X));
  }
+});
+test('scope selected area drives reticle, pose and shot without caching a same-frame replacement',()=>{
+ const e=setup(),{u,m,c,r,target}=e,s=e.begin(),a=c.TacticalAimController,tip=u.自瞄特效;
+ const p=m.子弹属性;Object.assign(p,{子弹种类:'纵向机枪联弹-次级穿刺子弹',shootX:0,shootY:200,shootZ:194,子弹速度:50});
+ Object.assign(target,{_x:90,_y:420,Z轴坐标:420,浮空高度:45});
+ let reads=0,rect={xMin:110,xMax:140,yMin:315,yMax:364};
+ target.area={getRect(w){eq(w,r.gameworld);reads++;return rect;}};
+ target.aabbCollider={left:-300,right:-260,top:-100,bottom:5};
+ ok(s.placeScopeReticle(u,tip,target));eq([tip._x,tip._y],[114,319]);
+ const pose={};ok(a.samplePoint(u,m,'长枪',pose));eq([pose.worldX,pose.worldY,pose.worldZ],[114,319,420]);
+ c.WeaponFireCore.applyAimingLogic(u,'长枪',p,null);
+ const snap=p.__tacticalDepth;eq([snap.originalZ,snap.z,snap.scopeGun,p.shootZ],[194,420,true,194]);
+ close(snap.frames*p.速度X,114,'actual X');close(snap.frames*p.速度Y,119,'actual Y');eq(reads,3);
+ rect={xMin:90,xMax:150,yMin:300,yMax:410};
+ ok(a.samplePoint(u,m,'长枪',pose));eq([pose.worldX,pose.worldY],[90,300],'keep exact edge');
+ const other={...target,_x:200,_y:350,Z轴坐标:350,area:{getRect(){return {xMin:216,xMax:220,yMin:310,yMax:318};}}};
+ r.gameworld.target=other;ok(a.samplePoint(u,m,'长枪',pose));eq([pose.worldX,pose.worldY],[217,312]);
+ eq(snap.z,420);other.hp=0;eq(a.samplePoint(u,m,'长枪',pose),false);
+ a.end(u);eq(s.placeScopeReticle(u,tip,target),false);
+});
+test('geometry fallback, horizontal Z freeze and safe muzzle direction are independent',()=>{
+ const e=setup(),{u,c,target}=e,s=e.begin(),a=c.TacticalAimController;
+ let box={xMin:130,xMax:170,yMin:196,yMax:270};
+ Object.assign(target,{_x:150,_y:270,Z轴坐标:270,area:{getRect(){return box;}}});
+ const p={子弹种类:'普通子弹',shootX:0,shootY:200,shootZ:300,子弹速度:50,Z轴攻击范围:25};
+ const fire=()=>c.WeaponFireCore.applyAimingLogic(u,'长枪',p,null);
+ fire();eq(s.lockPoint.worldY,200);eq(p.ZY比例,6);eq(p.__tacticalDepth,undefined);
+ p.shootZ=280;fire();eq(p.速度Y,0);eq(p.ZY比例,0);
+ box={xMin:-60,xMax:-20,yMin:150,yMax:270};fire();eq(p.速度X,50);
+ for(const bad of [{},{xMin:0,xMax:0,yMin:0,yMax:1},{xMin:0,xMax:Infinity,yMin:0,yMax:1}]){
+  box=bad;const q=a.scopePoint(u,target,p);eq([q.adjusted,q.worldX,q.worldY],[false,150,195]);
+ }
+ box={xMin:170,xMax:190,yMin:100,yMax:200};target.中心高度=NaN;
+ const q=a.scopePoint(u,target,p);eq([q.adjusted,q.worldX,q.worldY],[true,180,150]);
+ target.Z轴坐标=NaN;eq(a.scopePoint(u,target,p),null);
+});
+test('scope independent opt-outs leave manual aim and special emitters alone',()=>{
+ const e=setup(),{u,m,c,target}=e,s=e.begin(),a=c.TacticalAimController;
+ const p=m.子弹属性;Object.assign(p,{子弹种类:'纵向机枪联弹-加强普通子弹',shootX:0,shootY:200,shootZ:194});
+ let reads=0;Object.assign(target,{_x:90,_y:420,Z轴坐标:420,area:{getRect(){reads++;return {xMin:110,xMax:140,yMin:315,yMax:364};}}});
+ const fire=()=>c.WeaponFireCore.applyAimingLogic(u,'长枪',p,null);
+ s.constrainPoint=false;fire();eq(p.__tacticalDepth.scopeGun,true);eq(reads,0);
+ s.clipLowMuzzle=false;s.constrainPoint=true;fire();eq(reads,1);eq(p.__tacticalDepth.scopeGun,undefined);
+ for(const kind of ['榴弹','纵向联弹-普通子弹','横向机枪联弹-普通子弹','追踪弹','火箭弹']){
+  p.子弹种类=kind;fire();eq(reads,1);eq(p.__tacticalDepth?.scopeGun,undefined);
+ }
+ p.子弹种类='普通子弹';a.setMouseAim(u,true);
+ const out={};ok(a.samplePoint(u,m,'长枪',out));eq(out.source,'mouse-corridor');eq(reads,1);
+ e.samples.valid=false;eq(a.manualShotPoint(u,m,'长枪'),null);eq(reads,1,'manual probe skips discarded auto point');
+ u.buffManager.getBuffById=()=>({});eq(a.scopePoint(u,target,p),null);eq(reads,1);
 });
 test('authored fixed barrel bypasses scope and never consumes manual pointer',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const p={固定枪口方向:true,速度X:5,速度Y:6,ZY比例:7,Z偏移:8,fixedRotation:123};

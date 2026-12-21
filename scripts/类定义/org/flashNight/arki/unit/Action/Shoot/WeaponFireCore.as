@@ -323,22 +323,45 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             // 2026-12-03 修复：显式判空。目标名失效/被覆盖时此前靠 undefined.hp>0 隐式降级，
             // 现显式走重置分支，语义一致且防御明确。
             if (target != null && target.hp > 0) {
-                var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
-                var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
-                    ? Number(target.身高) / 175 : 1;
-                if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
-                var aimY:Number = target._y - defaultHeight;
+                var vertical:Boolean = bulletProps.子弹种类.indexOf("纵向机枪联弹-") == 0;
+                var session:Object = owner.__tacticalAimSession;
+                var lock:Object = session!=null && session.scope!=null
+                    ? TacticalAimController.scopePoint(owner,target,bulletProps) : null;
+                var aimX:Number = target._x;
+                var aimY:Number;
                 var aimZ:Number = Number(target.Z轴坐标);
-                if (!projectAimPoint(bulletProps, target._x, aimY, aimZ)) {
+                if (lock!=null) {
+                    aimX=lock.worldX; aimY=lock.worldY;
+                    // 只在真实枪口已知后检查。普通弹近水平会冻结 Z，不能新引入跨 Z 拒绝。
+                    if (lock.adjusted && isFinite(lock.legacyX) && isFinite(lock.legacyY)) {
+                        var oldDX:Number=lock.legacyX-bulletProps.shootX;
+                        var newDX:Number=aimX-bulletProps.shootX;
+                        if ((oldDX!=0 && oldDX*newDX<=0) || (newDX==0 && aimY==bulletProps.shootY)
+                                || (!vertical && Math.abs(aimY-bulletProps.shootY)<1
+                                && Math.abs(lock.legacyY-bulletProps.shootY)>=1
+                                && Math.abs(aimZ-bulletProps.shootZ)>=(bulletProps.Z轴攻击范围 || 50))) {
+                            aimX=lock.legacyX; aimY=lock.legacyY;
+                        }
+                    }
+                } else {
+                    var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
+                    var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
+                        ? Number(target.身高) / 175 : 1;
+                    if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
+                    aimY = target._y - defaultHeight;
+                }
+                if (!projectAimPoint(bulletProps, aimX, aimY, aimZ)) {
                     resetAimingProperties(bulletProps);
-                } else if ((bulletProps.子弹种类 == "榴弹" || bulletProps.子弹种类.indexOf("纵向机枪联弹-") == 0)
+                } else if ((bulletProps.子弹种类 == "榴弹" || vertical)
                         && bulletProps.子弹速度 > 0
                         && isFinite(bulletProps.shootZ) && isFinite(aimZ)) {
                     // 榴弹含重力，纵向机枪补弹期会复位 Y。两者均以本发主轴时间描述纵深。
-                    var ticks:Number = Math.max(Math.abs(target._x - bulletProps.shootX),
+                    var ticks:Number = Math.max(Math.abs(aimX - bulletProps.shootX),
                         Math.abs(aimY - bulletProps.shootY)) / bulletProps.子弹速度;
                     bulletProps.__tacticalDepth = {frames:ticks, z:aimZ, originalZ:bulletProps.shootZ,
                         step:(aimZ - bulletProps.shootZ) / ticks, ground:false, automatic:true};
+                    if (vertical && lock!=null && session.clipLowMuzzle && bulletProps.shootY>bulletProps.shootZ)
+                        bulletProps.__tacticalDepth.scopeGun=true;
                     bulletProps.__tacticalProjection = true;
                 }
             } else {
