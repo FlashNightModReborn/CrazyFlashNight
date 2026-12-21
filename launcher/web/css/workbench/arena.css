@@ -727,8 +727,6 @@
     border-top: 1px solid rgba(var(--arena-white-rgb),0.08);
     text-align: center;
 }
-.arena-blood-heading b { color: rgb(var(--arena-red-rgb)); letter-spacing: 1px; }
-.arena-blood-heading span { color: var(--arena-text-dim); font-size: 10px; white-space: nowrap; }
 .arena-blood-wins strong {
     color: rgb(var(--arena-warm-text-rgb));
     font-size: 17px;
@@ -743,7 +741,6 @@
     line-height: 1.15;
     white-space: nowrap;
 }
-.arena-blood-wins small { color: var(--arena-text-dim); font-size: 10px; font-weight: 500; }
 .arena-blood-status { display: none; }
 /* ── 右侧档次分割线：血标档次章头，承接左侧血槽横向视向 ── */
 .arena-blood-tier-separator {
