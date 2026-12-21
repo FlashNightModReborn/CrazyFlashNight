@@ -5,6 +5,7 @@ import org.flashNight.arki.component.Damage.*;
 import org.flashNight.arki.component.Collider.ColliderFactoryRegistry;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.bullet.Factory.BulletFactory;
+import org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;
 import org.flashNight.arki.bullet.BulletComponent.Utils.ShootingAngleCalculator;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor;
 import org.flashNight.arki.bullet.BulletComponent.Chain.*;
@@ -218,10 +219,96 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
                 trace("[COVERAGE_RESULT] case="+current.label+" emissions="+current.emissions+" cannonCount="+diag.cannonCount+" settlements="+current.events+" totalSegments="+current.segments+" totalDamage="+current.damage+" hpLoss="+(10000000-enemy.hp)+" maxUnits="+current.maxUnits);
                 check(current.polygonObserved===(!current.unaffected),current.label+" coverage path selection");
                 results[current.label]={segments:current.segments,events:current.events,damage:current.damage};
+                if(index==cases.length-1)verifyGuns();
                 cleanupCase();index++;
                 if(index<cases.length)beginCase();else{verifyCrossCases();finish();}
             }
         }catch(error:Error){check(false,"tick "+error);finish();}
+    }
+    // #489 复用真弹库和属性解析。仅冻结枪口、计划、靶与散射抽样，不旁路工厂和伤害队列。
+    private static function gunCase(dx:Number, dz:Number, height:Number, period:Number,
+            unitType:String, pointGround:Boolean, empty:Boolean, scenario:String):Void {
+        var label:String="mg-"+unitType+"-"+dx+"-"+dz+"-"+height+"-"+period+"-"+pointGround+"-"+empty;
+        if(scenario!=undefined)label+="-"+scenario;
+        hero.方向=dx<0 ? "左" : "右";
+        hero.攻击目标=enemy._name;
+        hero.自瞄中=true;
+        enemy._x=dx; enemy._y=enemy.Z轴坐标=200+dz;
+        enemy.中心高度=height;
+        enemy.aabbCollider.updateFromUnitArea(enemy);
+        var box:Object=enemy.aabbCollider;
+        cacheRow=empty ? {data:[],leftValues:[],rightValues:[],rightMaxValues:[]}
+                       : {data:[enemy],leftValues:[box.left],rightValues:[box.right],rightMaxValues:[box.right]};
+        var props:Object={发射者:hero._name,是否为敌人:false,子弹种类:"纵向机枪联弹-"+unitType,子弹速度:50,霰弹值:5,
+            最小霰弹值:1,发射计划帧数:period,子弹散射度:0,武器扩散倍率:1,子弹威力:100,伤害类型:"真伤",命中率:100,
+            Z轴攻击范围:25,shootX:0,shootY:125,shootZ:200,角度偏移:0,击倒率:10};
+        if (pointGround) {
+            props.速度X=50; props.速度Y=25; props.ZY比例=0; props.Z偏移=200;
+            props.fixedRotation=Math.atan2(25,50)*180/Math.PI;
+            props.__tacticalDepth={frames:3,z:200,step:0,ground:true,x:150};
+        } else {
+            WeaponFireCore.applyAimingLogic(hero,"长枪",props,null);
+            check(props.__tacticalDepth.automatic===true,label+" automatic depth snapshot");
+        }
+        var angle:Number=ShootingAngleCalculator.calculate(props,hero);
+        BulletFactory.prepareBulletData(props,hero);
+        var b:Object=BulletFactory.createBullet(props,hero,angle);
+        var group:ChainGroup=b.chainGroup;
+        check(group.verticalGun && group.补弹分母==period,label+" actual vertical factory");
+        check(Math.abs(Math.sin(b._rotation*Math.PI/180)*group.axialAdvance-props.速度Y)<0.001,label+" heading and step");
+        if(unitType=="次级穿刺子弹")check(b.pierceLimit==15 && group.halfPierce==null,label+" full budget");
+        else check(group.halfPierce!=null && b.霰弹值==1,label+" half-pierce accrues by birth");
+        var before:Number=enemy.hp;
+        var framesRun:Number=0;
+        var first:Number=0;
+        while(framesRun<32 && !b.__chainDead){
+            _root.帧计时器.当前帧数++; framesRun++;
+            ChainUnitManager.tick(); BulletQueueProcessor.processQueue();
+            if(first==0 && b.hitCount>0)first=framesRun;
+        }
+        trace("[CFN489_GUN] case="+label+" first="+first+" segments="+b.hitCount+" hpLoss="+(before-enemy.hp)+" born="+group.count+" exit="+framesRun);
+        if(pointGround) {
+            check(framesRun==3 && group.count==2 && b.hitCount==0 && enemy.hp==before,label+" cursor endpoint independent of candidates");
+        } else if(scenario=="wall" || scenario=="beyond") {
+            check(first==0 && b.hitCount==0 && enemy.hp==before,label+" no contact past blocker or range");
+        } else {
+            check(first>0 && before>enemy.hp,label+" damage through authentic pipeline");
+            if(scenario=="thin")check(first==8 && b.hitCount==3,label+" skipped small target settled once");
+            if(unitType=="次级穿刺子弹" && Math.abs(dx)==300 && height==75 && period==9) {
+                check(first==10 && b.hitCount==4,label+" center contact, no duplicate payout");
+            }
+        }
+        check(b.__chainDead && ChainUnitManager.getActiveGroupCount()==0,label+" group reclaimed");
+        if(!b.__chainDead)b.removeMovieClip();
+    }
+    private static function verifyGuns():Void {
+        var old:Function=_root.随机偏移;
+        _root.随机偏移=function(span:Number):Number {return 0;};
+        var round:String="次级穿刺子弹";
+        gunCase(300,42,75,9,round,false,false);
+        gunCase(-300,42,75,9,round,false,false);
+        gunCase(300,-42,75,9,round,false,false);
+        gunCase(300,0,75,9,round,false,false);
+        gunCase(300,42,117,9,round,false,false); // 屏幕平射跨Z
+        gunCase(300,0,105,9,round,false,false);  // 同Z的斜射
+        gunCase(300,42,75,4,"加强普通子弹",false,false);
+        gunCase(300,42,75,5,"加强普通子弹",false,false);
+        gunCase(100,100,75,9,round,true,true);
+        gunCase(100,100,75,9,round,true,false);
+        enemy.area._xscale=36;
+        gunCase(300,0,75,4,round,false,false,"thin");
+        gunCase(-300,0,75,4,round,false,false,"thin");
+        enemy.area._xscale=100;
+        gunCase(950,0,75,9,round,false,false,"beyond");
+        var oldMap:Object=_root.collisionLayer;
+        var wall:MovieClip=shape(library,"testWall",135,100,22,240);
+        _root.collisionLayer=wall;
+        check(wall.hitTest(145,210,true) && !wall.hitTest(100,200,true),"test wall placement");
+        gunCase(300,42,75,9,round,false,false,"wall");
+        gunCase(95,14,75,9,round,false,false,"front");
+        _root.collisionLayer=oldMap;
+        wall.removeMovieClip();
+        _root.随机偏移=old;
     }
     private static function verifyCrossCases():Void {
         check(results["flat-far"].segments==results["epsilon-plus"].segments

@@ -402,6 +402,11 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletCancelQueueProcesso
     // 子弹处理方法
     // ========================================================================
 
+    private static function moveReflectedGun(b:Object):Void {
+        b._x += b.xmov;
+        b._y += b.ymov;
+    }
+
     /**
      * 处理子弹反弹
      *
@@ -422,6 +427,11 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletCancelQueueProcesso
         bullet.xmov = Math.cos(newRad) * speed;
         bullet.ymov = Math.sin(newRad) * speed;
         bullet._rotation = newRad * 180 / Math.PI;
+        // 转手后不再追随出射者的速度闭包、目镜深度或原地面倒计时。
+        if (bullet.chainGroup != null && bullet.chainGroup.verticalGun) {
+            bullet.chainGroup.resetGunPath(bullet, speed);
+            bullet.updateMovement = moveReflectedGun;
+        }
 
         // 安全获取阵营，防止newShooter临时失效
         var sh:MovieClip = _root.gameworld[newShooter];

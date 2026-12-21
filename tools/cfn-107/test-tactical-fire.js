@@ -593,10 +593,10 @@ test('same-point, near-tip and reversed manual shots keep keyboard trajectory wi
   }else{eq(p.速度X,30);eq(p.fixedRotation,0);eq(s.projectionCount,1);}
  }
 });
-test('scope auto freezes only ordinary grenade depth and releases the reusable gun template',()=>{
- for(const dz of [0,40,-40]){
+test('scope auto freezes ordinary grenade and vertical machine gun depth and releases the reusable gun template',()=>{
+ for(const type of ['榴弹','纵向机枪联弹-加强普通子弹','纵向机枪联弹-次级穿刺子弹'])for(const dz of [0,40,-40]){
   const e=setup(),p=e.m.子弹属性;
-  p.子弹种类='榴弹';e.u.Z轴坐标=300;e.target.Z轴坐标=300+dz;e.target._y=300+dz;
+  p.子弹种类=type;e.u.Z轴坐标=300;e.target.Z轴坐标=300+dz;e.target._y=300+dz;
   e.f.start();eq(e.emissions.length,1);
   const first=e.emissions[0],a=first.__tacticalDepth;
   ok(a);eq(a.ground,false);eq(a.z,300+dz);eq(a.originalZ,300);
@@ -606,7 +606,7 @@ test('scope auto freezes only ordinary grenade depth and releases the reusable g
   e.u.自瞄中=false;e.f.release();e.tick(10);e.f.start();
   eq(e.emissions.length,2);eq(e.emissions[1].__tacticalDepth,undefined);
  }
- for(const type of ['普通子弹','火箭弹','fm92刺弹炮弹','爆炎手里剑']){
+ for(const type of ['普通子弹','火箭弹','fm92刺弹炮弹','爆炎手里剑','纵向联弹-次级穿刺子弹','横向机枪联弹-加强普通子弹']){
   const e=setup();e.m.子弹属性.子弹种类=type;e.f.start();
   eq(e.emissions[0].__tacticalDepth,undefined);ok(Number.isFinite(e.emissions[0].速度X));
  }

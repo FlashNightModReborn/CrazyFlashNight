@@ -825,6 +825,45 @@ class org.flashNight.arki.bullet.BulletComponent.Collider.PolygonCollider extend
         _geometryDirty = true;
     }
 
+    // #489 平射时若两帧中心盒完全跨过窄靶，只在当前确有可见单元重叠时补一次。
+    // 只查已补齐的小组，不把长包围盒变成满额接触，也不重复支付已有首尾两帧。
+    public static function bridgeGunGap(g:ChainGroup, b:Object, box:Object, z:Number):Boolean {
+        if (g.depthSlope != 0 || g.单元体列表.length > 12 || b._x == g.原始坐标x
+                || (b._rotation != 0 && b._rotation != 180) || g.ma != g.rcos || g.md != g.rcos
+                || AABBCollider.zoneA != 1 || AABBCollider.zoneD != 1
+                || AABBCollider.zoneB != 0 || AABBCollider.zoneC != 0) return false;
+        var half:Number = g.盒固有半宽;
+        var bx:Number = b._x + AABBCollider.zoneTx;
+        var center:Number = bx + g.ma * (g.盒x + g.盒宽 * 0.5);
+        if (b.xmov > 0) {
+            if (center - half < box.right || center - b.xmov + half > box.left) return false;
+        } else {
+            if (center + half > box.left || center - b.xmov - half < box.right) return false;
+        }
+        var by:Number = b._y + AABBCollider.zoneTy;
+        var hh:Number = g.盒固有半高;
+        var best:Number = 0;
+        for (var i:Number = 0; i < g.单元体列表.length; i++) {
+            var u:Object = g.单元体列表[i];
+            var x:Number = bx + g.ma * u.x;
+            var l:Number = Math.max(x - half, box.left);
+            var r:Number = Math.min(x + half, box.right);
+            if (r <= l) continue;
+            var y:Number = by + g.md * u.y;
+            var top:Number = Math.max(y - hh, box.top + z);
+            var bottom:Number = Math.min(y + hh, box.bottom + z);
+            var area:Number = (r - l) * (bottom - top);
+            if (area > best) {
+                best = area;
+                result.overlapCenter.x = (l + r) * 0.5;
+                result.overlapCenter.y = (top + bottom) * 0.5;
+            }
+        }
+        if (!(best > 0)) return false;
+        result.overlapRatio = best / (4 * half * hh);
+        return true;
+    }
+
     /**
      * 从单位区域更新多边形的顶点。
      * @param unit 单位 MovieClip

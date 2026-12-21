@@ -77,7 +77,7 @@ if ($Calibration) {
   '(?m)^ShotgunCalibrationTest Tests Passed: [1-9][0-9]*\r?$',
   '(?m)^ShotgunCalibrationTest Tests Failed: 0\r?$',
   '(?m)^\[SHOTGUN_MOSSBERG_COVERAGE\] samples=32 bag=[1-9][0-9]* queen=[1-9][0-9]* widerPairs=[1-9][0-9]* rear=32\r?$',
-  '(?m)^\[SHOTGUN_CALIBRATION\] profiles=30 seeds=8 modes=2 groundModes=2 ages=rangeBounded targets=4 cases=[1-9][0-9]* ',
+  ('(?m)^\[SHOTGUN_CALIBRATION\] profiles={0} seeds=8 modes=2 groundModes=2 ages=rangeBounded targets=4 cases=[1-9][0-9]* ' -f $expectedProfiles),
   '(?m)^\[SHOTGUN_SPAS12_CURVE\] distance:segments=70:10,175:9,280:[0-9]+,420:[0-9]+,490:[0-9]+ choke490=[0-9]+ base490=[0-9]+\r?$'
  )
  $run.SuccessSummary='Paired old production time-decay oracle, actual pellet coverage, real damage/dodge/shield and finite distinct-target budget'

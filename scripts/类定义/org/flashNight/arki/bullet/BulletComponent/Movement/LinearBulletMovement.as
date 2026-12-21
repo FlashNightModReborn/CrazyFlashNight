@@ -85,7 +85,7 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
         target.Z轴坐标 = target._y * this._zyRatio + this._zOffset;
     }
 
-    /** 仅供手动瞄准。每个弹体单独计时，不修改散射弹群共用的发射快照。 */
+    /** 手动瞄准和机枪目镜的纵深快照。每个弹体单独计时。 */
     public function bindAimDepth(aim:Object, landAtCursor:Boolean):Void {
         this._aimDepth=aim;
         this._remaining=aim.frames;
@@ -95,6 +95,9 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
 
     private function updateWithAimDepth(target:MovieClip):Void {
         var aim:Object=this._aimDepth;
+        // 补弹复位后，父弹的地图探测从枪口重新起算。点地倒计时仍是整组硬终点。
+        if (!this._landAtCursor && target.chainGroup != null && target.chainGroup.verticalGun
+                && target._x == target.shootX && target._y == target.shootY) this._remaining=aim.frames;
         this._remaining-=1;
         if (this._remaining<=0 && this._landAtCursor) {
             // 落点可能在两次运动采样之间。跨过地面一缇，交给现役生命周期的严格 y>Z 检测。
