@@ -1471,9 +1471,10 @@
         this._clearBtn.disabled = blocked || !totalLines;
         this._commitBtn.disabled = blocked || !totalLines || insufficientFunds;
         this._commitBtn.classList.toggle('is-insufficient', insufficientFunds);
-        this._commitBtn.textContent = insufficientFunds ? '金币不足' : '完成交易';
+        this._commitBtn.textContent = insufficientFunds ? '金币不足' : (state.pendingConfirmation ? '确认出售' : '完成交易');
         this._commitBtn.title = insufficientFunds
-            ? ('净支出超出当前所持金币（差额 $' + (Math.abs(effectiveNet) - balanceVal).toLocaleString() + '）') : '';
+            ? ('净支出超出当前所持金币（差额 $' + (Math.abs(effectiveNet) - balanceVal).toLocaleString() + '）')
+            : (state.pendingConfirmation ? '按游戏核定价格出售' : '');
     };
     LiveTradeBar.prototype.destroy = function() {
         this._qtyMinus.removeEventListener('click', this._onMinus);

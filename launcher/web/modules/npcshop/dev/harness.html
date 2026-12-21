@@ -1393,11 +1393,57 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var commitsBeforeDrift=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
   var snapsBeforeDrift=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
   document.querySelector('[data-live-commit]').click();await wait();await wait();
-  ok('direct trade price drift blocks silent overcharge and refreshes snapshot',
+  ok('direct trade price drift preserves authoritative quote for explicit confirmation',
     __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeDrift
-      &&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapsBeforeDrift+1
+      &&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapsBeforeDrift
+      &&document.querySelector('[data-live-commit]').textContent==='确认出售'
+      &&document.querySelector('[data-live-trade-summary]').textContent.indexOf('200')>=0
       &&__toasts.some(function(t){return t.indexOf('报价已变化')>=0}));
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('confirming a drifted quote commits its exact trade token',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeDrift+1);
   catalog.find(function(item){return item.catalogIndex===1}).basePrice=origPrice1;
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  var unknownCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  var unknownSnapshotsBefore=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('unknown sale price exposes authoritative quote and a real confirm exit',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===unknownCommitsBefore
+      &&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===unknownSnapshotsBefore
+      &&document.querySelector('[data-live-commit]').textContent==='确认出售'
+      &&__lastTradePreviewResponse.sellTotal>0
+      &&__toasts.some(function(t){return t.indexOf('出售价格已核定')>=0}));
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('confirming unknown sale price commits and clears sold intent',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===unknownCommitsBefore+1
+      &&NpcShop.debugState().saleCount===0);
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  var mixedCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('mixed buy and unknown-price sale confirm settles both sides once',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===mixedCommitsBefore+1
+      &&__lastTrade.buyTotal>0&&__lastTrade.sellTotal>0
+      &&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0);
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  var staleQuoteText=document.querySelector('[data-live-commit]').textContent;
+  var staleCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  var stalePreviewsBefore=__sent.filter(function(m){return m.cmd==='tradePreview'}).length;
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  ok('editing draft after quote invalidates pending confirmation',
+    staleQuoteText==='确认出售'&&document.querySelector('[data-live-commit]').textContent==='完成交易');
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('edited draft requires a fresh preview instead of reusing the old quote',
+    __sent.filter(function(m){return m.cmd==='tradePreview'}).length===stalePreviewsBefore+1
+      &&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===staleCommitsBefore);
 
   Panels.close();
   var origBuyRate=buyRatePermille;

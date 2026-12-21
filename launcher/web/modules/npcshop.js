@@ -6,7 +6,7 @@ var NpcShop = (function() {
     var _state = null, _shopId = '', _busy = false;
     var _scaleHandle = null, _retryButton, _organizeHeaderBtn, _liveTradeBar = null, _helpButton, _helpAction;
     var _purchaseIntents = {}, _saleIntents = {}, _focusedIntent = null;
-    var _previewBusy = false, _previewEpoch = 0;
+    var _previewBusy = false, _previewEpoch = 0, _pendingDirectQuote = null;
     var _tooltipCache = {}, _tooltipScope = null;
     var _layoutMode = 'full', _densityController = null, _layoutToggle = null;
     var _spacePresenter = null, _spaceBusy = false, _spaceMutated = false, _spaceFromSettlement = false;
@@ -367,7 +367,7 @@ var NpcShop = (function() {
     function selectionCount(draft) { draft = draft || cartDraft(); return Object.keys(draft.purchases).length + Object.keys(draft.sales).length; }
     function inventoryWriteUnavailable() { return !_inventoryState.ready || !!_inventoryState.busyOwner || !!_inventoryState.refreshRequired; }
     function resetPreviewCycle() {
-        _previewEpoch++; _previewBusy = false;
+        _previewEpoch++; _previewBusy = false; _pendingDirectQuote = null;
     }
     function handlePreviewError(response, shortcut) {
         var error = String(response && response.error || 'invalid_response');
@@ -511,9 +511,16 @@ var NpcShop = (function() {
                 return;
             }
             if (drift) {
+                _pendingDirectQuote = {
+                    preview:preview,
+                    draftRev:draftRev,
+                    epoch:epoch,
+                    clearIntents:clearIntents,
+                    shortcutIntent:shortcutIntent
+                };
+                refreshControls();
                 toast(drift, 'warning');
                 cue('rejected');
-                refreshSnapshot(true);
                 return;
             }
             write('tradeCommit', {shopId:_shopId, expectedTradeToken:String(preview.tradeToken)}, function(response) {
@@ -526,7 +533,29 @@ var NpcShop = (function() {
             });
         });
     }
-    function quickDirectTrade() { if (selectionCount()) executeDirectTrade(selectionPayload(), true); }
+    function commitPendingDirectTrade() {
+        var pending = _pendingDirectQuote;
+        if (!pending || pending.epoch !== _previewEpoch || pending.draftRev !== _draftRevision
+                || _materialNavigation.isReturning() || _busy || _previewBusy
+                || _owner.needsReconcile || inventoryWriteUnavailable()) return;
+        _pendingDirectQuote = null;
+        _previewBusy = true; refreshControls();
+        write('tradeCommit', {shopId:_shopId, expectedTradeToken:String(pending.preview.tradeToken)}, function(response) {
+            _previewBusy = false;
+            if (!response.success) { refreshControls(); handleWriteError(response, !!pending.shortcutIntent, true); cue('rejected'); return; }
+            var trade = response.trade || {};
+            if (pending.clearIntents && pending.draftRev === _draftRevision) {
+                _purchaseIntents = {}; _saleIntents = {}; _focusedIntent = null; _draftRevision++;
+            }
+            applyState(response); refreshInventory();
+            toast('交易完成：购买 $' + Number(trade.buyTotal || 0).toLocaleString() + '，出售 $' + Number(trade.sellTotal || 0).toLocaleString(), 'success', {silent:true});
+            cue('success');
+        });
+    }
+    function quickDirectTrade() {
+        if (_pendingDirectQuote) { commitPendingDirectTrade(); return; }
+        if (selectionCount()) executeDirectTrade(selectionPayload(), true);
+    }
     function quickSingleTrade(kind, target, fromDblClick) {
         if (_materialNavigation.isReturning() || _busy || _previewBusy || _owner.needsReconcile || inventoryWriteUnavailable()) return;
         var key = kind === 'purchase' ? String(target && target.catalogIndex) : saleIdentity(target && target.viewId, target && target.slot);
@@ -675,6 +704,8 @@ var NpcShop = (function() {
     function handleError(response, opts) { var code = response && response.error; toast(NpcShopSecondaryPages.errorMessage(code), 'error', opts && opts.silent ? {code:code, domain:'npcshop', silent:true} : {code:code, domain:'npcshop'}); }
     function refreshControls() {
         if (!_shell) return;
+        if (_pendingDirectQuote && (_pendingDirectQuote.epoch !== _previewEpoch
+                || _pendingDirectQuote.draftRev !== _draftRevision)) _pendingDirectQuote = null;
         var returning = _materialNavigation.isReturning();
         var needsInventoryRetry = !!_inventoryState.refreshRequired;
         if (returning) _shell.setStatus('正在返回材料档案', 'loading');
@@ -693,7 +724,9 @@ var NpcShop = (function() {
             focused:ensureValidFocus(),
             balance:_state && _state.balance,
             buyRatePermille:_state && _state.buyRatePermille,
-            disabled:draftBlocked || inventoryWriteUnavailable()
+            disabled:draftBlocked || inventoryWriteUnavailable(),
+            preview:_pendingDirectQuote && _pendingDirectQuote.preview,
+            pendingConfirmation:!!_pendingDirectQuote
         });
         var rmBtns = _shell.getRoot().querySelectorAll('.npcshop-intent-remove');
         for (var rm = 0; rm < rmBtns.length; rm++) rmBtns[rm].disabled = draftBlocked;

@@ -917,11 +917,11 @@ var ArenaHarnessQA = (function() {
 
     function caseBloodProgression(api, host) {
         var thresholds = [
-            { wins: 0, cards: 2, public: 2, separators: 1 },
-            { wins: 2, cards: 4, public: 4, separators: 2 },
-            { wins: 5, cards: 8, public: 6, separators: 4 },
-            { wins: 10, cards: 10, public: 8, separators: 4 },
-            { wins: 20, cards: 12, public: 10, separators: 5 }
+            { wins: 0, cards: 2, public: 2, separators: 1, fillPercent: 0 },
+            { wins: 2, cards: 4, public: 4, separators: 2, fillPercent: 25 },
+            { wins: 5, cards: 8, public: 6, separators: 4, fillPercent: 50 },
+            { wins: 10, cards: 10, public: 8, separators: 4, fillPercent: 75 },
+            { wins: 20, cards: 12, public: 10, separators: 5, fillPercent: 100 }
         ];
         var sequence = Promise.resolve();
         thresholds.forEach(function(expected) {
@@ -949,6 +949,26 @@ var ArenaHarnessQA = (function() {
                 api.assert(gauge.getAttribute('aria-valuetext').indexOf(expected.wins + ' 胜') >= 0, '血槽应提供胜场无障碍文本');
                 var rail = gauge.querySelector('.arena-blood-rail');
                 api.assert(rail.clientHeight > rail.clientWidth * 2, '血槽应为纵向轨道');
+                api.assert(gauge.title && gauge.title.indexOf(expected.wins + ' / 20 胜') >= 0,
+                    '血槽应提供悬停详情 title（实际=' + gauge.title + '）');
+                var ticks = gauge.querySelectorAll('.arena-blood-tick');
+                api.assertEqual(ticks.length, 5, '血槽应展示 0/2/5/10/20 五档刻度节点');
+                api.assert(!!gauge.querySelector('.arena-blood-tick[data-hidden-gate="1"]'),
+                    '血槽应标注隐藏档解锁门槛刻度节点');
+                var fill = gauge.querySelector('.arena-blood-fill');
+                api.assert(!!fill && fill.style.height === expected.fillPercent + '%',
+                    '血槽填充应按四段等距映射（期望=' + expected.fillPercent + '%，实际=' + (fill && fill.style.height) + '）');
+                if (expected.fillPercent > 0) {
+                    var fillRect = fill.getBoundingClientRect();
+                    var railRect = rail.getBoundingClientRect();
+                    api.assert(Math.abs(fillRect.top - railRect.top) <= 2,
+                        '血槽填充应自上而下延伸（fill.top=' + fillRect.top + ', rail.top=' + railRect.top + '）');
+                }
+                var fontNodes = gauge.querySelectorAll('.arena-blood-heading b, .arena-blood-tier-badge, .arena-blood-tick em, .arena-blood-wins strong, .arena-blood-wins small');
+                for (var f = 0; f < fontNodes.length; f++) {
+                    var fontSize = parseFloat(getComputedStyle(fontNodes[f]).fontSize);
+                    api.assert(fontSize >= 10, '血槽文本字号必须 >= 10px（WB124）：' + fontNodes[f].textContent + '=' + fontSize);
+                }
                 var grid = document.getElementById('arena-grid');
                 var gridRect = grid.getBoundingClientRect();
                 var bloodRect = gauge.getBoundingClientRect();
@@ -1007,6 +1027,19 @@ var ArenaHarnessQA = (function() {
                     for (var c = 0; c < children.length; c++) tops[children[c].offsetTop] = true;
                     api.assert(Object.keys(tops).length > 2, '同档卡片应允许自然多行排列');
                     api.assert(grid.scrollHeight >= grid.clientHeight, '分档网格应保持纵向滚动容器');
+                    var compactBtn = document.querySelector('.item-grid-mode-option[data-layout-mode="compact"]');
+                    var fullBtn = document.querySelector('.item-grid-mode-option[data-layout-mode="full"]');
+                    var wasCompact = compactBtn && compactBtn.getAttribute('aria-pressed') === 'true';
+                    if (compactBtn && !wasCompact) {
+                        compactBtn.click();
+                        var compactGridRect = grid.getBoundingClientRect();
+                        var compactBloodRect = gauge.getBoundingClientRect();
+                        api.assert(compactBloodRect.right <= compactGridRect.left + 0.02,
+                            '紧凑态下血槽仍应位于左栏卡片网格左侧');
+                        api.assert(grid.scrollWidth <= grid.clientWidth + 1,
+                            '紧凑态下分档契约卡片与章头不得造成横向溢出');
+                        if (fullBtn) fullBtn.click();
+                    }
                 }
             });
         });

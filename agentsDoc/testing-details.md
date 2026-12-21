@@ -438,7 +438,7 @@ Host/SWF 必须由同一 immutable candidate 绑定同一 build identity/payload
 - `node tools/validate-item-sets.js`（文本冻结 66 套 / 327 件，待核；中心表 ID/名称/排序唯一、成员引用闭包、零成员/单成员拒绝）。
 - `node tools/validate-npc-shops.js`（文本冻结 35 NPC / 835 商品，待核）。
 - `node tools/test-item-filter.js`（含 `branchTree` 保留套装 order）。
-- `node tools/run-npcshop-harness.js`（文本现役 133/133 + `PG-MATERIAL-NAVIGATION` 23/23 + reduced SecondaryPage 2/2，待核）。
+- `node tools/run-npcshop-harness.js`（现役输出 100/100 + `PG-MATERIAL-NAVIGATION` 24/24 + reduced SecondaryPage 1/1）。
 - `node tools/run-kshop-harness.js`（文本现役 153/153 或 155/155，待核，以 runner 当前输出为准）。
 - `node tools/run-item-grid-visual-matrix.js`。
 - `launcher/tests/run_tests.ps1`（C# 直接消费同一 `panel-contracts.v2.json` 的 NPC/Crafting/KShop 边界向量）。
@@ -452,7 +452,7 @@ KShop 另固定单击加购、拖拽可选、真实 SecondaryPage、共享数量
 NPC 的 UI 仍只投影背包 50 格与战备箱前 40 格；取证 receipt 必须保留 `50+A` 全物理可访问面，A 仅允许 `0,40,…,240`，同阶段 owner/sessionNonce/metadata/epoch/version/facets 一致且合并后有序无缺口。场景 NPC 主入口变更才发布主 XFL；纯 AS2 服务改动发布 `-Target publish -VerifySwf scripts/asLoader.swf`。
 真机覆盖 Pig 等单 use 多 subtype 目录、配置人工 section 的类别/套装/专柜切换、目录与背包 drilldown 返回、数字输入/range/可用混合买卖结算、帮助页/结算页无漏层、交易与断线对账；agent 克隆槽进档须等待本轮新鲜 `[BootstrapAS] event=handoff` 后再调用 `agentEnterResolvedSave()`。
 
-**NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。
+**NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。#536 直结出售固定覆盖未知售价和报价漂移：主界面保留权威报价与“确认出售”，仅草稿 epoch/revision 未变时允许用对应 `tradeToken` 提交；增删物品或修改数量作废旧报价并重新核价，禁止只刷新快照却不给提交出口。普通单卖、双击快卖、混合买卖、购买/取消/焦点切换、异常恢复及零重放均须覆盖。
 Host 定向门使用用户态 SDK 执行 `dotnet test launcher/tests/Launcher.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~NpcShopTaskTests|FullyQualifiedName~AuthorityLogFormatterTests"`，至少证明合法非空材料/情报 snapshot 可采用、非法小数被拒绝且所有日志不泄漏名称/原值。
 AS2 必须运行 `powershell -ExecutionPolicy Bypass -File scripts/run-item-panel-tests.ps1 -Suite Npc -TimeoutSeconds 240` 并取得 fresh `NpcShopPanelServiceTest` 现役钉值 + `Compiler 0/0 + 32K retry=0`；`-SkipCompile` 仍只属静态门。
 发布逻辑注入层时另跑 `scripts/compile_test.ps1 -Target publish -VerifySwf scripts/asLoader.swf`，确认 fresh compiler output、SWF 刷新与 function-size 门。上述自动证据只覆盖污染夹具、协议相关性和隔离策略；测试机物理隔离且原存档已丢失时，不得宣称原事故唯一归因或真实存档 E2E（另见 [诊断与现场观测](#diagnostics)）。
