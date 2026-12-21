@@ -236,12 +236,6 @@ class CfxBeamLightningPatch {
         if (gw.getInstanceAtDepth(depth) != undefined) return null;
         layer = gw.createEmptyMovieClip("顶层子弹", depth);
         if (layer == null) return null;
-        layer.getNextHighestDepth = function():Number {
-            var cur:Number = Number(this.__topNextDepth);
-            if (!(cur >= 500000)) cur = 500000;
-            this.__topNextDepth = cur + 1;
-            return cur;
-        };
         return layer;
     }
 
@@ -253,11 +247,13 @@ class CfxBeamLightningPatch {
         // dedicated topmost bullet layer with the XL2 pulse and A-24 shells.
         var top:Object = CfxBeamLightningPatch.topLayer(gw);
         if (top != null) {
-            if (gw["__cfxBeamLayer"] !== top) {
-                gw["__cfxBeamLayer"] = top;
+            var stage:Object = gw["__cfxBeamLayer"];
+            if (stage == null || stage._parent !== top) {
+                stage = top.createEmptyMovieClip("__cfxBeamStage", top.getNextHighestDepth());
+                gw["__cfxBeamLayer"] = stage;
                 CfxBeamLightningPatch.resetPool();
             }
-            return top;
+            if (stage != null) return stage;
         }
         var hd:Number = CfxBeamLightningPatch.hostDepth(unit);
         var layer:Object = gw["__cfxBeamLayer"];
