@@ -191,6 +191,8 @@ async function run([project, seedSlot, variant, profile]) {
           report.releaseUnconfirmed = true;
         }
         const exit = await call('session_save_and_exit', { timeoutMs: 45000 });
+        report.exitAudit = { exited: exit.exitedCleanly, shadow: exit.saveAndExitResult?.shadowConfirmed,
+          protected: exit.playerSaveIntegrity?.ok, changes: exit.playerSaveIntegrity?.violations?.length };
         assert(exit.exitedCleanly && exit.saveAndExitResult?.shadowConfirmed && exit.playerSaveIntegrity?.ok);
         report.protectedFiles = exit.playerSaveIntegrity.checkedFiles;
         report.exitedCleanly = true;

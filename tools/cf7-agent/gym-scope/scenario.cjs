@@ -15,11 +15,19 @@ async function scenario(call, slot, report, record, variant) {
   };
   const waitFor = async (read, ok, name, max = 12000, gap = 180) => {
     const started = Date.now();
+    let last;
     do {
       const v = await read();
       if (ok(v)) return v;
+      if (v?.hero) last = v;
       await sleep(gap);
     } while (Date.now() - started < max);
+    if (last) {
+      const h = last.hero;
+      report.timeout = { name, frame: last.frame, mode: h.attackMode, state: h.state,
+        direction: h.direction, x: h.x, z: h.z, paused: last.paused, reloading: h.reloading,
+        pose: h.gunPose, weapon: h.combatResources?.longGun?.name };
+    }
     throw Error('timeout waiting for ' + name);
   };
   const until = (ok, name, ...opt) => waitFor(snapshot, ok, name, ...opt);
@@ -40,6 +48,8 @@ async function scenario(call, slot, report, record, variant) {
       reason: p.reason,
       shot: c.longGun.shot,
       hand: c.weapons[0].shot,
+      mainCommits: p.commitsMain,
+      offHand: c.weapons[1].shot,
       mask: h.virtualMask,
     };
     report.events.push(x);
@@ -64,13 +74,22 @@ async function scenario(call, slot, report, record, variant) {
   const first = await until((v) => v.scene.stageFlag === '健身房' && !v.paused && v.hero.present, 'gym', 18000);
   await until((v) => v.frame > first.frame + 70 && !v.paused, 'settle');
   // Authored gym bag at (1189.35,486.75). Move normally on the empty floor.
-  const stance = async (x) => {
+  const move = async (x) => {
     await act('move_to', { x, z: 487, tolerance: 8, run: false, maxFrames: 155 });
-    const now = await until(
+    return until(
       (v) => !v.hero.navActive && Math.abs(v.hero.x - x) < 20 && Math.abs(v.hero.z - 487) < 21,
       'stance'
     );
-    if (now.hero.direction !== '右') await key('right');
+  };
+  const stance = async (x) => {
+    let now = await move(x);
+    // A tap and weapon swap in the same input frame can lose the turn. Approach
+    // from the left with normal movement; verify the settled stance before firing.
+    if (now.hero.direction !== '右') {
+      await move(x - 55);
+      now = await move(x);
+    }
+    assert.equal(now.hero.direction, '右', 'approach direction');
   };
   await stance(909);
   const ready = async (mode) => {
@@ -80,7 +99,8 @@ async function scenario(call, slot, report, record, variant) {
         q.hero.attackMode === mode &&
         q.hero.state === mode + '站立' &&
         q.hero.gunPose.ready &&
-        !q.hero.reloading,
+      !q.hero.reloading &&
+      q.hero.direction === '右',
       mode
     );
     assert.equal(v.hero.direction, '右');
@@ -95,8 +115,11 @@ async function scenario(call, slot, report, record, variant) {
   };
   await key('key:52');
   note('ready', await ready('长枪'));
+  // Host capture can briefly pause on a resolution change. Keep that wall time
+  // inside the measurement; only take gameplay checkpoints on resumed frames.
   const afterFrames = (frame, count, gap = 550) =>
-    until((v) => v.frame >= frame + count, 'frame ' + (frame + count), Math.max(15000, count * 160), gap);
+    until((v) => !v.paused && v.frame >= frame + count, 'frame ' + (frame + count),
+      Math.max(15000, count * 160), gap);
   const phases = (report.phases = []);
   async function phase(name, useScope, switchAt, hold, duration) {
     let origin = await ready('长枪');
@@ -133,10 +156,15 @@ async function scenario(call, slot, report, record, variant) {
         const dual = note(name + '.switched', await ready('双枪'));
         span.dualFrame = dual.frame;
         if (hold) {
+          // The ammo counter can return to zero between two samples. Retain
+          // a bounded intermediate observation and check the new rig's receipt.
+          const middle = note(name + '.earlyHand', await afterFrames(dual.frame, 7, 100));
           const shot = note(name + '.hand', await afterFrames(dual.frame, 20, 150));
+          const held = [dual, middle, shot];
           assert(
-            (dual.hand !== prior.hand || shot.hand !== prior.hand) && dual.mask & 16 && shot.mask & 16,
-            'no linked dual ammunition change'
+            held.every((s) => s.mode === '双枪' && (s.mask & 16)) &&
+              held.some((s) => s.hand !== prior.hand) && held.some((s) => s.mainCommits > 0),
+            'missing held dual ammo change or main-hand emission receipt'
           );
         }
       }
@@ -150,6 +178,14 @@ async function scenario(call, slot, report, record, variant) {
       await act('release_all');
     }
     await sleep(650);
+    if (report.profile === 'contact') {
+      // Outside the performance window. Retain only shots emitted in this phase.
+      const observed = await snapshot();
+      span.observedFrame = observed.frame;
+      span.shots = (observed.hero.scopeShots || []).filter(
+        (s) => s.frame > start.frame && s.frame <= observed.frame
+      );
+    }
     span.ledger = await collect(before, (offset) => call('combat_hit_ledger', { offset, limit: 100 }));
     // The near sample is diagnostic. A zero delta must stay visible for #532.
     span.contact = span.ledger.segments > 0 ? 'POSITIVE_DAMAGE' : 'NO_POSITIVE_DAMAGE';

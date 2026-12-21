@@ -379,12 +379,129 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.VerticalPierceCoverageTes
             var elapsed:Number=getTimer()-start;
             if (i>=0) trace("[CFN525_POINT] pair="+Math.floor(i/2)+" live="+live+" n=512 ms="+elapsed);
         }
+        s.constrainPoint=true;
+        verifyBirth(s);
         TacticalAimController.end(hero);
         hero.buffManager.removeBuff("skill.weapon.tacticalScope");
         hero.buffManager.update(0);
         check(!s.placeScopeReticle(hero,hero.自瞄特效,enemy),"retired scope denied");
         hero.自瞄特效.removeMovieClip();
         trace("[CFN525_SCOPE] low=11 point=live");
+    }
+    // #532 只夹持枪姿身份和真实 MC 变换。锁点、末次投影、工厂、补弹、地图和结算用生产链。
+    private static function verifyBirth(s:Object):Void {
+        var man:MovieClip=hero.man;
+        var mount:MovieClip=man.createEmptyMovieClip("枪",100);
+        var socket:MovieClip=mount.createEmptyMovieClip("枪",1);
+        var skin:MovieClip=socket.createEmptyMovieClip("装扮",1);
+        var tip:MovieClip=skin.createEmptyMovieClip("枪口位置",1);
+        var item:Object={name:"M134"}, token:Object={};
+        hero.长枪=item; hero.动作A=true; hero.攻击目标=enemy._name;
+        man.__gunPoseToken=token;
+        man.__gunAimBasis={item:item,token:token,valid:true,plan:{}};
+        s.weapon=item; s.poseToken=token; s.mode="长枪"; s.point.source="scope-auto";
+        tip._x=109; tip._y=-77;
+        var oldMap:Object=_root.collisionLayer;
+        var oldFlag=_root._agentHarnessActive;
+        _root._agentHarnessActive=true;
+        var originWall:MovieClip=shape(library,"contactWall",110,198,4,4);
+        var midWall:MovieClip=shape(library,"midWall",176,170,36,60);
+        var rear:MovieClip=library.createEmptyMovieClip("backRow",library.getNextHighestDepth());
+        rear._x=350; rear._y=rear.Z轴坐标=197; rear.hp=rear.hp满血值=10000000;
+        rear.是否为敌人=true; rear.flags=0; rear.中心高度=75; rear.防御力=1; rear.重量=38;
+        rear.等级=40;rear.躲闪率=0;rear.懒闪避=0;rear.damageTakenMultiplier=1;
+        rear.魔法抗性={基础:0};rear.shield=enemy.shield;rear.dispatcher=new EventDispatcher();
+        rear.area=shape(rear,"area",-40,-159,80,160);
+        rear.aabbCollider=ColliderFactoryRegistry.getFactory("AABB").createFromUnitArea(rear);
+        var periods:Array=[9,5,4,2,9,5,4,9,4,9,9,9];
+        for (var i:Number=0;i<periods.length;i++) {
+            var dir:Number=i>=4 && i<=6 ? -1 : 1;
+            var pierce:Boolean=periods[i]==9;
+            var blocked:Boolean=i==7 || i==8;
+            var empty:Boolean=i==9;
+            _root.collisionLayer=blocked ? originWall : (i==11 ? midWall : oldMap);
+            hero.方向=dir<0 ? "左" : "右";
+            skin._xscale=dir*100; skin._rotation=i==1 ? 0 : dir*2;
+            enemy._x=dir*80; enemy._y=enemy.Z轴坐标=197; enemy.中心高度=75;
+            enemy.area._x=dir*28; enemy.aabbCollider.updateFromUnitArea(enemy);
+            var box:Object=enemy.aabbCollider;
+            cacheRow=empty ? {data:[],leftValues:[],rightValues:[],rightMaxValues:[]}
+                : {data:[enemy],leftValues:[box.left],rightValues:[box.right],rightMaxValues:[box.right]};
+            var rearHP:Number=rear.hp;
+            if (i>=10) {
+                var back:Object=rear.aabbCollider;
+                cacheRow={data:[enemy,rear],leftValues:[box.left,back.left],
+                    rightValues:[box.right,back.right],rightMaxValues:[box.right,back.right]};
+            }
+            var props:Object={发射者:hero._name,是否为敌人:false,子弹速度:50,霰弹值:5,最小霰弹值:1,
+                子弹种类:pierce ? "纵向机枪联弹-次级穿刺子弹" : "纵向机枪联弹-加强普通子弹",
+                发射计划帧数:periods[i],子弹散射度:7,武器扩散倍率:1,子弹威力:100,伤害类型:"真伤",
+                命中率:100,Z轴攻击范围:25,角度偏移:0,击倒率:10};
+            man.子弹属性=props;
+            var lock:Object=TacticalAimController.scopePoint(hero,enemy,props);
+            s.point.worldX=lock.worldX; s.point.worldY=lock.worldY; s.point.worldZ=lock.worldZ;
+            WeaponFireCore.updateMuzzlePosition(hero,tip,props);
+            WeaponFireCore.applyAimingLogic(hero,"长枪",props,tip);
+            var probe:Object=s.pendingScopeShot;
+            var mx:Number=props.shootX, my:Number=props.shootY;
+            // 两堵静态墙。旋转后的真实世界枪口 X=111.6，局部坐标 X=109 落在墙外。
+            if (blocked) check(originWall.hitTest(mx,props.shootZ,true) && !originWall.hitTest(109,200,true),
+                "wall covers measured muzzle "+i);
+            if (i>=10) check(!midWall.hitTest(mx,props.shootZ,true) && midWall.hitTest(195,197,true),
+                "wall separates the two targets "+i);
+            TacticalAimController.muzzleRotation(hero,tip);
+            TacticalAimController.finishScopeShot(hero,token,item,tip,props,probe);
+            var label:String="birth-"+i;
+            check(probe.side==-1 && probe.inside && probe.corrected && props.速度X*dir>0,label+" measured bore");
+            check(props.shootX==mx && props.shootY==my && props.shootZ==200 && props.__tacticalDepth.z==197,label+" no rebase");
+            var angle:Number=ShootingAngleCalculator.calculate(props,hero);
+            BulletFactory.prepareBulletData(props,hero);
+            var before:Number=enemy.hp;
+            var b:Object=BulletFactory.createBullet(props,hero,angle);
+            var g:ChainGroup=b.chainGroup;
+            var framesRun:Number=0;
+            while(framesRun<40 && !b.__chainDead) {
+                _root.帧计时器.当前帧数++; framesRun++;
+                ChainUnitManager.tick();
+                if (framesRun==1 && !blocked) {
+                    check(g.单元体列表[0].x==0 && g.盒x==0 && g.盒宽==0 && g.axialAdvance>=50,label+" first real unit");
+                    check(g.count==1+Math.floor(4/periods[i]),label+" original fill schedule");
+                }
+                BulletQueueProcessor.processQueue();
+                if (framesRun==1 && !blocked && !empty)
+                    check(b.hitCount>0 && probe.updatesToHit==1 && probe.hitFrame==probe.firstFrame,label+" first contact");
+                if (framesRun==2 && !blocked && !b.__chainDead && g.单元体列表.length>0)
+                    check(g.单元体列表[0].x>0 || g.halfPierce!=null,label+" forward continuation");
+            }
+            trace("[CFN532_BIRTH] case="+i+" dir="+dir+" D="+periods[i]+" blocked="+blocked+" empty="+empty
+                +" first="+(probe.hitFrame-probe.firstFrame)+" hits="+probe.hits+" used="+probe.used
+                +" damage="+probe.damage+" born="+g.count+" end="+framesRun+" vx="+probe.launchX+" width="+probe.width
+                +" mx="+mx+" rearLoss="+(rearHP-rear.hp));
+            if (i>=10) check(probe.firstTarget==enemy._name && (i==10 ? rear.hp<rearHP : rear.hp==rearHP),
+                label+" first target then unobstructed continuation only");
+            if (blocked || empty) check(enemy.hp==before && b.hitCount==0,label+" no bypass");
+            else check(enemy.hp<before && probe.damage>0 && probe.used==b.hitCount && b.hitCount<=(pierce ? 15 : 5),label+" real damage budget");
+            check(b.__chainDead && ChainUnitManager.getActiveGroupCount()==0,label+" reclaimed");
+            if (!b.__chainDead) b.removeMovieClip();
+        }
+        rear.dispatcher.destroy(); rear.removeMovieClip(); midWall.removeMovieClip();
+        originWall.removeMovieClip(); _root.collisionLayer=oldMap;
+        _root._agentHarnessActive=false;
+        // 同一枪口与同一发射参数。AB/BA 配对只量末端判定及改向，去除预热，不代替整帧。
+        var cost:Object={shootX:mx,shootY:my,shootZ:200,子弹速度:50,霰弹值:5,
+            __tacticalDepth:{muzzleCandidate:true,frames:0.6,step:-5,targetKey:hero.攻击目标}};
+        for (var k:Number=-2;k<24;k++) {
+            var live:Boolean=(k&3)==1 || (k&3)==2;
+            var start:Number=getTimer();
+            for (var n:Number=0;n<512;n++) {
+                cost.速度X=-50; cost.速度Y=-2;
+                if (live) TacticalAimController.finishScopeShot(hero,token,item,tip,cost,null);
+            }
+            if (k>=0) trace("[CFN532_COST] pair="+Math.floor(k/2)+" live="+live+" n=512 ms="+(getTimer()-start));
+            check(live ? cost.速度X>0 : cost.速度X<0,"measured branch "+k);
+        }
+        _root._agentHarnessActive=oldFlag;
+        mount.removeMovieClip();
     }
     private static function verifyCrossCases():Void {
         check(results["flat-far"].segments==results["epsilon-plus"].segments

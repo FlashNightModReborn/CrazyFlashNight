@@ -139,6 +139,16 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
         if (aim != null && aim.frames > 0 && isFinite(aim.step)) {
             depthStop = aim.frames * axialAdvance;
             depthSlope = aim.step / axialAdvance;
+            if (aim.birthContact===true && aim.automatic && !aim.ground && b.shootY<=b.shootZ) {
+                // 行程 0 会命中 checkedTravel 的快径，先守住真实枪口的实体与地图边界。
+                var layer:MovieClip=_root.collisionLayer;
+                if (b.shootX<_root.Xmin || b.shootX>_root.Xmax || b.shootZ<_root.Ymin || b.shootZ>_root.Ymax
+                        || layer==null || typeof layer.hitTest!="function" || layer.hitTest(b.shootX,b.shootZ,true)) {
+                    blockedTravel=-Infinity;
+                } else {
+                    update=_root.联弹系统.纵向枪口首帧;
+                }
+            }
             // 身体 Z 固定，长枪枪口的屏幕投影可能低于脚底。保留真实枪口、原 X/Z
             // 和射程。只裁掉首步内不在地面之上的区段，不抬 Z，也不延长射线。
             if (aim.scopeGun && aim.automatic && vy > 0 && aim.frames >= 1 && b.shootY > b.shootZ) {

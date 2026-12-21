@@ -300,6 +300,22 @@ class org.flashNight.neur.Server.AgentHarnessService {
             };
             // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
             if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
+                // 最多四发，仅复制独立的标量记录；同一发后续穿刺不改已返回的快照。
+                var history:Array=hero.__scopeShotHistory;
+                // 连射测量窗口内不重复序列化四发历史，松开主攻后再取样。
+                if (history!=null && (_heldMask & 16)==0) {
+                    var shots:Array=[];
+                    for (var shotIndex:Number=0; shotIndex<history.length; shotIndex++) {
+                        var source:Object=history[shotIndex], row:Object={};
+                        for (var field:String in source) {
+                            var value=source[field];
+                            if (typeof value=="boolean" || typeof value=="string"
+                                    || (typeof value=="number" && isFinite(value))) row[field]=value;
+                        }
+                        shots.push(row);
+                    }
+                    heroObj.scopeShots=shots;
+                }
                 var pose:Object = hero.man.__gunPoseProbe;
                 var aim:Object = hero.__tacticalAimSession;
                 heroObj.gunPose = {

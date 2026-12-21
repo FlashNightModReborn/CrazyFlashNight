@@ -280,6 +280,7 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainUnitManager {
         var xmax:Number = _root.Xmax;
         var ymin:Number = _root.Ymin;
         var ymax:Number = _root.Ymax;
+        var observe:Boolean = _root._agentHarnessActive === true;
         var gs:Array = groups;   // 静态成员局部化（H01）
         var f:Function;          // 更新函数以 f(g) 形态调用：组更新函数均不依赖 this，
                                  // CallFunction(~485ns) 替代 g.update(g) 的 CallMethod(~1340ns)
@@ -307,6 +308,20 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainUnitManager {
                 // 数据路径更新 AABB 后泵入碰撞队列
                 var aabb:AABBCollider = b.aabbCollider;
                 aabb.updateFromChainObject(b);
+            if (observe) {
+                var sample:Object=b.__tacticalDepth.scopeProbe;
+                // 入队与 frameEnd 结算可能跨计时器翻帧。只数这发首次实伤前提交的代理，
+                // 不用两个全局帧号是否相等推断使用了哪一次更新。
+                if (sample!=null && sample.hits==0) sample.updatesToHit=(sample.updatesToHit | 0)+1;
+                if (sample!=null && sample.firstFrame==undefined) {
+                    sample.firstFrame=_root.帧计时器.当前帧数;
+                    sample.left=aabb.left; sample.right=aabb.right;
+                    sample.top=aabb.top; sample.bottom=aabb.bottom;
+                    sample.start=g.盒x; sample.width=g.盒宽;
+                    sample.ux=g.单元体列表[0].x; sample.born=g.count;
+                    sample.launchX=b.xmov; sample.launchY=b.ymov;
+                }
+            }
                 // BulletQueue 会拒收无效左右边界；任意边界无效时对象联弹可能不再移动或回收。
                 // 在同一边界将其完整销毁，避免错误发射点永久占住可见单元体。
                 if (((aabb.left - aabb.left) + (aabb.right - aabb.right)

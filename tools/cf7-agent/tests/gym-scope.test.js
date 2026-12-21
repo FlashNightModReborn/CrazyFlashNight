@@ -122,3 +122,33 @@ test('refuse conflicting shortcuts, no bag space, or no skill slot', () => {
   c.inventory.背包 = Array(32).fill({});
   assert.throws(() => fixture(c, 'normal', 0));
 });
+
+const { verifyContact } = require('../gym-scope/verify-contact.cjs');
+test('birth verification ties a forward proxy and real settlement to the same emitted round', () => {
+  const phase = (near, frame) => ({
+    name: near ? 'near' : 'control',
+    startFrame: frame - 5, observedFrame: frame + 30,
+    ledger: { segments: 2, damage: 15 },
+    shots: [{
+      frame, firstFrame: frame + 1, hitFrame: frame + (near ? 2 : 6), firstTarget: '沙袋',
+      updatesToHit: near ? 1 : 5,
+      mx: 109, my: -77, mz: 0, px: 80, py: -78, fx: 80, fy: -78, fz: -3,
+      kind: '纵向机枪联弹-加强普通子弹', rounds: 5, born: 1, used: 1, damage: 15,
+      launchX: 50, launchY: 0, vx: 50, vy: 0, axisX: 256, axisY: 0,
+      top: -77, bottom: -67, left: 109, right: 109, start: near ? 0 : 50, width: 0,
+      ux: near ? 0 : 50, inside: near, side: near ? -1 : 1, finalSide: near ? -1 : 1, corrected: near,
+    }],
+  });
+  const report = { profile: 'contact', passed: true, exitedCleanly: true, cloneDisposed: true,
+    variant: 'normal', phases: [phase(false, 10), phase(true, 80)] };
+  assert.equal(verifyContact(report).near.confirmed, 1);
+  for (const mutation of [
+    { launchX: -50, vx: -50 }, { launchY: 20, vy: 20 }, { frame: 10 },
+    { start: 50 }, { damage: 0 }, { hitFrame: 79 }, { finalSide: 1 }, { firstTarget: 'other' },
+    { updatesToHit: 2, hitFrame: 81 }, { updatesToHit: undefined },
+  ]) {
+    const copy = structuredClone(report);
+    Object.assign(copy.phases[1].shots[0], mutation);
+    assert.throws(() => verifyContact(copy));
+  }
+});

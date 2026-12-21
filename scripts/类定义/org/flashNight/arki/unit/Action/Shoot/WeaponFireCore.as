@@ -219,13 +219,31 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         var emissionReceipt:Object = receipt != null ? receipt : poseReceipt;
         var aimedFx:Boolean=poseReceipt!=null && owner.__tacticalAimSession!=null
             && (weaponType=="手枪2" && owner.攻击模式=="双枪" ? poseMan.__gunAimBasis.second.plan : poseMan.__gunAimBasis.plan)!=null && bulletProps.固定枪口方向!==true;
-        if (aimedFx) bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
+        var scopeProbe:Object;
+        if (aimedFx) {
+            bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
+            if (weaponType=="长枪") {
+                if (_root._agentHarnessActive===true) {
+                    scopeProbe=owner.__tacticalAimSession.pendingScopeShot;
+                    owner.__tacticalAimSession.pendingScopeShot=null;
+                }
+                if (scopeProbe!=null || (bulletProps.__tacticalDepth!=null && bulletProps.__tacticalDepth.muzzleCandidate===true))
+                    TacticalAimController.finishScopeShot(owner,poseToken,firedWeapon,muzzlePosition,bulletProps,scopeProbe);
+            }
+        }
         if (emissionReceipt != null) {
             emissionReceipt.rounds = 0;
             _root.子弹区域shoot传递(bulletProps, emissionReceipt);
         } else _root.子弹区域shoot传递(bulletProps);
         if (aimedFx) delete bulletProps.__tacticalMuzzle;
         var createdRounds:Number = emissionReceipt == null ? 0 : emissionReceipt.rounds;
+        if (scopeProbe!=null && createdRounds>0) {
+            scopeProbe.rounds=createdRounds;
+            var history:Array=owner.__scopeShotHistory;
+            if (history==null) history=owner.__scopeShotHistory=[];
+            if (history.length>=4) history.shift();
+            history.push(scopeProbe);
+        }
         if (tacticalProjection) clearTacticalProjection(bulletProps);
         if (stealthApplied) {
             delete bulletProps.__tacticalCritMult;
@@ -276,6 +294,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
      * @return Void
      */
     public static function applyAimingLogic(owner, weaponType:String, bulletProps:Object, muzzlePosition:MovieClip):Void {
+        if (_root._agentHarnessActive===true && owner.__tacticalAimSession!=null) owner.__tacticalAimSession.pendingScopeShot=null;
         // 另有直接调用本函数的枪械。新一发不得沿用上发深度，shootZ 已由枪口重新采样。
         if (bulletProps.__tacticalDepth != null) delete bulletProps.__tacticalDepth;
         // 原生演出已固定枪管方向的战技仍走正常弹药/枪口提交，但不追踪自瞄目标。
@@ -326,7 +345,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 var vertical:Boolean = bulletProps.子弹种类.indexOf("纵向机枪联弹-") == 0;
                 var session:Object = owner.__tacticalAimSession;
                 var lock:Object = session!=null && session.scope!=null
-                    ? TacticalAimController.scopePoint(owner,target,bulletProps) : null;
+                    ? TacticalAimController.scopePoint(owner,target,bulletProps,vertical || _root._agentHarnessActive===true) : null;
                 var aimX:Number = target._x;
                 var aimY:Number;
                 var aimZ:Number = Number(target.Z轴坐标);
@@ -363,6 +382,25 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                     if (vertical && lock!=null && session.clipLowMuzzle && bulletProps.shootY>bulletProps.shootZ)
                         bulletProps.__tacticalDepth.scopeGun=true;
                     bulletProps.__tacticalProjection = true;
+                    // #532 只承认当前自动投影和同层框。沿用实际弹种更窄的 Z 限制，不放宽 BQP。
+                    if (vertical && lock!=null && lock.atMuzzle && bulletProps.shootY<=bulletProps.shootZ
+                            && Math.abs(aimZ-bulletProps.shootZ)<12
+                            && Math.abs(aimZ-bulletProps.shootZ)<bulletProps.Z轴攻击范围
+                            && (bulletProps.子弹种类=="纵向机枪联弹-加强普通子弹"
+                                || bulletProps.子弹种类=="纵向机枪联弹-次级穿刺子弹")) {
+                        bulletProps.__tacticalDepth.muzzleCandidate=true;
+                        bulletProps.__tacticalDepth.targetKey=owner.攻击目标;
+                    }
+                }
+                if (_root._agentHarnessActive===true && lock!=null && muzzlePosition!=null) {
+                    var prepared:Object=session.point;
+                    var observation:Object={frame:_root.帧计时器.当前帧数, kind:bulletProps.子弹种类,
+                        mx:bulletProps.shootX,my:bulletProps.shootY,mz:bulletProps.shootZ,
+                        px:prepared.worldX,py:prepared.worldY,fx:aimX,fy:aimY,fz:aimZ,
+                        inside:lock.atMuzzle===true, corrected:false, vx:bulletProps.速度X, vy:bulletProps.速度Y,
+                        hits:0, used:0, damage:0};
+                    session.pendingScopeShot=observation;
+                    if (vertical && bulletProps.__tacticalDepth!=null) bulletProps.__tacticalDepth.scopeProbe=observation;
                 }
             } else {
                 // 目标已死亡，重置瞄准属性

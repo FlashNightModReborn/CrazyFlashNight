@@ -102,7 +102,7 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
 
     /** 准星、姿态和出射共用同一规则。不同回调之间目标或 area 可在同一帧换代。
      * 只借用会话内的数值容器，不跨回调复用几何，不把引用放进弹道。 */
-    public static function scopePoint(unit:Object, target:MovieClip, props:Object):Object {
+    public static function scopePoint(unit:Object, target:MovieClip, props:Object, firing:Boolean):Object {
         var session:Object=unit.__tacticalAimSession;
         if (session==null || session.scope==null || !unit.自瞄中 || unit.攻击模式!="长枪"
                 || unit._name!=_root.控制目标 || !(unit.hp>0) || target==null || !(target.hp>0)
@@ -117,8 +117,8 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         var out:Object=session.lockPoint;
         var valid:Boolean=targetPoint(target,out);
         out.legacyX=out.worldX; out.legacyY=out.worldY;
-        if (session.constrainPoint) valid=AimPointResolver.constrain(target,out);
-        else out.adjusted=false;
+        if (session.constrainPoint) valid=AimPointResolver.constrain(target,out,firing ? props : null);
+        else { out.adjusted=false; out.atMuzzle=false; }
         return valid ? out : null;
     }
 
@@ -444,6 +444,49 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         if (!GunPoseMath.aimAngle(angle, basis.pivotX, basis.pivotY, out.x, out.y,
                 basis.boreOffset, basis.bindBoreAngle, basis.minAngle, basis.maxAngle)) return NaN;
         return angle.angle;
+    }
+
+    // #532 只消费发射前同一次枪焰采样。轴向判据可供别的技能复用，出生策略仅归此主攻。
+    public static function finishScopeShot(unit:Object, token:Object, weapon:Object, tip:MovieClip,
+            props:Object, probe:Object):Void {
+        var s:Object=unit.__tacticalAimSession, man:Object=unit.man;
+        var basis:Object=man.__gunAimBasis;
+        if (s==null || token==null || token.retired || man.__gunPoseToken!==token
+                || s.poseToken!==token || s.mode!="长枪" || unit.攻击模式!="长枪"
+                || weapon==null || s.weapon!==weapon || unit.长枪!==weapon
+                || basis==null || !basis.valid || basis.token!==token || basis.item!==weapon || basis.plan==null
+                || tip==null || man.枪.枪.装扮.枪口位置!==tip
+                || unit.__borrowedLongGunShot!=null || !unit.动作A || !unit.自瞄中
+                || s.scope==null || s.point.source!="scope-auto" || s.manualValid
+                || s.mouth.x!==props.shootX || s.mouth.y!==props.shootY) return;
+        var ax:Number=s.axis.x-props.shootX, ay:Number=s.axis.y-props.shootY;
+        var vx:Number=props.速度X, vy:Number=props.速度Y;
+        var side:Number=AimPointResolver.axialSide(ax,ay,vx,vy);
+        var depth:Object=props.__tacticalDepth;
+        if (probe!=null) {
+            probe.axisX=ax; probe.axisY=ay; probe.side=side;
+            probe.preparedSide=AimPointResolver.axialSide(ax,ay,probe.px-props.shootX,probe.py-props.shootY);
+            probe.finalSide=AimPointResolver.axialSide(ax,ay,probe.fx-props.shootX,probe.fy-props.shootY);
+        }
+        if (depth==null || depth.muzzleCandidate!==true || side!=-1 || weapon.name!="M134"
+                || unit._name!=_root.控制目标 || unit.攻击目标!==depth.targetKey || !(_root.gameworld[depth.targetKey].hp>0)
+                || unit.自瞄特效!==s.reticle || s.reticle.__tacticalAimSession!==s
+                || _root.gameworld.__stageReturnWorldIdentity!==s.world
+                || AimPointResolver.axialSide(ax,ay,vx*depth.frames,vy*depth.frames)!=-1
+                || !(props.霰弹值>1 && props.霰弹值<=5) || !(props.子弹速度>0)
+                || (unit.方向=="左" ? !(ax<0) : !(ax>0))
+                || !((unit.方向=="左" ? -1 : 1)*(s.point.worldX-unit._x)>0)
+                || _root.联弹系统.对象化模板["纵向机枪联弹"]==null) return;
+        // 仍由本发主轴限速，保留原始 X/Y/Z、到达目标层的时间及独立深度步长。
+        // 不改准星/姿态，不重投、不补发；只为真实枪口内的反向解换用枪焰轴。
+        var scale:Number=props.子弹速度/Math.max(Math.abs(ax),Math.abs(ay));
+        vx=ax*scale; vy=ay*scale;
+        if ((vx-vx)!=0 || (vy-vy)!=0 || !(vx*ax+vy*ay>0)) return;
+        props.速度X=vx; props.速度Y=vy;
+        props.ZY比例=Math.abs(vy*depth.frames)>=1 ? depth.step/vy : 0;
+        props.Z偏移=props.shootZ-props.ZY比例*props.shootY;
+        depth.birthContact=true;
+        if (probe!=null) { probe.vx=vx; probe.vy=vy; probe.corrected=true; }
     }
 
     /** xscale mirrors the effect separately, so remove that half-turn from its rotation. */

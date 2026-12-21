@@ -848,6 +848,19 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 稀有 resolved MISS 已在上方冷分支返回；这里仅剩真实命中与 NULL 几何命中。
         // HitUpdater/ImpactStateHandler 不再重复防守，旁路 producer 不得发布 resolved MISS。
         // DamageResult.NULL 仍承载无敌/UnitBullet 的旧几何命中合同。
+        if (_root._agentHarnessActive===true && actualHit) {
+            // 绑定隔离档的同发标量。这里读结算结果，不额外派发 hit，不把单位放进快照。
+            var contactSample:Object=bullet.__tacticalDepth.scopeProbe;
+            if (contactSample!=null) {
+                if (!contactSample.hits) {
+                    contactSample.hitFrame=_root.帧计时器.当前帧数;
+                    contactSample.firstTarget=String(hitTarget._name);
+                }
+                contactSample.hits++;
+                contactSample.used+=damageResult.actualScatterUsed;
+                if (hitTarget.损伤值>0 && isFinite(hitTarget.损伤值)) contactSample.damage+=hitTarget.损伤值;
+            }
+        }
         var targetDispatcher:Object = hitTarget.dispatcher;
         targetDispatcher.publish("hit", hitTarget, shooter, bullet, collisionResult, damageResult);
 
