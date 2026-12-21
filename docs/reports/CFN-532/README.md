@@ -4,7 +4,7 @@
 
 ## 最短重放
 
-需要 Node.js 22 或更新版本及 Python 3（仅“一条命令”调度器使用）。不需要 npm 安装、网络、`.git`、Flash 或游戏进程。完整源码包中的 `source/` 已带 99 份冻结输入，且保留仓库相对结构。
+交付时已验证 **Node.js 24.24.0** 及 Python 3（仅“一条命令”调度器使用）。脚本使用 Node 22+ 语法；其他 Node/V8 版本未验证逐字节数值一致性，若行哈希不同，先用已验证版本复跑。核心重放不需要 npm 安装、网络、`.git`、Flash 或游戏进程。完整源码包中的 `source/` 已带 99 份冻结输入，且保留仓库相对结构。
 
 在源码包根目录执行：
 
@@ -64,3 +64,5 @@ node source/docs/reports/CFN-532/research/run.cjs --game-root /absolute/package/
 | 交付包 results/ | 完整 JSONL、24 个最小/极值快照、完整轨迹及执行 receipt |
 
 本目录的源码相对链接按仓库布局解释；交付包的 `source/` 保留同一布局。版权/许可沿用冻结源码根目录的 LICENSE。
+
+可选 `research/plot-witness.py` 仅将封存快照绘为离线几何图，需要 matplotlib；不属于核心重放依赖，不能当作实机截图。
