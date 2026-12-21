@@ -90,6 +90,14 @@ describe("launcher-runtime pack config", () => {
     expect(selectedPaths).not.toContain(unexpectedDll);
   });
 
+  it("keeps both Core hosts explicit and excludes unknown lookalikes", () => {
+    const { config } = getLauncherRuntimeLayer();
+    const hosts = ["runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe",
+      "runtime/CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe"];
+    const result = filterFiles([...hosts, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.Unknown.exe"], config);
+    expect(result.included.map(file => file.path)).toEqual(hosts);
+  });
+
   it("selects every runtime payload file required by the current runtime manifest", () => {
     const { config } = getLauncherRuntimeLayer();
     const manifestRuntimePaths = getManifestRuntimePaths();

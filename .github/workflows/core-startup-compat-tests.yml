@@ -1,0 +1,157 @@
+name: Core startup compatibility
+
+# Unsigned candidate construction and isolated probes only. No source tag,
+# attestation, publication request, promotion or player save is created here.
+on:
+  pull_request:
+    paths:
+      - 'launcher/native/bootstrap/**'
+      - 'launcher/native/tests/*Core*'
+      - 'launcher/native/tests/run-win10-core-host-tests.ps1'
+      - 'launcher/src/Diagnostic/**'
+      - 'launcher/src/Guardian/StartupDiagnostics.cs'
+      - 'launcher/src/Program.cs'
+      - 'launcher/tests/Diagnostic/StartupFailureReporterTests.cs'
+      - 'launcher/tests/Guardian/StartupDiagnosticsTests.cs'
+      - 'launcher/CRAZYFLASHER7MercenaryEmpire.csproj'
+      - 'launcher/build-runtime-candidate.ps1'
+      - 'tools/assert-asloader-consumers-idle.ps1'
+      - 'tools/check-runtime-build-env.ps1'
+      - 'tools/bootstrap-runtime-build-env.ps1'
+      - 'tools/verify-runtime-bundle-v2.ps1'
+      - 'tools/cf7-packer/**'
+      - 'global.json'
+      - 'config/build/runtime-toolchain.lock.json'
+      - 'config/build/runtime-inputs.v2.json'
+      - '.github/workflows/core-startup-compat-tests.yml'
+  push:
+    branches:
+      - codex/cfn-485-cet-compat-r0r6
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-startup-compat-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  windows-candidate:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Check out exact candidate source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /config/build/runtime-inputs.v2.json
+            /tools/materialize-runtime-build-inputs.ps1
+            /tools/runtime-build-v2-common.ps1
+      - name: Materialize governed source and isolated probe inputs
+        shell: pwsh
+        env:
+          CF7_EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          chcp.com 65001 > $null
+          if ((git rev-parse HEAD).Trim() -cne $env:CF7_EXPECTED_SOURCE) { throw 'Source commit mismatch' }
+          & powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File tools/materialize-runtime-build-inputs.ps1 -ProjectRoot $PWD.Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @('/Adobe Flash Player 20.exe', '/CRAZYFLASHER7MercenaryEmpire.swf', '/CRAZYFLASHER7MercenaryEmpire.exe',
+            '/launcher/web/bootstrap.html', '/crossdomain.xml', '/tools/cf7-packer/',
+            '/runtime/cf7-runtime-manifest.tsv', '/runtime/*.json',
+            '/launcher/web/assets/bookshelf/', '/launcher/web/modules/minigames/warlord/runtime-manifest.json',
+            '/launcher/web/modules/minigames/warlord/tools/verify-runtime.mjs',
+            '/tools/asloader-module-catalog.js', '/tools/asloader-modules.json',
+            '/tools/assert-asloader-consumers-idle.ps1', '/config.xml') |
+            git sparse-checkout add --stdin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force tmp/core-startup-tests | Out-Null
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [ordered]@{ sourceCommit = (git rev-parse HEAD).Trim(); sourceTree = (git rev-parse 'HEAD^{tree}').Trim();
+            runnerOs = $env:RUNNER_OS; runnerImage = $env:ImageOS; imageVersion = $env:ImageVersion;
+            scope = 'Unsigned isolated candidate and startup probes; game and CET-on hardware gates are not run.' } |
+            ConvertTo-Json | Set-Content -Encoding utf8 tmp/core-startup-tests/source.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify package selection and installer process exclusion
+        # The suite spawns Windows PowerShell 5.1; inherit its module path so
+        # built-ins such as Get-FileHash can auto-load in those child processes.
+        shell: powershell
+        run: |
+          chcp.com 65001 > $null
+          # Node can inherit RUNNER~1 while WinPS resolves runneradmin. Keep the
+          # isolated integration fixtures on one unambiguous absolute path.
+          $packerTemp = Join-Path $env:RUNNER_TEMP 'cf7-package-fixtures'
+          New-Item -ItemType Directory -Force -Path $packerTemp | Out-Null
+          $env:TEMP = $packerTemp
+          $env:TMP = $packerTemp
+          npm ci --prefix tools/cf7-packer --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location tools/cf7-packer
+          try {
+            # Existing typecheck uses tsc -b and emits the core dist imported by
+            # production audit scripts inside the Windows integration suite.
+            npm run typecheck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm test -- launcher-runtime-config.test.ts windows-daily-package.test.ts
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+      - name: Provision the existing byte-pinned toolchain
+        shell: powershell
+        env:
+          CF7_BOOTSTRAP_DIAGNOSTICS_DIR: ${{ github.workspace }}\tmp\core-startup-tests\environment
+        run: |
+          chcp.com 65001 > $null
+          & powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File tools/bootstrap-runtime-build-env.ps1 -ProjectRoot $PWD.Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile and execute native startup logic probes
+        shell: pwsh
+        run: |
+          chcp.com 65001 > $null
+          & launcher/native/tests/run-win10-core-host-tests.ps1 -EvidenceDirectory tmp/core-startup-tests/logic
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build an unsigned isolated candidate
+        shell: powershell
+        run: |
+          chcp.com 65001 > $null
+          $candidate = Join-Path $PWD.Path 'tmp\runtime-candidates\v2\core-startup-ci'
+          & powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File launcher/build-runtime-candidate.ps1 `
+            -BuilderId core-startup-ci -CandidateRoot $candidate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File tools/verify-runtime-bundle-v2.ps1 `
+            -ProjectRoot $PWD.Path -DeploymentRoot $candidate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise both SDK hosts and closure counterexamples
+        shell: pwsh
+        run: |
+          chcp.com 65001 > $null
+          & launcher/native/tests/run-win10-core-host-tests.ps1 `
+            -CandidateRoot tmp/runtime-candidates/v2/core-startup-ci -EvidenceDirectory tmp/core-startup-tests/candidate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve source and test evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: core-startup-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: tmp/core-startup-tests/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Preserve unsigned candidate for private field handoff
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: core-startup-unsigned-${{ github.event.pull_request.head.sha || github.sha }}
+          path: tmp/runtime-candidates/v2/core-startup-ci/
+          if-no-files-found: error
+          retention-days: 7

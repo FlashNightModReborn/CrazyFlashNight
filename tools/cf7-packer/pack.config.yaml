@@ -222,6 +222,7 @@ layers:
     include:
       # FDD apphost + main managed assembly + .NET metadata
       - "CRAZYFLASHER7MercenaryEmpire.Core.exe"
+      - "CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe"
       - "CRAZYFLASHER7MercenaryEmpire.Core.dll"
       - "CRAZYFLASHER7MercenaryEmpire.Core.deps.json"
       - "CRAZYFLASHER7MercenaryEmpire.Core.runtimeconfig.json"

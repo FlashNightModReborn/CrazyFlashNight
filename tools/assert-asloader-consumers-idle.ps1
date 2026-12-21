@@ -11,7 +11,7 @@ if (Test-Path -LiteralPath $portsFile) {
 
 # The launch guard covers process creation. A surviving Guardian can start another
 # Player even after its original launcher and current Player have both exited.
-$names = @('CRAZYFLASHER7MercenaryEmpire.Core.exe','Adobe Flash Player 20.exe')
+$names = @('CRAZYFLASHER7MercenaryEmpire.Core.exe','CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe','Adobe Flash Player 20.exe')
 $config = Join-Path $root 'config.toml'
 if (Test-Path -LiteralPath $config) {
     foreach ($line in Get-Content -LiteralPath $config -Encoding UTF8) {

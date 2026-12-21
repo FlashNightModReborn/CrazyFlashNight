@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -19,9 +20,65 @@ namespace CF7Launcher.Tests.Guardian
 
         public void Dispose()
         {
+            Environment.SetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment, null);
+            StartupDiagnostics.BeginBootstrapAttempt();
             StartupDiagnostics.Init(Path.GetTempPath());
             try { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
             catch { }
+        }
+
+        [Fact]
+        public void BootstrapAttempt_ConsumesNonceAndBindsActualProcessAcrossReinitialization()
+        {
+            const string token = "0123456789abcdef0123456789abcdef";
+            Environment.SetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment, token);
+            StartupDiagnostics.BeginBootstrapAttempt();
+            Assert.Null(Environment.GetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment));
+            StartupDiagnostics.Init(_root);
+            StartupDiagnostics.Mark("core.main_enter", "projectRoot=" + _root);
+            StartupDiagnostics.Init(_root); // Run repeats Init after the reverse verifier.
+            StartupDiagnostics.Exit("steam_ownership_failed", "code=CF7-LAUNCH-STEAM-NOT-RUNNING");
+            using (Process process = Process.GetCurrentProcess())
+            {
+                string identity = StartupDiagnostics.FormatBootstrapIdentity(token, process.Id, process.StartTime.ToFileTimeUtc());
+                string text = File.ReadAllText(StartupDiagnostics.LogPath);
+                Assert.Contains("core.handoff " + identity + " phase=managed-entered", text);
+                Assert.Contains("core.handoff " + identity + " phase=startup-failed", text);
+                Assert.Contains("steam_ownership_failed", text);
+                Assert.DoesNotContain("phase=ready", text);
+            }
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("0123456789abcdef0123456789abcde")]
+        [InlineData("0123456789abcdef0123456789abcdef0")]
+        [InlineData("0123456789abcdef0123456789abcdeG")]
+        [InlineData("0123456789abcdef0123456789abcde\n")]
+        public void MissingOrMalformedAttempt_DoesNotEmitHandoff(string token)
+        {
+            Environment.SetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment, token);
+            StartupDiagnostics.BeginBootstrapAttempt();
+            StartupDiagnostics.Init(_root);
+            StartupDiagnostics.Mark("core.main_enter");
+            StartupDiagnostics.Exit("test_exit");
+            Assert.Null(Environment.GetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment));
+            Assert.DoesNotContain("core.handoff", File.ReadAllText(StartupDiagnostics.LogPath));
+        }
+
+        [Fact]
+        public void SingletonExit_AndRecoverableFailure_DoNotClaimTerminalStartupFailure()
+        {
+            Environment.SetEnvironmentVariable(StartupDiagnostics.BootstrapAttemptEnvironment,
+                "fedcba9876543210fedcba9876543210");
+            StartupDiagnostics.BeginBootstrapAttempt();
+            StartupDiagnostics.Init(_root);
+            StartupDiagnostics.Exit("singleton_already_running", null, startupFailed: false);
+            StartupDiagnostics.Failure("recoverable", "retry remains available");
+            string text = File.ReadAllText(StartupDiagnostics.LogPath);
+            Assert.DoesNotContain("phase=report-written", text);
+            Assert.DoesNotContain("phase=startup-failed", text);
         }
 
         [Fact]

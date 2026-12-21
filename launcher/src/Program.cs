@@ -543,6 +543,8 @@ class Program
             return CF7Launcher.Guardian.ExitGuardProbe.Run(earlySleepMs);
         }
 
+        StartupDiagnostics.BeginBootstrapAttempt();
+
         // candidate runtime-only 是显式的人类验收能力，不能让目录 walk-up 隐式触发。
         string explicitProjectRoot = TryGetProjectRootFromArgs(args);
         bool arenaWorker = Array.IndexOf(args, "--arena-worker") >= 0 || Array.IndexOf(args, "--agent-harness") >= 0;
@@ -831,7 +833,7 @@ class Program
         Mutex mutex = new Mutex(true, workerPolicy?.MutexName ?? harnessPolicy?.MutexName ?? "Global\\CF7ME_Guardian", out createdNew);
         if (!createdNew)
         {
-            StartupDiagnostics.Exit("singleton_already_running");
+            StartupDiagnostics.Exit("singleton_already_running", null, startupFailed: false);
             mutex.Dispose();
             return 0;
         }
@@ -3863,11 +3865,13 @@ class Program
         // 退出前杀 Flash + 停音频（在 DoExit 的 ExitThread 之前执行）
         form.OnKillFlash = delegate
         {
+            var exitingFlash = processManager.FlashProcess;
+            IntPtr exitingWindow = windowManager.FlashHwnd;
             windowManager.DetachFlash();
             if (frontdoorBgmLease != null)
                 frontdoorBgmLease.Dispose();
             CF7Launcher.Audio.AudioEngine.Shutdown();
-            processManager.KillFlash();
+            processManager.KillFlash(exitingFlash, exitingWindow);
         };
 
         // 11b-α: ThreadPool embed + form.Show/Activate + SetReady 整块迁入 GameLaunchFlow.TransitionToEmbedding / TransitionToReady
