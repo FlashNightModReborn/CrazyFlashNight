@@ -340,10 +340,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         var taskName:String = (params != null && params.taskName != null)
             ? String(params.taskName) : "keepshooting";
         var lockProp:String = "_semiLock_" + taskName;
-        try {
-            var fn:Function = ShootCore["_cleanupSemiLock"];
-            if (typeof fn == "function") fn.call(ShootCore, core, wheel, lockProp);
-        } catch (e1:Error) {}
+        // CS6 会检查字面量下标的私有访问。这里只清理本次续蓄对应的主手锁。
         if (core[lockProp] !== undefined || core[lockProp + "_owner"] !== undefined) {
             var owner:Object = core[lockProp + "_owner"];
             if (owner != null) {

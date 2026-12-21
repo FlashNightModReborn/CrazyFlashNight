@@ -661,6 +661,55 @@ test('scope independent opt-outs leave manual aim and special emitters alone',()
  e.samples.valid=false;eq(a.manualShotPoint(u,m,'长枪'),null);eq(reads,1,'manual probe skips discarded auto point');
  u.buffManager.getBuffById=()=>({});eq(a.scopePoint(u,target,p),null);eq(reads,1);
 });
+test('active scope turns only on an admitted keyboard rifle shot, keeping cadence and reads',()=>{
+ for(const dir of [1,-1])for(const kind of ['普通子弹','纵向机枪联弹-加强普通子弹','纵向机枪联弹-次级穿刺子弹']){
+  const {u,m,f,c,r,begin,target,samples,emissions,tick}=setup({interval:150});
+  let turns=0,reads=0;
+  u.方向=dir>0?'右':'左';u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
+  u.方向改变=d=>{turns++;u.方向=d;};
+  m.globalToLocal=p=>{p.x*=u.方向==='左'?-1:1;};
+  Object.assign(target,{_x:-dir*380,dispatcher:{},area:{getRect(){reads++;return {xMin:target._x-18,xMax:target._x+18,yMin:-145,yMax:0};}}});
+  Object.assign(m.子弹属性,{子弹种类:kind,子弹速度:50});
+  const s=begin(),a=c.TacticalAimController;samples.turn=2;
+  m.__gunPoseProbe={ready:true};
+  m.prepareStandardShotPose=()=>{ok(Number.isFinite(a.sampleAngle(u,m,'长枪')));ok(s.point.x>0);};
+  a.sampleAngle(u,m,'长枪');eq(turns,0,'no idle turn');reads=0;
+  f.start();eq([turns,reads,emissions.length,u.长枪.value.shot],[1,2,1,1]);
+  eq(Math.sign(emissions[0].速度X),-dir);eq(s.turnToken,null);
+  tick(5);eq(turns,1);target._x=dir*380;tick(5);eq(turns,2);
+  eq(emissions.length,3);eq(u.长枪.value.shot,3);eq(Math.sign(emissions[2].速度X),dir);
+  eq(u.攻击目标,'target');eq(reads,6,'one pose and one shot per actual firing');
+ }
+});
+test('scope facing respects deadband and protected controls and aborts a stale turn before debit',()=>{
+ for(const cause of ['near','locked','air','borrow','authored','fixed','staleTarget','staleToken','dead','expired','released']){
+  const {u,m,f,c,r,begin,target,emissions}=setup();let calls=0;
+  const s=begin(),a=c.TacticalAimController;
+  target._x=cause==='near'?-8:-350;target.dispatcher={};
+  m.子弹属性.子弹种类='普通子弹';m.__gunPoseProbe={ready:true};
+  if(cause==='locked')u.锁定方向=true;
+  if(cause==='air')u.飞行浮空=true;
+  if(cause==='authored')m.子弹属性.固定枪口方向=true;
+  if(cause==='fixed')m.子弹属性.fixedRotation=0;
+  if(cause==='borrow')u.__borrowedLongGunShot={};
+  u.方向改变=d=>{
+   u.方向=d;calls++;
+   if(cause==='staleTarget')r.gameworld.target={...target,dispatcher:{}};
+   if(cause==='staleToken')m.__gunPoseToken={};
+   if(cause==='dead')target.hp=0;
+   if(cause==='expired')u.buffManager.getBuffById=()=>null;
+   if(cause==='released')u.动作A=false;
+  };
+  m.prepareStandardShotPose=()=>a.sampleAngle(u,m,'长枪');
+  if(cause==='borrow'){
+   s.turnToken=m.__gunPoseToken;u.动作A=true;m.prepareStandardShotPose();eq(calls,0);continue;
+  }
+  f.start();eq(s.turnToken,null);
+  if(['staleTarget','staleToken','dead','expired','released'].includes(cause)){
+   eq([calls,emissions.length,u.长枪.value.shot],[1,0,0],cause);
+  }else eq(calls,0,cause);
+ }
+});
 test('authored fixed barrel bypasses scope and never consumes manual pointer',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const p={固定枪口方向:true,速度X:5,速度Y:6,ZY比例:7,Z偏移:8,fixedRotation:123};
  e.c.WeaponFireCore.applyAimingLogic(e.u,'长枪',p);eq(p.fixedRotation,123);eq(p.速度X,undefined);eq(e.samples.owners.length,0);

@@ -87,6 +87,12 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
                 health:[30,20,10], order:[0,2], killAfterFirst:1},
             {name:"multi-hit-dead-tail", skill:"多重打击2", spent:0, offhand:true,
                 health:[20,10], order:[0], killAfterFirst:1},
+            {name:"multi-hit-area", skill:"多重打击", spent:0, dual:true, geometry:true,
+                health:[60,50], order:[0,1]},
+            {name:"multi-hit-area-offhand", skill:"多重打击2", spent:0, offhand:true, geometry:true,
+                health:[60,50], order:[0,0,1], rejectAt:0},
+            {name:"multi-hit-generation", skill:"多重打击2", spent:0, dual:true,
+                health:[60,50,40], order:[0,2], replaceSecond:true},
             {name:"hunter", skill:"追猎射击", spent:0, regular:true},
             {name:"blossom", skill:"死亡绽放", spent:0, regular:true, reloads:1}
         ];
@@ -257,9 +263,23 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
             shot.cursor = control.多重打击索敌顺序;
             shot.done = control.多重打击轮次完毕;
             shot.target = -1;
-            for (var i:Number = 0; i < enemies.length; i++) {
-                var aim:Object = _root.技能函数.手枪搓招锁定瞄准(point, enemies[i], properties.子弹速度, actor[shot.slot]);
-                if (aim != null && aim.角度 === properties.fixedRotation) { shot.target = i; break; }
+            if (current.geometry) {
+                // 手绘框相对目标 X=[22,62], Y=[-43,-3]。独立代入真实枪口，验证夹点与仿射 Z。
+                var travel:Number = (376-properties.shootX)/properties.速度X;
+                var y:Number = properties.shootY+travel*properties.速度Y;
+                for (var j:Number = 0; j < enemies.length; j++) {
+                    if (Math.abs(y-(enemies[j]._y-39))<0.1) shot.target=j;
+                }
+                check(travel>0 && Math.abs(y*properties.ZY比例+properties.Z偏移-200)<0.1, "multi-hit real muzzle depth");
+                if (shots.length>0 && !shots[shots.length-1].rejected) {
+                    check(Math.abs(control.多重打击准星._x-376)<0.1
+                        && Math.abs(control.多重打击准星._y-61)<0.1, "last accepted reticle follows corrected point");
+                }
+            } else {
+                for (var i:Number = 0; i < enemies.length; i++) {
+                    var aim:Object = _root.技能函数.手枪搓招锁定瞄准(point, enemies[i], properties.子弹速度, actor[shot.slot]);
+                    if (aim != null && aim.角度 === properties.fixedRotation) { shot.target = i; break; }
+                }
             }
             // Use a local reticle if this test SWF has no crosshair linkage.
             if (control.多重打击准星 == undefined) {
@@ -267,6 +287,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
             }
             shot.reticleTarget = control.多重打击准星代理.攻击目标;
             if (shots.length == 0 && current.killAfterFirst != undefined) enemies[current.killAfterFirst].hp = 0;
+            if (shots.length == 0 && current.replaceSecond) enemies[1].dispatcher={};
         }
         shots.push(shot);
         return rejected ? null : {};
@@ -299,7 +320,13 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         targetHost = world.createEmptyMovieClip("__pistolTargets", world.getNextHighestDepth());
         enemies = [];
         for (var j:Number = 0; test.health != undefined && j < test.health.length; j++) {
-            addEnemy(350, 100 + 90 * j, 200, test.health[j]);
+            var victim:MovieClip=addEnemy(350, 100 + 90 * j, 200, test.health[j]);
+            victim.dispatcher={};
+            if (test.geometry) {
+                var area:MovieClip=victim.createEmptyMovieClip("area",1);
+                area.beginFill(0xffffff);area.moveTo(22,-43);area.lineTo(62,-43);
+                area.lineTo(62,-3);area.lineTo(22,-3);area.lineTo(22,-43);area.endFill();
+            }
         }
         _root.控制目标 = actor._name;
         _root.玩家信息界面.玩家必要信息界面.子弹数 = -1;

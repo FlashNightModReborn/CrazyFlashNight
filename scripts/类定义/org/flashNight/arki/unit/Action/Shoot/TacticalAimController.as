@@ -305,6 +305,29 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
                 out.worldX=lock.worldX; out.worldY=lock.worldY; out.worldZ=lock.worldZ;
             } else if (!targetPoint(target, out)) { session.lastReason = "no-target"; return false; }
             out.source = "scope-auto";
+            // #530 在世界到 man 的转换之前翻面。只看本次已选目标，角色中线两侧各留 8。
+            // 原点和修正点分居两侧时不翻，避免贴身偏心框或后坐导致反复转向。
+            if (session.turnToken!=null && session.turnToken===man.__gunPoseToken
+                    && poseOnly && unit.动作A && unit.__borrowedLongGunShot==null
+                    && !unit.锁定方向 && !unit.飞行浮空 && !man.reloadFrameControlRequest
+                    && man.子弹属性!=null && man.子弹属性.固定枪口方向!==true && !isFinite(man.子弹属性.fixedRotation)
+                    && typeof unit.方向改变=="function") {
+                var sign:Number=unit.方向=="左" ? -1 : 1;
+                if ((target._x-unit._x)*sign < -8 && (out.worldX-unit._x)*sign < 0) {
+                    var side:String=sign==1 ? "左" : "右";
+                    var identity:Object=target.dispatcher;
+                    unit.方向改变(side);
+                    // 转向若触发换人、换枪或换靶，准备事务须在扣弹之前作废。
+                    if (unit.方向!=side || unit.__tacticalAimSession!==session || !unit.动作A
+                            || man.__gunPoseToken!==session.turnToken || session.turnToken.retired
+                            || _root.gameworld[unit.攻击目标]!==target || target.dispatcher!==identity || !(target.hp>0)
+                            || eligible(unit,man,slot)!==session) {
+                        session.turnToken=null;
+                        session.lastReason="scope-turn-stale";
+                        return false;
+                    }
+                }
+            }
         }
         // 锁向或未启用自动转身时不向背后投射手动弹道。U 的原有弹道另行计算。
         var forward:Number = unit.方向 == "左" ? -1 : 1;
