@@ -430,6 +430,7 @@
     overflow-y: auto;
     align-content: start;
     min-height: 0;
+    min-width: 0;
 }
 /* 卡片数超过单屏（如堕落模式 18 张势力卡）：改顶部对齐的滚动布局，行高随内容、超出滚动。
    不再用 2 行 1fr stretch（那是 8 卡铺满设计，多卡时顶部行会被压成只剩标题条 → 无法操作）。
@@ -445,26 +446,36 @@
     align-content: stretch;
 }
 
-.arena-blood-progress[hidden] { display: none; }
-.arena-blood-progress {
-    flex: 0 0 auto;
+.arena-catalog-body {
+    flex: 1 1 auto;
     display: flex;
     align-items: stretch;
-    gap: 10px;
-    min-height: 58px;
-    margin: 7px 10px 0;
-    padding: 7px 10px;
+    min-height: 0;
+    min-width: 0;
+}
+.arena-blood-progress[hidden] { display: none; }
+.arena-blood-progress {
+    flex: 0 0 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 8px 0 8px 10px;
+    padding: 9px 6px;
     border: 1px solid rgba(var(--arena-red-line-rgb),0.30);
     border-radius: var(--arena-radius-sm);
-    background: linear-gradient(100deg, rgba(var(--arena-crimson-rgb),0.17), rgba(var(--arena-ink-4-rgb),0.68));
+    background: linear-gradient(180deg, rgba(var(--arena-crimson-rgb),0.17), rgba(var(--arena-ink-4-rgb),0.68));
 }
 .arena-blood-rail {
     position: relative;
-    flex: 0 0 8px;
-    min-height: 44px;
+    order: 2;
+    flex: 1 1 auto;
+    width: 10px;
+    min-height: 48px;
     overflow: hidden;
     border: 1px solid rgba(var(--arena-red-line-rgb),0.48);
-    border-radius: 4px;
+    border-radius: 5px;
     background: rgba(var(--arena-black-rgb),0.55);
 }
 .arena-blood-fill {
@@ -476,14 +487,27 @@
     background: linear-gradient(0deg, rgb(var(--arena-crimson-rgb)), rgb(var(--arena-red-rgb)));
     box-shadow: 0 0 8px rgba(var(--arena-red-line-rgb),0.40);
 }
-.arena-blood-copy { flex: 1 1 auto; min-width: 0; }
-.arena-blood-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.arena-blood-copy { display: contents; }
+.arena-blood-heading {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+}
 .arena-blood-heading b { color: rgb(var(--arena-red-rgb)); letter-spacing: 1px; }
-.arena-blood-heading span,
-.arena-blood-status { color: var(--arena-text-dim); font-size: 10px; }
-.arena-blood-wins { color: rgb(var(--arena-warm-text-rgb)); font-size: 18px; font-weight: 800; line-height: 1.1; }
-.arena-blood-wins small { color: var(--arena-text-dim); font-size: 10px; font-weight: 500; }
-.arena-blood-status { margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arena-blood-heading span { color: var(--arena-text-dim); font-size: 9px; white-space: nowrap; }
+.arena-blood-wins {
+    order: 3;
+    color: rgb(var(--arena-warm-text-rgb));
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+}
+.arena-blood-wins small { color: var(--arena-text-dim); font-size: 9px; font-weight: 500; }
+.arena-blood-status { display: none; }
 .arena-blood-tier-separator {
     grid-column: 1 / -1;
     display: flex;

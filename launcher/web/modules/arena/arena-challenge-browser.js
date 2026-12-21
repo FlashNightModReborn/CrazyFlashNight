@@ -118,11 +118,15 @@
         controls.appendChild(S._rerollAllBtn);
         S._catalogRoot.appendChild(controls);
 
+        S._catalogBodyEl = document.createElement('div');
+        S._catalogBodyEl.className = 'arena-catalog-body';
+        S._catalogRoot.appendChild(S._catalogBodyEl);
+
         S._bloodProgressEl = document.createElement('div');
         S._bloodProgressEl.id = 'arena-blood-progress';
         S._bloodProgressEl.className = 'arena-blood-progress';
         S._bloodProgressEl.hidden = true;
-        S._catalogRoot.appendChild(S._bloodProgressEl);
+        S._catalogBodyEl.appendChild(S._bloodProgressEl);
 
         S._catalogGridEl = document.createElement('div');
         S._catalogGridEl.className = 'arena-grid';
@@ -130,7 +134,7 @@
         S._catalogGridEl.setAttribute('role', 'listbox');
         S._catalogGridEl.setAttribute('aria-label', '挑战目录');
         S._catalogGridEl.addEventListener('keydown', onGridKeydown);
-        S._catalogRoot.appendChild(S._catalogGridEl);
+        S._catalogBodyEl.appendChild(S._catalogGridEl);
         S._density.register(S._catalogGridEl);
 
         S._decisionRoot = document.createElement('div');

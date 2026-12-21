@@ -949,6 +949,14 @@ var ArenaHarnessQA = (function() {
                 api.assert(gauge.getAttribute('aria-valuetext').indexOf(expected.wins + ' 胜') >= 0, '血槽应提供胜场无障碍文本');
                 var rail = gauge.querySelector('.arena-blood-rail');
                 api.assert(rail.clientHeight > rail.clientWidth * 2, '血槽应为纵向轨道');
+                var grid = document.getElementById('arena-grid');
+                var gridRect = grid.getBoundingClientRect();
+                var bloodRect = gauge.getBoundingClientRect();
+                api.assert(bloodRect.right <= gridRect.left + 0.02, '血槽必须位于左栏卡片网格的左侧（blood.right=' + bloodRect.right + ', grid.left=' + gridRect.left + '）');
+                api.assert(parseFloat(getComputedStyle(gauge).flexBasis) <= 66,
+                    '血槽只应占用左栏的窄竖向侧栏（flexBasis=' + getComputedStyle(gauge).flexBasis + '）');
+                api.assert(bloodRect.height >= gridRect.height * 0.8,
+                    '血槽应贯穿目录可用高度而非顶部横条');
                 var separators = document.querySelectorAll('#arena-grid .arena-blood-tier-separator');
                 api.assertEqual(separators.length, expected.separators, expected.wins + ' 胜档次分割线数量');
                 var lastPublicByTier = {};
@@ -960,7 +968,6 @@ var ArenaHarnessQA = (function() {
                             '隐藏卡应位于自身难度档次末尾：' + cards[i].hiddenLabel);
                     }
                 }
-                var grid = document.getElementById('arena-grid');
                 api.assert(grid.scrollWidth <= grid.clientWidth + 1, '分档卡片与分割线不得造成横向溢出');
                 if (expected.wins === 5) {
                     api.assertEqual(cards[5].index, 6, '5 胜应开放到公开段位 6');
