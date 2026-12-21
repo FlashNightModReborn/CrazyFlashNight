@@ -118,6 +118,12 @@
         controls.appendChild(S._rerollAllBtn);
         S._catalogRoot.appendChild(controls);
 
+        S._bloodProgressEl = document.createElement('div');
+        S._bloodProgressEl.id = 'arena-blood-progress';
+        S._bloodProgressEl.className = 'arena-blood-progress';
+        S._bloodProgressEl.hidden = true;
+        S._catalogRoot.appendChild(S._bloodProgressEl);
+
         S._catalogGridEl = document.createElement('div');
         S._catalogGridEl.className = 'arena-grid';
         S._catalogGridEl.id = 'arena-grid';
@@ -219,9 +225,14 @@
         gridEl.classList.toggle('arena-grid-scroll', S._activeCards.length > 8);
         if (S._customGridEl) S._customGridEl.innerHTML = '';
         var recIdx = (S._activeMode === 'standard') ? recommendedStandardCardIdx(S._activeCards) : -1;
+        var previousBloodTier = 0;
 
         for (var i = 0; i < S._activeCards.length; i++) {
             var card = S._activeCards[i];
+            if (S._activeMode === 'standard' && card.progressTier !== previousBloodTier) {
+                gridEl.appendChild(buildBloodTierSeparator(card.progressTier));
+                previousBloodTier = card.progressTier;
+            }
             var diff = ArenaCore.difficultyOf(card);
             if (card.isCustom) {
                 var customCardEl = buildCustomMatchCard(i, card, diff);
@@ -411,7 +422,132 @@
     }
 
     function buildStandardSessionCards() {
-        return authorityCardsForModes({ standard: true, hidden: true });
+        var source = authorityCardsForModes({ standard: true, hidden: true });
+        var progression = bloodProgression();
+        var cards = [];
+        for (var i = 0; i < source.length; i++) {
+            var card = source[i];
+            card.progressTier = card.mode === 'hidden'
+                ? bloodTierForHiddenLevel(card.levelMin)
+                : Math.max(1, Math.min(5, Math.ceil(Number(card.index) / 2)));
+            var tier = bloodTierDefinition(progression, card.progressTier);
+            if (card.mode === 'hidden') {
+                if (progression.wins < progression.hiddenRequiredWins) continue;
+            } else if (!tier || progression.wins < tier.requiredWins) {
+                continue;
+            }
+            card.bloodSequence = i;
+            cards.push(card);
+        }
+        cards.sort(function(a, b) {
+            return (a.progressTier - b.progressTier)
+                || (Number(a.mode === 'hidden') - Number(b.mode === 'hidden'))
+                || (a.bloodSequence - b.bloodSequence);
+        });
+        return cards;
+    }
+
+    function bloodProgression() {
+        var authority = S._snapshot && S._snapshot.arenaAuthority;
+        var tiers = [];
+        var source = authority && Array.isArray(authority.bloodTiers) ? authority.bloodTiers : [];
+        for (var i = 0; i < source.length; i++) {
+            var index = Number(source[i] && source[i].index);
+            var requiredWins = Number(source[i] && source[i].requiredWins);
+            if (index !== i + 1 || !isFinite(requiredWins) || requiredWins < 0) {
+                tiers = [];
+                break;
+            }
+            tiers.push({ index: index, requiredWins: Math.floor(requiredWins) });
+        }
+        if (!tiers.length) {
+            tiers = [
+                { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
+                { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
+                { index: 5, requiredWins: 20 }
+            ];
+        }
+        var maxWins = tiers[tiers.length - 1].requiredWins;
+        var rawWins = S._snapshot && S._snapshot.bloodWins;
+        var wins = rawWins == null ? maxWins : Number(rawWins);
+        if (!isFinite(wins) || wins < 0) wins = 0;
+        wins = Math.floor(wins);
+        var hiddenTier = Number(authority && authority.bloodHiddenUnlockTier) || 3;
+        var hidden = bloodTierDefinition({ tiers: tiers }, hiddenTier) || tiers[Math.min(2, tiers.length - 1)];
+        return {
+            tiers: tiers,
+            wins: wins,
+            maxWins: maxWins,
+            hiddenUnlockTier: hidden.index,
+            hiddenRequiredWins: hidden.requiredWins
+        };
+    }
+
+    function bloodTierDefinition(progression, index) {
+        var tiers = progression.tiers || [];
+        for (var i = 0; i < tiers.length; i++) {
+            if (tiers[i].index === Number(index)) return tiers[i];
+        }
+        return null;
+    }
+
+    function bloodTierForHiddenLevel(levelMin) {
+        var level = Number(levelMin) || 1;
+        if (level < 10) return 1;
+        if (level < 20) return 2;
+        if (level < 35) return 3;
+        if (level < 50) return 4;
+        return 5;
+    }
+
+    function buildBloodTierSeparator(index) {
+        var progression = bloodProgression();
+        var tier = bloodTierDefinition(progression, index);
+        var separator = document.createElement('div');
+        separator.className = 'arena-blood-tier-separator';
+        separator.dataset.tier = String(index);
+        separator.setAttribute('role', 'presentation');
+        var firstRank = index * 2 - 1;
+        var unlockText = tier && tier.requiredWins > 0 ? (tier.requiredWins + ' 胜解锁') : '初始开放';
+        if (index === progression.hiddenUnlockTier) unlockText += ' · 隐藏档开放';
+        separator.innerHTML = '<span>第 ' + index + ' 档 · 段位 ' + firstRank + '–' + (firstRank + 1) + '</span>' +
+            '<b>' + unlockText + '</b>';
+        return separator;
+    }
+
+    function renderBloodProgress() {
+        var el = S._bloodProgressEl;
+        if (!el) return;
+        el.hidden = S._activeMode !== 'standard';
+        if (el.hidden) return;
+        var progression = bloodProgression();
+        var current = progression.tiers[0];
+        var next = null;
+        for (var i = 0; i < progression.tiers.length; i++) {
+            if (progression.wins >= progression.tiers[i].requiredWins) current = progression.tiers[i];
+            else if (!next) next = progression.tiers[i];
+        }
+        var percent = progression.maxWins > 0
+            ? Math.max(0, Math.min(100, progression.wins * 100 / progression.maxWins)) : 100;
+        var status = next
+            ? ('第 ' + current.index + ' 档 · 再 ' + Math.max(0, next.requiredWins - progression.wins) + ' 胜解锁第 ' + next.index + ' 档')
+            : '第 5 档 · 全部档次已解锁';
+        el.dataset.wins = String(progression.wins);
+        el.dataset.tier = String(current.index);
+        el.setAttribute('role', 'progressbar');
+        el.setAttribute('aria-label', '当前存档竞技场血槽');
+        el.setAttribute('aria-valuemin', '0');
+        el.setAttribute('aria-valuemax', String(progression.maxWins));
+        el.setAttribute('aria-valuenow', String(Math.min(progression.wins, progression.maxWins)));
+        el.setAttribute('aria-valuetext', progression.wins + ' 胜，' + status);
+        el.innerHTML = '<div class="arena-blood-rail" aria-hidden="true">' +
+                '<span class="arena-blood-fill" style="height:' + percent + '%"></span>' +
+            '</div>' +
+            '<div class="arena-blood-copy">' +
+                '<div class="arena-blood-heading"><b>血槽</b><span>仅当前存档</span></div>' +
+                '<div class="arena-blood-wins">' + progression.wins + ' <small>/ ' + progression.maxWins + ' 胜</small></div>' +
+                '<div class="arena-blood-status">' + status + '</div>' +
+            '</div>';
     }
 
     function authorityCardsForModes(modes) {
@@ -450,10 +586,13 @@
                 S._catalogHintEl.textContent = '押金入场 · 单波叠奖 · 场内抉择撤离或续战';
             } else if (mode === 'fallen') {
                 S._catalogHintEl.textContent = '按势力迎战固定编制小队（支持检索排序）';
+            } else if (mode === 'standard') {
+                S._catalogHintEl.textContent = '标准与隐藏胜利积累当前存档血槽，逐档解锁合约';
             } else {
                 S._catalogHintEl.textContent = '左选悬赏合约，右栏核对阵容与押金后签字';
             }
         }
+        renderBloodProgress();
         S._factionFilterQuery = '';
         S._factionSortBy = 'level';
         if (S._factionFilterEl) {
@@ -1046,7 +1185,8 @@
 
         var msg = {
             cardId: card.id,
-            cardIndex: cardIdx,
+            cardIndex: (card.mode === 'standard' || card.mode === 'hidden') && typeof card.previewIndex === 'number'
+                ? card.previewIndex : cardIdx,
             // 来自 stage-select 重定向时是 "冒险"/"修罗" 等；dev 直开时是 ""。
             // AS2 ArenaPanelService 在非空时设 _root.当前关卡难度，让任务系统能匹配。
             difficulty: S._initDifficulty
@@ -1233,7 +1373,7 @@
         sumEl.onclick = null;
         var card = S._activeCards[cardIdx];
         if (card && card.isHiddenChallenge) {
-            sumEl.textContent = '配置保密 · 已抽取';
+            sumEl.textContent = '配置保密';
             return;
         }
         if (card && card.isEscalation) {

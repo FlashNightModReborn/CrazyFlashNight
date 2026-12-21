@@ -111,4 +111,14 @@
         <HiddenChallenge id="arena-hidden-1" label="死线警报 I" offset="1" countMin="1" countMax="3" requiresMixedRoster="true" economyMultiplier="1.5" />
         <HiddenChallenge id="arena-hidden-2" label="死线警报 II" offset="2" countMin="4" countMax="4" requiresMixedRoster="true" economyMultiplier="2.0" />
     </HiddenChallenges>
+
+    <!-- 标准/隐藏模式每次胜利 +1，按当前存档累计；堕落、爬升与定制赛不计入。
+         第三档同时开放全部隐藏合约；隐藏合约按自身难度置尾，不重复受所属标准档门槛限制。 -->
+    <Progression hiddenUnlockTier="3">
+        <Tier index="1" requiredWins="0"/>
+        <Tier index="2" requiredWins="2"/>
+        <Tier index="3" requiredWins="5"/>
+        <Tier index="4" requiredWins="10"/>
+        <Tier index="5" requiredWins="20"/>
+    </Progression>
 </ArenaConfig>

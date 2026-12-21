@@ -38,10 +38,17 @@ function authorityMessage(overrides) {
     snapshot: {
       money: 50000,
       playerLevel: 30,
+      bloodWins: 20,
       arenaAuthority: {
         schemaVersion: 1,
         source: "data/arena/arena_config.xml+meta_teams.json+arena_factions.json+arena_calibrated_rosters.json+data/units/units.json",
         sourceDigest: "A".repeat(64),
+        bloodTiers: [
+          { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
+          { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
+          { index: 5, requiredWins: 20 },
+        ],
+        bloodHiddenUnlockTier: 3,
         cards,
       },
     },
@@ -65,6 +72,9 @@ function run() {
   ]);
   assert.deepStrictEqual(visibleStandardCards(visibleCards).map((card) => card.id),
     authority.standardCards.map((card) => card.id));
+  const freshSave = authorityMessage();
+  freshSave.snapshot.bloodWins = 0;
+  assert.strictEqual(validateAuthoritySnapshot(freshSave).standardCards.length, 2);
 
   const stable = authorityMessage();
   stable.snapshot.arenaAuthority.cards[0].id = "arena-1";
@@ -150,7 +160,7 @@ function run() {
   expectFailure(() => selectReadyPlan(selection, "mixed", 0, 0), "arena_requested_branch_unavailable");
   expectFailure(() => selectReadyPlan(selection, "uncalibrated", 9, 13), "arena_requested_branch_unavailable");
   assert(FORBIDDEN_WEB_AUTHORITY_FIELDS.includes("roster"));
-  console.log("Arena P5 / frozen-plan live-E2E self-tests passed: 27/27");
+  console.log("Arena P5 / frozen-plan / blood-progression live-E2E self-tests passed: 28/28");
 }
 
 run();

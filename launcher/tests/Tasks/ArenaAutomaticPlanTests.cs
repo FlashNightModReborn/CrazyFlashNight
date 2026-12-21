@@ -605,7 +605,7 @@ namespace CF7Launcher.Tests.Tasks
             task.SetPostToWeb(value => posted.Add(JObject.Parse(value))); return task;
         }
         private static JObject SnapshotReply(JObject wire, IEnumerable<string> known) => new JObject { ["callId"] = wire["callId"].DeepClone(), ["success"] = true,
-            ["snapshot"] = new JObject { ["arenaSessionId"] = "arena.native.test", ["money"] = 1000000, ["playerLevel"] = 60, ["knownEnemies"] = new JArray(known) } };
+            ["snapshot"] = new JObject { ["arenaSessionId"] = "arena.native.test", ["money"] = 1000000, ["playerLevel"] = 60, ["knownEnemies"] = new JArray(known), ["bloodWins"] = 20 } };
         private static JObject[] Snapshot(ArenaTask task, List<JObject> sent, List<JObject> posted, IEnumerable<string> known)
         { task.HandleWebRequest("snapshot", new JObject { ["callId"] = "snapshot" }); task.HandleFlashResponse(SnapshotReply(sent[^1], known), _ => { }); return posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>().ToArray(); }
         private static JObject Preview(JObject card, int generation) => new JObject { ["callId"] = "preview-" + generation + "-" + card.Value<string>("id"), ["cardId"] = card["id"].DeepClone(), ["cardIndex"] = card.Value<int?>("previewIndex") ?? 0, ["generation"] = generation };

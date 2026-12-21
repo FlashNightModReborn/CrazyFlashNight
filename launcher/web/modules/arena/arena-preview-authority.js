@@ -198,7 +198,9 @@
             }
         };
         Bridge.send({ type: 'panel', panel: 'arena', cmd: 'preview', callId: reqId,
-            cardIndex: cardIdx, cardId: card.id, generation: generation });
+            cardIndex: (card.mode === 'standard' || card.mode === 'hidden') && typeof card.previewIndex === 'number'
+                ? card.previewIndex : cardIdx,
+            cardId: card.id, generation: generation });
     }
 
     function normalizeLegacyMercGender(value) {

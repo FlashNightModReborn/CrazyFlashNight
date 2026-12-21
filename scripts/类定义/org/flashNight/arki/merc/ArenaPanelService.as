@@ -10,7 +10,7 @@
  *
  * 同步管道（与 stage-select / map 同构）：
  *   Web → C# ArenaTask → Flash gameCommands:
- *     arenaSnapshot      — 返回 money / playerLevel / reuseCount / reuseLimit / busy / knownEnemies
+ *     arenaSnapshot      — 返回 money / playerLevel / reuseCount / reuseLimit / busy / knownEnemies / bloodWins
  *     arenaRollPreview   — 调 ArenaController.rollPreview，序列化 _root.出阵人员 给 web 显示
  *     arenaEquipTooltip  — (raw, level) → BaseItem.getData() 走真 calculateData，含 tier/mods
  *                          → 实例只读 TooltipInput，由 Host 生成富注释
@@ -65,6 +65,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
 
     public static function handleReturnBase(params:Object):Void {
         _root.角斗场入场中 = false;
+        _root.竞技场血槽计入 = false;
         _root.角斗场对手类型 = "merc";
         _root.角斗场roster阵容 = undefined;
         _root.角斗场roster状态 = undefined;
@@ -100,6 +101,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root.角斗场对手禁收益 = false;
         _root.角斗场爬升 = undefined; // 爬升模式状态复位，防上一场残留泄漏进 角斗场加载 分叉
         _root.角斗场敌方站位 = undefined;
+        _root.竞技场血槽计入 = false;
         // snapshot 是 panel open 必经握手；只在准入空闲时清空本 session 的精确预览缓存。
         // 跨 session 复用旧 lineup 不安全
         // （_root.可雇佣兵 pool 在战斗 / 雇佣等流程后可能已变）。
@@ -118,9 +120,24 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 reuseLimit:  Number(_root.竞技场佣兵重用基数) || 0,
                 busy:        (_root.发布请求 == true) || (_root.决斗场进入中 == true),
                 arenaSessionId: String(_arenaSession.id),
-                knownEnemies: buildKnownEnemies()
+                knownEnemies: buildKnownEnemies(),
+                bloodWins:   getBloodWins()
             }
         });
+    }
+
+    public static function getBloodWins():Number {
+        if (_root._saveExt == undefined) return 0;
+        var wins:Number = Number(_root._saveExt.arenaBloodWins);
+        if (isNaN(wins) || wins == Infinity || wins == -Infinity || wins < 0) return 0;
+        return Math.floor(wins);
+    }
+
+    public static function recordBloodVictory():Void {
+        if (_root.竞技场血槽计入 !== true) return;
+        _root.竞技场血槽计入 = false;
+        if (_root._saveExt == undefined) _root._saveExt = {};
+        _root._saveExt.arenaBloodWins = getBloodWins() + 1;
     }
 
     private static function buildKnownEnemies():Array {
@@ -755,6 +772,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     if (typeof commit != "function" || commit() !== true) {
                         throw new Error("arena commit produced no transition");
                     }
+                    _root.竞技场血槽计入 = (authority.mode == "standard" || authority.mode == "hidden");
                 } catch (commitError) {
                     trace("[ArenaPanelService.handleEnter] deferred commit failed: " + commitError);
                     restoreArenaCommitState(commitSnapshot);

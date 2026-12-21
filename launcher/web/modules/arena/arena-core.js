@@ -181,6 +181,7 @@
             invalid_schedule: '赛程代码无效，请检查格式。',
             invalid_payload: '操作参数无效，请重试。',
             stale_authority: '悬赏列表已更新，请重新打开。',
+            blood_tier_locked: '该档次尚未解锁，请先积累竞技场胜场。',
             stale_calibrated_roster: '阵容已更新，请重新抽取。',
             stale_arena_plan: '阵容已失效，请重新抽取后签约。',
             stale_arena_session: '角色或存档已变化，请重新打开竞技场。',

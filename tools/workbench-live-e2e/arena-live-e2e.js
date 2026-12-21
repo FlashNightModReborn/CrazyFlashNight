@@ -175,16 +175,24 @@ function validateAuthoritySnapshot(message) {
       "real Arena snapshot lacks the P5 authority catalog", { message });
   }
   const standard = cards.filter((card) => card && card.mode === "standard");
-  if (standard.length !== 10 || standard.some((card) =>
+  const bloodTiers = authority.bloodTiers;
+  const bloodWins = snapshot.bloodWins;
+  if (standard.length !== 10 || !Number.isInteger(bloodWins) || bloodWins < 0
+      || !Array.isArray(bloodTiers) || bloodTiers.length !== 5
+      || bloodTiers.some((tier, index) => !tier || tier.index !== index + 1
+        || !Number.isInteger(tier.requiredWins) || tier.requiredWins < 0)
+      || standard.some((card) =>
     !/^[a-f0-9]{32}:arena-[0-9]+$/.test(String(card.id || ""))
       || !Number.isInteger(card.previewIndex) || typeof card.expr !== "string"
       || !Number.isFinite(Number(card.deposit)) || !Number.isFinite(Number(card.reward)))) {
     fail("arena_session_cards_invalid", "arena_open",
       "real standard cards are not scoped authority capabilities", { standard });
   }
-  return { money: Number(snapshot.money), playerLevel: Number(snapshot.playerLevel),
+  const unlockedStandard = standard.filter((card) =>
+    bloodWins >= bloodTiers[Math.ceil(card.index / 2) - 1].requiredWins);
+  return { money: Number(snapshot.money), playerLevel: Number(snapshot.playerLevel), bloodWins,
     source: authority.source, sourceDigest: authority.sourceDigest, cardCount: cards.length,
-    standardCards: standard.map((card) => ({ id: card.id, index: card.index,
+    standardCards: unlockedStandard.map((card) => ({ id: card.id, index: card.index,
       mode: card.mode,
       previewIndex: card.previewIndex, expr: card.expr, deposit: Number(card.deposit),
       reward: Number(card.reward), opponentCount: card.opponentCount, standardRole: card.standardRole })) };
@@ -377,7 +385,9 @@ async function provePositiveEnter(runtime, writer, observer, input, open, args, 
         "positive Web enter payload carried a Host/AS2 authority field", { field });
     }
   });
-  if (exchange.request.message.cardId !== card.id || exchange.request.message.cardIndex !== cardIndex
+  const expectedCardIndex = (card.mode === "standard" || card.mode === "hidden")
+    && Number.isInteger(card.previewIndex) ? card.previewIndex : cardIndex;
+  if (exchange.request.message.cardId !== card.id || exchange.request.message.cardIndex !== expectedCardIndex
       || exchange.request.message.calibratedRosterId !== plan.calibratedRosterId
       || exchange.request.message.generation !== plan.generation
       || exchange.response.message.success !== true || exchange.response.message.closePanel !== true) {

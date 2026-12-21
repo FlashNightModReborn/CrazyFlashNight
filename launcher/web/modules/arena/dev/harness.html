@@ -497,7 +497,13 @@
                 source: 'harness-authority-fixture',
                 sourceDigest: 'HARNESS',
                 cards: cards,
-                calibratedRosters: calibratedRosters
+                calibratedRosters: calibratedRosters,
+                bloodTiers: [
+                    { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
+                    { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
+                    { index: 5, requiredWins: 20 }
+                ],
+                bloodHiddenUnlockTier: 3
             };
         }
         // ── Host 对象 ──
@@ -517,6 +523,7 @@
             // null = 未显式设置 → getSnapshot 注入默认环境（全量已知）
             _knownEnemies: null,
             _calibratedEnabled: false,
+            _bloodWins: 20,
             _authorityById: {},
             _plans: {},
             _previewScenario: '',
@@ -557,6 +564,14 @@
                 this._calibratedEnabled = false;
             },
 
+            setBloodWins: function(value) {
+                this._bloodWins = Math.max(0, Math.floor(Number(value) || 0));
+            },
+
+            resetBloodWins: function() {
+                this._bloodWins = 20;
+            },
+
             getSnapshot: function() {
                 var f = FIXTURES[this._fixture] || FIXTURES.normal;
                 var knownEnemies = this._knownEnemies ? this._knownEnemies.slice() : defaultKnownEnemies();
@@ -571,6 +586,7 @@
                     reuseCount: f.reuseCount,
                     reuseLimit: f.reuseLimit,
                     knownEnemies: knownEnemies,
+                    bloodWins: this._bloodWins,
                     arenaAuthority: authority
                 };
             },

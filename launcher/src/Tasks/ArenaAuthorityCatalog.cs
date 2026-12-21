@@ -30,6 +30,8 @@ namespace CF7Launcher.Tasks
         private readonly Dictionary<string, List<UnitDefinition>> _rosters;
         private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
         private readonly List<CalibratedRosterDefinition> _calibratedRosters;
+        private readonly List<ProgressionTierDefinition> _progression;
+        private readonly int _hiddenUnlockTier;
 
         private ArenaAuthorityCatalog(
             List<TierDefinition> tiers,
@@ -37,6 +39,8 @@ namespace CF7Launcher.Tasks
             Dictionary<string, FactionDefinition> factions,
             Dictionary<string, List<UnitDefinition>> rosters,
             List<CalibratedRosterDefinition> calibratedRosters,
+            List<ProgressionTierDefinition> progression,
+            int hiddenUnlockTier,
             string sourceDigest,
             ArenaAutomaticRosterPlanner automaticPlanner)
         {
@@ -45,6 +49,8 @@ namespace CF7Launcher.Tasks
             _factions = factions;
             _rosters = rosters;
             _calibratedRosters = calibratedRosters;
+            _progression = progression;
+            _hiddenUnlockTier = hiddenUnlockTier;
             SourceDigest = sourceDigest;
             _automaticPlanner = automaticPlanner;
         }
@@ -68,7 +74,8 @@ namespace CF7Launcher.Tasks
             byte[] calibratedRostersBytes = ReadRequiredBytes(calibratedRostersPath);
             byte[] unitsBytes = ReadRequiredBytes(unitsPath);
 
-            ParseXml(xmlBytes, out List<TierDefinition> tiers, out List<HiddenDefinition> hidden);
+            ParseXml(xmlBytes, out List<TierDefinition> tiers, out List<HiddenDefinition> hidden,
+                out List<ProgressionTierDefinition> progression, out int hiddenUnlockTier);
             ParseTeams(teamsBytes, out Dictionary<string, List<UnitDefinition>> rosters);
             Dictionary<string, FactionDefinition> factions = ParseFactions(factionsBytes, rosters);
             HashSet<string> knownUnitIdentities = ParseUnitIdentities(unitsBytes);
@@ -83,6 +90,8 @@ namespace CF7Launcher.Tasks
                 factions,
                 rosters,
                 calibratedRosters,
+                progression,
+                hiddenUnlockTier,
                 digest,
                 new ArenaAutomaticRosterPlanner(ParseObject(teamsBytes, "meta_teams.json"),
                     JArray.Parse(Encoding.UTF8.GetString(unitsBytes).TrimStart('\uFEFF'))));
@@ -91,7 +100,8 @@ namespace CF7Launcher.Tasks
         internal ArenaAuthoritySession CreateSession(
             int playerLevel,
             IEnumerable<string> knownEnemies,
-            Func<int, int, int> randomInclusive = null)
+            Func<int, int, int> randomInclusive = null,
+            int bloodWins = 0)
         {
             Func<int, int, int> random = randomInclusive ?? SecureRandomInclusive;
             var known = new HashSet<string>(StringComparer.Ordinal);
@@ -216,7 +226,10 @@ namespace CF7Launcher.Tasks
                 calibratedRosters,
                 known,
                 _automaticPlanner,
-                random);
+                random,
+                _progression,
+                _hiddenUnlockTier,
+                bloodWins);
         }
 
         private int FindPlayerTier(int playerLevel)
@@ -337,7 +350,9 @@ namespace CF7Launcher.Tasks
         private static void ParseXml(
             byte[] bytes,
             out List<TierDefinition> tiers,
-            out List<HiddenDefinition> hidden)
+            out List<HiddenDefinition> hidden,
+            out List<ProgressionTierDefinition> progression,
+            out int hiddenUnlockTier)
         {
             XDocument document;
             try
@@ -402,6 +417,28 @@ namespace CF7Launcher.Tasks
                 }
                 hidden.Add(item);
             }
+
+            XElement progressionElement = root.Element("Progression")
+                ?? throw new InvalidDataException("arena_config.xml Progression is required.");
+            hiddenUnlockTier = PositiveIntAttribute(progressionElement, "hiddenUnlockTier");
+            progression = new List<ProgressionTierDefinition>();
+            foreach (XElement element in progressionElement.Elements("Tier"))
+            {
+                var tier = new ProgressionTierDefinition
+                {
+                    Index = PositiveIntAttribute(element, "index"),
+                    RequiredWins = NonNegativeIntAttribute(element, "requiredWins")
+                };
+                if (tier.Index != progression.Count + 1
+                        || (progression.Count == 0 && tier.RequiredWins != 0)
+                        || (progression.Count > 0 && tier.RequiredWins < progression[^1].RequiredWins))
+                {
+                    throw new InvalidDataException("Invalid arena blood progression tier: " + tier.Index);
+                }
+                progression.Add(tier);
+            }
+            if (progression.Count != 5 || hiddenUnlockTier > progression.Count)
+                throw new InvalidDataException("Arena blood progression must contain five tiers and a valid hidden unlock tier.");
         }
 
         private static void ParseTeams(
@@ -780,6 +817,16 @@ namespace CF7Launcher.Tasks
             return value;
         }
 
+        private static int NonNegativeIntAttribute(XElement element, string name)
+        {
+            if (!int.TryParse(RequiredAttribute(element, name), NumberStyles.None, CultureInfo.InvariantCulture, out int value)
+                    || value < 0)
+            {
+                throw new InvalidDataException("Arena XML attribute must be a non-negative integer: " + name);
+            }
+            return value;
+        }
+
         private static decimal PositiveDecimalAttribute(XElement element, string name)
         {
             if (!decimal.TryParse(RequiredAttribute(element, name), NumberStyles.AllowDecimalPoint,
@@ -842,6 +889,12 @@ namespace CF7Launcher.Tasks
             internal decimal EconomyMultiplier;
         }
 
+        internal sealed class ProgressionTierDefinition
+        {
+            internal int Index;
+            internal int RequiredWins;
+        }
+
         private sealed class FactionDefinition
         {
             internal string DisplayName;
@@ -887,6 +940,9 @@ namespace CF7Launcher.Tasks
         private readonly HashSet<string> _knownEnemies;
         private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
         private readonly Func<int, int, int> _random;
+        private readonly IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> _progression;
+        private readonly int _hiddenUnlockTier;
+        private readonly int _bloodWins;
 
         internal ArenaAuthoritySession(
             string sourceDigest,
@@ -894,7 +950,10 @@ namespace CF7Launcher.Tasks
             IEnumerable<ArenaAuthorityCatalog.CalibratedRosterDefinition> calibratedRosters,
             HashSet<string> knownEnemies,
             ArenaAutomaticRosterPlanner automaticPlanner,
-            Func<int, int, int> random)
+            Func<int, int, int> random,
+            IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> progression,
+            int hiddenUnlockTier,
+            int bloodWins)
         {
             SourceDigest = sourceDigest;
             SessionId = Guid.NewGuid().ToString("N");
@@ -908,6 +967,9 @@ namespace CF7Launcher.Tasks
             _automaticPlanner = automaticPlanner;
             _random = random;
             _automaticPlanner.AssignRoles(Cards, random);
+            _progression = progression;
+            _hiddenUnlockTier = hiddenUnlockTier;
+            _bloodWins = bloodWins;
         }
 
         internal string SourceDigest { get; }
@@ -922,7 +984,13 @@ namespace CF7Launcher.Tasks
                 ["schemaVersion"] = 1,
                 ["source"] = ArenaAuthorityCatalog.SourceDescription,
                 ["sourceDigest"] = SourceDigest,
-                ["cards"] = new JArray(Cards.Select(ToSessionCardSnapshot))
+                ["cards"] = new JArray(Cards.Select(ToSessionCardSnapshot)),
+                ["bloodTiers"] = new JArray(_progression.Select(tier => new JObject
+                {
+                    ["index"] = tier.Index,
+                    ["requiredWins"] = tier.RequiredWins
+                })),
+                ["bloodHiddenUnlockTier"] = _hiddenUnlockTier
             };
         }
 
@@ -942,6 +1010,16 @@ namespace CF7Launcher.Tasks
         {
             card = null;
             return !string.IsNullOrWhiteSpace(cardId) && _cards.TryGetValue(cardId, out card);
+        }
+
+        internal bool IsBloodCardUnlocked(ArenaAuthorityCard card)
+        {
+            if (card == null || (card.Mode != "standard" && card.Mode != "hidden")) return true;
+            if (card.Mode == "hidden")
+                return _bloodWins >= _progression[_hiddenUnlockTier - 1].RequiredWins;
+            int tier = (card.Index + 1) / 2;
+            return tier >= 1 && tier <= _progression.Count
+                && _bloodWins >= _progression[tier - 1].RequiredWins;
         }
 
         internal bool TryCreatePlan(ArenaAuthorityCard card, int generation, out ArenaFrozenPlan plan, out string error)

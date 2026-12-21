@@ -26,12 +26,12 @@ $focusedRun = @{
         'scripts\逻辑\关卡系统\关卡系统_lsy_场景转换.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^ArenaPanelAuthorityTest Tests Passed: 25\r?$'
+        '(?m)^ArenaPanelAuthorityTest Tests Passed: 31\r?$'
         '(?m)^ArenaPanelAuthorityTest Tests Failed: 0\r?$'
         '(?m)^ArenaRuntimePlanTest Tests Passed: 70\r?$'
         '(?m)^ArenaRuntimePlanTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'ArenaPanelAuthorityTest 25/25; ArenaRuntimePlanTest 70/70'
+    SuccessSummary = 'ArenaPanelAuthorityTest 31/31; ArenaRuntimePlanTest 70/70'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

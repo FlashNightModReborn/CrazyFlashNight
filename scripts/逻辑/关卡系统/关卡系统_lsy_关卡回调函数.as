@@ -114,6 +114,7 @@ _root.关卡回调函数.角斗场计算敌人数 = function(){
 }
 _root.关卡回调函数.角斗场获胜 = function(){
 	if(_root.角斗场对手类型 == "escalation") return; // 爬升走奖池/拿钱台结算，不在此处发奖
+	org.flashNight.arki.merc.ArenaPanelService.recordBloodVictory();
 	_root.金钱 += _root.角斗场奖金;
 	org.flashNight.arki.item.PlayerAssetTransaction.recordCurrencyDeltas(
 		Number(_root.角斗场奖金), 0,

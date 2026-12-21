@@ -34,6 +34,11 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal(7, session.Cards.Count(x => x.StandardRole == "merc"));
             Assert.Equal(2, session.Cards.Count(x => x.StandardRole == "monster"));
             Assert.Single(session.Cards, x => x.StandardRole == "mixed");
+            Assert.Equal(3, snapshot.Value<int>("bloodHiddenUnlockTier"));
+            Assert.Equal(new[] { 0, 2, 5, 10, 20 },
+                snapshot["bloodTiers"].Select(tier => tier.Value<int>("requiredWins")).ToArray());
+            Assert.Equal(new[] { 1, 2, 3, 4, 5 },
+                snapshot["bloodTiers"].Select(tier => tier.Value<int>("index")).ToArray());
         }
 
         [Fact]
@@ -253,6 +258,53 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal(before, sent.Count); Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
         }
 
+        [Fact]
+        public void BloodProgression_GatesCanonicalCardsByCurrentSaveWins()
+        {
+            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
+            int[] thresholds = { 0, 2, 5, 10, 20 };
+            int[] expectedCounts = { 2, 4, 8, 10, 12 };
+            for (int index = 0; index < thresholds.Length; index++)
+            {
+                ArenaAuthoritySession session = catalog.CreateSession(
+                    28, Array.Empty<string>(), (minimum, maximum) => maximum, thresholds[index]);
+                Assert.Equal(expectedCounts[index], session.Cards.Count(card =>
+                    (card.Mode == "standard" || card.Mode == "hidden")
+                    && session.IsBloodCardUnlocked(card)));
+            }
+
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "arena.snapshot.blood.locked", Array.Empty<string>(), 0);
+            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
+            JObject lockedCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("mode") == "standard" && item.Value<int>("index") == 3);
+            int before = sent.Count;
+            task.HandleWebRequest("preview", new JObject
+            {
+                ["callId"] = "arena.preview.blood.locked",
+                ["cardId"] = lockedCard.Value<string>("id"),
+                ["cardIndex"] = lockedCard.Value<int>("previewIndex"),
+                ["generation"] = 1
+            });
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("blood_tier_locked", posted[^1].Value<string>("error"));
+
+            EstablishSnapshot(task, sent, "arena.snapshot.blood.unlocked", Array.Empty<string>(), 2);
+            authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
+            lockedCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("mode") == "standard" && item.Value<int>("index") == 3);
+            task.HandleWebRequest("preview", new JObject
+            {
+                ["callId"] = "arena.preview.blood.unlocked",
+                ["cardId"] = lockedCard.Value<string>("id"),
+                ["cardIndex"] = lockedCard.Value<int>("previewIndex"),
+                ["generation"] = 1
+            });
+            Assert.Equal(before + 2, sent.Count);
+        }
+
         private static ArenaTask NewTask(List<string> sent, List<JObject> posted)
         { var task = new ArenaTask(() => true, sent.Add, ArenaAuthorityCatalog.Load(FindProjectRoot())); task.SetPostToWeb(json => posted.Add(JObject.Parse(json))); return task; }
         private static JObject Enter(JObject card, JObject preview, string callId) => new JObject { ["callId"] = callId,
@@ -280,7 +332,8 @@ namespace CF7Launcher.Tests.Tasks
             ArenaTask task,
             List<string> sent,
             string webCallId,
-            IEnumerable<string> knownEnemies)
+            IEnumerable<string> knownEnemies,
+            int bloodWins = 20)
         {
             task.HandleWebRequest("snapshot", new JObject { ["callId"] = webCallId });
             JObject command = ParseWire(sent[^1]);
@@ -294,7 +347,8 @@ namespace CF7Launcher.Tests.Tasks
                     ["arenaSessionId"] = "arena.native.test",
                     ["money"] = 10000000,
                     ["playerLevel"] = 60,
-                    ["knownEnemies"] = new JArray(knownEnemies)
+                    ["knownEnemies"] = new JArray(knownEnemies),
+                    ["bloodWins"] = bloodWins
                 }
             }, _ => { });
         }

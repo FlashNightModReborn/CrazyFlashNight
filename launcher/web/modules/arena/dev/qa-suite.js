@@ -1,7 +1,7 @@
 /**
  * Arena Panel QA Suite
  *
- * 测试覆盖（38 项，含 no-merc 纸娃娃投影与冻结计划身份）：
+ * 测试覆盖（39 项，含 no-merc 纸娃娃投影、冻结计划身份与血槽分档）：
  *   - panel-open: Panel 能正确打开，DualPaneShell（catalog-decision）挂载 + 渲染社群档位卡片 + 死线警报隐藏卡
  *   - snapshot-render: snapshot 到达后金钱显示正确（壳 header metric），卡片状态正确
  *   - enter-success: 选中卡 → 右栏 preview（cache 命中）→ CommitBar 主 CTA 入场（协议带 cardIndex）
@@ -9,7 +9,8 @@
  *   - close-btn: 壳 header 关闭按钮发送 close 命令
  *   - esc-close: ESC 触发关闭
  *   - force-close: force_close 正确处理
- *   - card-count: 确认 10 张公开标准卡 + 2 张死线警报隐藏卡都存在且数据正确
+ *   - card-count: 满 20 胜时确认 10 张公开标准卡 + 2 张死线警报隐藏卡都存在且数据正确
+ *   - blood-progression: 0/2/5/10/20 胜阈值、纵向血槽、隐藏档按自身难度置尾、实际档次分割线、多行/滚动与权威 previewIndex
  *   - hidden-mixed-enter: 隐藏警报只收保密占位，入场回传冻结 ID，右栏保持保密
  *   - standard-mixed-card: 公开标准卡固定 mixed 分支可抽出佣兵模板 + 怪物组（右栏 preview 断言）
  *   - roll-again: 右栏决策头「换一批」重发选中卡 preview 并刷新右栏渲染
@@ -63,6 +64,7 @@ var ArenaHarnessQA = (function() {
         { id: 'esc-close',            title: 'ESC 关闭' },
         { id: 'force-close',          title: 'Force Close' },
         { id: 'card-count',           title: '卡片数据完整性' },
+        { id: 'blood-progression',    title: '当前存档血槽阈值、隐藏置尾与分档布局' },
         { id: 'hidden-mixed-enter',   title: '死线警报隐藏卡混编 roster 入场' },
         { id: 'standard-mixed-card',  title: '公开标准卡固定 mixed' },
         { id: 'standard-formation-stage', title: '标准模式右栏团队站位分页与模式限定' },
@@ -143,6 +145,7 @@ var ArenaHarnessQA = (function() {
         host.setFixture('normal');
         if (host.resetKnownEnemies) host.resetKnownEnemies();
         if (host.resetCalibratedRosters) host.resetCalibratedRosters();
+        if (host.resetBloodWins) host.resetBloodWins();
         host.resetPreviewState();
         host.enterMessages = [];
         host.sentMessages = [];
@@ -161,6 +164,7 @@ var ArenaHarnessQA = (function() {
             case 'esc-close':               return caseEscClose(api, host);
             case 'force-close':             return caseForceClose(api, host);
             case 'card-count':              return caseCardCount(api, host);
+            case 'blood-progression':       return caseBloodProgression(api, host);
             case 'hidden-mixed-enter':      return caseHiddenMixedEnter(api, host);
             case 'standard-mixed-card':     return caseStandardMixedCard(api, host);
             case 'standard-formation-stage': return caseStandardFormationStage(api, host);
@@ -273,7 +277,8 @@ var ArenaHarnessQA = (function() {
     function standardRoleCounts(cards) {
         var counts = { merc: 0, monster: 0, mixed: 0 };
         cards = cards || [];
-        for (var i = 0; i < 10 && i < cards.length; i++) {
+        for (var i = 0; i < cards.length; i++) {
+            if (cards[i].mode !== 'standard') continue;
             var role = cards[i].standardRole || 'merc';
             counts[role] = (counts[role] || 0) + 1;
         }
@@ -284,7 +289,8 @@ var ArenaHarnessQA = (function() {
         cards = cards || [];
         nth = nth || 1;
         var seen = 0;
-        for (var i = 0; i < 10 && i < cards.length; i++) {
+        for (var i = 0; i < cards.length; i++) {
+            if (cards[i].mode !== 'standard') continue;
             if ((cards[i].standardRole || 'merc') === role) {
                 seen++;
                 if (seen === nth) return i;
@@ -909,6 +915,98 @@ var ArenaHarnessQA = (function() {
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
     }
 
+    function caseBloodProgression(api, host) {
+        var thresholds = [
+            { wins: 0, cards: 2, public: 2, separators: 1 },
+            { wins: 2, cards: 4, public: 4, separators: 2 },
+            { wins: 5, cards: 8, public: 6, separators: 4 },
+            { wins: 10, cards: 10, public: 8, separators: 4 },
+            { wins: 20, cards: 12, public: 10, separators: 5 }
+        ];
+        var sequence = Promise.resolve();
+        thresholds.forEach(function(expected) {
+            sequence = sequence.then(function() {
+                if (window.Panels && Panels.getActive && Panels.getActive()) Panels.close();
+                host.setFixture('normal');
+                host.setBloodWins(expected.wins);
+                host.open();
+                return api.waitFor(function() {
+                    var state = window.ArenaPanel && window.ArenaPanel.getState();
+                    return Panels.getActive && Panels.getActive() === 'arena'
+                        && state.snapshot && state.snapshot.bloodWins === expected.wins
+                        && window.ArenaPanel.getCards().length === expected.cards;
+                }, 3000, expected.wins + ' 胜快照与 ' + expected.cards + ' 张已解锁卡');
+            }).then(function() {
+                return waitBatchPreviewReady(api);
+            }).then(function() {
+                var cards = window.ArenaPanel.getCards();
+                var publicCount = cards.filter(function(card) { return card.mode === 'standard'; }).length;
+                var hiddenCount = cards.filter(function(card) { return card.mode === 'hidden'; }).length;
+                api.assertEqual(publicCount, expected.public, expected.wins + ' 胜公开卡数量');
+                api.assertEqual(hiddenCount, expected.wins >= 5 ? 2 : 0, expected.wins + ' 胜隐藏档统一在第三档开放');
+                var gauge = document.getElementById('arena-blood-progress');
+                api.assert(gauge && !gauge.hidden && gauge.dataset.wins === String(expected.wins), '血槽应显示当前存档胜场');
+                api.assert(gauge.getAttribute('aria-valuetext').indexOf(expected.wins + ' 胜') >= 0, '血槽应提供胜场无障碍文本');
+                var rail = gauge.querySelector('.arena-blood-rail');
+                api.assert(rail.clientHeight > rail.clientWidth * 2, '血槽应为纵向轨道');
+                var separators = document.querySelectorAll('#arena-grid .arena-blood-tier-separator');
+                api.assertEqual(separators.length, expected.separators, expected.wins + ' 胜档次分割线数量');
+                var lastPublicByTier = {};
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].mode === 'standard') lastPublicByTier[cards[i].progressTier] = i;
+                    if (cards[i].mode === 'hidden') {
+                        var lastPublic = lastPublicByTier[cards[i].progressTier];
+                        api.assert(lastPublic === undefined || lastPublic < i,
+                            '隐藏卡应位于自身难度档次末尾：' + cards[i].hiddenLabel);
+                    }
+                }
+                var grid = document.getElementById('arena-grid');
+                api.assert(grid.scrollWidth <= grid.clientWidth + 1, '分档卡片与分割线不得造成横向溢出');
+                if (expected.wins === 5) {
+                    api.assertEqual(cards[5].index, 6, '5 胜应开放到公开段位 6');
+                    api.assert(cards[6].isHiddenChallenge && cards[6].progressTier === 3,
+                        '死线警报 I 应紧跟第三档公开卡');
+                    api.assert(cards[7].isHiddenChallenge && cards[7].progressTier === 4,
+                        '死线警报 II 应按自身难度放入第四档末尾');
+                    clickCard(6);
+                    return api.waitFor(function() {
+                        return window.ArenaPanel.getState().selectedCardIdx === 6;
+                    }, 2000, '选中第三档末尾隐藏卡').then(function() {
+                        var text = document.getElementById('arena-opponents').textContent || '';
+                        api.assert(text.indexOf('配置保密') >= 0, '隐藏档只能显示配置保密');
+                        assertHiddenProjection(api, window.ArenaPanel.getState(), 6, '第三档末尾隐藏卡');
+                        api.assertEqual(document.getElementById('arena-opp-summary-6').textContent,
+                            '配置保密', '隐藏档摘要不保留冗余已抽取状态');
+                        return waitCommitEnabled(api);
+                    }).then(function() {
+                        commitPrimary().click();
+                        return api.waitFor(function() {
+                            return host.enterMessages.length > 0;
+                        }, 2000, '分档重排后的隐藏卡入场');
+                    }).then(function() {
+                        var message = host.enterMessages[host.enterMessages.length - 1];
+                        api.assertEqual(message.cardIndex, 10,
+                            '界面第 7 张隐藏卡仍须提交原始权威 previewIndex');
+                        var plan = window.ArenaPanel.getState().previewPlans[6];
+                        api.assert(plan && message.calibratedRosterId === plan.calibratedRosterId
+                            && message.generation === plan.generation,
+                            '隐藏卡重排后仍须提交同一冻结计划');
+                        api.assert(message.roster === undefined, '隐藏卡重排后不得携带真实 roster');
+                    });
+                }
+                if (expected.wins === 20) {
+                    var tops = {};
+                    var children = grid.children;
+                    for (var c = 0; c < children.length; c++) tops[children[c].offsetTop] = true;
+                    api.assert(Object.keys(tops).length > 2, '同档卡片应允许自然多行排列');
+                    api.assert(grid.scrollHeight >= grid.clientHeight, '分档网格应保持纵向滚动容器');
+                }
+            });
+        });
+        return sequence.then(function() { return { pass: true }; })
+            .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
+    }
+
     // ── case: card-count ──
     function caseCardCount(api, host) {
         return Promise.resolve()
@@ -931,8 +1029,8 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(roleCounts.merc, 7, '公开标准卡应固定 7 张佣兵卡');
                 api.assertEqual(roleCounts.monster, 2, '公开标准卡应固定 2 张怪物组卡');
                 api.assertEqual(roleCounts.mixed, 1, '公开标准卡应固定 1 张 mixed 卡');
-                for (var i = 0; i < 10; i++) {
-                    api.assert(!cards[i].isHiddenChallenge, '前 10 张应为公开标准档位');
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].mode !== 'standard') continue;
                     api.assert(cards[i].countMin <= cards[i].opponentCount && cards[i].opponentCount <= cards[i].countMax,
                         '公开卡 ' + i + ' 的人数应在随机范围内');
                     api.assert(cards[i].opponentCount <= 4, '公开卡 ' + i + ' 的人数不应超过 4');
@@ -947,10 +1045,14 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(hidden[1].opponentCount, 4, '死线警报 II 应固定 4 人');
                 api.assertEqual(hidden[1].hiddenLabel, '死线警报 II', '隐藏卡 II 标签应为死线警报');
                 var state = window.ArenaPanel.getState();
-                api.assertEqual(state.cardKind[10], 'mixed', '死线警报 I 应绑定 Host 保密混编计划');
-                api.assertEqual(state.cardKind[11], 'mixed', '死线警报 II 应绑定 Host 保密混编计划');
-                assertHiddenProjection(api, state, 10, '死线警报 I');
-                assertHiddenProjection(api, state, 11, '死线警报 II');
+                var hiddenIndices = [];
+                for (var hi = 0; hi < cards.length; hi++) {
+                    if (cards[hi].isHiddenChallenge) hiddenIndices.push(hi);
+                }
+                api.assertEqual(state.cardKind[hiddenIndices[0]], 'mixed', '死线警报 I 应绑定 Host 保密混编计划');
+                api.assertEqual(state.cardKind[hiddenIndices[1]], 'mixed', '死线警报 II 应绑定 Host 保密混编计划');
+                assertHiddenProjection(api, state, hiddenIndices[0], '死线警报 I');
+                assertHiddenProjection(api, state, hiddenIndices[1], '死线警报 II');
                 var totalDeposit = cards.reduce(function(s, c) { return s + c.deposit; }, 0);
                 var totalReward = cards.reduce(function(s, c) { return s + c.reward; }, 0);
                 api.assert(totalDeposit > 0, '押金总和应大于 0');
@@ -962,7 +1064,7 @@ var ArenaHarnessQA = (function() {
 
     // ── case: hidden-mixed-enter ──
     function caseHiddenMixedEnter(api, host) {
-        var hiddenIdx = 11;
+        var hiddenIdx = -1;
         return Promise.resolve()
             .then(function() {
                 host.setFixture('rich');
@@ -978,8 +1080,11 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
+                for (var h = 0; h < cards.length; h++) {
+                    if (cards[h].hiddenLabel === '死线警报 II') { hiddenIdx = h; break; }
+                }
                 var card = cards[hiddenIdx];
-                api.assert(card && card.isHiddenChallenge, 'card 11 应为隐藏警报卡');
+                api.assert(card && card.isHiddenChallenge, '应按身份找到死线警报 II');
                 var state = window.ArenaPanel.getState();
                 api.assertEqual(state.cardKind[hiddenIdx], 'mixed', '隐藏卡应为 mixed roster');
                 assertHiddenProjection(api, state, hiddenIdx, '隐藏警报卡');
@@ -1002,7 +1107,7 @@ var ArenaHarnessQA = (function() {
                 var cards = window.ArenaPanel.getCards();
                 var msg = host.enterMessages[host.enterMessages.length - 1];
                 api.assertEqual(msg.cmd, 'enter', '消息应为 enter');
-                api.assertEqual(msg.cardIndex, hiddenIdx, '隐藏卡入场应带 cardIndex');
+                api.assertEqual(msg.cardIndex, cards[hiddenIdx].previewIndex, '隐藏卡入场应带权威 previewIndex');
                 var plan = window.ArenaPanel.getState().previewPlans[hiddenIdx];
                 api.assertEqual(msg.calibratedRosterId, plan.calibratedRosterId, '隐藏入场应回传同一冻结 ID');
                 api.assertEqual(msg.generation, plan.generation, '隐藏入场应回传同一预览世代');
@@ -1037,11 +1142,11 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(roleCounts.monster, 2, '公开标准卡应有且仅有 2 张怪物组角色卡');
                 var mixedIdx = -1;
                 var monsterChecked = 0;
-                for (var i = 0; i < 10; i++) {
-                    if (state.cardKind[i] === 'mixed') { mixedIdx = i; break; }
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].mode === 'standard' && state.cardKind[i] === 'mixed') { mixedIdx = i; break; }
                 }
-                for (var m = 0; m < 10; m++) {
-                    if (cards[m].standardRole !== 'monster') continue;
+                for (var m = 0; m < cards.length; m++) {
+                    if (cards[m].mode !== 'standard' || cards[m].standardRole !== 'monster') continue;
                     api.assertEqual(state.cardKind[m], 'monster', '公开标准怪物组卡应投影 Host monster 计划');
                     assertStandardMonsterGroupSquad(api, squadForState(state, m), cards[m], '公开标准怪物组卡 ' + m);
                     monsterChecked++;
@@ -1187,13 +1292,14 @@ var ArenaHarnessQA = (function() {
                 var seen = {};
                 for (var i = 0; i < host.previewMessages.length; i++) {
                     var idx = host.previewMessages[i].cardIndex;
-                    api.assert(typeof idx === 'number' && idx >= 0 && idx < cards.length, 'preview 应带合法 cardIndex（实际: ' + idx + '）');
-                    api.assert(!cards[idx].isCustom, '每条 preview 应对应自动挑战卡');
+                    api.assert(typeof idx === 'number' && idx >= 0 && idx < 12, 'preview 应带合法权威 cardIndex（实际: ' + idx + '）');
+                    var previewCard = cards.find(function(card) { return card.previewIndex === idx; });
+                    api.assert(previewCard && !previewCard.isCustom, '每条 preview 应对应自动挑战卡');
                     seen[idx] = true;
                 }
                 api.assertEqual(Object.keys(seen).length, previewCount, 'cardIndex 应覆盖全部自动卡各一次');
                 for (var p = 0; p < cards.length; p++) {
-                    api.assert(seen[p] === true, '自动卡 ' + p + ' 应发出 Host preview');
+                    api.assert(seen[cards[p].previewIndex] === true, '自动卡 ' + p + ' 应发出 Host preview');
                 }
             })
             .then(function() {
@@ -1215,8 +1321,10 @@ var ArenaHarnessQA = (function() {
                 var cards = window.ArenaPanel.getCards();
                 var hosts = document.querySelectorAll('#arena-grid .arena-card-portrait');
                 api.assertEqual(hosts.length, cards.length, '每张标准/隐藏卡都应保留稳定头像槽');
-                for (var i = 0; i < 10; i++) {
-                    api.assert(!hosts[i].classList.contains('arena-card-portrait-loading'), '公开卡 ' + i + ' 头像应脱离 loading');
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].mode === 'standard') {
+                        api.assert(!hosts[i].classList.contains('arena-card-portrait-loading'), '公开卡 ' + i + ' 头像应脱离 loading');
+                    }
                 }
                 var hiddenHosts = document.querySelectorAll('#arena-grid .arena-card-portrait-hidden');
                 api.assertEqual(hiddenHosts.length, 2, '两张隐藏挑战应保留保密头像槽');
@@ -1288,7 +1396,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(squad.opponents[0].parameters.fixtureOrder, 1, '标定组合应保留首成员顺序与参数');
                 api.assertEqual(squad.opponents[1].parameters.fixtureOrder, 2, '标定组合应保留次成员顺序与参数');
                 api.assertEqual(host.previewMessages.some(function(message) {
-                    return message.cardIndex === cardIdx;
+                    return message.cardIndex === cards[cardIdx].previewIndex;
                 }), true, '标定怪物卡应通过统一 Host preview 获取冻结计划');
                 clickCard(cardIdx);
                 return api.waitFor(function() {
@@ -1308,7 +1416,7 @@ var ArenaHarnessQA = (function() {
                 var message = host.enterMessages[0];
                 var cards = window.ArenaPanel.getCards();
                 api.assertEqual(message.cardId, cards[cardIdx].id, 'enter 应绑定所选权威 cardId');
-                api.assertEqual(message.cardIndex, cardIdx, 'enter 应绑定所选 cardIndex');
+                api.assertEqual(message.cardIndex, cards[cardIdx].previewIndex, 'enter 应绑定权威 previewIndex');
                 api.assertEqual(message.calibratedRosterId, expectedRosterId, 'enter 只回传 preview 中的冻结标定 id');
                 api.assert(!Object.prototype.hasOwnProperty.call(message, 'roster'), '标定 enter 不得携带 Web 重建 roster');
             })
@@ -1598,8 +1706,8 @@ var ArenaHarnessQA = (function() {
                 return api.waitFor(function() {
                     var cards = window.ArenaPanel.getCards();
                     if (!cards || cards.length < 10) return false;
-                    for (var i = 0; i < 10; i++) {
-                        if ((cards[i].standardRole || 'merc') !== 'merc') continue;
+                    for (var i = 0; i < cards.length; i++) {
+                        if (cards[i].mode !== 'standard' || (cards[i].standardRole || 'merc') !== 'merc') continue;
                         var sum = document.getElementById('arena-opp-summary-' + i);
                         if (sum && sum.classList.contains('arena-card-opponents-error')) {
                             failIdx = i;
@@ -3270,20 +3378,23 @@ var ArenaHarnessQA = (function() {
                 var cards = window.ArenaPanel.getCards();
                 var state = window.ArenaPanel.getState();
                 api.assertEqual(cards.length, 12, '标准模式仍应出 10 公开 + 2 隐藏卡');
-                for (var i = 0; i < 10; i++) {
+                var hiddenIndices = [];
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].isHiddenChallenge) { hiddenIndices.push(i); continue; }
                     api.assertEqual(state.cardKind[i], 'merc', '全未知时公开卡 ' + i + ' 应显示 Host native fallback');
                 }
                 api.assertEqual(host.previewMessages.length, 12, '全未知时全部 12 张卡仍通过 Host 申请计划');
                 // 隐藏警报卡：Host 拒绝合法候选为空，Web 显示可操作诊断
                 api.assertEqual(state.previewErrorCount, 2, '两张隐藏卡应进 preview 失败态');
-                for (var h = 10; h < 12; h++) {
-                    var sum = document.getElementById('arena-opp-summary-' + h);
-                    api.assert(sum.textContent.indexOf('当前没有已解锁的可用阵容') >= 0, '隐藏卡 ' + h + ' 应显示合法候选为空的可操作诊断');
+                for (var h = 0; h < hiddenIndices.length; h++) {
+                    var sum = document.getElementById('arena-opp-summary-' + hiddenIndices[h]);
+                    api.assert(sum.textContent.indexOf('当前没有已解锁的可用阵容') >= 0, '隐藏卡 ' + hiddenIndices[h] + ' 应显示合法候选为空的可操作诊断');
                 }
             })
             .then(function() {
                 // 选中失败隐藏卡 → CommitBar 禁用并给出 error 原因
-                clickCard(10);
+                var firstHidden = window.ArenaPanel.getCards().findIndex(function(card) { return card.isHiddenChallenge; });
+                clickCard(firstHidden);
                 return waitCommitDisabled(api, '当前没有已解锁的可用阵容');
             })
             .then(function() {

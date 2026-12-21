@@ -445,6 +445,11 @@ namespace CF7Launcher.Tasks
                 error = "stale_authority";
                 return false;
             }
+            if (!_authoritySession.IsBloodCardUnlocked(card))
+            {
+                error = "blood_tier_locked";
+                return false;
+            }
             error = null;
             return true;
         }
@@ -842,9 +847,13 @@ namespace CF7Launcher.Tasks
             }
             JToken levelToken = snapshot["playerLevel"];
             JToken enemiesToken = snapshot["knownEnemies"];
+            JToken bloodWinsToken = snapshot["bloodWins"];
             if ((levelToken?.Type != JTokenType.Integer && levelToken?.Type != JTokenType.Float)
                     || enemiesToken is not JArray enemies
-                    || enemies.Any(token => token.Type != JTokenType.String))
+                    || enemies.Any(token => token.Type != JTokenType.String)
+                    || bloodWinsToken?.Type != JTokenType.Integer
+                    || bloodWinsToken.Value<long>() < 0
+                    || bloodWinsToken.Value<long>() > int.MaxValue)
             {
                 return false;
             }
@@ -859,7 +868,9 @@ namespace CF7Launcher.Tasks
             _nativeSessionId = nativeSession;
             _authoritySession = _authorityCatalog.CreateSession(
                 checked((int)Math.Floor(levelNumber)),
-                enemies.Values<string>(), _sampleAllowed == null || _sampleAllowed() ? _randomInclusive : null);
+                enemies.Values<string>(),
+                _sampleAllowed == null || _sampleAllowed() ? _randomInclusive : null,
+                bloodWinsToken.Value<int>());
             snapshot["arenaAuthority"] = _authoritySession.ToSnapshot();
             error = null;
             return true;
