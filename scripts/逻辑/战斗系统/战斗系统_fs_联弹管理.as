@@ -693,7 +693,7 @@ _root.联弹系统.纵向联弹更新 = function(group:ChainGroup):Void {
         parentMC.removeMovieClip();
         return;
     }
-    var A:Number = parentMC.xmov * group.运动方向系数;   // 带方向轴速（X/Y 推进共用；u.sin/u.cos 为生成时缓存）
+    var A:Number = group.verticalGun ? group.axialAdvance : parentMC.xmov * group.运动方向系数;
     if (group.nativeGroupOwned) {
         var filling:Boolean = group.count < countTotal;
         ChainUnitManager.beginNativeStep(group, A, filling);
@@ -861,6 +861,7 @@ _root.联弹系统.纵向联弹组装 = function(group:ChainGroup):Void {
     group.最小盒宽 = group.盒x * -2;
     group.原始坐标x = b._x;
     group.原始坐标y = b._y;
+    if (group.isObject && b.baseAsset == "纵向机枪联弹") group.bindVerticalGun();
     // ⚠ 时序考古同 横向联弹组装：area 载入晚于 xmov 赋值，生产行为就是条件值，勿改常量
     group.运动方向系数 = b.xmov < 0 ? -1 : 1;
     group.子弹种类 = b.子弹种类.split("-")[1];

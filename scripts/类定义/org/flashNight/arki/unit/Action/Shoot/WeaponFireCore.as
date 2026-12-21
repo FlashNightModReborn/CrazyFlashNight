@@ -331,10 +331,10 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 var aimZ:Number = Number(target.Z轴坐标);
                 if (!projectAimPoint(bulletProps, target._x, aimY, aimZ)) {
                     resetAimingProperties(bulletProps);
-                } else if (bulletProps.子弹种类 == "榴弹" && bulletProps.子弹速度 > 0
+                } else if ((bulletProps.子弹种类 == "榴弹" || bulletProps.子弹种类.indexOf("纵向机枪联弹-") == 0)
+                        && bulletProps.子弹速度 > 0
                         && isFinite(bulletProps.shootZ) && isFinite(aimZ)) {
-                    // #506 普通榴弹的屏幕 Y 包含重力，不能用来推算 Z。
-                    // 按投影主轴时间插值，越过目标后固定纵深，触地仍由自由落体处理。
+                    // 榴弹含重力，纵向机枪补弹期会复位 Y。两者均以本发主轴时间描述纵深。
                     var ticks:Number = Math.max(Math.abs(target._x - bulletProps.shootX),
                         Math.abs(aimY - bulletProps.shootY)) / bulletProps.子弹速度;
                     bulletProps.__tacticalDepth = {frames:ticks, z:aimZ, originalZ:bulletProps.shootZ,

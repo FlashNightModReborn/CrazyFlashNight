@@ -104,6 +104,90 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ChainGroup {
     public var count:Number;
     public var 原始坐标x:Number;
     public var 原始坐标y:Number;
+    // #489 仅对象化的纵向机枪。父弹是补弹/退场锚点，命中取实际代理所在的射线位置。
+    public var verticalGun:Boolean;
+    public var axialAdvance:Number;
+    public var depthSlope:Number;
+    public var depthStop:Number;
+    private var checkedTravel:Number;
+    private var blockedTravel:Number;
+
+    public function bindVerticalGun():Void {
+        var b:Object = bullet;
+        var vx:Number = b.速度X, vy:Number = b.速度Y;
+        // 与 LinearBulletMovement 的显式速度一致。方向分量和 ZY比例 都允许为零。
+        var explicit:Boolean = typeof vx == "number" && typeof vy == "number"
+            && isFinite(vx) && isFinite(vy) && (vx != 0 || vy != 0);
+        if (explicit) {
+            b._rotation = (Math.atan2(vy, vx) * 180 / Math.PI + 360) % 360;
+            b.xmov = vx;
+            b.ymov = vy;
+        } else {
+            vx = b.xmov;
+            vy = b.ymov;
+        }
+        verticalGun = true;
+        checkedTravel = 0;
+        blockedTravel = Infinity;
+        axialAdvance = vy == 0 ? Math.abs(vx) : Math.sqrt(vx * vx + vy * vy);
+        depthSlope = 0;
+        if (!explicit || !(axialAdvance > 0)) return;
+        var aim:Object = b.__tacticalDepth;
+        if (aim != null && aim.frames > 0 && isFinite(aim.step)) {
+            depthStop = aim.frames * axialAdvance;
+            depthSlope = aim.step / axialAdvance;
+        } else if (isFinite(b.ZY比例)) {
+            depthStop = Infinity;
+            depthSlope = vy * b.ZY比例 / axialAdvance;
+        }
+    }
+
+    // 投到枪管轴上，避免把散射的垂直偏移再次放大为纵深。
+    // 多边形仍取原25×25代理中心；平射普通弹用长盒与目标相交处。
+    public function gunContactZ(b:Object, along:Number):Number {
+        var travel:Number = (b._x - 原始坐标x) * rcos + (b._y - 原始坐标y) * rsin + along;
+        if (travel < 0) travel = 0;
+        if (travel > depthStop) travel = depthStop;
+        return b.shootZ + travel * depthSlope;
+    }
+
+    public function resetGunPath(b:Object, speed:Number):Void {
+        depthSlope = 0;
+        axialAdvance = speed;
+        运动方向系数 = b.xmov < 0 ? -1 : 1;
+        原始坐标x = b._x;
+        原始坐标y = b._y;
+        checkedTravel = 0;
+        blockedTravel = Infinity;
+    }
+
+    // 同一弹组沿枪管只向前补查地图，空场不扫描。命中点不可越过已知障碍或射程；
+    // 不把扫掠包络当作受击范围，也不因为前端被挡就删除墙前尚可接触的部分。
+    public function gunReachable(b:Object, point:Object):Boolean {
+        #include "../macros/STATE_LONG_RANGE.as"
+        var distance:Number = (point.x - 原始坐标x) * rcos + (point.y - 原始坐标y) * rsin;
+        if (distance >= blockedTravel) return false;
+        if (!(b.stateFlags & STATE_LONG_RANGE)) {
+            var limit:Number = org.flashNight.arki.bullet.BulletComponent.Lifecycle.ChainObjectLifecycle.BASIC_RANGE;
+            if (Math.abs(point.x - b.shootX) > limit || Math.abs(point.y - b.shootY) > limit) return false;
+        }
+        if (distance <= checkedTravel) return true;
+        var map:MovieClip = _root.collisionLayer;
+        var step:Number = checkedTravel;
+        var z:Number = depthSlope == 0 ? b.Z轴坐标 : b.shootZ;
+        // 地图以 X/Z 采样。12px 为半穿刺续段现有 24px 采样间距的一半。
+        while (step < distance) {
+            step += 12;
+            if (step > distance) step = distance;
+            if (depthSlope != 0) z = b.shootZ + (step < depthStop ? step : depthStop) * depthSlope;
+            if (原始坐标y + step * rsin > z || map.hitTest(原始坐标x + step * rcos, z, true)) {
+                blockedTravel = step;
+                return false;
+            }
+            checkedTravel = step;
+        }
+        return true;
+    }
     // 补弹率 = 分子/分母（整数 Bresenham 误差累加；禁用浮点率累加——
     // 4/6 之类在 double 下累加可停在 3.999…，最后一发会延到下一射击周期之后）
     public var 补弹分子:Number;
