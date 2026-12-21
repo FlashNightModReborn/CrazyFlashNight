@@ -1,0 +1,391 @@
+{
+  "baseline": {
+    "commit": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+    "tree": "e46e486039ffbf140f887ae81b8c65bb781ee932"
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "blob": "5ebec7895a670b25eff99215fdea374f51cdceae",
+      "sha256": "bfd29a3ee7a65d7031f34fb10729f4d922b271856e90eb6106af4d027f524d1f"
+    },
+    {
+      "path": "scripts/macros/STATE_LONG_RANGE.as",
+      "blob": "8403ab3a5cc0983acbd02fefcaf95812ab40bf7c",
+      "sha256": "f06a5305ae204f3969c21a1f840c4d187319cd24f3af939add28e7bddb5e75df"
+    }
+  ],
+  "evidence": "FROZEN_AS2_METHODS_IN_JAVASCRIPT_WITH_CONTROLLED_MAP",
+  "native": "NOT_RUN",
+  "fullQueue": "NOT_RUN",
+  "input": {
+    "muzzle": {
+      "x": 0,
+      "y": 0,
+      "z": 100
+    },
+    "velocity": {
+      "x": 50,
+      "y": 0
+    },
+    "ZY比例": 0,
+    "sourceStep": 12,
+    "points": [
+      {
+        "x": 13,
+        "y": 0
+      },
+      {
+        "x": 50,
+        "y": 0
+      }
+    ]
+  },
+  "checks": [
+    "thin-near-first-misses-wall",
+    "thin-far-first-detects-wall",
+    "thick-near-first-blocks-far",
+    "thick-far-first-blocks-far",
+    "empty-near-first-allows-both",
+    "empty-far-first-allows-both"
+  ],
+  "runs": [
+    {
+      "label": "thin-near-first",
+      "order": [
+        13,
+        50
+      ],
+      "wall": {
+        "left": 23.9,
+        "right": 24.1,
+        "zmin": 99,
+        "zmax": 101
+      },
+      "queries": [
+        {
+          "distance": 13,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 13,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 13,
+          "blockedTravel": "Infinity"
+        },
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 25,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 37,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 49,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 50,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 50,
+          "blockedTravel": "Infinity"
+        }
+      ]
+    },
+    {
+      "label": "thin-far-first",
+      "order": [
+        50,
+        13
+      ],
+      "wall": {
+        "left": 23.9,
+        "right": 24.1,
+        "zmin": 99,
+        "zmax": 101
+      },
+      "queries": [
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 24,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": true
+            }
+          ],
+          "accepted": false,
+          "checkedTravel": 12,
+          "blockedTravel": 24
+        },
+        {
+          "distance": 13,
+          "samples": [
+            {
+              "x": 13,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 13,
+          "blockedTravel": 24
+        }
+      ]
+    },
+    {
+      "label": "thick-near-first",
+      "order": [
+        13,
+        50
+      ],
+      "wall": {
+        "left": 23.9,
+        "right": 36.1,
+        "zmin": 99,
+        "zmax": 101
+      },
+      "queries": [
+        {
+          "distance": 13,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 13,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 13,
+          "blockedTravel": "Infinity"
+        },
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 25,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": true
+            }
+          ],
+          "accepted": false,
+          "checkedTravel": 13,
+          "blockedTravel": 25
+        }
+      ]
+    },
+    {
+      "label": "thick-far-first",
+      "order": [
+        50,
+        13
+      ],
+      "wall": {
+        "left": 23.9,
+        "right": 36.1,
+        "zmin": 99,
+        "zmax": 101
+      },
+      "queries": [
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 24,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": true
+            }
+          ],
+          "accepted": false,
+          "checkedTravel": 12,
+          "blockedTravel": 24
+        },
+        {
+          "distance": 13,
+          "samples": [
+            {
+              "x": 13,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 13,
+          "blockedTravel": 24
+        }
+      ]
+    },
+    {
+      "label": "empty-near-first",
+      "order": [
+        13,
+        50
+      ],
+      "wall": null,
+      "queries": [
+        {
+          "distance": 13,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 13,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 13,
+          "blockedTravel": "Infinity"
+        },
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 25,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 37,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 49,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 50,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 50,
+          "blockedTravel": "Infinity"
+        }
+      ]
+    },
+    {
+      "label": "empty-far-first",
+      "order": [
+        50,
+        13
+      ],
+      "wall": null,
+      "queries": [
+        {
+          "distance": 50,
+          "samples": [
+            {
+              "x": 12,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 24,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 36,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 48,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            },
+            {
+              "x": 50,
+              "z": 100,
+              "pixelExact": true,
+              "blocked": false
+            }
+          ],
+          "accepted": true,
+          "checkedTravel": 50,
+          "blockedTravel": "Infinity"
+        },
+        {
+          "distance": 13,
+          "samples": [],
+          "accepted": true,
+          "checkedTravel": 50,
+          "blockedTravel": "Infinity"
+        }
+      ]
+    }
+  ],
+  "conclusion": "Source gunReachable starts each additional prefix from checkedTravel. A prior short query can shift later 12px sample positions, so target traversal order is a geometric input. The narrow-wall miss is a bounded source sampling counterexample, not evidence of production hit/HP behavior.",
+  "limits": [
+    "Only the source path gate is executed; fixture points are supplied after the hypothetical collision gate",
+    "No target-cache sorting, collider, budget, cancellation, settlement, display, Host input or AVM1 frame cost is exercised",
+    "Map hitTest is a controlled rectangle predicate; actual map pixels and Flash coordinate quantization are NOT_RUN"
+  ]
+}

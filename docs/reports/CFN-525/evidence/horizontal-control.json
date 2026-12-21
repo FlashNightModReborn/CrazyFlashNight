@@ -1,0 +1,150 @@
+{
+  "baseline": {
+    "commit": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+    "tree": "e46e486039ffbf140f887ae81b8c65bb781ee932"
+  },
+  "sourceFiles": [
+    {"path":"tools/fire-cadence/timer-source.js","sha256":"3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0"},
+    {"path":"tools/cf6-soldier-assets/offline/as2-source.js","sha256":"980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as","sha256":"bfd29a3ee7a65d7031f34fb10729f4d922b271856e90eb6106af4d027f524d1f"},
+    {"path":"scripts/macros/STATE_LONG_RANGE.as","sha256":"f06a5305ae204f3969c21a1f840c4d187319cd24f3af939add28e7bddb5e75df"},
+    {"path":"scripts/macros/FLAG_PIERCE.as","sha256":"f5f609db18103f05ed55df0589d2c534ae42f085d9ea2f8e889d32776151c4f3"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ShotgunPattern.as","sha256":"fbc40f739ee5e4eb0e73e815d0920e68139c4135bced85bcde7df9bc88904aa6"},
+    {"path":"scripts/macros/FLAG_TRANSPARENCY.as","sha256":"d23d4a02950eb6d96d30234da20060cc870872ff5368fa285001f650d51ccbbc"},
+    {"path":"scripts/macros/FLAG_MELEE.as","sha256":"0c1a1f129a298c4d7b453de26a18c547f510b4b2ce71250d19c9fcf2e84c962e"},
+    {"path":"scripts/macros/FLAG_EXPLOSIVE.as","sha256":"7c10a32d10e798035706a6817bf3c8a34a615d81cb7117768dba46bbe7abd580"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HorizontalShotCoverage.as","sha256":"a1089865b78b7f8ae16967a6dbd940c39d2984381e482bddcd62d254aa7c0bec"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as","sha256":"66e153f5c6cf8f87e4f953e662bea61ea7aaeae441df31205a7fac8b8543c777"},
+    {"path":"scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as","sha256":"0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as","sha256":"ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c"},
+    {"path":"scripts/macros/FLAG_NORMAL.as","sha256":"f983f72e940c11fb900cbb9e468a9a52730e10236960204c13db9005491520ca"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainUnitManager.as","sha256":"4ff3a8b9e052188787d5d66a5940e62377ea683ecd3e77ba62791c68b34af900"},
+    {"path":"scripts/macros/STATE_HIT_MAP.as","sha256":"39bc4abe6e9542842a1b795c31fa6057d097e4a214524e84fd95d8baf9b4f0ca"},
+    {"path":"scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as","sha256":"9c5026e6172c4af1e7c4812759abe54f8a637b96921b9d848dfd375fa0989e76"},
+    {"path":"scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as","sha256":"64fab28a98f198ea2ae539220934052c93c89bd7385f1bb583d176c138b6cae6"}
+  ],
+  "template": [
+    -5,
+    -5,
+    10,
+    10
+  ],
+  "evidence": "FROZEN_HORIZONTAL_AS2_METHODS_WITH_CONTROLLED_PORTS",
+  "native": "NOT_RUN",
+  "fullFactory": "NOT_RUN",
+  "fullQueue": "NOT_RUN",
+  "settlement": "NOT_RUN",
+  "checks": [
+    "simultaneous-five-births",
+    "same-source-rng-five-draws",
+    "same-assembly-with-depth-field",
+    "real-shotgun-pattern-and-coverage",
+    "horizontal-not-vertical-gun",
+    "snapshot-changes-parent-Z",
+    "snapshot-changes-pellet-ground-pruning"
+  ],
+  "scenarios": {
+    "withoutDepth": {
+      "inputDepth": null,
+      "birth": {
+        "count": 5,
+        "angles": [
+          0,
+          12,
+          12,
+          1,
+          -9
+        ],
+        "pattern": true,
+        "coverage": true,
+        "coverageBirthCount": 5,
+        "verticalGun": false
+      },
+      "rng": [
+        [12,0],
+        [12,12],
+        [12,12],
+        [12,1],
+        [12,-9]
+      ],
+      "trace": [
+        {"frame":1,"beforeMovement":{"x":0,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":1,"coverageTravel":0,"localY":[0,10.395584540887967,10.395584540887967,0.8726203218641756,-7.821723252011544],"removedUnits":0,"afterMovement":{"x":50,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":2,"beforeMovement":{"x":50,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":2,"coverageTravel":50,"localY":[0,20.791169081775934,20.791169081775934,1.7452406437283512,-15.643446504023087],"removedUnits":0,"afterMovement":{"x":100,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":3,"beforeMovement":{"x":100,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":3,"coverageTravel":100,"localY":[0,31.1867536226639,31.1867536226639,2.6178609655925267,-23.46516975603463],"removedUnits":0,"afterMovement":{"x":150,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":4,"beforeMovement":{"x":150,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":4,"coverageTravel":150,"localY":[0,41.58233816355187,41.58233816355187,3.4904812874567024,-31.286893008046174],"removedUnits":0,"afterMovement":{"x":200,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":5,"beforeMovement":{"x":200,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":5,"coverageTravel":200,"localY":[0,51.977922704439834,51.977922704439834,4.363101609320878,-39.108616260057715],"removedUnits":0,"afterMovement":{"x":250,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":6,"beforeMovement":{"x":250,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":6,"coverageTravel":250,"localY":[0,62.3735072453278,62.3735072453278,5.235721931185053,-46.93033951206926],"removedUnits":0,"afterMovement":{"x":300,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":7,"beforeMovement":{"x":300,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":7,"coverageTravel":300,"localY":[0,72.76909178621577,72.76909178621577,6.108342253049229,-54.752062764080804],"removedUnits":0,"afterMovement":{"x":350,"y":200,"z":275},"lifecycleDestroy":false},
+        {"frame":8,"beforeMovement":{"x":350,"y":200,"z":275},"liveUnits":3,"budget":3,"patternAge":8,"coverageTravel":350,"localY":[0,6.980962574913405,-62.57378601609235],"removedUnits":2,"afterMovement":{"x":400,"y":200,"z":275},"lifecycleDestroy":false}
+      ],
+      "exit": "FRAME_LIMIT"
+    },
+    "withInjectedDepth": {
+      "inputDepth": {
+        "frames": 4,
+        "z": 220,
+        "originalZ": 275,
+        "step": -13.75,
+        "ground": false,
+        "automatic": true,
+        "x": 200
+      },
+      "birth": {
+        "count": 5,
+        "angles": [
+          0,
+          12,
+          12,
+          1,
+          -9
+        ],
+        "pattern": true,
+        "coverage": true,
+        "coverageBirthCount": 5,
+        "verticalGun": false
+      },
+      "rng": [
+        [12,0],
+        [12,12],
+        [12,12],
+        [12,1],
+        [12,-9]
+      ],
+      "trace": [
+        {"frame":1,"beforeMovement":{"x":0,"y":200,"z":275},"liveUnits":5,"budget":5,"patternAge":1,"coverageTravel":0,"localY":[0,10.395584540887967,10.395584540887967,0.8726203218641756,-7.821723252011544],"removedUnits":0,"afterMovement":{"x":50,"y":200,"z":261.25},"lifecycleDestroy":false},
+        {"frame":2,"beforeMovement":{"x":50,"y":200,"z":261.25},"liveUnits":5,"budget":5,"patternAge":2,"coverageTravel":50,"localY":[0,20.791169081775934,20.791169081775934,1.7452406437283512,-15.643446504023087],"removedUnits":0,"afterMovement":{"x":100,"y":200,"z":247.5},"lifecycleDestroy":false},
+        {"frame":3,"beforeMovement":{"x":100,"y":200,"z":247.5},"liveUnits":5,"budget":5,"patternAge":3,"coverageTravel":100,"localY":[0,31.1867536226639,31.1867536226639,2.6178609655925267,-23.46516975603463],"removedUnits":0,"afterMovement":{"x":150,"y":200,"z":233.75},"lifecycleDestroy":false},
+        {"frame":4,"beforeMovement":{"x":150,"y":200,"z":233.75},"liveUnits":3,"budget":3,"patternAge":4,"coverageTravel":150,"localY":[0,3.4904812874567024,-31.286893008046174],"removedUnits":2,"afterMovement":{"x":200,"y":200,"z":220},"lifecycleDestroy":false},
+        {"frame":5,"beforeMovement":{"x":200,"y":200,"z":220},"liveUnits":3,"budget":3,"patternAge":5,"coverageTravel":200,"localY":[0,4.363101609320878,-39.108616260057715],"removedUnits":2,"afterMovement":{"x":250,"y":200,"z":220},"lifecycleDestroy":false},
+        {"frame":6,"beforeMovement":{"x":250,"y":200,"z":220},"liveUnits":3,"budget":3,"patternAge":6,"coverageTravel":250,"localY":[0,5.235721931185053,-46.93033951206926],"removedUnits":2,"afterMovement":{"x":300,"y":200,"z":220},"lifecycleDestroy":false},
+        {"frame":7,"beforeMovement":{"x":300,"y":200,"z":220},"liveUnits":3,"budget":3,"patternAge":7,"coverageTravel":300,"localY":[0,6.108342253049229,-54.752062764080804],"removedUnits":2,"afterMovement":{"x":350,"y":200,"z":220},"lifecycleDestroy":false},
+        {"frame":8,"beforeMovement":{"x":350,"y":200,"z":220},"liveUnits":3,"budget":3,"patternAge":8,"coverageTravel":350,"localY":[0,6.980962574913405,-62.57378601609235],"removedUnits":2,"afterMovement":{"x":400,"y":200,"z":220},"lifecycleDestroy":false}
+      ],
+      "exit": "FRAME_LIMIT"
+    }
+  },
+  "firstPruningDivergence": {
+    "frame": 4,
+    "withoutDepth": 5,
+    "withDepth": 3
+  },
+  "controlledPorts": {
+    "nativeGroupOwned": true,
+    "aggregate": false,
+    "unitAllocation": "plain objects; no pool/native rendering",
+    "visualBridge": "add/remove no-op",
+    "map": "empty; hitTest=false",
+    "firing": "same explicit velocity and source RNG seed; full factory not called",
+    "queue": "bounded source group update then source linear movement then source lifecycle predicate; no contacts or hit-budget consumption"
+  },
+  "limits": {
+    "maxFrames": 8,
+    "range": 900,
+    "sourcePatternMaxAge": 180,
+    "coverageContactAndDedup": "NOT_RUN",
+    "halfPierce": "source bind takes real continuationChance=0 early return",
+    "performance": "NOT_RUN"
+  },
+  "conclusion": "Horizontal volley assembly ignores the optional straight-shot depth field, but source LinearBulletMovement.create consumes it. The changed parent Z subsequently changes real horizontal per-pellet ground pruning. Equal assembly therefore does not prove behavioral compatibility; preserve ShotgunPattern/HorizontalShotCoverage and caller-specific depth policy.",
+  "counterfactual": "Injected automatic=true depth is an explicit experimental input. Existing WeaponFireCore automatic depth authorization covers grenade and vertical machine-gun prefixes, not a blanket horizontal retrofit. This result neither recommends adding the field nor proves existing manual horizontal behavior incorrect."
+}

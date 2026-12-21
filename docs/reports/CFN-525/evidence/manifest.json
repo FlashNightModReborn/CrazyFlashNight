@@ -1,0 +1,192 @@
+{
+  "frozen_commit": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+  "frozen_tree": "e46e486039ffbf140f887ae81b8c65bb781ee932",
+  "actual_checkout": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+  "actual_checkout_tree": "e46e486039ffbf140f887ae81b8c65bb781ee932",
+  "inputs_sha256": "f28250240f819f7f8c1ae30c9ab350ac17605fd781f977ff57f1e80edb865de2",
+  "generator_sha256": "249e700b70efbf429f07b5b48238f7c45a15301aa73a853b2e2e6ca16e62de74",
+  "adapter_sha256": "fe12cdc0e3ba4466bf2a9aa552a9a24d651d06c46227ad974533a78b1812c9bb",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "node": "v24.24.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "files": [
+    {
+      "path": "data/items/bullets_cases.xml",
+      "blob": "8f27ed83329a0240c642896965ffec4c688b8f0b",
+      "sha256": "242aaa7f75bbea2f62a81a2dd9fcf37c09299a7748013c04a83d34f699810fa3"
+    },
+    {
+      "path": "data/items/equipment_mods/高等材料_枪械专用.xml",
+      "blob": "f2004a45bc6aa745f3b50f0d3beb26afa535b8ae",
+      "sha256": "aee374280d4c23b9391db1e0c43e62c967693aab6cda9fa23cd1228f67b4c3ce"
+    },
+    {
+      "path": "data/items/武器_长枪_压制机枪.xml",
+      "blob": "844cf6b9558931a418a57d83d31d8850f91c5987",
+      "sha256": "5739b339f0009539c8d1c385dd51a1f25773d978bc6dc36e924636ae98f9569f"
+    },
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/子弹-炮弹与爆炸组/普通子弹.xml",
+      "blob": "f9529ace2d957f7c168ca361cc07de2384b5dfeb",
+      "sha256": "017c0efa6d74a093c17b81aaf824d69d93d69f633473b6159bc81d80be0d0386"
+    },
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/无AS链接/Symbol 12.xml",
+      "blob": "43c44e94fe40262fa3d8192ebd50b04ed505cba2",
+      "sha256": "6925c069b496069b3b82d331789e9eda7abb0b913cdd214bbd7f7cb1843c00cb"
+    },
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/无AS链接/Symbol 13.xml",
+      "blob": "858a6257746f84089580635c334eb70030434525",
+      "sha256": "adee0c2a546d9f80e685d620d2b3fc4499ad143d4547fc8b092373386dd373b8"
+    },
+    {
+      "path": "scripts/macros/FLAG_EXPLOSIVE.as",
+      "blob": "ec79e49ed609d806e5d30ce65a5ecff8a074d116",
+      "sha256": "7c10a32d10e798035706a6817bf3c8a34a615d81cb7117768dba46bbe7abd580"
+    },
+    {
+      "path": "scripts/macros/FLAG_MELEE.as",
+      "blob": "70ff56b3c0125b5ebcfc385b81cbfe50f692cad2",
+      "sha256": "0c1a1f129a298c4d7b453de26a18c547f510b4b2ce71250d19c9fcf2e84c962e"
+    },
+    {
+      "path": "scripts/macros/FLAG_NORMAL.as",
+      "blob": "4bd86f01b7c8ca72d8f3d8f001e18d5ce5d740f1",
+      "sha256": "f983f72e940c11fb900cbb9e468a9a52730e10236960204c13db9005491520ca"
+    },
+    {
+      "path": "scripts/macros/FLAG_PIERCE.as",
+      "blob": "ef577f6c17dd06dddb59ea5b311c8aa3fe425096",
+      "sha256": "f5f609db18103f05ed55df0589d2c534ae42f085d9ea2f8e889d32776151c4f3"
+    },
+    {
+      "path": "scripts/macros/FLAG_TRANSPARENCY.as",
+      "blob": "1f69fca00c8c0e49ef5da075ad0c83bac13ba81a",
+      "sha256": "d23d4a02950eb6d96d30234da20060cc870872ff5368fa285001f650d51ccbbc"
+    },
+    {
+      "path": "scripts/macros/STATE_HIT_MAP.as",
+      "blob": "8a1a82b393e08424ad7effab335807fa709b37d9",
+      "sha256": "39bc4abe6e9542842a1b795c31fa6057d097e4a214524e84fd95d8baf9b4f0ca"
+    },
+    {
+      "path": "scripts/macros/STATE_LONG_RANGE.as",
+      "blob": "8403ab3a5cc0983acbd02fefcaf95812ab40bf7c",
+      "sha256": "f06a5305ae204f3969c21a1f840c4d187319cd24f3af939add28e7bddb5e75df"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "blob": "5ebec7895a670b25eff99215fdea374f51cdceae",
+      "sha256": "bfd29a3ee7a65d7031f34fb10729f4d922b271856e90eb6106af4d027f524d1f"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "blob": "75abef168cde71e5e18f3c45f5dd05e0e22cb1a0",
+      "sha256": "ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/PolygonCollider.as",
+      "blob": "9b961c8e8a13e32f9851a93f1fe42484143e6d96",
+      "sha256": "3b6871b7a56431d4c9d65739160bb16bee1f75887b285a363630a8e5c1fbf892"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as",
+      "blob": "bfc9606c125b4c5c9c21c394b0dfee05d8d234ff",
+      "sha256": "9c5026e6172c4af1e7c4812759abe54f8a637b96921b9d848dfd375fa0989e76"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "blob": "ea4bc5636cdfd9874cf04404f8350ac5cfcf8af9",
+      "sha256": "66e153f5c6cf8f87e4f953e662bea61ea7aaeae441df31205a7fac8b8543c777"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "blob": "f4415bc879d71c2204862b2264da24a8e45e9362",
+      "sha256": "3986cb7f5e7d8bf1a0561e0a4a5ad79314146e78bd3bc3e694d0daa394f07df6"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as",
+      "blob": "709982e581344a2fed17210e33dd389ce16703fe",
+      "sha256": "a4f3738abcc82c65906a1d83bb62caac5a8cf94df111fbd323bb0eb933cfb202"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+      "blob": "2f08a668ecff213c4348a223318b9b1da66c613f",
+      "sha256": "350cfc56f1c11d5bab79bddde0b48a286b0e7d0a72a45b7d917672973cdba530"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+      "blob": "a445dff0915438a58d8009ee346a5917cc70cad3",
+      "sha256": "a774c5ab33cfa85af1f92b202bcc520d8fb52d961f2ab32f9671c987477d86ed"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+      "blob": "0b3941656c72664e829a09eee2bff7d73fa7ec44",
+      "sha256": "c17417eda5952ff6e4df3d79bec820db8b557ead540e7e433a4736e08aa6c96a"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "blob": "cbf46a8b74dfd9ddc10849ae81398eb86bae1d3c",
+      "sha256": "6bd63c76cc34427eca7dc51927faf0234130911f0d39eeae0b53e26b1658520a"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitUtil.as",
+      "blob": "aca56c072c049698b6e311fdf05131468784cd11",
+      "sha256": "bf4bba3a0791f88d67e90aac5afe8ebd0d21f1d42993f00c2f120b845eba4d4c"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "blob": "5deaf093367c4807017356d4f1106ca06262e451",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c"
+    },
+    {
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "blob": "005620b9a4111b8082dc557a0c6bfd6e522f78d8",
+      "sha256": "64fab28a98f198ea2ae539220934052c93c89bd7385f1bb583d176c138b6cae6"
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "blob": "40bb441985c8a7fbb36a9e264be39a3c713029a9",
+      "sha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d"
+    },
+    {
+      "path": "tools/fire-cadence/timer-source.js",
+      "blob": "b2ea04d3c31b8a17a47aed53b79858d1f327149e",
+      "sha256": "3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0"
+    }
+  ],
+  "command": [
+    "node",
+    "/workspace/scratch/4eb69bd96814/source/docs/reports/CFN-525/lab/source_adapter.js",
+    "--repo",
+    "/workspace/scratch/4eb69bd96814/source",
+    "--input",
+    "/workspace/scratch/4eb69bd96814/final-run/inputs.json",
+    "--out",
+    "/workspace/scratch/4eb69bd96814/final-run/results.json"
+  ],
+  "elapsed_seconds": 17.470142602920532,
+  "status": "OFFLINE_COMPLETED",
+  "native": "NOT_RUN",
+  "lab_files_sha256": {
+    "adapter-final-audit.js": "a269982f57a2c4d66e9a81b2409d19c41af9b87d365920db6ff281fbd6661037",
+    "cases.py": "249e700b70efbf429f07b5b48238f7c45a15301aa73a853b2e2e6ca16e62de74",
+    "compare_oracle.py": "c6865121bbe92d2c547a923cdc088f78c0247c6ada2a2dbef10f112c32e13653",
+    "consumer-readonly.js": "0c8da2fd94074e126ccb99f4e9b3fd0294c07f6c7c63425a4797fbc2cb683ec1",
+    "horizontal-control.js": "ea5bf70b85844c39fd8bce2423dd7b6eb1a8b3fc3962645ae8644eaad99c1a9c",
+    "normal-source-info.js": "88e172810461e987c7addecf8d936a2f8f48fcc3be0974afa86d3cd04573409f",
+    "normal_geometry.js": "14a99af8e1ba8a8f2d3f60a25ae7751689db78cc51815c9f994a47536d7beba8",
+    "offline_bench.js": "ceef4fbad88396929841f54367dc1b919b55aa01f529f36498b03ecaf9123cc2",
+    "oracle_geometry.py": "0c69423803ca5e01265ba865f530461c4cf6f6c06c008553610ce59705334511",
+    "oracle_property_tests.py": "b1955c9592b4bea6d51b3b4d2ead4defd71fb76b61c8059b6c0e307434195133",
+    "path-order-control.js": "dadde4c1408ebbaed2a08a3fde1c68dbd446b32e0e7bd0e57521f000c783eb68",
+    "run.py": "8b9803418932d178a2bf214ee3417d0355206cebf4a54af84896ca3c920492f7",
+    "source_adapter.js": "fe12cdc0e3ba4466bf2a9aa552a9a24d651d06c46227ad974533a78b1812c9bb",
+    "test_research.js": "2da85f78a5954c3b8be257d67edf1627bcb7b115e4fa8542b4dac4b51bddf1ae",
+    "verify_portability.py": "b1a7c1175b199b639e0c34857772ea4293d1f2beccc7a0c9e34f44f6e06b67f5"
+  },
+  "postprocessing": "Primary-target first-contact attribution corrected; summary regenerated from unchanged source-method results. No source replay or corpus tuning.",
+  "results_sha256": "fe62f0fb93d5c691e51d1560f0edd9b98eb51536fa3d06631a6c47eb5dd49edd",
+  "lab_manifest_scope": "Final delivered tool set; core adapter/generator unchanged since source run. Separate auxiliary controls have their own receipts."
+}

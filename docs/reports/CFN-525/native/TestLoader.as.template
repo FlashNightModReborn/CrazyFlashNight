@@ -1,0 +1,6 @@
+﻿import org.flashNight.research.cfn525.*;
+_root.cfn525NativeComplete=function():Void {
+    trace("FocusedTestRunId cfn525-aim-research Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId cfn525-aim-research Start: __FOCUSED_RUN_ID__");
+org.flashNight.research.cfn525.AimNativeFixture.runAllTests();

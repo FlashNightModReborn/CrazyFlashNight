@@ -1,0 +1,107 @@
+{
+  "kind": "SOURCE_METHOD_JAVASCRIPT_READONLY",
+  "native": "NOT_RUN",
+  "checks": [
+    "tracking-first-zero",
+    "tracking-second-turn",
+    "tracking-death-search",
+    "rail-unanchored-depth",
+    "fill-D4",
+    "fill-D5",
+    "fill-D9"
+  ],
+  "callers": {
+    "G1111": {
+      "input": {
+        "target": {
+          "hp": 100,
+          "_x": 90,
+          "_y": 420,
+          "Z轴坐标": 420
+        },
+        "muzzle": {
+          "x": 0,
+          "y": 200,
+          "z": 194
+        }
+      },
+      "sourceOutput": {
+        "子弹种类": "铁枪磁轨弹",
+        "子弹速度": 50,
+        "shootX": 0,
+        "shootY": 200,
+        "shootZ": 194,
+        "速度X": 31.03448275862069,
+        "速度Y": 50,
+        "ZY比例": 1.2173913043478262
+      },
+      "computed": {
+        "sourceZExpressionAtMuzzle": 243.47826086956525,
+        "sourceAtTargetZ": 420,
+        "affineRatio": 1.5586206896551724,
+        "affineOffset": -117.72413793103448,
+        "affineAtTargetZ": 420.00000000000006
+      },
+      "scope": "processShot callback isolated; default LinearBulletMovement missing zOffset means0; actual callback order must be native checked"
+    },
+    "TrackTargetCallbacks": {
+      "first": {
+        "los": 4.763641690726177,
+        "command": 0,
+        "aimYOffset": 75
+      },
+      "second": {
+        "los": 10.885527054658738,
+        "command": 0.16976999844134752,
+        "aimYOffset": 75
+      },
+      "deathState": "SearchTarget",
+      "scope": "exact callback with controlled objects; movement integration/turn limits not executed"
+    }
+  },
+  "m134": {
+    "config": {
+      "split": 5,
+      "diffusion": 7,
+      "intervalMs": 150,
+      "velocity": 50,
+      "ZRange": 25
+    },
+    "magnetic": {
+      "intervalMs": 300,
+      "suffix": "次级穿刺子弹"
+    },
+    "fill": {
+      "D4": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "D5": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "D9": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  "reuseVerdict": {
+    "shared": "read-only chosen-target point XY/Z with explicit geometry freshness and special-point opt-out",
+    "rail": "retain laser angle limit, target search, prepare/processShot ordering, direct-hit charged branch",
+    "tracking": "retain per-tick LOS history, bounded angular velocity and flightZOffset; cannot reuse frozen straight-shot travel snapshot",
+    "counterexample": "A moving target changes second LOS; a straight-shot freeze returns zero command instead of positive guidance"
+  }
+}

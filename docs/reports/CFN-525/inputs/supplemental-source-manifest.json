@@ -1,0 +1,299 @@
+{
+  "baseline": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "blob": "45146dd2096df9113e53fa33ddb14e7d9349c94f",
+      "sha256": "1b9d2afac5cefd2b994c2ca61f35e0ab89986577facb64a2613038654fedc5e6",
+      "checkout_present": true
+    },
+    {
+      "path": "agentsDoc/as2-anti-hallucination.md",
+      "blob": "40bb4d5a2ddeb9962e74db186747cce6c5305e38",
+      "sha256": "20ac5cc9cc7cce11ca405169010a6d50b2f8a68a9c117621ecec96d5ad15ae01",
+      "checkout_present": true
+    },
+    {
+      "path": "agentsDoc/as2-performance.md",
+      "blob": "8c4d77ae5e02f201d93c5023081b3d10fa3cdc18",
+      "sha256": "6fc82000dfbbf5dc05dcfbf6b4e85117c02c3c6c458b995105d07788163710e1",
+      "checkout_present": true
+    },
+    {
+      "path": "agentsDoc/documentation-governance.md",
+      "blob": "e4fc7e407a69598792e7ad87286f2c9efdd085df",
+      "sha256": "de5fb087bcb8caf423d38927287e6215cc4f68b90b81cebdad46545edfaf7a4e",
+      "checkout_present": true
+    },
+    {
+      "path": "agentsDoc/testing-guide.md",
+      "blob": "3e7e1257b311d944640cd5c0bdb336425fc2969c",
+      "sha256": "e7ef3ad6f81781129cc19f02d072ba1e3185caf0737fa7b375787382062b9e6a",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/cowboy_utils/CowboyLongGunPoseData.as",
+      "blob": "6810a68587df8449e60ab097b21d50335bad25ef",
+      "sha256": "ceacf164b5f429d283a0000c8a47e8f3e6dc444f5a85a88635c48ce4e286cea5",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/敌人-黑铁重锤.xml",
+      "blob": "405caf51d272a8646457294e2bc7b3dc0d73220a",
+      "sha256": "5027280209d6c13c34fea3c1aaef9339de0ace2dae3f209c70e716a70b988c6c",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/瓦巴杰克/LIBRARY/特效与子弹/自瞄准星特效/自瞄准星.xml",
+      "blob": "fdd040854665945d6b8b4f7c8e7190643102767c",
+      "sha256": "d4b35896b47319f2d8842c32703fbaae78eaae51ebcf889f2d367a2b6ee7b492",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-双枪.xml",
+      "blob": "687499bf087345a734bc7be6fd6d101c4ec0077b",
+      "sha256": "28d909c2ad91552ae4a5fe89e3b71b014e1eab6c069565c393c0a5cd47b4ba68",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-手枪.xml",
+      "blob": "db1d1574443b4e96c4e0927bb8cf6d5f668bd53e",
+      "sha256": "ee092cb5da8b000caff6217fc940eff89dc08c036b6c2f57e6532aa144114c56",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-手枪2.xml",
+      "blob": "b58f9eca1296202374e01109507afd1c61de635e",
+      "sha256": "6fa0b59eade44372ef3b7467fc104fe7fbb4240d609cb4fe5711946af8557b0a",
+      "checkout_present": true
+    },
+    {
+      "path": "flashswf/levels/基地场景合集/LIBRARY/健身房沙袋.xml",
+      "blob": "9c9920a911b56f799d33f76644f793a1aee806c7",
+      "sha256": "ef10f83be51b60a9dd1350e322d1c7ccc1b34118d44955c6e5e3fbe04c81bb8a",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/FLAG_EXPLOSIVE.as",
+      "sha256": "7c10a32d10e798035706a6817bf3c8a34a615d81cb7117768dba46bbe7abd580",
+      "blob": "ec79e49ed609d806e5d30ce65a5ecff8a074d116",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/FLAG_MELEE.as",
+      "sha256": "0c1a1f129a298c4d7b453de26a18c547f510b4b2ce71250d19c9fcf2e84c962e",
+      "blob": "70ff56b3c0125b5ebcfc385b81cbfe50f692cad2",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/FLAG_NORMAL.as",
+      "sha256": "f983f72e940c11fb900cbb9e468a9a52730e10236960204c13db9005491520ca",
+      "blob": "4bd86f01b7c8ca72d8f3d8f001e18d5ce5d740f1",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/FLAG_PIERCE.as",
+      "sha256": "f5f609db18103f05ed55df0589d2c534ae42f085d9ea2f8e889d32776151c4f3",
+      "blob": "ef577f6c17dd06dddb59ea5b311c8aa3fe425096",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/FLAG_TRANSPARENCY.as",
+      "sha256": "d23d4a02950eb6d96d30234da20060cc870872ff5368fa285001f650d51ccbbc",
+      "blob": "1f69fca00c8c0e49ef5da075ad0c83bac13ba81a",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/STATE_HIT_MAP.as",
+      "sha256": "39bc4abe6e9542842a1b795c31fa6057d097e4a214524e84fd95d8baf9b4f0ca",
+      "blob": "8a1a82b393e08424ad7effab335807fa709b37d9",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/macros/STATE_LONG_RANGE.as",
+      "sha256": "f06a5305ae204f3969c21a1f840c4d187319cd24f3af939add28e7bddb5e75df",
+      "blob": "8403ab3a5cc0983acbd02fefcaf95812ab40bf7c",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/test-runners/run-focused-testloader.ps1",
+      "blob": "25ba3cdbd6e991454f866fe0d169480accf350f2",
+      "sha256": "bae49b1f3f75eb52c08291d5abdfd2cb08a3d8063627b9f3a745a7a9c62a145d",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as",
+      "sha256": "bfd29a3ee7a65d7031f34fb10729f4d922b271856e90eb6106af4d027f524d1f",
+      "blob": "5ebec7895a670b25eff99215fdea374f51cdceae",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainUnitManager.as",
+      "sha256": "4ff3a8b9e052188787d5d66a5940e62377ea683ecd3e77ba62791c68b34af900",
+      "blob": "9380c312f62ceaf9673ff8c5c5293e065bb61077",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "sha256": "ae339abfe8587f954d9a8a6c5a096dd5cc9c748f57040b02cb8ed7cbaa9fec1c",
+      "blob": "75abef168cde71e5e18f3c45f5dd05e0e22cb1a0",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HorizontalShotCoverage.as",
+      "sha256": "a1089865b78b7f8ae16967a6dbd940c39d2984381e482bddcd62d254aa7c0bec",
+      "blob": "640bc615f8c08c00a89d42a90bf1b1270559cc1a",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ShotgunPattern.as",
+      "sha256": "fbc40f739ee5e4eb0e73e815d0920e68139c4135bced85bcde7df9bc88904aa6",
+      "blob": "00149eef1d34ffa05538bd87759635795aec8512",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as",
+      "blob": "73088b399108a1ccfc51180540dd6cbd1504e87d",
+      "sha256": "7bed375869b18856c9d9901471670fa4aad7d4437d9e47a958c4eb5b54a0f27f",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "blob": "06ae1f79e6f7705c74391e20b9be1e8f228dca35",
+      "sha256": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as",
+      "sha256": "9c5026e6172c4af1e7c4812759abe54f8a637b96921b9d848dfd375fa0989e76",
+      "blob": "bfc9606c125b4c5c9c21c394b0dfee05d8d234ff",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "sha256": "66e153f5c6cf8f87e4f953e662bea61ea7aaeae441df31205a7fac8b8543c777",
+      "blob": "ea4bc5636cdfd9874cf04404f8350ac5cfcf8af9",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks.as",
+      "blob": "d57583ece0f0fd23d44a23215e72ef925d2425cd",
+      "sha256": "1ae6de2351f378b9a711d5d52955d9acee031e67f26a7e70b9a961f095a52eb5",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/item/equipment/PropertyOperators.as",
+      "blob": "ca89280c4b78fa0faa553f67a4add455a092b287",
+      "sha256": "ca28aa5b1e77a5667cd1fbd201d6e37a06aa41e3e08e15528f9208c0f080b4de",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+      "blob": "9477d25896bd3d423aac859c375aff7f3658d34c",
+      "sha256": "0e87033f2238900bd13ab29b29eefaee390b0477384e8d1d4d2c8b0866459921",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+      "blob": "ee55a4fc1843b419b5240cbf1faf55f4528dde3d",
+      "sha256": "a66d99fcbca7d41edf06c25781ef3ce75ba770281c9e5586fed4ce4102e1b8fd",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+      "blob": "6206d257ff09361e9a0f3aee259b966e6387375c",
+      "sha256": "e22c8c306804be6bd3b4c827f6bf618ca0e5a92e1c657c8d5d64b8aa3f77cafd",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+      "blob": "e75ed147a642c2e1807b2bcdca00d42ac4043c86",
+      "sha256": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+      "blob": "101bf71f04c11e672b6056f99a97ed412bb82b6a",
+      "sha256": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheManager.as",
+      "blob": "ae782ae7a74c6e3cdbf0d15ab2d61c7a02324909",
+      "sha256": "71efcaa55b70caa0e9f33455edc7bcec94367eeb5d4ce5ee28c9e9ee2df430d2",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheProvider.as",
+      "blob": "0e4fe8a650ce2c80ef993e1ae1febac037275fcb",
+      "sha256": "e660f3750cb9cebda82cd44bbc41f76efb76919cab6d782df1bacf56f08fd1f1",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheUpdater.as",
+      "blob": "d3ac298058a0409e1cfee36a160e91f7a8fa6e91",
+      "sha256": "1e50930e980dae6781bedc5151e47cc7fa3ee592f84b4b6e351ffd497f7d0cd6",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c",
+      "blob": "5deaf093367c4807017356d4f1106ca06262e451",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+      "blob": "533f86b975cb98cbac7f890aff1880871ef8dd18",
+      "sha256": "c6fc25d744c7e091d1f966c8770823fb121f4c4b03dba597ed42b7c8b8e88a5a",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/WorldAimWire.as",
+      "blob": "c74e4261d6f2dc20cdc29efedadfab12f380f819",
+      "sha256": "307c5a6676e52deb387e06ef5d5a927b2ceb7d771792f0a8134ab0ba584551fd",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "sha256": "64fab28a98f198ea2ae539220934052c93c89bd7385f1bb583d176c138b6cae6",
+      "blob": "005620b9a4111b8082dc557a0c6bfd6e522f78d8",
+      "checkout_present": true
+    },
+    {
+      "path": "scripts/逻辑/装备函数/G1111.as",
+      "blob": "ad2022300f0b10497aaa038d77473db92c27aec8",
+      "sha256": "6a7102d94973fcaceb55e940c95092cd8b34d2e1befeb8a58a6b2bad8e2db5bd",
+      "checkout_present": true
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "sha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d",
+      "blob": "40bb441985c8a7fbb36a9e264be39a3c713029a9",
+      "checkout_present": true
+    },
+    {
+      "path": "tools/cfn-107/test-aim-rig-integration.js",
+      "blob": "c1fba0c0c041ab0d5f38d268447b23575d16e9b9",
+      "sha256": "64f1d09d90f41252699aa2c42b9d9216be714c9d1d7d0fcb9ea491664b3e4085",
+      "checkout_present": true
+    },
+    {
+      "path": "tools/cfn-107/test-tactical-fire.js",
+      "blob": "60a8d2daa0e7ac43258449044018ef118cf12ddb",
+      "sha256": "9b5edf8db04b5d3b98af51d4b31958f9268a44cbc0969543bc7cb6a6b10c800a",
+      "checkout_present": true
+    },
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "blob": "ea5eb2ce6d10082ff842627a56aeaffc5cda0a3f",
+      "sha256": "2ec2e09d570b3911fd858dbd37e10cc0b50b138e0e89de3c971635ae2d27447f",
+      "checkout_present": true
+    },
+    {
+      "path": "tools/fire-cadence/timer-source.js",
+      "sha256": "3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0",
+      "blob": "b2ea04d3c31b8a17a47aed53b79858d1f327149e",
+      "checkout_present": true
+    }
+  ]
+}

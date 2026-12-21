@@ -1,0 +1,22 @@
+node:fs:487
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/workspace/scratch/4eb69bd96814/source/launcher/README.md'
+    at Object.readFileSync (node:fs:487:20)
+    at read (/workspace/scratch/4eb69bd96814/source/tools/validate-doc-governance.js:19:15)
+    at expectContains (/workspace/scratch/4eb69bd96814/source/tools/validate-doc-governance.js:39:16)
+    at main (/workspace/scratch/4eb69bd96814/source/tools/validate-doc-governance.js:936:5)
+    at Object.<anonymous> (/workspace/scratch/4eb69bd96814/source/tools/validate-doc-governance.js:1546:5)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+    at Module._load (node:internal/modules/cjs/loader:1453:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/workspace/scratch/4eb69bd96814/source/launcher/README.md'
+}
+
+Node.js v24.24.0

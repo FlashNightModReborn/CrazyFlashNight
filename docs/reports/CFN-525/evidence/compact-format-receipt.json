@@ -1,0 +1,85 @@
+{
+  "scope": "Large Git evidence formatted one record per line; same parsed values. Raw original run files retained in archive; source adapter/results/corpus unchanged.",
+  "files": [
+    {
+      "file": "bench-inputs.json",
+      "original_sha256": "291e88e2660d6924bb0f8c3b4995def72bbcbf8eedbe28ef744e612dfd80123c",
+      "compact_sha256": "1a3b4f546548e7135ed7a0c0418226480be9321518a2638314f643a5896e5a13",
+      "semantic_equal": true,
+      "original_bytes": 26647,
+      "compact_bytes": 12573
+    },
+    {
+      "file": "bench.json",
+      "original_sha256": "858ae8b035a0032e3200a4d5648aeb55b36f894f9a5c880b936ca7cdf0e564c3",
+      "compact_sha256": "8255fda06780ddc522b9ffc1e70894b7fdcb54533f112e317a04297d8aac00d5",
+      "semantic_equal": true,
+      "original_bytes": 315445,
+      "compact_bytes": 216618
+    },
+    {
+      "file": "failures.json",
+      "original_sha256": "3deeaff11d6bf6001f4ef609168530d8022ed4842a433f2252bf73e435d50786",
+      "compact_sha256": "cb72130b278288c42b153bae4b1733c1de99943077246884041252a13488cf63",
+      "semantic_equal": true,
+      "original_bytes": 113022,
+      "compact_bytes": 89712
+    },
+    {
+      "file": "first-divergence.json",
+      "original_sha256": "731ae25fe960c1484d0dc029b83e9a6903b74551b0a6df1d4ec7145c9322eb24",
+      "compact_sha256": "db8d491b2aa4c08d6a2eb297ed23b229f87165f2b806e56a886dc0e1952cc19e",
+      "semantic_equal": true,
+      "original_bytes": 35382,
+      "compact_bytes": 23976
+    },
+    {
+      "file": "horizontal-control.json",
+      "original_sha256": "475388588fc005a55db722565455fdbf5520beeb31ea2d141efe199d9ceec394",
+      "compact_sha256": "3219fbb790c0ee1c0cbf6222650591fdabcd968cc3809f10a86bc9ea3df09cc8",
+      "semantic_equal": true,
+      "original_bytes": 16049,
+      "compact_bytes": 10541
+    },
+    {
+      "file": "intent-observations.json",
+      "original_sha256": "fd310ac4051f5d0133f06c6531d02d6c566e6b06870173ade1f71c5bc33dab80",
+      "compact_sha256": "b2c5c2f5399bf73a120601806c11418e9264185b4c2c00867d6322692c0f91a8",
+      "semantic_equal": true,
+      "original_bytes": 615343,
+      "compact_bytes": 470719
+    },
+    {
+      "file": "pointer-sequences.json",
+      "original_sha256": "5a571e16e1cc5286ad8b3f81bb356244b8c93542c6c1e683e19576414d04e6f1",
+      "compact_sha256": "7809285f7f2634a4a5b4404b9d9dbdde6eb50ba25aebf346ac125b5cb35e1659",
+      "semantic_equal": true,
+      "original_bytes": 24071,
+      "compact_bytes": 12279
+    },
+    {
+      "file": "strata.json",
+      "original_sha256": "1e3df0a6506efd1dea7d7ad618fa1e8adc21494538827b7e6d3bfc89a0d5e530",
+      "compact_sha256": "a93ac10e6759a26ef9335ae00b61252fa1b5c9515a8ffeb72ee0de4192f1e42e",
+      "semantic_equal": true,
+      "original_bytes": 88389,
+      "compact_bytes": 63309
+    },
+    {
+      "file": "summary.json",
+      "original_sha256": "8e2b88042e1c365fb80850a90bbb7c7aadae538b5cf9cc0e290e0f6c62f8be16",
+      "compact_sha256": "0d2f9c7a750e74b5b04448d19b85f3dfd965ff98142c196d2154250e4825790c",
+      "semantic_equal": true,
+      "original_bytes": 16337,
+      "compact_bytes": 11489
+    },
+    {
+      "file": "worst-replays.json",
+      "original_sha256": "5eb7ab1158dd6bc4ef427926b5a19b6f4e6dcc3c749569476ee2ff3b66e9f19f",
+      "compact_sha256": "4209c213ba77c71d3e455332a083f5851e848ab879892391277ce44c5fc3eb2b",
+      "semantic_equal": true,
+      "original_bytes": 273653,
+      "compact_bytes": 152529
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "cfn525-controlled-source-cases-v1",
+  "provenance": "independent_geometry: constructed after independent-prior freeze, before reading workorder E1-E5 or root quality results",
+  "not_blind_after_first_run": true,
+  "native_status": "NOT_RUN",
+  "cases": [
+    {
+      "id": "H1-center-horizontal-z-freeze",
+      "mode": "auto", "weapon": "normal", "muzzle": [0, 200, 300],
+      "target": {"id": "float-offset", "x": 150, "y": 285, "z": 350,
+        "box": {"left": 130, "right": 170, "top": 180, "bottom": 220}},
+      "speed": 50, "zRange": 25, "range": 900, "count": 5, "D": 9,
+      "spread": 0, "noJitter": true, "seed": 525031, "maxFrames": 30, "trace": true,
+      "hypothesis": "current metadata point (150,210) is inside the box; center (150,200) makes dy zero, ordinary bullet freezes Z at 300 and can newly miss depth 350; clamp preserves current point",
+      "intent": "active-current-point-is-legal", "geometry_kind": "controlled-floating-frame-offset"
+    },
+    {
+      "id": "H2-birth-z-bypasses-original-depth-wall",
+      "mode": "auto", "weapon": "pierce", "muzzle": [0, 300.1, 300],
+      "target": {"id": "behind-wall", "x": 300, "y": 300, "z": 300,
+        "box": {"left": 280, "right": 320, "top": 200, "bottom": 250}},
+      "walls": [{"left": 8, "right": 25, "zmin": 299.8, "zmax": 300.2}],
+      "speed": 50, "zRange": 25, "range": 900, "count": 5, "D": 9,
+      "spread": 0, "noJitter": true, "seed": 525032, "maxFrames": 30, "trace": true,
+      "hypothesis": "raising shootZ from 300 to 301.1 changes X/Z map path so birth candidate can clear a wall that blocks the original depth, even without moving visible XY muzzle",
+      "intent": "wall-must-not-be-bypassed", "geometry_kind": "controlled-thin-depth-wall"
+    },
+    {
+      "id": "H3-edge-intent-ground",
+      "mode": "manual", "weapon": "normal", "muzzle": [0, 225, 300],
+      "target": {"id": "edge-neighbor", "x": 200, "y": 320, "z": 320,
+        "box": {"left": 180, "right": 220, "top": 230, "bottom": 280}},
+      "pointer": {"x": 225, "y": 250, "valid": true}, "ymin": 0, "ymax": 800,
+      "speed": 50, "zRange": 25, "range": 900, "count": 5, "D": 9,
+      "spread": 0, "noJitter": true, "seed": 525033, "maxFrames": 30, "trace": true,
+      "hypothesis": "same observed input can mean an intentional ground shot, requiring pointer Z=250; radius16 hover borrows target Z=320",
+      "intent": "ground", "ambiguity_pair": "H3-edge-intent-target"
+    },
+    {
+      "id": "H3-edge-intent-target",
+      "mode": "manual", "weapon": "normal", "muzzle": [0, 225, 300],
+      "target": {"id": "edge-neighbor", "x": 200, "y": 320, "z": 320,
+        "box": {"left": 180, "right": 220, "top": 230, "bottom": 280}},
+      "pointer": {"x": 225, "y": 250, "valid": true}, "ymin": 0, "ymax": 800,
+      "speed": 50, "zRange": 25, "range": 900, "count": 5, "D": 9,
+      "spread": 0, "noJitter": true, "seed": 525033, "maxFrames": 30, "trace": true,
+      "hypothesis": "identical observed pointer can mean trying to graze target edge with finite projectile size, requiring target Z=320; exact-box policy preserves ground but loses this assisted interpretation",
+      "intent": "target", "ambiguity_pair": "H3-edge-intent-ground"
+    },
+    {
+      "id": "H4-center-x-changes-wall-route",
+      "mode": "auto", "weapon": "m134", "muzzle": [0, 200, 300],
+      "target": {"id": "wide-offset", "x": 150, "y": 300, "z": 400,
+        "box": {"left": 120, "right": 300, "top": 200, "bottom": 250}},
+      "walls": [{"left": 75, "right": 100, "zmin": 333, "zmax": 348}],
+      "speed": 50, "zRange": 25, "range": 900, "count": 5, "D": 9,
+      "spread": 0, "noJitter": true, "seed": 525034, "maxFrames": 30, "trace": true,
+      "hypothesis": "old x=150 is inside the wide target; forcing center x=210 changes the X/Z trajectory and can insert an obstacle although both aimpoints are in the same box",
+      "intent": "active-current-point-is-legal", "geometry_kind": "controlled-offset-frame-wall"
+    }
+  ]
+}
