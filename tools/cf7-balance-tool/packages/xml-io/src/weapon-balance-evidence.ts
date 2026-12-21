@@ -245,6 +245,9 @@ export function validateWeaponBalanceEvidence(
       validateTacticalSlotEvidence(itemName, record, index.repositoryRoot,
         evidencePath, entry.evidenceRef, issuePath, issues);
     }
+    if (entry.code === "mechanic.close-range-risk") {
+      validateCloseRangeEvidence(itemName, record, index.repositoryRoot, evidencePath, issuePath, issues);
+    }
     if (entry.code === "mechanic.semi-auto") {
       validateSemiAutoEvidence(itemName, record, index.repositoryRoot,
         evidencePath, issuePath, issues);
@@ -355,6 +358,36 @@ function validateSemiAutoEvidence(
   if (!isSemi || !Number.isFinite(cap) || cap <= 1) {
     addError(issues, "semi_auto_policy_mismatch", issuePath,
       "semi-auto +1 requires singleshoot=true and capacity>1");
+  }
+}
+
+function validateCloseRangeEvidence(
+  itemName: string, record: WeaponBalanceAuditRecord, repositoryRoot: string,
+  evidencePath: string | undefined, issuePath: string, issues: WeaponBalanceEvidenceIssue[]
+): void {
+  const weapon = loadSingleWeaponItemFromEvidence(itemName, repositoryRoot, evidencePath, issuePath,
+    "close_range_evidence_invalid", "close_range_item_mismatch", issues);
+  if (!weapon) return;
+  const { item, merged: data } = weapon;
+  if (item.use !== "长枪" || item["@_weapontype"] !== "发射器" || data.bullet !== "小榴弹" ||
+      data.clipname !== "榴弹弹药" || data.split !== 1 || data.capacity !== 2 ||
+      data.velocity !== 18 || data.diffusion !== 12) {
+    addError(issues, "close_range_mechanics_mismatch", issuePath,
+      "近战风险补偿要求小榴弹、两发、速度 18、扩散 12，换弹种或弹道需重新裁定");
+  }
+  const parser = new XMLParser({ trimValues: true });
+  try {
+    const items = parser.parse(fs.readFileSync(path.join(repositoryRoot, "data/items/消耗品_弹夹.xml"), "utf8"));
+    const bullets = parser.parse(fs.readFileSync(path.join(repositoryRoot, "data/items/bullets_cases.xml"), "utf8"));
+    const ammo = items.root.item.filter((entry: { name: string }) => entry.name === "榴弹弹药");
+    const shell = bullets.bullets.bullet.filter((entry: { name: string }) => entry.name === "小榴弹");
+    if (ammo.length !== 1 || ammo[0].price !== record.magPrice || shell.length !== 1 ||
+        shell[0].movement?.func !== "freeFall" || shell[0].attribute?.unitBullet != null) {
+      addError(issues, "grenade_ammo_evidence_mismatch", issuePath,
+        "必须核对榴弹弹药实价与小榴弹独立自由落体配置");
+    }
+  } catch {
+    addError(issues, "grenade_ammo_evidence_invalid", issuePath, "弹药或弹种 XML 无法核对");
   }
 }
 

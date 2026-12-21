@@ -6,7 +6,7 @@ export interface WeaponBalanceRuleDefinition {
 }
 
 const RULE_NUMBERS_BY_DOMAIN = {
-  AMMO: [1, 2],
+  AMMO: [1, 2, 3],
   AUTH: [1, 2, 3, 4],
   CAP: [1, 2],
   CAT: [1, 2],
@@ -20,9 +20,9 @@ const RULE_NUMBERS_BY_DOMAIN = {
   PIERCE: [1, 2, 3, 4],
   PL: [1, 2, 3, 4, 5],
   PRICE: [1, 2, 3, 4],
-  SHOT: [1, 2, 3],
+  SHOT: [1, 2, 3, 4],
   TRIAGE: [1, 2, 3],
-  WL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  WL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 } as const;
 
 const TARGET_POLICY_BY_DOMAIN: Record<

@@ -80,17 +80,17 @@
       <dressup>枪-长枪-土豆炮</dressup>
       <capacity>2</capacity>
       <split>1</split>
-      <diffusion>8</diffusion>
+      <diffusion>12</diffusion>
       <interval>500</interval>
       <singleshoot>true</singleshoot>
-      <velocity>30</velocity>
+      <velocity>18</velocity>
       <bullet>小榴弹</bullet>
       <sound>airshoot.wav</sound>
       <muzzle>发射器枪火</muzzle>
       <bullethit>空中爆炸1</bullethit>
       <clipname>榴弹弹药</clipname>
       <bulletsize>50</bulletsize>
-      <power>2003</power>
+      <power>2050</power>
       <impact>0</impact>
       <reloadType>tube</reloadType>
       <reloadPenalty>0</reloadPenalty>
@@ -104,14 +104,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>4</shotgun>
+          <shotgun>7</shotgun>
           <magPrice>2500</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>2</weightLayers>
           <category>1.5</category>
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:90efc10f</inputDigest>
+          <inputDigest>fnv1a32:22ba2fcd</inputDigest>
           <auditRef>weapon:土豆炮:data</auditRef>
         </data>
       </profiles>

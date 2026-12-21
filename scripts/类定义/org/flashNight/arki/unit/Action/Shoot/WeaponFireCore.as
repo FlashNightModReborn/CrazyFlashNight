@@ -352,10 +352,10 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 }
                 if (!projectAimPoint(bulletProps, aimX, aimY, aimZ)) {
                     resetAimingProperties(bulletProps);
-                } else if ((bulletProps.子弹种类 == "榴弹" || vertical)
+                } else if ((bulletProps.子弹种类 == "榴弹" || bulletProps.子弹种类 == "小榴弹" || vertical)
                         && bulletProps.子弹速度 > 0
                         && isFinite(bulletProps.shootZ) && isFinite(aimZ)) {
-                    // 榴弹含重力，纵向机枪补弹期会复位 Y。两者均以本发主轴时间描述纵深。
+                    // 两种榴弹的重力和纵向机枪补弹都会改变 Y，纵深需独立按本发主轴时间推进。
                     var ticks:Number = Math.max(Math.abs(aimX - bulletProps.shootX),
                         Math.abs(aimY - bulletProps.shootY)) / bulletProps.子弹速度;
                     bulletProps.__tacticalDepth = {frames:ticks, z:aimZ, originalZ:bulletProps.shootZ,

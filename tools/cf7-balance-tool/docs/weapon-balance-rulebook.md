@@ -78,6 +78,7 @@
 | `WBR-SHOT-001` | 每消耗 1 发弹容仅产生 1 个非穿刺伤害判定时取 `shotgun=1`。 | 投射物数量、命中段数和弹容消耗方式。 | `split=1` 通常支持该结论，但仍需排除爆炸/脚本追加段。 |
 | `WBR-SHOT-002` | 普通多弹丸或多段伤害按每消耗 1 发弹容可产生的**最大非穿刺段数**录入；标准霰弹及横向联弹的 split 确为弹丸数时取 `shotgun=split`。纵向联弹须先按下方工作簿专用换算录入。 | split 语义、联弹方向、子弹/命中脚本、单次弹容消耗。 | 工作簿 `枪械!C21:D21`、`Q24:S28`。若 split 表示连发而非同次多判定，不可直接照抄。穿刺段数按 pierce 处理，不重复计数。 |
 | `WBR-SHOT-003` | 爆炸类按工作簿约定取 `shotgun=4`。 | 明确爆炸/AOE 伤害机制。 | 工作簿 `枪械!C21:D21`。爆炸再附加独立多段时转黄，避免双重计数。 |
+| `WBR-SHOT-004` | 土豆炮基础形态保留小榴弹及火焰集束爆炸声，按等效 `shotgun=7` 计价，实际发射数仍为 1。 | 普通榴弹直击加两次 0.7，集束直击加四次 0.7。沿用制式弹 `shotgun=4` 的尺度，`2×2.5×3.8/2.4−1≈6.92` 取整。 | #529 专项裁定，仅用于预算，不把 7 当成实际伤害段数。 |
 
 纵向联弹的公式输入由工作簿 `枪械!S26` 换算：`shotgun = split × 1.1 + split × 0.5 / pierce − 0.8`。这是预算用的霰弹值，不修改 XML split，也不是实际生成条数；例如 M134 暴力版 `split=5`、`pierce=2` 得到 **5.95**。后续计算已通过霰弹项计入倍率，不能再额外乘一次 split。运行时联弹伤害仍受覆盖率、分段躲闪等影响，换算不等同于实机命中倍率恒等式。
 
@@ -95,6 +96,7 @@
 |---|---|---|---|
 | `WBR-AMMO-001` | `magPrice` 取武器实际使用的弹药物品在现役消耗品配置中的当前价格。 | 武器 clipname/弹药映射与对应弹药物品的 price。 | 工作簿枪械输入列“弹夹价格”。能量、无限弹药、专属脚本弹药或找不到对应物品时转黄，不得按同类均价猜。 |
 | `WBR-AMMO-002` | 变体改变 clipname、弹药类型或消耗方式时，必须按变体重新确认 magPrice。 | 继承展开后的变体数据与弹药物品。 | 基础形态的 magPrice 不能自动证明元素/技能变体。 |
+| `WBR-AMMO-003` | 土豆炮基础形态按工作簿「爆炸类」C8 以两倍真实弹药价计入枪械公式。 | 台账 `ammoBudgetMultiplier=2`，`magPrice=2500`，只在计算时使用 5000。 | #529 专项裁定。其他武器沿用实价，不改变商店售价或每包弹量。 |
 
 ### 6.2 DPS `weightLayers`：严格按工作簿 `枪械!C26:C33`
 
@@ -120,6 +122,7 @@
 | `WBR-WL-018` | 封闭改装战术版经合法 B/C 槽授予 `damagetype=破击` 时，使用零层预算码 `mechanic.tactical-free-crush`（`delta=0`）豁免 `WBR-WL-014` 扣层；不得与 `mechanic.special-attack` 或 `mechanic.tactical-flex-numeric` 共存。 | XML 有效 `damagetype=破击`、`magictype`、物理公式底盘（`damageType=1`）与准入资格（`首领` 限原生满血暴击；`精英` 限原生满血暴击或手枪位手枪/冲锋枪；`凡俗` 限机枪/压制机枪；常规破击限物理底盘）。 | 2026-12-07 维护者裁定；免费破击由机制槽支付，不额外授予正层，也不免除其他规则成本。 |
 | `WBR-WL-019` | 冻结基线（`3e15cf81e73`）已合法持有 `WBR-WL-013` 且 `interval≤360ms` 的封闭改装战术版，可消耗 1 个 B/C 槽将 XML 改为 `singleshoot=false`，并将原 `mechanic.semi-auto (+1)` 迁移为 `mechanic.tactical-semi-auto-release (+1)`（净 `ΔWL=0`）。 | 封闭改装政策、当前 XML 已解除 `singleshoot` 且 `capacity>1`、`interval≤360ms`、冻结基线原半自动证据；与 `mechanic.semi-auto` 严格互斥。 | 2026-12-07 维护者裁定（D5）。原 `WBR-WL-013` 与 `validateSemiAutoEvidence` 保持严格不放宽。 |
 | `WBR-WL-020` | 封闭改装战术版 B/C 槽的非数值机制（换弹加速、3% 吸血、手枪系 `3.5√I` 冲击压缩、+20% 高额暴击、长枪限定 +50 韧性枪盾、手电 `builtinDefense=true` 条件闪避、镭射、消音斩杀、历史例外下挂）须以 `mechanic.tactical-slot-b` / `mechanic.tactical-slot-c`（`delta=0`）显式登记 `#slot=<机制包>`，接受台账 ↔ XML 双向核验与效果域去重。 | `evidenceRef` 中显式 `#slot=<kind>` 与当前武器 XML 对应字段/lifecycle/subweapon 一致；同枪 B/C 不得重复同类效果域。 | 2026-12-07 维护者裁定（D1–D7）。所有三槽元数据仅留离线台账，运行时内联 `<balance>` 保持 strict v1。 |
+| `WBR-WL-021` | 土豆炮基础形态因近战风险额外 +1 层（`mechanic.close-range-risk`）。 | 小榴弹独立自由落体，弹容 2、弹速 18、散射半径 12。普通金币 0 层、半自动 +1，共计 2 层。 | #529 专项裁定。风险不计入价格层，不与额外弹药溢价叠加。 |
 
 <a id="tactical-mod-lock"></a>
 

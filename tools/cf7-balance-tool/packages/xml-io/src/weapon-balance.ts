@@ -519,6 +519,9 @@ export function serializeWeaponBalanceAuditLedgerXml(
     ] as const) {
       lines.push(`      <${key}>${record[key]}</${key}>`);
     }
+    if (record.ammoBudgetMultiplier !== undefined) {
+      lines.push(`      <ammoBudgetMultiplier>${record.ammoBudgetMultiplier}</ammoBudgetMultiplier>`);
+    }
     if (record.priceLayers !== undefined) {
       lines.push(`      <priceLayers>${record.priceLayers}</priceLayers>`);
     }

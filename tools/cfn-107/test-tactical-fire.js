@@ -593,8 +593,8 @@ test('same-point, near-tip and reversed manual shots keep keyboard trajectory wi
   }else{eq(p.速度X,30);eq(p.fixedRotation,0);eq(s.projectionCount,1);}
  }
 });
-test('scope auto freezes ordinary grenade and vertical machine gun depth and releases the reusable gun template',()=>{
- for(const type of ['榴弹','纵向机枪联弹-加强普通子弹','纵向机枪联弹-次级穿刺子弹'])for(const dz of [0,40,-40]){
+test('scope auto freezes both grenades and vertical machine gun depth and releases the reusable gun template',()=>{
+ for(const type of ['榴弹','小榴弹','纵向机枪联弹-加强普通子弹','纵向机枪联弹-次级穿刺子弹'])for(const dz of [0,40,-40]){
   const e=setup(),p=e.m.子弹属性;
   p.子弹种类=type;e.u.Z轴坐标=300;e.target.Z轴坐标=300+dz;e.target._y=300+dz;
   e.f.start();eq(e.emissions.length,1);
@@ -653,7 +653,7 @@ test('scope independent opt-outs leave manual aim and special emitters alone',()
  const fire=()=>c.WeaponFireCore.applyAimingLogic(u,'长枪',p,null);
  s.constrainPoint=false;fire();eq(p.__tacticalDepth.scopeGun,true);eq(reads,0);
  s.clipLowMuzzle=false;s.constrainPoint=true;fire();eq(reads,1);eq(p.__tacticalDepth.scopeGun,undefined);
- for(const kind of ['榴弹','纵向联弹-普通子弹','横向机枪联弹-普通子弹','追踪弹','火箭弹']){
+ for(const kind of ['榴弹','小榴弹','纵向联弹-普通子弹','横向机枪联弹-普通子弹','追踪弹','火箭弹']){
   p.子弹种类=kind;fire();eq(reads,1);eq(p.__tacticalDepth?.scopeGun,undefined);
  }
  p.子弹种类='普通子弹';a.setMouseAim(u,true);

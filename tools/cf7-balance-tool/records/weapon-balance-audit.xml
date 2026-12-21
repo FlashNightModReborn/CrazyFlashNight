@@ -19277,15 +19277,16 @@
       <dualWield>1</dualWield>
       <pierce>1</pierce>
       <damageType>1</damageType>
-      <shotgun>4</shotgun>
+      <shotgun>7</shotgun>
       <magPrice>2500</magPrice>
-      <weightLayers>1</weightLayers>
+      <weightLayers>2</weightLayers>
       <category>1.5</category>
       <formula>1</formula>
+      <ammoBudgetMultiplier>2</ammoBudgetMultiplier>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:90efc10f</inputDigest>
-      <sourceDigest>sha256:7ce38d4c36819d754a89cece39681ae64221103737fd41efc94c96a3bc8faa21</sourceDigest>
+      <inputDigest>fnv1a32:22ba2fcd</inputDigest>
+      <sourceDigest>sha256:72375b88fe1d0d0a6a37ac730df98558fbab59f2f94d5beb55a0a7aac372fe3a</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -19298,6 +19299,12 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-013</ruleRef>
           <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.close-range-risk</code>
+          <delta>1</delta>
+          <ruleRef>WBR-WL-021</ruleRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data;capacity=2;velocity=18;diffusion=12</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -19317,14 +19324,19 @@
           <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data;bullet=小榴弹;damagetype=物理默认</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-SHOT-003</id>
+          <id>WBR-SHOT-004</id>
           <target>input.shotgun</target>
-          <evidenceRef>scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as#bullet=小榴弹</evidenceRef>
+          <evidenceRef>flashswf/arts/new/PTXOA馆长_JohnWick系列.fla#弹药/小榴弹;火焰集束爆炸声;1+4x0.7</evidenceRef>
         </ref>
         <ref>
           <id>WBR-AMMO-001</id>
           <target>input.magPrice</target>
           <evidenceRef>data/items/消耗品_弹夹.xml#item=榴弹弹药/price=2500</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-AMMO-003</id>
+          <target>input.magPrice</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#爆炸类!C8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-WL-003</id>

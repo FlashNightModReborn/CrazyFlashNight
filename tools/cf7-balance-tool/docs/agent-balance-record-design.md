@@ -88,7 +88,7 @@
 | `pierce` | 穿刺能力系数 | `WBR-PIERCE-*` |
 | `damageType` | 伤害类型系数 | `WBR-DMG-*` |
 | `shotgun` | 多弹丸/多段预算值 | `WBR-SHOT-*` |
-| `magPrice` | 公式使用的弹药价格 | `WBR-AMMO-*` |
+| `magPrice` | 实际弹药价格 | `WBR-AMMO-*` |
 | `weightLayers` | 同等级枪械额外强度预算层 | `WBR-WL-*` |
 | `category` | 定价种类系数 | `WBR-CAT-*` |
 | `formula` | 工作簿公式版本，当前为 1 | `WBR-AUTH-*` |
@@ -96,6 +96,8 @@
 `status` 只允许 `confirmed | unresolved | invalid`。只有全部门禁通过的 `confirmed + displayEligible=true` 可投影；另外两种状态必须为 false。
 
 ## 4. 完整审计台账
+
+台账独有的可选字段 `ammoBudgetMultiplier` 按 WBR-AMMO-003 仅给土豆炮基础形态填 2。缺省按 1 计算。标定与反解时只把 `magPrice × ammoBudgetMultiplier` 作为枪械公式的弹夹价格输入，不能再乘一次。实际价格保留在台账和运行时摘要中，倍率与价格层均不加入 v1 运行时字段和摘要。
 
 ```xml
 <weaponBalanceAudit>

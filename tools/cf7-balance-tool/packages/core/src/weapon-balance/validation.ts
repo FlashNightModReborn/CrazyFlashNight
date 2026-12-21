@@ -562,6 +562,29 @@ function validateBudget(
       );
     }
   });
+  // #529 仅本形态获得专项裁定。按身份和补偿项双向检查，不能给其他枪套用。
+  const isPotato = audit.itemName === "土豆炮" && audit.profileKey === "data";
+  const closeRange = audit.budgetBreakdown.find((entry) => entry.code === "mechanic.close-range-risk");
+  const hasRule = (id: string, target: string) => audit.ruleRefs.some(
+    (ref) => ref.id === id && ref.target === target && hasConcreteEvidence(ref.evidenceRef)
+  );
+  if (isPotato) {
+    if (audit.ammoBudgetMultiplier !== 2 ||
+        !hasRule("WBR-AMMO-001", "input.magPrice") || !hasRule("WBR-AMMO-003", "input.magPrice")) {
+      addError(issues, "grenade_ammo_budget_invalid", auditPath, "土豆炮按弹药实价的 2 倍计预算，保留两项价格依据");
+    }
+    if (audit.shotgun !== 7 || !hasRule("WBR-SHOT-004", "input.shotgun")) {
+      addError(issues, "cluster_shotgun_invalid", auditPath, "土豆炮集束爆炸按 WBR-SHOT-004 折算为 7");
+    }
+    if (closeRange?.ruleRef !== "WBR-WL-021" || closeRange.delta !== 1 ||
+        !codes.has("mechanic.semi-auto") || !codes.has("acquisition.gold-standard") ||
+        codes.size !== 3 || audit.weightLayers !== 2) {
+      addError(issues, "close_range_budget_invalid", auditPath, "普通金币 0 层、半自动和近战风险各 1 层");
+    }
+  } else if (audit.ammoBudgetMultiplier !== undefined || closeRange ||
+      audit.ruleRefs.some((ref) => ["WBR-AMMO-003", "WBR-SHOT-004", "WBR-WL-021"].includes(ref.id))) {
+    addError(issues, "grenade_budget_not_applicable", auditPath, "当前仅土豆炮基础形态具有 #529 专项预算");
+  }
   const tacticalExtraCodes = [
     "mechanic.tactical-flex-numeric",
     "mechanic.tactical-free-crush",
@@ -904,7 +927,8 @@ function resolveMetrics(
       bulletPower: runtime.power,
       shootInterval: runtime.interval,
       magSize: runtime.capacity,
-      magPrice: profile.magPrice,
+      // 预算倍率只作用于工作簿的弹夹价格输入。真实价格仍参与 v1 摘要和证据核对。
+      magPrice: profile.magPrice * (options.auditRecord?.ammoBudgetMultiplier ?? 1),
       weight: runtime.weight,
       dualWieldFactor: profile.dualWield,
       pierceFactor: profile.pierce,
