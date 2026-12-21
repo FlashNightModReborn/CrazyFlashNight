@@ -1,0 +1,66 @@
+name: Navigation source contracts
+on:
+  pull_request:
+    paths:
+      - 'scripts/类定义/org/flashNight/neur/Navigation/**'
+      - 'scripts/类定义/org/flashNight/neur/StateMachine/**'
+      - 'scripts/类定义/org/flashNight/arki/spatial/move/**'
+      - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/BaseUnitAI.as'
+      - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/behavior/MecenaryBehavior.as'
+      - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/**'
+      - 'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'
+      - 'scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as'
+      - 'scripts/通信/通信_fs_帧计时器.as'
+      - 'scripts/test-runners/navigation-contract/**'
+      - 'scripts/run-navigation-contract-tests.ps1'
+      - 'data/environment/scene_environment.xml'
+      - 'tools/*navigation*.js'
+      - 'tools/lib/navigation-as2-source.js'
+      - 'tools/navigation-contract/**'
+      - '.github/workflows/navigation-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: navigation-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/类定义/
+            /scripts/逻辑/单位函数/
+            /scripts/通信/通信_fs_帧计时器.as
+            /scripts/test-runners/navigation-contract/
+            /data/environment/scene_environment.xml
+            /tools/run-navigation-checks.js
+            /tools/test-navigation-budget.js
+            /tools/test-ground-navigation.js
+            /tools/lib/navigation-as2-source.js
+            /tools/navigation-contract/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch the comparison source only
+        env:
+          NAV_BASE: ${{ github.event.pull_request.base.sha || '7dec25f1acabc77ae7a2dad04075d83f9700a5bf' }}
+        run: |
+          [[ "$NAV_BASE" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --filter=blob:none --no-tags --depth=1 origin "$NAV_BASE"
+      - name: Execute production source contracts
+        env:
+          NAV_BASE: ${{ github.event.pull_request.base.sha || '7dec25f1acabc77ae7a2dad04075d83f9700a5bf' }}
+        run: node tools/run-navigation-checks.js --baseline "$NAV_BASE" --output tmp/navigation-contract-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigation-source-evidence
+          path: tmp/navigation-contract-results
+          retention-days: 14
+# No native publication or production completion is inferred from this source-only job.
