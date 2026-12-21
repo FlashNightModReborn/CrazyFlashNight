@@ -59,6 +59,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             testTapAcrossUnreadyPose();
             testPoseAndCleanup();
             testChargeSoundAndRejectedCommit();
+            testAutoFireContinuous();
             testProjectileLifecycle();
         } catch (error) {
             check(false, "unexpected exception: " + error);
@@ -230,21 +231,49 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         var unit:MovieClip = fixture(true, 4, 0, {__rejectFirst:true});
         var first:Number = sounds.length;
         press(unit, true);
-        ticks(unit, 46);
-        check(shots.length == 0, "held full charge does not bypass semiautomatic");
+        ticks(unit, 10);
         check(sounds[first] == "Cannon_Charging_04_Start.wav", "charge uses finite start cue");
         var cues:Number = sounds.length;
         unit.__sam4SbcCannon.tick();
         check(sounds.length == cues, "same effective frame does not replay charge cue");
-        release(unit);
-        check(shots.length == 0 && unit.长枪.value.shot == 0, "rejected actual fire does not consume ammo");
+        ticks(unit, 34);
+        check(shots.length == 0 && unit.长枪.value.shot == 0,
+            "rejected full-charge auto fire parks payload without consuming ammo");
         ticks(unit, 1);
-        check(shots.length == 1 && shots[0].samChargeStage == 3,
-            "rejected fire retains charged payload until success");
-        check(unit.长枪.value.shot == 1, "retry commits one ammunition transaction");
+        check(shots.length == 1 && shots[0].samChargeStage == 3 && unit.长枪.value.shot == 1,
+            "held trigger retries and commits the parked stage 3 shell once");
         cues = sounds.length;
+        release(unit);
         ticks(unit, 30);
+        check(shots.length == 1 && unit.长枪.value.shot == 1, "release after auto fire adds no stage 1 shell");
         check(sounds.length == cues, "released charge owns no loop task");
+    }
+
+    private static function testAutoFireContinuous():Void {
+        var unit:MovieClip = fixture(true, 3, 0);
+        press(unit, false);
+        ticks(unit, 44);
+        check(shots.length == 1 && shots[0].samChargeStage === 3 && unit.长枪.value.shot === 1,
+            "held full charge fires stage 3 on the 45th charge frame");
+        check(unit.动作A === true && unit.animation._currentframe == 1,
+            "auto shot returns the cannon visual to idle while the key stays held");
+        ticks(unit, 1);
+        check(shots.length == 1 && unit.animation._currentframe == 2, "held key starts a chained recharge");
+        ticks(unit, 44);
+        check(shots.length == 2 && shots[1].samChargeStage === 3 && unit.长枪.value.shot === 2,
+            "continuous hold auto-fires a second full charge");
+        ticks(unit, 1);
+        check(shots.length == 2 && unit.animation._currentframe == 2, "third chained charge starts while held");
+        release(unit);
+        check(shots.length == 2 && unit.长枪.value.shot === 2 && unit.animation._currentframe == 1,
+            "releasing during chained recharge cancels without a stage 1 shell");
+
+        unit = fixture(true, 3, 0);
+        press(unit, false);
+        ticks(unit, 44);
+        release(unit);
+        check(shots.length == 1 && shots[0].samChargeStage === 3 && unit.长枪.value.shot === 1
+            && unit.animation._currentframe == 1, "release right after auto fire adds no extra shell");
     }
 
     private static function makeProjectile(unit:MovieClip, stage:Number, budget:Number):MovieClip {
@@ -355,14 +384,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private static function testStages():Void {
         var durations:Array = [1, 5, 25, 50];
         var histories:Array = ["idle,charge1,idle", "idle,charge1,idle", "idle,charge1,charge2,idle",
-            "idle,charge1,charge2,charge3,idle"];
+            "idle,charge1,charge2,idle"];
         for (var i:Number = 0; i < durations.length; i++) {
             var unit:MovieClip = fixture(true, 1, 0);
             press(unit, i == 0);
             unit.__sam4SbcCannon.tick();
             check(unit.animation._currentframe == 2 && unit.man.startCalls == 0, "charge on the press frame " + durations[i]);
             ticks(unit, durations[i] - 1);
-            check(shots.length == 0 && unit.长枪.value.shot === 0, "no shot or ammo consumption while held " + durations[i]);
+            if (i == 3) {
+                check(shots.length == 1 && shots[0].samChargeStage === 3 && unit.长枪.value.shot === 1,
+                    "held full charge auto-fires at the stage 3 threshold " + durations[i]);
+                check(unit.动作A === true && unit.animation._currentframe == 1,
+                    "auto shot empties the last round and returns the visual to idle " + durations[i]);
+            } else {
+                check(shots.length == 0 && unit.长枪.value.shot === 0, "no shot or ammo consumption while held " + durations[i]);
+            }
             release(unit);
             check(shots.length == 1 && unit.长枪.value.shot === 1 && unit.hudRemaining === 0, "single native consumption and HUD update " + durations[i]);
             check(unit.动作A === false && unit.主手射击中 && unit.man.lastPose == "射击", "temporary fire flag and native recoil " + durations[i]);
@@ -389,8 +425,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         ticks(unit, 2);
         check(unit.animation._currentframe == 3, "frame before stage 3 stays stage 2");
         ticks(unit, 1);
-        check(unit.animation._currentframe == 4, "stage 3 threshold is inclusive");
+        check(unit.animation._currentframe == 1 && shots.length == 1 && shots[0].samChargeStage === 3,
+            "stage 3 threshold is inclusive and auto-fires immediately");
         release(unit);
+        check(shots.length == 1 && unit.长枪.value.shot === 1,
+            "release after the auto shot adds no extra shell");
         expectShot(0, 3, 253, 32, 19, 2000, 12, "XML string tuning");
     }
 
@@ -551,11 +590,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         press(unit, false);
         check(unit._gunslingerChain_keepshooting != null, "new hold arrives before the gunslinger release poll");
         ticks(unit, 49);
-        check(shots.length == 1 && unit.长枪.value.shot === 1, "native gunslinger continuation cannot fire during charge");
+        check(shots.length == 2 && unit.长枪.value.shot === 2 && shots[1].samChargeStage === 3,
+            "held full charge auto-fires stage 3 through the gunslinger lane");
         release(unit);
         ticks(unit, 34);
         check(shots.length == 2 && unit.长枪.value.shot === 2 && unit.动作A === false,
-            "next full charge fires once through the gunslinger lane");
+            "release after the gunslinger auto shot adds no second shell");
         expectShot(1, 3, 227, 30, 15, 1800, 12, "gunslinger full charge");
     }
 

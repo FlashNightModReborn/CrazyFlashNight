@@ -49,6 +49,20 @@ function elbowSide([s,e,w]){
  return Math.sign((w.tx-s.tx)*(e.ty-s.ty)-(w.ty-s.ty)*(e.tx-s.tx));
 }
 for(const kind of ['cowboy','persistent'])for(const mirror of [false,true]){
+ test(kind+' '+(mirror?'left':'right')+' scope primary mirrors before computing the prepared muzzle',()=>{
+  const {u,c,m,aim,world,tip,xy,pose,dir,skin}=equippedRifle(kind,mirror);
+  u.自瞄中=c.scopeLive=true;u.动作A=true;aim.begin(u);
+  const s=u.__tacticalAimSession;let changes=0;
+  m.子弹属性={子弹种类:'纵向机枪联弹-加强普通子弹'};
+  u.方向改变=d=>{changes++;u.方向=d;u._matrix.a=d==='左'?-1:1;u._xscale=u._matrix.a*100;};
+  world.target._x=-dir*420;
+  pose();eq(changes,0,'pose without primary authorization cannot turn');
+  s.turnToken=m.__gunPoseToken;pose();pose();s.turnToken=null;
+  eq(changes,1);eq(u._matrix.a,-dir);ok(m.__gunPoseProbe.ready&&m.__gunAimBasis.plan);ok(s.point.x>0);
+  const a=xy(tip),d=xy(skin,tip._x+256,tip._y);
+  const bore=Math.atan2(d.y-a.y,-dir*(d.x-a.x)),path=Math.atan2(s.point.worldY-a.y,-dir*(s.point.worldX-a.x));
+  ok(Math.abs(bore-path)*180/Math.PI<0.12,'mirrored muzzle matches target');
+ });
  test(kind+' '+(mirror?'left':'right')+' M134 selected area and post-pose muzzle agree',()=>{
   const {u,c,m,aim,world,tip,xy,pose,dir,skin}=equippedRifle(kind,mirror);
   // things/LIBRARY/1.枪械相关/长枪/枪-长枪-M134.xml, frame 1.

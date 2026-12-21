@@ -131,7 +131,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
     }
 
     private static function projectile(limit:Number, timeout:Number, stage:Number):Object {
-        var bullet:Object = {hitCount:1, vanishCount:0, frameChecks:0,
+        var bullet:Object = {子弹种类:"毁灭者穿刺榴弹", 子弹威力:2800, hitCount:1, vanishCount:0, frameChecks:0,
             gotoAndPlay:function(label:String):Void { this.vanishCount++; this.label = label; },
             onEnterFrame:function():Boolean { this.frameChecks++; return true; }};
         Sam4PierceDetonate.attachToProps(bullet, limit, timeout, stage);
@@ -141,33 +141,122 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         return bullet;
     }
 
+    private static function pierceTarget(kind:String, hpMin:Number, elite:Number, giant:Number):Object {
+        var resist:Object = {};
+        if (elite >= 2) resist.首领 = 1;
+        else if (elite == 1) resist.精英 = 1;
+        if (giant > 0) resist.巨体 = giant;
+        return {兵种:kind, hp_min:hpMin, hp:hpMin, 魔法抗性:resist};
+    }
+
+    private static function preHitPower(bullet:Object, target:Object):Number {
+        var transform:Function = bullet.命中前伤害参数函数;
+        if (typeof transform != "function") return NaN;
+        var overrides:Object = transform.call(bullet, target);
+        return overrides && overrides.子弹威力 !== undefined ? Number(overrides.子弹威力) : NaN;
+    }
+
     private static function testPierce():Void {
+        var normalWeak:Object = pierceTarget("敌人-测试普通", 20999, 0, 0);
+        var normalHigh:Object = pierceTarget("敌人-测试普通", 21000, 0, 0);
+        var normalGiant:Object = pierceTarget("敌人-测试普通", 100, 0, 30);
+        var normalJK:Object = pierceTarget("敌人-武装JK", -83, 0, 0);
+        var eliteLow:Object = pierceTarget("敌人-测试精英", 9100, 1, 0);
+        var eliteHigh:Object = pierceTarget("敌人-测试精英", 9101, 1, 0);
+        var eliteGiantLow:Object = pierceTarget("敌人-测试精英", 3200, 1, 40);
+        var eliteSniperMaid:Object = pierceTarget("敌人-狙击女仆", 2000, 1, 0);
+        var eliteMedicMaid:Object = pierceTarget("敌人-医疗女仆", 3000, 1, 0);
+        var bossLow:Object = pierceTarget("敌人-测试首领", 5000, 2, 0);
+        var humanBossPig:Object = {兵种:"主角-男", 名字:"Pig", hp_min:200, hp:200, 魔法抗性:{}};
+        var humanBossBoy:Object = {兵种:"主角-男", 名字:"Boy", hp_min:200, hp:200, 魔法抗性:{}};
+        var humanBossKing:Object = {兵种:"主角-男", 名字:"King", hp_min:200, hp:200, 魔法抗性:{}};
+        var humanBossBlue:Object = {兵种:"主角-男", 名字:"Blue", hp_min:200, hp:200, 魔法抗性:{}};
+        var humanBossAndy:Object = {兵种:"主角-男", 名字:"Andy", hp_min:200, hp:200, 魔法抗性:{}};
+        var humanNormal:Object = {兵种:"主角-男", 名字:"盗贼", hp_min:200, hp:200, 魔法抗性:{}};
+        var arenaMerc:Object = {兵种:"主角-男", 名字:"波多尔多", hp_min:200, hp:200, 魔法抗性:{}, __mercArenaOpponent:true};
+        var arenaMercHigh:Object = {兵种:"主角-男", 名字:"测试佣兵", hp_min:30000, hp:30000, 魔法抗性:{巨体:50}, __mercArenaOpponent:true};
+
+        check(Sam4PierceDetonate.canPierceTarget(normalWeak) && !Sam4PierceDetonate.canPierceTarget(normalHigh)
+            && !Sam4PierceDetonate.canPierceTarget(normalGiant) && !Sam4PierceDetonate.canPierceTarget(normalJK),
+            "normal rule: giant, base HP >=21000 and Armed JK block; below 21000 non-giant pierces");
+        check(Sam4PierceDetonate.canPierceTarget(eliteLow) && !Sam4PierceDetonate.canPierceTarget(eliteHigh)
+            && Sam4PierceDetonate.canPierceTarget(eliteGiantLow)
+            && !Sam4PierceDetonate.canPierceTarget(eliteSniperMaid) && !Sam4PierceDetonate.canPierceTarget(eliteMedicMaid),
+            "elite rule: base HP >9100 and special maids block; 9100 and giant low-HP elite pierce");
+        check(!Sam4PierceDetonate.canPierceTarget(bossLow), "boss always blocks even with low base HP");
+        check(!Sam4PierceDetonate.canPierceTarget(humanBossPig) && !Sam4PierceDetonate.canPierceTarget(humanBossBoy)
+            && !Sam4PierceDetonate.canPierceTarget(humanBossKing) && !Sam4PierceDetonate.canPierceTarget(humanBossBlue)
+            && !Sam4PierceDetonate.canPierceTarget(humanBossAndy),
+            "challenge human bosses (BPK Pig/Boy/King, Blue, Andy) block piercing");
+        check(Sam4PierceDetonate.canPierceTarget(humanNormal)
+            && Sam4PierceDetonate.canPierceTarget(arenaMerc) && Sam4PierceDetonate.canPierceTarget(arenaMercHigh),
+            "ordinary 主角-男 presets and all arena mercenaries pierce");
+
+        var probe:Object = projectile(6, 0, 1);
+        check(probe.sam4PierceLimit == 6 && probe.__sam4BasePower == 2800
+            && typeof probe.命中前伤害参数函数 == "function", "A-24 installs pre-hit transform and captures base power");
+        check(preHitPower(probe, normalWeak) == 4200 && preHitPower(probe, normalHigh) == 2800
+            && preHitPower(probe, normalGiant) == 2800 && preHitPower(probe, normalJK) == 2800,
+            "normal hit power: 1.5x when pierceable, 1x when blocked");
+        check(preHitPower(probe, eliteLow) == 4200 && preHitPower(probe, eliteHigh) == 2800
+            && preHitPower(probe, eliteGiantLow) == 4200
+            && preHitPower(probe, eliteSniperMaid) == 2800 && preHitPower(probe, eliteMedicMaid) == 2800
+            && preHitPower(probe, bossLow) == 2800, "elite/boss hit power follows the same 1.5x/1x rule");
+        check(preHitPower(probe, humanBossPig) == 2800 && preHitPower(probe, humanBossBoy) == 2800
+            && preHitPower(probe, humanBossKing) == 2800 && preHitPower(probe, humanBossBlue) == 2800
+            && preHitPower(probe, humanBossAndy) == 2800 && preHitPower(probe, humanNormal) == 4200,
+            "challenge human bosses take 1x, ordinary humanoids take 1.5x");
+        check(preHitPower(probe, arenaMerc) == 2800 && preHitPower(probe, arenaMercHigh) == 2800,
+            "arena mercenaries pierce but only take 1x power");
+        probe.子弹威力 = 4200;
+        check(preHitPower(probe, normalWeak) == 4200 && preHitPower(probe, normalHigh) == 2800,
+            "pre-hit power always derives from captured base and never compounds");
+
         var weak:Object = projectile(3, 0, 1);
-        weak.hitTarget = {hp:0};
-        check(!weak.击中时触发函数() && weak.vanishCount == 0,
-            "a killed target leaves remaining pierce budget in flight");
+        weak.hitTarget = pierceTarget("敌人-测试普通", 1000, 0, 0);
+        weak.hitTarget.hp = 0;
+        check(!weak.击中时触发函数() && weak.vanishCount == 0 && weak.__sam4HitsRemaining == 2,
+            "a killed pierceable target continues under the new rule");
+        weak.hitTarget = pierceTarget("敌人-测试普通", 1000, 0, 0);
+        weak.hitTarget.hp = 1;
+        check(!weak.击中时触发函数() && weak.vanishCount == 0 && weak.__sam4HitsRemaining == 1,
+            "a surviving pierceable target also continues");
+        weak.hitTarget = pierceTarget("敌人-测试精英", 5000, 1, 0);
+        check(weak.击中时触发函数() && weak.vanishCount == 1 && weak.label == "消失"
+            && weak.击中时触发函数 === false && weak.命中前伤害参数函数 === false,
+            "the final pierce detonates once and disables both hooks");
+        check(!Sam4PierceDetonate.handleHit(weak) && !Sam4PierceDetonate.handleMapHit(weak)
+            && weak.vanishCount == 1, "a unit hit then a map hit cannot detonate twice");
 
-        var strong:Object = projectile(3, 0, 1);
-        strong.hitTarget = {hp:1};
-        check(strong.击中时触发函数() && strong.vanishCount == 1 && strong.label == "消失"
-            && strong.击中时触发函数 === false, "a surviving target claims the vanish timeline once");
-        check(!Sam4PierceDetonate.handleHit(strong) && !Sam4PierceDetonate.handleMapHit(strong)
-            && strong.vanishCount == 1, "a unit hit then a map hit cannot detonate twice");
+        var blocked:Object = projectile(6, 0, 1);
+        blocked.子弹威力 = 4200;
+        blocked.hitTarget = normalHigh;
+        blocked.hitTarget.hp = 0;
+        check(blocked.击中时触发函数() && blocked.vanishCount == 1 && blocked.子弹威力 == 2800,
+            "an unpierceable kill stops immediately and restores 1x base power for the XFL blast");
+        var giantStop:Object = projectile(6, 0, 1);
+        giantStop.hitTarget = normalGiant;
+        check(giantStop.击中时触发函数() && giantStop.vanishCount == 1,
+            "giant normal enemy stops the bullet even when it survives");
 
-        var spent:Object = projectile(3, 0, 1);
-        // Two MISS/NULL settlements advanced the queue counter without invoking the hit hook.
-        spent.hitCount = 3;
-        spent.hitTarget = {hp:-1};
-        check(!spent.击中时触发函数() && spent.vanishCount == 0, "missed contacts do not spend the first two pierces");
-        spent.hitCount++;
-        check(!spent.击中时触发函数() && spent.vanishCount == 0, "second actual kill still passes through");
-        spent.hitCount++;
-        check(spent.击中时触发函数() && spent.vanishCount == 1, "the final pierce detonates even on a kill");
+        var mercShot:Object = projectile(2, 0, 1);
+        mercShot.hitTarget = {兵种:"主角-男", 名字:"波多尔多", hp_min:200, hp:0, 魔法抗性:{}, __mercArenaOpponent:true};
+        check(!mercShot.击中时触发函数() && mercShot.vanishCount == 0 && mercShot.__sam4HitsRemaining == 1,
+            "a killed arena mercenary is pierced at 1x and the shot keeps flying");
+        mercShot.hitTarget = {兵种:"主角-男", 名字:"六耳", hp_min:200, hp:0, 魔法抗性:{}, __mercArenaOpponent:true};
+        check(mercShot.击中时触发函数() && mercShot.vanishCount == 1,
+            "the last arena mercenary hit detonates once");
+        var humanBossShot:Object = projectile(6, 0, 1);
+        humanBossShot.子弹威力 = 4200;
+        humanBossShot.hitTarget = {兵种:"主角-男", 名字:"Andy", hp_min:200, hp:0, 魔法抗性:{}};
+        check(humanBossShot.击中时触发函数() && humanBossShot.vanishCount == 1 && humanBossShot.子弹威力 == 2800,
+            "a challenge human boss stops the shot immediately and restores 1x base power");
 
         var wall:Object = projectile(0, 0, 3);
-        wall.hitTarget = {hp:0};
+        wall.hitTarget = normalWeak;
+        wall.hitTarget.hp = 0;
         wall.hitCount = 100;
-        check(!wall.击中时触发函数(), "zero is an unlimited unit-hit budget");
+        check(!wall.击中时触发函数() && wall.vanishCount == 0, "zero is an unlimited unit-hit budget");
         check(wall.击中地图时触发函数() && !Sam4PierceDetonate.handleMapHit(wall)
             && wall.vanishCount == 1 && wall.击中地图时触发函数 === false, "map hit halts the flight once");
 
@@ -232,7 +321,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         projectiles = [];
         Sam4PierceDetonate.initDevastator(ref, {pierceLimit:"3"});
         check(unit.长枪射击(unit.长枪_引用.枪口位置, unit.man.子弹属性)
-            && projectiles[0].pierceLimit == 3 && typeof projectiles[0].击中时触发函数 == "function",
+            && projectiles[0].pierceLimit == 3 && typeof projectiles[0].击中时触发函数 == "function"
+            && typeof projectiles[0].命中前伤害参数函数 == "function"
+            && projectiles[0].sam4BasePower == 100,
             "Devastator installs the shared impact behavior on a real fire call");
         check(unit.man.子弹属性.击中时触发函数 === undefined && unit.长枪_引用.动画._currentframe == 2,
             "Devastator keeps the template clean and kicks on an accepted shot");
@@ -241,6 +332,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         check(unit.长枪_引用.动画._currentframe == 1, "Devastator returns to idle after two frames");
         Sam4PierceDetonate.disposeDevastator(ref);
         check(unit.长枪射击 === ref.originalFire, "Devastator releases its fire override");
+
+        var defaultUnit:MovieClip = actor(5, 5, "毁灭者穿刺榴弹");
+        var defaultRef:Object = reflector(defaultUnit);
+        Sam4PierceDetonate.initDevastator(defaultRef, {});
+        check(defaultRef.pierceLimit == 6, "Devastator defaults to six pierces when initParam omits the budget");
+        Sam4PierceDetonate.disposeDevastator(defaultRef);
     }
 
     private static function launcher(cap:Number, remaining:Number, hero:Boolean, guided:Boolean):MovieClip {

@@ -113,7 +113,12 @@ stop();
 	if(_parent.追踪目标 && _parent.追踪目标.hp>0 && !强制切换){
 	// 仅本次主动目镜使用持枪端的瞄点。未绑定的共享准星沿用时间轴行为。
 	var scopeSession:Object = _parent.__tacticalAimSession;
-	if(!scopeSession || !scopeSession.placeScopeReticle || !scopeSession.placeScopeReticle(_parent.发射者, _parent, _parent.追踪目标)){
+	var placed:Boolean = scopeSession && scopeSession.placeScopeReticle && scopeSession.placeScopeReticle(_parent.发射者, _parent, _parent.追踪目标);
+	// 多重打击只跟随最近一次成功发射的点，不读取目标框，不接管目镜会话。
+	if(!placed && _parent.__multiShotAim){
+		placed = _root.技能函数.跟随多重打击准星(_parent, _parent.追踪目标, _parent.__multiShotAim);
+	}
+	if(!placed){
 		_parent._y = _parent.追踪目标._y;
 		_parent._x = _parent.追踪目标._x;
 		高度比例 = _parent.追踪目标.身高/175;

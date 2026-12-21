@@ -125,6 +125,8 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
     public static function handleHit(bullet:Object):Boolean {
         var target:Object = bullet.hitTarget;
         if (!acceptsContact(bullet, target)) return false;
+        // 分档穿透判定：目标不可穿透时立即引爆（命中即止），不消耗后续穿透预算。
+        if (!Sam4PierceDetonate.canSbcPierceTarget(target, bullet.samChargeStage)) return detonate(bullet);
         var state:Object = bullet.__sam4Sbc;
         state.seen[Dictionary.getStaticUID(target.dispatcher)] = true;
         state.hits++;

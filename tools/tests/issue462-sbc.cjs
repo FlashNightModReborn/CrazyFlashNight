@@ -90,8 +90,11 @@ function runtime(sourceRef){
  }
  function target(overrides={}){
   const t=flashClip(r.gameworld,'target'+(++serial));
+  // Default target is an arena mercenary so pre-existing pipeline assertions keep 1x damage
+  // and multi-hit continuation; explicit cases below override this for staged pierce checks.
   Object.assign(t,{hp:100000,hp满血值:100000,防御力:300,魔法抗性:{冲:0,基础:0},等级:1,
    man:{},buffManager:{},韧性:100,damageTakenMultiplier:1,shield:new c.Shield(0,0,0,0),
+   兵种:'主角-男',hp_min:100,__mercArenaOpponent:true,
    dispatcher:new c.EventDispatcher(),hits:0,kills:0,...overrides});
   t.dispatcher.subscribe('hit',()=>t.hits++);
   t.dispatcher.subscribe('kill',()=>{t.kills++;t._killed=true;});
@@ -215,16 +218,61 @@ test('A24 versus SBC execute threshold uses real BQP, Calculator, Execute and Sh
  const data=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_狙击步枪.xml'),'utf8');
  const item=[...data.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>A-24 毁灭者</name>'));
  const slay=Number(/<slay>([^<]+)<\/slay>/.exec(item)[1]);equal(slay,8,'A24 slay sourced from current data');
- const a=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),victim=f.target({hp:129,hp满血值:1000});
- f.settle(a,victim);equal([victim.hp,victim.kills,a.vanishes],[0,1,0],'below 8 percent executes and A24 continues through killed target');
+ const a=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),victim=f.target({hp:129,hp满血值:1000,兵种:'敌人-测试普通',hp_min:1000,__mercArenaOpponent:false});
+ f.settle(a,victim);equal([victim.hp,victim.kills,a.vanishes],[0,1,0],'below 8 percent executes and A24 continues through killed pierceable target');
  const s=f.projectile(1,{子弹威力:100}),survivor=f.target({hp:129,hp满血值:1000});f.settle(s,survivor);
  equal([survivor.hp,survivor.kills,s.vanishes],[79,0,0],'SBC5 remains distinct and rolls through living contact');
- const at=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),edge=f.target({hp:130,hp满血值:1000});f.settle(at,edge);
- equal([edge.hp,at.vanishes],[80,1],'exact8 percent does not execute; A24 surviving contact explodes once');
- const blocked=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),shielded=f.target({hp:129,hp满血值:1000,shield:new f.c.Shield(1000,100,0,0)});f.settle(blocked,shielded);
+ const at=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),edge=f.target({hp:130,hp满血值:1000,兵种:'敌人-测试普通',hp_min:21000,__mercArenaOpponent:false});f.settle(at,edge);
+ equal([edge.hp,at.vanishes],[80,1],'exact8 percent does not execute; unpierceable A24 contact explodes once');
+ const blocked=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),shielded=f.target({hp:129,hp满血值:1000,兵种:'敌人-测试普通',hp_min:21000,__mercArenaOpponent:false,shield:new f.c.Shield(1000,100,0,0)});f.settle(blocked,shielded);
  equal([shielded.hp,shielded.kills,shielded.shield.getCapacity()],[129,0,950],'equal raw-power shield strength blocks execute and absorbs ordinary damage');
- const allowed=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),weak=f.target({hp:129,hp满血值:1000,shield:new f.c.Shield(50,99,0,0)});f.settle(allowed,weak);
+ const allowed=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),weak=f.target({hp:129,hp满血值:1000,兵种:'敌人-测试普通',hp_min:21000,__mercArenaOpponent:false,shield:new f.c.Shield(50,99,0,0)});f.settle(allowed,weak);
  equal([weak.hp,weak.kills,weak.shield.getCapacity()],[0,1,0],'lower-strength shield consumed once by real execute path');
+ f.record();
+});
+
+test('SBC staged pierce thresholds and 1.2x pre-hit compensation follow the new rule',()=>{
+ const f=runtime();
+ const raw=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_发射器.xml'),'utf8');
+ const sbcItem=[...raw.matchAll(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>SBC 大炮</name>'));
+ const power=Number(/<power>([^<]+)<\/power>/.exec(sbcItem)[1]);equal(power,13500,'SBC item base power is 13500 for threshold authority');
+ const can=(t,s)=>f.c.Sam4PierceDetonate.canSbcPierceTarget(t,s);
+ const normal=(hp,extra)=>f.target(Object.assign({兵种:'敌人-测试普通',hp_min:hp,魔法抗性:{冲:0,基础:0},__mercArenaOpponent:false},extra||{}));
+ const boss=normal(100,{魔法抗性:{首领:1}}),jk=normal(100,{兵种:'敌人-武装JK'}),sniper=normal(100,{兵种:'敌人-狙击女仆',魔法抗性:{精英:1}}),medic=normal(100,{兵种:'敌人-医疗女仆',魔法抗性:{精英:1}});
+ for(const s of [1,2,3])check(!can(boss,s)&&!can(jk,s)&&!can(sniper,s)&&!can(medic,s),'stage '+s+' boss/armed JK/maids never pierce');
+ const pig={兵种:'主角-男',名字:'Pig',hp_min:100,魔法抗性:{},__mercArenaOpponent:false};
+ const blue={兵种:'主角-男',名字:'Blue',hp_min:100,魔法抗性:{},__mercArenaOpponent:false};
+ for(const s of [1,2,3])check(!can(pig,s)&&!can(blue,s),'challenge human bosses block all stages');
+ const thief={兵种:'主角-男',名字:'盗贼',hp_min:100,魔法抗性:{},__mercArenaOpponent:false};
+ check(can(thief,1)&&can(thief,2)&&can(thief,3),'ordinary 主角-男 preset still pierces');
+
+ // Stage 1: elite > 13500; giant unconditional; non-giant > 24300.
+ check(can(normal(13500,{魔法抗性:{精英:1}}),1)&&!can(normal(13501,{魔法抗性:{精英:1}}),1),'stage1 elite threshold 13500');
+ check(!can(normal(1,{魔法抗性:{巨体:40}}),1)&&can(normal(24300),1)&&!can(normal(24301),1),'stage1 giant unconditional and non-giant threshold 24300');
+ // Stage 2: elite > 20250; giant > 20250; non-giant > 40500.
+ check(can(normal(20250,{魔法抗性:{精英:1}}),2)&&!can(normal(20251,{魔法抗性:{精英:1}}),2),'stage2 elite threshold 20250');
+ check(can(normal(20250,{魔法抗性:{巨体:40}}),2)&&!can(normal(20251,{魔法抗性:{巨体:40}}),2),'stage2 giant threshold 20250');
+ check(can(normal(40500),2)&&!can(normal(40501),2),'stage2 non-giant threshold 40500');
+ // Stage 3: elite > 40500; giant > 40500; non-giant > 81000.
+ check(can(normal(40500,{魔法抗性:{精英:1}}),3)&&!can(normal(40501,{魔法抗性:{精英:1}}),3),'stage3 elite threshold 40500');
+ check(can(normal(40500,{魔法抗性:{巨体:40}}),3)&&!can(normal(40501,{魔法抗性:{巨体:40}}),3),'stage3 giant threshold 40500');
+ check(can(normal(81000),3)&&!can(normal(81001),3),'stage3 non-giant threshold 81000');
+
+ const merc=f.target({兵种:'主角-男',名字:'波多尔多',hp_min:1000000,魔法抗性:{巨体:50},__mercArenaOpponent:true});
+ for(const s of [1,2,3])check(can(merc,s),'arena mercenary always pierces stage '+s);
+ const pp=(b,t)=>{const fn=b.命中前伤害参数函数;const o=typeof fn==='function'?fn.call(b,t):null;return o&&o.子弹威力!==undefined?Number(o.子弹威力):NaN;};
+ const b1=f.projectile(1),b2=f.projectile(2),b3=f.projectile(3);
+ near(pp(b1,normal(24300)),1200*1.2,'stage1 pierce power 1.2x');near(pp(b1,normal(24301)),1200,'stage1 blocked power 1x');
+ near(pp(b2,normal(20250,{魔法抗性:{精英:1}})),2400*1.2,'stage2 pierce power 1.2x');near(pp(b2,normal(20251,{魔法抗性:{精英:1}})),2400,'stage2 blocked power 1x');
+ near(pp(b3,normal(81000)),3600*1.2,'stage3 pierce power 1.2x');near(pp(b3,normal(81001)),3600,'stage3 blocked power 1x');
+ for(const b of [b1,b2,b3])near(pp(b,merc),b.__sam4BasePower,'arena mercenary keeps 1x pre-hit power');
+
+ const ok=f.projectile(2),eliteEdge=normal(20250,{魔法抗性:{精英:1}});f.settle(ok,eliteEdge);
+ equal([ok.vanishes,ok.__sam4HitsRemaining,ok.子弹威力,eliteEdge.hp<100000],[0,7,2880,true],'stage2 elite at exact threshold pierces with projected 1.2x power and spends one budget');
+ const ok2=f.projectile(2),edge2=normal(20250,{魔法抗性:{精英:1}});f.settle(ok2,edge2);f.settle(ok2,normal(20250,{魔法抗性:{精英:1}}));
+ near(ok2.子弹威力,2400*1.2,'projected power never compounds across pierce hits');equal([ok2.vanishes,ok2.__sam4HitsRemaining],[0,6],'second pierce hit keeps flying');
+ const stop=f.projectile(2),eliteOver=normal(20251,{魔法抗性:{精英:1}});f.settle(stop,eliteOver);
+ equal([stop.vanishes,stop.__sam4HitsRemaining,stop.子弹威力,stop._samDetonated],[1,8,2400,true],'stage2 elite above threshold detonates immediately at 1x with restored base power');
  f.record();
 });
 

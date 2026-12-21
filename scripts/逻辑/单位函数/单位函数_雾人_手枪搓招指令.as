@@ -310,7 +310,7 @@ _root.技能函数.投影技能枪槽 = function(子弹属性:Object, 自机:Mov
  *               上为屏幕平面距离（自机胸口到目标胸口），缺省 800
  * @return Array 按血量降序的 {敌人, 血量, 距离}；空场返回 []
  */
-_root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:Number, 弧线:String, 距离:Number):Array {
+_root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:Number, 弧线:String, 距离:Number, 记录代次:Boolean):Array {
 	var 结果:Array = [];
 	if (自机 == undefined || 自机 == null) return 结果;
 	var 索敌距离:Number = (距离 != undefined && 距离 != null && !isNaN(Number(距离))) ? Number(距离) : 800;
@@ -408,7 +408,11 @@ _root.技能函数.手枪搓招范围索敌 = function(自机:MovieClip, 数量:
 		}
 	}
 	if (数量 > 0 && 结果.length > 数量) 结果.length = 数量;
-	for (i = 0; i < 结果.length; i++) 结果[i].距离 = Math.sqrt(结果[i].距离);
+	for (i = 0; i < 结果.length; i++) {
+		结果[i].距离 = Math.sqrt(结果[i].距离);
+		// 多重打击只标记已入选的至多四个单位。AVM1 同名重建可重定向 MovieClip。
+		if (记录代次) 结果[i].锁定代次 = 结果[i].敌人.dispatcher;
+	}
 	return 结果;
 };
 
@@ -562,15 +566,25 @@ _root.技能函数.手枪搓招瞄准角 = function(射击点:MovieClip, 目标:
  * @param 目标     本帧锁定的敌人
  * @param 子弹速度 速率（正；函数自行取符号，后射容器传的是负值也可）
  * @param 枪       当前开火的枪（可选；霰弹枪时返回包带 保散射:true）
+ * @param 多重枪弹 仅多重打击传入已准备的本发属性，复用真实枪口并按已选目标取框
  * @return Object {角度, 速度X, 速度Y, ZY比例, Z偏移, 保散射}；无法计算时返回 null（调用方保留原弹道）
  */
-_root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目标:MovieClip, 子弹速度:Number, 枪:Object):Object {
+_root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目标:MovieClip, 子弹速度:Number, 枪:Object, 多重枪弹:Object):Object {
 	// 霰弹枪判定：弹丸免费（1 扳机 1 串联弹）即霰弹枪 —— 只保散射，方向照常锁定
 	var 保散射:Boolean = (_root.技能函数.手枪搓招弹丸免费(枪) === true);
 	if (射击点 == undefined || 射击点 == null || 目标 == undefined || 目标 == null) return null;
-	var 点:Object = {x:射击点._x, y:射击点._y};
-	射击点._parent.localToGlobal(点);
-	_root.gameworld.globalToLocal(点);
+	var 点:Object;
+	var shootZ:Number;
+	if (多重枪弹 != null) {
+		点 = {x:多重枪弹.shootX, y:多重枪弹.shootY};
+		shootZ = Number(多重枪弹.shootZ);
+	} else {
+		点 = {x:射击点._x, y:射击点._y};
+		射击点._parent.localToGlobal(点);
+		_root.gameworld.globalToLocal(点);
+		var 发射者 = 射击点._parent._parent;
+		shootZ = 发射者 == null ? NaN : Number(发射者.Z轴坐标);
+	}
 	var 高度比例:Number = Number(目标.身高) / 175;
 	if (!isFinite(高度比例) || 高度比例 <= 0) 高度比例 = 1;
 	var 默认高度:Number = 目标.中心高度 ? Number(目标.中心高度) * 高度比例
@@ -579,16 +593,35 @@ _root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目�
 	if (目标.浮空高度) 瞄准Y -= Number(目标.浮空高度) * 高度比例;
 	var dx:Number = Number(目标._x) - Number(点.x);
 	var dy:Number = 瞄准Y - Number(点.y);
+	if (多重枪弹 != null) {
+		// 只在本枪槽有有效发射尝试时取一次框。结果包不放回共享弹药模板。
+		点.worldX = Number(目标._x);
+		点.worldY = 瞄准Y;
+		点.worldZ = Number(目标.Z轴坐标);
+		if (org.flashNight.arki.unit.Action.Shoot.AimPointResolver.constrain(目标, 点) && 点.adjusted) {
+			var 新X:Number = 点.worldX - 点.x;
+			var 新Y:Number = 点.worldY - 点.y;
+			// 保留原射线能跨 Z 的解。不让纠偏新引入平射冻结、翻折或同点。
+			if ((新X != 0 || 新Y != 0) && !(dx != 0 && dx * 新X <= 0)
+					&& !(Math.abs(新Y) < 1 && Math.abs(dy) >= 1
+						&& Math.abs(点.worldZ - shootZ) >= (多重枪弹.Z轴攻击范围 || 50))) {
+				dx = 新X; dy = 新Y; 瞄准Y = 点.worldY;
+			}
+		}
+		点.锁定代次 = 目标.dispatcher;
+		点.目标名 = 目标._name;
+		点.偏X = 点.x + dx - 目标._x;
+		点.偏Y = 瞄准Y - 目标._y;
+		点.姿态 = 目标.状态;
+		点.浮空 = 目标.浮空高度;
+		点.横比 = 目标._xscale;
+		点.纵比 = 目标._yscale;
+	}
 	if (!isFinite(dx) || !isFinite(dy) || (dx == 0 && dy == 0)) return null;
 	var 角度弧度:Number = Math.atan2(dy, dx);
 	var 速率:Number = Math.abs(Number(子弹速度));
 	if (!isFinite(速率) || 速率 <= 0) 速率 = 10;
 	// 仿射 Z 映射（2026-12-04 吞子弹修复）：锚定出生点 shootZ = 发射者.Z轴坐标
-	var shootZ:Number = NaN;
-	var 发射者 = 射击点._parent._parent;
-	if (发射者 != undefined && 发射者 != null && isFinite(Number(发射者.Z轴坐标))) {
-		shootZ = Number(发射者.Z轴坐标);
-	}
 	var ZY比例:Number;
 	var Z偏移:Number;
 	if (isFinite(shootZ) && isFinite(瞄准Y) && Math.abs(dy) >= 1) {
@@ -602,14 +635,27 @@ _root.技能函数.手枪搓招锁定瞄准 = function(射击点:MovieClip, 目�
 		ZY比例 = 0;
 		Z偏移 = isFinite(shootZ) ? shootZ : 0;
 	}
-	return {
-		角度: 角度弧度 * 180 / Math.PI,
-		速度X: Math.cos(角度弧度) * 速率,
-		速度Y: Math.sin(角度弧度) * 速率,
-		ZY比例: ZY比例,
-		Z偏移: Z偏移,
-		保散射: 保散射
-	};
+	var 结果:Object = 多重枪弹 != null ? 点 : {};
+	结果.角度 = 角度弧度 * 180 / Math.PI;
+	结果.速度X = Math.cos(角度弧度) * 速率;
+	结果.速度Y = Math.sin(角度弧度) * 速率;
+	结果.ZY比例 = ZY比例;
+	结果.Z偏移 = Z偏移;
+	结果.保散射 = 保散射;
+	return 结果;
+};
+
+/** 仅承接成功出弹后的显示偏移。跟随不读框，不给下一枪提供瞄点。 */
+_root.技能函数.跟随多重打击准星 = function(准星:MovieClip, 目标:MovieClip, 点:Object):Boolean {
+	if (目标 == null || !(目标.hp > 0) || 目标._name != 点.目标名 || 目标.dispatcher !== 点.锁定代次
+			|| 目标.状态 != 点.姿态 || 目标.浮空高度 != 点.浮空
+			|| 目标._xscale != 点.横比 || 目标._yscale != 点.纵比) {
+		准星.__multiShotAim = null;
+		return false;
+	}
+	准星._x = 目标._x + 点.偏X;
+	准星._y = 目标._y + 点.偏Y;
+	return true;
 };
 
 // ============================================================================

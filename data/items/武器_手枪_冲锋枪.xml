@@ -2371,7 +2371,7 @@
       <interval>65.7</interval>
       <velocity>35</velocity>
       <bullet>加强普通子弹</bullet>
-      <sound>re_SMG_P90.wav</sound>
+      <sound>SW3_WEP_SMG_Fire_Body_Loop_01.wav</sound>
       <muzzle>冲锋枪枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>冲锋枪达姆弹弹药</clipname>
@@ -2387,14 +2387,14 @@
         <workbookVersion>1</workbookVersion>
         <profiles>
           <data>
-          <dualWield>2</dualWield>
-          <pierce>1</pierce>
-          <damageType>1</damageType>
-          <shotgun>1</shotgun>
-          <magPrice>1000</magPrice>
-          <weightLayers>0</weightLayers>
-          <category>1</category>
-          <formula>1</formula>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>1000</magPrice>
+            <weightLayers>0</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
             <status>confirmed</status>
             <displayEligible>true</displayEligible>
             <inputDigest>fnv1a32:e12dc0aa</inputDigest>
