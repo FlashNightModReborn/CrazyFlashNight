@@ -37833,7 +37833,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按冷态慢光脉冲试算。持续开火的最高 35% 热增幅待量化。2026-12-21 维护者裁定按 1 个价格层定价：60×3900×1×1.6×1.6^1=599040，标价 599040（priceLayers=1 仅记台账，不进入 DPS weightLayers）。</note>
+      <note>按冷态慢光脉冲试算。持续开火的最高 35% 热增幅待量化。2026-12-21 维护者裁定按 1 个价格层定价：60×3900×1×1.6×1.6^1=599040，标价取整至万为 600000（priceLayers=1 仅记台账，不进入 DPS weightLayers）。</note>
     </record>
     <record>
       <auditRef>weapon:XL2 死亡激光枪:data</auditRef>
@@ -37957,7 +37957,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按冷态慢光脉冲试算。热增幅、Q 模式四倍射线与最多三发耗弹待量化。基础枪 XL2 激光枪按 1 个价格层标价 599040，合成品标价 = 599040 + 合成工费 180000 + 铁枪核心 10000 = 789040；按 WBR-PL-003 合成获取仍记 priceLayers=0。</note>
+      <note>按冷态慢光脉冲试算。热增幅、Q 模式四倍射线与最多三发耗弹待量化。基础枪 XL2 激光枪按 1 个价格层标价 600000，合成品标价 = 600000 + 合成工费 180000 + 铁枪核心 10000 = 790000；按 WBR-PL-003 合成获取仍记 priceLayers=0。</note>
     </record>
     <record>
       <auditRef>weapon:SBC 大炮:data</auditRef>
@@ -38111,7 +38111,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按一档直击穿刺试算。玩家蓄力与 AI 直射节奏、分档威力和穿刺、65% 终段爆炸待量化。2026-12-21 维护者裁定按 2 个价格层定价：60×3900×2×1.6^2=1198080，标价 1198080（priceLayers=2 仅记台账，不进入 DPS weightLayers）。</note>
+      <note>按一档直击穿刺试算。玩家蓄力与 AI 直射节奏、分档威力和穿刺、65% 终段爆炸待量化。2026-12-21 维护者裁定按 2 个价格层定价：60×3900×2×1.6^2=1198080，标价取整至万为 1200000（priceLayers=2 仅记台账，不进入 DPS weightLayers）。</note>
     </record>
     <record>
       <auditRef>weapon:混沌使者:data</auditRef>
@@ -38226,7 +38226,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>55级压制机枪。power=240，interval=177（显示射速5.6/s），capacity=40、split=5（有效发数200），avgDPS=41164.60 vs weightedDPS=41246.97（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1,magPrice=1000），残差-0.20%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=514800取公式金币价（55×3900×1.6^1×1.5）；priceLayers=1（2026-12-21 维护者裁定下调，原误用 DPS 3 层）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
+      <note>55级压制机枪。power=240，interval=177（显示射速5.6/s），capacity=40、split=5（有效发数200），avgDPS=41164.60 vs weightedDPS=41246.97（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1,magPrice=1000），残差-0.20%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=510000（55×3900×1.6^1×1.5=514800，标价取整至万）；priceLayers=1（2026-12-21 维护者裁定下调，原误用 DPS 3 层）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
     </record>
     <record>
       <auditRef>weapon:王国毁灭者:data</auditRef>
