@@ -341,6 +341,29 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void LowContributionCriticalKeepsVisibleFloorInTotalAndBalancedModes()
+        {
+            HitNumberSegment critical = TotalSegment(1, 0.0, 10, 1);
+            critical.Packed = HitNumberPacking.Create(64, false, 32, 1);
+            HitNumberSegment regular = TotalSegment(2, 0.05, 1000, 1);
+            HitNumberSegment latest = TotalSegment(3, 0.10, 1000, 1);
+            var source = new[] { critical, regular, latest };
+            var totals = new HitNumberTotalAccumulator();
+            var balanced = new HitNumberBalancedAccumulator();
+            totals.AddRange(source, 0, source.Length);
+            balanced.AddRange(source, 0, source.Length);
+
+            HitNumberTotalEntry total = Assert.Single(totals.Snapshot(1.0));
+            HitNumberBalancedLane lane = Assert.Single(balanced.Snapshot(1.0));
+
+            Assert.Equal(2010L, total.TotalDamage);
+            Assert.Equal(64, HitNumberPacking.Flags(total.Packed) & 64);
+            Assert.Equal('3', total.FlagScales[6]);
+            Assert.Equal(64, lane.Flags & 64);
+            Assert.Equal('3', lane.FlagScales[6]);
+        }
+
+        [Fact]
         public void MissDoesNotCreateOrRefreshTotalButLedgerCanRemainIndependent()
         {
             var totals = new HitNumberTotalAccumulator();

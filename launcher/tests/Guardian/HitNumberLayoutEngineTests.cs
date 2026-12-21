@@ -1405,6 +1405,22 @@ namespace CF7Launcher.Tests.Guardian
                 HitNumberLayoutCandidate.FixedBurstStack);
             Assert.Equal("暴", Assert.Single(detail.WorldRows).AttributeSummary);
 
+            HitNumberLayoutFrame balancedSummary = HitNumberLayoutEngine.BuildFrame(
+                new[] { critSeg },
+                1.05,
+                HitNumberLayoutCandidate.BalancedSummary);
+            Assert.Equal("暴", Assert.Single(balancedSummary.WorldRows).AttributeSummary);
+
+            var totals = new HitNumberTotalAccumulator();
+            totals.AddRange(new[] { critSeg }, 0, 1);
+            HitNumberLayoutFrame totalSummary = HitNumberLayoutEngine.BuildTotalFrame(
+                totals.Snapshot(1.05),
+                1.05,
+                HitNumberCamera.Identity,
+                24);
+            Assert.Equal("暴", Assert.Single(totalSummary.WorldRows).AttributeSummary);
+            Assert.Equal('9', Assert.Single(totalSummary.Items).FlagScales[6]);
+
             var acc = new HitNumberBalancedAccumulator();
             var regularFollowup = Segment(2, "crit-tgt", 1.15, 300);
             regularFollowup.Packed = HitNumberPacking.Create(0, false, 28, 2);
@@ -1430,6 +1446,23 @@ namespace CF7Launcher.Tests.Guardian
                 1.35,
                 HitNumberLayoutCandidate.FixedBurstStack);
             Assert.Equal(string.Empty, Assert.Single(missDetail.WorldRows).AttributeSummary);
+
+            HitNumberLayoutFrame missBalanced = HitNumberLayoutEngine.BuildFrame(
+                new[] { missCrit },
+                1.35,
+                HitNumberLayoutCandidate.BalancedSummary);
+            Assert.Equal(string.Empty, Assert.Single(missBalanced.WorldRows).AttributeSummary);
+
+            var missTotals = new HitNumberTotalAccumulator();
+            missTotals.AddRange(new[] { missCrit }, 0, 1);
+            HitNumberLayoutFrame missTotal = HitNumberLayoutEngine.BuildTotalFrame(
+                missTotals.Snapshot(1.35),
+                1.35,
+                HitNumberCamera.Identity,
+                24,
+                missTotals.SnapshotMissFlashes(1.35));
+            Assert.Equal(string.Empty, Assert.Single(missTotal.WorldRows).AttributeSummary);
+            Assert.Equal('0', Assert.Single(missTotal.Items).FlagScales[6]);
         }
     }
 }
