@@ -1,0 +1,23 @@
+{
+  "lockedBeforeEvaluation": true,
+  "lockedUTC": "2026-12-21T11:42:33.627Z",
+  "epsilon": 0.000001,
+  "frameLimit": 48,
+  "candidates": [
+    "baseline",
+    "axis_hold",
+    "box_front",
+    "reject",
+    "bounded_rebase"
+  ],
+  "validationSeed": "0x532e5b17",
+  "selection": "All fixed candidates retained; no threshold fit to holdout.",
+  "hashes": {
+    "candidates.cjs": "ba0c9cb8fc3ab784fd9cafffbe71667ea602088f28a0cccb858f9891f5e00e56",
+    "scenes.cjs": "770a59037aec0891766aa44f96d843e714ccae7a03a912f8e95b6cffefa92ae1",
+    "source-port.cjs": "bdd5fc4f73d587ad9547644564a361184f379b41366101992d5f5dbeb3ff4431",
+    "replay.cjs": "dfec3a8fb74cd65fcbc976955f6d9fdbc2a2fe2879d5631f3b3393ee7c556f16",
+    "oracle.cjs": "f1cd1fcf438f2afe3b3372182ceab4a79b0d7007bd070f835ce255f54f2edd53",
+    "run.cjs": "7d3e9340d297d2b10a1abe79053ed90f7c1c6c3f009cc3fe1d4c2bf82aedad55"
+  }
+}

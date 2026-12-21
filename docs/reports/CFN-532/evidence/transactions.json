@@ -1,0 +1,938 @@
+{
+  "schema": "CFN-532-transactions-v1",
+  "frozenCommit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "evidenceLevel": "AS2_SOURCE_METHODS_EXECUTED_IN_NODE_WITH_EXPLICIT_PORTS",
+  "seed": 1394627360,
+  "replay": "node docs/reports/CFN-532/research/transactions.cjs --game-root <absolute-source-root> --out <absolute-result.json> --seed 1394627360",
+  "executed": [
+    "ShootCore preparation and cadence",
+    "WeaponFireCore.executeShot/updateMuzzlePosition/applyAimingLogic",
+    "FireEventComponent.processShot",
+    "WeaponAmmoRuntime.ensure/consume",
+    "actual skill gate and skill emitter transaction"
+  ],
+  "fixturePorts": [
+    "display hierarchy and coordinate transforms",
+    "event dispatch transport",
+    "bullet emitter/round receipt",
+    "spread runtime instrumentation (no source RNG)",
+    "inventory and reload collaborators"
+  ],
+  "notRun": [
+    "BulletFactory chain assembly",
+    "BulletQueueProcessor settlement",
+    "map.hitTest native shapes",
+    "real MovieClip display/pose",
+    "Flash player",
+    "AVM1 frame time",
+    "native RNG sequence"
+  ],
+  "sources": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+      "bytes": 62276,
+      "sha256": "e22c8c306804be6bd3b4c827f6bf618ca0e5a92e1c657c8d5d64b8aa3f77cafd"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "bytes": 25613,
+      "sha256": "cacb0da03c0d5db5dbeb8b378cd6ddac2a5f18f0745e086423acd0e2058756b2"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as",
+      "bytes": 17566,
+      "sha256": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+      "bytes": 2892,
+      "sha256": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+      "bytes": 35914,
+      "sha256": "c4bc42140f9dc8500e6533849aa21310d36274ae28ccd3e6f973b2d0cbeb8182"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+      "bytes": 2459,
+      "sha256": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_雾人_手枪搓招指令.as",
+      "bytes": 61380,
+      "sha256": "a354eb6e35d9a5c3d0fb52fd0cd3b354a6d1990c897c85f77e3a7e0baa3f4728"
+    }
+  ],
+  "cases": [
+    {
+      "id": "T01-ordinary-actual-transaction-order",
+      "status": "PASS",
+      "evidence": {
+        "events": [
+          "debit",
+          "muzzle",
+          "aim",
+          "spread-port",
+          "emit-port"
+        ],
+        "after": {
+          "shot": 1,
+          "paidNormal": 999999,
+          "emissions": 1,
+          "recoil": 1,
+          "debits": 1,
+          "spreadPort": 1,
+          "lastFrame": 0,
+          "due": 5,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "emitter": "fixture port: one observed round"
+      }
+    },
+    {
+      "id": "T02-predebit-guard-refusal",
+      "status": "PASS",
+      "evidence": {
+        "guardCalls": 1,
+        "before": {
+          "shot": 0,
+          "paidNormal": 1000000,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 0,
+          "spreadPort": 0,
+          "lastFrame": -1,
+          "due": 0,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "after": {
+          "shot": 0,
+          "paidNormal": 1000000,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 0,
+          "spreadPort": 0,
+          "lastFrame": -1,
+          "due": 0,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "preservedIntent": true
+      }
+    },
+    {
+      "id": "T03-negative-control-postdebit-drop",
+      "status": "PASS",
+      "evidence": {
+        "negativeControl": "KILLED",
+        "detector": "debits != observed emitted transactions",
+        "returned": true,
+        "events": [
+          "debit",
+          "muzzle",
+          "aim",
+          "spread-port",
+          "dropped-after-debit"
+        ],
+        "after": {
+          "shot": 1,
+          "paidNormal": 999999,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 1,
+          "spreadPort": 1,
+          "lastFrame": 0,
+          "due": 5,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "debitEmissionMismatch": true
+      }
+    },
+    {
+      "id": "T04-unguarded-same-frame-retry-exposure",
+      "status": "PASS",
+      "evidence": {
+        "requests": 100,
+        "gameFrames": 1,
+        "expensiveGuardCalls": 100,
+        "after": {
+          "shot": 0,
+          "paidNormal": 1000000,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 0,
+          "spreadPort": 0,
+          "lastFrame": -1,
+          "due": 0,
+          "busy": false,
+          "intentA": false,
+          "attackTarget": "target"
+        },
+        "finding": "finishCadence(false) discards phase; it does not throttle retries"
+      }
+    },
+    {
+      "id": "T05-research-bounded-retry",
+      "status": "PASS",
+      "evidence": {
+        "requests": 9916,
+        "gameFrames": 600,
+        "solveCalls": 600,
+        "maximumSolvesPerActorFrame": 1,
+        "after": {
+          "shot": 0,
+          "paidNormal": 1000000,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 0,
+          "spreadPort": 0,
+          "lastFrame": -1,
+          "due": 0,
+          "busy": false,
+          "intentA": false,
+          "attackTarget": "target"
+        },
+        "productionIntegration": "NOT_RUN",
+        "boundedApproximationLoss": "a later feasible same-frame request is deferred"
+      }
+    },
+    {
+      "id": "T06-cadence-pair-150ms",
+      "status": "PASS",
+      "evidence": {
+        "intervalMs": 150,
+        "plannedFrames": [
+          4,
+          5
+        ],
+        "baseline": {
+          "shots": [
+            {
+              "frame": 0,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 5,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 9,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 14,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 18,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 23,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 27,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 32,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 36,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 41,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 45,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 50,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 54,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 59,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 63,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 68,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 72,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 77,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 81,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 86,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 90,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            }
+          ],
+          "after": {
+            "shot": 21,
+            "paidNormal": 999979,
+            "emissions": 21,
+            "recoil": 21,
+            "debits": 21,
+            "spreadPort": 21,
+            "lastFrame": 90,
+            "due": 95,
+            "busy": false,
+            "intentA": false,
+            "attackTarget": "target"
+          },
+          "recoil": 21
+        },
+        "candidate": {
+          "shots": [
+            {
+              "frame": 0,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 5,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 9,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 14,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 18,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 23,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 27,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 32,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 36,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 41,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 45,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 50,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 54,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 59,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 63,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 68,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 72,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 77,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 81,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            },
+            {
+              "frame": 86,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 4
+            },
+            {
+              "frame": 90,
+              "slot": "长枪",
+              "interval": 150,
+              "planned": 5
+            }
+          ],
+          "after": {
+            "shot": 21,
+            "paidNormal": 999979,
+            "emissions": 21,
+            "recoil": 21,
+            "debits": 21,
+            "spreadPort": 21,
+            "lastFrame": 90,
+            "due": 95,
+            "busy": false,
+            "intentA": false,
+            "attackTarget": "target"
+          },
+          "recoil": 21
+        },
+        "addedTransactions": [],
+        "lostTransactions": [],
+        "scope": "source cadence and ordinary debit only; not M134 chain assembly or settlement"
+      }
+    },
+    {
+      "id": "T06-cadence-pair-300ms",
+      "status": "PASS",
+      "evidence": {
+        "intervalMs": 300,
+        "plannedFrames": [
+          9
+        ],
+        "baseline": {
+          "shots": [
+            {
+              "frame": 0,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 9,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 18,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 27,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 36,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 45,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 54,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 63,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 72,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 81,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 90,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            }
+          ],
+          "after": {
+            "shot": 11,
+            "paidNormal": 999989,
+            "emissions": 11,
+            "recoil": 11,
+            "debits": 11,
+            "spreadPort": 11,
+            "lastFrame": 90,
+            "due": 99,
+            "busy": false,
+            "intentA": false,
+            "attackTarget": "target"
+          },
+          "recoil": 11
+        },
+        "candidate": {
+          "shots": [
+            {
+              "frame": 0,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 9,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 18,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 27,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 36,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 45,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 54,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 63,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 72,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 81,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            },
+            {
+              "frame": 90,
+              "slot": "长枪",
+              "interval": 300,
+              "planned": 9
+            }
+          ],
+          "after": {
+            "shot": 11,
+            "paidNormal": 999989,
+            "emissions": 11,
+            "recoil": 11,
+            "debits": 11,
+            "spreadPort": 11,
+            "lastFrame": 90,
+            "due": 99,
+            "busy": false,
+            "intentA": false,
+            "attackTarget": "target"
+          },
+          "recoil": 11
+        },
+        "addedTransactions": [],
+        "lostTransactions": [],
+        "scope": "source cadence and ordinary debit only; not M134 chain assembly or settlement"
+      }
+    },
+    {
+      "id": "T07-prepared-pose-retired",
+      "status": "PASS",
+      "evidence": {
+        "after": {
+          "shot": 0,
+          "paidNormal": 1000000,
+          "emissions": 0,
+          "recoil": 0,
+          "debits": 0,
+          "spreadPort": 0,
+          "lastFrame": -1,
+          "due": 0,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "sourceGuard": "ShootCore preparedPoseToken retirement"
+      }
+    },
+    {
+      "id": "T08-pause-reload-death-blocks",
+      "status": "PASS",
+      "evidence": [
+        {
+          "reason": "pause",
+          "after": {
+            "shot": 0,
+            "paidNormal": 1000000,
+            "emissions": 0,
+            "recoil": 0,
+            "debits": 0,
+            "spreadPort": 0,
+            "lastFrame": -1,
+            "due": 0,
+            "busy": false,
+            "intentA": true,
+            "attackTarget": "target"
+          }
+        },
+        {
+          "reason": "reload",
+          "after": {
+            "shot": 0,
+            "paidNormal": 1000000,
+            "emissions": 0,
+            "recoil": 0,
+            "debits": 0,
+            "spreadPort": 0,
+            "lastFrame": -1,
+            "due": 0,
+            "busy": false,
+            "intentA": true,
+            "attackTarget": "target"
+          }
+        },
+        {
+          "reason": "death",
+          "after": {
+            "shot": 0,
+            "paidNormal": 1000000,
+            "emissions": 0,
+            "recoil": 0,
+            "debits": 0,
+            "spreadPort": 0,
+            "lastFrame": -1,
+            "due": 0,
+            "busy": false,
+            "intentA": true,
+            "attackTarget": "target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T09-reload-keeps-positive-cooldown",
+      "status": "PASS",
+      "evidence": {
+        "firstShotFrame": 0,
+        "attemptedRestartFrame": 1,
+        "due": 5,
+        "emissions": 1,
+        "after": {
+          "shot": 1,
+          "paidNormal": 999999,
+          "emissions": 1,
+          "recoil": 1,
+          "debits": 1,
+          "spreadPort": 1,
+          "lastFrame": 0,
+          "due": 5,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        }
+      }
+    },
+    {
+      "id": "T10-dead-lock-target-does-not-cancel-fire-intent",
+      "status": "PASS",
+      "evidence": {
+        "after": {
+          "shot": 1,
+          "paidNormal": 999999,
+          "emissions": 1,
+          "recoil": 1,
+          "debits": 1,
+          "spreadPort": 1,
+          "lastFrame": 0,
+          "due": 5,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "targetHP": 0,
+        "finding": "automatic aiming resets/falls back; an existing keyboard shot is not target-authorized"
+      }
+    },
+    {
+      "id": "T11-multistrike-actual-single-mode-gate",
+      "status": "PASS",
+      "evidence": {
+        "actualSourceGate": [
+          {
+            "mode": "手枪",
+            "allowed": true
+          },
+          {
+            "mode": "手枪2",
+            "allowed": true
+          },
+          {
+            "mode": "双枪",
+            "allowed": false
+          },
+          {
+            "mode": "长枪",
+            "allowed": false
+          },
+          {
+            "mode": "空手",
+            "allowed": false
+          }
+        ],
+        "entireSkillAvailability": "other equipment/learning/ownership gates are not bypassed"
+      }
+    },
+    {
+      "id": "T12-skill-emitter-before-debit",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "accepted": false,
+            "result": false,
+            "emitCalls": 1,
+            "debits": 0,
+            "events": [
+              "skill-emit-port"
+            ],
+            "pistolShot": 0
+          },
+          {
+            "accepted": true,
+            "result": true,
+            "emitCalls": 1,
+            "debits": 3,
+            "events": [
+              "skill-emit-port",
+              "debit",
+              "debit",
+              "debit"
+            ],
+            "pistolShot": 3
+          }
+        ],
+        "ordinarySkillTransactionEquivalent": false
+      }
+    },
+    {
+      "id": "T13-skill-invalid-slot-and-coordinate-guard",
+      "status": "PASS",
+      "evidence": [
+        {
+          "reason": "replaced-weapon",
+          "emits": 0,
+          "debits": 0
+        },
+        {
+          "reason": "changed-bullet",
+          "emits": 0,
+          "debits": 0
+        },
+        {
+          "reason": "nonfinite-coordinate",
+          "emits": 0,
+          "debits": 0
+        },
+        {
+          "reason": "fractional-cost",
+          "emits": 0,
+          "debits": 0
+        }
+      ]
+    },
+    {
+      "id": "T14-already-facing-source-auto-reverse",
+      "status": "PASS",
+      "evidence": {
+        "actorX": 0,
+        "facing": "右",
+        "boreAxis": [
+          1,
+          0
+        ],
+        "muzzle": [
+          100,
+          0
+        ],
+        "targetX": 30,
+        "velocity": [
+          -28,
+          -30
+        ],
+        "forwardDot": -28,
+        "after": {
+          "shot": 1,
+          "paidNormal": 999999,
+          "emissions": 1,
+          "recoil": 1,
+          "debits": 1,
+          "spreadPort": 1,
+          "lastFrame": 0,
+          "due": 5,
+          "busy": false,
+          "intentA": true,
+          "attackTarget": "target"
+        },
+        "scope": "real aiming source with identity display ports; native pose and collision NOT_RUN"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 15,
+    "passed": 15,
+    "failed": 0,
+    "negativeControlsKilled": 1
+  }
+}

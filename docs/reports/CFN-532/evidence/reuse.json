@@ -1,0 +1,711 @@
+{
+  "schema": "cfn532.reuse.v1",
+  "frozenCommit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+  "seed": "deterministic-fixtures-no-RNG",
+  "evidenceLevel": "real production method bodies executed in Node through existing source fixture",
+  "methods": [
+    "PersistentGunRig.prepare via installed man.prepareStandardShotPose",
+    "CowboyLongGunRig installed man.prepareStandardShotPose",
+    "TacticalAimController.begin/end/sampleAngle/samplePoint/eligible/hover/manualShotPoint",
+    "GunPoseMath.planLongAim/planHandAim via actual rigs; TacticalAimController.handPlan"
+  ],
+  "ports": [
+    "JavaScript MovieClip matrix adapter, not AVM1",
+    "synthetic Host pointer/trigger sample",
+    "synthetic TargetCache candidate list and AABB",
+    "fixture scope BuffManager and frame clock",
+    "no game fire/settlement"
+  ],
+  "notRun": [
+    "actual multistrike execution",
+    "actual damage/consumption/cadence",
+    "real authored character rendering",
+    "native MovieClip transforms",
+    "AVM1 frame time",
+    "cowboy shared-trigger routing"
+  ],
+  "hashes": {
+    "tools/cfn-107/test-aim-rig-integration.js": "350c4a989735b7672e263703a7d809d323a21479dd8cad476666e14fcc1a121e",
+    "tools/cfn-107/rig-tests.js": "52c67a3ad497922b9455e5c50e78d74dab526b7d72a01d87481acbc39b202525",
+    "tools/cfn-107/persistent-tests.js": "b7d14af98884dfd1bbba1038b50d9091fa63eded83381ebc1efe77230a22aa8b",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as": "c4bc42140f9dc8500e6533849aa21310d36274ae28ccd3e6f973b2d0cbeb8182",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as": "a774c5ab33cfa85af1f92b202bcc520d8fb52d961f2ab32f9671c987477d86ed",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as": "a66d99fcbca7d41edf06c25781ef3ce75ba770281c9e5586fed4ce4102e1b8fd",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as": "0e87033f2238900bd13ab29b29eefaee390b0477384e8d1d4d2c8b0866459921"
+  },
+  "baselineBinding": "critical source SHA-256 verified; transitive fixture/assets also require parent freeze manifest",
+  "cases": [
+    {
+      "id": "E5-rifle-authority-hero-right",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 14,
+      "evidence": {
+        "ground": {
+          "x": 400,
+          "y": 60,
+          "z": 60,
+          "source": "mouse-ground"
+        },
+        "borrowed": {
+          "x": 400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "activeManual": {
+          "x": 400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "released": {
+          "x": 500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "keyboard": {
+          "x": 500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "polls": 12,
+        "hoverQueries": 4,
+        "unchangedSelectedTarget": "target",
+        "frameTiming": "NOT_RUN",
+        "settlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-behind-muzzle-hero-right",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 4,
+      "evidence": {
+        "input": {
+          "x": 20,
+          "y": -101.5098833990092,
+          "turn": 0,
+          "trigger": 1,
+          "secondary": 0
+        },
+        "mouth": {
+          "x": 90.03768697179369,
+          "y": -97.38729630920207
+        },
+        "axisEnd": {
+          "x": 160.81131738491484,
+          "y": -93.22138981435424
+        },
+        "margin": -70.15891476264441,
+        "manual": null,
+        "reason": "manual-behind-muzzle",
+        "rayTrace": "NOT_RUN",
+        "actualDamage": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-authority-hero-left",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 14,
+      "evidence": {
+        "ground": {
+          "x": -400,
+          "y": 60,
+          "z": 60,
+          "source": "mouse-ground"
+        },
+        "borrowed": {
+          "x": -400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "activeManual": {
+          "x": -400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "released": {
+          "x": -500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "keyboard": {
+          "x": -500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "polls": 12,
+        "hoverQueries": 4,
+        "unchangedSelectedTarget": "target",
+        "frameTiming": "NOT_RUN",
+        "settlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-behind-muzzle-hero-left",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 4,
+      "evidence": {
+        "input": {
+          "x": -20,
+          "y": -101.5098833990092,
+          "turn": 0,
+          "trigger": 1,
+          "secondary": 0
+        },
+        "mouth": {
+          "x": -90.03768697179369,
+          "y": -97.38729630920207
+        },
+        "axisEnd": {
+          "x": -160.81131738491484,
+          "y": -93.22138981435424
+        },
+        "margin": -70.15891476264441,
+        "manual": null,
+        "reason": "manual-behind-muzzle",
+        "rayTrace": "NOT_RUN",
+        "actualDamage": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-authority-cowboy-right",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 14,
+      "evidence": {
+        "ground": {
+          "x": 400,
+          "y": 60,
+          "z": 60,
+          "source": "mouse-ground"
+        },
+        "borrowed": {
+          "x": 400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "activeManual": {
+          "x": 400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "released": {
+          "x": 500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "keyboard": {
+          "x": 500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "polls": 12,
+        "hoverQueries": 4,
+        "unchangedSelectedTarget": "target",
+        "frameTiming": "NOT_RUN",
+        "settlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-behind-muzzle-cowboy-right",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 4,
+      "evidence": {
+        "input": {
+          "x": 20,
+          "y": -113.20065369464238,
+          "turn": 0,
+          "trigger": 1,
+          "secondary": 0
+        },
+        "mouth": {
+          "x": 70.88553316561335,
+          "y": -112.65112564082088
+        },
+        "axisEnd": {
+          "x": 138.03553760035618,
+          "y": -111.92595270942934
+        },
+        "margin": -50.88850033780396,
+        "manual": null,
+        "reason": "manual-behind-muzzle",
+        "rayTrace": "NOT_RUN",
+        "actualDamage": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-authority-cowboy-left",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 14,
+      "evidence": {
+        "ground": {
+          "x": -400,
+          "y": 60,
+          "z": 60,
+          "source": "mouse-ground"
+        },
+        "borrowed": {
+          "x": -400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "activeManual": {
+          "x": -400,
+          "y": 60,
+          "z": 220,
+          "source": "mouse-target"
+        },
+        "released": {
+          "x": -500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "keyboard": {
+          "x": -500,
+          "y": -70,
+          "z": 70,
+          "source": "scope-auto"
+        },
+        "polls": 12,
+        "hoverQueries": 4,
+        "unchangedSelectedTarget": "target",
+        "frameTiming": "NOT_RUN",
+        "settlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-rifle-behind-muzzle-cowboy-left",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 4,
+      "evidence": {
+        "input": {
+          "x": -20,
+          "y": -113.20065369464238,
+          "turn": 0,
+          "trigger": 1,
+          "secondary": 0
+        },
+        "mouth": {
+          "x": -70.88553316561335,
+          "y": -112.65112564082088
+        },
+        "axisEnd": {
+          "x": -138.03553760035618,
+          "y": -111.92595270942934
+        },
+        "margin": -50.88850033780396,
+        "manual": null,
+        "reason": "manual-behind-muzzle",
+        "rayTrace": "NOT_RUN",
+        "actualDamage": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-手枪-right",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-手枪-left",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-手枪2-right",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪2",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-手枪2-left",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪2",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-双枪-right",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 11,
+      "evidence": {
+        "mode": "双枪",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "origins": [
+          {
+            "x": 64.6272022187305,
+            "y": -96.19498473192917
+          },
+          {
+            "x": 87.30962756428566,
+            "y": -103.59152555016863
+          }
+        ],
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-hero-双枪-left",
+      "family": "E5",
+      "actor": "hero",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 11,
+      "evidence": {
+        "mode": "双枪",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "origins": [
+          {
+            "x": -64.6272022187305,
+            "y": -96.19498473192917
+          },
+          {
+            "x": -87.30962756428566,
+            "y": -103.59152555016863
+          }
+        ],
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-手枪-right",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-手枪-left",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-手枪2-right",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪2",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-手枪2-left",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 8,
+      "evidence": {
+        "mode": "手枪2",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": null,
+        "origins": null,
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-双枪-right",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": false,
+      "status": "PASS",
+      "assertions": 11,
+      "evidence": {
+        "mode": "双枪",
+        "first": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": {
+          "x": 200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "origins": [
+          {
+            "x": 78.2128334982228,
+            "y": -101.73982541775015
+          },
+          {
+            "x": 89.04519899448023,
+            "y": -103.0051186842346
+          }
+        ],
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    },
+    {
+      "id": "E5-pistol-guard-cowboy-双枪-left",
+      "family": "E5",
+      "actor": "cowboy",
+      "mirror": true,
+      "status": "PASS",
+      "assertions": 11,
+      "evidence": {
+        "mode": "双枪",
+        "first": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "offhand": {
+          "x": -200,
+          "y": -90,
+          "z": 0,
+          "source": "mouse-corridor"
+        },
+        "origins": [
+          {
+            "x": -78.2128334982228,
+            "y": -101.73982541775015
+          },
+          {
+            "x": -89.04519899448023,
+            "y": -103.0051186842346
+          }
+        ],
+        "fixtureTriggerPolicy": "independent-lanes; cowboy shared-trigger flag is not supplied by this fixture",
+        "multistrikeSupport": "NOT_INFERRED_FROM_FIXTURE",
+        "actualSkill": "NOT_RUN",
+        "actualSettlement": "NOT_RUN"
+      }
+    }
+  ],
+  "multistrikeDelegated": {
+    "status": "PASS",
+    "source": "evidence/transactions.json#T11-multistrike-actual-single-mode-gate",
+    "gate": [
+      {
+        "mode": "手枪",
+        "allowed": true
+      },
+      {
+        "mode": "手枪2",
+        "allowed": true
+      },
+      {
+        "mode": "双枪",
+        "allowed": false
+      },
+      {
+        "mode": "长枪",
+        "allowed": false
+      },
+      {
+        "mode": "空手",
+        "allowed": false
+      }
+    ],
+    "caveat": "This reuses the separate source-body result; the skill is not executed here. Other equipment/learning/ownership gates remain required."
+  },
+  "summary": {
+    "cases": 20,
+    "passed": 20,
+    "failed": 0,
+    "assertions": 180
+  },
+  "findings": [
+    "Active scope and pressed manual input preserve existing priority; manual hover borrows Z without moving XY or changing selected target.",
+    "Manual shooting already rejects points in actor front but behind the prepared muzzle.",
+    "Pistol fixtures admit both manual lanes, but the actual multi-strike entry excludes dual-gun mode.",
+    "Do not hoist an unconditional selected-target solver into manual/combo consumers; share only explicitly contracted scalar geometry.",
+    "Pistol fixture does not exercise cowboy shared-trigger routing; that branch remains NOT_RUN here."
+  ]
+}

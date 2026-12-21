@@ -1,0 +1,993 @@
+{
+  "issue_number": 532,
+  "title": "[瞄准基建] 贴身长枪越过目标后反向出弹，研究低成本可达性与近身表现",
+  "body": "## 问题\n\n玩家在健身房沙袋附近使用战术目镜，M134 收枪到极限后，枪管朝左上，弹道可能从枪口向右下折回。即使角色已经正确转身，目标在角色身前也可能落到枪口后方。希望在极近距离保持可信的动作与尽可能可靠的有效射击，同时保持射程、遮挡、穿刺与伤害规则。\n\n跟踪 #525 后续，承接 #489、#107、#512。#530 负责开火前角色朝向，#531 独立调查长帧。本单首个验证对象是受控玩家、有效主动目镜、长枪主攻。手动瞄准暂缓生产变更。手枪多重打击、其他技能和武器只用于检验复用边界。\n\n## 设计约束\n\n- 正常距离与既有 P0/P1 必须保持，不能把自动锁定等同于保底命中。允许在真实可达、有明确预算的范围内近似。遮挡、地面、前排首触、伤害结算和消耗语义优先。\n- 分开测角色朝向、枪管方向、实际起点、逻辑起点、准星、首段碰撞和穿刺续段。换个位置出生、跳过首段或隐藏曳光都不能掩盖实际的反向伤害。\n- AVM1 热路径预算优先。正常路径复用已有输入，异常工作量要能封顶。不得新增全场扫描、逐弹求姿取框、常驻逐帧记录或逐个敌人的美术标注。\n- 允许结论为部分位置不该补救、仅做动作处理、保留失手或所有算法均不值得合入。需明确无解时的玩家反馈与规则代价。\n\n## 交付顺序\n\n1. GPT Pro 领取本单评论中的前置研究与工具施工工单，先独立诊断，编写并实跑隔离差分工具。工具、复跑结果、反例和本地接手路线回填本单。\n2. 本地在相应的候选版本与真实持枪动作上复核，决定是否进入生产施工。远端基线与未提交的本地验收版本需区分。\n3. 若采纳，单独进行原生性能、实机遮挡与结算、极端站位动作及正常角度回归验收。研究完成后保持本单开放。",
+  "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/532",
+  "updated_at": "2026-12-21T10:56:39Z",
+  "work_order": {
+    "id": 7909771783,
+    "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/532#issuecomment-7909771783",
+    "body": "# CFN-532-CONTACT-PRO-R0R5｜贴身射击的可达性、碰撞与动作表现\n\n**待 GPT Pro 领取 · Refs #532 · 前置研究、可复跑的离线工具、隔离原生测试夹具。交付后保留主单开放。**\n\n## 需要决定的事\n\n玩家已经瞄准一个贴身目标，长枪没有足够空间摆到合适位置。怎样让玩家看到可信的射击动作，让合法接触尽可能保留，并保证弹体后续按正确方向继续？请区分瞄点不可达、整块受击区不可达、弹组离散漏采、被实体阻挡与仅有视觉矛盾这几种情况，给出值得本地试做的最小切口。\n\n第一对象是玩家主动战术目镜、长枪主攻、M134。把角色已转向正确的场景独立出来。另用普通长枪作对照，用手动瞄准、手枪多重打击至少各一组验证可复用与不可复用的边界。不要扩大到生产改造。#531 的长帧由本地另查，本单只对自身增量成本负责。\n\n## 1　权限与基线\n\n- 领取时冻结远端 main 的 commit、tree、关键文件及资产输入，记录环境、工具版本、随机种子和重放命令。读 [AGENTS.md](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/main/AGENTS.md) 及适用的 AS2、热路径、测试、研究工具归属规范。有写权限时可在本单简短回执领取与基线。\n- [#525 P0/P1](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/525#issuecomment-7904698390) 和 #489 已验收。现场是 `35f12c23378d385fb8b96a70f9fc2105a0b77219` 加未提交的 #525 P2/P3、#530 本地候选。派单时本地所见远端跟踪点为 `386e70a502e2b411c1e43d857feab22da7fbff45`，含小榴弹改动。核对领取时的实际差异。不能要求先合入本地候选，可令角色起始已朝向目标，独立夹具模拟翻面并明确哪些路径没跑。研究 PR #527 可借鉴，勿当作已合入的真源。\n- 允许写隔离研究源码、数据生成器、测试、结果摘要、测试专用 AS2 夹具和接手说明。有仓库写权限时用独立分支、Draft PR、Refs #532 和本单评论交付。无权限时在会话交可下载源码包或补丁及可直接回填的摘要。禁止直推 main、改生产源码/资产/发布入口、访问真实存档、代跑开发机、编译或发布生产 SWF、合并或关单。勿把本地专用路径、用户截图、设备或身份信息放入仓库。\n\n## 2　设计合同\n\n1. **先守住射击意图。** 已选目标、阵营、有效期、枪槽与实际射击时刻必须一致。禁止暗中再索敌、抢走鼠标、自动翻转手动意图，或把锁定当作命中授权。允许在同一有效区域内近似。只依赖现有坐标、受击数据或已知武器信息，无需逐敌身高标注。\n2. **分开验证画面和判定。** 区分角色朝向、枪姿、真实枪口和枪轴、逻辑起点及 Z、速度、可见首段、实际首触与穿刺续段。一个候选可以保留枪口、另取起点、调整动作或省略短段表现。不能用隐藏曳光掩盖反向伤害，不能从角色身后、墙后或地底冒出有效弹体。正常前射无新增折返、拉枪、抖动或准星跳变。\n3. **保留碰撞与结算权威。** 墙、地面、射程、Z 容差、前排单位、命中顺序、散布、穿刺次数、半穿刺续段及续射预算都要算。任何起点变化都要交代被跳过的区间及额外射程。不得直接扣目标 HP、放大受击框、取消阻挡、偷偷加弹、复制伤害或把几何接触报成实际命中。若基线本身会漏挡，独立标出。\n4. **无解也有明确行为。** 无效枪姿、目标变化、贴墙、原点重合、越轴、超预算时可保留合理失手或提出拒射等不同策略，量化代价。验明扣弹、出弹、射速、换弹、技能消耗、反复尝试和输入反馈。拒射要在相应不可逆事务之前，不能制造扣弹空发、免费重试风暴或锁死。涉及策划裁决的语义单列。\n5. **性能先于额外覆盖率。** 用 AVM1 的实际调用粒度做账。目标是常规路径只复用已求数据，新增全场遍历、候选排序、逐弹/逐子弹取框与求姿、常驻监听或日志均为零，避免新增热路径临时分配。异常路径必须给出每发和每帧的显式上界、触发条件与耗尽策略。禁止按距离、敌人数或弹片数无界追加查找。无需新通用框架。可以得出只有前向判据值得共享，或任何修正都不值得采纳的结论。\n\n## 3　R0–R5 工作内容\n\n| 阶段 | 要留下的证据 |\n|---|---|\n| R0 独立建模 | 先记录竞争解释、预期反例、选型标准及放弃条件，再阅读末尾先验。自由选择算法、测试语言和工具组织。可推翻问题的既有分解。 |\n| R1 追踪真源 | 从准备、手臂与枪口变换、真实采样、出射、组装、移动和 XY/Z 到地图、队列、首触、穿刺、显示与事务，标出第一次偏离和各层权威。比较普通弹与两种纵向机枪，标注已复用和仅模拟的路径。 |\n| R2 建立可执行参照 | 实际编写并运行基线、独立几何或慢速高精度参照与差分重放器。优先复用真实生产方法体，标出代用端口与误差。加入会故意破坏方向、遮挡或消耗的负控，证明工具能识别失败。按失败样本输出单例重放命令。 |\n| R3 探索候选 | 对照现状与至少两条实质不同的思路，可含只改姿态、只变表现或保守拒绝作为控制。无需实现文末建议。报告成对新增与丢失、最坏反例、覆盖与代价，独立保留一组不参与调参的边界输入。 |\n| R4 成本与复用 | 逐发、逐帧、逐组、逐子弹计数，分正常与异常、连续射击、重复失败及多技能并发。列变换、取框、遍历、地图查询、数学函数、内存分配、事件和状态寿命。给出常用/峰值、最坏上界和临界条件。提交隔离 AS2 测试专用源码及本地 CS6/AVM1 冷热、交替配对、长帧和画面验证说明。 |\n| R5 决策交付 | 逐条回答 C1–C10，给出采用、仅试验或放弃的建议，最小生产接入面、守卫、回滚方案、跨技能读写边界和改变结论所需证据。工具必须实跑，未跑层标 NOT_RUN 并说明影响。 |\n\n## 4　最小对照族\n\n- **E1 基础几何。** 健身房沙袋、男主角和牛仔、左右镜像。从远到近穿过枪口、最大收枪、枪管中段、肩部、人物中线。上下极角、近水平/近垂直、同 Z/跨 Z、偏心框、低矮和移动目标。覆盖单点在身后而前向仍有受击区，及整块均无前向解。轴向余量接近零要测两侧及精确零。\n- **E2 弹组。** 普通长枪、原装 M134 半穿刺 4/5 帧、磁稳穿刺 9 帧。无散布和固定种子散布，至少一例飞行主轴不足 1 帧。沿发射周期、首帧与续段看实际碰撞。记录是否仅因换点使原有可达样本丢失。\n- **E3 安全反例。** 薄墙、斜墙、贴墙、低枪口与地面、墙前目标、墙后目标、前后排单位、射程边缘。将障碍放在真实起点、候选起点前后、二者之间和接触点之后。检查大纵深差时 X/Y 步长和 X/Z 采样的差异。做能揭穿只看终点的负控。\n- **E4 连续与事务。** 一次连射让目标靠近、穿越、离开。切枪、失效、目标死亡或换锁、翻面、换弹和中断。覆盖实际扣弹、重复尝试、准星和后坐变化。不能执行的运行时链路要给可运行夹具或工程师可执行的最短补验步骤。\n- **E5 复用与回归。** 对照普通射距、已验收的低枪口俯射和框内原点、手动空地 XY 与借 Z、双枪/单手枪多重打击中适用和不适用的入口。核实多重打击的实际枪槽限制，不能把双枪等同于已有技能入口。固定枪口、借枪、重力、追踪或其他角色至少给明确排除理由。不为证明复用而重写消费者。\n\n## 5　验收口径\n\n| 编号 | 可检查的结果 |\n|---|---|\n| C1 | 冻结输入、依赖和种子，有一条可复跑命令，紧凑结果可重建，记录基线差异。 |\n| C2 | E1–E5 每族均有结果和缺口，明确哪些是生产方法体、独立参照、夹具或未验证。 |\n| C3 | 方向、姿势、接触、命中结算、可见表现分项报告。至少一个完整的反向复现和一个易混淆的正常负例。 |\n| C4 | 按武器/镜像/距离分层，列样本量、无解、回退、原有保留/丢失、新获接触、残余反向及最坏反例。极端矩阵不可外推真实发生率。 |\n| C5 | 要推荐生产试点，安全对照中须无新增反向伤害、穿墙/越障、穿地、射程或目标顺序违规。正常路径无未解释的退化。失败样本保留，允许否决候选。 |\n| C6 | 发射、扣弹、散布、射速与续段有守恒对照。几何模拟覆盖不到的结算层不得标通过。 |\n| C7 | 新增操作的常规、异常和峰值预算可审计，压测包含连续失败。离线耗时不可代替 AVM1 帧时，原生未实测不可声称达到预算。 |\n| C8 | 至少列出主动目镜、手动、多重打击三方的输入权威、复用层、独立策略、失效时机和禁止泄漏的状态。 |\n| C9 | 有可直接重放的最小失败样本、负控结果、隔离原生测试源码、运行与预期断言、实机人验镜头清单。 |\n| C10 | 交付源码和结果索引、独立裁决及本地接手顺序。仅研究交付不视为生产验收，不关单。 |\n\n可优先阅读 `scripts/类定义/org/flashNight/arki/unit/Action/Shoot/` 下的 GunPoseMath、TacticalAimController、ShootCore、WeaponFireCore、AimPointResolver，沿引用追到实际发射事务与显示。碰撞入口见 `arki/bullet/BulletComponent/` 中的 ChainGroup、LinearBulletMovement、PolygonCollider 和 BulletQueueProcessor。测试入口见 `tools/cfn-107/test-aim-rig-integration.js`、`test-tactical-fire.js`、`docs/reports/CFN-489/LOCAL_RESULTS.md`。最终以冻结源码为准。\n\n<details>\n<summary>R0 后再看 · 本地诊断先验与可选对照，允许推翻</summary>\n\n现场估算用人物脚底作原点，男主角已朝左，目标注册点 X = −28、Z = −70，沙袋框从注册点向右约 55.94，顶边为 Z − 158.8，底边约 Z + 1.014。M134 枪口局部坐标约 (320.5, 38.25)。无后坐的受控枪架给出瞄点 (−28, −145)、真实枪口 (−47.53, −205.67)、枪轴 (−0.3064, −0.9519)、出射速度 (+16.09, +50)。姿态有解且收枪到顶，点积余量约 −63.74。坐标来自截图近似与离线方法体，未取得该发实机轨迹。\n\n速度 50、5 枚、散布 7、Z 容差 25，三组计划各 64 个种子。该站位原方案反向但接触 192/192，改瞄上沿正向仅 1/192，关于瞄点对称回退单例 192/192，约束为一个主轴步长的回退为 187/192。扩大近身网格，等距回退有起点越过角色的反例。单纯将起点放在瞄点前 12 单位，厚 18 的横墙对照曾漏挡。有效接触、真实命中与可信动作要分开裁决。\n\n这些数字仅用于复核与反驳。无需复刻相同的算法、边界或阈值。可选包只含离线对照，主帖和本评论已足够独立开工。\n</details>",
+    "updated_at": "2026-12-21T10:56:39Z"
+  },
+  "baseline": {
+    "commit": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+    "tree": "86002e46e162730961598399502d3df233e17bb6",
+    "r0_sha256": "2ef7f0a257ad99046847e797e715dc3a5dcff849b2aabf42bdf5caaec4909e40",
+    "r0_written_utc": "2026-12-21T11:19:25Z"
+  },
+  "baseline_diff": {
+    "repository_full_name": "FlashNightModReborn/CrazyFlashNight",
+    "base": "35f12c23378d385fb8b96a70f9fc2105a0b77219",
+    "head": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+    "status": "ahead",
+    "ahead_by": 21,
+    "behind_by": 0,
+    "total_commits": 21,
+    "too_large": null,
+    "base_commit": {
+      "sha": "35f12c23378d385fb8b96a70f9fc2105a0b77219",
+      "url": "https://api.github.com/repos/FlashNightModReborn/CrazyFlashNight/commits/35f12c23378d385fb8b96a70f9fc2105a0b77219",
+      "html_url": "https://github.com/FlashNightModReborn/CrazyFlashNight/commit/35f12c23378d385fb8b96a70f9fc2105a0b77219"
+    },
+    "merge_base_commit": {
+      "sha": "35f12c23378d385fb8b96a70f9fc2105a0b77219",
+      "url": "https://api.github.com/repos/FlashNightModReborn/CrazyFlashNight/commits/35f12c23378d385fb8b96a70f9fc2105a0b77219",
+      "html_url": "https://github.com/FlashNightModReborn/CrazyFlashNight/commit/35f12c23378d385fb8b96a70f9fc2105a0b77219"
+    },
+    "files": [
+      {
+        "filename": ".github/workflows/capture-recovery-tests.yml",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 0,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": ".github/workflows/weapon-summary-compatibility.yml",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": ".gitignore",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": "agentsDoc/as2-web-panel-migration.md",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 0,
+        "changes": 23,
+        "previous_filename": null
+      },
+      {
+        "filename": "agentsDoc/game-design.md",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "agentsDoc/testing-details.md",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 3,
+        "changes": 11,
+        "previous_filename": null
+      },
+      {
+        "filename": "config/build/runtime-release-consensus.json",
+        "status": "modified",
+        "additions": 40,
+        "deletions": 40,
+        "changes": 80,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/arena/arena_config.xml",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 10,
+        "changes": 33,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/bullets_cases.xml",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/武器_手枪_冲锋枪.xml",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 9,
+        "changes": 18,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/武器_手枪_大威力手枪.xml",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 9,
+        "changes": 18,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/武器_长枪_压制机枪.xml",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 1,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/武器_长枪_发射器.xml",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 9,
+        "changes": 18,
+        "previous_filename": null
+      },
+      {
+        "filename": "data/items/武器_长枪_狙击步枪.xml",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/CLOUD_EVIDENCE.json",
+        "status": "added",
+        "additions": 245,
+        "deletions": 0,
+        "changes": 245,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/NATIVE_HANDOFF.md",
+        "status": "added",
+        "additions": 148,
+        "deletions": 0,
+        "changes": 148,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/README.md",
+        "status": "added",
+        "additions": 133,
+        "deletions": 0,
+        "changes": 133,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/complexity.json",
+        "status": "added",
+        "additions": 325,
+        "deletions": 0,
+        "changes": 325,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/arena-roster-source-smoke.json",
+        "status": "added",
+        "additions": 46,
+        "deletions": 0,
+        "changes": 46,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/baseline-summary.json",
+        "status": "added",
+        "additions": 2464,
+        "deletions": 0,
+        "changes": 2464,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/baseline-targeted-counterexamples.json",
+        "status": "added",
+        "additions": 2278,
+        "deletions": 0,
+        "changes": 2278,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/derived-negative-results.json",
+        "status": "added",
+        "additions": 50,
+        "deletions": 0,
+        "changes": 50,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/host-matrix-summary.json",
+        "status": "added",
+        "additions": 11,
+        "deletions": 0,
+        "changes": 11,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/host-preview-24.json",
+        "status": "added",
+        "additions": 503,
+        "deletions": 0,
+        "changes": 503,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/host-preview-rank10-24.json",
+        "status": "added",
+        "additions": 484,
+        "deletions": 0,
+        "changes": 484,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/source-evidence-consistency.json",
+        "status": "added",
+        "additions": 73,
+        "deletions": 0,
+        "changes": 73,
+        "previous_filename": null
+      },
+      {
+        "filename": "docs/reports/CFN-520/evidence/unit-catalog-input-guard.json",
+        "status": "added",
+        "additions": 96,
+        "deletions": 0,
+        "changes": 96,
+        "previous_filename": null
+      },
+      {
+        "filename": "flashswf/arts/new/PTXOA馆长_JohnWick系列.fla",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "flashswf/arts/new/PTXOA馆长_JohnWick系列.swf",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/README.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/AgentHarness/AgentHarnessController.cs",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 1,
+        "changes": 3,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/AgentHarness/AgentHarnessPolicy.cs",
+        "status": "modified",
+        "additions": 44,
+        "deletions": 0,
+        "changes": 44,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 0,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/Program.cs",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 2,
+        "changes": 25,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/Tasks/ArenaAuthorityCatalog.cs",
+        "status": "modified",
+        "additions": 152,
+        "deletions": 260,
+        "changes": 412,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/Tasks/ArenaAutomaticRosterPlanner.cs",
+        "status": "added",
+        "additions": 391,
+        "deletions": 0,
+        "changes": 391,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/src/Tasks/ArenaTask.cs",
+        "status": "modified",
+        "additions": 250,
+        "deletions": 70,
+        "changes": 320,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/AgentRuntime/AgentHarnessTests.cs",
+        "status": "modified",
+        "additions": 48,
+        "deletions": 0,
+        "changes": 48,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/ArenaAuthority.Portable/ArenaAuthority.Portable.csproj",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "changes": 28,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/ArenaAuthority.Portable/PlatformSurfaces.cs",
+        "status": "added",
+        "additions": 24,
+        "deletions": 0,
+        "changes": 24,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/ArenaAuthority.Portable/README.md",
+        "status": "added",
+        "additions": 42,
+        "deletions": 0,
+        "changes": 42,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/ArenaAuthority.Portable/packages.lock.json",
+        "status": "added",
+        "additions": 99,
+        "deletions": 0,
+        "changes": 99,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/Launcher.Tests.csproj",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/Tasks/ArenaAuthorityCatalogTests.cs",
+        "status": "modified",
+        "additions": 253,
+        "deletions": 626,
+        "changes": 879,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/Tasks/ArenaAutomaticPlanTests.cs",
+        "status": "added",
+        "additions": 622,
+        "deletions": 0,
+        "changes": 622,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/tests/run_tests.ps1",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 0,
+        "changes": 11,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/css/workbench/arena.css",
+        "status": "modified",
+        "additions": 79,
+        "deletions": 0,
+        "changes": 79,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena-meta-rosters.js",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena-panel.js",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 3,
+        "changes": 12,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/arena-challenge-browser.js",
+        "status": "modified",
+        "additions": 223,
+        "deletions": 176,
+        "changes": 399,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/arena-core.js",
+        "status": "modified",
+        "additions": 30,
+        "deletions": 12,
+        "changes": 42,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/arena-custom-editor.js",
+        "status": "modified",
+        "additions": 19,
+        "deletions": 32,
+        "changes": 51,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/arena-preview-authority.js",
+        "status": "modified",
+        "additions": 164,
+        "deletions": 859,
+        "changes": 1023,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/arena-shell.js",
+        "status": "modified",
+        "additions": 16,
+        "deletions": 22,
+        "changes": 38,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/dev/harness.html",
+        "status": "modified",
+        "additions": 84,
+        "deletions": 18,
+        "changes": 102,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/dev/host-preview-fixtures.js",
+        "status": "added",
+        "additions": 11,
+        "deletions": 0,
+        "changes": 11,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/dev/known-enemies-fixtures.js",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 4,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "launcher/web/modules/arena/dev/qa-suite.js",
+        "status": "modified",
+        "additions": 284,
+        "deletions": 212,
+        "changes": 496,
+        "previous_filename": null
+      },
+      {
+        "filename": "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "runtime/cf7-runtime-manifest.tsv",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 5,
+        "changes": 10,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/asLoader.settings-compat.json",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/asLoader.swf",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/asLoaderLogic.swf",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/asLoaderShared.swf",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/run-arena-authority-tests.ps1",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 3,
+        "changes": 11,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/test-runners/arena-authority/TestLoader.as.template",
+        "status": "modified",
+        "additions": 13,
+        "deletions": 0,
+        "changes": 13,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/CfxAncientTurretPatch.as",
+        "status": "modified",
+        "additions": 251,
+        "deletions": 3,
+        "changes": 254,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/merc/ArenaPanelAuthorityTest.as",
+        "status": "modified",
+        "additions": 41,
+        "deletions": 0,
+        "changes": 41,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/merc/ArenaPanelService.as",
+        "status": "modified",
+        "additions": 268,
+        "deletions": 113,
+        "changes": 381,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/merc/ArenaRuntimePlanTest.as",
+        "status": "added",
+        "additions": 590,
+        "deletions": 0,
+        "changes": 590,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/scene/StageRunSessionTest.as",
+        "status": "modified",
+        "additions": 29,
+        "deletions": 7,
+        "changes": 36,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+        "status": "modified",
+        "additions": 173,
+        "deletions": 4,
+        "changes": 177,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as",
+        "status": "modified",
+        "additions": 117,
+        "deletions": 3,
+        "changes": 120,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+        "status": "modified",
+        "additions": 52,
+        "deletions": 12,
+        "changes": 64,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as",
+        "status": "modified",
+        "additions": 121,
+        "deletions": 24,
+        "changes": 145,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/类定义/org/flashNight/neur/Server/AgentHarnessService.as",
+        "status": "modified",
+        "additions": 15,
+        "deletions": 0,
+        "changes": 15,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/逻辑/关卡系统/关卡系统_lsy_关卡回调函数.as",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+        "status": "modified",
+        "additions": 35,
+        "deletions": 9,
+        "changes": 44,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/cfx/chaos_fire.swf",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/Cannon_Charging_04_Long.wav",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/Cannon_Fire03.wav",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/ExplosionHuge01.wav",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/ExplosionHuge01_turret.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/Minigun_ancient_rotor_stop.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/Rocker_launcher_shoot04.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/SW3_WEP_Revolver_Fire_Body_02.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/SW3_WEP_SMG_Fire_Body_Loop_01.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/minigun_ancient_burst_loop.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/武器/rocket-explosion2.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "sounds/export/特效/SW3_WEP_SMG_Idle_Electric_Loop_01.wav",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-agent/harness-orchestrator.js",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 0,
+        "changes": 5,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/docs/agent-balance-record-design.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 1,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/docs/weapon-balance-rulebook.md",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/core/src/weapon-balance/record.ts",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/core/src/weapon-balance/rule-catalog.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/core/src/weapon-balance/validation.ts",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 1,
+        "changes": 26,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/core/tests/weapon-balance/rule-catalog.test.ts",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 3,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/xml-io/src/weapon-balance-evidence.ts",
+        "status": "modified",
+        "additions": 33,
+        "deletions": 0,
+        "changes": 33,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/xml-io/src/weapon-balance.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/packages/xml-io/tests/potato-budget.test.ts",
+        "status": "added",
+        "additions": 52,
+        "deletions": 0,
+        "changes": 52,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cf7-balance-tool/records/weapon-balance-audit.xml",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 12,
+        "changes": 37,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/cfn-107/test-tactical-fire.js",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/derive-arena-meta-teams.js",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 39,
+        "changes": 42,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/derive-arena-unit-catalog.js",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 0,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/run-arena-harness.js",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/test-arena-authority-contract.js",
+        "status": "added",
+        "additions": 41,
+        "deletions": 0,
+        "changes": 41,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/test-arena-combat-eligibility.js",
+        "status": "modified",
+        "additions": 14,
+        "deletions": 127,
+        "changes": 141,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/test-arena-meta-portraits.js",
+        "status": "modified",
+        "additions": 8,
+        "deletions": 6,
+        "changes": 14,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/test-arena-plan-projection.js",
+        "status": "added",
+        "additions": 377,
+        "deletions": 0,
+        "changes": 377,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/test-arena-roster-source.js",
+        "status": "added",
+        "additions": 71,
+        "deletions": 0,
+        "changes": 71,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/tests/issue462-sbc.cjs",
+        "status": "modified",
+        "additions": 54,
+        "deletions": 6,
+        "changes": 60,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/arena-live-e2e.js",
+        "status": "modified",
+        "additions": 46,
+        "deletions": 19,
+        "changes": 65,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/arena-live-e2e.self-test.js",
+        "status": "modified",
+        "additions": 28,
+        "deletions": 2,
+        "changes": 30,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/arena-plan-selection.self-test.js",
+        "status": "added",
+        "additions": 69,
+        "deletions": 0,
+        "changes": 69,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/arena-reserves.js",
+        "status": "added",
+        "additions": 244,
+        "deletions": 0,
+        "changes": 244,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/arena/cdp-input-channel.js",
+        "status": "modified",
+        "additions": 46,
+        "deletions": 8,
+        "changes": 54,
+        "previous_filename": null
+      },
+      {
+        "filename": "tools/workbench-live-e2e/kshop/cdp-passive-observer.js",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 2,
+        "changes": 13,
+        "previous_filename": null
+      }
+    ]
+  }
+}
