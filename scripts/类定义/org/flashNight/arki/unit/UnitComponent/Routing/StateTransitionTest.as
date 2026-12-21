@@ -152,6 +152,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionTest {
         testTransition_OnlyGotoLabelChanged();
         testDynamicMan_Cleanup();
         testStaticMan_NotCleaned();
+        testAirSkillHitInSameFrame();
         testProducerConsumer_EndToEnd();
         testProducerConsumer_ContainerAliasWithJob();
         testOldStateRecorded();
@@ -382,6 +383,35 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionTest {
         StateTransition.apply(u, "受伤");
 
         assertTrue("动态 man 被 remove", m.__removed);
+    }
+
+    // 模拟旧静态 man 延迟释放名字，技能已在深度 0 接管的同帧窗口。
+    private static function testAirSkillHitInSameFrame():Void {
+        for (var i:Number = 0; i < 6; i++) {
+            var u = makeUnit("airSkill");
+            u.兵种 = "主角-男";
+            u.状态 = "技能";
+            u.技能名 = i == 1 ? "闪现" : "小跳";
+            u.__stateGotoLabel = "容器";
+            u.man = makeStaticMan();
+            var live = makeDynamicMan();
+            live._name = "man";
+            live._parent = u;
+            live.getDepth = function() { return 0; };
+            u.skillSlot = live;
+            u.getInstanceAtDepth = function(depth:Number) { return depth == 0 ? this.skillSlot : undefined; };
+            var source:Object = {man:live};
+            u.__air = {sources:{skillFloat:source}};
+            live.__skillFloatSource = source;
+            if (i == 2) live.__skillFloatSource = {};
+            if (i == 3) delete u.__air.sources.skillFloat;
+            if (i == 4) live._parent = {};
+            if (i == 5) live._name = "other";
+            StateTransition.apply(u, "击倒");
+            assertEquals("空中二次击倒只退役匹配的技能身体 " + i, i < 2, live.__removed);
+            assertFalse("旧静态身体由时间轴释放 " + i, u.man.__removed);
+            assertEquals("击倒帧正常接管 " + i, "击倒", u.__spy_gotoAndStop_last);
+        }
     }
 
     private static function testStaticMan_NotCleaned():Void {

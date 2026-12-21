@@ -75,6 +75,19 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransition {
             failedGun = self.__persistentGunToken;
         }
         var retiring:Object = self.man;
+        // #503 击倒中小跳，若同帧又被击倒，AVM1 的同名 man 仍可能是待卸载的静态身体。
+        // 只认当前浮空来源实际占用的技能槽，沿用下方统一退役路径，不能删除时间轴或后继实例。
+        if (plan.transition && !plan.removeDynamicMan && newStateName == "击倒" && plan.gotoLabel == "击倒"
+                && snap.状态 == "技能" && snap.__stateGotoLabel == "容器" && snap.兵种 == "主角-男"
+                && (self.技能名 == "小跳" || self.技能名 == "闪现")) {
+            var source:Object = self.__air.sources.skillFloat;
+            var skill:MovieClip = self.getInstanceAtDepth(0);
+            if (source != null && skill.__skillFloatSource === source && skill.__isDynamicMan === true
+                    && skill._parent === self && skill._name == "man" && skill.getDepth() == 0) {
+                retiring = skill;
+                plan.removeDynamicMan = true;
+            }
+        }
         var replacing:Boolean = (plan.transition && !plan.poseOnly) || plan.removeDynamicMan;
         // 已接受的交接先消费旧执行，不依赖被抑制或延迟的旧 onUnload。
         if (replacing && self.__tacticalAimSession!=null && self.__tacticalAimSession.comboRun!=null)
