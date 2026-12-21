@@ -554,6 +554,43 @@ _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):
         && self.__tacticalAimSession.poseToken===man.__gunPoseToken;
     var lockFacing:Boolean = self.移动射击 && (firearm ? (aimActive || mouseFacing) : firing);
     var isWalking:Boolean = !effectiveRun && ((isReloading && !allowRunReload) || (aimActive && !allowRunShoot) || self.状态 != mode + "跑");
+    // 只有待雇地面 NPC 挂接此执行器。普通路径只增加一次字段读取和分支。
+    // 换弹/瞄准或玩家接管交回现役流程；不借导航改变移动射击的速度和朝向规则。
+    var groundNavigation:Object = self.__groundNavigation;
+    if (groundNavigation != null) {
+        if (restrictMovement || isPlayer) {
+            groundNavigation.stop(self, "combat-or-player-input");
+        } else {
+            var groundFrame:Number = _root.server.gameFrame;
+            var groundSpeedX:Number = isWalking ? self.行走X速度 : self.跑X速度;
+            var groundSpeedZ:Number = isWalking ? self.行走Y速度 : self.跑Y速度;
+            var groundRawMask:Number = (self.左行 ? 1 : 0) | (self.右行 ? 2 : 0)
+                | (self.上行 ? 4 : 0) | (self.下行 ? 8 : 0);
+            // 已过上方真实许可门；此分支无换弹/瞄准限制，四向均可提交。
+            var groundMask:Number = groundNavigation.prepare(self, groundRawMask, 15,
+                groundSpeedX, groundSpeedZ, groundFrame);
+            rightMove = (groundMask & 2) != 0;
+            leftMove = (groundMask & 1) != 0;
+            upMove = (groundMask & 4) != 0;
+            downMove = (groundMask & 8) != 0;
+            if (rightMove || leftMove || upMove || downMove) {
+                var groundDir:String = rightMove ? "右" : (leftMove ? "左" : null);
+                if (groundDir != null) {
+                    self.方向改变(groundDir);
+                    self.移动(groundDir, groundSpeedX);
+                }
+                if (downMove) self.移动("下", groundSpeedZ);
+                else if (upMove) self.移动("上", groundSpeedZ);
+                // 状态改变可能卸载当前时间轴执行上下文，反馈必须先完成。
+                groundNavigation.observe(self, groundMask, groundFrame);
+                self.状态改变(mode + (isWalking ? "行走" : "跑"));
+            } else {
+                groundNavigation.observe(self, 0, groundFrame);
+                self.状态改变(mode + "站立");
+            }
+            return;
+        }
+    }
     if (rightMove || leftMove || upMove || downMove) {
         var moveDir:String = rightMove ? "右" : (leftMove ? "左" : null);
         if (moveDir != null) {

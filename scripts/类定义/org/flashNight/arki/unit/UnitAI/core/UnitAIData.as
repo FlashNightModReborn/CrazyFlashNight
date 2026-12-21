@@ -81,12 +81,10 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
     // 已施放的全局buff技能（单次施放保护，fight-scoped）
     public var _usedGlobalBuffs:Object;
 
-    // ═══════ A* 寻路 waypoint（佣兵AI用）═══════
-    public var waypoints:Array;      // [{x,y}, ...] A* 路径点列表，null = 无路径
-    public var waypointIndex:Number; // 当前正在走向的 waypoint 下标
-    public var wpStallCount:Number;  // waypoint 进度停滞计数（连续未推进 index 的 decision tick 数）
-    public var wpPrevDecisionIdx:Number; // 上一个 decision tick 时的 waypointIndex（用于跨 tick 停滞检测）
-    public var wpNavVersion:Number;  // 生成 waypoints 时的导航网格版本号，与当前版本不一致视为失效
+    // 仅导航消费者初始化。普通对象身份和代际拒绝同路径 MC 重建后的迟到结果。
+    // 路径/拐点/真实运动反馈由 GroundPathFollower 独占，不再复制到公共黑板。
+    public var __navigationGeneration:Number;
+    public var __navigationRequest:Object;
 
     // ═══════ 边界感知（updateSelf 计算）═══════
     public var bndLeftDist:Number;   // 距左边界距离（像素）
@@ -318,100 +316,9 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
     public var targetState:String;
 
     /**
-     * 改进版卡死检测 - 基于自身绝对位置变化而非相对距离变化
-     * 
-     * 解决原版本的误报问题：
-     * 1. 检测自身绝对位置变化而非与目标的相对距离
-     * 2. 适配间隔检测（非每帧调用）
-     * 3. 需要连续多次检测到无移动才判定为卡死
-     *
-     * @param isTryingToMove  是否有移动意图
-     * @param eps            位置变化阈值（像素）
-     * @param minStuckCount  连续无移动的最小次数才判定卡死（默认3）
-     * @return Boolean       true=确实卡死；false=正常
-     */
-    public function stuckProbeByDiffChange(isTryingToMove:Boolean, eps:Number, minStuckCount:Number):Boolean {
-        // 参数默认值处理
-        if (isTryingToMove == undefined) {
-            var s:String = this.state;
-            isTryingToMove = (s == "Walk" || s == "Run" || s == "Chase" || s == "移动" || s == "追击" || s == "奔跑");
-        }
-        if (eps == undefined) eps = 8; // 提高阈值，适配四向移动
-        if (minStuckCount == undefined) minStuckCount = 3;
-
-        var currentFrame:Number = AIEnvironment.getFrame();
-
-        // 非移动意图 / 待机状态：重置检测计数
-        if (!isTryingToMove || this.standby) {
-            this._stuckCheckCount = 0;
-            this._lastStuckCheckFrame = currentFrame;
-            return false;
-        }
-
-        // 更新自身坐标
-        this.updateSelf();
-        // 使用"地面坐标"(x,z) 做卡死检测：
-        // - z = Z轴坐标（单位在地面平面上的纵向坐标）
-        // - _y 可能包含跳跃/浮空/受击抖动的显示偏移，纳入检测会导致误判为"在移动"→漏报卡死
-        var curPlaneZ:Number = !isNaN(this.z) ? this.z : this.y;
-
-        // 初次检测：记录位置，不判定卡死
-        if (this._lastStuckCheckFrame < 0 || 
-            this._lastSelfX == undefined || 
-            this._lastSelfY == undefined || 
-            this._lastSelfZ == undefined) {
-            
-            this._lastSelfX = this.x;
-            this._lastSelfY = this.y;
-            this._lastSelfZ = curPlaneZ;
-            this._lastStuckCheckFrame = currentFrame;
-            this._stuckCheckCount = 0;
-            return false;
-        }
-
-        // 检测时间间隔过短，跳过本次检测
-        var frameGap:Number = currentFrame - this._lastStuckCheckFrame;
-        if (frameGap < 4) { // 至少4帧间隔再检测
-            return this._stuckCheckCount >= minStuckCount;
-        }
-
-        // 计算位置变化量
-        var deltaX:Number = Math.abs(this.x - this._lastSelfX);
-        var deltaZ:Number = Math.abs(curPlaneZ - this._lastSelfZ);
-        var delta2:Number = deltaX * deltaX + deltaZ * deltaZ;
-        var eps2:Number = eps * eps;
-
-        // 判断是否有显著移动（避免 sqrt，性能更好）
-        var hasMoved:Boolean = delta2 > eps2;
-
-        if (hasMoved) {
-            // 有移动：重置卡死计数
-            this._stuckCheckCount = 0;
-        } else {
-            // 无移动：增加卡死计数
-            this._stuckCheckCount++;
-        }
-
-        // 更新检测记录
-        this._lastSelfX = this.x;
-        this._lastSelfY = this.y;
-        this._lastSelfZ = curPlaneZ;
-        this._lastStuckCheckFrame = currentFrame;
-
-        // 调试输出
-        if (AIEnvironment.isGlobalDebug() && this._stuckCheckCount > 0) {
-            var totalDelta:Number = Math.sqrt(delta2);
-            AIEnvironment.logBroadcast(this.self, "卡死检测: " + this._stuckCheckCount + "/" + minStuckCount + " 移动距离: " + totalDelta);
-        }
-
-        // 只有连续多次无移动才判定为真正卡死
-        return this._stuckCheckCount >= minStuckCount;
-    }
-
-    /**
      * 轻量卡死检测（假设本帧已调用 updateSelf）
      *
-     * 与 stuckProbeByDiffChange 的区别：
+     * 现役战斗消费者保留此轻量接口；待雇导航已改用真实行走反馈：
      *  - 不会在内部调用 updateSelf()（避免重复计算）
      *  - 适合 applyBoundaryAwareMovement 等热路径统一调用
      *
@@ -430,7 +337,7 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
         if (minFrameGap == undefined) minFrameGap = 4;
 
         var currentFrame:Number = AIEnvironment.getFrame();
-        // 使用地面坐标做检测（见 stuckProbeByDiffChange 说明）
+        // 使用 X/Z 地面脚点做检测，避免显示 _y 浮空偏移计作进展
         var curPlaneZ:Number = !isNaN(this.z) ? this.z : this.y;
 
         // 非移动意图 / 待机状态：重置检测计数

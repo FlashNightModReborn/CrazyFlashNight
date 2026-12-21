@@ -182,6 +182,18 @@ class org.flashNight.neur.Navigation.AStarGrid
     private var _stepGIdx:Number;
     private var _stepResult:Array;
 
+    // 仅 SceneNavigation 使用的有界维护状态；旧 find/findInit/findStep 合同不变。
+    private var _resizeCursor:Number;
+    private var _preparedInit:Boolean;
+    private var _deferResult:Boolean;
+    private var _pathBuilding:Boolean;
+    private var _pathCursor:Number;
+    private var _pathIndices:Array;
+    private var _pathCount:Number;
+    private var _pathCopy:Number;
+    private var _lastMaintenance:Number;
+    private var _lastBuiltPoints:Number;
+
     // ===========================================================
     // 构造与初始化
     // ===========================================================
@@ -243,7 +255,93 @@ class org.flashNight.neur.Navigation.AStarGrid
         _stepActive   = false;
         _stepResult   = null;
         _lastExpanded = 0;
+        _resizeCursor = sz;
+        _preparedInit = false;
+        _deferResult = false;
+        _pathBuilding = false;
+        _pathIndices = [];
+        _lastMaintenance = 0;
     }
+
+    /** 分片创建：不预分配全长 Array；每次 resizeStep 最多初始化 budget 个格。 */
+    public function beginResize(w:Number, h:Number):Void {
+        _w = w; _h = h; _size = w * h;
+        _walk = []; _weight = []; _g = []; _f = []; _parent = [];
+        _closedMark = []; _openPos = []; _openHeap = []; _dirtyList = [];
+        _dirtyCount = _openCount = _lastExpanded = _resizeCursor = 0;
+        _stepActive = _pathBuilding = _preparedInit = _deferResult = false;
+        _stepResult = null; _pathIndices = []; _lastMaintenance = 0;
+    }
+
+    public function resizeStep(budget:Number):Number {
+        var cursor:Number = _resizeCursor;
+        var used:Number = 0;
+        var wk:Array = _walk, wt:Array = _weight, ga:Array = _g, fa:Array = _f;
+        var pa:Array = _parent, cm:Array = _closedMark, op:Array = _openPos;
+        while (cursor < _size && used < budget) {
+            wk[cursor] = 1; wt[cursor] = ga[cursor] = fa[cursor] = 0;
+            pa[cursor] = -1; cm[cursor] = op[cursor] = 0;
+            cursor++; used++;
+        }
+        _resizeCursor = cursor; _lastMaintenance = used;
+        return cursor === _size ? 1 : 0;
+    }
+
+    /** 取消只改逻辑状态，不同步遍历开放表；下一请求先 prepareSearchStep。 */
+    public function cancelSearch():Void {
+        _stepActive = _pathBuilding = false;
+        _stepResult = null;
+    }
+
+    /** 清理上次开放位置，不清空原始数值堆容量；最坏循环次数为 budget。 */
+    public function prepareSearchStep(budget:Number):Number {
+        _lastMaintenance = 0;
+        if (_stepActive || _pathBuilding) return -1;
+        var count:Number = _dirtyCount;
+        var used:Number = 0;
+        var dl:Array = _dirtyList, op:Array = _openPos;
+        while (count > 0 && used < budget) {
+            count--; op[dl[count]] = 0; used++;
+        }
+        _dirtyCount = count; _openCount = 0; _lastMaintenance = used;
+        return count === 0 ? 1 : 0;
+    }
+
+    /** 仅在初始化和清理完成后使用；-2 表示尚未准备，不是无路。 */
+    public function findInitBudgeted(sx:Number, sy:Number, gx:Number, gy:Number):Number {
+        if (_resizeCursor < _size || _dirtyCount !== 0) return -2;
+        _preparedInit = true;
+        return findInit(sx, sy, gx, gy);
+    }
+
+    /** 有界父链回溯 + 正序对象生成。findStep 找到后仍需等待本方法返回 1。 */
+    public function buildResultStep(budget:Number):Number {
+        _lastMaintenance = _lastBuiltPoints = 0;
+        if (!_pathBuilding) return _stepResult != null ? 1 : -1;
+        var used:Number = 0;
+        var idx:Number = _pathCursor;
+        var count:Number = _pathCount;
+        var indices:Array = _pathIndices, pa:Array = _parent;
+        var x:Number, built:Number = 0;
+        while (idx !== -1 && used < budget) {
+            if (!(count < _size)) { _pathBuilding = false; _stepResult = null; return -1; }
+            indices[count++] = idx; idx = pa[idx]; used++;
+        }
+        _pathCursor = idx; _pathCount = count;
+        if (idx === -1 && _pathCopy < 0) _pathCopy = count;
+        while (idx === -1 && _pathCopy > 0 && used < budget) {
+            _pathCopy--; idx = indices[_pathCopy]; x = idx % _w;
+            _stepResult[count - 1 - _pathCopy] = {x:x, y:(idx - x) / _w};
+            idx = -1; used++; built++;
+        }
+        _lastMaintenance = used; _lastBuiltPoints = built;
+        if (_pathCursor === -1 && _pathCopy === 0) { _pathBuilding = false; return 1; }
+        return 0;
+    }
+
+    /** 上一分片实际初始化/清理/弹出/回溯/转换次数；不是毫秒。 */
+    public function getLastMaintenance():Number { return _lastMaintenance; }
+    public function getLastBuiltPoints():Number { return _lastBuiltPoints; }
 
     // ===========================================================
     // 配置接口
@@ -410,6 +508,10 @@ class org.flashNight.neur.Navigation.AStarGrid
     {
         var w:Number  = _w;
         var h:Number  = _h;
+        var prepared:Boolean = _preparedInit;
+        _preparedInit = false;
+        _deferResult = prepared;
+        _pathBuilding = false;
 
         // 无论成功与否，先终止上一次残留的分步搜索状态
         _stepActive   = false;
@@ -435,7 +537,7 @@ class org.flashNight.neur.Navigation.AStarGrid
 
         // --- 清空开放堆 (H21: length=0 代替 splice) ---
         var hp:Array = _openHeap;
-        hp.length = 0;
+        if (!prepared) hp.length = 0;
 
         // --- 脏列表增量清空 _openPos ---
         var op:Array = _openPos;
@@ -509,6 +611,7 @@ class org.flashNight.neur.Navigation.AStarGrid
      */
     public function findStep(budget:Number):Number
     {
+        _lastMaintenance = 0;
         if (!_stepActive) return -1;
 
         // =======================================================
@@ -541,6 +644,7 @@ class org.flashNight.neur.Navigation.AStarGrid
         var wm1:Number  = w - 1;
         var hm1:Number  = h - 1;
         var exp:Number  = _lastExpanded;
+        var used:Number = 0;
 
         // =======================================================
         // 变量声明集中到入口（AVM1 最佳实践）
@@ -562,6 +666,7 @@ class org.flashNight.neur.Navigation.AStarGrid
         while (oc > 0 && budget > 0)
         {
             budget--;
+            used++;
 
             // ===================================================
             // heapPop 内联：弹出 f 最小节点
@@ -614,7 +719,7 @@ class org.flashNight.neur.Navigation.AStarGrid
             }
             else
             {
-                hp.length = 0;
+                if (!_deferResult) hp.length = 0;
                 op[curI] = 0;
             }
 
@@ -626,7 +731,13 @@ class org.flashNight.neur.Navigation.AStarGrid
                 _openCount = oc;
                 _dirtyCount = dc;
                 _lastExpanded = exp;
-                _stepResult = buildPath(curI);
+                if (_deferResult) {
+                    _pathCursor = curI; _pathCount = 0; _pathCopy = -1;
+                    _pathBuilding = true; _stepResult = [];
+                } else {
+                    _stepResult = buildPath(curI);
+                }
+                _lastMaintenance = used;
                 _stepActive = false;
                 return 1;
             }
@@ -641,6 +752,7 @@ class org.flashNight.neur.Navigation.AStarGrid
                 _openCount = oc;
                 _dirtyCount = dc;
                 _lastExpanded = exp;
+                _lastMaintenance = used;
                 _stepActive = false;
                 return -1;
             }
@@ -797,6 +909,7 @@ class org.flashNight.neur.Navigation.AStarGrid
         _openCount = oc;
         _dirtyCount = dc;
         _lastExpanded = exp;
+        _lastMaintenance = used;
 
         if (oc === 0)
         {

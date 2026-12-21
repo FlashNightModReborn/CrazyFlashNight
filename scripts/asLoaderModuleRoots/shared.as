@@ -95,6 +95,7 @@ org.flashNight.arki.render.Sam4ProjectileTrail;
 org.flashNight.arki.spatial.transform.SceneCoordinateManager;
 org.flashNight.arki.spatial.move.GroundTargetMotion;
 org.flashNight.arki.spatial.move.Mover;
+org.flashNight.arki.spatial.move.GroundPathFollower;
 org.flashNight.sara.util.Vertex3D;
 org.flashNight.gesh.depth.DepthManager;
 org.flashNight.gesh.depth.WorldDepthSpace;

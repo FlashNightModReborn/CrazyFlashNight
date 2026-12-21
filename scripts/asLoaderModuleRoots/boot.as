@@ -27,6 +27,7 @@ org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy;
 org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy;
 org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior;
 org.flashNight.neur.Navigation.AStarGrid;
+org.flashNight.neur.Navigation.SceneNavigation;
 org.flashNight.arki.render.AABBRenderer;
 org.flashNight.arki.render.VectorAfterimageRenderer;
 org.flashNight.sara.util.ObjectPool;

@@ -15,6 +15,11 @@ class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
         return _root.帧计时器.当前帧数;
     }
 
+    // 导航的等待、授权及存活时长只消耗有效游戏帧；getFrame 仍保留现役战斗时钟合同。
+    public static function getGameFrame():Number {
+        return _root.server.gameFrame;
+    }
+
     public static function getTimerMs():Number {
         return getTimer();
     }
