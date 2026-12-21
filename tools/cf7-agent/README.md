@@ -741,6 +741,14 @@ node tools/cf7-agent/live-e2e-journey.js --mode isolated_candidate
 node tools/cf7-agent/live-e2e-journey.js --mode formal_runtime
 ```
 
+### Gym scope regression
+
+See [Gym scope and M134 regression](gym-scope/README.md) for the isolated
+agent-slot journey used by #531 and #532. It covers scope expiry, switching
+to dual pistols during a burst, and a separate near-range comparison.
+Check new bag damage in the hit ledger and render samples independently.
+Run logs and temporary save evidence stay under `tmp/workbench-live-e2e/cfn531/`.
+
 ### Sam4 room regression
 
 Run `node tools/cf7-agent/sam4-weapons-e2e.js <cf7_agent_seed>` with the

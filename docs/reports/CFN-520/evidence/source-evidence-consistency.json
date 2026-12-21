@@ -1,0 +1,73 @@
+{
+  "suite": "arena-final-source-and-evidence-consistency",
+  "passed": true,
+  "xml": {
+    "path": "data/arena/arena_config.xml",
+    "baseline": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+    "baselineSha256": "f6b59bf26a1e7cc0c561cf130c49ab85458de57a5f3a607d644a4ee1f24d8b9a",
+    "candidateSha256": "0920343fc98dee6717344a82eac8af627b4967e893c7a1a749facc975846f9e5",
+    "structureAttributesAndValuesIdentical": true,
+    "commentsStrippedBytesIdentical": true,
+    "elementCount": 20,
+    "attributeCount": 94,
+    "baselineComments": 5,
+    "candidateComments": 5
+  },
+  "as2Bom": [
+    {
+      "path": "scripts/test-runners/arena-authority/TestLoader.as.template",
+      "bytes": 766,
+      "sha256": "c525722d0d29cc83f87cabcb6207fbb3da4710252ad35bdbc7bf167990e4a39a",
+      "hasUtf8Bom": true,
+      "bomCount": 1,
+      "singleLeadingBom": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/ArenaPanelService.as",
+      "bytes": 52902,
+      "sha256": "d3368118c20d38ac0e0df8e14988eea441ec4f3fb9e21cb66af0fb50298ba03d",
+      "hasUtf8Bom": true,
+      "bomCount": 1,
+      "singleLeadingBom": true,
+      "matchesExistingShapeEvidence": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/merc/ArenaRuntimePlanTest.as",
+      "bytes": 31501,
+      "sha256": "494a202697d8e6085366be13b044cad8bde327ab8b3b5f61434a032cf12f2bfd",
+      "hasUtf8Bom": true,
+      "bomCount": 1,
+      "singleLeadingBom": true,
+      "matchesExistingShapeEvidence": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageRunSessionTest.as",
+      "bytes": 316898,
+      "sha256": "e233098f99fac6cc168203e5a930096fa0f520e0742562e0ddec6dd4d0ce3db6",
+      "hasUtf8Bom": true,
+      "bomCount": 1,
+      "singleLeadingBom": true,
+      "matchesExistingShapeEvidence": true
+    },
+    {
+      "path": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+      "bytes": 42234,
+      "sha256": "705fe9087a23f8c2f8e08eff4dbc6ed129a2f58200aa46aa9aa0dc63acc1ab41",
+      "hasUtf8Bom": true,
+      "bomCount": 1,
+      "singleLeadingBom": true,
+      "matchesExistingShapeEvidence": true
+    }
+  ],
+  "existingSourceSmoke": {
+    "evidence": "arena-roster-source-smoke.json",
+    "passed": true,
+    "checks": 33,
+    "source": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+    "reportedSha256": "705fe9087a23f8c2f8e08eff4dbc6ed129a2f58200aa46aa9aa0dc63acc1ab41",
+    "currentSha256": "705fe9087a23f8c2f8e08eff4dbc6ed129a2f58200aa46aa9aa0dc63acc1ab41",
+    "matchesCurrentSource": true,
+    "nativeExecutionClaimed": false
+  },
+  "limits": "Read-only structural/hash audit. The source smoke remains Node source projection; it does not establish CS6/AVM1 native results."
+}

@@ -23,7 +23,8 @@ import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 class org.flashNight.arki.bullet.BulletComponent.Lifecycle.ChainObjectLifecycle extends NormalBulletLifecycle implements ILifecycle {
 
     /** 静态实例 - 默认射程900像素的对象化联弹生命周期管理器 */
-    public static var BASIC:ChainObjectLifecycle = new ChainObjectLifecycle(900);
+    public static var BASIC_RANGE:Number = 900;
+    public static var BASIC:ChainObjectLifecycle = new ChainObjectLifecycle(BASIC_RANGE);
 
     /**
      * 构造函数

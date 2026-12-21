@@ -45,6 +45,7 @@ class org.flashNight.arki.merc.ArenaPanelAuthorityTest {
 
         checkAgentArenaOpenContract();
         checkEnemyFormationContract();
+        checkBloodProgressionContract();
 
         trace("ArenaPanelAuthorityTest Tests Passed: " + passed);
         trace("ArenaPanelAuthorityTest Tests Failed: " + failed);
@@ -331,6 +332,46 @@ class org.flashNight.arki.merc.ArenaPanelAuthorityTest {
         _root.Xmax = oldXMax;
         _root.Ymin = oldYMin;
         _root.Ymax = oldYMax;
+    }
+
+    private static function checkBloodProgressionContract():Void {
+        var oldExt:Object = _root._saveExt;
+        var oldFlag = _root.竞技场血槽计入;
+        var firstSave:Object = {};
+        _root._saveExt = firstSave;
+
+        check(ArenaPanelService.getBloodWins() == 0,
+            "blood wins default to zero for a save without progression");
+        firstSave.arenaBloodWins = NaN;
+        var nanZero:Boolean = (ArenaPanelService.getBloodWins() == 0);
+        firstSave.arenaBloodWins = -3;
+        check(nanZero && ArenaPanelService.getBloodWins() == 0,
+            "blood wins normalize non-finite and negative save values to zero");
+        delete firstSave.arenaBloodWins;
+
+        _root.竞技场血槽计入 = true;
+        ArenaPanelService.recordBloodVictory();
+        _root.竞技场血槽计入 = true;
+        ArenaPanelService.recordBloodVictory();
+        check(firstSave.arenaBloodWins == 2 && _root.竞技场血槽计入 === false,
+            "standard and hidden victories each add one blood win");
+        ArenaPanelService.recordBloodVictory();
+        check(firstSave.arenaBloodWins == 2,
+            "repeated victory callbacks cannot count the same arena run twice");
+        _root.竞技场血槽计入 = false;
+        ArenaPanelService.recordBloodVictory();
+        check(firstSave.arenaBloodWins == 2,
+            "fallen escalation and custom matches do not share blood progression");
+
+        var secondSave:Object = {arenaBloodWins:7};
+        _root._saveExt = secondSave;
+        _root.竞技场血槽计入 = true;
+        ArenaPanelService.recordBloodVictory();
+        check(firstSave.arenaBloodWins == 2 && secondSave.arenaBloodWins == 8,
+            "blood wins follow the active save instead of a shared profile");
+
+        _root._saveExt = oldExt;
+        _root.竞技场血槽计入 = oldFlag;
     }
 
     private static function check(value:Boolean, label:String):Void {

@@ -1516,7 +1516,7 @@
       <singleshoot>true</singleshoot>
       <velocity>35</velocity>
       <bullet>加强普通子弹</bullet>
-      <sound>deagle-1.wav</sound>
+      <sound>SW3_WEP_Revolver_Fire_Body_02.wav</sound>
       <muzzle>马格南手枪枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>马格南手枪弹药</clipname>
@@ -1531,14 +1531,14 @@
         <workbookVersion>1</workbookVersion>
         <profiles>
           <data>
-          <dualWield>2</dualWield>
-          <pierce>1</pierce>
-          <damageType>1</damageType>
-          <shotgun>1</shotgun>
-          <magPrice>300</magPrice>
-          <weightLayers>1</weightLayers>
-          <category>1</category>
-          <formula>1</formula>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>300</magPrice>
+            <weightLayers>1</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
             <status>unresolved</status>
             <displayEligible>false</displayEligible>
             <inputDigest>fnv1a32:c1dab14c</inputDigest>

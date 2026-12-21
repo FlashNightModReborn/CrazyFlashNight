@@ -56,6 +56,7 @@ const IMPORTS = [
     './sleep-panel.css',
     './gym-panel.css',
     './book-comic.css',
+    './stage-film.css',
     './ragchat.css',
     './panels/tablet.css',
     './workbench/utilities.css'

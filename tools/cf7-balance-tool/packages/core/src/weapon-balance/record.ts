@@ -45,6 +45,7 @@ export const WEAPON_BALANCE_BUDGET_CODES = [
   "mechanic.tactical-slot-c",
   "mechanic.early-unlock",
   "mechanic.semi-auto",
+  "mechanic.close-range-risk",
   "mechanic.special-attack",
   "mechanic.mg-capacity",
   "mechanic.piercing-smg-crit",
@@ -105,6 +106,8 @@ export interface WeaponBalanceRuleReference {
 export interface WeaponBalanceAuditRecord extends WeaponBalanceFormulaInputs {
   /** 仅供价格证据反验；不属于 DPS 输入，不投影到物品 balance。 */
   priceLayers?: number;
+  /** 仅在离线计价时乘实际弹药价格。省略为 1，不改变玩家消费或运行时摘要。 */
+  ammoBudgetMultiplier?: number;
   auditRef: string;
   itemName: string;
   profileKey: string;
@@ -302,6 +305,7 @@ export function parseWeaponBalanceAuditRecord(
     "profileKey",
     ...WEAPON_BALANCE_FORMULA_INPUT_KEYS,
     "priceLayers",
+    "ammoBudgetMultiplier",
     "status",
     "displayEligible",
     "inputDigest",
@@ -328,6 +332,9 @@ export function parseWeaponBalanceAuditRecord(
   };
   const note = readOptionalString(source, "note");
   if (note !== undefined) record.note = note;
+  if (readRawValue(source, "ammoBudgetMultiplier") !== undefined) {
+    record.ammoBudgetMultiplier = readRequiredFiniteNumber(source, "ammoBudgetMultiplier", path);
+  }
   if (readRawValue(source, "priceLayers") !== undefined) {
     record.priceLayers = readRequiredFiniteNumber(source, "priceLayers", path);
   }

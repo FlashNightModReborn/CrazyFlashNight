@@ -1,0 +1,245 @@
+{
+  "workOrder": "CFN-520-ARENA-AUTHORITY-PRO-R0R5",
+  "deliveryDate": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "state": "cloud_candidate_native_acceptance_pending",
+  "baseline": {
+    "commit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+    "tree": "cae7209853c8cb1e0bd8c1b9415406b70ad7a606"
+  },
+  "candidate": {
+    "branch": "codex/cfn-520-arena-authority-pro-r0r5",
+    "identity": "Final commit/tree and Draft PR are bound by the delivery receipt, avoiding self-referential commit metadata."
+  },
+  "evidenceHierarchy": {
+    "baseline": "Frozen real Web generator -> real source-linked .NET Catalog/Session/ArenaTask",
+    "candidate": "Real source-linked Host generator/enter + real Web functions + source-level AS2 function smoke",
+    "native": "NOT RUN: no CS6/FP20/WebView2/SWF/real inventory or assets execution in cloud",
+    "release": "No formal build/promotion/merge/issue closure"
+  },
+  "toolchain": {
+    "dotnetSdk": "10.0.300 (exact global.json pin)",
+    "dotnetRuntime": "10.0.16",
+    "node": "24.24.0",
+    "platform": "Linux cloud"
+  },
+  "fieldEvidence": {
+    "file": "issue520-player-r7.png",
+    "sha256": "dd3e196ef9baa04799463c9dfa8aeb136ea5123e9569170922e09086cba61df3",
+    "claim": "Player screenshot: rank10 / equivalent4 / entities24 / live12 + reserves12 and invalid roster text",
+    "limits": "No player package fingerprint, original raw error or save; source reproducer is not a forensic proof of r7 package identity."
+  },
+  "results": [
+    {
+      "suite": "real-host-contract",
+      "status": "passed",
+      "passed": 33,
+      "total": 33,
+      "testSeconds": 34.7161,
+      "wrapperMs": 41898,
+      "command": "CFN520_TEST_EVIDENCE_DIR=<out> node tools/test-arena-authority-contract.js --dotnet <pinned-dotnet> --results <out>",
+      "log": "host-contract-final.log",
+      "receipt": "host-final/arena-authority.trx",
+      "matrix": {
+        "seedBase": 520000,
+        "sessions": 48,
+        "automaticSuccesses": 918,
+        "legalHiddenNoCandidate": 48,
+        "nativePreviewRequests": 378,
+        "plansAttempted": 1344,
+        "enterDispatches": 1296,
+        "elapsedMs": 2133,
+        "fullRows": "host-final/host-matrix.json in evidence archive"
+      },
+      "boundary": "378 native merc previews are explicitly protocol fixtures; 918 automatic plans are actual Host generation. All 1296 successful previews dispatched via real ArenaTask."
+    },
+    {
+      "suite": "real-web-plan-projection",
+      "status": "passed",
+      "passed": 18,
+      "total": 18,
+      "command": "node tools/test-arena-plan-projection.js",
+      "log": "web-plan-projection-final.log",
+      "boundary": "Runs real Web production functions with actual captured Host plans; not browser/DOM or FP20."
+    },
+    {
+      "suite": "real-e2e-input-selection",
+      "status": "passed",
+      "passed": 13,
+      "total": 13,
+      "command": "node tools/workbench-live-e2e/arena-plan-selection.self-test.js",
+      "log": "arena-plan-selection-final.log",
+      "boundary": "Real selection/input functions; does not execute native journey or manufacture absent generation branch."
+    },
+    {
+      "suite": "arena-roster-source-smoke",
+      "status": "passed",
+      "passed": 33,
+      "total": 33,
+      "command": "node tools/test-arena-roster-source.js --out <json>",
+      "log": "arena-roster-source-smoke.log",
+      "boundary": "Real frame functions after declaration-only type erasure; MovieClip/attach doubles. Frozen baseline fails the false-return-preserves-pending assertion."
+    },
+    {
+      "suite": "derived-source-and-delivery-negative-controls",
+      "status": "passed",
+      "passed": 6,
+      "total": 6,
+      "command": "python <evidence>/CFN-520-R0/verify-derived-negative.py <repo> <output-directory>",
+      "receipt": "derived/derived-negative-results.json",
+      "boundary": "Actual derive-arena-meta-teams --check with source/Web/Host/missing delivery drift and restored controls."
+    },
+    {
+      "suite": "derivation-checks",
+      "status": "passed",
+      "passed": 5,
+      "total": 5,
+      "commands": [
+        "node tools/derive-arena-meta-teams.js --check",
+        "node tools/derive-arena-factions.js --check",
+        "node --max-old-space-size=6144 tools/derive-arena-unit-catalog.js --check",
+        "node tools/derive-arena-unit-param-presets.js --check",
+        "node tools/derive-arena-custom-presets.js --check"
+      ],
+      "logs": "offline/",
+      "boundary": "Unit catalog required all 37902 tracked arts XML. Initial missing-source stale and default 2GiB Node heap failure were environment runs; original full-phase catalog remains byte-identical to baseline. Final explicit 6GiB heap check passed."
+    },
+    {
+      "suite": "unit-catalog-missing-source-negative-controls",
+      "status": "passed",
+      "passed": 2,
+      "total": 2,
+      "receipt": "unit-catalog-input-guard/results.json",
+      "boundary": "Real generator on missing/empty arts; exit1 expected, output bytes/mtime unchanged. Does not certify arbitrary partially populated arts trees."
+    },
+    {
+      "suite": "mercenary-portrait-source-tuples",
+      "status": "passed",
+      "command": "node tools/test-arena-meta-portraits.js",
+      "log": "offline/test-arena-meta-portraits.log",
+      "publicMercenaryTuples": 199
+    },
+    {
+      "suite": "combat-eligibility-integration",
+      "status": "passed",
+      "passed": 11,
+      "total": 11,
+      "command": "node tools/test-arena-combat-eligibility.js",
+      "log": "web/combat-eligibility.log",
+      "boundary": "Child run invoked 18 then-current real C# generator tests. Final 33-case complete Host suite supersedes that intermediate count."
+    },
+    {
+      "suite": "portrait-coverage",
+      "status": "failed_baseline_gate",
+      "commands": [
+        "node tools/test-arena-portrait-coverage.js",
+        "node tools/audit-arena-portrait-coverage.js --check"
+      ],
+      "log": "offline/test-arena-portrait-coverage.log; offline/audit-arena-portrait-coverage.log",
+      "reason": "Pinned236 vs source266, 244ready and22 missing manifest; no fabricated human review or relaxed assertion."
+    },
+    {
+      "suite": "complete-arena-live-e2e-self-test",
+      "status": "blocked_baseline_gate",
+      "command": "node tools/workbench-live-e2e/arena-live-e2e.self-test.js",
+      "logs": [
+        "web/e2e-self-test-baseline-inventory-blocker.log",
+        "web/e2e-self-test-after-inventory-repair.log"
+      ],
+      "reason": "Shared KShop producer inventory10/13; diagnostic-only repair then exposes ItemUtil/ArrayInventory source contract drift. Diagnostic patch reverted."
+    },
+    {
+      "suite": "documentation-governance",
+      "status": "blocked_baseline_only",
+      "command": "node tools/validate-doc-governance.js",
+      "log": "doc-governance-final.log",
+      "knownBaselineDebt": "Frozen README prefs registry lacks mouseFireMode/mouseSwap/mouseTurnMode. All new taxonomy/report links pass; sparse inputs and short history object materialized exactly.",
+      "exitCode": 1,
+      "elapsedSeconds": 4.187
+    },
+    {
+      "suite": "browser-arena-harness",
+      "status": "not_run_environment_block",
+      "expectedCases": 38,
+      "command": "node tools/run-arena-harness.js --browser edge --viewports=1024x576,1366x768,1920x1080",
+      "logs": [
+        "web/harness-initial.log",
+        "web/browser-install.log"
+      ],
+      "reason": "No runnable Chromium binary; official download denied; cloud browser cannot connect local server."
+    },
+    {
+      "suite": "native-arena-focused",
+      "status": "not_run",
+      "expectedExisting": 25,
+      "expectedNew": 70,
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240",
+      "handoff": "NATIVE_HANDOFF.md"
+    },
+    {
+      "suite": "native-stage-lifecycle-windows-and-real-journeys",
+      "status": "not_run",
+      "handoff": "NATIVE_HANDOFF.md",
+      "boundary": "Full Windows Launcher, StageRunSession scene-revive, actual assets, 24-body reserve waves, money/inventory, retreat/reentry and formal entry require native evidence."
+    }
+  ],
+  "complexity": "complexity.json",
+  "nativeHandoff": "NATIVE_HANDOFF.md",
+  "rollback": "Revert candidate source/protocol as one closure, rebuild/use a coherent prior Host/Web/data/SWF package after resolving in-flight enter. No save schema migration, no automatic refund after committed spawn failure.",
+  "issuePolicy": {
+    "state": "open",
+    "labels": [
+      "bug",
+      "flash-required"
+    ],
+    "runtimeRelease": false,
+    "project": "No available GitHub Project write tool; do not claim board update."
+  },
+  "nativeInputLimit": "E2E scenarios deterministically select existing ready plans, not deterministic plan generation. Portable seeds37/127 are not production CLI settings; full UI preview consumes a different random order. Native exact24 preparation/asset execution remains an explicit handoff gap; standard-entry E2E exits after enter, not after all24 combat.",
+  "preDeliveryMainDrift": {
+    "frozenMain": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+    "preDeliveryMain": "2dde34b278162d97b5e90a07d6fba99f5b294d08",
+    "changedPathsSinceFreeze": [
+      "docs/reports/CFN-514/CLOUD_EVIDENCE.json",
+      "docs/reports/CFN-514/CLOUD_REPORT.md",
+      "docs/reports/CFN-514/FFDEC_CROSSCHECK.json",
+      "docs/reports/CFN-514/LOCAL_VALIDATION.md",
+      "docs/reports/CFN-514/NATIVE_HANDOFF.md",
+      "docs/reports/CFN-514/NONSTANDARD_SWF_REVIEW.json",
+      "docs/reports/CFN-514/RISK_REGISTER.json",
+      "flashswf/arts/things5.swf",
+      "flashswf/arts/things5/LIBRARY/敌人-方舟兽王虎.xml",
+      "tools/swf-audit/README.md",
+      "tools/swf-audit/hurtbox_audit.py",
+      "tools/swf-audit/hurtbox_closure.py",
+      "tools/swf-audit/hurtbox_native/E03Adapter.as",
+      "tools/swf-audit/hurtbox_native/E03_INTEGRATION.md",
+      "tools/swf-audit/hurtbox_native/LiveProbe.as",
+      "tools/swf-audit/hurtbox_native/Probe.as",
+      "tools/swf-audit/hurtbox_native/README.md",
+      "tools/swf-audit/hurtbox_native/collect.py",
+      "tools/swf-audit/hurtbox_native/live-identity.example.json",
+      "tools/swf-audit/hurtbox_native/live-plan.json",
+      "tools/swf-audit/hurtbox_native/parse_live.py",
+      "tools/swf-audit/hurtbox_native/parse_trace.py",
+      "tools/swf-audit/hurtbox_native/prepare.py",
+      "tools/swf-audit/hurtbox_native/prepare_e03.py",
+      "tools/swf-audit/hurtbox_native/receipt.schema.json",
+      "tools/swf-audit/hurtbox_native/run-native.ps1",
+      "tools/swf-audit/hurtbox_review.py",
+      "tools/swf-audit/hurtbox_source.py",
+      "tools/swf-audit/hurtbox_supplement.py",
+      "tools/swf-audit/hurtbox_swf.py",
+      "tools/swf-audit/swfscan.py",
+      "tools/swf-audit/test_hurtbox_audit.py",
+      "tools/swf-audit/test_hurtbox_closure.py",
+      "tools/swf-audit/test_hurtbox_native.py",
+      "tools/swf-audit/test_hurtbox_review.py",
+      "tools/swf-audit/test_hurtbox_source.py",
+      "tools/swf-audit/test_hurtbox_supplement.py",
+      "tools/swf-audit/test_hurtbox_swf.py"
+    ],
+    "overlappingCandidatePaths": [],
+    "action": "Candidate retains authorized claim-time baseline; no main merge or silent rebase; integration must preserve newer main changes."
+  }
+}

@@ -126,7 +126,10 @@ namespace CF7Launcher.Guardian
                 if(!OwnsClosingCleanup(context)) { context.Outcome="Superseded"; return false; }
                 // CommitAcceptedPanelCloseEffects normally releases its own domain pause.
                 // Composition/help has no business callback; its generic pause is released here.
-                if(context.ReleaseGenericPause || surface!=null && context.Authority==AuthorityCommitState.NotStarted)
+                // A film can be detached by Host without a page callback. Its AS2 film lease
+                // is separate. Retire the generic pause here while this exact endpoint still owns it.
+                if (context.ReleaseGenericPause || panel == WebOverlayForm.FilmPanel
+                    || (surface != null && context.Authority == AuthorityCommitState.NotStarted))
                     RunCloseCleanup(context,"pause",()=> {
 #if CF7_TEST_SEAMS
                         if(_testPumpDispatcher!=null && ReleaseClosePauseForTests!=null) {

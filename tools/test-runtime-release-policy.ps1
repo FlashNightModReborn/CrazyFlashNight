@@ -126,6 +126,10 @@ $requiredWebPathsMatch = [regex]::Match(
     '(?s)\$requiredWebPaths\s*=\s*@\((?<body>.*?)\)\s*\r?\n\s*\$checks\s*\+=\s*New-Cf7RequiredPathsCheck\s+-Name\s+''required-web-runtime-assets''')
 Assert-Cf7Test $requiredWebPathsMatch.Success `
     'production required-Web-assets declaration must remain statically discoverable'
+foreach ($relativePath in @('css\stage-film.css','modules\stage-film.js','modules\stage-swf.js')) {
+    Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") "missing stage playback asset $relativePath"
+}
+Assert-Cf7Test ($validatorSource.Contains("-Name 'stage-motion-assets'") -and $validatorSource.Contains("'tools\stage-motion\verify.mjs'")) 'stage playback integrity check is required'
 foreach ($relativePath in $lootRequiredWebPaths) {
     Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") `
         "production required-Web-assets must include the loot panel asset: $relativePath"

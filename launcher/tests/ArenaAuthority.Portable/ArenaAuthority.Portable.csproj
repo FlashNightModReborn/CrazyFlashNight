@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PlatformSurfaces.cs" />
+    <Compile Include="../../src/Tasks/ArenaAuthorityCatalog.cs" />
+    <Compile Include="../../src/Tasks/ArenaAutomaticRosterPlanner.cs" />
+    <Compile Include="../../src/Tasks/ArenaTask.cs" />
+    <Compile Include="../../src/Tasks/PanelBridge.cs" />
+    <Compile Include="../Tasks/ArenaAuthorityCatalogTests.cs" />
+    <Compile Include="../Tasks/ArenaTaskTests.cs" />
+    <Compile Include="../Tasks/ArenaAutomaticPlanTests.cs" />
+    <None Include="../xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

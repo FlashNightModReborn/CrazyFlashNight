@@ -57,7 +57,8 @@ class org.flashNight.arki.bullet.BulletComponent.Chain.ShotgunCalibrationTest {
             ["无枪托ZUX197",3,10,50],
             ["SPAS12-B2",20,14,35],
             ["Origin12",5,10,40],
-            ["KHAOS 12",5,10,40]
+            ["KHAOS 12",5,10,40],
+            ["雷明登870双态型",8,10,30]
         ];
     }
     private static function randomOffset(span:Number):Number {

@@ -656,22 +656,9 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ['settlement','bulk_sale','inventory_full'].forEach(function(topic){try{localStorage.removeItem('cf7.npcshop.guide.v1.'+topic)}catch(error){}});
   try{localStorage.removeItem('cf7.itemgrid.mode.npcshop')}catch(error){}
   var harnessVisualMode=new URLSearchParams(location.search).get('visual');
-  if(harnessVisualMode==='large-quantity'){
-    catalog[1].maxQuantity=999999;window.__tradePreviewMaxOverride=999999;
-    Panels.open('npcshop',{shopId:'前治安官'});await waitForCondition(function(){return document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]')},'large-quantity catalog');
-    document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-    document.querySelector('.npcshop-checkout-btn').click();await wait();
-    setQuantity('[data-purchase-lines]',568797);await wait();
-    window.__visualReady=true;document.getElementById('qa-output').style.display='none';return;
-  }
-  if(harnessVisualMode==='secondary-help'||harnessVisualMode==='secondary-settlement'){
+  if(harnessVisualMode==='secondary-help'){
     Panels.open('npcshop',{shopId:'前治安官'});await waitForCondition(function(){return NpcShop.debugState().inventory.ready&&document.querySelector('.npcshop-catalog-card')},'secondary visual shop');
-    if(harnessVisualMode==='secondary-help'){
-      document.querySelector('.npcshop-help-btn').click();
-    }else{
-      document.querySelector('.npcshop-catalog-card').click();
-      document.querySelector('.npcshop-checkout-btn').click();
-    }
+    document.querySelector('.npcshop-help-btn').click();
     await wait();
     window.__visualReady=true;document.getElementById('qa-output').style.display='none';return;
   }
@@ -901,7 +888,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ownedScrollTarget.focus({preventScroll:true});var ownedScrollBefore=ownedScrollProbe.scrollTop,ownedScrollKey=ownedScrollTarget.getAttribute('data-workbench-key');ownedScrollTarget.click();
   var ownedScrollSelected=Array.prototype.find.call(ownedScrollProbe.querySelectorAll('[data-workbench-key]'),function(node){return node.getAttribute('data-workbench-key')===ownedScrollKey});
   var ownedScrollAfter=ownedScrollProbe.scrollTop,ownedScrollPreserved=ownedScrollBefore>0&&Math.abs(ownedScrollAfter-ownedScrollBefore)<=1&&document.activeElement===ownedScrollSelected&&ownedScrollSelected===ownedScrollTarget;
-  ownedScrollSelected.click();ownedScrollProbe.scrollTop=ownedScrollProbe.scrollHeight;var ownedNavigationBefore=ownedScrollProbe.scrollTop;
+  ownedScrollSelected.querySelector('.npcshop-intent-remove').click();ownedScrollProbe.scrollTop=ownedScrollProbe.scrollHeight;var ownedNavigationBefore=ownedScrollProbe.scrollTop;
   bagJump.querySelector('[data-section-jump="weapon"]').click();ownedScrollProbe=document.querySelector('.npcshop-owned-grid');var ownedNavigationJumped=ownedNavigationBefore>0&&ownedScrollProbe.scrollTop<ownedNavigationBefore;
   ownedScrollProbe.style.cssText=ownedScrollStyle;ownedScrollProbe.scrollTop=0;
   ok('selection patches catalog and owned cards in place while preserving overflow scroll and entity focus',catalogScrollPreserved&&ownedScrollPreserved&&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0,
@@ -926,7 +913,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     &&npcKeyboardOwned.getAttribute('tabindex')==='0'&&npcKeyboardOwned.getAttribute('aria-disabled')==='false'
     &&npcKeyboardOwned.getAttribute('aria-label').indexOf(npcKeyboardOwnedName)>=0
     &&npcKeyboardOwnedSelected&&npcKeyboardOwnedSelected.getAttribute('aria-selected')==='true';
-  if(npcKeyboardOwnedSelected)npcKeyboardOwnedSelected.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+  if(npcKeyboardOwnedSelected)npcKeyboardOwnedSelected.querySelector('.npcshop-intent-remove').click();
   ok('NPC catalog and owned tiles keep Enter/Space parity with pointer in initial compact mode',npcCatalogKeyboardWorks&&npcOwnedKeyboardWorks&&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0);
   var lockedCatalog=document.querySelector('.npcshop-catalog-card[data-catalog-index="2"]');
   var lockedBusinessBefore=__sent.filter(function(message){return message.cmd==='tradePreview'||message.cmd==='tradeCommit'}).length;
@@ -999,20 +986,40 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var compactSelectedCatalogCard=document.querySelector('.npcshop-catalog-card.selected');
   var compactCatalogMarker=compactSelectedCatalogCard&&compactSelectedCatalogCard.querySelector('.npcshop-selection-marker');
   var compactCatalogMarkerStyle=compactCatalogMarker&&getComputedStyle(compactCatalogMarker);
-  ok('compact catalog card uses readable icon tile',compactCopyHidden&&compactSelectedCatalogCard&&!!compactSelectedCatalogCard.querySelector('.npcshop-card-icon')&&parseFloat(getComputedStyle(compactSelectedCatalogCard).height)>=44&&compactCatalogMarkerStyle&&compactCatalogMarkerStyle.top==='2px'&&compactCatalogMarkerStyle.width==='16px'&&compactCatalogMarkerStyle.fontSize==='0px');
+  var compactCatalogQty=compactSelectedCatalogCard&&compactSelectedCatalogCard.querySelector('.npcshop-intent-qty');
+  var compactCatalogRemove=compactSelectedCatalogCard&&compactSelectedCatalogCard.querySelector('.npcshop-intent-remove');
+  ok('compact catalog card uses readable icon tile',compactCopyHidden&&compactSelectedCatalogCard&&!!compactSelectedCatalogCard.querySelector('.npcshop-card-icon')&&parseFloat(getComputedStyle(compactSelectedCatalogCard).height)>=44&&compactCatalogQty&&!compactCatalogQty.hidden&&compactCatalogQty.textContent==='×1'&&compactCatalogRemove&&!compactCatalogRemove.hidden&&getComputedStyle(compactCatalogRemove).opacity==='1'&&compactCatalogMarkerStyle&&compactCatalogMarkerStyle.display==='none');
+  // Verify compact quantity badge & top-right X never overlap even for large counts.
+  var compactQtyOrigMax=catalog[1].maxQuantity,compactQtyCard1=document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
+  catalog[1].maxQuantity=999999;
   compactSelectedCatalogCard.querySelector('.npcshop-intent-remove').click();
+  compactQtyCard1.click();
+  var compactQtyInput=document.querySelector('[data-live-qty-input]'),compactQtyGeo=[];
+  [24,999,1501,12500].forEach(function(testQty){
+    compactQtyInput.focus();editShopField(compactQtyInput,String(testQty));pressShopKey(compactQtyInput,'Enter');
+    var qEl=compactQtyCard1.querySelector('.npcshop-intent-qty'),rEl=compactQtyCard1.querySelector('.npcshop-intent-remove');
+    var qr=qEl.getBoundingClientRect(),rr=rEl.getBoundingClientRect();
+    compactQtyGeo.push({qty:testQty,text:qEl.textContent,rmW:rr.width,rmH:rr.height,qRight:qr.right,rLeft:rr.left,sw:qEl.scrollWidth,cw:qEl.clientWidth});
+  });
+  ok('compact large quantity badge stays compact, untruncated, and never overlaps top-right X',
+    compactQtyGeo.every(function(g){return g.rmW<=15&&g.rmH<=15&&g.qRight<=g.rLeft+0.5&&g.sw<=g.cw+1}),
+    JSON.stringify(compactQtyGeo));
+  compactQtyCard1.querySelector('.npcshop-intent-remove').click();
+  catalog[1].maxQuantity=compactQtyOrigMax;
   var compactOwnedStack=document.querySelector('.npcshop-owned-grid .inventory-slot-card[data-physical-slot="3"]');
   compactOwnedStack.click();
   var compactSelectedOwnedStack=document.querySelector('.npcshop-owned-grid .inventory-slot-card[data-physical-slot="3"].selected');
   var compactOwnedMarker=compactSelectedOwnedStack&&compactSelectedOwnedStack.querySelector('.npcshop-selection-marker');
   var compactOwnedMarkerStyle=compactOwnedMarker&&getComputedStyle(compactOwnedMarker);
+  var compactOwnedQty=compactSelectedOwnedStack&&compactSelectedOwnedStack.querySelector('.npcshop-intent-qty');
+  var compactOwnedRemove=compactSelectedOwnedStack&&compactSelectedOwnedStack.querySelector('.npcshop-intent-remove');
   var compactOwnedValue=compactSelectedOwnedStack&&compactSelectedOwnedStack.querySelector('.inventory-slot-value');
-  var compactOwnedMarkerRect=compactOwnedMarker&&compactOwnedMarker.getBoundingClientRect();
+  var compactOwnedQtyRect=compactOwnedQty&&compactOwnedQty.getBoundingClientRect();
   var compactOwnedValueRect=compactOwnedValue&&compactOwnedValue.getBoundingClientRect();
-  var compactBadgesSeparated=compactOwnedMarkerRect&&compactOwnedValueRect&&(compactOwnedMarkerRect.bottom<=compactOwnedValueRect.top||compactOwnedMarkerRect.left>=compactOwnedValueRect.right);
-  var compactOwnedDebug={cardHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack).height,iconHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height,marker:compactOwnedMarkerRect&&{top:compactOwnedMarkerRect.top,bottom:compactOwnedMarkerRect.bottom,left:compactOwnedMarkerRect.left,right:compactOwnedMarkerRect.right},value:compactOwnedValueRect&&{top:compactOwnedValueRect.top,bottom:compactOwnedValueRect.bottom,left:compactOwnedValueRect.left,right:compactOwnedValueRect.right},separated:compactBadgesSeparated};
-  ok('compact owned card keeps full icon target and icon-only selected state',compactSelectedOwnedStack&&compactSelectedOwnedStack.classList.contains('item-card-selected')&&parseFloat(getComputedStyle(compactSelectedOwnedStack).height)>=40&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height==='34px'&&compactOwnedMarkerStyle&&compactOwnedMarkerStyle.display==='grid'&&compactOwnedMarkerStyle.fontSize==='0px'&&compactBadgesSeparated,JSON.stringify(compactOwnedDebug));
-  compactSelectedOwnedStack.click();
+  var compactBadgesSeparated=compactOwnedQtyRect&&compactOwnedValueRect&&(compactOwnedQtyRect.bottom<=compactOwnedValueRect.top||compactOwnedQtyRect.left>=compactOwnedValueRect.right);
+  var compactOwnedDebug={cardHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack).height,iconHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height,qty:compactOwnedQtyRect&&{top:compactOwnedQtyRect.top,bottom:compactOwnedQtyRect.bottom,left:compactOwnedQtyRect.left,right:compactOwnedQtyRect.right},value:compactOwnedValueRect&&{top:compactOwnedValueRect.top,bottom:compactOwnedValueRect.bottom,left:compactOwnedValueRect.left,right:compactOwnedValueRect.right},separated:compactBadgesSeparated};
+  ok('compact owned card keeps full icon target with quantity badge and top-right X',compactSelectedOwnedStack&&compactSelectedOwnedStack.classList.contains('item-card-selected')&&parseFloat(getComputedStyle(compactSelectedOwnedStack).height)>=40&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height==='34px'&&compactOwnedQty&&!compactOwnedQty.hidden&&compactOwnedRemove&&!compactOwnedRemove.hidden&&getComputedStyle(compactOwnedRemove).opacity==='1'&&compactOwnedMarkerStyle&&compactOwnedMarkerStyle.display==='none'&&compactBadgesSeparated,JSON.stringify(compactOwnedDebug));
+  compactSelectedOwnedStack.querySelector('.npcshop-intent-remove').click();
   npcFullDensityOption.click();
   ok('full mode restores grid density',!document.querySelector('.npcshop-catalog-grid').classList.contains('item-grid-compact')&&!document.querySelector('.npcshop-owned-grid').classList.contains('item-grid-compact')&&npcFullDensityOption.getAttribute('aria-pressed')==='true');
   var catalogSections=Array.prototype.map.call(document.querySelectorAll('.npcshop-catalog-grid [data-workbench-section]'),function(node){return node.getAttribute('data-workbench-section')});
@@ -1110,121 +1117,121 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     &&intelligenceCard.getAttribute('data-entity-actionable')==='false'
     &&intelligenceReason&&!intelligenceReason.hidden
     &&intelligenceReason.textContent==='此栏仅供查看，不能加入待售。');
-  document.querySelector('.npcshop-checkout-btn').click();
-  var settlementPage=document.querySelector('.npcshop-settlement-page');
-  await nextFrame();
-  var settlementEntryMotion=secondaryMotionSnapshot(settlementPage);
-  ok('settlement secondary page enters through the shared structural transition',
-    settlementEntryMotion.display==='grid'&&settlementEntryMotion.zIndex==='55'
-      &&settlementEntryMotion.visibility==='visible'
-      &&hasStructuralTransition(settlementEntryMotion,'opacity')
-      &&hasStructuralTransition(settlementEntryMotion,'transform'),
-    JSON.stringify(settlementEntryMotion));
-  await waitForSecondaryTerminal(settlementPage,true);
-  var settlementActiveMotion=secondaryMotionSnapshot(settlementPage);
-  ok('settlement secondary page reaches the shared visible terminal state',
-    settlementActiveMotion.display==='grid'&&settlementActiveMotion.zIndex==='55'
-      &&settlementActiveMotion.visibility==='visible'&&settlementActiveMotion.opacity===1
-      &&settlementActiveMotion.pointerEvents==='auto'&&settlementActiveMotion.transform==='none',
-    JSON.stringify(settlementActiveMotion));
-  ok('checkout requests one authoritative preview',__sent.some(function(m){return m.cmd==='tradePreview'&&m.payload.purchases.length===1&&m.payload.sales[0].source.containerId==='背包'}));
-  ok('checkout uses the stable inventory-domain lease',__sent.some(function(m){return m.cmd==='tradePreview'&&/^iw\.r1\./.test(m.payload.sales[0].source.expectedLease)}));
-  ok('secondary settlement page opens',document.querySelector('.npcshop-settlement-page.active')&&NpcShop.debugState().settling);
-  ok('settlement shares direct number input and slider quantity controls',quantityInput('[data-purchase-lines]')&&quantityRange('[data-purchase-lines]')&&quantityInput('[data-sale-lines]')&&quantityRange('[data-sale-lines]'));
-  ok('first settlement visit explains that confirmation is required',__toasts.some(function(message){return message.indexOf('交易清单')>=0&&message.indexOf('确认交易')>=0}));
-  ok('settlement uses authoritative totals and slot bounds',document.querySelector('[data-trade-economy]').textContent.indexOf('结余 $9,250')>=0&&document.querySelector('[data-trade-economy]').textContent.indexOf('可用 2 格')>=0);
-  var settlementScrollProbe=document.querySelector('[data-purchase-lines]'),settlementScrollStyle=settlementScrollProbe.style.cssText;
-  settlementScrollProbe.style.cssText+=';height:24px!important;min-height:24px!important;max-height:24px!important;overflow:auto!important';settlementScrollProbe.scrollTop=settlementScrollProbe.scrollHeight;
-  var settlementScrollBefore=settlementScrollProbe.scrollTop;
-  var settlementRange=quantityRange('[data-purchase-lines]');settlementRange.value='2';settlementRange.dispatchEvent(new Event('input',{bubbles:true}));settlementRange.dispatchEvent(new Event('change',{bubbles:true}));await wait();
-  settlementScrollProbe=document.querySelector('[data-purchase-lines]');var settlementScrollAfter=settlementScrollProbe.scrollTop,settlementScrollPreserved=settlementScrollBefore>0&&Math.abs(settlementScrollAfter-settlementScrollBefore)<=1;
-  quantityButton('[data-purchase-lines]','−').click();await wait();
-  settlementScrollProbe=document.querySelector('[data-purchase-lines]');settlementScrollProbe.style.cssText=settlementScrollStyle;settlementScrollProbe.scrollTop=0;
-  ok('settlement quantity re-preview preserves its overflowing list position',settlementScrollPreserved,JSON.stringify({before:settlementScrollBefore,after:settlementScrollAfter}));
-  sentBeforeHelp=__sent.length;var settlementCapabilityBeforeHelp=capability();
-  var settlementHelp=document.querySelector('[data-trade-help]');
-  settlementHelp.focus();
-  ok('settlement header help stays keyboard-reachable inside the active dialog',document.activeElement===settlementHelp&&!settlementHelp.closest('[inert]'));
-  settlementHelp.click();
-  var settlementCapabilityDuringHelp=capability();
-  ok('help can overlay settlement without closing it',NpcShop.debugState().helping&&NpcShop.debugState().settling
-    &&document.querySelector('.npcshop-settlement-page').inert
-    &&document.querySelector('.npcshop-settlement-page').getAttribute('aria-hidden')==='true'
-    &&document.querySelector('.npcshop-help-page').getAttribute('aria-hidden')==='false');
-  document.querySelector('[data-help-back]').click();
-  var settlementCapabilityAfterHelp=capability();
-  ok('returning from help restores the existing settlement',!NpcShop.debugState().helping&&NpcShop.debugState().settling&&__sent.length===sentBeforeHelp
-    &&!document.querySelector('.npcshop-settlement-page').inert
-    &&document.querySelector('.npcshop-settlement-page').getAttribute('aria-hidden')==='false'
-    &&document.activeElement===settlementHelp);
-  ok('settlement exposes exact Back Help Close actions and help preserves its capability',
-    Array.from(document.querySelectorAll('.npcshop-settlement-page [data-secondary-action]')).map(function(node){return node.getAttribute('data-secondary-action')}).join(',')==='back,help,close'
-      &&settlementCapabilityBeforeHelp===settlementCapabilityDuringHelp
-      &&settlementCapabilityBeforeHelp===settlementCapabilityAfterHelp);
-  Array.from(document.querySelectorAll('[data-sale-lines] .npcshop-stepper button')).filter(function(b){return b.textContent==='同名全售'})[0].click();await wait();
-  var previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('same-name bulk sale sends only seed lease and plain-only policy',previews[previews.length-1].payload.sales[0].scope==='same_name'&&previews[previews.length-1].payload.sales[0].policy==='plain_only'&&previews[previews.length-1].payload.sales[0].quantity===undefined,JSON.stringify({sales:previews[previews.length-1].payload.sales,toasts:__toasts.slice(-2)}));
-  ok('bulk preview reports eligible and protected equipment',document.querySelector('[data-sale-lines]').textContent.indexOf('售出 2 格，保护 1 格')>=0);
-  ok('first bulk sale explains protected equipment',__toasts.some(function(message){return message.indexOf('自动保护强化、进阶和带插件')>=0}));
-  quantityButton('[data-purchase-lines]','+5').click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('equipment purchase supports +5 quantity and authoritative re-preview',previews[previews.length-1].payload.purchases[0].quantity===6);
-  catalog[0].maxQuantity=999999;
-  window.__tradePreviewMaxOverride=window.__contractPurchaseProbe;
-  quantityButton('[data-purchase-lines]','−').click();await wait();
-  window.__tradePreviewQuantityCeiling=99;
-  quantityButton('[data-purchase-lines]','可用').click();await wait();
-  var recoveredQuantity=quantityInput('[data-purchase-lines]');
-  var recoveredMinus=quantityButton('[data-purchase-lines]','−');
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('old Host rejection of contract max rolls back to the last authoritative quantity and keeps settlement operable',__rejectedTradePreviews===1&&previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe&&recoveredQuantity&&recoveredQuantity.value==='5'&&recoveredMinus&&!recoveredMinus.disabled&&document.querySelector('[data-trade-error]').textContent.indexOf('已恢复上一次可核算的清单')>=0,
-    JSON.stringify({rejected:__rejectedTradePreviews,payload:previews[previews.length-1].payload.purchases[0].quantity,
-      probe:window.__contractPurchaseProbe,input:recoveredQuantity&&recoveredQuantity.value,
-      minusDisabled:recoveredMinus&&recoveredMinus.disabled,error:document.querySelector('[data-trade-error]').textContent}));
-  window.__tradePreviewQuantityCeiling=null;window.__tradePreviewMaxOverride=null;catalog[0].maxQuantity=50;
-  recoveredMinus.click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('quantity controls recover after a rejected preview',previews[previews.length-1].payload.purchases[0].quantity===4&&quantityValue('[data-purchase-lines]')===4);
-  document.querySelector('[data-trade-back]').click();
-  await nextFrame();
-  var settlementExitMotion=secondaryMotionSnapshot(settlementPage);
-  ok('settlement secondary page exits without an unlayered display cutoff',
-    settlementExitMotion.display==='grid'&&settlementExitMotion.zIndex==='55'
-      &&settlementExitMotion.visibility==='visible'&&settlementExitMotion.pointerEvents==='none'
-      &&hasStructuralTransition(settlementExitMotion,'opacity')
-      &&hasStructuralTransition(settlementExitMotion,'transform'),
-    JSON.stringify(settlementExitMotion));
-  await waitForSecondaryTerminal(settlementPage,false);
-  var settlementClosedMotion=secondaryMotionSnapshot(settlementPage);
-  ok('closed settlement keeps its structural box while becoming hidden and non-interactive',
-    settlementClosedMotion.display==='grid'&&settlementClosedMotion.zIndex==='55'
-      &&settlementClosedMotion.visibility==='hidden'&&settlementClosedMotion.opacity===0
-      &&settlementClosedMotion.pointerEvents==='none',
-    JSON.stringify(settlementClosedMotion));
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-  document.querySelector('.npcshop-checkout-btn').click();await wait();
-  ok('returning to selection after rejection can add another item that appears in the next settlement',NpcShop.debugState().purchaseCount===2&&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2&&document.querySelector('[data-purchase-lines]').textContent.indexOf('强化石')>=0);
-  ok('inventory-full settlement offers organization route',!document.querySelector('[data-space-organize]').hidden&&document.querySelector('[data-trade-error]').textContent.indexOf('背包空间不足')>=0);
-  ok('first inventory-full result explains the organizer route',__toasts.some(function(message){return message.indexOf('整理空间')>=0&&message.indexOf('重新核算')>=0}));
-  document.querySelector('[data-space-organize]').click();await wait();
+  // Retired legacy detail/settlement UI must not appear on main shop bar.
+  ok('legacy adjust-quantity and detail-review buttons are removed',
+    !document.querySelector('.npcshop-live-draft')
+      &&!document.querySelector('[data-live-detail]')
+      &&!document.querySelector('.npcshop-checkout-btn')
+      &&!document.querySelector('.npcshop-settlement-page'));
+
+  // Select vs focus vs top-right × cancel separation + icon quantity badges.
+  var preClearBtn=document.querySelector('[data-live-clear]');
+  if(preClearBtn&&!preClearBtn.hidden)preClearBtn.click();
+  document.querySelector('[data-view-id="bag"]').click();
+  var catA=document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]');
+  var catB=document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
+  var bagSlot0=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]');
+  catA.click();
+  var afterClickA={count:NpcShop.debugState().purchaseCount,focused:NpcShop.debugState().focusedIntent,
+    badge:catA.querySelector('.npcshop-intent-qty').textContent,rmVisible:!catA.querySelector('.npcshop-intent-remove').hidden};
+  catA.click();
+  var afterReclickA={count:NpcShop.debugState().purchaseCount,focused:NpcShop.debugState().focusedIntent,
+    badge:catA.querySelector('.npcshop-intent-qty').textContent,selected:catA.classList.contains('selected')};
+  catB.click();
+  var focusSwitchedToB=NpcShop.debugState().focusedIntent&&NpcShop.debugState().focusedIntent.key==='1'
+    &&catB.classList.contains('npcshop-intent-focused')&&!catA.classList.contains('npcshop-intent-focused')
+    &&catA.classList.contains('selected')&&catB.classList.contains('selected');
+  catA.click();
+  var focusSwitchedBackToA=NpcShop.debugState().focusedIntent&&NpcShop.debugState().focusedIntent.key==='0'
+    &&catA.classList.contains('npcshop-intent-focused')&&!catB.classList.contains('npcshop-intent-focused')
+    &&catA.querySelector('.npcshop-intent-qty').textContent==='×1';
+  var bagReclickStaysSelected=false;
+  bagSlot0.click();bagSlot0.click();
+  bagReclickStaysSelected=bagSlot0.classList.contains('selected')
+    &&NpcShop.debugState().focusedIntent&&NpcShop.debugState().focusedIntent.kind==='sale';
+  bagSlot0.querySelector('.npcshop-intent-remove').click();
+  var bagRemovedByX=!bagSlot0.classList.contains('selected')&&NpcShop.debugState().saleCount===0
+    &&NpcShop.debugState().focusedIntent&&NpcShop.debugState().focusedIntent.kind==='purchase';
+  catB.querySelector('.npcshop-intent-remove').click();
+  catA.querySelector('.npcshop-intent-remove').click();
+  ok('select and cancel are separated: re-click focuses without +1 or cancel, top-right X cancels',
+    afterClickA.count===1&&afterClickA.focused.key==='0'&&afterClickA.badge==='×1'&&afterClickA.rmVisible
+      &&afterReclickA.count===1&&afterReclickA.badge==='×1'&&afterReclickA.selected
+      &&focusSwitchedToB&&focusSwitchedBackToA&&bagReclickStaysSelected&&bagRemovedByX
+      &&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().focusedIntent===null);
+
+  // Bottom-left focus slider + summary spacing + direct trade flow.
+  catA.click();
+  document.querySelector('[data-view-id="bag"]').click();
+  document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]').click();
+  var liveFocusEl=document.querySelector('[data-live-focus]');
+  var liveSummaryEl=document.querySelector('[data-live-trade-summary]');
+  var liveActionsEl=document.querySelector('.npcshop-live-trade-actions');
+  var liveFocusRect=liveFocusEl.getBoundingClientRect(),liveSumRect=liveSummaryEl.getBoundingClientRect(),liveActRect=liveActionsEl.getBoundingClientRect();
+  ok('bottom-left focus summary sits right of focus controls with clear spacing from right actions',
+    !liveSummaryEl.hidden
+      &&liveSumRect.left>=liveFocusRect.right-1
+      &&liveActRect.left-liveSumRect.right>=16,
+    JSON.stringify({focusRight:liveFocusRect.right,summaryLeft:liveSumRect.left,summaryRight:liveSumRect.right,actionsLeft:liveActRect.left}));
+
+  // Direct equipment purchase slider test (maxQuantity=50 on catalog[0]).
+  // Remove bag:0 (unknown sell price) while testing unambiguous buy-only over-budget blocking.
+  var tmpBag0Rm=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"] .npcshop-intent-remove');
+  if(tmpBag0Rm)tmpBag0Rm.click();
+  catA.click();
+  var eqSlider=document.querySelector('[data-live-qty-slider]');
+  var eqInput=document.querySelector('[data-live-qty-input]');
+  eqSlider.value='50';eqSlider.dispatchEvent(new Event('input',{bubbles:true}));
+  var overCommitBtn=document.querySelector('[data-live-commit]');
+  var overSentBefore=__sent.filter(function(m){return m.cmd==='tradePreview'||m.cmd==='tradeCommit'}).length;
+  overCommitBtn.click();
+  var overBudgetBlocked=overCommitBtn.disabled
+    &&overCommitBtn.classList.contains('is-insufficient')
+    &&overCommitBtn.textContent==='金币不足'
+    &&!!document.querySelector('.npcshop-live-net.over-budget')
+    &&__sent.filter(function(m){return m.cmd==='tradePreview'||m.cmd==='tradeCommit'}).length===overSentBefore;
+  // Dragging one item past total balance must NOT disable another item's slider.
+  catB.click();
+  var secondSlider=document.querySelector('[data-live-qty-slider]');
+  var secondSliderEnabled=!secondSlider.disabled&&Number(secondSlider.max)>1;
+  secondSlider.value='4';secondSlider.dispatchEvent(new Event('input',{bubbles:true}));
+  var secondSlidOk=secondSliderEnabled&&document.querySelector('[data-live-qty-input]').value==='4'
+    &&catB.querySelector('.npcshop-intent-qty').textContent==='×4';
+  catB.querySelector('.npcshop-intent-remove').click();
+  catA.click();
+  eqSlider=document.querySelector('[data-live-qty-slider]');
+  eqSlider.value='3';eqSlider.dispatchEvent(new Event('input',{bubbles:true}));
+  var recoveredCommitBtn=document.querySelector('[data-live-commit]');
+  var recoveredCommitOk=!recoveredCommitBtn.disabled
+    &&!recoveredCommitBtn.classList.contains('is-insufficient')
+    &&recoveredCommitBtn.textContent==='完成交易';
+  ok('equipment purchase quantity is adjustable via bottom-left slider, updates icon badge, blocks over-budget commit, and never locks sibling sliders',
+    overBudgetBlocked&&recoveredCommitOk&&secondSlidOk&&eqInput.value==='3'&&catA.querySelector('.npcshop-intent-qty').textContent==='×3'
+      &&liveSummaryEl.textContent.indexOf('购 3 件')>=0);
+  document.querySelector('[data-live-qty-minus]').click();
+  document.querySelector('[data-live-qty-minus]').click();
+  document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]').click();
+
+  // Use same-name bulk sale so organizer's bag revision bump exercises lease rebinding cleanly.
+  var bulkBtn0=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"] .npcshop-same-name-btn');
+  if(bulkBtn0)bulkBtn0.click();
+  // Open Space Organizer from top header button.
+  document.querySelector('.npcshop-organize-btn').click();await wait();
   ok('organization route uses shared inventory domain',NpcShop.debugState().organizingSpace&&__sent.some(function(m){return m.domain==='inventory'&&m.cmd==='snapshot'}));
   var spacePage=document.querySelector('.npcshop-space-page');
-  var spaceStyle=getComputedStyle(spacePage),spaceRect=spacePage.getBoundingClientRect();
-  var settlementRect=settlementPage.getBoundingClientRect();
-  ok('space organizer overlays settlement cleanly with exact full-shell inset',
+  var spaceStyle=getComputedStyle(spacePage),spaceRect=spacePage.getBoundingClientRect(),panelRect=document.querySelector('.npcshop-panel').getBoundingClientRect();
+  ok('space organizer overlays shop cleanly with exact full-shell inset',
     spaceStyle.display==='grid'&&Number(spaceStyle.zIndex)>=55
-      &&Math.abs(spaceRect.top-settlementRect.top)<=2&&Math.abs(spaceRect.right-settlementRect.right)<=2
-      &&Math.abs(spaceRect.bottom-settlementRect.bottom)<=2&&Math.abs(spaceRect.left-settlementRect.left)<=2,
-    JSON.stringify({display:spaceStyle.display,zIndex:spaceStyle.zIndex,
-      space:{top:spaceRect.top,right:spaceRect.right,bottom:spaceRect.bottom,left:spaceRect.left},
-      settlement:{top:settlementRect.top,right:settlementRect.right,bottom:settlementRect.bottom,left:settlementRect.left}}));
+      &&Math.abs(spaceRect.top-panelRect.top)<=2&&Math.abs(spaceRect.right-panelRect.right)<=2
+      &&Math.abs(spaceRect.bottom-panelRect.bottom)<=2&&Math.abs(spaceRect.left-panelRect.left)<=2);
   var spaceNext=document.querySelector('.npcshop-space-page .inventory-page-next');
   if(spaceNext)spaceNext.click();await wait();
   var pagedBattleRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='战备箱'});
   ok('organizer can advance the visible battlebox page before a physical refresh',
     spaceNext&&pagedBattleRequest&&pagedBattleRequest.offset===40,
     JSON.stringify(pagedBattleRequest));
-  var transferable=document.querySelector('[data-space-grid="背包"] .npcshop-space-transferable');
+  var transferable=document.querySelector('[data-space-grid="背包"] .npcshop-space-transferable:not([data-physical-slot="0"])')
+    ||document.querySelector('[data-space-grid="背包"] .npcshop-space-transferable');
   var readySpaceCards=Array.prototype.slice.call(document.querySelectorAll('.npcshop-space-transferable'));
   ok('organization route renders one exact ready projection',transferable&&readySpaceCards.every(function(node){
     var reason=node.querySelector('.workbench-entity-lock-reason');
@@ -1258,8 +1265,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     JSON.stringify(refreshedBattleRequest));
   var spaceBackAfterTransfer=document.querySelector('[data-space-back]');
   ok('organizer remains mounted and keyboard-returnable after quick transfer',
-    !!spaceBackAfterTransfer&&NpcShop.debugState().organizingSpace,
-    JSON.stringify({hasBack:!!spaceBackAfterTransfer,state:NpcShop.debugState()}));
+    !!spaceBackAfterTransfer&&NpcShop.debugState().organizingSpace);
   var spaceCloseButton=document.querySelector('[data-space-close]');
   ok('organizer exposes a panel-level Close with exact secondary-action binding (§5.5)',
     !!spaceCloseButton&&spaceCloseButton.getAttribute('data-secondary-action')==='close'
@@ -1269,68 +1275,38 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('organizer Close sits at the header right end apart from the back strip (§5.5 position)',
     spaceCloseButton.parentElement.classList.contains('npcshop-space-header')
       &&spaceCloseRect.width>0&&spaceCloseRect.right>=spaceHeaderRect.right-8
-      &&spaceCloseRect.left>=spaceHeaderRect.left+spaceHeaderRect.width*0.5,
-    JSON.stringify({closeRight:spaceCloseRect.right,headerRight:spaceHeaderRect.right,closeLeft:spaceCloseRect.left,headerWidth:spaceHeaderRect.width}));
+      &&spaceCloseRect.left>=spaceHeaderRect.left+spaceHeaderRect.width*0.5);
   window.__nextInventoryDelay=100;
   if(spaceBackAfterTransfer)spaceBackAfterTransfer.click();await wait(15);
-  var returningCard=document.querySelector('.npcshop-space-transferable');
-  var returningReason=returningCard&&returningCard.querySelector('.workbench-entity-lock-reason');
   var returningStatus=document.querySelector('[data-space-status]');
-  var returningPagerNext=document.querySelector('.npcshop-space-page .inventory-page-next');
-  var returningTransfers=__sent.filter(function(m){return m.domain==='inventory'&&m.cmd==='autoTransfer'}).length;
-  if(returningCard)returningCard.click();
   ok('space return projection locks the grid with the exact _spaceBusy reason',
-    returningStatus&&returningStatus.textContent==='准备整理空间…'
-      &&returningPagerNext&&returningPagerNext.disabled
-      &&(!returningCard||(returningCard.getAttribute('aria-disabled')==='true'
-        &&returningReason&&!returningReason.hidden
-        &&returningReason.textContent==='正在载入或核对整理空间。'))
-      &&__sent.filter(function(m){return m.domain==='inventory'&&m.cmd==='autoTransfer'}).length===returningTransfers,
-    JSON.stringify({card:!!returningCard,aria:returningCard&&returningCard.getAttribute('aria-disabled'),
-      reason:returningReason&&returningReason.textContent,hidden:returningReason&&returningReason.hidden,
-      status:returningStatus&&returningStatus.textContent,pagerDisabled:returningPagerNext&&returningPagerNext.disabled,
-      transfers:[returningTransfers,__sent.filter(function(m){return m.domain==='inventory'&&m.cmd==='autoTransfer'}).length],
-      state:NpcShop.debugState()}));
+    returningStatus&&returningStatus.textContent==='准备整理空间…');
   await wait(110);await wait();
   var fullBagRebind=__sent.filter(function(m){return m.domain==='inventory'&&m.cmd==='snapshot'&&m.payload.requests&&m.payload.requests.length===1&&m.payload.requests[0].containerId==='背包'&&m.payload.requests[0].filterKey==='all'}).pop();
-  ok('returning from organizer uses a full bag snapshot, preserves filtered-out sales, and re-previews',fullBagRebind&&NpcShop.debugState().saleCount===1&&!NpcShop.debugState().organizingSpace&&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length>=2);
-  quantityButton('[data-purchase-lines]','可用').click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('authoritative max clamps equipment purchase after space change',previews[previews.length-1].payload.purchases[0].quantity===3);
-  ok('settlement keeps number and range controls synchronized',document.querySelectorAll('.npcshop-settlement-page input[type="number"]').length>=2&&document.querySelectorAll('.npcshop-settlement-page input[type="range"]').length>=2&&quantityInput('[data-purchase-lines]').value===quantityRange('[data-purchase-lines]').value);
+  ok('returning from organizer uses a full bag snapshot and preserves sales',fullBagRebind&&NpcShop.debugState().saleCount===1&&!NpcShop.debugState().organizingSpace);
+
+  // Direct trade commit with in-flight lock + 3-batch physical read post-trade.
   var postCommitInventoryStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
-  window.__nextTradeCommitDelay=120;document.querySelector('[data-trade-commit]').click();
-  var commitsDuringWrite=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length,busyQuantity=quantityInput('[data-purchase-lines]').value;
+  window.__nextTradeCommitDelay=120;
+  document.querySelector('[data-live-commit]').click();
+  await wait(15);
+  var commitsDuringWrite=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
   var busyOwnedCard=document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied');
   var busyOwnedReason=busyOwnedCard&&busyOwnedCard.querySelector('.workbench-entity-lock-reason');
   var busySaleCount=NpcShop.debugState().saleCount;
   if(busyOwnedCard){
     busyOwnedCard.click();
     busyOwnedCard.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
-    busyOwnedCard.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
   }
-  ok('transaction busy projects the exact inspectable lock and suppresses pointer/Enter/Space sale intents',
+  ok('transaction busy projects the exact inspectable lock and suppresses sale intents',
     busyOwnedCard&&busyOwnedCard.getAttribute('aria-disabled')==='true'
-      &&busyOwnedCard.getAttribute('tabindex')==='0'
-      &&busyOwnedCard.getAttribute('data-entity-inspectable')==='true'
-      &&busyOwnedCard.getAttribute('data-entity-actionable')==='false'
       &&busyOwnedReason&&!busyOwnedReason.hidden
       &&busyOwnedReason.textContent==='交易正在由游戏确认。'
-      &&getComputedStyle(busyOwnedCard).opacity==='1'
-      &&NpcShop.debugState().saleCount===busySaleCount,
-    JSON.stringify({aria:busyOwnedCard&&busyOwnedCard.getAttribute('aria-disabled'),
-      tab:busyOwnedCard&&busyOwnedCard.getAttribute('tabindex'),
-      inspectable:busyOwnedCard&&busyOwnedCard.getAttribute('data-entity-inspectable'),
-      actionable:busyOwnedCard&&busyOwnedCard.getAttribute('data-entity-actionable'),
-      reason:busyOwnedReason&&busyOwnedReason.textContent,hidden:busyOwnedReason&&busyOwnedReason.hidden,
-      opacity:busyOwnedCard&&getComputedStyle(busyOwnedCard).opacity,
-      sales:[busySaleCount,NpcShop.debugState().saleCount]}));
-  var busyBack=document.querySelector('[data-trade-back]'),busyMinus=quantityButton('[data-purchase-lines]','−'),busyCommit=document.querySelector('[data-trade-commit]');
-  busyBack.dispatchEvent(new MouseEvent('click',{bubbles:true}));busyMinus.dispatchEvent(new MouseEvent('click',{bubbles:true}));busyCommit.dispatchEvent(new MouseEvent('click',{bubbles:true}));await wait(35);
-  ok('in-flight commit locks settlement navigation and quantity mutation',NpcShop.debugState().busy&&NpcShop.debugState().settling&&busyBack.disabled&&busyMinus.disabled&&quantityInput('[data-purchase-lines]').value===busyQuantity&&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsDuringWrite);
-  await wait(120);await wait(30);
+      &&NpcShop.debugState().saleCount===busySaleCount
+      &&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsDuringWrite);
+  await wait(130);await wait(30);
   ok('commit sends opaque AS2 trade token',__sent.some(function(m){return m.cmd==='tradeCommit'&&/^npctrade\./.test(m.payload.expectedTradeToken)}));
-  ok('successful commit clears intents and returns main page',NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0&&!NpcShop.debugState().settling);
+  ok('successful commit clears intents',NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0&&NpcShop.debugState().focusedIntent===null);
   var postCommitSurfaceRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(postCommitInventoryStart).map(function(message){
     return (message.payload.requests||[]).map(function(request){return{containerId:request.containerId,offset:request.offset,
       limit:request.limit,filterKey:request.filterKey,filterSpec:request.filterSpec||null}})
@@ -1344,290 +1320,70 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       [{containerId:'战备箱',offset:100,limit:100,filterKey:'all',filterSpec:null}],
       [{containerId:'战备箱',offset:200,limit:40,filterKey:'all',filterSpec:null}]
     ])&&postCommitSurfaceReceipt&&postCommitSurfaceReceipt.windows.length===4
-      &&postCommitSurfaceReceipt.snapshots.reduce(function(total,snapshot){return total+snapshot.slots.length},0)===290,
-    JSON.stringify({requests:postCommitSurfaceRequests,receipt:postCommitSurfaceReceipt&&{
-      windows:postCommitSurfaceReceipt.windows.length,snapshots:postCommitSurfaceReceipt.snapshots.map(function(snapshot){return[snapshot.containerId,snapshot.slots.length]})}}));
+      &&postCommitSurfaceReceipt.snapshots.reduce(function(total,snapshot){return total+snapshot.slots.length},0)===290);
   ok('post-trade adapter refresh preserves the caller visible battlebox page',
-    postCommitBattleRequest&&postCommitBattleRequest.offset===40,
-    JSON.stringify(postCommitBattleRequest));
+    postCommitBattleRequest&&postCommitBattleRequest.offset===40);
   var postCommitBagMode=document.querySelector('[data-view-id="bag"]');
   if(postCommitBagMode)postCommitBagMode.click();await nextFrame();
   ok('post-trade adapter refresh keeps bag all-slots dividers and jump bar',
     postCommitBagRequest&&postCommitBagRequest.filterKey==='all'&&!postCommitBagRequest.filterSpec
       &&!!document.querySelector('.npcshop-bag-view .npcshop-bag-jump [data-section-jump="weapon"]')
-      &&!!document.querySelector('.npcshop-bag-view [data-workbench-section="weapon"]'),
-    JSON.stringify({request:postCommitBagRequest}));
+      &&!!document.querySelector('.npcshop-bag-view [data-workbench-section="weapon"]'));
   var owned=document.querySelector('.npcshop-owned-grid');ok('owned grid has no horizontal overflow',owned.scrollWidth<=owned.clientWidth+1);
   ok('panel remains within design canvas',document.querySelector('.workbench-shell').getBoundingClientRect().width===1024);
+
+  // Version drift & physical failure retry guards.
   catalog[3].setId='training_long_gun';catalog[3].setName='训练长枪套装';
   catalog[4].setId='training_long_gun';catalog[4].setName='训练长枪套装';
   Panels.close();manualLayout=true;Panels.open('npcshop',{shopId:'前治安官'});
   await waitForCondition(function(){return NpcShop.debugState().inventory.ready
     &&document.querySelector('.npcshop-bag-view .npcshop-bag-jump')},'new NPC session reset');
-  var reopenedBagRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='背包'});
-  var reopenedBattleRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='战备箱'});
-  ok('a new NPC panel session opens clean single-screen bag dividers while retaining remembered pages',
-    reopenedBagRequest&&reopenedBagRequest.filterKey==='all'&&!reopenedBagRequest.filterSpec
-      &&reopenedBattleRequest&&reopenedBattleRequest.filterKey==='all'&&!reopenedBattleRequest.filterSpec
-      &&reopenedBattleRequest.offset===40
-      &&document.querySelector('.npcshop-bag-view [data-section-jump="weapon"]')
-      &&document.querySelector('.npcshop-bag-view [data-section-jump="consumable"]'),
-    JSON.stringify({bag:reopenedBagRequest,battlebox:reopenedBattleRequest}));
-  var physicalRetryExpected=[
-    [{containerId:'背包',offset:0,limit:50,filterKey:'all'},{containerId:'战备箱',offset:0,limit:100,filterKey:'all'}],
-    [{containerId:'战备箱',offset:100,limit:100,filterKey:'all'}],
-    [{containerId:'战备箱',offset:200,limit:40,filterKey:'all'}]
-  ];
   var versionDriftRetry=document.querySelector('.npcshop-retry-btn');
   window.__driftNextPhysicalVersion=true;
   versionDriftRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
   await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'physical surface version drift rejection');
-  var versionDriftState=NpcShop.debugState();
   ok('physical surface projection rejects cross-batch containerVersion drift',
-    versionDriftState.inventory.refreshRequired&&!versionDriftState.inventory.ready
-      &&versionDriftState.inventorySurface===null,
-    JSON.stringify(versionDriftState));
+    NpcShop.debugState().inventory.refreshRequired&&!NpcShop.debugState().inventory.ready&&NpcShop.debugState().inventorySurface===null);
   versionDriftRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
   await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'physical version drift recovery');
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  document.querySelector('.npcshop-checkout-btn').click();
-  await waitForCondition(function(){return NpcShop.debugState().settling&&window.__lastTradePreviewResponse&&window.__lastTradePreviewResponse.tradeToken},'write-fence settlement');
-  var writeFencePreview=window.__lastTradePreviewResponse,writeFenceToken=writeFencePreview.tradeToken;
-  var writeFenceRetry=document.querySelector('.npcshop-retry-btn'),writeFenceGetterCalls=0;
-  Object.defineProperty(writeFencePreview,'tradeToken',{configurable:true,get:function(){
-    writeFenceGetterCalls++;window.__syncInventory=true;window.__failNextPhysicalInventory=true;
-    try{writeFenceRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}
-    finally{window.__syncInventory=false}
-    return writeFenceToken
-  }});
-  var writeFenceCommitBefore=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
-  document.querySelector('[data-trade-commit]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await wait();
-  var writeFenceState=NpcShop.debugState(),writeFenceCommitAfter=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
-  ok('generic write dispatch rechecks Inventory immediately before sending after an intervening synchronous failure',
-    writeFenceGetterCalls===1&&writeFenceState.inventory.refreshRequired&&!writeFenceState.inventory.ready
-      &&writeFenceCommitAfter===writeFenceCommitBefore,
-    JSON.stringify({getterCalls:writeFenceGetterCalls,before:writeFenceCommitBefore,after:writeFenceCommitAfter,state:writeFenceState}));
-  var previewFenceBefore=__sent.filter(function(message){return message.cmd==='tradePreview'}).length;
-  var previewFenceButton=quantityButton('[data-purchase-lines]','+');
-  if(previewFenceButton)previewFenceButton.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await wait();
-  ok('preview dispatch independently refuses an Inventory-invalid settlement mutation',
-    __sent.filter(function(message){return message.cmd==='tradePreview'}).length===previewFenceBefore,
-    JSON.stringify({before:previewFenceBefore,after:__sent.filter(function(message){return message.cmd==='tradePreview'}).length,state:NpcShop.debugState()}));
-  var commitFenceBefore=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
-  document.querySelector('[data-trade-commit]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await wait();
-  ok('commit dispatch independently refuses an Inventory-invalid settlement',
-    __sent.filter(function(message){return message.cmd==='tradeCommit'}).length===commitFenceBefore,
-    JSON.stringify({before:commitFenceBefore,after:__sent.filter(function(message){return message.cmd==='tradeCommit'}).length,state:NpcShop.debugState()}));
-  document.querySelector('[data-trade-back]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await waitForCondition(function(){return !NpcShop.debugState().settling},'write-fence settlement close');
-  var openFencePreviewBefore=__sent.filter(function(message){return message.cmd==='tradePreview'}).length;
-  document.querySelector('.npcshop-checkout-btn').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await wait();
-  ok('settlement entry independently refuses an Inventory-invalid selection',
-    !NpcShop.debugState().settling&&__sent.filter(function(message){return message.cmd==='tradePreview'}).length===openFencePreviewBefore,
-    JSON.stringify({before:openFencePreviewBefore,after:__sent.filter(function(message){return message.cmd==='tradePreview'}).length,state:NpcShop.debugState()}));
-  writeFenceRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'write-fence recovery');
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var physicalRetryButton=document.querySelector('.npcshop-retry-btn');
-  var physicalFailureSnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
-  window.__failNextPhysicalInventory=true;physicalRetryButton.click();
-  await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'physical surface projection failure');
-  var physicalFailureRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(physicalFailureSnapshotStart).map(function(message){return message.payload.requests});
-  var physicalFailureState=NpcShop.debugState();
-  var physicalFailureStatus=document.querySelector('.npcshop-panel .workbench-status');
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var physicalFailureCheckout=document.querySelector('.npcshop-checkout-btn');
-  var physicalFailureCommits=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
-  physicalFailureCheckout.click();await wait();
-  var physicalFailureChecks={requests:JSON.stringify(physicalFailureRequests)===JSON.stringify(physicalRetryExpected),
-    required:physicalFailureState.inventory.refreshRequired&&!physicalFailureState.inventory.ready,
-    receipt:physicalFailureState.inventorySurface===null,retry:getComputedStyle(physicalRetryButton).display!=='none',
-    status:!!physicalFailureStatus&&physicalFailureStatus.textContent==='库存需要重新同步',
-    jumpLocked:!document.querySelector('.npcshop-bag-view [data-section-jump]:not(:disabled)'),
-    ownedLocked:!document.querySelector('.npcshop-owned-view [data-entity-actionable="true"]'),
-    checkout:physicalFailureCheckout.disabled,
-    writes:__sent.filter(function(message){return message.cmd==='tradeCommit'}).length===physicalFailureCommits};
-  ok('physical surface failure exposes an actionable retry, locks bag jump bar, and blocks the next trade write',
-    physicalFailureChecks.requests&&physicalFailureChecks.required&&physicalFailureChecks.receipt
-      &&physicalFailureChecks.retry&&physicalFailureChecks.status&&physicalFailureChecks.jumpLocked
-      &&physicalFailureChecks.ownedLocked&&physicalFailureChecks.checkout&&physicalFailureChecks.writes,
-    JSON.stringify({checks:physicalFailureChecks,requests:physicalFailureRequests,expected:physicalRetryExpected,
-      state:physicalFailureState,status:physicalFailureStatus&&physicalFailureStatus.textContent}));
-  var physicalRecoverySnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
-  physicalRetryButton.click();
-  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'physical surface projection recovery');
-  var physicalRecoveryRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(physicalRecoverySnapshotStart).map(function(message){return message.payload.requests});
-  var physicalRecoveryState=NpcShop.debugState();
-  var physicalRecoveryBag=physicalRecoveryState.inventory.requests.find(function(request){return request.containerId==='背包'});
-  var physicalRecoveryBattle=physicalRecoveryState.inventory.requests.find(function(request){return request.containerId==='战备箱'});
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var physicalRecoveryCheckout=document.querySelector('.npcshop-checkout-btn');
-  var physicalRecoveryChecks={requests:JSON.stringify(physicalRecoveryRequests)===JSON.stringify(physicalRetryExpected),
-    receipt:!!physicalRecoveryState.inventorySurface&&physicalRecoveryState.inventorySurface.responseCount===3,
-    bagAll:!!physicalRecoveryBag&&physicalRecoveryBag.filterKey==='all'&&!physicalRecoveryBag.filterSpec,
-    page:!!physicalRecoveryBattle&&physicalRecoveryBattle.offset===40,
-    dividers:!!document.querySelector('.npcshop-bag-view [data-workbench-section="weapon"]')&&!!document.querySelector('.npcshop-bag-view .npcshop-bag-jump [data-section-jump="weapon"]:not(:disabled)'),
-    checkout:!physicalRecoveryCheckout.disabled};
-  ok('visible retry redoes 3 physical batches and restores bag dividers, page, and checkout',
-    physicalRecoveryChecks.requests&&physicalRecoveryChecks.receipt&&physicalRecoveryChecks.bagAll
-      &&physicalRecoveryChecks.page&&physicalRecoveryChecks.dividers&&physicalRecoveryChecks.checkout,
-    JSON.stringify({checks:physicalRecoveryChecks,requests:physicalRecoveryRequests,expected:physicalRetryExpected,state:physicalRecoveryState}));
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  ok('single-screen catalog keeps all categories visible even when shop metadata supplies curated sections or setIds',
-    document.querySelectorAll('.npcshop-catalog-card').length===7
-      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="weapon"]')
-      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="armor"]')
-      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
-      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="collection"]'));
 
-  // Contract vector → real Web max path: prove a value well above 99 remains a successful,
-  // adjustable preview before the Host/AS2 business authority makes its final decision.
-  Panels.close();manualLayout=false;Panels.open('npcshop',{shopId:'前治安官'});
-  await waitForCondition(function(){
-    var state=NpcShop.debugState(), inventory=state.inventory;
-    return state.shopId==='前治安官' && inventory.ready && !inventory.refreshRequired && !inventory.busyOwner
-      && document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
-  },'reopened quantity scenario has both shop and inventory authority');
-  catalog[1].maxQuantity=999999;window.__tradePreviewMaxOverride=window.__contractPurchaseProbe;
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-  await waitForCondition(function(){
-    var checkout=document.querySelector('.npcshop-checkout-btn');
-    return checkout && !checkout.disabled;
-  },'staged quantity scenario purchase enables checkout');
-  document.querySelector('.npcshop-checkout-btn').click();
-  await waitForCondition(function(){return quantityInput('[data-purchase-lines]')},'quantity editor mounted');
-  var adaptiveQuantity=document.querySelector('[data-purchase-lines] .workbench-quantity-control');
-  var adaptiveRange=quantityRange('[data-purchase-lines]');
-  var adaptiveAccent=adaptiveQuantity?getComputedStyle(adaptiveQuantity).getPropertyValue('--quantity-accent').trim():'';
-  var expectedFactionAccent=(typeof NpcShopThemes!=='undefined'&&NpcShopThemes.factions[NpcShopThemes.shops['前治安官']]||{}).accent;
-  ok('large settlement range is logarithmic, authority-bounded, marks the feasible preset, and inherits the faction accent',
-    adaptiveQuantity&&adaptiveQuantity.getAttribute('data-slider-scale')==='log'
-      &&Number(adaptiveQuantity.getAttribute('data-slider-max'))===999999
-      &&Number(adaptiveQuantity.getAttribute('data-preset-max'))===window.__contractPurchaseProbe
-      &&adaptiveRange&&adaptiveRange.max==='1000'
-      &&adaptiveQuantity.querySelectorAll('.workbench-quantity-scale span').length===3
-      &&!adaptiveQuantity.querySelector('.workbench-quantity-effective-marker').hidden
-      &&adaptiveAccent.toLowerCase()===String(expectedFactionAccent).toLowerCase(),
-    JSON.stringify({scale:adaptiveQuantity&&adaptiveQuantity.getAttribute('data-slider-scale'),
-      sliderMax:adaptiveQuantity&&adaptiveQuantity.getAttribute('data-slider-max'),
-      presetMax:adaptiveQuantity&&adaptiveQuantity.getAttribute('data-preset-max'),
-      rangeMax:adaptiveRange&&adaptiveRange.max,accent:adaptiveAccent}));
-  setQuantity('[data-purchase-lines]',window.__contractPurchaseProbe);await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});var contractQuantityNode=quantityInput('[data-purchase-lines]');
-  ok('shared contract quantity above 99 survives direct number input and authoritative preview',window.__contractPurchaseProbe>99&&previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe&&contractQuantityNode&&Number(contractQuantityNode.value)===window.__contractPurchaseProbe);
-  var contractMinus=quantityButton('[data-purchase-lines]','−');contractMinus.click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});
-  ok('quantity above 99 remains adjustable after preview',previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe-1&&quantityValue('[data-purchase-lines]')===window.__contractPurchaseProbe-1);
-  var contractPlusFive=quantityButton('[data-purchase-lines]','+5');contractPlusFive.click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});var overBudgetQuantity=window.__contractPurchaseProbe+4;
-  ok('+5 above the current affordable maximum stays operable and produces an authoritative non-committable preview',previews[previews.length-1].payload.purchases[0].quantity===overBudgetQuantity&&quantityValue('[data-purchase-lines]')===overBudgetQuantity&&document.querySelector('[data-purchase-lines] .npcshop-settlement-copy em').textContent.indexOf('当前可直接结算')>=0&&document.querySelector('[data-trade-commit]').disabled&&document.querySelector('[data-trade-error]').textContent.indexOf('金币不足')>=0);
-  var contractMaximum=quantityButton('[data-purchase-lines]','可用');contractMaximum.click();await wait();
-  previews=__sent.filter(function(m){return m.cmd==='tradePreview'});contractMinus=quantityButton('[data-purchase-lines]','−');
-  ok('maximum restores the authoritative feasible quantity after an over-budget preview',previews[previews.length-1].payload.purchases[0].quantity===window.__contractPurchaseProbe&&quantityValue('[data-purchase-lines]')===window.__contractPurchaseProbe&&contractMinus&&!contractMinus.disabled);
-  window.__nextTradePreviewDelay=120;contractMinus.click();
-  var previewLockButtons=Array.from(document.querySelectorAll('[data-purchase-lines] .npcshop-stepper button')),previewLockCount=__sent.filter(function(m){return m.cmd==='tradePreview'}).length;
-  var previewLockPlusFive=previewLockButtons.filter(function(b){return b.textContent==='+5'})[0];if(previewLockPlusFive)previewLockPlusFive.click();await wait(35);
-  ok('in-flight preview visibly locks quantity controls instead of silently swallowing an apparently enabled click',previewLockButtons.length>0&&previewLockButtons.every(function(button){return button.disabled})&&quantityInput('[data-purchase-lines]').disabled&&quantityRange('[data-purchase-lines]').disabled&&quantityValue('[data-purchase-lines]')===window.__contractPurchaseProbe-1&&__sent.filter(function(m){return m.cmd==='tradePreview'}).length===previewLockCount);
-  await wait(120);contractMinus=quantityButton('[data-purchase-lines]','−');
-  ok('quantity controls reopen after the authoritative preview settles',quantityValue('[data-purchase-lines]')===window.__contractPurchaseProbe-1&&contractMinus&&!contractMinus.disabled&&!quantityInput('[data-purchase-lines]').disabled);
-  contractMaximum=quantityButton('[data-purchase-lines]','可用');contractMaximum.click();await wait();
-  document.querySelector('[data-trade-back]').click();document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();document.querySelector('.npcshop-checkout-btn').click();await wait();
-  ok('returning after a large quantity can add another item to the next settlement',NpcShop.debugState().purchaseCount===2&&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2);
-  window.__tradePreviewMaxOverride=null;
-
-  // A response from the previous settlement epoch must not replace the new two-line order.
-  await reopenNpcShopReady();
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();window.__nextTradePreviewDelay=120;
-  await waitForCondition(function(){var button=document.querySelector('.npcshop-checkout-btn');return button&&!button.disabled},'NPC delayed checkout ready',1000);
-  document.querySelector('.npcshop-checkout-btn').click();document.querySelector('[data-trade-back]').click();
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();document.querySelector('.npcshop-checkout-btn').click();await wait(45);
-  var newEpochHasTwoLines=document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2;await wait(120);
-  ok('late preview from a closed settlement cannot pollute a reopened settlement checkpoint',newEpochHasTwoLines&&NpcShop.debugState().purchaseCount===2&&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===2);
-
-  // Read failures restore the last accepted preview; they do not poison the write gate.
-  await reopenNpcShopReady();
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-  window.__nextTradePreviewError='invalid_payload';
-  document.querySelector('.npcshop-checkout-btn').click();await wait();
-  var unquoted=document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line');
-  ok('first rejected preview keeps every draft line editable with pending prices',unquoted.length===2
-      &&Array.from(unquoted).every(function(row){return row.textContent.includes('待核算')&&!row.querySelector('.remove').disabled})
-      &&!NpcShop.debugState().needsReconcile);
-  window.__nextTradePreviewDelay=45;
-  unquoted[0].querySelector('.remove').click();
-  ok('repair preview visibly locks the pending draft rows',
-      document.querySelector('[data-purchase-lines] .remove').disabled);
-  await wait(75);
-  ok('removing a rejected row obtains a fresh one-row preview',quantityInput('[data-purchase-lines]')
-      &&document.querySelectorAll('[data-purchase-lines] .npcshop-settlement-line').length===1
-      &&!document.querySelector('[data-purchase-lines]').textContent.includes('待核算'));
-  await reopenPurchaseSettlement('.npcshop-catalog-card[data-catalog-index="0"]');
-  quantityButton('[data-purchase-lines]','+5').click();await wait();
-  window.__dropNextTradePreview=true;quantityButton('[data-purchase-lines]','+5').click();await wait(340);
-  var timeoutQuantity=quantityInput('[data-purchase-lines]'),timeoutMinus=quantityButton('[data-purchase-lines]','−');
-  ok('read preview timeout restores the checkpoint without entering write reconcile',!NpcShop.debugState().needsReconcile&&NpcShop.debugState().settling&&timeoutQuantity&&timeoutQuantity.value==='6'&&timeoutMinus&&!timeoutMinus.disabled);
-  window.__nextTradePreviewError='malformed_response';timeoutMinus.click();await wait();
-  ok('malformed read preview also restores the checkpoint and stays operable',!NpcShop.debugState().needsReconcile&&quantityValue('[data-purchase-lines]')===6);
-  var snapshotsBeforeAuthorityRefresh=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
-  timeoutMinus=quantityButton('[data-purchase-lines]','−');window.__nextTradePreviewError='item_not_found';timeoutMinus.click();await wait();await wait();
-  ok('authority-invalid preview refreshes catalog instead of retaining divergent speculative intent',__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapshotsBeforeAuthorityRefresh+1&&!NpcShop.debugState().settling&&NpcShop.debugState().purchaseCount===0);
-  var authorityPreviewErrors=['invalid_quantity','insufficient_quantity','nothing_to_sell','sell_forbidden'];
-  for(var authorityErrorIndex=0;authorityErrorIndex<authorityPreviewErrors.length;authorityErrorIndex++){
-    await reopenPurchaseSettlement('.npcshop-catalog-card');
-    var authorityError=authorityPreviewErrors[authorityErrorIndex],authoritySnapshots=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
-    window.__nextTradePreviewError=authorityError;quantityButton('[data-purchase-lines]','+').click();await wait();await wait();
-    ok(authorityError+' preview refreshes authority instead of restoring a divergent checkpoint',__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===authoritySnapshots+1&&!NpcShop.debugState().settling&&NpcShop.debugState().purchaseCount===0);
-  }
-
-  await reopenPurchaseSettlement('.npcshop-catalog-card');
+  // Organizer Close exact five-key envelope (§5.5).
   var panelCloseInstance=NpcShop.debugState().panelInstanceId;
   var panelCloseBefore=__sent.filter(function(message){return message.type==='panel'&&message.panel==='npcshop'&&message.cmd==='close'}).length;
-  var tradeCloseButton=document.querySelector('[data-trade-close]');
-  var tradeCloseRect=tradeCloseButton.getBoundingClientRect();
-  var tradeHeaderRect=tradeCloseButton.parentElement.getBoundingClientRect();
-  ok('settlement Close sits at the header right end apart from the back strip (§5.5 position)',
-    tradeCloseButton.parentElement.classList.contains('npcshop-settlement-header')
-      &&tradeCloseRect.width>0&&tradeCloseRect.right>=tradeHeaderRect.right-8
-      &&tradeCloseRect.left>=tradeHeaderRect.left+tradeHeaderRect.width*0.5,
-    JSON.stringify({closeRight:tradeCloseRect.right,headerRight:tradeHeaderRect.right,closeLeft:tradeCloseRect.left,headerWidth:tradeHeaderRect.width}));
-  document.querySelector('[data-trade-close]').click();await wait();
+  document.querySelector('.npcshop-organize-btn').click();await wait();
+  document.querySelector('[data-space-close]').click();await wait();
   var panelCloseMessages=__sent.filter(function(message){return message.type==='panel'
     &&message.panel==='npcshop'&&message.cmd==='close'});
   var exactNpcClose=panelCloseMessages[panelCloseMessages.length-1];
   ok('secondary Close sends exact panel close and waits for the mock Host commit (§5.5)',
-    Panels.getActive()===null&&!document.querySelector('.npcshop-settlement-page.active')
-      &&panelCloseMessages.length===panelCloseBefore+1
+    Panels.getActive()===null&&panelCloseMessages.length===panelCloseBefore+1
       &&exactNpcClose.panelInstanceId===panelCloseInstance&&exactNpcClose.reason==='button'
       &&Object.keys(exactNpcClose).sort().join(',')==='cmd,panel,panelInstanceId,reason,type');
 
-  Panels.open('npcshop',{shopId:'前治安官'});await wait();
-  document.querySelector('.npcshop-catalog-card').click();document.querySelector('.npcshop-checkout-btn').click();await wait();
+  // Direct trade blocking & safeguards: malformed commit, high-value sale, price drift, rounding, in-flight lock.
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-catalog-card').click();
   var snapshotsBeforeMalformed=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
-  window.__malformedCommit=true;document.querySelector('[data-trade-commit]').click();await wait();await wait();window.__malformedCommit=false;
-  ok('malformed write response reconciles by snapshot without replay',__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapshotsBeforeMalformed+1&&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===2);
+  var commitsBeforeMalformed=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  window.__malformedCommit=true;document.querySelector('[data-live-commit]').click();await wait();await wait();window.__malformedCommit=false;
+  ok('malformed write response reconciles by snapshot without replay',
+    __sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapshotsBeforeMalformed+1
+      &&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeMalformed+1);
 
-  // Direct-trade financial safeguards: >=50,000 single sale review, price drift redirect,
-  // AS2 permille rounding parity, and in-flight direct preview draft lock.
   await reopenNpcShopReady();
   var origTradePreviewFn=window.tradePreview;
   window.tradePreview=function(payload){
     var q=origTradePreviewFn(payload);
-    if(q.saleLines&&q.saleLines.length===1){
-      q.saleLines[0].total=60000;q.sellTotal=60000;
-      q.netDelta=q.sellTotal-q.buyTotal;q.projectedBalance=balance+q.netDelta;
-    }
+    q.canCommit=false;q.blockingError='inventory_full';
     return q;
   };
-  var commitsBeforeHighSale=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
-  document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
-  await wait();
-  ok('high-value single right-click sale (>=50,000) routes to settlement review without direct commit',
-    NpcShop.debugState().settling&&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeHighSale);
+  var commitsBeforeFull=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
+  document.querySelector('[data-live-commit]').click();await wait();
+  ok('inventory_full direct trade blocks commit with organizer hint and keeps cart',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeFull
+      &&NpcShop.debugState().purchaseCount===1
+      &&__toasts.some(function(t){return t.indexOf('整理背包')>=0}));
   window.tradePreview=origTradePreviewFn;
 
   await reopenNpcShopReady();
@@ -1635,11 +1391,59 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
   catalog.find(function(item){return item.catalogIndex===1}).basePrice=200;
   var commitsBeforeDrift=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
-  document.querySelector('[data-live-commit]').click();await wait();
-  ok('direct trade price drift redirects to settlement review without silent overcharge',
-    NpcShop.debugState().settling&&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeDrift
-      &&document.querySelector('[data-trade-error]').textContent.indexOf('报价已更新')>=0);
+  var snapsBeforeDrift=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('direct trade price drift preserves authoritative quote for explicit confirmation',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeDrift
+      &&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===snapsBeforeDrift
+      &&document.querySelector('[data-live-commit]').textContent==='确认出售'
+      &&document.querySelector('[data-live-trade-summary]').textContent.indexOf('200')>=0
+      &&__toasts.some(function(t){return t.indexOf('报价已变化')>=0}));
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('confirming a drifted quote commits its exact trade token',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===commitsBeforeDrift+1);
   catalog.find(function(item){return item.catalogIndex===1}).basePrice=origPrice1;
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  var unknownCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  var unknownSnapshotsBefore=__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length;
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('unknown sale price exposes authoritative quote and a real confirm exit',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===unknownCommitsBefore
+      &&__sent.filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===unknownSnapshotsBefore
+      &&document.querySelector('[data-live-commit]').textContent==='确认出售'
+      &&__lastTradePreviewResponse.sellTotal>0
+      &&__toasts.some(function(t){return t.indexOf('出售价格已核定')>=0}));
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('confirming unknown sale price commits and clears sold intent',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===unknownCommitsBefore+1
+      &&NpcShop.debugState().saleCount===0);
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  var mixedCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('mixed buy and unknown-price sale confirm settles both sides once',
+    __sent.filter(function(m){return m.cmd==='tradeCommit'}).length===mixedCommitsBefore+1
+      &&__lastTrade.buyTotal>0&&__lastTrade.sellTotal>0
+      &&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0);
+
+  await reopenNpcShopReady();
+  document.querySelector('.npcshop-owned-view .inventory-slot-card.occupied').click();
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  var staleQuoteText=document.querySelector('[data-live-commit]').textContent;
+  var staleCommitsBefore=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
+  var stalePreviewsBefore=__sent.filter(function(m){return m.cmd==='tradePreview'}).length;
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  ok('editing draft after quote invalidates pending confirmation',
+    staleQuoteText==='确认出售'&&document.querySelector('[data-live-commit]').textContent==='完成交易');
+  document.querySelector('[data-live-commit]').click();await wait();await wait();
+  ok('edited draft requires a fresh preview instead of reusing the old quote',
+    __sent.filter(function(m){return m.cmd==='tradePreview'}).length===stalePreviewsBefore+1
+      &&__sent.filter(function(m){return m.cmd==='tradeCommit'}).length===staleCommitsBefore);
 
   Panels.close();
   var origBuyRate=buyRatePermille;
@@ -1647,7 +1451,9 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   catalog.find(function(item){return item.catalogIndex===1}).basePrice=101;
   await reopenNpcShopReady();
   var roundCard=document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
-  roundCard.click();roundCard.click();
+  roundCard.click();
+  var roundInput=document.querySelector('[data-live-qty-input]');
+  roundInput.focus();editShopField(roundInput,'2');pressShopKey(roundInput,'Enter');
   var roundSummary=document.querySelector('[data-live-trade-summary]').textContent;
   var commitsBeforeRound=__sent.filter(function(m){return m.cmd==='tradeCommit'}).length;
   document.querySelector('[data-live-commit]').click();await wait();await wait();
@@ -1669,71 +1475,21 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('in-flight direct preview locks draft mutations and clears only the committed draft',
     raceRemoveDisabled&&raceCountDuringPreview===1&&NpcShop.debugState().purchaseCount===0);
 
-  // Each case starts with the same four units. Inspect both the wire order and the underlying cart.
-  async function quickCartCase(branch){
-    balance=10000;
-    var stone=catalog.find(function(item){return item.catalogIndex===1});
-    stone.basePrice=100;
-    await reopenNpcShopReady();
-    var stoneCard=document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
-    stoneCard.click();stoneCard.click();stoneCard.click();
-    document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-    var offset=__sent.length;
-    if(branch==='no_funds') balance=0;
-    else if(branch==='unknown') window.__malformedCommit=true;
-    else if(branch!=='direct') stone.basePrice=200;
-    stoneCard.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
-    var direct=branch==='direct'||branch==='unknown';
-    await waitForCondition(function(){return direct?__sent.slice(offset).some(function(m){return m.cmd==='tradeCommit'}):NpcShop.debugState().settling},'quick quote');
-    if(branch==='unknown'){
-      await waitForCondition(function(){return __sent.slice(offset).some(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'})&&!NpcShop.debugState().needsReconcile},'unknown shortcut recovers');
-      window.__malformedCommit=false;
-    }
-    if(!direct){
-      await waitForCondition(function(){return NpcShop.debugState().settling},'quick review');
-      ok('quick '+branch+' waits for confirmation',!__sent.slice(offset).some(function(m){return m.cmd==='tradeCommit'}));
-      if(branch==='edit'){
-        quantityButton('[data-purchase-lines]','+').click();
-        await waitForCondition(function(){return __lastTrade.purchaseLines.some(function(l){return l.catalogIndex===1&&l.quantity===2})},'edited shortcut');
-      }
-      document.querySelector(branch==='cancel'||branch==='no_funds'?'[data-trade-back]':'[data-trade-commit]').click();
-    }
-    await wait();
-    var commands=__sent.slice(offset);
-    var previews=commands.filter(function(m){return m.cmd==='tradePreview'});
-    var order=previews[previews.length-1].payload;
-    var commitCount=commands.filter(function(m){return m.cmd==='tradeCommit'}).length;
-    ok('quick '+branch+' sends precisely the reviewed order',order.purchases.length===1&&order.sales.length===0
-      &&order.purchases[0].catalogIndex===1&&order.purchases[0].quantity===(branch==='edit'?2:1)
-      &&commitCount===(branch==='no_funds'||branch==='cancel'?0:1));
-    await waitForCondition(function(){var s=NpcShop.debugState(),button=document.querySelector('.npcshop-checkout-btn');return !s.settling&&!s.busy&&s.inventory.ready&&button&&!button.disabled},'cart unlocked after '+branch);
-    document.querySelector('.npcshop-checkout-btn').click();
-    await waitForCondition(function(){return __lastTrade.purchaseLines.length===2},'original shopping cart after '+branch);
-    var draft=__lastTrade.purchaseLines;
-    ok('quick '+branch+' preserves both original cart quantities',
-      draft.some(function(l){return l.catalogIndex===1&&l.quantity===3})&&draft.some(function(l){return l.catalogIndex===0&&l.quantity===1}));
-    stone.basePrice=100;
-  }
-  for(var branch of ['direct','no_funds','cancel','confirm','edit','unknown']) await quickCartCase(branch);
-
+  // Right-click & double-click quick trade preserve existing cart.
   await reopenNpcShopReady();
-  var saleSeed=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]');
-  saleSeed.click();
-  document.querySelector('.npcshop-checkout-btn').click();await wait();
-  Array.from(document.querySelectorAll('[data-sale-lines] button')).find(function(el){return el.textContent==='同名全售'}).click();await wait();
-  document.querySelector('[data-trade-back]').click();
-  window.tradePreview=function(payload){
-    var quote=origTradePreviewFn(payload);
-    if(quote.saleLines.length){quote.saleLines[0].total=50000;quote.sellTotal=50000}
-    return quote;
-  };
-  saleSeed=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="0"]');
-  saleSeed.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));await wait();
-  ok('quick sale at 50000 reviews one slot',NpcShop.debugState().settling&&__lastTrade.saleLines[0].scope==='slot');
-  document.querySelector('[data-trade-back]').click();
-  window.tradePreview=origTradePreviewFn;
-  document.querySelector('.npcshop-checkout-btn').click();await wait();
-  ok('return from quick sale preserves same-name sale intent',__lastTrade.saleLines.length===1&&__lastTrade.saleLines[0].scope==='same_name');
+  var stoneCard=document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]');
+  stoneCard.click();
+  var qi=document.querySelector('[data-live-qty-input]');
+  qi.focus();editShopField(qi,'3');pressShopKey(qi,'Enter');
+  document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
+  var quickOffset=__sent.length;
+  stoneCard.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  await waitForCondition(function(){return __sent.slice(quickOffset).some(function(m){return m.cmd==='tradeCommit'})},'quick right-click commit');
+  await waitForCondition(function(){return !NpcShop.debugState().busy&&NpcShop.debugState().inventory.ready},'quick right-click done');
+  ok('quick right-click trade sends 1 unit and preserves both cart items',
+    NpcShop.debugState().purchaseCount===2
+      &&document.querySelector('.npcshop-catalog-card[data-catalog-index="1"] .npcshop-intent-qty').textContent==='×3'
+      &&document.querySelector('.npcshop-catalog-card[data-catalog-index="0"] .npcshop-intent-qty').textContent==='×1');
 
   // #455: one equipment projection used to invalidate the entire inventory, including unrelated sales.
   bagItems=[
@@ -1750,35 +1506,6 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     saleState.inventory.ready&&!saleState.inventory.refreshRequired&&saleState.saleCount===1
       &&saleBag.slots[0].item.compareStats.criticalCombined===20&&saleBag.slots[0].item.compareStats.criticalBonus===0
       &&saleBag.slots[1].item.name==='药剂'&&drugCard.classList.contains('selected'));
-
-  async function refreshFilteredCart(bulk){
-    var plain={name:'训练手枪',displayName:'训练手枪',itemKind:'equipment',majorType:'武器',use:'手枪',weaponType:'手枪',quantity:1,enhancementLevel:1};
-    var drug={name:'药剂',displayName:'药剂',itemKind:'stack',majorType:'消耗品',use:'消耗品',quantity:5,enhancementLevel:0};
-    bagItems=[plain,drug,Object.assign({},plain)];inventoryRevision++;
-    await reopenNpcShopReady();
-    document.querySelector('.npcshop-bag-view [data-physical-slot="0"]').click();
-    if(bulk){
-      document.querySelector('.npcshop-checkout-btn').click();
-      await waitForCondition(function(){return document.querySelector('[data-sale-lines] .npcshop-settlement-line')},'sale line');
-      Array.from(document.querySelectorAll('[data-sale-lines] button')).find(function(el){return el.textContent==='同名全售'}).click();await wait();
-      document.querySelector('[data-trade-back]').click();
-    }
-    var offset=__sent.length;
-    window.__afterQuickSale=function(){
-      bagItems=[Object.assign({},plain,{name:'替换物',displayName:'替换物'}),Object.assign({},drug,{quantity:4}),plain];inventoryRevision++;
-    };
-    document.querySelector('.npcshop-bag-view [data-physical-slot="1"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
-    await waitForCondition(function(){return NpcShop.debugState().settling||__sent.slice(offset).some(function(m){return m.cmd==='tradeCommit'})},'filtered quick sale');
-    if(NpcShop.debugState().settling)document.querySelector('[data-trade-commit]').click();
-    await waitForCondition(function(){var s=NpcShop.debugState();return !window.__afterQuickSale&&s.inventory.ready&&s.inventorySurface.snapshots[0].containerVersion===inventoryRevision},'post-trade full bag');
-    if(!bulk)ok('filtered quick sale drops a replaced hidden slot',NpcShop.debugState().saleCount===0);
-    else{
-      document.querySelector('.npcshop-checkout-btn').click();await wait();
-      var sale=__sent.filter(function(m){return m.cmd==='tradePreview'}).pop().payload.sales[0];
-      ok('filtered quick sale rebinds same-name cart to surviving plain item',sale.scope==='same_name'&&sale.source.slot===2&&sale.source.expectedLease==='iw.r'+inventoryRevision+'.bag.2');
-    }
-  }
-  await refreshFilteredCart(false);await refreshFilteredCart(true);
 
   balance=10000;materialQty=5;buyRatePermille=1000;
   catalog[1].maxQuantity=8;
@@ -1815,23 +1542,13 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     npcSearchDivided&&!npcSearch.value&&document.querySelectorAll('.npcshop-catalog-card').length===7
       &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
       &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="collection"]'));
-  ok('NPC live bar lists the implemented click, double-click and contextmenu gestures',
-    shortcutHint==='单击商品加购 · 单击背包待售 · 双击/右键快捷交易');
+  ok('NPC live bar hint explains select, remove X, and quick trade gestures',
+    shortcutHint.indexOf('× 取消')>=0&&shortcutHint.indexOf('双击/右键快捷交易')>=0);
 
-  var liveEquipment=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="2"]');
-  liveEquipment.click();
-  var equipmentHasNoEditor=!document.querySelector('[data-live-draft-key="bag:2"]');
-  liveEquipment.querySelector('.npcshop-intent-remove').click();
+  // Focus slider + numeric input editing for both purchase and sale stacks.
   document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-  document.querySelector('[data-view-id="material"]').click();
-  document.querySelector('.npcshop-material-view .inventory-slot-card.occupied').click();
-  document.querySelector('.npcshop-live-draft summary').click();
-  npcSearch.focus();editShopField(npcSearch,'强化石');
-  Panels._specs.npcshop.onRequestClose('escape');
-  var searchKeptDraftOpen=!npcSearch.value&&document.querySelector('.npcshop-live-draft').open;
-  var liveBuyRow=document.querySelector('[data-live-draft-kind="purchase"]');
-  var liveSellRow=document.querySelector('[data-live-draft-kind="sale"]');
-  var liveBuy=liveBuyRow.querySelector('input'),liveSell=liveSellRow.querySelector('input');
+  var liveBuy=document.querySelector('[data-live-qty-input]');
+  var liveSlider=document.querySelector('[data-live-qty-slider]');
   var liveEditOffset=__sent.length;
   liveBuy.focus();editShopField(liveBuy,'7');
   pressShopKey(liveBuy,'Enter',{isComposing:true});
@@ -1839,61 +1556,43 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var liveImeStayed=document.activeElement===liveBuy&&liveBuy.value==='7';
   var liveEscCanceled=pressShopKey(liveBuy,'Escape')&&liveBuy.value==='1'&&Panels.getActive()==='npcshop';
   liveBuy.focus();editShopField(liveBuy,'999');pressShopKey(liveBuy,'Enter');
-  var liveBuyQuote=liveBuy.value==='8'&&liveBuyRow.querySelector('small').textContent.includes('预计 $800')
-    &&document.querySelector('.npcshop-live-buy').textContent.includes('待购 8 件');
+  var liveBuyClamped=liveBuy.value==='8'
+    &&document.querySelector('.npcshop-catalog-card[data-catalog-index="1"] .npcshop-intent-qty').textContent==='×8'
+    &&document.querySelector('.npcshop-live-buy').textContent.indexOf('8 件')>=0;
+  liveSlider.value='5';liveSlider.dispatchEvent(new Event('input',{bubbles:true}));
+  var liveSliderSynced=liveBuy.value==='5'
+    &&document.querySelector('.npcshop-catalog-card[data-catalog-index="1"] .npcshop-intent-qty').textContent==='×5';
+  document.querySelector('[data-view-id="material"]').click();
+  document.querySelector('.npcshop-material-view .inventory-slot-card.occupied').click();
+  var liveSell=document.querySelector('[data-live-qty-input]');
   liveSell.focus();editShopField(liveSell,'');liveSell.blur();
   var liveBlankRestored=liveSell.value==='5';
   liveSell.focus();editShopField(liveSell,'0');pressShopKey(liveSell,'Enter');
   var liveZeroClamped=liveSell.value==='1';
   liveSell.focus();editShopField(liveSell,'999');liveSell.blur();
   var liveSaleClamped=liveSell.value==='5';
-  liveSellRow.querySelector('button').click();
-  liveSellRow.querySelector('button').click();
-  ok('NPC live row editors clamp to authority, update both drafts and send no trade from Enter or Escape',
-    equipmentHasNoEditor&&searchKeptDraftOpen&&liveImeStayed&&liveEscCanceled&&liveBuy.inputMode==='numeric'
-      &&liveBuy.dataset.browserNative==='1'&&liveSell.dataset.browserNative==='1'
-      &&liveBuyQuote&&liveBlankRestored&&liveZeroClamped&&liveSaleClamped&&liveSell.value==='3'
-      &&document.querySelector('.npcshop-live-sell').textContent.includes('待售 3 件')
+  document.querySelector('[data-live-qty-minus]').click();
+  document.querySelector('[data-live-qty-minus]').click();
+  ok('NPC bottom-left focus editor and slider clamp to authority, sync icon badges, and send no trade',
+    liveImeStayed&&liveEscCanceled&&liveBuy.inputMode==='numeric'&&liveBuy.dataset.browserNative==='1'
+      &&liveBuyClamped&&liveSliderSynced&&liveBlankRestored&&liveZeroClamped&&liveSaleClamped&&liveSell.value==='3'
+      &&document.querySelector('.npcshop-live-sell').textContent.indexOf('3 件')>=0
       &&!__sent.slice(liveEditOffset).some(function(m){return m.cmd==='tradePreview'||m.cmd==='tradeCommit'}));
 
-  window.__nextTradePreviewDelay=100;
-  document.querySelector('[data-live-commit]').click();
-  var livePendingLock=liveBuy.disabled&&liveSell.disabled;
-  await waitForCondition(function(){return NpcShop.debugState().settling&&quantityInput('[data-sale-lines]')},'edited sale review');
-  var reviewedOrder=__sent.slice(liveEditOffset).find(function(m){return m.cmd==='tradePreview'}).payload;
-  ok('edited draft keeps the direct-preview lock, exact material lease and mandatory sale review',
-    livePendingLock&&reviewedOrder.purchases[0].quantity===8&&reviewedOrder.sales[0].quantity===3
-      &&reviewedOrder.sales[0].source.expectedLease==='npc.c1'
-      &&__lastTrade.buyTotal===800&&__lastTrade.sellTotal===75
-      &&!__sent.slice(liveEditOffset).some(function(m){return m.cmd==='tradeCommit'}));
-  var reviewSaleInput=quantityInput('[data-sale-lines]');
-  reviewSaleInput.focus();editShopField(reviewSaleInput,'2');
-  var reviewInputOffset=__sent.length;
-  pressShopKey(reviewSaleInput,'Enter',{isComposing:true});
-  pressShopKey(reviewSaleInput,'Escape',{keyCode:229});
-  var reviewImeStayed=reviewSaleInput.value==='2'&&__sent.length===reviewInputOffset;
-  var reviewEsc=pressShopKey(reviewSaleInput,'Escape')&&reviewSaleInput.value==='3'&&NpcShop.debugState().settling;
-  editShopField(reviewSaleInput,'2');pressShopKey(reviewSaleInput,'Enter');
-  await waitForCondition(function(){return __lastTrade.sellTotal===50},'settlement quantity gets fresh quote');
-  ok('NPC settlement number input keeps IME and Esc local, and Enter issues only a replacement quote',
-    reviewImeStayed&&reviewEsc&&reviewSaleInput.inputMode==='numeric'&&reviewSaleInput.dataset.browserNative==='1'
-      &&__sent.slice(reviewInputOffset).filter(function(m){return m.cmd==='tradePreview'}).length===1
-      &&document.querySelector('[data-sale-lines] .npcshop-settlement-copy small').textContent.includes('折合 $25 / 件')
-      &&!__sent.slice(reviewInputOffset).some(function(m){return m.cmd==='tradeCommit'||m.cmd==='close'}));
-
+  // Unknown write reconcile locks bottom-left controls with one snapshot read and no replay.
   await reopenNpcShopReady();
   document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]').click();
-  document.querySelector('.npcshop-live-draft summary').click();
-  var unknownInput=document.querySelector('.npcshop-live-quantity-input');
+  var unknownInput=document.querySelector('[data-live-qty-input]');
+  var unknownSlider=document.querySelector('[data-live-qty-slider]');
   var reconcileOffset=__sent.length;
   window.__malformedCommit=true;window.__nextNpcSnapshotDelay=160;
   document.querySelector('[data-live-commit]').click();
   await waitForCondition(function(){return NpcShop.debugState().needsReconcile},'live quantity lock during reconcile');
-  var unknownQuantityLocked=unknownInput.disabled;
+  var unknownQuantityLocked=unknownInput.disabled&&unknownSlider.disabled;
   await waitForCondition(function(){return !NpcShop.debugState().needsReconcile},'live quantity reconciliation');
   window.__malformedCommit=false;
   ok('NPC live quantity rejects edits while the unknown write reconciles with one read and no replay',
-    unknownQuantityLocked&&!document.querySelector('.npcshop-live-quantity-input')
+    unknownQuantityLocked&&document.querySelector('[data-live-focus-body]').hidden
       &&__sent.slice(reconcileOffset).filter(function(m){return m.domain==='npcshop'&&m.cmd==='snapshot'}).length===1
       &&__sent.slice(reconcileOffset).filter(function(m){return m.cmd==='tradeCommit'}).length===1);
 

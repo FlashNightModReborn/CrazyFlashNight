@@ -66,23 +66,19 @@
     state._initDifficulty = '';     // initData.difficulty（来自 stage-select 重定向）→ enter 时回传 AS2
     // batch preview 缓存：panel open 时并发抽当前卡片集，结果按 cardIdx 落 cache。
     // grid 摘要 + 右栏 preview 共用同一份 cache。WYSIWYG: 用户在目录上看到的对手 = enter 时实际打到的人。
-    // AS2 端有镜像缓存 _root._arenaLineupCache（同 cardIdx 索引），handleEnter 按 cardIndex 取出 commit。
+    // Host 冻结 roster；纯佣兵 AS2 缓存同时绑定 calibratedRosterId，cardIndex 不再单独证明身份。
     state._previewCache = {};       // cardIdx → opponents[]（成功时填入）
     // P2（P0 裁决 3）：pending 记录从裸 reqId 升级为隔离三元组 {reqId, mode, cardKey, gen}——
     // 模式 + 稳定卡 ID + session/generation 任一漂移，迟到回包即丢弃（见 requestPreviewForCard）。
     state._previewPending = {};     // cardIdx → {reqId, mode, cardKey, gen}（dedup：pending 中不重发）
     state._previewGen = {};         // cardIdx → 单调递增 generation（每次强制重抽 +1）
     state._previewError = {};       // cardIdx → error string（失败 → 摘要显示"加载失败 ↻"）
-    // ── 元战队 / 混编 roster 混入（M2 / 堕落模式雏形）──
-    // 每卡每次抽取先决定种类（merc / monster / mixed）。roster 类走 web 本地采样（无 AS2 preview 往返），
-    // enter 时把采样小队作为 roster 下发 AS2（commitRoster 生成兵种阵容）。
-    // 数据源 window.ArenaMetaRosters（arena-meta-rosters.js，由 derive-arena-meta-teams.js 派生）；
-    // factions 用于按势力拆兵种单体兜底采样，teams 用于怪物组 / 混编优先复用真实关卡组合。
-    // 未载入（如 QA harness）时 sampleMonsterSquad 恒返回 null → 全卡 merc，旧行为不变。
-    state._cardKind = {};       // cardIdx → 'merc' | 'monster' | 'mixed'
-    state._monsterSquad = {};   // cardIdx → { faction, opponents:[{name,level,type,spritename,isMonster:true}] }
-    state._knownEnemies = {};   // spritename → true；来自 AS2 snapshot 的 killStats.byType
-    state._knownEnemyCount = 0;
+    // 每张卡只缓存 Host 冻结计划身份；阵容显示复用 _previewCache，不存第二份 roster。
+    state._previewPlan = {};        // cardIdx → {calibratedRosterId,generation,kind,faction,source}
+    state._snapshotRequest = '';
+    state._enterUnknown = false;    // timeout/DeliveryUnknown 不能由刷新或关窗消除
+    state._enterRequest = null;     // 精确在途 enter 的迟到终态回包跨 UI 退休保留
+    state._knownEnemyCount = 0;     // 只读调试摘要；不参与自动采样/合法性判断
     state._customMatch = null;  // 定制赛：赛程代码解析状态
     state._customRun = null;    // 定制赛 P2：后台 single-case 运行状态
     state._customResult = null; // 定制赛结算回开 initData 摘要
@@ -185,12 +181,34 @@
             invalid_schedule: '赛程代码无效，请检查格式。',
             invalid_payload: '操作参数无效，请重试。',
             stale_authority: '悬赏列表已更新，请重新打开。',
-            stale_calibrated_roster: '标定阵容已更新，请重新抽取。',
+            blood_tier_locked: '该档次尚未解锁，请先积累竞技场胜场。',
+            stale_calibrated_roster: '阵容已更新，请重新抽取。',
+            stale_arena_plan: '阵容已失效，请重新抽取后签约。',
+            stale_arena_session: '角色或存档已变化，请重新打开竞技场。',
+            stale_preview: '预览已失效，请重新获取阵容。',
+            automatic_roster_required: '阵容尚未就绪，请重新获取后签约。',
+            automatic_roster_override: '阵容与签约计划不一致，请重新获取阵容。',
+            no_roster_candidates: '当前没有已解锁的可用阵容，请提升解锁进度或选择其他挑战。',
+            arena_enter_pending: '上一份合约仍在确认中，请勿重复签约。',
+            arena_enter_unknown: '入场结果待确认，请勿重复提交。',
+            invalid_plan_identity: '签约计划已失效，请重新获取阵容。',
+            preview_expired: '阵容预览已过期，请重新获取阵容。',
+            roster_unit_unavailable: '当前资源包缺少阵容单位，请更新完整资源包。',
+            roster_unit_locked: '对手解锁状态已变化，请重新获取阵容。',
+            roster_unit_protected: '当前阵容包含受保护单位，请重新获取挑战。',
+            roster_merc_unavailable: '佣兵资料暂不可用，请重新获取阵容或更新完整资源包。',
+            stage_state_changed: '场景状态已变化，请回到基地后重新发起挑战。',
+            unknown_or_out_of_band_roster_unit: '对手不在当前挑战的合法阵容中，请重新抽取。',
+            unknown_mercenary: '佣兵资料已变化，请重新获取阵容。',
+            wrong_faction_unit: '对手与挑战势力不一致，请重新获取阵容。',
+            unknown_enemy: '对手尚未解锁，请先在关卡中击败对应敌人。',
             authority_snapshot_required: '竞技场数据尚未就绪，请稍后重试。',
             not_found: '未找到目标挑战或委托。',
             stage_loader_unavailable: '竞技场场景尚未就绪，请稍后重试。',
             stage_transition_unavailable: '当前无法切换至竞技场，请稍后重试。',
             stage_info_missing: '竞技场配置未就绪，请稍后重试。',
+            stage_load_failed: '竞技场加载失败。',
+            stage_transition_failed: '未能进入竞技场。',
             escalation_pool_empty: '该势力暂无可用对手，请重新抽取。',
             escalation_pool_unknown: '该势力对手池未就绪，请重新抽取。'
         };

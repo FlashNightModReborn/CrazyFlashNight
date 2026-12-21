@@ -684,6 +684,18 @@ _root.联弹系统.横向拖尾联弹初始化 = function (clip:MovieClip):Void
  * 纵向联弹（机枪式扫射，逐帧补弹）
  * ===================================================================== */
 
+// #532 同层枪口已经在目标内部。首个真实单元先在枪口参加一次正常队列，
+// 仍消耗本帧的补弹累计、年龄和原有随机数。下次更新起沿枪轴推进。
+// 不增加队列次数，不平移父弹，不在此挑选目标或调用结算。
+_root.联弹系统.纵向枪口首帧 = function(group:ChainGroup):Void {
+    var regular:Function = _root.联弹系统.纵向联弹更新;
+    group.update = regular;
+    var advance:Number = group.axialAdvance;
+    group.axialAdvance = 0;
+    regular(group);
+    group.axialAdvance = advance;
+};
+
 _root.联弹系统.纵向联弹更新 = function(group:ChainGroup):Void {
     var area:MovieClip = group.area;
     var parentMC:MovieClip = group.bullet;
@@ -693,7 +705,7 @@ _root.联弹系统.纵向联弹更新 = function(group:ChainGroup):Void {
         parentMC.removeMovieClip();
         return;
     }
-    var A:Number = parentMC.xmov * group.运动方向系数;   // 带方向轴速（X/Y 推进共用；u.sin/u.cos 为生成时缓存）
+    var A:Number = group.verticalGun ? group.axialAdvance : parentMC.xmov * group.运动方向系数;
     if (group.nativeGroupOwned) {
         var filling:Boolean = group.count < countTotal;
         ChainUnitManager.beginNativeStep(group, A, filling);
@@ -807,7 +819,13 @@ _root.联弹系统.纵向联弹更新 = function(group:ChainGroup):Void {
 
                 group.count++;
             }
-            if (halfPierce != null) parentMC.霰弹值 += n;
+            // 首次补弹恰逢出生时，枪口尚无可插值的行程。只在这一次把位置噪声
+        // 收回到真实枪口；保留每个单元的方向散射和随机流。试点总数最多五。
+        if (A == 0 && group.verticalGun && parentMC.__tacticalDepth.birthContact === true) {
+            for (j = list.length - 1; j > 0; j--) list[j].x = 0;
+            x_min = x_max = 0;
+        }
+        if (halfPierce != null) parentMC.霰弹值 += n;
         }
         group.补弹累计 = acc - n * D;
         group.aggregateSafe = 0;
@@ -861,6 +879,7 @@ _root.联弹系统.纵向联弹组装 = function(group:ChainGroup):Void {
     group.最小盒宽 = group.盒x * -2;
     group.原始坐标x = b._x;
     group.原始坐标y = b._y;
+    if (group.isObject && b.baseAsset == "纵向机枪联弹") group.bindVerticalGun();
     // ⚠ 时序考古同 横向联弹组装：area 载入晚于 xmov 赋值，生产行为就是条件值，勿改常量
     group.运动方向系数 = b.xmov < 0 ? -1 : 1;
     group.子弹种类 = b.子弹种类.split("-")[1];

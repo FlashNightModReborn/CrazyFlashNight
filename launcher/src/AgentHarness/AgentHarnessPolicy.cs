@@ -35,6 +35,11 @@ namespace CF7Launcher.AgentHarness
         internal bool AllowHeadlessFallback { get; private set; }
         internal int HeadlessSceneFallbackDelayMs { get; private set; }
         internal bool IsolatedRuntimeCandidate { get; private set; }
+        internal Func<int, int, int> ArenaPreviewRandom { get; private set; }
+        internal string ArenaFixtureSlot { get; private set; }
+        internal bool AllowsArenaLogicProbe(string request) =>
+            request == "1" && IsolatedRuntimeCandidate && AllowHeadlessFallback
+            && ArenaPreviewRandom != null && UseArenaSample(ArenaFixtureSlot, ArenaFixtureSlot);
         internal JObject RuntimeIdentity { get; private set; }
 
         internal string MutexName => "Local\\CF7ME_AgentHarness_"
@@ -43,6 +48,29 @@ namespace CF7Launcher.AgentHarness
         internal static bool IsValidAgentSlot(string slot)
         {
             return !string.IsNullOrEmpty(slot) && AgentSlotRegex.IsMatch(slot);
+        }
+
+        // The human acceptance window must retain real keyboard focus. It is a normal
+        // isolated launch, never a shared harness pipe or a change to player preferences.
+        internal static string ArenaAcceptanceSlot(bool isolatedInteractive, string requested)
+        {
+            return isolatedInteractive && IsValidAgentSlot(requested)
+                && CF7Launcher.Save.SaveSlotKey.IsValid(requested)
+                && Regex.IsMatch(requested, @"\Acf7_agent_cfn520_(fixed|normal)_[0-9a-f]{8}\z")
+                ? requested : null;
+        }
+
+        internal static bool UseArenaSample(string requested, string launched)
+        {
+            return requested != null && requested == launched
+                && requested.StartsWith("cf7_agent_cfn520_fixed_", StringComparison.Ordinal)
+                && ArenaAcceptanceSlot(true, requested) != null;
+        }
+
+        internal static Func<int, int, int> ArenaBatch110()
+        {
+            var random = new Random(110);
+            return (min, max) => random.Next(min, max + 1);
         }
 
         internal static AgentHarnessPolicy Parse(
@@ -116,6 +144,20 @@ namespace CF7Launcher.AgentHarness
             if (headlessDelayMs > 10000) headlessDelayMs = 10000;
 
             JObject identityObj = BuildRuntimeIdentity(isolatedRuntimeCandidate);
+            Func<int, int, int> arenaRandom = null;
+            string fixtureSlot = null;
+            if (cfg.TryGetValue("arenaFixture", out JToken fixture))
+            {
+                // Local candidate harness only. The real snapshot, unlocks and all twelve
+                // preview requests still run. No roster or economic fields are injected.
+                if (!isolatedRuntimeCandidate || fixture.Type != JTokenType.String
+                    || fixture.Value<string>() != "rank10-reserves-v1")
+                    throw new InvalidOperationException("Unsupported Arena fixture or non-isolated runtime.");
+                fixtureSlot = cfg.Value<string>("arenaFixtureSlot");
+                if (!UseArenaSample(fixtureSlot, fixtureSlot) || (autoStartSlot != null && autoStartSlot != fixtureSlot))
+                    throw new InvalidOperationException("Arena fixture requires its own exact isolated test slot.");
+                arenaRandom = ArenaBatch110();
+            }
 
             return new AgentHarnessPolicy
             {
@@ -128,6 +170,8 @@ namespace CF7Launcher.AgentHarness
                 AllowHeadlessFallback = allowHeadless,
                 HeadlessSceneFallbackDelayMs = headlessDelayMs,
                 IsolatedRuntimeCandidate = isolatedRuntimeCandidate,
+                ArenaPreviewRandom = arenaRandom,
+                ArenaFixtureSlot = fixtureSlot,
                 RuntimeIdentity = identityObj
             };
         }

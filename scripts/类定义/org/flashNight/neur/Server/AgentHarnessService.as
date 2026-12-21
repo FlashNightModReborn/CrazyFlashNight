@@ -300,6 +300,22 @@ class org.flashNight.neur.Server.AgentHarnessService {
             };
             // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
             if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
+                // 最多四发，仅复制独立的标量记录；同一发后续穿刺不改已返回的快照。
+                var history:Array=hero.__scopeShotHistory;
+                // 连射测量窗口内不重复序列化四发历史，松开主攻后再取样。
+                if (history!=null && (_heldMask & 16)==0) {
+                    var shots:Array=[];
+                    for (var shotIndex:Number=0; shotIndex<history.length; shotIndex++) {
+                        var source:Object=history[shotIndex], row:Object={};
+                        for (var field:String in source) {
+                            var value=source[field];
+                            if (typeof value=="boolean" || typeof value=="string"
+                                    || (typeof value=="number" && isFinite(value))) row[field]=value;
+                        }
+                        shots.push(row);
+                    }
+                    heroObj.scopeShots=shots;
+                }
                 var pose:Object = hero.man.__gunPoseProbe;
                 var aim:Object = hero.__tacticalAimSession;
                 heroObj.gunPose = {
@@ -437,6 +453,21 @@ class org.flashNight.neur.Server.AgentHarnessService {
         };
 
         // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
+        // 仅响应已绑定的验收槽快照。只读战斗计数，绝不导出机密阵容或逐帧扫描场景。
+        if (_bound && gw != null && isBoundHarnessSlot(snap.slot) && snap.slot.indexOf("cf7_agent_cfn520_") == 0) {
+            var rosterState:Object = _root.角斗场roster状态;
+            if (rosterState != undefined && rosterState.阵容 instanceof Array
+                    && typeof _root.角斗场roster当前活体数 == "function") {
+                snap.arena = {
+                    total:rosterState.阵容.length,
+                    spawned:rosterState.已生成数,
+                    pending:rosterState.阵容.length - rosterState.待刷索引,
+                    alive:_root.角斗场roster当前活体数(),
+                    blocked:rosterState.生成受阻 === true,
+                    victoryFrozen:org.flashNight.arki.scene.WaveSpawner.instance.finishRequirement === _root.角斗场roster判胜冻结值
+                };
+            }
+        }
         var ledger:Object = gw.__waveSpawnLedger;
         if (_bound && ledger != null && ledger.open === true && ledger.observe === true
                 && ledger.identity === gw.__stageReturnWorldIdentity) {
@@ -579,6 +610,26 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 targetZ: tz,
                 deadlineFrame: _navDeadlineFrame
             });
+            return;
+        }
+        // Fixed scene previews for the bound agent slot. No user path, scene
+        // progression, rewards, arbitrary commands or special input policy.
+        if (act == "preview_cutscene") {
+            var sample:String = String(params.target);
+            var samplePath:String = null;
+            if (org.flashNight.arki.scene.CutsceneService.isMotionMovie(sample)) {
+                samplePath = "flashswf/movies/" + sample + ".swf";
+            }
+            if (sample == "general") samplePath = "flashswf/movies/movie_gk_21_5.swf";
+            if (sample == "rock") samplePath = "flashswf/movies/movie_gk_15_5.swf";
+            if (sample == "glitch" || sample == "glitch_live") samplePath = "flashswf/movies/故障转场.swf";
+            if (samplePath == null || params.expectedSlot !== _boundSlot || _root.savePath !== _boundSlot
+                    || hero == null || _root._webPanelPauseLease != undefined) {
+                sendResponse(reqId, "world_act", false, "preview_rejected", null);
+                return;
+            }
+            _root.最上层加载外部动画(samplePath, sample != "glitch_live");
+            sendResponse(reqId, "world_act", true, "", { act:act, sample:sample, frame:now });
             return;
         }
         if (act == "configure_book_debug") {

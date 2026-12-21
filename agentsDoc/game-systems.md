@@ -126,7 +126,17 @@
 
 ### 过场暂停与结束清理
 
-`_root.最上层加载外部动画(path, pause)` 把暂停需求交给 `arki/scene/CutsceneService.as`。进场、通关和 StageEvent 都传入 XML 的 Pause 语义；不得在装载后另裸写暂停。服务在首帧执行前取得 `PauseManager.leaseLegacyAnimation`，并兼容服务中登记的旧素材首帧暂停。只要动画、对白、其他界面或奖励提交中任一暂停责任尚未结束，游戏保持暂停；最后恢复此前的业务基值。手动暂停使用 `PauseManager.set(value, "manual")`，普通 lease 在受管动画以外保留原裸写契约。
+**独立影片与透明过场（#43，关联 #526）**。军阀前线基地第三图拾取“资料”时，`StageEvent` 只识别该 Pickup 的 `Animation.Film=frontline-record`。拾取仍按原流程完成。`CutsceneService` 以 `stage_film` 暂停本场。Host 校验连接、场景和播放编号，经 `stage-film` 面板播放固定的 `flashswf/movies/前线基地过场动画_AS3.swf`。它是 Animate 2024 直接导出的 674 帧 AVM2 时间轴。旧同名视频封装 SWF 和 MP4 不参与播放。
+
+影片接受当前互动键、Enter、Esc 和点击跳过，忽略重复按键。AS2 在获准播放后申请音乐暂停，结束或取消时按原请求释放，保留手动暂停或后续新曲。首帧通知只表示渲染开始。自然结束要同时满足 674 帧和文档根已停。失败、跳过、换场、连接或心跳丢失同样清理播放实例。Host 关闭匹配面板后发 `stageFilmClosed`，AS2 按场景和编号收回本片租约。旧宿主拒绝时安全略过。
+
+**透明层**。仅登记的 16 个精确路径使用 stage-motion。现役关卡 XML 对应其中 15 个，另一个 movie_gk_24_1 可隔离预览。动画和改键提示绘入现有 NativeHud 的最上层，覆盖普通 UI、HUD 和对白。透明区域露出下层。暂停时只拦住画面覆盖区和提示区域，AVP 另保留底部跳过按钮。对白活动时优先处理对白。非暂停故障转场不拦世界操作。FakeStageClear 保持原 Flash 路径。
+
+AS2 控制暂停、跳过、教学提示、换场及按片长兜底。AVM1 运行在现有 WebView2 的隔离子页里，不能直接写游戏根。Host 通过共享缓冲接收预乘透明帧，按原时间轴的舞台坐标显示。复用消息通道，播放时不打开面板或新增焦点对象。首帧前拒绝或初始化失败可交回旧壳，已呈现后不重播。
+
+实现、测试、媒体约束见 [过场运行说明](../tools/stage-motion/README.md)。日志按 `stage_motion_presented`、`stage_motion_closed` 以及 `stage_film_presented`、`stage_film_closed` 核实。与 U12 的换场遮罩各自独立。
+
+`_root.最上层加载外部动画(path, pause)` 把暂停需求交给 `arki/scene/CutsceneService.as`。进场、通关和 StageEvent 都传入 XML 的 Pause 语义；不得在装载后另裸写暂停。旧壳路径在首帧执行前取得 `PauseManager.leaseLegacyAnimation`，并兼容服务中登记的旧素材首帧暂停。只要动画、对白、其他界面或奖励提交中任一暂停责任尚未结束，游戏保持暂停；最后恢复此前的业务基值。手动暂停使用 `PauseManager.set(value, "manual")`，普通 lease 在受管动画以外保留原裸写契约。
 
 受管素材和空外壳都使用不复用的实际实例名；原中文壳成员作为别名继续提供给旧调用方。卸载后保留 native 名称的 MC 不能继续持有会话标记，也不能同名重建后继续装载。动画根实例与空外壳交换深度，保留素材原有父级和显示层级；结束时还原外壳并移除旧片。完成、自行卸载、替换、加载失败和 SceneChanged 均进入幂等清理。根上的逐帧观察者兼容丢失 onUnload 与同路径父层重建；会话身份使用普通对象，异步回调显式携带该身份。清理期间继续保护旧 onUnload 裸写，下一根帧释放动画责任。用不复用的外壳实际实例名确认层级归属，重建后不允许旧片调整新壳深度；原壳迟到删除导致中文别名丢失时，从仍存活的独占外壳恢复别名。修理大学章节继续使用自身 book_chapter 暂停责任；未登记且未请求暂停的素材沿用原挂载路径。现有动画 SWF 无需逐一重编，逻辑只发布 asLoader。
 

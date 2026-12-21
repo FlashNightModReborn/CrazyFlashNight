@@ -1,0 +1,96 @@
+{
+  "suite": "arena-unit-catalog-input-closure-guard",
+  "passed": true,
+  "node": "v24.24.0",
+  "source": "/workspace/scratch/7be894583c51/CrazyFlashNight",
+  "productionFilesUnchanged": true,
+  "copiedFiles": {
+    "tools/derive-arena-unit-catalog.js": {
+      "sha256": "ea1b210574dd9c7ca1ecdb3e2f8d99716ee6a39ebffb15617fb5d6326ba2b360",
+      "bytes": 7041,
+      "mtimeNs": 1797779565258146980
+    },
+    "tools/lib/arena-portrait-routing.js": {
+      "sha256": "d8b5302371e3dd408de89801c9d5162f1b7f0478cf8e037026d7c040a4375d19",
+      "bytes": 9115,
+      "mtimeNs": 1797777901909418359
+    },
+    "tools/lib/arena-faction-rules.js": {
+      "sha256": "eb7c414f3b7b15803b7f57d274ec1e23384a76e4fdbad66816802333fac6285e",
+      "bytes": 12515,
+      "mtimeNs": 1797777901909418359
+    },
+    "data/units/units.json": {
+      "sha256": "644b4330de6cc164b220245a1b1045774c1a93471e368ccf79c92cdd163dc609",
+      "bytes": 185705,
+      "mtimeNs": 1797777890218616397
+    },
+    "launcher/web/assets/dressup/manifest.json": {
+      "sha256": "e3d2ff6f24e8c21bd635e0e863e7d31064fc609f0ecf09fdedddf988057643d5",
+      "bytes": 4932241,
+      "mtimeNs": 1797777892271935018
+    },
+    "launcher/web/modules/arena-unit-catalog.js": {
+      "sha256": "7ee751c334e9d4b28ad22ad6ec6ca81ff5a33a7b334f4156b4ed51e2bf2dafdf",
+      "bytes": 117348,
+      "mtimeNs": 1797779465204663801
+    }
+  },
+  "cases": [
+    {
+      "case": "missing-arts",
+      "command": [
+        "node",
+        "tools/derive-arena-unit-catalog.js",
+        "--check"
+      ],
+      "cwd": "/workspace/scratch/7be894583c51/CFN-520-evidence/unit-catalog-input-guard/missing-arts",
+      "exitCode": 1,
+      "expectedGuardMessage": "requires flashswf/arts XML sources",
+      "guardMessageObserved": true,
+      "outputBefore": {
+        "sha256": "7ee751c334e9d4b28ad22ad6ec6ca81ff5a33a7b334f4156b4ed51e2bf2dafdf",
+        "bytes": 117348,
+        "mtimeNs": 1797779465204663801
+      },
+      "outputAfter": {
+        "sha256": "7ee751c334e9d4b28ad22ad6ec6ca81ff5a33a7b334f4156b4ed51e2bf2dafdf",
+        "bytes": 117348,
+        "mtimeNs": 1797779465204663801
+      },
+      "outputBytesAndMtimeUnchanged": true,
+      "allCopiedInputHashesUnchanged": true,
+      "sourceCopiesExact": true,
+      "log": "missing-arts.log",
+      "passed": true
+    },
+    {
+      "case": "empty-arts",
+      "command": [
+        "node",
+        "tools/derive-arena-unit-catalog.js",
+        "--check"
+      ],
+      "cwd": "/workspace/scratch/7be894583c51/CFN-520-evidence/unit-catalog-input-guard/empty-arts",
+      "exitCode": 1,
+      "expectedGuardMessage": "cannot derive phases from an empty arts XML closure",
+      "guardMessageObserved": true,
+      "outputBefore": {
+        "sha256": "7ee751c334e9d4b28ad22ad6ec6ca81ff5a33a7b334f4156b4ed51e2bf2dafdf",
+        "bytes": 117348,
+        "mtimeNs": 1797779465204663801
+      },
+      "outputAfter": {
+        "sha256": "7ee751c334e9d4b28ad22ad6ec6ca81ff5a33a7b334f4156b4ed51e2bf2dafdf",
+        "bytes": 117348,
+        "mtimeNs": 1797779465204663801
+      },
+      "outputBytesAndMtimeUnchanged": true,
+      "allCopiedInputHashesUnchanged": true,
+      "sourceCopiesExact": true,
+      "log": "empty-arts.log",
+      "passed": true
+    }
+  ],
+  "scope": "Real unmodified generator and real imports/data/output copied into isolated fixture roots. No SWF or real save execution. --check must fail before normalization when arts is absent or has no XML."
+}

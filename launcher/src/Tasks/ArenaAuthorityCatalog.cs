@@ -13,8 +13,8 @@ namespace CF7Launcher.Tasks
 {
     /// <summary>
     /// P5 竞技场权威目录。标准/隐藏挑战只读 data/arena/arena_config.xml；
-    /// 势力阵容与手作标定分别只读 meta_teams.json / arena_factions.json。
-    /// Web 只选择 cardId/roster，经济、表达式与爬升池均由本类生成。
+    /// 源关卡组合/势力纯化池读 meta_teams.json，势力规则与精确标定各读独立目录。
+    /// Web 只引用 cardId/calibratedRosterId，经济、自动阵容与爬升池均由 Host 冻结。
     /// </summary>
     internal sealed class ArenaAuthorityCatalog
     {
@@ -28,39 +28,34 @@ namespace CF7Launcher.Tasks
         private readonly List<HiddenDefinition> _hidden;
         private readonly Dictionary<string, FactionDefinition> _factions;
         private readonly Dictionary<string, List<UnitDefinition>> _rosters;
-        private readonly Dictionary<string, List<UnitDefinition>> _unitsByType;
-        private readonly Dictionary<string, int> _mercenaryLevels;
+        private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
+        private readonly HashSet<string> _noahTypes;
         private readonly List<CalibratedRosterDefinition> _calibratedRosters;
+        private readonly List<ProgressionTierDefinition> _progression;
+        private readonly int _hiddenUnlockTier;
 
         private ArenaAuthorityCatalog(
             List<TierDefinition> tiers,
             List<HiddenDefinition> hidden,
             Dictionary<string, FactionDefinition> factions,
             Dictionary<string, List<UnitDefinition>> rosters,
-            Dictionary<string, int> mercenaryLevels,
             List<CalibratedRosterDefinition> calibratedRosters,
-            string sourceDigest)
+            List<ProgressionTierDefinition> progression,
+            int hiddenUnlockTier,
+            HashSet<string> noahTypes,
+            string sourceDigest,
+            ArenaAutomaticRosterPlanner automaticPlanner)
         {
             _tiers = tiers;
             _hidden = hidden;
             _factions = factions;
             _rosters = rosters;
-            _mercenaryLevels = mercenaryLevels;
             _calibratedRosters = calibratedRosters;
+            _progression = progression;
+            _hiddenUnlockTier = hiddenUnlockTier;
             SourceDigest = sourceDigest;
-            _unitsByType = new Dictionary<string, List<UnitDefinition>>(StringComparer.Ordinal);
-            foreach (List<UnitDefinition> roster in rosters.Values)
-            {
-                foreach (UnitDefinition unit in roster)
-                {
-                    if (!_unitsByType.TryGetValue(unit.Type, out List<UnitDefinition> entries))
-                    {
-                        entries = new List<UnitDefinition>();
-                        _unitsByType.Add(unit.Type, entries);
-                    }
-                    entries.Add(unit);
-                }
-            }
+            _automaticPlanner = automaticPlanner;
+            _noahTypes = noahTypes;
         }
 
         internal string SourceDigest { get; }
@@ -82,12 +77,12 @@ namespace CF7Launcher.Tasks
             byte[] calibratedRostersBytes = ReadRequiredBytes(calibratedRostersPath);
             byte[] unitsBytes = ReadRequiredBytes(unitsPath);
 
-            ParseXml(xmlBytes, out List<TierDefinition> tiers, out List<HiddenDefinition> hidden);
-            ParseTeams(teamsBytes,
-                out Dictionary<string, List<UnitDefinition>> rosters,
-                out Dictionary<string, int> mercenaryLevels);
+            ParseXml(xmlBytes, out List<TierDefinition> tiers, out List<HiddenDefinition> hidden,
+                out List<ProgressionTierDefinition> progression, out int hiddenUnlockTier);
+            ParseTeams(teamsBytes, out Dictionary<string, List<UnitDefinition>> rosters);
             Dictionary<string, FactionDefinition> factions = ParseFactions(factionsBytes, rosters);
             HashSet<string> knownUnitIdentities = ParseUnitIdentities(unitsBytes);
+            HashSet<string> noahTypes = ParseNoahTypes(unitsBytes);
             List<CalibratedRosterDefinition> calibratedRosters = ParseCalibratedRosters(
                 calibratedRostersBytes,
                 tiers,
@@ -98,15 +93,20 @@ namespace CF7Launcher.Tasks
                 hidden,
                 factions,
                 rosters,
-                mercenaryLevels,
                 calibratedRosters,
-                digest);
+                progression,
+                hiddenUnlockTier,
+                noahTypes,
+                digest,
+                new ArenaAutomaticRosterPlanner(ParseObject(teamsBytes, "meta_teams.json"),
+                    JArray.Parse(Encoding.UTF8.GetString(unitsBytes).TrimStart('\uFEFF'))));
         }
 
         internal ArenaAuthoritySession CreateSession(
             int playerLevel,
             IEnumerable<string> knownEnemies,
-            Func<int, int, int> randomInclusive = null)
+            Func<int, int, int> randomInclusive = null,
+            int bloodWins = 0)
         {
             Func<int, int, int> random = randomInclusive ?? SecureRandomInclusive;
             var known = new HashSet<string>(StringComparer.Ordinal);
@@ -174,7 +174,8 @@ namespace CF7Launcher.Tasks
                     ? null
                     : new HashSet<string>(meta.Units, StringComparer.Ordinal);
                 List<UnitDefinition> units = allUnits
-                    .Where(unit => (whitelist == null || whitelist.Contains(unit.Type))
+                    .Where(unit => !_noahTypes.Contains(unit.Type)
+                        && (whitelist == null || whitelist.Contains(unit.Type))
                         && (meta.DefaultUnlocked || unit.IsHumanoidTemplate || known.Contains(unit.SpriteName)))
                     .ToList();
                 if (units.Count == 0) continue;
@@ -230,8 +231,12 @@ namespace CF7Launcher.Tasks
                 cards,
                 calibratedRosters,
                 known,
-                _unitsByType,
-                _mercenaryLevels);
+                _automaticPlanner,
+                random,
+                _noahTypes,
+                _progression,
+                _hiddenUnlockTier,
+                bloodWins);
         }
 
         private int FindPlayerTier(int playerLevel)
@@ -352,7 +357,9 @@ namespace CF7Launcher.Tasks
         private static void ParseXml(
             byte[] bytes,
             out List<TierDefinition> tiers,
-            out List<HiddenDefinition> hidden)
+            out List<HiddenDefinition> hidden,
+            out List<ProgressionTierDefinition> progression,
+            out int hiddenUnlockTier)
         {
             XDocument document;
             try
@@ -417,12 +424,33 @@ namespace CF7Launcher.Tasks
                 }
                 hidden.Add(item);
             }
+
+            XElement progressionElement = root.Element("Progression")
+                ?? throw new InvalidDataException("arena_config.xml Progression is required.");
+            hiddenUnlockTier = PositiveIntAttribute(progressionElement, "hiddenUnlockTier");
+            progression = new List<ProgressionTierDefinition>();
+            foreach (XElement element in progressionElement.Elements("Tier"))
+            {
+                var tier = new ProgressionTierDefinition
+                {
+                    Index = PositiveIntAttribute(element, "index"),
+                    RequiredWins = NonNegativeIntAttribute(element, "requiredWins")
+                };
+                if (tier.Index != progression.Count + 1
+                        || (progression.Count == 0 && tier.RequiredWins != 0)
+                        || (progression.Count > 0 && tier.RequiredWins < progression[^1].RequiredWins))
+                {
+                    throw new InvalidDataException("Invalid arena blood progression tier: " + tier.Index);
+                }
+                progression.Add(tier);
+            }
+            if (progression.Count != 5 || hiddenUnlockTier > progression.Count)
+                throw new InvalidDataException("Arena blood progression must contain five tiers and a valid hidden unlock tier.");
         }
 
         private static void ParseTeams(
             byte[] bytes,
-            out Dictionary<string, List<UnitDefinition>> rosters,
-            out Dictionary<string, int> mercenaryLevels)
+            out Dictionary<string, List<UnitDefinition>> rosters)
         {
             JObject root = ParseObject(bytes, "meta_teams.json");
             JObject rosterObject = root["rosters"] as JObject
@@ -463,22 +491,7 @@ namespace CF7Launcher.Tasks
             }
             if (rosters.Count == 0) throw new InvalidDataException("meta_teams.json contains no rosters.");
 
-            JArray mercenaries = root["mercenaries"] as JArray
-                ?? throw new InvalidDataException("meta_teams.json mercenaries array is required.");
-            mercenaryLevels = new Dictionary<string, int>(StringComparer.Ordinal);
-            var ambiguousMercenaryIds = new HashSet<string>(StringComparer.Ordinal);
-            foreach (JToken token in mercenaries)
-            {
-                if (token is not JObject item) throw new InvalidDataException("Mercenary entry must be an object.");
-                string id = RequiredScalarId(item, "id");
-                int level = PositiveInt(item, "level");
-                if (ambiguousMercenaryIds.Contains(id)) continue;
-                if (!mercenaryLevels.TryAdd(id, level))
-                {
-                    mercenaryLevels.Remove(id);
-                    ambiguousMercenaryIds.Add(id);
-                }
-            }
+
         }
 
         private static Dictionary<string, FactionDefinition> ParseFactions(
@@ -710,6 +723,20 @@ namespace CF7Launcher.Tasks
             return result;
         }
 
+        private static HashSet<string> ParseNoahTypes(byte[] bytes)
+        {
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JToken token in JArray.Parse(Encoding.UTF8.GetString(bytes)))
+            {
+                if (token is not JObject item) continue;
+                string key = item.Value<string>("key") ?? "";
+                if (key.StartsWith("诺亚.", StringComparison.Ordinal)
+                        || key.StartsWith("大学.诺亚", StringComparison.Ordinal))
+                    result.Add("兵种" + NonNegativeInt(item, "id").ToString(CultureInfo.InvariantCulture));
+            }
+            return result;
+        }
+
         internal static string ComputeCatalogHash(JObject root)
         {
             JObject clone = (JObject)root.DeepClone();
@@ -811,6 +838,16 @@ namespace CF7Launcher.Tasks
             return value;
         }
 
+        private static int NonNegativeIntAttribute(XElement element, string name)
+        {
+            if (!int.TryParse(RequiredAttribute(element, name), NumberStyles.None, CultureInfo.InvariantCulture, out int value)
+                    || value < 0)
+            {
+                throw new InvalidDataException("Arena XML attribute must be a non-negative integer: " + name);
+            }
+            return value;
+        }
+
         private static decimal PositiveDecimalAttribute(XElement element, string name)
         {
             if (!decimal.TryParse(RequiredAttribute(element, name), NumberStyles.AllowDecimalPoint,
@@ -834,16 +871,6 @@ namespace CF7Launcher.Tasks
             if (token?.Type != JTokenType.String || string.IsNullOrWhiteSpace(token.Value<string>()))
                 throw new InvalidDataException("Arena JSON string is required: " + name);
             return token.Value<string>();
-        }
-
-        private static string RequiredScalarId(JObject item, string name)
-        {
-            JToken token = item[name];
-            if (token == null || (token.Type != JTokenType.String && token.Type != JTokenType.Integer))
-                throw new InvalidDataException("Arena JSON scalar id is required: " + name);
-            string value = Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture);
-            if (string.IsNullOrWhiteSpace(value)) throw new InvalidDataException("Arena JSON id is blank: " + name);
-            return value;
         }
 
         private static int PositiveInt(JObject item, string name)
@@ -883,6 +910,12 @@ namespace CF7Launcher.Tasks
             internal decimal EconomyMultiplier;
         }
 
+        internal sealed class ProgressionTierDefinition
+        {
+            internal int Index;
+            internal int RequiredWins;
+        }
+
         private sealed class FactionDefinition
         {
             internal string DisplayName;
@@ -904,18 +937,7 @@ namespace CF7Launcher.Tasks
             internal JArray CanonicalRoster;
             internal string[] RequiredKnownEnemies;
 
-            internal JObject ToSnapshot(string scopedId, string scopedCardId)
-            {
-                return new JObject
-                {
-                    ["id"] = scopedId,
-                    ["cardId"] = scopedCardId,
-                    ["displayName"] = DisplayName,
-                    ["equivalentLevel"] = EquivalentLevel,
-                    ["assignmentBasis"] = AssignmentBasis,
-                    ["members"] = Members.DeepClone()
-                };
-            }
+
         }
 
         internal sealed class UnitDefinition
@@ -935,18 +957,26 @@ namespace CF7Launcher.Tasks
     {
         private const int MaximumRosterEntries = 12;
         private readonly Dictionary<string, ArenaAuthorityCard> _cards;
-        private readonly Dictionary<string, ArenaAuthorityCatalog.CalibratedRosterDefinition> _calibratedRosters;
+        private readonly Dictionary<string, ArenaFrozenPlan> _plans = new Dictionary<string, ArenaFrozenPlan>(StringComparer.Ordinal);
         private readonly HashSet<string> _knownEnemies;
-        private readonly Dictionary<string, List<ArenaAuthorityCatalog.UnitDefinition>> _unitsByType;
-        private readonly Dictionary<string, int> _mercenaryLevels;
+        private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
+        private readonly Func<int, int, int> _random;
+        private readonly HashSet<string> _noahTypes;
+        private readonly IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> _progression;
+        private readonly int _hiddenUnlockTier;
+        private readonly int _bloodWins;
 
         internal ArenaAuthoritySession(
             string sourceDigest,
             IEnumerable<ArenaAuthorityCard> cards,
             IEnumerable<ArenaAuthorityCatalog.CalibratedRosterDefinition> calibratedRosters,
             HashSet<string> knownEnemies,
-            Dictionary<string, List<ArenaAuthorityCatalog.UnitDefinition>> unitsByType,
-            Dictionary<string, int> mercenaryLevels)
+            ArenaAutomaticRosterPlanner automaticPlanner,
+            Func<int, int, int> random,
+            HashSet<string> noahTypes,
+            IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> progression,
+            int hiddenUnlockTier,
+            int bloodWins)
         {
             SourceDigest = sourceDigest;
             SessionId = Guid.NewGuid().ToString("N");
@@ -955,12 +985,15 @@ namespace CF7Launcher.Tasks
                 card => ScopeCardId(card.Id),
                 StringComparer.Ordinal);
             CalibratedRosters = calibratedRosters.ToList();
-            _calibratedRosters = CalibratedRosters.ToDictionary(
-                roster => ScopeCalibratedRosterId(roster.Id),
-                StringComparer.Ordinal);
+
             _knownEnemies = knownEnemies;
-            _unitsByType = unitsByType;
-            _mercenaryLevels = mercenaryLevels;
+            _automaticPlanner = automaticPlanner;
+            _random = random;
+            _automaticPlanner.AssignRoles(Cards, random);
+            _noahTypes = noahTypes;
+            _progression = progression;
+            _hiddenUnlockTier = hiddenUnlockTier;
+            _bloodWins = bloodWins;
         }
 
         internal string SourceDigest { get; }
@@ -976,7 +1009,12 @@ namespace CF7Launcher.Tasks
                 ["source"] = ArenaAuthorityCatalog.SourceDescription,
                 ["sourceDigest"] = SourceDigest,
                 ["cards"] = new JArray(Cards.Select(ToSessionCardSnapshot)),
-                ["calibratedRosters"] = new JArray(CalibratedRosters.Select(ToSessionCalibratedRosterSnapshot))
+                ["bloodTiers"] = new JArray(_progression.Select(tier => new JObject
+                {
+                    ["index"] = tier.Index,
+                    ["requiredWins"] = tier.RequiredWins
+                })),
+                ["bloodHiddenUnlockTier"] = _hiddenUnlockTier
             };
         }
 
@@ -987,21 +1025,9 @@ namespace CF7Launcher.Tasks
             return snapshot;
         }
 
-        private JObject ToSessionCalibratedRosterSnapshot(ArenaAuthorityCatalog.CalibratedRosterDefinition roster)
-        {
-            return roster.ToSnapshot(
-                ScopeCalibratedRosterId(roster.Id),
-                ScopeCardId(roster.TierId));
-        }
-
         private string ScopeCardId(string authorityId)
         {
             return SessionId + ":" + authorityId;
-        }
-
-        private string ScopeCalibratedRosterId(string authorityId)
-        {
-            return SessionId + ":calibrated:" + authorityId;
         }
 
         internal bool TryGetCard(string cardId, out ArenaAuthorityCard card)
@@ -1010,203 +1036,92 @@ namespace CF7Launcher.Tasks
             return !string.IsNullOrWhiteSpace(cardId) && _cards.TryGetValue(cardId, out card);
         }
 
-        internal bool TryResolveCalibratedRoster(
-            string calibratedRosterId,
-            ArenaAuthorityCard card,
-            out JArray roster,
-            out string error)
+        internal bool IsBloodCardUnlocked(ArenaAuthorityCard card)
         {
-            roster = null;
+            if (card == null || (card.Mode != "standard" && card.Mode != "hidden")) return true;
+            if (card.Mode == "hidden")
+                return _bloodWins >= _progression[_hiddenUnlockTier - 1].RequiredWins;
+            int tier = (card.Index + 1) / 2;
+            return tier >= 1 && tier <= _progression.Count
+                && _bloodWins >= _progression[tier - 1].RequiredWins;
+        }
+
+        internal bool TryCreatePlan(ArenaAuthorityCard card, int generation, out ArenaFrozenPlan plan, out string error)
+        {
+            plan = null;
             error = null;
-            if (card == null || card.Mode != "standard")
+            if (generation < 0 || card == null) { error = "stale_arena_plan"; return false; }
+            if (_plans.TryGetValue(card.Id, out ArenaFrozenPlan previous) && generation <= previous.Generation)
+            { error = "stale_arena_plan"; return false; }
+            // Reserve the generation even when no candidate exists. Older late requests cannot revive it.
+            string id = SessionId + ":calibrated:" + card.Id + ":" + generation.ToString(CultureInfo.InvariantCulture);
+            ArenaRosterSelection selection = _automaticPlanner.Select(card, CalibratedRosters, _knownEnemies, _random);
+            if (selection == null)
             {
-                error = "calibrated_roster_not_supported";
+                plan = new ArenaFrozenPlan(id, generation, card,
+                    new ArenaRosterSelection("mixed", "", "unavailable", new JArray(), null)) { Ready = false };
+                _plans[card.Id] = plan;
+                error = "no_roster_candidates";
                 return false;
             }
-            if (string.IsNullOrWhiteSpace(calibratedRosterId)
-                    || !_calibratedRosters.TryGetValue(calibratedRosterId, out ArenaAuthorityCatalog.CalibratedRosterDefinition definition))
-            {
-                error = "stale_calibrated_roster";
-                return false;
-            }
-            if (!string.Equals(definition.TierId, card.Id, StringComparison.Ordinal))
-            {
-                error = "wrong_calibrated_roster_tier";
-                return false;
-            }
-            roster = (JArray)definition.CanonicalRoster.DeepClone();
+            plan = new ArenaFrozenPlan(id, generation, card, selection);
+            _plans[card.Id] = plan;
             return true;
         }
 
-        internal bool TrySanitizeRoster(
-            JToken rosterToken,
-            ArenaAuthorityCard card,
-            bool customPve,
-            out JArray roster,
-            out string error)
+        internal bool IsCurrentPlan(ArenaFrozenPlan plan)
+        {
+            return plan != null && _plans.TryGetValue(plan.Card.Id, out ArenaFrozenPlan current) && ReferenceEquals(current, plan);
+        }
+
+        internal bool TryResolvePlan(string id, int generation, ArenaAuthorityCard card, out ArenaFrozenPlan plan, out string error)
+        {
+            plan = null;
+            error = "stale_arena_plan";
+            if (card == null || !_plans.TryGetValue(card.Id, out ArenaFrozenPlan current)
+                || current.Id != id || current.Generation != generation || !current.Ready || current.Consumed) return false;
+            plan = current;
+            error = null;
+            return true;
+        }
+
+        // Raw input remains available only to explicit hand-authored, zero-reward custom PVE.
+        // Automatic source provenance is decided once by the planner, then referenced by its frozen ID.
+        internal bool TrySanitizeRoster(JToken rosterToken, ArenaAuthorityCard card, bool customPve,
+            out JArray roster, out string error)
         {
             roster = null;
             error = null;
-            if (rosterToken == null || rosterToken.Type == JTokenType.Null)
-            {
-                if (card != null && (card.Mode == "hidden" || card.Mode == "fallen"))
-                {
-                    error = "roster_required";
-                    return false;
-                }
-                return true;
-            }
+            if (!customPve || card != null) { error = "automatic_roster_required"; return false; }
             if (rosterToken is not JArray source || source.Count == 0 || source.Count > MaximumRosterEntries)
-            {
-                error = "invalid_roster";
-                return false;
-            }
-
+            { error = "invalid_roster"; return false; }
             var output = new JArray();
-            int humanoidCount = 0;
-            int nonHumanCount = 0;
-            bool allowUnknown = (card != null && card.Mode == "fallen" && card.DefaultUnlocked);
-            var spriteCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (JToken token in source)
             {
-                if (token is not JObject item || item.ToString(Formatting.None).Length > 8192)
-                {
-                    error = "invalid_roster";
-                    return false;
-                }
-                string kind = item.Value<string>("kind") ?? string.Empty;
-                if (kind == "merc" || item["mercId"] != null)
-                {
-                    if (customPve || card == null || (card.Mode != "standard" && card.Mode != "hidden"))
-                    {
-                        error = "invalid_roster";
-                        return false;
-                    }
-                    string mercId = ScalarId(item["mercId"]);
-                    if (mercId == null || !_mercenaryLevels.TryGetValue(mercId, out int mercLevel))
-                    {
-                        error = "unknown_mercenary";
-                        return false;
-                    }
-                    int requestedLevel = ReadPositiveInt(item["level"]);
-                    if (requestedLevel != mercLevel)
-                    {
-                        error = "invalid_roster_level";
-                        return false;
-                    }
-                    output.Add(new JObject
-                    {
-                        ["kind"] = "merc",
-                        ["mercId"] = mercId,
-                        ["level"] = mercLevel
-                    });
-                    humanoidCount++;
-                    continue;
-                }
-
+                if (token is not JObject item || item.ToString(Formatting.None).Length > 8192
+                    || item["mercId"] != null || item.Value<string>("kind") == "merc")
+                { error = "invalid_roster"; return false; }
                 string type = item.Value<string>("type");
                 int level = ReadPositiveInt(item["level"]);
-                if (string.IsNullOrWhiteSpace(type) || level < 1 || level > 1000)
-                {
-                    error = "invalid_roster";
-                    return false;
-                }
+                if (string.IsNullOrWhiteSpace(type) || level > 1000 || level < 1)
+                { error = "invalid_roster"; return false; }
+                if (_noahTypes.Contains(type)) { error = "roster_unit_unavailable"; return false; }
                 JToken parameters = item["Parameters"] ?? item["parameters"] ?? item["参数"];
                 if (parameters?.Type == JTokenType.Null) parameters = null;
                 if (parameters != null && parameters.Type != JTokenType.Object)
-                {
-                    error = "invalid_roster_parameters";
-                    return false;
-                }
-                ArenaAuthorityCatalog.UnitDefinition matchedUnit = null;
-                if (!customPve && !TryResolveKnownUnit(type, level, parameters, allowUnknown, out matchedUnit))
-                {
-                    error = "unknown_or_out_of_band_roster_unit";
-                    return false;
-                }
-                if (card != null && card.Mode == "fallen" && !card.AllowedTypes.Contains(type))
-                {
-                    error = "wrong_faction_unit";
-                    return false;
-                }
-                if (card != null && card.Mode == "fallen" && matchedUnit != null
-                        && card.MaxPerWaveBySprite != null)
-                {
-                    string spriteKey = string.IsNullOrEmpty(matchedUnit.SpriteName)
-                        ? matchedUnit.Type
-                        : matchedUnit.SpriteName;
-                    if (card.MaxPerWaveBySprite.TryGetValue(spriteKey, out int spriteCap))
-                    {
-                        int nextCount = spriteCounts.TryGetValue(spriteKey, out int prevCount)
-                            ? prevCount + 1
-                            : 1;
-                        if (nextCount > spriteCap)
-                        {
-                            error = "exceeds_unit_max_per_wave";
-                            return false;
-                        }
-                        spriteCounts[spriteKey] = nextCount;
-                    }
-                }
+                { error = "invalid_roster_parameters"; return false; }
                 var clean = new JObject { ["type"] = type, ["level"] = level };
-                if (parameters != null)
-                {
-                    clean["Parameters"] = parameters.DeepClone();
-                }
+                if (parameters != null) clean["Parameters"] = parameters.DeepClone();
                 output.Add(clean);
-                if (!customPve && matchedUnit.IsHumanoidTemplate) humanoidCount++;
-                else nonHumanCount++;
-            }
-            if (card != null && card.Mode == "fallen" && output.Count != card.OpponentCount)
-            {
-                error = "invalid_roster_count";
-                return false;
-            }
-            if (card != null && card.RequiresMixedRoster
-                    && (humanoidCount == 0 || nonHumanCount == 0))
-            {
-                error = "invalid_mixed_roster";
-                return false;
             }
             roster = output;
             return true;
         }
 
-        private bool TryResolveKnownUnit(
-            string type,
-            int level,
-            JToken parameters,
-            bool allowUnknown,
-            out ArenaAuthorityCatalog.UnitDefinition matched)
-        {
-            matched = null;
-            if (!_unitsByType.TryGetValue(type, out List<ArenaAuthorityCatalog.UnitDefinition> entries))
-                return false;
-            matched = entries.FirstOrDefault(unit =>
-                (allowUnknown || unit.IsHumanoidTemplate || _knownEnemies.Contains(unit.SpriteName))
-                && level >= unit.MinLevel && level <= unit.MaxLevel
-                && ParametersEqual(unit.Parameters, parameters));
-            return matched != null;
-        }
-
-        private static bool ParametersEqual(JObject expected, JToken actual)
-        {
-            if (expected == null) return actual == null;
-            return actual != null && JToken.DeepEquals(expected, actual);
-        }
-
-        private static string ScalarId(JToken token)
-        {
-            if (token == null || (token.Type != JTokenType.String && token.Type != JTokenType.Integer)) return null;
-            string value = Convert.ToString(((JValue)token).Value, CultureInfo.InvariantCulture);
-            return string.IsNullOrWhiteSpace(value) ? null : value;
-        }
-
         private static int ReadPositiveInt(JToken token)
         {
             return token?.Type == JTokenType.Integer && token.Value<long>() >= 1 && token.Value<long>() <= int.MaxValue
-                ? token.Value<int>()
-                : -1;
+                ? token.Value<int>() : -1;
         }
     }
 
@@ -1216,6 +1131,7 @@ namespace CF7Launcher.Tasks
 
         internal string Id { get; private set; }
         internal string Mode { get; private set; }
+        internal string StandardRole { get; set; }
         internal int Index { get; private set; }
         internal int PreviewIndex { get; private set; }
         internal int LevelMin { get; private set; }
@@ -1346,6 +1262,7 @@ namespace CF7Launcher.Tasks
                 ["reward"] = Reward,
                 ["expr"] = Expression
             };
+            if (Mode == "standard") result["standardRole"] = StandardRole;
             if (Index > 0) result["index"] = Index;
             if (Mode == "standard" || Mode == "hidden") result["previewIndex"] = PreviewIndex;
             if (Mode == "hidden")

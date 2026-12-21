@@ -10,7 +10,7 @@ const eq=(a,b,m)=>{checks++;assert.deepEqual(a,b,m);};
 function setup(kind,mirror,mutant){
  const e=(kind==='cowboy'?cowboy:persistent).environment(mutant),{c,rt}=e;
  if(kind==='cowboy')rt.load(BASE+'arki/unit/Action/Shoot/GunRigPolicy.as');
- for(const f of ['arki/scene/StageReturnFlow.as','arki/unit/UnitUtil.as','arki/unit/Action/Shoot/TacticalAimController.as'])rt.load(BASE+f);
+ for(const f of ['arki/scene/StageReturnFlow.as','arki/unit/UnitUtil.as','arki/unit/Action/Shoot/AimPointResolver.as','arki/unit/Action/Shoot/TacticalAimController.as'])rt.load(BASE+f);
  const world=e.clip('gameworld',null);c._root.gameworld=world;world.__combatAdmitted=true;
  c.ShootCore={isPresentationControlled(){return false;},cleanup(){}};
  c.ServerManager={instance:{sampleWorldAim(owner,w,out){c.polls++;out.x=mirror?-400:400;out.y=-65;return c.valid;},revokeWorldAim(){c.revoked++;}}};
@@ -49,6 +49,39 @@ function elbowSide([s,e,w]){
  return Math.sign((w.tx-s.tx)*(e.ty-s.ty)-(w.ty-s.ty)*(e.tx-s.tx));
 }
 for(const kind of ['cowboy','persistent'])for(const mirror of [false,true]){
+ test(kind+' '+(mirror?'left':'right')+' scope primary mirrors before computing the prepared muzzle',()=>{
+  const {u,c,m,aim,world,tip,xy,pose,dir,skin}=equippedRifle(kind,mirror);
+  u.自瞄中=c.scopeLive=true;u.动作A=true;aim.begin(u);
+  const s=u.__tacticalAimSession;let changes=0;
+  m.子弹属性={子弹种类:'纵向机枪联弹-加强普通子弹'};
+  u.方向改变=d=>{changes++;u.方向=d;u._matrix.a=d==='左'?-1:1;u._xscale=u._matrix.a*100;};
+  world.target._x=-dir*420;
+  pose();eq(changes,0,'pose without primary authorization cannot turn');
+  s.turnToken=m.__gunPoseToken;pose();pose();s.turnToken=null;
+  eq(changes,1);eq(u._matrix.a,-dir);ok(m.__gunPoseProbe.ready&&m.__gunAimBasis.plan);ok(s.point.x>0);
+  const a=xy(tip),d=xy(skin,tip._x+256,tip._y);
+  const bore=Math.atan2(d.y-a.y,-dir*(d.x-a.x)),path=Math.atan2(s.point.worldY-a.y,-dir*(s.point.worldX-a.x));
+  ok(Math.abs(bore-path)*180/Math.PI<0.12,'mirrored muzzle matches target');
+ });
+ test(kind+' '+(mirror?'left':'right')+' M134 selected area and post-pose muzzle agree',()=>{
+  const {u,c,m,aim,world,tip,xy,pose,dir,skin}=equippedRifle(kind,mirror);
+  // things/LIBRARY/1.枪械相关/长枪/枪-长枪-M134.xml, frame 1.
+  tip._x=tip._matrix.tx=320.5;tip._y=tip._matrix.ty=38.25;
+  u.自瞄中=c.scopeLive=true;u.动作A=true;aim.begin(u);
+  m.子弹属性={子弹种类:'纵向机枪联弹-加强普通子弹'};
+  const s=u.__tacticalAimSession,t=world.target;
+  let reads=0;
+  Object.assign(t,{_x:dir*210,_y:220,Z轴坐标:220,area:{getRect(w){
+   eq(w,world);reads++;return {xMin:mirror?-265:224,xMax:mirror?-224:265,yMin:161,yMax:221};
+  }}});
+  pose();
+  eq(reads,1,'one live box per preparation');ok(m.__gunPoseProbe.ready);
+  eq([s.point.worldX,s.point.worldY,s.point.worldZ],[dir*228,165,220]);
+  const a=xy(tip),d=xy(skin,tip._x+256,tip._y);
+  const bore=Math.atan2(d.y-a.y,dir*(d.x-a.x)),path=Math.atan2(165-a.y,228-dir*a.x);
+  ok(Math.abs(bore-path)*180/Math.PI<0.12,'prepared barrel follows the corrected point');
+  if(kind==='persistent')ok(a.y>u.Z轴坐标,'fixture produces a low tip after preparation');
+ });
  test(kind+' '+(mirror?'left':'right')+' automatic facing, deadband and keyboard/scope ownership',()=>{
   const {c,u,m,pose,world}=setup(kind,mirror),aim=c.TacticalAimController,dir=mirror?-1:1;
   let x=dir*400,turn=2,trigger=0,changes=0;

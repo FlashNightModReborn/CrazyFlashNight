@@ -122,11 +122,13 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.NormalBulletLifecycle
 
         // 非近战子弹的Y轴检测
         if (target._y > Z轴坐标) {
-            return true;
+            // #525 仅低枪口半穿首帧在移动前做这次检查。弹组已验证首步能出地面，
+            // 且交点以前不允许接触。保留下面的原 X/Z 地图检查和移动后的正常退场。
+            var group = target.chainGroup;
+            if (group == null || !(group.gunEntry > 0) || group.halfPierce == null
+                    || group.halfPierce.started || target._x != target.shootX
+                    || target._y != target.shootY || Z轴坐标 != target.shootZ) return true;
         } 
-        // 精确碰撞检测
-        else {
-            return _root.collisionLayer.hitTest(target._x, Z轴坐标, true);
-        }
+        return _root.collisionLayer.hitTest(target._x, Z轴坐标, true);
     }    
 }

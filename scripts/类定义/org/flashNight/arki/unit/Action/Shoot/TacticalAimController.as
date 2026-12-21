@@ -3,6 +3,7 @@ import org.flashNight.arki.unit.UnitUtil;
 import org.flashNight.arki.unit.Action.Shoot.ShootCore;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 import org.flashNight.arki.unit.Action.Shoot.GunRigPolicy;
+import org.flashNight.arki.unit.Action.Shoot.AimPointResolver;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 import org.flashNight.neur.Server.ServerManager;
 
@@ -41,8 +42,14 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
             axis:{}, mouth:{}, manualValid:false, hoverName:null,
             sampleCount:0, projectionCount:0, lastReason:"begin"};
         unit.__tacticalAimSession = session;
-        // 仅给本次目镜实例盖普通对象身份；不修改共享准星的控制脚本或攻击目标。
-        if (reticle!=null) reticle.__tacticalAimSession = session;
+        // 只给本次主动目镜分配临时结果。两个试点可在当前会话独立关闭。
+        if (reticle!=null) {
+            session.lockPoint={};
+            session.constrainPoint=true;
+            session.clipLowMuzzle=true;
+            session.placeScopeReticle=placeScopeReticle;
+            reticle.__tacticalAimSession = session;
+        }
         session.trigger=session.secondary=session.mouseFacing=false;
         session.mouseEquipped=equipped(unit);
         if (session.mouseEquipped) unit.__tacticalMouseAim=true;
@@ -89,8 +96,38 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         var px:Number = Number(target._x);
         var py:Number = Number(target._y) - height;
         var pz:Number = Number(target.Z轴坐标);
-        if ((px - px) != 0 || (py - py) != 0 || (pz - pz) != 0) return false;
         out.worldX = px; out.worldY = py; out.worldZ = pz;
+        return (px - px) == 0 && (py - py) == 0 && (pz - pz) == 0;
+    }
+
+    /** 准星、姿态和出射共用同一规则。不同回调之间目标或 area 可在同一帧换代。
+     * 只借用会话内的数值容器，不跨回调复用几何，不把引用放进弹道。 */
+    public static function scopePoint(unit:Object, target:MovieClip, props:Object, firing:Boolean):Object {
+        var session:Object=unit.__tacticalAimSession;
+        if (session==null || session.scope==null || !unit.自瞄中 || unit.攻击模式!="长枪"
+                || unit._name!=_root.控制目标 || !(unit.hp>0) || target==null || !(target.hp>0)
+                || _root.gameworld.__stageReturnWorldIdentity!==session.world
+                || unit.自瞄特效==null || unit.自瞄特效.__tacticalAimSession!==session
+                || unit.buffManager.getBuffById(BUFF_ID)!==session.scope) return null;
+        if (props==null && unit.man!=null) props=unit.man.子弹属性;
+        if (props==null || props.固定枪口方向===true || isFinite(props.fixedRotation)) return null;
+        var kind:String=props.子弹种类;
+        if (kind==null || (kind!="普通子弹" && kind!="加强普通子弹" && kind!="穿刺子弹"
+                && kind!="次级穿刺子弹" && kind.indexOf("纵向机枪联弹-")!=0)) return null;
+        var out:Object=session.lockPoint;
+        var valid:Boolean=targetPoint(target,out);
+        out.legacyX=out.worldX; out.legacyY=out.worldY;
+        if (session.constrainPoint) valid=AimPointResolver.constrain(target,out,firing ? props : null);
+        else { out.adjusted=false; out.atMuzzle=false; }
+        return valid ? out : null;
+    }
+
+    public static function placeScopeReticle(unit:Object, reticle:MovieClip, target:MovieClip):Boolean {
+        if (unit==null || reticle==null || unit.自瞄特效!==reticle) return false;
+        var point:Object=scopePoint(unit,target,null);
+        if (point==null) return false;
+        reticle._x=point.worldX;
+        reticle._y=point.worldY;
         return true;
     }
 
@@ -196,7 +233,7 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
     }
 
     /** 返回 man-local x/y，并保留独立的世界目标和目标 Z。 */
-    public static function samplePoint(unit:Object, man:Object, slot:String, out:Object, poseOnly:Boolean):Boolean {
+    public static function samplePoint(unit:Object, man:Object, slot:String, out:Object, poseOnly:Boolean, manualOnly:Boolean):Boolean {
         var session:Object = eligible(unit, man, slot);
         if (session == null) return false;
         session.sampleCount++;
@@ -260,10 +297,37 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         }
         if (!session.manualValid) {
             session.trigger=session.secondary=false;
-            if (session.scope==null || unit.攻击模式!="长枪") {session.lastReason="keyboard";return false;}
+            // 开火前的手动探测不消费自动点。交给本发实际弹种处理，避免重复取框。
+            if (manualOnly || session.scope==null || unit.攻击模式!="长枪") {session.lastReason="keyboard";return false;}
             target = _root.gameworld[unit.攻击目标];
-            if (!targetPoint(target, out)) { session.lastReason = "no-target"; return false; }
+            var lock:Object=scopePoint(unit,target,null);
+            if (lock!=null) {
+                out.worldX=lock.worldX; out.worldY=lock.worldY; out.worldZ=lock.worldZ;
+            } else if (!targetPoint(target, out)) { session.lastReason = "no-target"; return false; }
             out.source = "scope-auto";
+            // #530 在世界到 man 的转换之前翻面。只看本次已选目标，角色中线两侧各留 8。
+            // 原点和修正点分居两侧时不翻，避免贴身偏心框或后坐导致反复转向。
+            if (session.turnToken!=null && session.turnToken===man.__gunPoseToken
+                    && poseOnly && unit.动作A && unit.__borrowedLongGunShot==null
+                    && !unit.锁定方向 && !unit.飞行浮空 && !man.reloadFrameControlRequest
+                    && man.子弹属性!=null && man.子弹属性.固定枪口方向!==true && !isFinite(man.子弹属性.fixedRotation)
+                    && typeof unit.方向改变=="function") {
+                var sign:Number=unit.方向=="左" ? -1 : 1;
+                if ((target._x-unit._x)*sign < -8 && (out.worldX-unit._x)*sign < 0) {
+                    var side:String=sign==1 ? "左" : "右";
+                    var identity:Object=target.dispatcher;
+                    unit.方向改变(side);
+                    // 转向若触发换人、换枪或换靶，准备事务须在扣弹之前作废。
+                    if (unit.方向!=side || unit.__tacticalAimSession!==session || !unit.动作A
+                            || man.__gunPoseToken!==session.turnToken || session.turnToken.retired
+                            || _root.gameworld[unit.攻击目标]!==target || target.dispatcher!==identity || !(target.hp>0)
+                            || eligible(unit,man,slot)!==session) {
+                        session.turnToken=null;
+                        session.lastReason="scope-turn-stale";
+                        return false;
+                    }
+                }
+            }
         }
         // 锁向或未启用自动转身时不向背后投射手动弹道。U 的原有弹道另行计算。
         var forward:Number = unit.方向 == "左" ? -1 : 1;
@@ -380,6 +444,49 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         if (!GunPoseMath.aimAngle(angle, basis.pivotX, basis.pivotY, out.x, out.y,
                 basis.boreOffset, basis.bindBoreAngle, basis.minAngle, basis.maxAngle)) return NaN;
         return angle.angle;
+    }
+
+    // #532 只消费发射前同一次枪焰采样。轴向判据可供别的技能复用，出生策略仅归此主攻。
+    public static function finishScopeShot(unit:Object, token:Object, weapon:Object, tip:MovieClip,
+            props:Object, probe:Object):Void {
+        var s:Object=unit.__tacticalAimSession, man:Object=unit.man;
+        var basis:Object=man.__gunAimBasis;
+        if (s==null || token==null || token.retired || man.__gunPoseToken!==token
+                || s.poseToken!==token || s.mode!="长枪" || unit.攻击模式!="长枪"
+                || weapon==null || s.weapon!==weapon || unit.长枪!==weapon
+                || basis==null || !basis.valid || basis.token!==token || basis.item!==weapon || basis.plan==null
+                || tip==null || man.枪.枪.装扮.枪口位置!==tip
+                || unit.__borrowedLongGunShot!=null || !unit.动作A || !unit.自瞄中
+                || s.scope==null || s.point.source!="scope-auto" || s.manualValid
+                || s.mouth.x!==props.shootX || s.mouth.y!==props.shootY) return;
+        var ax:Number=s.axis.x-props.shootX, ay:Number=s.axis.y-props.shootY;
+        var vx:Number=props.速度X, vy:Number=props.速度Y;
+        var side:Number=AimPointResolver.axialSide(ax,ay,vx,vy);
+        var depth:Object=props.__tacticalDepth;
+        if (probe!=null) {
+            probe.axisX=ax; probe.axisY=ay; probe.side=side;
+            probe.preparedSide=AimPointResolver.axialSide(ax,ay,probe.px-props.shootX,probe.py-props.shootY);
+            probe.finalSide=AimPointResolver.axialSide(ax,ay,probe.fx-props.shootX,probe.fy-props.shootY);
+        }
+        if (depth==null || depth.muzzleCandidate!==true || side!=-1 || weapon.name!="M134"
+                || unit._name!=_root.控制目标 || unit.攻击目标!==depth.targetKey || !(_root.gameworld[depth.targetKey].hp>0)
+                || unit.自瞄特效!==s.reticle || s.reticle.__tacticalAimSession!==s
+                || _root.gameworld.__stageReturnWorldIdentity!==s.world
+                || AimPointResolver.axialSide(ax,ay,vx*depth.frames,vy*depth.frames)!=-1
+                || !(props.霰弹值>1 && props.霰弹值<=5) || !(props.子弹速度>0)
+                || (unit.方向=="左" ? !(ax<0) : !(ax>0))
+                || !((unit.方向=="左" ? -1 : 1)*(s.point.worldX-unit._x)>0)
+                || _root.联弹系统.对象化模板["纵向机枪联弹"]==null) return;
+        // 仍由本发主轴限速，保留原始 X/Y/Z、到达目标层的时间及独立深度步长。
+        // 不改准星/姿态，不重投、不补发；只为真实枪口内的反向解换用枪焰轴。
+        var scale:Number=props.子弹速度/Math.max(Math.abs(ax),Math.abs(ay));
+        vx=ax*scale; vy=ay*scale;
+        if ((vx-vx)!=0 || (vy-vy)!=0 || !(vx*ax+vy*ay>0)) return;
+        props.速度X=vx; props.速度Y=vy;
+        props.ZY比例=Math.abs(vy*depth.frames)>=1 ? depth.step/vy : 0;
+        props.Z偏移=props.shootZ-props.ZY比例*props.shootY;
+        depth.birthContact=true;
+        if (probe!=null) { probe.vx=vx; probe.vy=vy; probe.corrected=true; }
     }
 
     /** xscale mirrors the effect separately, so remove that half-turn from its rotation. */
@@ -532,7 +639,7 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         var offhand:Boolean=slot=="手枪2" && unit.攻击模式=="双枪";
         var sub:Boolean = slot=="长枪副武器" || (offhand && man.__cowboyDualTrigger !== true);
         if (sub && (!session.mouseEquipped || !session.secondary)) return null;
-        if (!samplePoint(unit, man, slot=="长枪副武器" ? "长枪" : slot, out, probeOnly) || !session.manualValid
+        if (!samplePoint(unit, man, slot=="长枪副武器" ? "长枪" : slot, out, probeOnly,true) || !session.manualValid
                 || (session.mouseEquipped && !(sub ? session.secondary : session.trigger))) return null;
         var basis:Object = man.__gunAimBasis;
         if (offhand) basis=basis.second;

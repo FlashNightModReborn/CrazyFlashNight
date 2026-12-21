@@ -18,6 +18,42 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
         return token.primary === unit[token.mode];
     }
 
+    // #503 装备槽可能已写入新物品。先认当前身体，待装扮初始化完成后再比物品身份。
+    private static function ownsReadyBody(unit:MovieClip, token:Object):Boolean {
+        if (token == null || token.retired || token.ready !== true || token.actor !== unit
+                || unit.__persistentGunToken !== token || !eligible(unit)
+                || unit.__stateGotoLabel != "容器" || unit.__stateTransitionJob.callback != null
+                || unit.__stateTransitionJob.gotoLabel != null || !(unit.hp > 0)) return false;
+        var man:MovieClip = unit.man;
+        return man._parent === unit && man._name == "man" && man.__isDynamicMan === true
+            && man.__gunPoseToken === token && man.__persistentGunMode == token.mode
+            && man.getDepth() == 0 && unit.getInstanceAtDepth(0).__gunPoseToken === token;
+    }
+
+    public static function captureEquipmentOwner(unit:MovieClip):Object {
+        var token:Object = unit.__persistentGunToken;
+        if (!ownsReadyBody(unit, token) || unit.攻击模式 != token.mode) return null;
+        return unit.状态 == token.mode + "站立" || unit.状态 == token.mode + "行走" ? token : null;
+    }
+
+    private static function needsEquipmentExit(unit:MovieClip, token:Object):Boolean {
+        if (!ownsReadyBody(unit, token)) return false;
+        var equipped:Boolean = token.mode == "双枪" ? !!(unit.手枪 && unit.手枪2) : !!unit[token.mode];
+        if (!equipped) return unit.攻击模式 == "空手" && unit.状态 == "空手站立";
+        return unit.攻击模式 == token.mode && (unit.状态 == token.mode + "站立" || unit.状态 == token.mode + "行走")
+            && !matches(unit);
+    }
+
+    /** 在完整属性事务的既有出口执行。由状态机统一取消装填、退役与重挂。 */
+    public static function incompatibleEquipmentExit(unit:MovieClip, token:Object):Function {
+        if (!needsEquipmentExit(unit, token)) return null;
+        return function(man:MovieClip, target:MovieClip, interrupted:Boolean):Void {
+            if (target === unit && man.__gunPoseToken === token && PersistentGunMan.needsEquipmentExit(target, token)) {
+                StateTransition.apply(target, target.状态);
+            }
+        };
+    }
+
     public static function enter(unit:MovieClip, mode:String):Boolean {
         if (!eligible(unit) || unit.攻击模式 != mode) return false;
         var profile:Object = PlayerGunPoseProfile.get(mode);

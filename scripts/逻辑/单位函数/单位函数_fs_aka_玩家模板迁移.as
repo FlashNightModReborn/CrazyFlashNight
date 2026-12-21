@@ -192,8 +192,11 @@ _root.刷新人物装扮 = function(目标,属性重建凭据:Object) {
     try {
     var 兵器生命周期:Object = org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle;
     var 旧兵器动作:Object;
+    var 持枪执行:Object = org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan;
+    var 旧持枪归属:Object;
     if (属性重建凭据 != null) {
         旧兵器动作 = 兵器生命周期.captureOrdinaryBladeAction(目标人物);
+        旧持枪归属 = 持枪执行.captureEquipmentOwner(目标人物);
     }
     目标人物.hasDressup = true;
     目标人物.enableShoot = true;
@@ -245,6 +248,9 @@ _root.刷新人物装扮 = function(目标,属性重建凭据:Object) {
     var 普攻出口:Function;
     if (旧兵器动作 != null) {
         普攻出口 = 兵器生命周期.incompatibleBladeExit(目标人物,旧兵器动作);
+    }
+    if (普攻出口 == null && 旧持枪归属 != null) {
+        普攻出口 = 持枪执行.incompatibleEquipmentExit(目标人物,旧持枪归属);
     }
     属性协调器.finishOuterAfterState(目标人物,safeFrame,属性初始化范围,普攻出口);
     } catch(属性初始化错误) {

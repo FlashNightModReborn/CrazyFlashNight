@@ -10,7 +10,7 @@
  *
  * 同步管道（与 stage-select / map 同构）：
  *   Web → C# ArenaTask → Flash gameCommands:
- *     arenaSnapshot      — 返回 money / playerLevel / reuseCount / reuseLimit / busy / knownEnemies
+ *     arenaSnapshot      — 返回 money / playerLevel / reuseCount / reuseLimit / busy / knownEnemies / bloodWins
  *     arenaRollPreview   — 调 ArenaController.rollPreview，序列化 _root.出阵人员 给 web 显示
  *     arenaEquipTooltip  — (raw, level) → BaseItem.getData() 走真 calculateData，含 tier/mods
  *                          → 实例只读 TooltipInput，由 Host 生成富注释
@@ -36,6 +36,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
     private static var _arenaResponseEnvelopes:Object = {};
     private static var _committingArenaResponseKey:String = "";
     private static var _committingArenaResponseToken:String = "";
+    private static var _previewEpoch:Number = 0;
+    private static var _arenaSession:Object;
 
     public static function install():Void {
         if (_inited) return;
@@ -63,6 +65,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
 
     public static function handleReturnBase(params:Object):Void {
         _root.角斗场入场中 = false;
+        _root.竞技场血槽计入 = false;
         _root.角斗场对手类型 = "merc";
         _root.角斗场roster阵容 = undefined;
         _root.角斗场roster状态 = undefined;
@@ -70,6 +73,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root.角斗场爬升 = undefined;
         _root.角斗场敌方站位 = undefined;
         _root._arenaLineupCache = [];
+        _arenaSession = undefined;
 
         if (typeof _root.返回基地 == "function") {
             _root.返回基地();
@@ -80,6 +84,11 @@ class org.flashNight.arki.merc.ArenaPanelService {
 
     public static function handleSnapshot(params:Object):Void {
         var callId = params.callId;
+        // 普通快照不能解除尚在预载/转场/结算中的入场责任。真正返回基地后才可换代。
+        if (!org.flashNight.arki.scene.StageRunSession.canStartStage()) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"stage_state_changed" });
+            return;
+        }
         // panel 重新打开 = 上次入场链已经走完（玩家从战场回主城，或从未真正入场）。
         // 这里把自管入场锁 reset 掉，覆盖 ArenaController.close 在 web 路径下不会被
         // 调用的事实（close 仅挂在旧 Flash 角斗场选择界面的"取消挑战"按钮上）。
@@ -92,10 +101,14 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root.角斗场对手禁收益 = false;
         _root.角斗场爬升 = undefined; // 爬升模式状态复位，防上一场残留泄漏进 角斗场加载 分叉
         _root.角斗场敌方站位 = undefined;
-        // batch preview lineup cache 镜像 web 端 _previewCache：snapshot 是 panel open 必经握手，
-        // 这里清空让本 session 8 路 preview 重抽签。跨 session 复用旧 lineup 不安全
+        _root.竞技场血槽计入 = false;
+        // snapshot 是 panel open 必经握手；只在准入空闲时清空本 session 的精确预览缓存。
+        // 跨 session 复用旧 lineup 不安全
         // （_root.可雇佣兵 pool 在战斗 / 雇佣等流程后可能已变）。
         _root._arenaLineupCache = [];
+        _previewEpoch++;
+        _arenaSession = {id:"arena.native." + _previewEpoch,
+            savePath:String(_root.savePath || ""), saveExt:_root._saveExt};
         sendResponse({
             task: "arena_response",
             callId: callId,
@@ -106,9 +119,25 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 reuseCount:  Number(_root.当前佣兵重用数) || 0,
                 reuseLimit:  Number(_root.竞技场佣兵重用基数) || 0,
                 busy:        (_root.发布请求 == true) || (_root.决斗场进入中 == true),
-                knownEnemies: buildKnownEnemies()
+                arenaSessionId: String(_arenaSession.id),
+                knownEnemies: buildKnownEnemies(),
+                bloodWins:   getBloodWins()
             }
         });
+    }
+
+    public static function getBloodWins():Number {
+        if (_root._saveExt == undefined) return 0;
+        var wins:Number = Number(_root._saveExt.arenaBloodWins);
+        if (isNaN(wins) || wins == Infinity || wins == -Infinity || wins < 0) return 0;
+        return Math.floor(wins);
+    }
+
+    public static function recordBloodVictory():Void {
+        if (_root.竞技场血槽计入 !== true) return;
+        _root.竞技场血槽计入 = false;
+        if (_root._saveExt == undefined) _root._saveExt = {};
+        _root._saveExt.arenaBloodWins = getBloodWins() + 1;
     }
 
     private static function buildKnownEnemies():Array {
@@ -151,9 +180,15 @@ class org.flashNight.arki.merc.ArenaPanelService {
             return;
         }
         var expr:String = String(authority.expr);
-        // cardIndex 来自 web batch preview 路径：每张卡发独立 preview 时带 idx 0..7。
-        // 旧 callsite（如未来调试 / 兼容路径）不传 → NaN，本路径仅跳过缓存写入，业务行为不变。
         var cardIndex:Number = Number(params.cardIndex);
+        if (!matchesArenaSession(params)) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"stale_arena_session" });
+            return;
+        }
+        if (!hasPreviewIdentity(params) || !org.flashNight.arki.scene.StageRunSession.canStartStage()) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"invalid_plan_identity" });
+            return;
+        }
 
         if (!ArenaController.rollPreview(expr)) {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "stock_insufficient", cardIndex: cardIndex });
@@ -161,14 +196,27 @@ class org.flashNight.arki.merc.ArenaPanelService {
         }
 
         var lineup:Array = _root.出阵人员;
-
-        // 写 cardIndex → lineup 缓存（深拷贝避免 _root.出阵人员 后续被覆盖时污染缓存）。
-        // handleEnter 按同样 cardIndex 取出 lineup 写回 _root.出阵人员 → commitArena 消费，
-        // 守住 WYSIWYG: 用户看到的对手 = 实际打到的对手。
-        if (!isNaN(cardIndex)) {
-            if (_root._arenaLineupCache == undefined) _root._arenaLineupCache = [];
-            _root._arenaLineupCache[cardIndex] = cloneLineup(lineup);
+        if (!(lineup instanceof Array) || lineup.length !== params.opponentCount) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"stock_insufficient" });
+            return;
         }
+
+        // 同一 cardIndex 只保留最新计划；ID 来自现役 Host session-scoped calibratedRosterId。
+        // 保留库存原引用与签名用于最终门，战斗阵容独立深拷贝（tuple[19] 含嵌套元数据）。
+        if (_root._arenaLineupCache == undefined) _root._arenaLineupCache = [];
+        var stockSignatures:Array = [];
+        for (var si:Number = 0; si < lineup.length; si++) {
+            stockSignatures.push(_json.stringifySafe(lineup[si]));
+        }
+        _root._arenaLineupCache[cardIndex] = {
+            id:String(params.calibratedRosterId), cardIndex:cardIndex, authorityId:String(params.authorityId),
+            generation:params.generation,
+            sourceDigest:String(params.authoritySourceDigest), expr:expr, epoch:_previewEpoch,
+            savePath:String(_root.savePath || ""), saveExt:_root._saveExt,
+            lineup:cloneLineup(lineup), stockPool:_root.可雇佣兵,
+            stockMembers:lineup.slice(), stockSignatures:stockSignatures,
+            reuseCount:_root.当前佣兵重用数, reuseLimit:_root.竞技场佣兵重用基数
+        };
 
         var opponents:Array = [];
         for (var i:Number = 0; i < lineup.length; i++) {
@@ -180,19 +228,63 @@ class org.flashNight.arki.merc.ArenaPanelService {
             callId: callId,
             success: true,
             cardIndex: cardIndex,
+            calibratedRosterId: String(params.calibratedRosterId),
+            generation: params.generation,
+            arenaSessionId: String(params.arenaSessionId),
             expr: expr,
             opponents: opponents
         });
     }
 
-    // 双层数组浅拷贝：merc tuple 是 Array，slot 是 string/number 基本类型，浅拷贝足够。
-    // 避免后续 batch preview 改写 _root.出阵人员 时污染历史缓存槽位。
+    // 仅在预览/入场边界分配；不向战斗每帧增加复制或扫描。
     private static function cloneLineup(src:Array):Array {
-        var out:Array = [];
-        for (var i:Number = 0; i < src.length; i++) {
-            out.push(src[i].slice());
+        var cloned = ObjectUtil.clone(src);
+        return cloned;
+    }
+
+    private static function hasPreviewIdentity(params:Object):Boolean {
+        var index:Number = readAuthorityInteger(params.cardIndex, 0);
+        var generation:Number = readAuthorityInteger(params.generation, 0);
+        return !isNaN(index) && !isNaN(generation) && typeof params.calibratedRosterId == "string"
+            && String(params.calibratedRosterId) != "";
+    }
+
+    private static function matchesArenaSession(params:Object):Boolean {
+        return _arenaSession != undefined && typeof params.arenaSessionId == "string"
+            && params.arenaSessionId === _arenaSession.id
+            && _arenaSession.savePath === String(_root.savePath || "")
+            && _arenaSession.saveExt === _root._saveExt;
+    }
+
+    private static function matchesPreview(params:Object, cached:Object):Boolean {
+        if (!hasPreviewIdentity(params) || cached == undefined
+                || cached.id !== params.calibratedRosterId
+                || cached.cardIndex !== params.cardIndex
+                || cached.generation !== params.generation
+                || cached.authorityId !== params.authorityId
+                || cached.sourceDigest !== params.authoritySourceDigest
+                || cached.expr !== params.expr || cached.epoch !== _previewEpoch
+                || cached.savePath !== String(_root.savePath || "")
+                || cached.saveExt !== _root._saveExt
+                || cached.stockPool !== _root.可雇佣兵
+                || cached.reuseCount !== _root.当前佣兵重用数
+                || cached.reuseLimit !== _root.竞技场佣兵重用基数
+                || !(cached.lineup instanceof Array) || cached.lineup.length == 0) return false;
+        var used:Object = {};
+        for (var i:Number = 0; i < cached.stockMembers.length; i++) {
+            var member:Array = cached.stockMembers[i];
+            if (_json.stringifySafe(member) !== cached.stockSignatures[i]) return false;
+            var found:Boolean = false;
+            for (var j:Number = 0; j < cached.stockPool.length; j++) {
+                if (!used["slot:" + j] && cached.stockPool[j] === member) {
+                    used["slot:" + j] = true;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
         }
-        return out;
+        return true;
     }
 
     private static function matchesFrozenLineup(
@@ -347,8 +439,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
         // 注：_root.发布请求 / _root.决斗场进入中 在当前代码库内没有任何地方 set 为 true，
         // 仅 ArenaController.close 单向 reset，故无法靠它兜底；保留其检查仅作向后兼容预留。
         // 锁的 reset 路径：
-        //   - 正常路径：handleSnapshot 入口（下次玩家打开 panel 即解锁）
-        //   - 异常路径：commitArena 抛 Error 时本函数 catch 块直接 reset，避免玩家被锁死在主城
+        //   - 正常路径：真正返回基地、StageRunSession 准入空闲后由新 snapshot 换代
+        //   - 异常路径：同步提交抛错恢复本次完整快照；旧异步失败不清后继请求的锁
         if (_root.角斗场入场中 == true) {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "busy" });
             return;
@@ -365,43 +457,28 @@ class org.flashNight.arki.merc.ArenaPanelService {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_transition_unavailable" });
             return;
         }
+        if (!matchesArenaSession(params)) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"stale_arena_session" });
+            return;
+        }
+        if (authority.mode != "custom_pve" && !hasPreviewIdentity(params)) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"invalid_plan_identity" });
+            return;
+        }
 
         // ── 爬升模式（Phase 3）分叉：web 下发 mode="escalation" + faction + pool（该势力单位池）──
         // 战斗循环 / 压力板决策 / 奖池经济全在 关卡回调函数 自管；这里仅校验 pool + 预载场景 + commit。
         if (enterMode == "escalation") {
-            var poolParam:Array = (params.pool != undefined) ? params.pool : null;
-            if (poolParam == null || poolParam.length == 0) {
-                sendResponse({ task: "arena_response", callId: callId, success: false, error: "escalation_pool_empty" });
-                return;
-            }
-            var pool:Array = [];
             var allowUnknownEsc:Boolean = (params.allowUnknownUnits === true);
-            for (var pi:Number = 0; pi < poolParam.length; pi++) {
-                var pt:String = String(poolParam[pi].type);
-                if (_root.兵种库[pt] == undefined) continue; // 跳过 web 与 AS2 兵种库不一致的未知兵种
-                if (!allowUnknownEsc && !isKnownArenaEnemy(pt)) continue; // 防旧缓存/伪造 payload 刷出玩家未击杀过的 spritename；defaultUnlocked 由权威字段显式放行
-                var pmin:Number = Number(poolParam[pi].minLevel);
-                var pmax:Number = Number(poolParam[pi].maxLevel);
-                var pw:Number = Number(poolParam[pi].weight);
-                var poolUnit:Object = {
-                    type:     pt,
-                    minLevel: (isNaN(pmin) || pmin < 1) ? 1 : pmin,
-                    maxLevel: (isNaN(pmax) || pmax < 1) ? 1 : pmax,
-                    weight:   (isNaN(pw) || pw <= 0) ? 1 : pw
-                };
-                var pMaxPerWave:Number = Number(poolParam[pi].maxPerWave);
-                if (!isNaN(pMaxPerWave) && pMaxPerWave >= 1) {
-                    poolUnit.maxPerWave = Math.floor(pMaxPerWave);
-                }
-                var pParams:Object = poolParam[pi].Parameters != undefined ? poolParam[pi].Parameters
-                    : (poolParam[pi].parameters != undefined ? poolParam[pi].parameters : poolParam[pi].参数);
-                if (pParams != undefined) poolUnit.Parameters = ObjectUtil.clone(pParams);
-                pool.push(poolUnit);
-            }
-            if (pool.length == 0) {
-                sendResponse({ task: "arena_response", callId: callId, success: false, error: "escalation_pool_unknown" });
+            var poolInput = ObjectUtil.clone(params.pool);
+            var poolResult:Object = resolveRuntimePool(poolInput, allowUnknownEsc);
+            if (poolResult.error != undefined) {
+                sendResponse({ task:"arena_response", callId:callId, success:false, error:poolResult.error });
                 return;
             }
+            var pool:Array = poolResult.pool;
+            var poolWireSignature:String = _json.stringifySafe(params.pool);
+            var poolSignature:String = _json.stringifySafe(pool);
             var faction:String = String(params.faction || "");
             var baseCount:Number = Number(params.baseCount);
             if (isNaN(baseCount) || baseCount < 1) baseCount = 4;
@@ -412,7 +489,13 @@ class org.flashNight.arki.merc.ArenaPanelService {
             var maxWaves:Number = Number(params.maxWaves);
             if (isNaN(maxWaves) || maxWaves < 1) maxWaves = 10; // 波数上限（小5/大10/联军15），缺省 10
             if (!beginArenaCommit(params, authority, difficulty, "escalation",
-                    undefined,
+                    function():Boolean {
+                        var freshPool:Object = resolveRuntimePool(poolInput, allowUnknownEsc);
+                        return (params.allowUnknownUnits === true) == allowUnknownEsc
+                            && _json.stringifySafe(params.pool) === poolWireSignature
+                            && freshPool.error == undefined
+                            && _json.stringifySafe(freshPool.pool) === poolSignature;
+                    },
                     function():Void {
                         _root.角斗场对手禁收益 = false;
                         _root.角斗场敌方站位 = undefined;
@@ -420,53 +503,45 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     function():Boolean {
                         return ArenaController.commitEscalation(faction, pool, baseCount,
                             baseLevelMin, baseLevelMax, deposit, reward, maxWaves);
-                    },
-                    function():Void {
-                        _root.角斗场对手禁收益 = false;
-                        _root.角斗场敌方站位 = undefined;
                     })) {
                 sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
             }
             return;
         }
 
-        // ── 元战队 / 混编分叉：web M2 本地采样后下发 roster=[{type:"兵种N", level:L} | {kind:"merc", mercId}, ...] ──
+        // ── Host 冻结计划 / 手作定制赛：roster 保序原子解析，任何成员失效均整单拒绝 ──
         // 有 roster → 走 commitRoster（不碰佣兵 cache / reuse / pool）；否则落入下方人形 merc 路径。
-        var rosterParam:Array = (params.roster != undefined) ? params.roster : null;
+        var rosterParam:Array = (params.roster instanceof Array) ? params.roster : null;
+        if (params.roster != undefined && rosterParam == null) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"invalid_roster" });
+            return;
+        }
         if ((authority.mode == "hidden" || authority.mode == "fallen" || authority.mode == "custom_pve")
                 && (rosterParam == null || rosterParam.length == 0)) {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "roster_required" });
             return;
         }
         if (rosterParam != null && rosterParam.length > 0) {
-            var squad:Array = [];
             var customPve:Boolean = (enterMode == "custom_pve");
             var allowUnknownRoster:Boolean = (params.allowUnknownUnits === true);
-            for (var ri:Number = 0; ri < rosterParam.length; ri++) {
-                var rKind:String = String(rosterParam[ri].kind || "");
-                if (rKind == "merc" || rosterParam[ri].mercId != undefined) {
-                    var merc:Array = MercLibrary.buildVisibleMercById(String(rosterParam[ri].mercId));
-                    if (merc == null) continue;
-                    squad.push({ 类型: "merc", 佣兵: merc, 禁收益: customPve });
-                    continue;
-                }
-                var rt:String = String(rosterParam[ri].type);
-                if (_root.兵种库[rt] == undefined) continue; // 跳过 web 与 AS2 兵种库不一致的未知兵种
-                if (!customPve && !allowUnknownRoster && !isKnownArenaEnemy(rt)) continue; // 标准 roster 仍防旧缓存/伪造 payload；defaultUnlocked 由权威字段放行；PVE 测试场允许全量 units.json
-                var rlvl:Number = Number(rosterParam[ri].level);
-                var squadUnit:Object = { 兵种: rt, 等级: (isNaN(rlvl) || rlvl < 1) ? 1 : rlvl, 禁收益: customPve };
-                var rParams:Object = rosterParam[ri].Parameters != undefined ? rosterParam[ri].Parameters
-                    : (rosterParam[ri].parameters != undefined ? rosterParam[ri].parameters : rosterParam[ri].参数);
-                if (rParams != undefined) squadUnit.Parameters = ObjectUtil.clone(rParams);
-                squad.push(squadUnit);
-            }
-            if (squad.length == 0) {
-                sendResponse({ task: "arena_response", callId: callId, success: false, error: "roster_empty" });
+            var rosterInput = ObjectUtil.clone(rosterParam);
+            var rosterResult:Object = resolveRuntimeRoster(rosterInput, customPve, allowUnknownRoster);
+            if (rosterResult.error != undefined) {
+                sendResponse({ task:"arena_response", callId:callId, success:false, error:rosterResult.error });
                 return;
             }
+            var squad:Array = rosterResult.squad;
+            var rosterWireSignature:String = _json.stringifySafe(rosterParam);
+            var squadSignature:String = _json.stringifySafe(squad);
             if (!beginArenaCommit(params, authority, difficulty,
                     customPve ? "custom_pve" : "roster",
-                    undefined,
+                    function():Boolean {
+                        var freshRoster:Object = resolveRuntimeRoster(rosterInput, customPve, allowUnknownRoster);
+                        return (params.allowUnknownUnits === true) == allowUnknownRoster
+                            && _json.stringifySafe(params.roster) === rosterWireSignature
+                            && freshRoster.error == undefined
+                            && _json.stringifySafe(freshRoster.squad) === squadSignature;
+                    },
                     function():Void {
                         _root.角斗场对手禁收益 = customPve;
                         if (!customPve && authority.mode == "standard") {
@@ -479,30 +554,21 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     },
                     function():Boolean {
                         return ArenaController.commitRoster(squad);
-                    },
-                    function():Void {
-                        _root.角斗场对手禁收益 = false;
-                        _root.角斗场敌方站位 = undefined;
                     })) {
                 sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
             }
             return;
         }
 
-        // 缓存优先取出（守 WYSIWYG）：web 端 batch preview 已按 cardIndex 抽过 8 卡，
-        // 这里按 cardIndex 取缓存写回 _root.出阵人员 → 让 commitArena 消费用户实际看到的那批人。
-        // 兜底：缓存不存在 + _root.出阵人员 也空（web 漏调 batch preview）→ 现场再抽一次保证不空 commit。
+        // 纯佣兵始终消费精确预览，缺缓存不得现场重抽或采用另一张卡留下的全局阵容。
         var cardIndex:Number = Number(params.cardIndex);
-        var cached:Array = (_root._arenaLineupCache != undefined && !isNaN(cardIndex))
+        var cached:Object = (_root._arenaLineupCache != undefined && !isNaN(cardIndex))
                            ? _root._arenaLineupCache[cardIndex] : undefined;
-        if (cached != undefined && cached.length > 0) {
-            _root.出阵人员 = cloneLineup(cached); // 深拷贝写回，避免后续操作污染缓存槽位
-        } else if (_root.出阵人员 == undefined || _root.出阵人员.length == 0) {
-            if (!ArenaController.rollPreview(expr)) {
-                sendResponse({ task: "arena_response", callId: callId, success: false, error: "stock_insufficient" });
-                return;
-            }
+        if (!matchesPreview(params, cached)) {
+            sendResponse({ task:"arena_response", callId:callId, success:false, error:"preview_expired" });
+            return;
         }
+        _root.出阵人员 = cloneLineup(cached.lineup);
         var frozenLineupRef:Array = _root.出阵人员;
         var frozenLineupSignature:String = _json.stringifySafe(frozenLineupRef);
 
@@ -512,7 +578,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
         // 数据预载 + 押金/奖金/难度上下文——抽到 ArenaController.prepareArenaStage（merc 与 roster 共用）。
         if (!beginArenaCommit(params, authority, difficulty, "",
                 function():Boolean {
-                    return matchesFrozenLineup(
+                    return _root._arenaLineupCache[cardIndex] === cached
+                        && matchesPreview(params, cached) && matchesFrozenLineup(
                         _root.出阵人员, frozenLineupRef, frozenLineupSignature);
                 },
                 function():Void {
@@ -527,25 +594,101 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 },
                 function():Boolean {
                     return ArenaController.commitArena();
-                },
-                function():Void {
-                    _root.角斗场对手禁收益 = false;
-                    _root.角斗场敌方站位 = undefined;
                 })) {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
         }
     }
 
-    /** XML/TimePool 成功后才复核报价/余额并提交角斗场写操作。 */
+    /** 这里只裁决本运行时能否完整执行；目录、组合来源和数量预算由 Host 冻结计划负责。 */
+    private static function resolveRuntimeRoster(input:Array, customPve:Boolean, allowUnknown:Boolean):Object {
+        if (!(input instanceof Array) || input.length == 0) return {error:"roster_empty"};
+        var squad:Array = [];
+        for (var i:Number = 0; i < input.length; i++) {
+            var member:Object = input[i];
+            if (member == null || typeof member != "object") return {error:"invalid_roster"};
+            if (member.kind == "merc" || member.mercId != undefined) {
+                var merc:Array = MercLibrary.buildVisibleMercById(String(member.mercId));
+                if (merc == null) return {error:"roster_merc_unavailable"};
+                var mercLevel:Number = readAuthorityInteger(member.level, 1);
+                if (isNaN(mercLevel) || mercLevel !== Number(merc[0])) return {error:"roster_merc_unavailable"};
+                squad.push({类型:"merc", 佣兵:merc, 禁收益:customPve});
+            } else {
+                var type:String = String(member.type || "");
+                if (type == "" || _root.兵种库[type] == undefined
+                        || String(_root.兵种库[type].兵种名 || "") == "") {
+                    return {error:"roster_unit_unavailable"};
+                }
+                if (!customPve && !allowUnknown && !isKnownArenaEnemy(type)) {
+                    return {error:"roster_unit_locked"};
+                }
+                var level:Number = readAuthorityInteger(member.level, 1);
+                if (isNaN(level)) return {error:"invalid_roster"};
+                var unit:Object = {兵种:type, 等级:level, 禁收益:customPve};
+                var parameters:Object = member.Parameters != undefined ? member.Parameters
+                    : (member.parameters != undefined ? member.parameters : member.参数);
+                if (!customPve && (_root.兵种库[type].NPC === true || parameters.NPC === true)) {
+                    return {error:"roster_unit_protected"};
+                }
+                if (parameters != undefined) unit.Parameters = ObjectUtil.clone(parameters);
+                squad.push(unit);
+            }
+        }
+        return {squad:squad};
+    }
+
+    private static function resolveRuntimePool(input:Array, allowUnknown:Boolean):Object {
+        if (!(input instanceof Array) || input.length == 0) return {error:"escalation_pool_empty"};
+        var pool:Array = [];
+        for (var i:Number = 0; i < input.length; i++) {
+            var member:Object = input[i];
+            var type:String = String(member.type || "");
+            if (type == "" || _root.兵种库[type] == undefined
+                    || String(_root.兵种库[type].兵种名 || "") == "") return {error:"roster_unit_unavailable"};
+            if (!allowUnknown && !isKnownArenaEnemy(type)) return {error:"roster_unit_locked"};
+            var minimum:Number = readAuthorityInteger(member.minLevel, 1);
+            var maximum:Number = readAuthorityInteger(member.maxLevel, minimum);
+            var weight:Number = Number(member.weight);
+            if (isNaN(minimum) || isNaN(maximum) || typeof member.weight != "number"
+                    || isNaN(weight) || weight == Infinity || weight == -Infinity || weight <= 0) {
+                return {error:"invalid_roster"};
+            }
+            var unit:Object = {type:type, minLevel:minimum, maxLevel:maximum, weight:weight};
+            if (member.maxPerWave != undefined) {
+                var maxPerWave:Number = readAuthorityInteger(member.maxPerWave, 1);
+                if (isNaN(maxPerWave)) return {error:"invalid_roster"};
+                unit.maxPerWave = maxPerWave;
+            }
+            var parameters:Object = member.Parameters != undefined ? member.Parameters
+                : (member.parameters != undefined ? member.parameters : member.参数);
+            if (_root.兵种库[type].NPC === true || parameters.NPC === true) {
+                return {error:"roster_unit_protected"};
+            }
+            if (parameters != undefined) unit.Parameters = ObjectUtil.clone(parameters);
+            pool.push(unit);
+        }
+        return {pool:pool};
+    }
+
+    /** XML/TimePool 成功后才复核身份、报价、余额与整组可执行性并提交。 */
     private static function beginArenaCommit(params:Object, authority:Object,
             difficulty:String, successMode:String, finalGate:Function, beforeCommit:Function,
-            commit:Function, cleanup:Function):Boolean {
+            commit:Function):Boolean {
         var callId = params.callId;
         var deposit:Number = Number(authority.deposit);
         var reward:Number = Number(authority.reward);
         var expr:String = String(authority.expr);
+        var authorityId:String = String(params.authorityId);
+        var sourceDigest:String = String(params.authoritySourceDigest);
+        var planId:String = String(params.calibratedRosterId || "");
+        var planGeneration = params.generation;
+        var authorityMode:String = String(params.authorityMode);
+        var enterMode:String = String(params.mode || "");
+        var formationSignature:String = _json.stringifySafe(params.formation);
+        var previewEpoch:Number = _previewEpoch;
+        var savePath:String = String(_root.savePath || "");
+        var saveExt:Object = _root._saveExt;
         var responseGeneration:Number = registerArenaResponseEnvelope(
-            callId, deposit, reward, expr, successMode);
+            callId, deposit, reward, expr, successMode, params);
         var settled:Boolean = false;
         var requestToken:String = "";
         var failOnce:Function = function(errorCode:String):Void {
@@ -556,13 +699,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 trace("[ArenaPanelService.handleEnter] pending cancel failed: "
                     + cancelError);
             }
-            _root.角斗场入场中 = false;
-            try {
-                if (typeof cleanup == "function") cleanup();
-            } catch (cleanupError) {
-                trace("[ArenaPanelService.handleEnter] failure cleanup failed: "
-                    + cleanupError);
-            }
+            // 预提交失败尚未写锁、站位和收益标志；同步提交抛错由 capture/restore 恢复。
+            // 旧回调不能清新请求的全局入场锁、站位或收益标志。
             try {
                 sendArenaFailureResponse(responseGeneration, requestToken, errorCode);
             } catch (failureResponseError) {
@@ -579,7 +717,17 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     return;
                 }
                 var fresh:Object = buildAuthorityQuote(params);
-                if (fresh == null || String(fresh.expr) != expr
+                if (fresh == null || !matchesArenaSession(params)
+                        || String(params.authorityId) !== authorityId
+                        || String(params.authoritySourceDigest) !== sourceDigest
+                        || String(params.calibratedRosterId || "") !== planId
+                        || params.generation !== planGeneration
+                        || String(params.authorityMode) !== authorityMode
+                        || String(params.mode || "") !== enterMode
+                        || _json.stringifySafe(params.formation) !== formationSignature
+                        || _previewEpoch !== previewEpoch
+                        || String(_root.savePath || "") !== savePath || _root._saveExt !== saveExt
+                        || String(fresh.expr) != expr
                         || Number(fresh.deposit) != deposit
                         || Number(fresh.reward) != reward
                         || String(params.difficulty || "") != difficulty) {
@@ -624,6 +772,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     if (typeof commit != "function" || commit() !== true) {
                         throw new Error("arena commit produced no transition");
                     }
+                    _root.竞技场血槽计入 = (authority.mode == "standard" || authority.mode == "hidden");
                 } catch (commitError) {
                     trace("[ArenaPanelService.handleEnter] deferred commit failed: " + commitError);
                     restoreArenaCommitState(commitSnapshot);
@@ -659,12 +808,17 @@ class org.flashNight.arki.merc.ArenaPanelService {
      * 尚未拿到 token 的重复请求；绑定后所有 take/clear 都同时复核 exact token。
      */
     private static function registerArenaResponseEnvelope(callId,
-            deposit:Number, reward:Number, expr:String, successMode:String):Number {
+            deposit:Number, reward:Number, expr:String, successMode:String, params:Object):Number {
         var generation:Number = ++_arenaResponseSeq;
         var response:Object = {
             task:"arena_response", callId:callId, success:true,
             closePanel:true, deposit:deposit, reward:reward, expr:expr
         };
+        response.arenaSessionId = String(params.arenaSessionId);
+        if (typeof params.calibratedRosterId == "string" && params.calibratedRosterId != "") {
+            response.calibratedRosterId = String(params.calibratedRosterId);
+            response.generation = params.generation;
+        }
         if (successMode != "") response.mode = successMode;
         _arenaResponseEnvelopes["r" + generation] = {
             generation:generation,
@@ -751,7 +905,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
             "关卡类型", "关卡路径", "押金", "角斗场奖金", "当前关卡难度", "难度等级",
             "角斗场入场中", "角斗场对手禁收益", "角斗场对手类型", "角斗场roster状态",
             "角斗场roster阵容", "角斗场爬升", "角斗场敌方站位", "当前通关的关卡", "当前关卡名",
-            "场景进入位置名", "敌人同伴数", "敌人同伴数据", "当前佣兵重用数"
+            "场景进入位置名", "敌人同伴数", "敌人同伴数据", "当前佣兵重用数",
+            "竞技场佣兵重用基数", "可雇佣兵", "隐藏的可雇佣兵"
         ];
         var values:Object = {};
         for (var i:Number = 0; i < fields.length; i++) {

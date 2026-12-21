@@ -729,6 +729,8 @@ namespace CF7Launcher.Bus
                     JObject request = callbackPayload ?? msg;
                     string panel = request.Value<string>("panel") ?? "";
                     string source = request.Value<string>("source") ?? "as2_request";
+                    if (panel == "stage-film") return webOverlay.RequestStageFilm(callbackPayload);
+                    if (panel == "stage-motion") return webOverlay.RequestStageMotion(callbackPayload);
                     if (panel == "book-comic") return commandRouter != null ? commandRouter.TryOpenBookComic(request) : "{\"success\":false,\"accepted\":false,\"error\":\"router_unavailable\"}";
 
                     // 这是生产 loot panel 唯一的 Flash ingress：使用 tracked PanelHost 与 exact identity。

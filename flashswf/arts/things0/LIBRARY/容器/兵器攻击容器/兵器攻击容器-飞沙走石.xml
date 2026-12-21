@@ -145,7 +145,7 @@ _parent.UpdateSmallState("飞沙走石中");]]></script>
 	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 0;
 	子弹属性.子弹种类 = "飞沙走石";
-	子弹属性.子弹威力 =  _parent._parent.空手攻击力 / 5 + _parent._parent.刀属性.power * 2.5;
+	子弹属性.子弹威力 =  _parent._parent.空手攻击力 / 5 + _parent._parent.刀属性.power * 2 + Math.min(_parent._parent.内力, _parent._parent.刀属性.power) * 0.5;
 	if (_parent._parent.mp攻击加成)
 	{
 		子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;

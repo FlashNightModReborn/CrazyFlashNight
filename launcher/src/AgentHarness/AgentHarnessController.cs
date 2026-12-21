@@ -634,7 +634,8 @@ namespace CF7Launcher.AgentHarness
 
         internal async Task<JObject> EnterSlotInternalAsync(string slot, bool fresh, int timeoutMs, CancellationToken ct)
         {
-            if (!AgentHarnessPolicy.IsValidAgentSlot(slot))
+            if (!AgentHarnessPolicy.IsValidAgentSlot(slot)
+                || (_policy.ArenaFixtureSlot != null && slot != _policy.ArenaFixtureSlot))
                 return new JObject { ["ok"] = false, ["error"] = "invalid_agent_slot", ["slot"] = slot ?? "" };
             if (timeoutMs < 5000) timeoutMs = 5000;
 

@@ -35,6 +35,39 @@ namespace CF7Launcher.Tests.Guardian
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint colorKey, byte alpha, uint flags);
 
+        [Fact]
+        public void PausedMovieRendersAndBlocksOnlyWhereItCoversLateHudOrDialogue()
+        {
+            var rect = new Rectangle(0,0,1024,576);
+            var dialogue = new RecordingWidget(rect) { PaintColor=Color.Blue };
+            using var layer = new StageMotionWidget(()=>rect);
+            var lateHud = new RecordingWidget(rect);
+            var widgets = new List<INativeHudWidget> { dialogue, layer, lateHud };
+            NativeHudOverlay.KeepMotionOnTop(widgets);
+            Assert.Same(layer,widgets.Last());
+            var pixels = new byte[StageMotionWidget.Bytes];
+            for (int i=0;i<pixels.Length/2;i+=4) pixels[i+2]=pixels[i+3]=255;
+            layer.Begin("paused",true,null);
+            layer.Present(new System.IO.MemoryStream(pixels));
+            Assert.Same(layer,NativeHudOverlay.FindHitWidget(widgets,new Point(25,44)));
+            Assert.Same(lateHud,NativeHudOverlay.FindHitWidget(widgets,new Point(25,310)));
+            widgets.Remove(lateHud);
+            Assert.Same(dialogue,NativeHudOverlay.FindHitWidget(widgets,new Point(25,310)));
+            layer.SetHint("E / Esc 跳过动画");
+            Assert.Same(layer,NativeHudOverlay.FindHitWidget(widgets,new Point(512,522)));
+            using var bmp = new Bitmap(1024,576);
+            using (var g = Graphics.FromImage(bmp)) foreach (var w in widgets) w.Paint(g,1,Point.Empty);
+            Assert.True(layer.HintShown);
+            Assert.Equal(Color.Red.ToArgb(),bmp.GetPixel(25,44).ToArgb());
+            Assert.Equal(Color.Blue.ToArgb(),bmp.GetPixel(25,310).ToArgb());
+            Assert.NotEqual(Color.Blue.ToArgb(),bmp.GetPixel(365,520).ToArgb());
+            layer.SetHint("");
+            Assert.Same(dialogue,NativeHudOverlay.FindHitWidget(widgets,new Point(512,522)));
+            layer.Begin("live",false,null);
+            layer.Present(new System.IO.MemoryStream(pixels));
+            Assert.Same(dialogue,NativeHudOverlay.FindHitWidget(widgets,new Point(25,44)));
+        }
+
         private sealed class RecordingWidget : INativeHudWidget
         {
             private Rectangle _bounds;

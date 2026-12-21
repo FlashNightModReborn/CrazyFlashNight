@@ -848,6 +848,19 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 稀有 resolved MISS 已在上方冷分支返回；这里仅剩真实命中与 NULL 几何命中。
         // HitUpdater/ImpactStateHandler 不再重复防守，旁路 producer 不得发布 resolved MISS。
         // DamageResult.NULL 仍承载无敌/UnitBullet 的旧几何命中合同。
+        if (_root._agentHarnessActive===true && actualHit) {
+            // 绑定隔离档的同发标量。这里读结算结果，不额外派发 hit，不把单位放进快照。
+            var contactSample:Object=bullet.__tacticalDepth.scopeProbe;
+            if (contactSample!=null) {
+                if (!contactSample.hits) {
+                    contactSample.hitFrame=_root.帧计时器.当前帧数;
+                    contactSample.firstTarget=String(hitTarget._name);
+                }
+                contactSample.hits++;
+                contactSample.used+=damageResult.actualScatterUsed;
+                if (hitTarget.损伤值>0 && isFinite(hitTarget.损伤值)) contactSample.damage+=hitTarget.损伤值;
+            }
+        }
         var targetDispatcher:Object = hitTarget.dispatcher;
         targetDispatcher.publish("hit", hitTarget, shooter, bullet, collisionResult, damageResult);
 
@@ -2965,6 +2978,9 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
 
         // 外部静态系统引用缓存（AS2中减少作用域链查找）
         var shotgunGroup:ChainGroup;
+        var verticalGun:Boolean;
+        var flatDepth:Boolean;
+        var contactZ:Number;
         var halfPierce:HalfPierceBudget;
         var singleHalf:Object;
         var halfFlight:Boolean;
@@ -3356,6 +3372,17 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                 isHorizontalPierce = shotgunGroup.horizontalPierce === true && shotCoverage != null;
                 if (shotCoverage != null) isPointSet = false;
                 bulletZOffset = bullet.Z轴坐标;          // 子弹Z轴坐标
+                // #489 预警、消弹和地图仍读父锚点。只为单位接触取联弹局部纵深。
+                verticalGun = shotgunGroup.verticalGun === true;
+                contactZ = bulletZOffset;
+                flatDepth = false;
+                if (verticalGun && shotgunGroup.depthSlope != 0) {
+                    if (isPointSet) {
+                        contactZ = shotgunGroup.gunContactZ(bullet, shotgunGroup.盒x + shotgunGroup.盒宽 * 0.5);
+                    } else {
+                        flatDepth = true;
+                    }
+                }
                 bulletZRange = bullet.Z轴攻击范围;       // Z轴攻击范围
                 killFlags = 0;
                 if (debugMode) {
@@ -3447,6 +3474,10 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                             killFlags |= MODE_VANISH;
                             startIndex = len;
                         }
+                        else if (verticalGun) {
+                            // 空窗口也走常规收尾：移动一次再检查触地，不能被下次补弹复位吞掉。
+                            startIndex = len;
+                        }
                         else if (halfFlight && !(hasTZ && bullet.xmov < 0)) {
                             bullet.updateMovement(bullet);
                             if (!bullet.shouldDestroy(bullet)) {
@@ -3506,7 +3537,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                     unitScanStart = startIndex;
                     unitScanStop = len;
                     unitScanStep = 1;
-                    if (halfFlight && bullet.xmov < 0 && startIndex < len && unitLeftKeys[startIndex] <= unitScanRight) {
+                    if ((halfFlight || (verticalGun && isPierce)) && bullet.xmov < 0 && startIndex < len && unitLeftKeys[startIndex] <= unitScanRight) {
                         var lower:Number = startIndex;
                         var upper:Number = len;
                         while (lower < upper) {
@@ -3547,7 +3578,12 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                         // Z 轴粗判（避免Math.abs函数调用开销）
                         // UnitBullet（可拦截子弹）使用宽容 effectiveRange = bulletZRange + zTolerance
                         // 解决飞行物 shootZ 与攻击子弹 bulletZOffset 存在小幅偏差时被误判跳过的问题
-                        zOffset = bulletZOffset - hitTarget.Z轴坐标;
+                        if (flatDepth) {
+                            unitArea = hitTarget.aabbCollider;
+                            var touchX:Number = (Math.max(areaAABB.left, unitArea.left) + Math.min(areaAABB.right, unitArea.right)) * 0.5;
+                            contactZ = shotgunGroup.gunContactZ(bullet, (touchX - bullet._x) * shotgunGroup.rcos);
+                        }
+                        zOffset = contactZ - hitTarget.Z轴坐标;
                         var effectiveRange:Number = ((hitTarget.flags & FLAG_UNIT_BULLET) != 0)
                             ? bulletZRange + (hitTarget.unitBulletZTolerance | 0)
                             : bulletZRange;
@@ -3629,7 +3665,9 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
 
                                 // 如果更精确的多边形检测都没有碰撞，则跳过这个目标
                                 if (!collisionResult.isColliding) {
-                                    continue;
+                                    if (!verticalGun || !isPierce || unitArea.right - unitArea.left + 25 > shotgunGroup.axialAdvance
+                                            || !PolygonCollider.bridgeGunGap(shotgunGroup, bullet, unitArea, zOffset)) continue;
+                                    collisionResult = PolygonCollider.result;
                                 }
                             } else {
                                 // AABB宽相直接命中：填充碰撞结果（窄相路径由各自collider负责）
@@ -3640,6 +3678,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                                 crCenter.y = (((areaAABB.top > uTop) ? areaAABB.top : uTop) + ((areaAABB.bottom < uBottom) ? areaAABB.bottom : uBottom)) >> 1;
                             }
 
+                            if (verticalGun && !shotgunGroup.gunReachable(bullet, collisionResult.overlapCenter)) continue;
                             // 跨帧贴住同一目标时，余额耗尽就跳过整条命中链；后排仍继续检查。
                             if (hasPierceBudget && !shotgunGroup.canJudgePierce(hitTarget)) continue;
                             if (isHorizontalPierce) { crCenter.x = shotCoverage.hitX; crCenter.y = shotCoverage.hitY; }

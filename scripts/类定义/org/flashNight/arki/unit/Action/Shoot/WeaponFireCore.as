@@ -219,13 +219,31 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         var emissionReceipt:Object = receipt != null ? receipt : poseReceipt;
         var aimedFx:Boolean=poseReceipt!=null && owner.__tacticalAimSession!=null
             && (weaponType=="手枪2" && owner.攻击模式=="双枪" ? poseMan.__gunAimBasis.second.plan : poseMan.__gunAimBasis.plan)!=null && bulletProps.固定枪口方向!==true;
-        if (aimedFx) bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
+        var scopeProbe:Object;
+        if (aimedFx) {
+            bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
+            if (weaponType=="长枪") {
+                if (_root._agentHarnessActive===true) {
+                    scopeProbe=owner.__tacticalAimSession.pendingScopeShot;
+                    owner.__tacticalAimSession.pendingScopeShot=null;
+                }
+                if (scopeProbe!=null || (bulletProps.__tacticalDepth!=null && bulletProps.__tacticalDepth.muzzleCandidate===true))
+                    TacticalAimController.finishScopeShot(owner,poseToken,firedWeapon,muzzlePosition,bulletProps,scopeProbe);
+            }
+        }
         if (emissionReceipt != null) {
             emissionReceipt.rounds = 0;
             _root.子弹区域shoot传递(bulletProps, emissionReceipt);
         } else _root.子弹区域shoot传递(bulletProps);
         if (aimedFx) delete bulletProps.__tacticalMuzzle;
         var createdRounds:Number = emissionReceipt == null ? 0 : emissionReceipt.rounds;
+        if (scopeProbe!=null && createdRounds>0) {
+            scopeProbe.rounds=createdRounds;
+            var history:Array=owner.__scopeShotHistory;
+            if (history==null) history=owner.__scopeShotHistory=[];
+            if (history.length>=4) history.shift();
+            history.push(scopeProbe);
+        }
         if (tacticalProjection) clearTacticalProjection(bulletProps);
         if (stealthApplied) {
             delete bulletProps.__tacticalCritMult;
@@ -276,6 +294,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
      * @return Void
      */
     public static function applyAimingLogic(owner, weaponType:String, bulletProps:Object, muzzlePosition:MovieClip):Void {
+        if (_root._agentHarnessActive===true && owner.__tacticalAimSession!=null) owner.__tacticalAimSession.pendingScopeShot=null;
         // 另有直接调用本函数的枪械。新一发不得沿用上发深度，shootZ 已由枪口重新采样。
         if (bulletProps.__tacticalDepth != null) delete bulletProps.__tacticalDepth;
         // 原生演出已固定枪管方向的战技仍走正常弹药/枪口提交，但不追踪自瞄目标。
@@ -323,23 +342,65 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             // 2026-12-03 修复：显式判空。目标名失效/被覆盖时此前靠 undefined.hp>0 隐式降级，
             // 现显式走重置分支，语义一致且防御明确。
             if (target != null && target.hp > 0) {
-                var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
-                var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
-                    ? Number(target.身高) / 175 : 1;
-                if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
-                var aimY:Number = target._y - defaultHeight;
+                var vertical:Boolean = bulletProps.子弹种类.indexOf("纵向机枪联弹-") == 0;
+                var session:Object = owner.__tacticalAimSession;
+                var lock:Object = session!=null && session.scope!=null
+                    ? TacticalAimController.scopePoint(owner,target,bulletProps,vertical || _root._agentHarnessActive===true) : null;
+                var aimX:Number = target._x;
+                var aimY:Number;
                 var aimZ:Number = Number(target.Z轴坐标);
-                if (!projectAimPoint(bulletProps, target._x, aimY, aimZ)) {
+                if (lock!=null) {
+                    aimX=lock.worldX; aimY=lock.worldY;
+                    // 只在真实枪口已知后检查。普通弹近水平会冻结 Z，不能新引入跨 Z 拒绝。
+                    if (lock.adjusted && isFinite(lock.legacyX) && isFinite(lock.legacyY)) {
+                        var oldDX:Number=lock.legacyX-bulletProps.shootX;
+                        var newDX:Number=aimX-bulletProps.shootX;
+                        if ((oldDX!=0 && oldDX*newDX<=0) || (newDX==0 && aimY==bulletProps.shootY)
+                                || (!vertical && Math.abs(aimY-bulletProps.shootY)<1
+                                && Math.abs(lock.legacyY-bulletProps.shootY)>=1
+                                && Math.abs(aimZ-bulletProps.shootZ)>=(bulletProps.Z轴攻击范围 || 50))) {
+                            aimX=lock.legacyX; aimY=lock.legacyY;
+                        }
+                    }
+                } else {
+                    var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
+                    var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
+                        ? Number(target.身高) / 175 : 1;
+                    if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
+                    aimY = target._y - defaultHeight;
+                }
+                if (!projectAimPoint(bulletProps, aimX, aimY, aimZ)) {
                     resetAimingProperties(bulletProps);
-                } else if (bulletProps.子弹种类 == "榴弹" && bulletProps.子弹速度 > 0
+                } else if ((bulletProps.子弹种类 == "榴弹" || bulletProps.子弹种类 == "小榴弹" || vertical)
+                        && bulletProps.子弹速度 > 0
                         && isFinite(bulletProps.shootZ) && isFinite(aimZ)) {
-                    // #506 普通榴弹的屏幕 Y 包含重力，不能用来推算 Z。
-                    // 按投影主轴时间插值，越过目标后固定纵深，触地仍由自由落体处理。
-                    var ticks:Number = Math.max(Math.abs(target._x - bulletProps.shootX),
+                    // 两种榴弹的重力和纵向机枪补弹都会改变 Y，纵深需独立按本发主轴时间推进。
+                    var ticks:Number = Math.max(Math.abs(aimX - bulletProps.shootX),
                         Math.abs(aimY - bulletProps.shootY)) / bulletProps.子弹速度;
                     bulletProps.__tacticalDepth = {frames:ticks, z:aimZ, originalZ:bulletProps.shootZ,
                         step:(aimZ - bulletProps.shootZ) / ticks, ground:false, automatic:true};
+                    if (vertical && lock!=null && session.clipLowMuzzle && bulletProps.shootY>bulletProps.shootZ)
+                        bulletProps.__tacticalDepth.scopeGun=true;
                     bulletProps.__tacticalProjection = true;
+                    // #532 只承认当前自动投影和同层框。沿用实际弹种更窄的 Z 限制，不放宽 BQP。
+                    if (vertical && lock!=null && lock.atMuzzle && bulletProps.shootY<=bulletProps.shootZ
+                            && Math.abs(aimZ-bulletProps.shootZ)<12
+                            && Math.abs(aimZ-bulletProps.shootZ)<bulletProps.Z轴攻击范围
+                            && (bulletProps.子弹种类=="纵向机枪联弹-加强普通子弹"
+                                || bulletProps.子弹种类=="纵向机枪联弹-次级穿刺子弹")) {
+                        bulletProps.__tacticalDepth.muzzleCandidate=true;
+                        bulletProps.__tacticalDepth.targetKey=owner.攻击目标;
+                    }
+                }
+                if (_root._agentHarnessActive===true && lock!=null && muzzlePosition!=null) {
+                    var prepared:Object=session.point;
+                    var observation:Object={frame:_root.帧计时器.当前帧数, kind:bulletProps.子弹种类,
+                        mx:bulletProps.shootX,my:bulletProps.shootY,mz:bulletProps.shootZ,
+                        px:prepared.worldX,py:prepared.worldY,fx:aimX,fy:aimY,fz:aimZ,
+                        inside:lock.atMuzzle===true, corrected:false, vx:bulletProps.速度X, vy:bulletProps.速度Y,
+                        hits:0, used:0, damage:0};
+                    session.pendingScopeShot=observation;
+                    if (vertical && bulletProps.__tacticalDepth!=null) bulletProps.__tacticalDepth.scopeProbe=observation;
                 }
             } else {
                 // 目标已死亡，重置瞄准属性

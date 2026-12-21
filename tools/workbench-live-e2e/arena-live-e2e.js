@@ -13,7 +13,7 @@ const { TranscriptWriter, attachPassiveObserver } = require("./kshop/cdp-passive
 const {
   assertNoLauncherBeforeMutation, openGenericRuntime, releaseGenericClone,
 } = require("./kshop/generic-opener");
-const { openArenaInputChannel } = require("./arena/cdp-input-channel");
+const { openArenaInputChannel, selectReadyPlan } = require("./arena/cdp-input-channel");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const OWNED_RELATIVE = path.join("tmp", "workbench-live-e2e", "arena");
@@ -23,7 +23,7 @@ const DEFAULT_TARGET_SLOT = "cf7_agent_p5_arena_authority";
 const FORBIDDEN_WEB_AUTHORITY_FIELDS = Object.freeze([
   "authorityId", "authorityMode", "authoritySourceDigest", "levelMin", "levelMax",
   "opponentCount", "economyMultiplier", "benchLevel", "expr", "deposit", "reward",
-  "pool", "baseCount", "baseLevelMin", "baseLevelMax", "maxWaves", "faction",
+  "pool", "baseCount", "baseLevelMin", "baseLevelMax", "maxWaves", "faction", "roster",
 ]);
 
 function usage(message) {
@@ -36,7 +36,7 @@ function parseArgs(argv) {
   const args = { candidateRoot: null, seedSlot: DEFAULT_SEED_SLOT, slot: DEFAULT_TARGET_SLOT,
     allowReadOnlyLiveSeed: false, readyTimeoutMs: 180000, operatorTimeoutMs: 180000,
     pollMs: 200, cloneBaselineTimeoutMs: 30000, cloneBaselineStableMs: 2000,
-    preserveSeedBytes: true, ownedBaseRelative: OWNED_RELATIVE, help: false };
+    preserveSeedBytes: true, ownedBaseRelative: OWNED_RELATIVE, scenario: "merc", rank: 0, expectedTotal: 0, help: false };
   function take(index, flag) {
     const value = argv[index + 1];
     if (!value || value.startsWith("--")) usage(flag + " requires a value");
@@ -48,6 +48,9 @@ function parseArgs(argv) {
     else if (token === "--candidate-root") args.candidateRoot = take(index++, token);
     else if (token === "--seed-slot") args.seedSlot = take(index++, token);
     else if (token === "--slot") args.slot = take(index++, token);
+    else if (token === "--scenario") args.scenario = take(index++, token);
+    else if (token === "--rank") args.rank = Number(take(index++, token));
+    else if (token === "--expected-total") args.expectedTotal = Number(take(index++, token));
     else if (token === "--allow-read-only-live-seed") args.allowReadOnlyLiveSeed = true;
     else if (["--ready-timeout-ms", "--operator-timeout-ms", "--poll-ms",
       "--clone-baseline-timeout-ms", "--clone-baseline-stable-ms"].includes(token)) {
@@ -60,6 +63,9 @@ function parseArgs(argv) {
 
 function validateArgs(args) {
   if (args.help) return args;
+  if (!["merc", "monster", "mixed", "calibrated", "uncalibrated", "hidden"].includes(args.scenario)) usage("invalid --scenario");
+  if (!Number.isInteger(args.rank) || args.rank < 0 || args.rank > 10) usage("--rank must be 0..10");
+  if (!Number.isInteger(args.expectedTotal) || args.expectedTotal < 0 || args.expectedTotal > 32) usage("--expected-total must be 0..32");
   assertSafeSlot(args.slot);
   assertSafeSeed(args.seedSlot, args.slot);
   if (LIVE_SLOT_RE.test(args.seedSlot) && args.allowReadOnlyLiveSeed !== true) {
@@ -84,6 +90,8 @@ function printHelp() {
     "    --candidate-root <tmp/runtime-candidates/v2/direct-child> \\",
     "    --allow-read-only-live-seed",
     "",
+    "--scenario merc|monster|mixed|calibrated|uncalibrated|hidden selects a ready Host plan, never a random reroll.",
+    "--rank 1..10 and --expected-total 1..32 constrain a prepared native fixture (missing branch fails explicitly).",
     "The live seed is copied byte-for-byte to a dedicated cf7_agent_* slot.",
     "Positive selection/confirm uses CDP Input trusted browser clicks; the only direct Bridge",
     "message is a non-writing retired-card adversarial probe that must fail before Flash.",
@@ -167,19 +175,27 @@ function validateAuthoritySnapshot(message) {
       "real Arena snapshot lacks the P5 authority catalog", { message });
   }
   const standard = cards.filter((card) => card && card.mode === "standard");
-  if (standard.length !== 10 || standard.some((card) =>
+  const bloodTiers = authority.bloodTiers;
+  const bloodWins = snapshot.bloodWins;
+  if (standard.length !== 10 || !Number.isInteger(bloodWins) || bloodWins < 0
+      || !Array.isArray(bloodTiers) || bloodTiers.length !== 5
+      || bloodTiers.some((tier, index) => !tier || tier.index !== index + 1
+        || !Number.isInteger(tier.requiredWins) || tier.requiredWins < 0)
+      || standard.some((card) =>
     !/^[a-f0-9]{32}:arena-[0-9]+$/.test(String(card.id || ""))
       || !Number.isInteger(card.previewIndex) || typeof card.expr !== "string"
       || !Number.isFinite(Number(card.deposit)) || !Number.isFinite(Number(card.reward)))) {
     fail("arena_session_cards_invalid", "arena_open",
       "real standard cards are not scoped authority capabilities", { standard });
   }
-  return { money: Number(snapshot.money), playerLevel: Number(snapshot.playerLevel),
+  const unlockedStandard = standard.filter((card) =>
+    bloodWins >= bloodTiers[Math.ceil(card.index / 2) - 1].requiredWins);
+  return { money: Number(snapshot.money), playerLevel: Number(snapshot.playerLevel), bloodWins,
     source: authority.source, sourceDigest: authority.sourceDigest, cardCount: cards.length,
-    standardCards: standard.map((card) => ({ id: card.id, index: card.index,
+    standardCards: unlockedStandard.map((card) => ({ id: card.id, index: card.index,
       mode: card.mode,
       previewIndex: card.previewIndex, expr: card.expr, deposit: Number(card.deposit),
-      reward: Number(card.reward), opponentCount: card.opponentCount })) };
+      reward: Number(card.reward), opponentCount: card.opponentCount, standardRole: card.standardRole })) };
 }
 
 function visibleStandardCards(cards) {
@@ -333,21 +349,24 @@ async function proveRetiredCardRejection(runtime, writer, input, secondOpen, fir
 }
 
 async function provePositiveEnter(runtime, writer, observer, input, open, args, runDir) {
-  const readyState = await waitUntil("arena_first_card_preview", args.operatorTimeoutMs, args.pollMs,
+  const readyState = await waitUntil("arena_plans_settled", args.operatorTimeoutMs, args.pollMs,
     async () => {
       const state = await input.readState();
-      return state.previewReady.includes(0) ? state : null;
+      return state.previewPendingCount === 0 && state.previewReady.length ? state : null;
     });
-  const card = readyState.cards[0];
+  const chosen = selectReadyPlan(readyState, args.scenario, args.rank, args.expectedTotal);
+  const card = chosen.card;
+  const cardIndex = chosen.cardIndex;
+  const plan = chosen.plan;
   if (readyState.snapshot.money < card.deposit) {
     fail("arena_seed_money_insufficient", "arena_enter",
-      "real save clone cannot afford the lowest authority card", { money: readyState.snapshot.money,
-        deposit: card.deposit });
+      "real save clone cannot afford the requested authority card", { money: readyState.snapshot.money,
+        deposit: card.deposit, scenario: args.scenario });
   }
-  const select = await clickAndProve(writer, input, "firstCard");
+  const select = await clickAndProve(writer, input, "card:" + cardIndex);
   const selected = await waitUntil("arena_card_selected", 10000, args.pollMs, async () => {
     const state = await input.readState();
-    return state.selectedCardIdx === 0 && state.confirm.present && !state.confirm.disabled ? state : null;
+    return state.selectedCardIdx === cardIndex && state.confirm.present && !state.confirm.disabled ? state : null;
   });
   const screenshot = await input.captureScreenshot(path.join(runDir, "arena-authority-selected.png"),
     "authority card selected before real enter");
@@ -366,7 +385,11 @@ async function provePositiveEnter(runtime, writer, observer, input, open, args, 
         "positive Web enter payload carried a Host/AS2 authority field", { field });
     }
   });
-  if (exchange.request.message.cardId !== card.id || exchange.request.message.cardIndex !== 0
+  const expectedCardIndex = (card.mode === "standard" || card.mode === "hidden")
+    && Number.isInteger(card.previewIndex) ? card.previewIndex : cardIndex;
+  if (exchange.request.message.cardId !== card.id || exchange.request.message.cardIndex !== expectedCardIndex
+      || exchange.request.message.calibratedRosterId !== plan.calibratedRosterId
+      || exchange.request.message.generation !== plan.generation
       || exchange.response.message.success !== true || exchange.response.message.closePanel !== true) {
     fail("arena_enter_exchange_invalid", "arena_enter",
       "real Arena enter exchange did not close successfully", {
@@ -381,9 +404,13 @@ async function provePositiveEnter(runtime, writer, observer, input, open, args, 
   const accepted = exchange.response.message;
   if (host.command.authoritySourceDigest !== open.authority.sourceDigest
       || host.command.authorityId !== card.id.slice(card.id.indexOf(":") + 1)
-      || host.command.expr !== card.expr || Number(host.command.deposit) !== card.deposit
+      || host.command.calibratedRosterId !== plan.calibratedRosterId
+      || host.command.generation !== plan.generation
+      || (card.mode !== "hidden" && host.command.expr !== card.expr) || Number(host.command.deposit) !== card.deposit
       || Number(host.command.reward) !== card.reward
-      || accepted.expr !== host.command.expr
+      || (card.mode !== "hidden" && accepted.expr !== host.command.expr)
+      || accepted.calibratedRosterId !== plan.calibratedRosterId
+      || accepted.generation !== plan.generation
       || Number(accepted.deposit) !== Number(host.command.deposit)
       || Number(accepted.reward) !== Number(host.command.reward)) {
     fail("arena_authority_roundtrip_mismatch", "arena_enter",
@@ -394,7 +421,7 @@ async function provePositiveEnter(runtime, writer, observer, input, open, args, 
   const closed = await waitForClose(writer, observer, exchange.request.event.sequence, args);
   if (closed.dismissReturnStack !== true) fail("arena_enter_return_stack_not_dismissed", "arena_enter",
     "successful Arena enter did not dismiss the stage-select return stack");
-  return { card, selectedState: selected, select, confirm, screenshot,
+  return { card, plan, scenario: args.scenario, selectedState: selected, select, confirm, screenshot,
     webRequest: exchange.request.message, webRequestSequence: exchange.request.event.sequence,
     hostFlashCommand: host.command, hostLogLine: host.line,
     as2Accepted: accepted, responseSequence: exchange.response.event.sequence,
@@ -543,7 +570,7 @@ async function main(argv) {
 
 module.exports = { FORBIDDEN_WEB_AUTHORITY_FIELDS, arenaFlashCommands, closeRequestAfter,
   messageOf, snapshotExchangeForOpen, trustedClickEvidence, validateAuthoritySnapshot,
-  visibleStandardCards };
+  visibleStandardCards, selectReadyPlan };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error) => {

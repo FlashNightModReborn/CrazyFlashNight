@@ -1243,11 +1243,17 @@ class Program
         // 触发 BootstrapPanel.Load 之后，所以这里写入仍然赶得上；放在日志通道就绪之后可以把诊断完整写进 launcher.log。
         if (workerPolicy == null && harnessPolicy == null) GpuPreferenceManager.ApplyIfNeeded(projectRoot, config.GpuPreference);
         // Phase 2b: 用户级偏好 (lastPlayedSlot / introEnabled), 落盘到 launcher_user_prefs.json
+        string acceptanceSlot = AgentHarnessPolicy.ArenaAcceptanceSlot(
+            isolatedRuntimeCandidate && !arenaWorker && !busOnly && !legacyHttpAutomation
+                && unattendedBootstrapRequest == null,
+            Environment.GetEnvironmentVariable("CF7_ARENA_ACCEPTANCE_SLOT"));
         CF7Launcher.Config.UserPrefs userPrefs = workerPolicy != null
             ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(workerPolicy.StateRoot, "preferences"))
             : (harnessPolicy != null
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
-                : new CF7Launcher.Config.UserPrefs(projectRoot));
+                : new CF7Launcher.Config.UserPrefs(projectRoot, acceptanceSlot == null ? null
+                    : Path.Combine(projectRoot, "tmp", "cfn520", acceptanceSlot, "preferences")));
+        if (acceptanceSlot != null) userPrefs.LastPlayedSlot = acceptanceSlot;
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
         void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
         ApplyMousePrefs();
@@ -2179,6 +2185,11 @@ class Program
                     File.ReadAllText(Path.Combine(projectRoot, "launcher", "data", "guidance-catalog.json"))));
             nativeHud.AddWidget(guidanceWidget);
             nativeHud.AddWidget(dialogueWidget);
+            if (webOverlay != null)
+            {
+                webOverlay.MotionLayer = new CF7Launcher.Guardian.Hud.StageMotionWidget(form.FlashHostPanel);
+                nativeHud.AddWidget(webOverlay.MotionLayer);
+            }
             dialogueWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             npcMenuWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             safeExitPanel.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
@@ -2270,6 +2281,7 @@ class Program
             opaqueHudEnabled:workerPolicy==null && playerInfoFixtureCase==null,
             isAppActive:() => form.ActivationState.IsAppActive && !form.ActivationState.IsMinimized,
             shakeCatalog:worldShakeCatalog);
+        if (r1 == null && harnessPolicy != null) worldCompositor.ConfigureArenaLogicProbe(harnessPolicy);
         worldCompositor.PresentationContextRetired = reason => commandRouter.CancelAllPanelNavigationIntents(reason);
         if(panelHost!=null) panelHost.PanelChanged += (_, _) => worldCompositor.SynchronizePresentationOwnership();
         windowManager.CaptureOwnsLayout = () => worldCompositor.OwnsFlashLayout;
@@ -2944,7 +2956,21 @@ class Program
             mapRuntimeContent = mapRuntimeLoad.GetAwaiter().GetResult();
         MapDomainTask mapDomainTask = new MapDomainTask(socketServer, mapRuntimeContent, mapCatalog, projectRoot);
         webOverlay.SetMapDomain(mapDomainTask);
-        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot);
+        bool manualSample = AgentHarnessPolicy.UseArenaSample(acceptanceSlot, acceptanceSlot);
+        var arenaRandom = manualSample ? AgentHarnessPolicy.ArenaBatch110() : harnessPolicy?.ArenaPreviewRandom;
+        Func<bool> sampleAllowed = null;
+        if (arenaRandom != null)
+        {
+            sampleAllowed = () =>
+            {
+                string slot = launchFlow?.CaptureAgentRuntimeLaunchSnapshot()?.Slot;
+                bool admitted = AgentHarnessPolicy.UseArenaSample(
+                    manualSample ? acceptanceSlot : harnessPolicy?.ArenaFixtureSlot, slot);
+                if (admitted) LogManager.Log("[Arena] rank10-reserves-v1 (isolated test slot)");
+                return admitted;
+            };
+        }
+        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot, arenaRandom, sampleAllowed);
         ArenaCalibrationTask arenaCalibrationTask = new ArenaCalibrationTask(socketServer, projectRoot,
             workerPolicy?.WorkerId ?? "guardian", workerPolicy?.SessionEpoch,
             allowOwnedFlashRebind: workerPolicy == null,

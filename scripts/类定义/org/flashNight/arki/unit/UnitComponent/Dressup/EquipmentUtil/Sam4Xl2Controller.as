@@ -72,6 +72,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         Sam4DeathRayVisual.retireSource(ref.gunBinding);
         ref.item.value.xl2DeathRayMode = !deathRayActive(ref);
         if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
+        if (typeof _root.发布消息 == "function") {
+            _root.发布消息(deathRayActive(ref) ? "已切换为死亡激光模式" : "已切换为慢光脉冲模式");
+        }
         resetPulse(ref);
     }
 

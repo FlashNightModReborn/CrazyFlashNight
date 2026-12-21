@@ -191,9 +191,7 @@
     function canEditLiveQuantity(kind, line) {
         if (!line || tradeQuantityLimit(kind, line, 'live') <= 1) return false;
         if (kind === 'sale') return line.scope === 'slot';
-        var item = line.item || {};
-        return item.itemKind === 'stack' || (item.itemKind !== 'equipment'
-            && ['消耗品', '材料', '收集品', '情报'].indexOf(item.majorType) >= 0);
+        return true;
     }
 
     function setDraftQuantity(kind, line, rawValue, reason) {

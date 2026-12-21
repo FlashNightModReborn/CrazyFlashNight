@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.pause.PauseManager;
+import org.flashNight.arki.audio.AudioBridge;
 import org.flashNight.arki.interaction.NativeInteractionContext;
 import org.flashNight.arki.dialogue.NativeDialogueService;
 import org.flashNight.arki.key.KeyManager;
@@ -16,6 +17,7 @@ class org.flashNight.arki.scene.CutsceneService {
     private static var _shellDepth:Number;
     private static var _holder:MovieClip = null;
     private static var _active:Object = null;
+    private static var _film:Object = null;
     private static var _retired:Array = null;
     private static var _watch:MovieClip = null;
     private static var _readKey:Function = Key.isDown;
@@ -69,9 +71,22 @@ class org.flashNight.arki.scene.CutsceneService {
         return name;
     }
 
+    public static function isMotionMovie(name:String):Boolean {
+        return _skipTails.hasOwnProperty(name) && typeof _skipTails[name] == "number";
+    }
+
     public static function play(path:String, requestPause:Boolean):Void {
         install();
         cancelActive();
+        if (path == undefined || path == "") return;
+        var name:String = assetName(path);
+        if (path == "flashswf/movies/" + name + ".swf"
+                && isMotionMovie(name)
+                && beginMotion(path, name, requestPause || _legacyPause[name] === true)) return;
+        playLegacy(path, requestPause);
+    }
+
+    private static function playLegacy(path:String, requestPause:Boolean):Void {
         var holder:MovieClip = getHolder();
         if (holder == undefined || holder._name == undefined || path == undefined || path == "") return;
         var name:String = assetName(path);
@@ -102,6 +117,97 @@ class org.flashNight.arki.scene.CutsceneService {
         session.listener = makeListener(session);
         session.loader.addListener(session.listener);
         ensureWatch();
+    }
+
+    // The host only paints pixels. Pause, key edges, dialogue priority and scene lifetime stay here.
+    private static function beginMotion(path:String, name:String, paused:Boolean):Boolean {
+        var server:Object = _root.server;
+        if (!paused && name != "故障转场") return false;
+        if (server.isSocketConnected !== true || typeof server.sendTaskWithCallback != "function") return false;
+        if (_root.gameCommands == undefined) _root.gameCommands = {};
+        _root.gameCommands["stageMotionClick"] = function(p:Object):Void {
+            org.flashNight.arki.scene.CutsceneService.motionClick(p);
+        };
+        _root.gameCommands["stageMotionClosed"] = function(p:Object):Void {
+            org.flashNight.arki.scene.CutsceneService.motionClosed(p);
+        };
+        var volume:Number = Number(_root.soundEffectManager.getGlobalVolume());
+        if (!(volume >= 0 && volume <= 100)) volume = 50;
+        var s:Object = {motion:true, paused:paused, path:path, sceneId:NativeInteractionContext.getSceneId(),
+            movie:name, tailFrame:_skipTails[name], spaceSkips:name.indexOf("movie_avp_") == 0, spaceWasDown:true,
+            deadlineMs:Math.ceil(_skipTails[name] * 1000 / 30) + 6500,
+            presentationId:"motion:" + (++_sequence), name:"__motion_" + _sequence, began:getTimer(),
+            terminal:false, admitted:false, skipAllowed:paused, skipKey:NaN, skipWasDown:true,
+            escWasDown:true, enterWasDown:true, enterHoldFrames:0};
+        if (paused) s.leaseId = PauseManager.lease(true, "stage_motion");
+        _active = s;
+        ensureWatch();
+        var data:Object = {v:2, movie:name, shadow:name == "movie_gk_11_4" && _root.是否阴影 == true, presentationId:s.presentationId, sceneId:s.sceneId,
+            paused:paused, volume:Math.round(volume)};
+        try {
+            server.sendTaskWithCallback("panel_request", {panel:"stage-motion", source:"stage_cutscene",
+                cmd:"open", initData:data}, null, motionAdmission(s), 3000);
+        } catch (err) { endMotion(s, true, true); }
+        return true;
+    }
+
+    private static function motionAdmission(s:Object):Function {
+        return function(reply:Object):Void {
+            if (!CutsceneService.isActive(s) || s.admitted) return;
+            if (reply.success === true && reply.accepted === true && reply.presentationId === s.presentationId
+                    && reply.sceneId === s.sceneId) s.admitted = true;
+            else CutsceneService.endMotion(s, true, true);
+        };
+    }
+
+    public static function motionClick(p:Object):Void {
+        var s:Object = _active;
+        if (s.motion !== true || !s.admitted || !s.spaceSkips || s.hintKey == null
+                || s.presentationId !== p.presentationId || s.sceneId !== p.sceneId
+                || s.sceneId !== NativeInteractionContext.getSceneId() || NativeDialogueService.hasActiveSession()
+                || IsolatedInputPolicy.forbidsLegacyDrivers()
+                || (_root.GameInput.passiveActive === true && !_root.GameInput.isInputAdmitted())) return;
+        s.skipRequested = true;
+        endMotion(s, true, false);
+    }
+
+    // Keep the translated, remappable skip hint in the same surface as the image.
+    private static function setMotionHint(s:Object, text:String):Void {
+        if (s.terminal || _root.server.isSocketConnected !== true) return;
+        try {
+            _root.server.sendTaskWithCallback("panel_request", {panel:"stage-motion", source:"stage_cutscene",
+                cmd:"hint", initData:{v:2, presentationId:s.presentationId, sceneId:s.sceneId, hint:text}},
+                null, function(reply:Object):Void {}, 3000);
+        } catch (hintErr) {}
+    }
+
+    public static function motionClosed(p:Object):Void {
+        var s:Object = _active;
+        if (s.motion !== true || s.presentationId !== p.presentationId || s.sceneId !== p.sceneId) return;
+        s.ended = p.reason === "ended" && s.admitted;
+        endMotion(s, false, p.reason === "unavailable");
+    }
+
+    private static function endMotion(s:Object, cancel:Boolean, fallback:Boolean):Void {
+        if (!isActive(s)) return;
+        s.terminal = true;
+        _active = null;
+        clearSkipHint(s);
+        if (cancel && _root.server.isSocketConnected === true) {
+            try {
+                _root.server.sendTaskWithCallback("panel_request", {panel:"stage-motion", source:"stage_cutscene",
+                    cmd:"cancel", initData:{v:2, presentationId:s.presentationId, sceneId:s.sceneId}},
+                    null, function(reply:Object):Void {}, 3000);
+            } catch (cancelErr) {}
+        }
+        // Only retry before first paint. Never replay an animation over a new scene.
+        if (fallback && s.sceneId === NativeInteractionContext.getSceneId()) playLegacy(s.path, s.paused);
+        if (s.paused) PauseManager.releaseLease(s.leaseId);
+        // The isolated AVM1 cannot run the tutorial's game-root tail action.
+        if (s.movie == "movie_gk_1_1" && (s.ended || s.skipRequested)
+                && s.sceneId === NativeInteractionContext.getSceneId() && typeof _root.最上层发布文字提示 == "function") {
+            _root.最上层发布文字提示("按Enter或点击对话框进行对话");
+        }
     }
 
     private static function getHolder():MovieClip {
@@ -148,13 +254,76 @@ class org.flashNight.arki.scene.CutsceneService {
         return holder;
     }
 
+    // 全屏影片不创建 MovieClip。拾取已由关卡完成，只持有本次演出的暂停。
+    public static function playFrontlineRecord():Void {
+        install();
+        var server:Object = _root.server;
+        if (_film != null || _active != null || _root._webPanelPauseLease != undefined
+                || server.isSocketConnected !== true || typeof server.sendTaskWithCallback != "function") return;
+        if (_root.gameCommands == undefined) _root.gameCommands = {};
+        _root.gameCommands["stageFilmClosed"] = function(p:Object):Void {
+            org.flashNight.arki.scene.CutsceneService.filmClosed(p);
+        };
+        var keyCode:Number = KeyManager.getKeySetting("互动键");
+        if (!(keyCode > 0 && keyCode < 256)) keyCode = 69;
+        var volume:Number = Number(_root.soundEffectManager.getGlobalVolume());
+        if (!(volume >= 0 && volume <= 100)) volume = 50;
+        var s:Object = {presentationId:"film:" + (++_sequence), sceneId:NativeInteractionContext.getSceneId(),
+            leaseId:PauseManager.lease(true, "stage_film"), began:getTimer(), admitted:false, keyCode:keyCode};
+        _film = s;
+        ensureWatch();
+        var data:Object = {v:1, film:"frontline-record", presentationId:s.presentationId,
+            sceneId:s.sceneId, keyCode:keyCode, volume:Math.round(volume)};
+        try {
+            server.sendTaskWithCallback("panel_request", {panel:"stage-film", source:"stage_pickup",
+                cmd:"open", initData:data}, null, filmAdmission(s), 5000);
+        } catch (openError) { endFilm(s, true); }
+    }
+
+    private static function filmAdmission(s:Object):Function {
+        return function(reply:Object):Void {
+            if (CutsceneService._film !== s || s.admitted) return;
+            if (reply.success !== true || reply.accepted !== true || reply.presentationId !== s.presentationId
+                    || reply.sceneId !== s.sceneId) {
+                CutsceneService.endFilm(s, true);
+                return;
+            }
+            s.admitted = true;
+            // Host 的 BGM 租约只恢复本次暂停的曲目，不改玩家音量或抢回换场后的新曲。
+            s.bgmRequestId = AudioBridge.acquireBgmLease(null);
+        };
+    }
+
+    public static function filmClosed(p:Object):Void {
+        var s:Object = _film;
+        if (s == null || p.presentationId !== s.presentationId || p.sceneId !== s.sceneId) return;
+        if (p.reason === "skip" && (p.keyCode === s.keyCode || p.keyCode === 13 || p.keyCode === 27))
+            _consumedSkipKey = p.keyCode;
+        endFilm(s, false);
+    }
+
+    private static function endFilm(s:Object, cancel:Boolean):Void {
+        if (s == null || _film !== s) return;
+        _film = null;
+        PauseManager.releaseLease(s.leaseId);
+        if (s.bgmRequestId != null) AudioBridge.releaseBgmLease(s.bgmRequestId, null);
+        if (cancel && _root.server.isSocketConnected === true) {
+            try {
+                _root.server.sendTaskWithCallback("panel_request", {panel:"stage-film", source:"stage_pickup",
+                    cmd:"cancel", initData:{v:1, presentationId:s.presentationId, sceneId:s.sceneId}},
+                    null, function(reply:Object):Void {}, 3000);
+            } catch (cancelError) { trace("[StageFilm] cancel not delivered"); }
+        }
+    }
+
     public static function cancelActive():Void {
+        if (_film != null) endFilm(_film, true);
         if (_active != null) finish(_active);
     }
 
     /** UI 互动下发前查询：受管动画和本次跳过的长按不传给门/拾取等场景互动。 */
     public static function blocksWorldInteraction():Boolean {
-        return _active != null || (_retired != null && _retired.length > 0) || !isNaN(_consumedSkipKey);
+        return _film != null || (_active != null && _active.paused !== false) || (_retired != null && _retired.length > 0) || !isNaN(_consumedSkipKey);
     }
 
     public static function cancelPassiveInput():Void {
@@ -162,6 +331,7 @@ class org.flashNight.arki.scene.CutsceneService {
         if (_active != null) {
             _active.skipWasDown = false;
             _active.escWasDown = false;
+            _active.spaceWasDown = true;
             _active.enterWasDown = false;
             _active.enterHoldFrames = 0;
         }
@@ -245,6 +415,7 @@ class org.flashNight.arki.scene.CutsceneService {
 
     private static function finish(session:Object):Void {
         if (session == null || session.terminal) return;
+        if (session.motion === true) { endMotion(session, true, false); return; }
         session.terminal = true;
         clearSkipHint(session);
         if (_active === session) _active = null;
@@ -287,8 +458,17 @@ class org.flashNight.arki.scene.CutsceneService {
     private static function tick():Void {
         // 结束后仍观察本次跳过键直到松开，屏蔽 repeat，也覆盖跳过期间改键。
         if (!isNaN(_consumedSkipKey) && !_readKey(_consumedSkipKey)) _consumedSkipKey = NaN;
+        var film:Object = _film;
+        if (film != null && (film.sceneId !== NativeInteractionContext.getSceneId()
+                || _root.server.isSocketConnected !== true
+                || getTimer() - film.began > (film.admitted ? 50000 : 6000))) endFilm(film, true);
         var session:Object = _active;
-        if (session != null) {
+        if (session.motion === true) {
+            if (session.sceneId !== NativeInteractionContext.getSceneId() || _root.server.isSocketConnected !== true
+                    || getTimer() - session.began > (session.admitted ? session.deadlineMs : 3500)) {
+                endMotion(session, true, false);
+            } else if (session.admitted && session.paused) tickSkip(session, null);
+        } else if (session != null) {
             // 旧 authored 壳的迟到删除会删除原中文成员；实际实例名独占，缺别名可恢复。
             var holder:MovieClip = getHolder();
             if (session.sceneId != NativeInteractionContext.getSceneId() || session.holder._name != session.holderName
@@ -343,7 +523,7 @@ class org.flashNight.arki.scene.CutsceneService {
             }
         }
         _retired = remaining.concat(_retired);
-        if (_active == null && _retired.length == 0 && isNaN(_consumedSkipKey)) delete _watch.onEnterFrame;
+        if (_active == null && _film == null && _retired.length == 0 && isNaN(_consumedSkipKey)) delete _watch.onEnterFrame;
     }
 
     private static function tickSkip(session:Object, target:MovieClip):Void {
@@ -359,6 +539,7 @@ class org.flashNight.arki.scene.CutsceneService {
                 || NativeDialogueService.hasActiveSession() || !(code > 0 && code < 256)) {
             session.skipWasDown = true;
             session.escWasDown = true;
+            session.spaceWasDown = true;
             session.enterWasDown = true;
             session.enterHoldFrames = 0;
             clearSkipHint(session);
@@ -375,6 +556,7 @@ class org.flashNight.arki.scene.CutsceneService {
             if (!input.isInputCurrent(session.skipEpoch, session.skipCancelSerial, session.skipConfigInc)) {
                 session.skipWasDown = false;
                 session.escWasDown = false;
+                session.spaceWasDown = true;
                 session.enterWasDown = false;
                 session.enterHoldFrames = 0;
                 session.skipEpoch = input.getKeyboardEpoch();
@@ -382,11 +564,17 @@ class org.flashNight.arki.scene.CutsceneService {
                 session.skipConfigInc = input.configInc;
             }
             if (!input.isInputAdmitted() || session.skipInputFrame === input.snapshot.systemFrame) return;
-            // AVP's authored Button binds Space to the same stop/unload as its Click.
-            if (session.spaceSkips && input.hasKeyDownEdge(32)) {
-                session.skipInputFrame = input.snapshot.systemFrame;
+        }
+        // Native Flash buttons still own physical Space for legacy playback.
+        if (session.spaceSkips && (passive || session.motion === true)) {
+            var spaceDown:Boolean = _readKey(32);
+            var spacePressed:Boolean = passive ? input.hasKeyDownEdge(32) : (spaceDown && !session.spaceWasDown);
+            session.spaceWasDown = spaceDown;
+            if (spacePressed) {
+                if (passive) session.skipInputFrame = input.snapshot.systemFrame;
                 _consumedSkipKey = 32;
                 session.endReason = "space_skip";
+                session.skipRequested = true;
                 finish(session);
                 return;
             }
@@ -426,11 +614,23 @@ class org.flashNight.arki.scene.CutsceneService {
             session.skipWaitFrames = 0;
             clearSkipHint(session);
             // 执行原结束脚本（包括教学提示），不能仅卸载素材或结束对白。
-            target.gotoAndPlay(session.tailFrame);
+            if (session.motion === true) endMotion(session, true, false);
+            else target.gotoAndPlay(session.tailFrame);
         }
     }
 
     private static function showSkipHint(session:Object, code:Number):Void {
+        if (session.hintKey === code && (session.motion === true || session.skipHint._name != undefined)) return;
+        var keyName:String = KeyManager.getKeyName(code);
+        if (keyName == "") keyName = String(code);
+        var label:String = session.bookChapter ? "继续" : "跳过动画";
+        if (_root.获得翻译 != undefined) label = _root.获得翻译(label);
+        var text:String = session.bookChapter ? (keyName + " " + label) : (keyName + " / Esc " + label);
+        if (session.motion === true) {
+            session.hintKey = code;
+            setMotionHint(session, text);
+            return;
+        }
         var hint:MovieClip = session.skipHint;
         if (hint == null || hint._name == undefined) {
             hint = _watch.createEmptyMovieClip(session.name + "_skipHint", _watch.getNextHighestDepth());
@@ -450,16 +650,12 @@ class org.flashNight.arki.scene.CutsceneService {
             format.align = "center";
             hint.label.setNewTextFormat(format);
         }
-        if (session.hintKey === code) return;
         session.hintKey = code;
-        var keyName:String = KeyManager.getKeyName(code);
-        if (keyName == "") keyName = String(code);
-        var label:String = session.bookChapter ? "继续" : "跳过动画";
-        if (_root.获得翻译 != undefined) label = _root.获得翻译(label);
-        hint.label.text = session.bookChapter ? (keyName + " " + label) : (keyName + " / Esc " + label);
+        hint.label.text = text;
     }
 
     private static function clearSkipHint(session:Object):Void {
+        if (session.motion === true && session.hintKey != null && !session.skipRequested) setMotionHint(session, "");
         if (session.skipHint != null) session.skipHint.removeMovieClip();
         session.skipHint = null;
         session.hintKey = null;

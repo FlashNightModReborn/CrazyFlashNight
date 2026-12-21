@@ -788,20 +788,31 @@ _root.启动被击飞浮空 = function(man:MovieClip, unit:MovieClip):Void {
     }
 
     // 玩家控制目标的无敌保护
-    if (unit._name == _root.控制目标 && !_root.限制系统.DisableKnockdownProtection) {
+    var granted:Boolean = unit._name == _root.控制目标 && !_root.限制系统.DisableKnockdownProtection;
+    if (granted) {
         unit.无敌 = true;
         unit.防止无限飞 = true;
     }
 
-    // 使用空中控制器的被击飞来源
+    // 用普通对象标记这一次执行。卸载时同名 man 可能已指向新实例。
+    var owner:Object;
     if (_root.空中控制器) {
-        _root.空中控制器.启用被击飞浮空(unit, man);
+        if (unit.兵种 == "主角-男") owner = {man:man, grantedProtection:granted};
+        _root.空中控制器.启用被击飞浮空(unit, man, owner);
     }
 
     // 设置 onUnload 清理
     var unitRef:MovieClip = unit;
     var prevOnUnload:Function = man.onUnload;
     man.onUnload = function() {
+        if (owner != null) {
+            if (unitRef.__air.knockbackOwner !== owner || owner.unloading) return;
+            owner.unloading = true;
+            if (prevOnUnload) prevOnUnload.apply(this);
+            // 上一个回调也可能同步启动下一次击飞，提交时再次验证。
+            _root.空中控制器.释放击飞归属(unitRef, owner, null);
+            return;
+        }
         if (prevOnUnload) prevOnUnload.apply(this);
         unitRef.浮空 = false;
         if (unitRef._name == _root.控制目标) {

@@ -66,7 +66,8 @@ test('NPCShop same-name sale projection accepts only plain equipment', () => {
 test('NPCShop live buy quantity is bounded by the catalog and preserves settlement presets', () => {
     const line = {quantity:2, maxQuantity:8, purchaseLimit:6, maxPurchasable:9, item:{majorType:'收集品'}};
     assert(Runtime.canEditLiveQuantity('purchase', line));
-    assert(!Runtime.canEditLiveQuantity('purchase', {...line, item:{majorType:'武器', itemKind:'equipment'}}));
+    assert(Runtime.canEditLiveQuantity('purchase', {...line, item:{majorType:'武器', itemKind:'equipment'}}));
+    assert(!Runtime.canEditLiveQuantity('purchase', {...line, maxQuantity:1, item:{majorType:'武器', itemKind:'equipment'}}));
     for (const value of ['', 'x', '3.5', '1e2']) assert(!Runtime.setDraftQuantity('purchase', line, value, 'live'));
     assert.strictEqual(line.quantity, 2);
     assert(Runtime.setDraftQuantity('purchase', line, '0', 'live'));

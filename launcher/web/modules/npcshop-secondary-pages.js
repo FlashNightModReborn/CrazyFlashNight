@@ -679,8 +679,8 @@
             + '<div><h2>商店操作帮助</h2><p>所有选择都可以在确认交易前调整或取消。</p></div>'
             + '<button type="button" data-help-close data-audio-cue="back" aria-label="关闭 NPC 商店">×</button></header>'
             + '<div class="npcshop-help-grid">'
-            + helpCard('01','选购与快捷交易','左栏单击商品每次加购 1 件，右栏单击背包或材料加入待售；双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；选中的卡片可点“×”移出，未完成交易前不会扣钱。','搜索 / 加购','快捷交易')
-            + helpCard('02','底条调数与明细核对','底部交易条实时汇总收支，可展开“调整数量”直接改数（Enter 确认、Esc 取消）或直接“完成交易”；需滑条、+5 或“可用”/“全部”时点“明细核对”。','“可用”上限由金币、背包容量和商店限制共同决定。','底条调数 / 直结','明细核对')
+            + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
+            + helpCard('02','左下角滑块调数','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','各图标左上角会实时显示已选数量；右侧汇总总价与净变动，核对无误后点击“完成交易”。','滑块 / 输入调数','完成交易')
             + helpCard('03','同名全售','背包中的基础装备可直接点击“同名全售”，或在结算页切换。','只出售未强化且无插件的同名装备；强化、进阶和带插件装备自动保护。','同名匹配','保护特殊装备')
             + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后订单会自动重算；商品不会直接购买到战备箱。','整理背包','返回重算')
             + '</div><footer class="npcshop-help-rules"><b>记住三件事</b><span>选择 ≠ 交易</span><span>最大数量会动态变化</span><span>移动后的待售项可能被安全移除</span>'
@@ -1094,160 +1094,223 @@
         return true;
     }
 
+    var LIVE_SLIDER_LINEAR_THRESHOLD = 200;
+    var LIVE_SLIDER_LOG_STEPS = 400;
+
+    function formatCompactQtyUnit(n, divisor, integerAt) {
+        if (integerAt != null && n >= integerAt) return String(Math.floor(n / divisor));
+        var scaled = Math.floor((n * 10) / divisor) / 10;
+        return scaled % 1 === 0 ? String(scaled) : scaled.toFixed(1);
+    }
+
+    function intentQuantityBadgeText(kind, intent) {
+        if (!intent) return '';
+        if (kind === 'sale' && intent.scope === 'same_name') return '全售';
+        var n = Math.max(1, Math.floor(Number(intent.quantity) || 1));
+        if (n < 1000) return '×' + n;
+        if (n < 10000) return formatCompactQtyUnit(n, 1000, null) + 'k';
+        return formatCompactQtyUnit(n, 10000, 100000) + '万';
+    }
+
+    function computeLiveSliderMax(kind, key, line) {
+        return runtime.tradeQuantityLimit(kind, line, 'live');
+    }
+
+    function liveSliderToQuantity(rawValue, sliderMax) {
+        if (sliderMax <= 1) return 1;
+        var raw = Number(rawValue);
+        if (!isFinite(raw)) return 1;
+        if (sliderMax <= LIVE_SLIDER_LINEAR_THRESHOLD) {
+            return Math.max(1, Math.min(sliderMax, Math.round(raw)));
+        }
+        var ratio = Math.max(0, Math.min(1, raw / LIVE_SLIDER_LOG_STEPS));
+        return Math.max(1, Math.min(sliderMax, Math.round(Math.exp(ratio * Math.log(sliderMax)))));
+    }
+
+    function quantityToLiveSlider(quantity, sliderMax) {
+        if (sliderMax <= 1) return 1;
+        var qty = Math.max(1, Math.min(sliderMax, Math.round(Number(quantity) || 1)));
+        if (sliderMax <= LIVE_SLIDER_LINEAR_THRESHOLD) return qty;
+        return Math.round((Math.log(qty) / Math.log(sliderMax)) * LIVE_SLIDER_LOG_STEPS);
+    }
+
     function LiveTradeBar(options) {
         options = options || {};
         this._document = options.document || document;
         this._ports = {
             onClear:requirePort(options, 'onClear'),
-            onOpenSettlement:requirePort(options, 'onOpenSettlement'),
             onDirectTrade:requirePort(options, 'onDirectTrade'),
             onSetQuantity:requirePort(options, 'onSetQuantity')
         };
+        this._focusState = null;
+        this._composing = false;
         this.root = this._document.createElement('footer');
         this.root.className = 'npcshop-live-trade-bar workbench-commit-bar';
         this.root.setAttribute('data-workbench-shell-footer', '');
-        this.root.innerHTML = '<div class="npcshop-live-trade-summary" data-live-trade-summary></div>'
-            + '<details class="npcshop-live-draft" hidden><summary>调整数量</summary>'
-            + '<div class="npcshop-live-draft-lines npcshop-settlement-list" data-scroll-region tabindex="0" aria-label="待买待卖数量"></div></details>'
+        this.root.innerHTML = '<div class="npcshop-live-focus" data-live-focus>'
+            + '<span class="npcshop-live-hint" data-live-hint>单击商品选中待购 · 单击背包选中待售 · 点图标右上角 × 取消 · 双击/右键快捷交易</span>'
+            + '<div class="npcshop-live-focus-body" data-live-focus-body hidden>'
+            + '<span class="npcshop-live-focus-kind" data-live-focus-kind></span>'
+            + '<b class="npcshop-live-focus-name" data-live-focus-name></b>'
+            + '<div class="npcshop-live-focus-qty" data-live-focus-qty>'
+            + '<button type="button" class="npcshop-live-quantity-step workbench-mode-btn" data-live-qty-minus aria-label="减少数量">−</button>'
+            + '<input type="text" inputmode="numeric" size="5" class="npcshop-live-quantity-input" data-live-qty-input data-browser-native="1" aria-label="数量">'
+            + '<button type="button" class="npcshop-live-quantity-step workbench-mode-btn" data-live-qty-plus aria-label="增加数量">+</button>'
+            + '<input type="range" class="npcshop-live-qty-slider" data-live-qty-slider min="1" max="1" step="1" value="1" aria-label="拖动调整数量">'
+            + '<span class="npcshop-live-qty-cap" data-live-qty-cap></span>'
+            + '</div>'
+            + '<span class="npcshop-live-qty-fixed" data-live-qty-fixed hidden></span>'
+            + '</div>'
+            + '</div>'
+            + '<div class="npcshop-live-trade-summary" data-live-trade-summary hidden></div>'
             + '<div class="npcshop-live-trade-actions">'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-clear-btn" data-live-clear data-audio-cue="back" hidden>清空</button>'
-            + '<button type="button" class="workbench-mode-btn npcshop-checkout-btn" data-live-detail data-audio-cue="open">明细核对</button>'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-commit-btn" data-live-commit data-audio-cue="activate">完成交易</button>'
             + '</div>';
+        this._hint = this.root.querySelector('[data-live-hint]');
+        this._focusBody = this.root.querySelector('[data-live-focus-body]');
+        this._focusKind = this.root.querySelector('[data-live-focus-kind]');
+        this._focusName = this.root.querySelector('[data-live-focus-name]');
+        this._qtyBox = this.root.querySelector('[data-live-focus-qty]');
+        this._qtyMinus = this.root.querySelector('[data-live-qty-minus]');
+        this._qtyInput = this.root.querySelector('[data-live-qty-input]');
+        this._qtyPlus = this.root.querySelector('[data-live-qty-plus]');
+        this._qtySlider = this.root.querySelector('[data-live-qty-slider]');
+        this._qtyCap = this.root.querySelector('[data-live-qty-cap]');
+        this._qtyFixed = this.root.querySelector('[data-live-qty-fixed]');
         this._summary = this.root.querySelector('[data-live-trade-summary]');
-        this._draft = this.root.querySelector('.npcshop-live-draft');
-        this._draftLines = this._draft.querySelector('.npcshop-live-draft-lines');
-        this._draftLines.style.maxBlockSize = '7rem';
-        this._draftRows = new Map();
         this._clearBtn = this.root.querySelector('[data-live-clear]');
-        this._detailBtn = this.root.querySelector('[data-live-detail]');
         this._commitBtn = this.root.querySelector('[data-live-commit]');
+
+        var self = this;
+        function applyValue(val) {
+            var st = self._focusState;
+            if (!st || st.disabled || !st.editable) return;
+            self._ports.onSetQuantity(st.kind, st.key, val);
+        }
+        this._onMinus = function() {
+            var st = self._focusState;
+            if (st) applyValue(st.quantity - 1);
+        };
+        this._onPlus = function() {
+            var st = self._focusState;
+            if (st) applyValue(st.quantity + 1);
+        };
+        this._onSliderInput = function() {
+            var st = self._focusState;
+            if (!st || st.disabled || !st.editable) return;
+            var next = liveSliderToQuantity(self._qtySlider.value, st.sliderMax);
+            applyValue(next);
+        };
+        this._onCompStart = function() { self._composing = true; };
+        this._onCompEnd = function() { self._composing = false; };
+        this._onInputBlur = function() {
+            var st = self._focusState;
+            if (!st) return;
+            var raw = self._qtyInput.value;
+            self._qtyInput.value = String(st.quantity);
+            if (!self._composing && raw !== self._qtyInput.value) applyValue(raw);
+        };
+        this._qtyInput.__npcshopCancelLiveQuantity = function() {
+            var st = self._focusState;
+            if (self._composing || !st) return;
+            self._qtyInput.value = String(st.quantity);
+            self._qtyInput.blur();
+        };
+        this._onInputKeydown = function(event) {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return;
+            event.stopPropagation();
+            if (self._composing || event.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            if (event.key === 'Escape') self._qtyInput.__npcshopCancelLiveQuantity();
+            else self._qtyInput.blur();
+        };
+        this._qtyMinus.addEventListener('click', this._onMinus);
+        this._qtyPlus.addEventListener('click', this._onPlus);
+        this._qtySlider.addEventListener('input', this._onSliderInput);
+        this._qtyInput.addEventListener('compositionstart', this._onCompStart);
+        this._qtyInput.addEventListener('compositionend', this._onCompEnd);
+        this._qtyInput.addEventListener('blur', this._onInputBlur);
+        this._qtyInput.addEventListener('keydown', this._onInputKeydown);
         this._clearBtn.addEventListener('click', this._ports.onClear);
-        this._detailBtn.addEventListener('click', this._ports.onOpenSettlement);
         this._commitBtn.addEventListener('click', this._ports.onDirectTrade);
         if (options.host) options.host.appendChild(this.root);
     }
 
-    LiveTradeBar.prototype._createDraftRow = function(kind, identity) {
-        var self = this, doc = this._document;
-        var row = doc.createElement('div');
-        row.className = 'npcshop-live-draft-row';
-        row.setAttribute('data-live-draft-kind', kind);
-        row.setAttribute('data-live-draft-key', identity);
-        var name = doc.createElement('b');
-        var quote = doc.createElement('small');
-        var controls = doc.createElement('span');
-        controls.className = 'npcshop-live-draft-controls';
-        var input = doc.createElement('input');
-        input.type = 'text';
-        input.inputMode = 'numeric';
-        input.size = 6;
-        input.className = 'npcshop-live-quantity-input';
-        input.setAttribute('data-browser-native', '1');
-        var record = {row:row, name:name, quote:quote, input:input};
-        var composing = false;
-
-        function apply(value) {
-            if (!record.disabled) self._ports.onSetQuantity(kind, identity, value);
+    LiveTradeBar.prototype._renderFocus = function(focused, purchases, sales, balance, rate, disabled) {
+        if (!focused) {
+            this._focusState = null;
+            this._hint.hidden = false;
+            this._focusBody.hidden = true;
+            return;
         }
-        function stepButton(label, delta) {
-            var button = doc.createElement('button');
-            button.type = 'button';
-            button.className = 'npcshop-live-quantity-step workbench-mode-btn';
-            button.textContent = label;
-            button.addEventListener('click', function() { apply(record.line.quantity + delta); });
-            return button;
+        var kind = focused.kind, key = focused.key;
+        var map = kind === 'purchase' ? purchases : sales;
+        var line = map && map[key];
+        if (!line) {
+            this._focusState = null;
+            this._hint.hidden = false;
+            this._focusBody.hidden = true;
+            return;
         }
-        record.minus = stepButton('−', -1);
-        record.plus = stepButton('+', 1);
-        input.addEventListener('compositionstart', function() { composing = true; });
-        input.addEventListener('compositionend', function() { composing = false; });
-        input.addEventListener('blur', function() {
-            var value = input.value;
-            input.value = String(record.line.quantity);
-            if (!composing && value !== input.value) apply(value);
-        });
-        input.__npcshopCancelLiveQuantity = function() {
-            if (composing) return;
-            input.value = String(record.line.quantity);
-            input.blur();
-        };
-        input.addEventListener('keydown', function(event) {
-            if (event.key !== 'Enter' && event.key !== 'Escape') return;
-            event.stopPropagation();
-            if (composing || event.isComposing || event.keyCode === 229) return;
-            event.preventDefault();
-            if (event.key === 'Escape') input.__npcshopCancelLiveQuantity();
-            else input.blur();
-        });
-        controls.appendChild(record.minus);
-        controls.appendChild(input);
-        controls.appendChild(record.plus);
-        row.appendChild(name);
-        row.appendChild(controls);
-        row.appendChild(quote);
-        return record;
-    };
+        var buying = kind === 'purchase';
+        var item = line.item || {};
+        var name = item.displayName || item.title || item.name || '物品';
+        var quantity = Math.max(1, Math.floor(Number(line.quantity) || 1));
+        var cap = runtime.tradeQuantityLimit(kind, line, 'live');
+        var editable = runtime.canEditLiveQuantity(kind, line);
+        var sliderMax = editable
+            ? computeLiveSliderMax(kind, key, line, purchases, sales, balance, rate) : 1;
 
-    LiveTradeBar.prototype._renderDraft = function(purchases, sales, rate, disabled) {
-        var self = this, active = this._document.activeElement;
-        var seen = new Set();
-        [['purchase', purchases], ['sale', sales]].forEach(function(group) {
-            var kind = group[0], lines = group[1], buying = kind === 'purchase';
-            Object.keys(lines).forEach(function(identity) {
-                var line = lines[identity];
-                if (!runtime.canEditLiveQuantity(kind, line)) return;
-                var key = kind + ':' + identity, record = self._draftRows.get(key);
-                if (!record) {
-                    record = self._createDraftRow(kind, identity);
-                    self._draftRows.set(key, record);
-                    self._draftLines.appendChild(record.row);
-                }
-                seen.add(key);
-                var quantity = line.quantity, item = line.item || {};
-                var name = (buying ? '待购 ' : '待售 ') + (item.displayName || item.title || '物品');
-                var unit = buying ? computePurchaseLineTotal(item, 1, rate) : projectedSaleUnitPrice(item);
-                var total = buying ? computePurchaseLineTotal(item, quantity, rate) : Math.floor(unit * quantity);
-                record.line = line;
-                record.disabled = disabled;
-                record.name.textContent = name;
-                record.input.setAttribute('aria-label', name + '数量');
-                record.minus.setAttribute('aria-label', name + '减少 1');
-                record.plus.setAttribute('aria-label', name + '增加 1');
-                record.quote.textContent = unit == null ? '结算核价'
-                    : ' $' + unit.toLocaleString() + ' / 件 · 预计 $' + total.toLocaleString();
-                if (disabled || active !== record.input || record.quantity !== quantity) {
-                    record.input.value = String(quantity);
-                }
-                record.quantity = quantity;
-                record.input.disabled = disabled;
-                record.minus.disabled = disabled || quantity <= 1;
-                record.plus.disabled = disabled || quantity >= runtime.tradeQuantityLimit(kind, line, 'live');
-            });
-        });
-        this._draftRows.forEach(function(record, key) {
-            if (seen.has(key)) return;
-            record.disabled = true;
-            record.row.remove();
-            self._draftRows.delete(key);
-        });
-        this._draft.hidden = !seen.size;
-        if (!seen.size) this._draft.open = false;
+        this._focusState = {kind:kind, key:key, quantity:quantity, cap:cap, sliderMax:sliderMax, editable:editable, disabled:disabled};
+        this._hint.hidden = true;
+        this._focusBody.hidden = false;
+        this._focusKind.textContent = buying ? '待购' : '待售';
+        this._focusKind.className = 'npcshop-live-focus-kind ' + (buying ? 'is-buy' : 'is-sell');
+        this._focusName.textContent = name;
+        this._focusName.title = name;
+
+        if (!editable) {
+            this._qtyBox.hidden = true;
+            this._qtyFixed.hidden = false;
+            this._qtyFixed.textContent = (!buying && line.scope === 'same_name') ? '同名全售' : ('×' + quantity);
+            return;
+        }
+        this._qtyFixed.hidden = true;
+        this._qtyBox.hidden = false;
+        var isLog = sliderMax > LIVE_SLIDER_LINEAR_THRESHOLD;
+        this._qtySlider.min = isLog ? '0' : '1';
+        this._qtySlider.max = isLog ? String(LIVE_SLIDER_LOG_STEPS) : String(Math.max(1, sliderMax));
+        this._qtySlider.step = '1';
+        var sliderVal = quantityToLiveSlider(quantity, sliderMax);
+        this._qtySlider.value = String(sliderVal);
+        var sMin = Number(this._qtySlider.min), sMax = Number(this._qtySlider.max);
+        var pct = sMax > sMin ? Math.max(0, Math.min(100, ((sliderVal - sMin) / (sMax - sMin)) * 100)) : 100;
+        this._qtySlider.style.setProperty('--npcshop-slider-progress', pct.toFixed(1) + '%');
+        this._qtySlider.setAttribute('aria-label', name + (buying ? '购买数量滑块' : '出售数量滑块'));
+        this._qtySlider.setAttribute('aria-valuetext', quantity + ' / ' + cap);
+        this._qtySlider.title = '拖动范围 1–' + sliderMax;
+        this._qtyCap.textContent = '/ ' + cap;
+        this._qtyInput.setAttribute('aria-label', name + (buying ? '购买数量' : '出售数量'));
+        this._qtyMinus.setAttribute('aria-label', name + '减少 1');
+        this._qtyPlus.setAttribute('aria-label', name + '增加 1');
+        if (disabled || this._document.activeElement !== this._qtyInput) {
+            this._qtyInput.value = String(quantity);
+        }
+        this._qtyInput.disabled = disabled;
+        this._qtyMinus.disabled = disabled || quantity <= 1;
+        this._qtyPlus.disabled = disabled || quantity >= cap;
+        this._qtySlider.disabled = disabled || sliderMax <= 1;
     };
 
     LiveTradeBar.prototype.consumeEditorEscape = function() {
         var active = this._document.activeElement;
-        if (!this._draft.open || !this._draft.contains(active) || !active.__npcshopCancelLiveQuantity) return false;
+        if (!active || active !== this._qtyInput || !active.__npcshopCancelLiveQuantity) return false;
         active.__npcshopCancelLiveQuantity();
         return true;
     };
 
-    LiveTradeBar.prototype.consumeEscape = function() {
-        if (!this._draft.open || this.root.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
-        this._draft.open = false;
-        this._draft.querySelector('summary').focus({preventScroll:true});
-        return true;
-    };
+    LiveTradeBar.prototype.consumeEscape = function() { return false; };
 
     function consumeMainEscape(bar, search) {
         return bar.consumeEditorEscape() || search.consumeEscape() || bar.consumeEscape();
@@ -1372,34 +1435,56 @@
             else sellTotal += Math.floor(sq * unitSell);
         }
         var totalLines = buyLines.length + sellLines.length;
+        var blocked = !!state.disabled;
+        var hasBalance = state.balance != null && isFinite(Number(state.balance));
+        var balanceVal = hasBalance ? Number(state.balance) : 0;
+        var authTrade = state.preview && (state.preview.buyTotal != null && state.preview.sellTotal != null ? state.preview : state.preview.trade);
+        var effectiveNet = null;
+        if (authTrade && authTrade.buyTotal != null && authTrade.sellTotal != null) {
+            effectiveNet = Number(authTrade.sellTotal) - Number(authTrade.buyTotal);
+        } else if (!sellLines.length && buyTotal > 0) {
+            effectiveNet = -buyTotal;
+        } else if (!buyLines.length && sellLines.length && !hasBulk && !hasUnknownSellPrice) {
+            effectiveNet = sellTotal;
+        } else if (buyLines.length && sellLines.length && !hasBulk && !hasUnknownSellPrice) {
+            effectiveNet = sellTotal - buyTotal;
+        }
+        var insufficientFunds = totalLines > 0 && hasBalance && effectiveNet != null && effectiveNet < 0 && (-effectiveNet) > balanceVal;
+        this._renderFocus(state.focused || null, purchases, sales, state.balance, state.buyRatePermille, blocked);
         if (!totalLines) {
-            this._summary.innerHTML = '<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>';
+            this._summary.hidden = true;
+            this._summary.innerHTML = '';
         } else {
             var parts = [];
-            if (buyLines.length) parts.push('<span class="npcshop-live-buy">待购 ' + buyCount + ' 件 (-' + buyTotal.toLocaleString() + ' 金币)</span>');
-            if (sellLines.length) parts.push('<span class="npcshop-live-sell">待售 ' + sellCount + ' 件'
-                + (hasBulk ? ' · 含同名全售' : hasUnknownSellPrice ? '（结算核价）' : '（预计 +' + sellTotal.toLocaleString() + ' 金币）') + '</span>');
-            var authTrade = state.preview && (state.preview.buyTotal != null && state.preview.sellTotal != null ? state.preview : state.preview.trade);
-            if (authTrade && authTrade.buyTotal != null && authTrade.sellTotal != null) {
-                var authNet = Number(authTrade.sellTotal) - Number(authTrade.buyTotal);
-                var authSign = authNet >= 0 ? '+' : '−';
-                parts.push('<strong class="npcshop-live-net ' + (authNet < 0 ? 'negative' : 'positive') + '">净变动 ' + authSign + Math.abs(authNet).toLocaleString() + ' 金币</strong>');
-            } else if (!sellLines.length && buyTotal > 0) {
-                parts.push('<strong class="npcshop-live-net negative">净变动 −' + buyTotal.toLocaleString() + ' 金币</strong>');
+            if (buyLines.length) parts.push('<span class="npcshop-live-buy">购 ' + buyCount + ' 件 (-$' + buyTotal.toLocaleString() + ')</span>');
+            if (sellLines.length) parts.push('<span class="npcshop-live-sell">售 ' + sellCount + ' 件'
+                + (hasBulk ? ' · 含全售' : hasUnknownSellPrice ? '（核价）' : ' (+$' + sellTotal.toLocaleString() + ')') + '</span>');
+            if (effectiveNet != null && (authTrade || (!buyLines.length ? sellTotal > 0 : true))) {
+                var netSign = effectiveNet >= 0 ? '+' : '−';
+                var netCls = 'npcshop-live-net ' + (effectiveNet < 0 ? 'negative' : 'positive') + (insufficientFunds ? ' over-budget' : '');
+                parts.push('<strong class="' + netCls + '">净 ' + netSign + '$' + Math.abs(effectiveNet).toLocaleString() + '</strong>');
             }
             this._summary.innerHTML = parts.join('');
+            this._summary.hidden = false;
         }
-        var blocked = !!state.disabled;
-        this._renderDraft(purchases, sales, state.buyRatePermille, blocked);
         this._clearBtn.hidden = !totalLines;
         this._clearBtn.disabled = blocked || !totalLines;
-        this._detailBtn.textContent = totalLines ? '明细核对 (' + totalLines + ')' : '明细核对';
-        this._detailBtn.disabled = blocked || !totalLines;
-        this._commitBtn.disabled = blocked || !totalLines;
+        this._commitBtn.disabled = blocked || !totalLines || insufficientFunds;
+        this._commitBtn.classList.toggle('is-insufficient', insufficientFunds);
+        this._commitBtn.textContent = insufficientFunds ? '金币不足' : (state.pendingConfirmation ? '确认出售' : '完成交易');
+        this._commitBtn.title = insufficientFunds
+            ? ('净支出超出当前所持金币（差额 $' + (Math.abs(effectiveNet) - balanceVal).toLocaleString() + '）')
+            : (state.pendingConfirmation ? '按游戏核定价格出售' : '');
     };
     LiveTradeBar.prototype.destroy = function() {
+        this._qtyMinus.removeEventListener('click', this._onMinus);
+        this._qtyPlus.removeEventListener('click', this._onPlus);
+        this._qtySlider.removeEventListener('input', this._onSliderInput);
+        this._qtyInput.removeEventListener('compositionstart', this._onCompStart);
+        this._qtyInput.removeEventListener('compositionend', this._onCompEnd);
+        this._qtyInput.removeEventListener('blur', this._onInputBlur);
+        this._qtyInput.removeEventListener('keydown', this._onInputKeydown);
         this._clearBtn.removeEventListener('click', this._ports.onClear);
-        this._detailBtn.removeEventListener('click', this._ports.onOpenSettlement);
         this._commitBtn.removeEventListener('click', this._ports.onDirectTrade);
         if (this.root.parentNode) this.root.parentNode.removeChild(this.root);
     };
@@ -1467,6 +1552,12 @@
                     if (covered) marker.textContent = '已包含在全售中';
                     marker.hidden = !selected && !covered;
                     node.appendChild(marker);
+                    var qtyBadge = documentRef.createElement('span');
+                    qtyBadge.className = 'npcshop-intent-qty is-sell';
+                    qtyBadge.setAttribute('aria-hidden', 'true');
+                    qtyBadge.textContent = intentQuantityBadgeText('sale', intent);
+                    qtyBadge.hidden = !selected;
+                    node.appendChild(qtyBadge);
                     var removeBtn = documentRef.createElement('button');
                     removeBtn.type = 'button';
                     removeBtn.className = 'npcshop-intent-remove';
@@ -1575,15 +1666,19 @@
         var key = String(viewId === 'bag' ? slot.physicalSlot : slot.collectionKey);
         var nodes = targetNode ? [targetNode] : renderer.root.querySelectorAll('[data-workbench-key]');
         var intents = options.getSaleIntents();
+        var focused = typeof options.getFocusedIntent === 'function' ? options.getFocusedIntent() : null;
         for (var i = 0; i < nodes.length; i++) {
             if (nodes[i].getAttribute('data-workbench-key') !== key) continue;
             var identity = options.saleIdentity(viewId, slot);
             var intent = intents[identity];
             var selected = !!intent;
+            var isFocused = selected && !!focused && focused.kind === 'sale' && focused.key === identity;
             var pane = options.getOwnedPane(viewId);
             if (pane) pane.setSelected(slot, selected);
             nodes[i].classList.toggle('selected', selected);
             nodes[i].classList.toggle('item-card-selected', selected);
+            nodes[i].classList.toggle('npcshop-intent-focused', isFocused);
+            nodes[i].setAttribute('data-intent-focused', isFocused ? 'true' : 'false');
             nodes[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
             options.workbench.EntityTile.setSelected(nodes[i], selected);
             var marker = nodes[i].querySelector('.npcshop-selection-marker');
@@ -1593,6 +1688,11 @@
                 var covered = viewId === 'bag' && !selected && runtime.includedInBulkSale(intents, slot);
                 if (covered) marker.textContent = '已包含在全售中';
                 marker.hidden = !selected && !covered;
+            }
+            var qtyBadge = nodes[i].querySelector('.npcshop-intent-qty');
+            if (qtyBadge) {
+                qtyBadge.textContent = intentQuantityBadgeText('sale', intent);
+                qtyBadge.hidden = !selected;
             }
             var removeBtn = nodes[i].querySelector('.npcshop-intent-remove');
             if (removeBtn) removeBtn.hidden = !selected;
@@ -1627,7 +1727,17 @@
         var marker = card.querySelector('.npcshop-selection-marker');
         if (marker) marker.hidden = !markerText;
         var doc = options.document || document;
+        var focused = typeof options.getFocusedIntent === 'function' ? options.getFocusedIntent() : null;
+        var isFocused = selected && !!focused && focused.kind === 'purchase' && focused.key === String(item.catalogIndex);
+        card.classList.toggle('npcshop-intent-focused', isFocused);
+        card.setAttribute('data-intent-focused', isFocused ? 'true' : 'false');
         if (!item.locked && !atLimit) {
+            var qtyBadge = doc.createElement('span');
+            qtyBadge.className = 'npcshop-intent-qty is-buy';
+            qtyBadge.setAttribute('aria-hidden', 'true');
+            qtyBadge.textContent = intentQuantityBadgeText('purchase', intent);
+            qtyBadge.hidden = !selected;
+            card.appendChild(qtyBadge);
             var removeBtn = doc.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'npcshop-intent-remove';
@@ -1647,6 +1757,7 @@
         var renderer = options.getCatalogRenderer();
         if (!renderer || !item) return;
         var intents = options.getPurchaseIntents();
+        var focused = typeof options.getFocusedIntent === 'function' ? options.getFocusedIntent() : null;
         var key = String(item.catalogIndex);
         var nodes = targetNode ? [targetNode]
             : renderer.root.querySelectorAll('[data-workbench-key]');
@@ -1654,8 +1765,11 @@
             if (nodes[index].getAttribute('data-workbench-key') !== key) continue;
             var intent = intents[key];
             var selected = !!intent;
+            var isFocused = selected && !!focused && focused.kind === 'purchase' && focused.key === key;
             nodes[index].classList.toggle('selected', selected);
             nodes[index].classList.toggle('item-card-selected', selected);
+            nodes[index].classList.toggle('npcshop-intent-focused', isFocused);
+            nodes[index].setAttribute('data-intent-focused', isFocused ? 'true' : 'false');
             nodes[index].setAttribute('aria-pressed', selected ? 'true' : 'false');
             options.workbench.EntityTile.setSelected(nodes[index], selected);
             var marker = nodes[index].querySelector('.npcshop-selection-marker');
@@ -1665,6 +1779,11 @@
             if (marker) {
                 marker.textContent = text;
                 marker.hidden = !text;
+            }
+            var qtyBadge = nodes[index].querySelector('.npcshop-intent-qty');
+            if (qtyBadge) {
+                qtyBadge.textContent = intentQuantityBadgeText('purchase', intent);
+                qtyBadge.hidden = !selected;
             }
             var removeBtn = nodes[index].querySelector('.npcshop-intent-remove');
             if (removeBtn) removeBtn.hidden = !selected;
@@ -1863,6 +1982,8 @@
         buildSingleTradePayload:buildSingleTradePayload,
         buildSingleTrade:buildSingleTrade,
         computePurchaseLineTotal:computePurchaseLineTotal,
+        computeLiveSliderMax:computeLiveSliderMax,
+        intentQuantityBadgeText:intentQuantityBadgeText,
         captureDirectQuote:captureDirectQuote,
         describeQuoteDrift:describeQuoteDrift,
         syncAllIntentCards:syncAllIntentCards,

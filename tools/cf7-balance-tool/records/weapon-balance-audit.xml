@@ -19277,15 +19277,16 @@
       <dualWield>1</dualWield>
       <pierce>1</pierce>
       <damageType>1</damageType>
-      <shotgun>4</shotgun>
+      <shotgun>7</shotgun>
       <magPrice>2500</magPrice>
-      <weightLayers>1</weightLayers>
+      <weightLayers>2</weightLayers>
       <category>1.5</category>
       <formula>1</formula>
+      <ammoBudgetMultiplier>2</ammoBudgetMultiplier>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:90efc10f</inputDigest>
-      <sourceDigest>sha256:7ce38d4c36819d754a89cece39681ae64221103737fd41efc94c96a3bc8faa21</sourceDigest>
+      <inputDigest>fnv1a32:22ba2fcd</inputDigest>
+      <sourceDigest>sha256:72375b88fe1d0d0a6a37ac730df98558fbab59f2f94d5beb55a0a7aac372fe3a</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -19298,6 +19299,12 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-013</ruleRef>
           <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data</evidenceRef>
+        </entry>
+        <entry>
+          <code>mechanic.close-range-risk</code>
+          <delta>1</delta>
+          <ruleRef>WBR-WL-021</ruleRef>
+          <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data;capacity=2;velocity=18;diffusion=12</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -19317,14 +19324,19 @@
           <evidenceRef>data/items/武器_长枪_发射器.xml#item=土豆炮/data;bullet=小榴弹;damagetype=物理默认</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-SHOT-003</id>
+          <id>WBR-SHOT-004</id>
           <target>input.shotgun</target>
-          <evidenceRef>scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as#bullet=小榴弹</evidenceRef>
+          <evidenceRef>flashswf/arts/new/PTXOA馆长_JohnWick系列.fla#弹药/小榴弹;火焰集束爆炸声;1+4x0.7</evidenceRef>
         </ref>
         <ref>
           <id>WBR-AMMO-001</id>
           <target>input.magPrice</target>
           <evidenceRef>data/items/消耗品_弹夹.xml#item=榴弹弹药/price=2500</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-AMMO-003</id>
+          <target>input.magPrice</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#爆炸类!C8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-WL-003</id>
@@ -37701,6 +37713,7 @@
       <weightLayers>0</weightLayers>
       <category>1</category>
       <formula>1</formula>
+      <priceLayers>1</priceLayers>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:1ae38751</inputDigest>
@@ -37787,12 +37800,7 @@
         <ref>
           <id>WBR-MAP-002</id>
           <target>pricing.priceLayers</target>
-          <evidenceRef>data/shops/npcs/heeho君.json#catalog.82;待确认独立价格层</evidenceRef>
-        </ref>
-        <ref>
-          <id>WBR-PL-004</id>
-          <target>pricing.priceLayers</target>
-          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D28;未采用突破两层的彩蛋例外</evidenceRef>
+          <evidenceRef>data/shops/npcs/heeho君.json#catalog.82;2026-12-21 维护者裁定按 1 个价格层定价（由 3 层下调）</evidenceRef>
         </ref>
         <ref>
           <id>WBR-PRICE-001</id>
@@ -37825,7 +37833,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按冷态慢光脉冲试算。持续开火的最高 35% 热增幅待量化。彩蛋售价按金币两层情景试算，价格层映射待确认。</note>
+      <note>按冷态慢光脉冲试算。持续开火的最高 35% 热增幅待量化。2026-12-21 维护者裁定按 1 个价格层定价：60×3900×1×1.6×1.6^1=599040，标价取整至万为 600000（priceLayers=1 仅记台账，不进入 DPS weightLayers）。</note>
     </record>
     <record>
       <auditRef>weapon:XL2 死亡激光枪:data</auditRef>
@@ -37949,7 +37957,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按冷态慢光脉冲试算。热增幅、Q 模式四倍射线与最多三发耗弹待量化。合成品标价按零价格层，工费独立。</note>
+      <note>按冷态慢光脉冲试算。热增幅、Q 模式四倍射线与最多三发耗弹待量化。基础枪 XL2 激光枪按 1 个价格层标价 600000，合成品标价 = 600000 + 合成工费 180000 + 铁枪核心 10000 = 790000；按 WBR-PL-003 合成获取仍记 priceLayers=0。</note>
     </record>
     <record>
       <auditRef>weapon:SBC 大炮:data</auditRef>
@@ -37963,6 +37971,7 @@
       <weightLayers>0</weightLayers>
       <category>2</category>
       <formula>1</formula>
+      <priceLayers>2</priceLayers>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:770c1d04</inputDigest>
@@ -38059,12 +38068,12 @@
         <ref>
           <id>WBR-MAP-002</id>
           <target>pricing.priceLayers</target>
-          <evidenceRef>data/shops/npcs/heeho君.json#catalog.83;待确认独立价格层</evidenceRef>
+          <evidenceRef>data/shops/npcs/heeho君.json#catalog.83;2026-12-21 维护者裁定按 2 个价格层定价（由 3 层下调）</evidenceRef>
         </ref>
         <ref>
           <id>WBR-PL-004</id>
           <target>pricing.priceLayers</target>
-          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D28;未采用突破两层的彩蛋例外</evidenceRef>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D28;未采用突破两层的彩蛋例外，按 2 个价格层定价</evidenceRef>
         </ref>
         <ref>
           <id>WBR-PRICE-001</id>
@@ -38102,7 +38111,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按一档直击穿刺试算。玩家蓄力与 AI 直射节奏、分档威力和穿刺、65% 终段爆炸待量化。金币两层情景试算 1198080，标价取整至 1200000，价格层映射待确认。</note>
+      <note>按一档直击穿刺试算。玩家蓄力与 AI 直射节奏、分档威力和穿刺、65% 终段爆炸待量化。2026-12-21 维护者裁定按 2 个价格层定价：60×3900×2×1.6^2=1198080，标价取整至万为 1200000（priceLayers=2 仅记台账，不进入 DPS weightLayers）。</note>
     </record>
     <record>
       <auditRef>weapon:混沌使者:data</auditRef>
@@ -38116,10 +38125,11 @@
       <weightLayers>3</weightLayers>
       <category>1.5</category>
       <formula>1</formula>
+      <priceLayers>1</priceLayers>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:2661483a</inputDigest>
-      <sourceDigest>sha256:05b026b0fe558b3216c931fbad2afab726410420d3aabb465cf2bfbfa1a12617</sourceDigest>
+      <sourceDigest>sha256:21209df8aa414acf7228d4a1b38cd42308abda618a6a10e3c2bf2500803ac8c9</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38171,6 +38181,26 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D13;大容量机枪(capacity×split≥125) category=1.5</evidenceRef>
         </ref>
         <ref>
+          <id>WBR-MAP-001</id>
+          <target>pricing.layerDomains</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!C26;装备价格!D25</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-MAP-002</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>data/shops/npcs/Pig.json#catalog.80;2026-12-21 维护者裁定按 1 个价格层定价（由 3 层下调）</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-PL-001</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D25</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-PRICE-001</id>
+          <target>pricing.recommendedGoldPrice</target>
+          <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!J5</evidenceRef>
+        </ref>
+        <ref>
           <id>WBR-AUTH-001</id>
           <target>input.formula</target>
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
@@ -38196,7 +38226,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>55级压制机枪。power=240，interval=177（显示射速5.6/s），capacity=40、split=5（有效发数200），avgDPS=41164.60 vs weightedDPS=41246.97（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1,magPrice=1000），残差-0.20%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=1317888取公式金币价（55×3900×1.6^3×1.5）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
+      <note>55级压制机枪。power=240，interval=177（显示射速5.6/s），capacity=40、split=5（有效发数200），avgDPS=41164.60 vs weightedDPS=41246.97（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1,magPrice=1000），残差-0.20%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=510000（55×3900×1.6^1×1.5=514800，标价取整至万）；priceLayers=1（2026-12-21 维护者裁定下调，原误用 DPS 3 层）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
     </record>
     <record>
       <auditRef>weapon:王国毁灭者:data</auditRef>
@@ -38213,7 +38243,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:4f2a23bb</inputDigest>
-      <sourceDigest>sha256:e0838edee2cb099d3cf246170b54f2fc827e2c0f19aee040cc39fc688d8490dd</sourceDigest>
+      <sourceDigest>sha256:146f8f4b7506a756f455b821f35262d39193bad69935bf677c15e1d47be86d64</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38326,7 +38356,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:c1dab14c</inputDigest>
-      <sourceDigest>sha256:c03119963c2af56141f840d476a4690fdaddc47da0d6902b1c9ff3c7be52278f</sourceDigest>
+      <sourceDigest>sha256:d5e78309bde2f64826f6bb21f966a46cf68c2c248e7e7fa12201840b2109d81f</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38435,7 +38465,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:e12dc0aa</inputDigest>
-      <sourceDigest>sha256:cd78ce2c9aeef46d9a1fbeb062796ca91054faf861654daeba30b7823eec0f92</sourceDigest>
+      <sourceDigest>sha256:f226058a363c1790b64453c46ad071680dc2fb3181c67c60b50f53413832e23e</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>

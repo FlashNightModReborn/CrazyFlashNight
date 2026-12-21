@@ -1,0 +1,2464 @@
+{
+  "baseCommit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+  "baseTree": "cae7209853c8cb1e0bd8c1b9415406b70ad7a606",
+  "runtime": "Node real baseline sampler -> .NET 10.0.300 real baseline ArenaAuthoritySession + ArenaTask",
+  "seed": 85991462,
+  "rounds": 300,
+  "playerLevel": 100,
+  "countPolicy": "Host countMax (deterministic); roles are conditioned, not population incidence",
+  "inventory": {
+    "projectedTeams": 1584,
+    "npcExcluded": 1539,
+    "nonHuman": 1513,
+    "mixed": 18,
+    "other": 8,
+    "unknownNonHuman": 296,
+    "allTeams": 2126,
+    "mercenaries": 199
+  },
+  "teamRejections": {
+    "nonhuman/unknown/unknown_or_out_of_band_roster_unit": 296,
+    "nonhuman/僵尸/unknown_or_out_of_band_roster_unit": 4,
+    "mixed/天网/unknown_or_out_of_band_roster_unit": 2,
+    "human/黑铁会/unknown_or_out_of_band_roster_unit": 6,
+    "nonhuman/方舟/unknown_or_out_of_band_roster_unit": 12,
+    "nonhuman/军阀势力/unknown_or_out_of_band_roster_unit": 4,
+    "nonhuman/摇滚公园/unknown_or_out_of_band_roster_unit": 4,
+    "nonhuman/狂野玫瑰/unknown_or_out_of_band_roster_unit": 3,
+    "mixed/unknown/unknown_or_out_of_band_roster_unit": 2,
+    "mixed/摇滚公园/unknown_or_out_of_band_roster_unit": 3,
+    "mixed/堕落城/unknown_or_out_of_band_roster_unit": 2,
+    "nonhuman/天网/unknown_or_out_of_band_roster_unit": 3,
+    "mixed/铁血/unknown_or_out_of_band_roster_unit": 3,
+    "mixed/雪山/unknown_or_out_of_band_roster_unit": 2,
+    "human/unknown/unknown_or_out_of_band_roster_unit": 2,
+    "nonhuman/铁血/unknown_or_out_of_band_roster_unit": 7,
+    "mixed/军阀势力/unknown_or_out_of_band_roster_unit": 2,
+    "nonhuman/堕落城/unknown_or_out_of_band_roster_unit": 1,
+    "nonhuman/通缉犯/unknown_or_out_of_band_roster_unit": 1,
+    "mixed/僵尸/unknown_or_out_of_band_roster_unit": 1,
+    "nonhuman/黑铁会/unknown_or_out_of_band_roster_unit": 1,
+    "mixed/黑铁会/unknown_or_out_of_band_roster_unit": 1
+  },
+  "counts": {
+    "empty/fallback-only/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/fallback-only/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "empty/fallback-only/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "empty/calibrated-on/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 1
+    },
+    "empty/calibrated-on/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "empty/calibrated-on/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "empty/calibrated-on/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "sparse/fallback-only/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 2
+    },
+    "sparse/fallback-only/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 2
+    },
+    "sparse/fallback-only/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "sparse/fallback-only/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "sparse/fallback-only/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/fallback-only/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/fallback-only/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "sparse/fallback-only/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "sparse/fallback-only/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 1
+    },
+    "sparse/calibrated-on/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 2
+    },
+    "sparse/calibrated-on/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 2
+    },
+    "sparse/calibrated-on/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "sparse/calibrated-on/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "sparse/calibrated-on/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "sparse/calibrated-on/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 300,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": null,
+      "maxCount": 0
+    },
+    "sparse/calibrated-on/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "sparse/calibrated-on/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "sparse/calibrated-on/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "typical/fallback-only/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 5
+    },
+    "typical/fallback-only/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 6
+    },
+    "typical/fallback-only/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 263,
+      "rejected": 37,
+      "reasons": {
+        "invalid_roster": 37
+      },
+      "minCount": 9,
+      "maxCount": 14
+    },
+    "typical/fallback-only/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 8
+    },
+    "typical/fallback-only/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 19,
+      "maxCount": 22
+    },
+    "typical/fallback-only/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 95,
+      "rejected": 205,
+      "reasons": {
+        "invalid_roster": 205
+      },
+      "minCount": 12,
+      "maxCount": 17
+    },
+    "typical/fallback-only/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 26,
+      "rejected": 274,
+      "reasons": {
+        "invalid_roster": 274
+      },
+      "minCount": 9,
+      "maxCount": 30
+    },
+    "typical/fallback-only/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 105,
+      "rejected": 195,
+      "reasons": {
+        "invalid_roster": 195
+      },
+      "minCount": 8,
+      "maxCount": 24
+    },
+    "typical/fallback-only/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 55,
+      "rejected": 245,
+      "reasons": {
+        "invalid_roster": 245
+      },
+      "minCount": 9,
+      "maxCount": 25
+    },
+    "typical/fallback-only/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 140,
+      "rejected": 160,
+      "reasons": {
+        "invalid_roster": 160
+      },
+      "minCount": 7,
+      "maxCount": 24
+    },
+    "typical/fallback-only/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 92,
+      "rejected": 208,
+      "reasons": {
+        "invalid_roster": 208
+      },
+      "minCount": 8,
+      "maxCount": 23
+    },
+    "typical/fallback-only/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 187,
+      "rejected": 113,
+      "reasons": {
+        "invalid_roster": 113
+      },
+      "minCount": 7,
+      "maxCount": 22
+    },
+    "typical/fallback-only/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 2,
+      "rejected": 298,
+      "reasons": {
+        "invalid_roster": 298
+      },
+      "minCount": 11,
+      "maxCount": 30
+    },
+    "typical/fallback-only/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 22,
+      "rejected": 278,
+      "reasons": {
+        "invalid_roster": 278
+      },
+      "minCount": 9,
+      "maxCount": 24
+    },
+    "typical/fallback-only/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 13,
+      "maxCount": 28
+    },
+    "typical/fallback-only/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 24,
+      "rejected": 276,
+      "reasons": {
+        "invalid_roster": 276
+      },
+      "minCount": 9,
+      "maxCount": 23
+    },
+    "typical/fallback-only/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 14,
+      "maxCount": 26
+    },
+    "typical/fallback-only/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 24,
+      "rejected": 276,
+      "reasons": {
+        "invalid_roster": 276
+      },
+      "minCount": 11,
+      "maxCount": 21
+    },
+    "typical/fallback-only/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 24,
+      "maxCount": 26
+    },
+    "typical/fallback-only/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 19,
+      "maxCount": 21
+    },
+    "typical/fallback-only/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 8,
+      "maxCount": 9
+    },
+    "typical/fallback-only/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 14,
+      "maxCount": 16
+    },
+    "typical/fallback-only/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/fallback-only/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/fallback-only/fallen/fallen-摇滚公园/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/fallback-only/fallen/fallen-方舟/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/fallback-only/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "typical/fallback-only/fallen/fallen-黑铁会/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 6
+    },
+    "typical/calibrated-on/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 6
+    },
+    "typical/calibrated-on/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "typical/calibrated-on/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 8
+    },
+    "typical/calibrated-on/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 4
+    },
+    "typical/calibrated-on/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 91,
+      "rejected": 209,
+      "reasons": {
+        "invalid_roster": 209
+      },
+      "minCount": 12,
+      "maxCount": 17
+    },
+    "typical/calibrated-on/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "typical/calibrated-on/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 96,
+      "rejected": 204,
+      "reasons": {
+        "invalid_roster": 204
+      },
+      "minCount": 7,
+      "maxCount": 24
+    },
+    "typical/calibrated-on/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 169,
+      "rejected": 131,
+      "reasons": {
+        "invalid_roster": 131
+      },
+      "minCount": 7,
+      "maxCount": 22
+    },
+    "typical/calibrated-on/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 2
+    },
+    "typical/calibrated-on/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 192,
+      "rejected": 108,
+      "reasons": {
+        "invalid_roster": 108
+      },
+      "minCount": 7,
+      "maxCount": 22
+    },
+    "typical/calibrated-on/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 4
+    },
+    "typical/calibrated-on/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 27,
+      "rejected": 273,
+      "reasons": {
+        "invalid_roster": 273
+      },
+      "minCount": 7,
+      "maxCount": 23
+    },
+    "typical/calibrated-on/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "typical/calibrated-on/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 24,
+      "rejected": 276,
+      "reasons": {
+        "invalid_roster": 276
+      },
+      "minCount": 9,
+      "maxCount": 23
+    },
+    "typical/calibrated-on/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 14,
+      "maxCount": 26
+    },
+    "typical/calibrated-on/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 18,
+      "rejected": 282,
+      "reasons": {
+        "invalid_roster": 282
+      },
+      "minCount": 11,
+      "maxCount": 20
+    },
+    "typical/calibrated-on/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 24,
+      "maxCount": 26
+    },
+    "typical/calibrated-on/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 19,
+      "maxCount": 21
+    },
+    "typical/calibrated-on/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 8,
+      "maxCount": 9
+    },
+    "typical/calibrated-on/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 14,
+      "maxCount": 16
+    },
+    "typical/calibrated-on/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/fallen/fallen-摇滚公园/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/fallen/fallen-方舟/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "typical/calibrated-on/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "typical/calibrated-on/fallen/fallen-黑铁会/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 5
+    },
+    "full/fallback-only/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 6
+    },
+    "full/fallback-only/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 177,
+      "rejected": 123,
+      "reasons": {
+        "invalid_roster": 55,
+        "unknown_or_out_of_band_roster_unit": 68
+      },
+      "minCount": 5,
+      "maxCount": 16
+    },
+    "full/fallback-only/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 248,
+      "rejected": 52,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 52
+      },
+      "minCount": 3,
+      "maxCount": 9
+    },
+    "full/fallback-only/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 26,
+      "rejected": 274,
+      "reasons": {
+        "invalid_roster": 262,
+        "unknown_or_out_of_band_roster_unit": 12
+      },
+      "minCount": 10,
+      "maxCount": 24
+    },
+    "full/fallback-only/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 108,
+      "rejected": 192,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 86,
+        "invalid_roster": 106
+      },
+      "minCount": 6,
+      "maxCount": 17
+    },
+    "full/fallback-only/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 34,
+      "rejected": 266,
+      "reasons": {
+        "invalid_roster": 264,
+        "unknown_or_out_of_band_roster_unit": 2
+      },
+      "minCount": 8,
+      "maxCount": 29
+    },
+    "full/fallback-only/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 89,
+      "rejected": 211,
+      "reasons": {
+        "invalid_roster": 199,
+        "unknown_or_out_of_band_roster_unit": 12
+      },
+      "minCount": 7,
+      "maxCount": 24
+    },
+    "full/fallback-only/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 38,
+      "rejected": 262,
+      "reasons": {
+        "invalid_roster": 238,
+        "unknown_or_out_of_band_roster_unit": 24
+      },
+      "minCount": 8,
+      "maxCount": 25
+    },
+    "full/fallback-only/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 89,
+      "rejected": 211,
+      "reasons": {
+        "invalid_roster": 167,
+        "unknown_or_out_of_band_roster_unit": 44
+      },
+      "minCount": 7,
+      "maxCount": 22
+    },
+    "full/fallback-only/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 34,
+      "rejected": 266,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 40,
+        "invalid_roster": 226
+      },
+      "minCount": 8,
+      "maxCount": 30
+    },
+    "full/fallback-only/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 87,
+      "rejected": 213,
+      "reasons": {
+        "invalid_roster": 140,
+        "unknown_or_out_of_band_roster_unit": 73
+      },
+      "minCount": 7,
+      "maxCount": 22
+    },
+    "full/fallback-only/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 13,
+      "rejected": 287,
+      "reasons": {
+        "invalid_roster": 287
+      },
+      "minCount": 8,
+      "maxCount": 27
+    },
+    "full/fallback-only/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 65,
+      "rejected": 235,
+      "reasons": {
+        "invalid_roster": 231,
+        "unknown_or_out_of_band_roster_unit": 4
+      },
+      "minCount": 7,
+      "maxCount": 23
+    },
+    "full/fallback-only/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 4,
+      "rejected": 296,
+      "reasons": {
+        "invalid_roster": 296
+      },
+      "minCount": 8,
+      "maxCount": 29
+    },
+    "full/fallback-only/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 29,
+      "rejected": 271,
+      "reasons": {
+        "invalid_roster": 271
+      },
+      "minCount": 9,
+      "maxCount": 23
+    },
+    "full/fallback-only/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 296,
+        "unknown_or_out_of_band_roster_unit": 4
+      },
+      "minCount": 10,
+      "maxCount": 29
+    },
+    "full/fallback-only/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 1,
+      "rejected": 299,
+      "reasons": {
+        "invalid_roster": 280,
+        "unknown_or_out_of_band_roster_unit": 19
+      },
+      "minCount": 10,
+      "maxCount": 23
+    },
+    "full/fallback-only/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 300
+      },
+      "minCount": 15,
+      "maxCount": 30
+    },
+    "full/fallback-only/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 1,
+      "rejected": 299,
+      "reasons": {
+        "invalid_roster": 290,
+        "unknown_or_out_of_band_roster_unit": 9
+      },
+      "minCount": 8,
+      "maxCount": 24
+    },
+    "full/fallback-only/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 221,
+      "rejected": 79,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 79
+      },
+      "minCount": 4,
+      "maxCount": 10
+    },
+    "full/fallback-only/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 51,
+      "rejected": 249,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 47,
+        "invalid_roster": 202
+      },
+      "minCount": 6,
+      "maxCount": 18
+    },
+    "full/fallback-only/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-军阀势力/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-大学/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "full/fallback-only/fallen/fallen-天网/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-异形/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 6,
+      "maxCount": 6
+    },
+    "full/fallback-only/fallen/fallen-摇滚公园/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-方舟/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-狂野玫瑰/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/fallback-only/fallen/fallen-通缉犯/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "full/fallback-only/fallen/fallen-铁血/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 6,
+      "maxCount": 6
+    },
+    "full/fallback-only/fallen/fallen-雪山/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "full/fallback-only/fallen/fallen-黑铁会/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/standard/arena-1/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 6
+    },
+    "full/calibrated-on/standard/arena-1/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 6
+    },
+    "full/calibrated-on/standard/arena-2/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 3
+    },
+    "full/calibrated-on/standard/arena-2/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 245,
+      "rejected": 55,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 55
+      },
+      "minCount": 3,
+      "maxCount": 9
+    },
+    "full/calibrated-on/standard/arena-3/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 5
+    },
+    "full/calibrated-on/standard/arena-3/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 102,
+      "rejected": 198,
+      "reasons": {
+        "invalid_roster": 115,
+        "unknown_or_out_of_band_roster_unit": 83
+      },
+      "minCount": 6,
+      "maxCount": 17
+    },
+    "full/calibrated-on/standard/arena-4/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 4
+    },
+    "full/calibrated-on/standard/arena-4/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 81,
+      "rejected": 219,
+      "reasons": {
+        "invalid_roster": 204,
+        "unknown_or_out_of_band_roster_unit": 15
+      },
+      "minCount": 7,
+      "maxCount": 24
+    },
+    "full/calibrated-on/standard/arena-5/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 5
+    },
+    "full/calibrated-on/standard/arena-5/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 92,
+      "rejected": 208,
+      "reasons": {
+        "invalid_roster": 173,
+        "unknown_or_out_of_band_roster_unit": 35
+      },
+      "minCount": 7,
+      "maxCount": 23
+    },
+    "full/calibrated-on/standard/arena-6/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 4
+    },
+    "full/calibrated-on/standard/arena-6/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 85,
+      "rejected": 215,
+      "reasons": {
+        "invalid_roster": 134,
+        "unknown_or_out_of_band_roster_unit": 81
+      },
+      "minCount": 7,
+      "maxCount": 24
+    },
+    "full/calibrated-on/standard/arena-7/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 1,
+      "maxCount": 6
+    },
+    "full/calibrated-on/standard/arena-7/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 69,
+      "rejected": 231,
+      "reasons": {
+        "invalid_roster": 224,
+        "unknown_or_out_of_band_roster_unit": 7
+      },
+      "minCount": 7,
+      "maxCount": 23
+    },
+    "full/calibrated-on/standard/arena-8/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 4
+    },
+    "full/calibrated-on/standard/arena-8/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 29,
+      "rejected": 271,
+      "reasons": {
+        "invalid_roster": 270,
+        "unknown_or_out_of_band_roster_unit": 1
+      },
+      "minCount": 10,
+      "maxCount": 22
+    },
+    "full/calibrated-on/standard/arena-9/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 299,
+        "unknown_or_out_of_band_roster_unit": 1
+      },
+      "minCount": 12,
+      "maxCount": 29
+    },
+    "full/calibrated-on/standard/arena-9/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 2,
+      "rejected": 298,
+      "reasons": {
+        "invalid_roster": 272,
+        "unknown_or_out_of_band_roster_unit": 26
+      },
+      "minCount": 9,
+      "maxCount": 23
+    },
+    "full/calibrated-on/standard/arena-10/monster": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 300,
+      "accepted": 0,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 2,
+      "maxCount": 6
+    },
+    "full/calibrated-on/standard/arena-10/mixed": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 0,
+      "rejected": 300,
+      "reasons": {
+        "invalid_roster": 298,
+        "unknown_or_out_of_band_roster_unit": 2
+      },
+      "minCount": 12,
+      "maxCount": 24
+    },
+    "full/calibrated-on/hidden/arena-hidden-1/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 219,
+      "rejected": 81,
+      "reasons": {
+        "unknown_or_out_of_band_roster_unit": 81
+      },
+      "minCount": 4,
+      "maxCount": 10
+    },
+    "full/calibrated-on/hidden/arena-hidden-2/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 33,
+      "rejected": 267,
+      "reasons": {
+        "invalid_roster": 209,
+        "unknown_or_out_of_band_roster_unit": 58
+      },
+      "minCount": 6,
+      "maxCount": 18
+    },
+    "full/calibrated-on/fallen/fallen-僵尸/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-军阀势力/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-堕落城/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-大学/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "full/calibrated-on/fallen/fallen-天网/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-异形/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 6,
+      "maxCount": 6
+    },
+    "full/calibrated-on/fallen/fallen-摇滚公园/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-方舟/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-狂野玫瑰/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-虫群/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    },
+    "full/calibrated-on/fallen/fallen-通缉犯/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 3,
+      "maxCount": 3
+    },
+    "full/calibrated-on/fallen/fallen-铁血/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 6,
+      "maxCount": 6
+    },
+    "full/calibrated-on/fallen/fallen-雪山/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 4,
+      "maxCount": 4
+    },
+    "full/calibrated-on/fallen/fallen-黑铁会/auto": {
+      "samples": 300,
+      "noCandidate": 0,
+      "calibratedSelected": 0,
+      "accepted": 300,
+      "rejected": 0,
+      "reasons": {},
+      "minCount": 5,
+      "maxCount": 5
+    }
+  },
+  "limitations": [
+    "calibratedSelected bypasses generic sanitizer in real production and is counted separately",
+    "null auto squad is fallback/no-candidate, not a failed visible plan",
+    "AS2 native merc inventory and Flash execution are not executed",
+    "field r7 package identity unavailable; source reproduction is not player package proof"
+  ],
+  "profiles": {
+    "empty": 0,
+    "sparse": 1,
+    "typical": 60,
+    "full": 266
+  },
+  "fullCases": "Full baseline-summary.json and baseline-team-results.json in Library evidence archive"
+}

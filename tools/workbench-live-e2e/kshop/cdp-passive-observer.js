@@ -17,7 +17,6 @@ const {
 } = require("./common");
 const { connectExactTarget, evaluateByValue, snapshotOwnedEvaluations } = require("./cdp-client");
 const { attestLoopbackCdpEndpoint } = require("../lib/runtime-guard");
-const ProductionClosure = require("./production-closure");
 
 const OVERLAY_URL = "https://overlay.local/overlay.html";
 const MAX_EVENT_BYTES = 8 * 1024 * 1024;
@@ -499,10 +498,17 @@ async function attachPassiveObserver(options) {
   await client.call("Runtime.enable", {}, 10000);
   await client.call("Debugger.enable", {}, 10000);
   await client.call("Page.enable", {}, 10000);
+  const fixedWebViewLock = JSON.parse(fs.readFileSync(
+    path.join(root, "launcher", "webview2-runtime.lock.json"), "utf8").replace(/^\uFEFF/, ""));
+  if (fixedWebViewLock.schema !== "cf7-fixed-webview2.v1"
+      || !/^\d+\.\d+\.\d+\.\d+$/.test(String(fixedWebViewLock.version || ""))) {
+    fail("fixed_webview_lock_invalid", "observer", "fixed WebView2 lock has no exact version");
+  }
   const endpointAttestation = attestLoopbackCdpEndpoint({
     port: cdpBinding.port,
     runtimePid: cdpBinding.runtimePid,
-    expectedUserDataRoot: path.join(root, "launcher", "webview2_overlay_userdata", "EBWebView"),
+    expectedUserDataRoot: path.join(root, "launcher", "webview2_overlay_userdata",
+      "fixed-" + fixedWebViewLock.version, "EBWebView"),
     expectedExecutableName: "msedgewebview2.exe",
   });
   const pageObservation = await evaluateByValue(client, "({identity:{url:String(location.href),"
@@ -592,6 +598,9 @@ async function attachPassiveObserver(options) {
       "KShop visible state");
     },
     async captureProductionClosure(productionClosure, productionBinding, lifecycle) {
+      // Only KShop requests a KShop production capture. Keep every closure
+      // check on that path without loading shop inventory for Arena observers.
+      const ProductionClosure = require("./production-closure");
       if (!detached) {
         fail("loaded_production_not_terminal", "production_closure",
           "production closure may be captured only after the observer detach evaluation");

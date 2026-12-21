@@ -438,7 +438,7 @@ Host/SWF 必须由同一 immutable candidate 绑定同一 build identity/payload
 - `node tools/validate-item-sets.js`（文本冻结 66 套 / 327 件，待核；中心表 ID/名称/排序唯一、成员引用闭包、零成员/单成员拒绝）。
 - `node tools/validate-npc-shops.js`（文本冻结 35 NPC / 835 商品，待核）。
 - `node tools/test-item-filter.js`（含 `branchTree` 保留套装 order）。
-- `node tools/run-npcshop-harness.js`（文本现役 133/133 + `PG-MATERIAL-NAVIGATION` 23/23 + reduced SecondaryPage 2/2，待核）。
+- `node tools/run-npcshop-harness.js`（现役输出 100/100 + `PG-MATERIAL-NAVIGATION` 24/24 + reduced SecondaryPage 1/1）。
 - `node tools/run-kshop-harness.js`（文本现役 153/153 或 155/155，待核，以 runner 当前输出为准）。
 - `node tools/run-item-grid-visual-matrix.js`。
 - `launcher/tests/run_tests.ps1`（C# 直接消费同一 `panel-contracts.v2.json` 的 NPC/Crafting/KShop 边界向量）。
@@ -452,7 +452,7 @@ KShop 另固定单击加购、拖拽可选、真实 SecondaryPage、共享数量
 NPC 的 UI 仍只投影背包 50 格与战备箱前 40 格；取证 receipt 必须保留 `50+A` 全物理可访问面，A 仅允许 `0,40,…,240`，同阶段 owner/sessionNonce/metadata/epoch/version/facets 一致且合并后有序无缺口。场景 NPC 主入口变更才发布主 XFL；纯 AS2 服务改动发布 `-Target publish -VerifySwf scripts/asLoader.swf`。
 真机覆盖 Pig 等单 use 多 subtype 目录、配置人工 section 的类别/套装/专柜切换、目录与背包 drilldown 返回、数字输入/range/可用混合买卖结算、帮助页/结算页无漏层、交易与断线对账；agent 克隆槽进档须等待本轮新鲜 `[BootstrapAS] event=handoff` 后再调用 `agentEnterResolvedSave()`。
 
-**NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。
+**NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。#536 直结出售固定覆盖未知售价和报价漂移：主界面保留权威报价与“确认出售”，仅草稿 epoch/revision 未变时允许用对应 `tradeToken` 提交；增删物品或修改数量作废旧报价并重新核价，禁止只刷新快照却不给提交出口。普通单卖、双击快卖、混合买卖、购买/取消/焦点切换、异常恢复及零重放均须覆盖。
 Host 定向门使用用户态 SDK 执行 `dotnet test launcher/tests/Launcher.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~NpcShopTaskTests|FullyQualifiedName~AuthorityLogFormatterTests"`，至少证明合法非空材料/情报 snapshot 可采用、非法小数被拒绝且所有日志不泄漏名称/原值。
 AS2 必须运行 `powershell -ExecutionPolicy Bypass -File scripts/run-item-panel-tests.ps1 -Suite Npc -TimeoutSeconds 240` 并取得 fresh `NpcShopPanelServiceTest` 现役钉值 + `Compiler 0/0 + 32K retry=0`；`-SkipCompile` 仍只属静态门。
 发布逻辑注入层时另跑 `scripts/compile_test.ps1 -Target publish -VerifySwf scripts/asLoader.swf`，确认 fresh compiler output、SWF 刷新与 function-size 门。上述自动证据只覆盖污染夹具、协议相关性和隔离策略；测试机物理隔离且原存档已丢失时，不得宣称原事故唯一归因或真实存档 E2E（另见 [诊断与现场观测](#diagnostics)）。
@@ -521,6 +521,10 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node tools/test-arena-portrait-coverage.js`
 - `node tools/test-arena-meta-portraits.js`
 - `node tools/test-arena-combat-eligibility.js`（#160：自动池排除 NPC 保护、同素材解锁隔离、原始剧情组合保留、标准整队/混编/人形回退与正常三姐妹）
+- `node tools/test-arena-authority-contract.js`（#520：仓库锁定 .NET SDK，直接链接真实 Catalog/Planner/ArenaTask/PanelBridge；固定种子四组解锁集、真实 preview→enter 构造、12/13/24/32、会话/未知写/经济与覆写负控；`--dotnet <host>` 可指定 SDK host）
+- `node tools/test-arena-plan-projection.js`（真实 Web 生产函数：冻结 ID、24 体保序、世代/旧卡隔离、双提交、未知回包和隐藏保密）
+- `node tools/workbench-live-e2e/arena-reserves.js --open <候选绝对路径>` 仅从本树 `saves/cf7_agent_cfn520_template.json` 的 99 级测试档创建新隔离槽。仅隔离 Agent Harness 接受 `rank10-reserves-v1`，用固定随机序列走全批请求，选中段位 10 后交给人验。加入过的测试槽不能复用为模板。普通窗口、正式运行包和 Web 均不能指定随机种子。详见 [竞技场原生验收](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
+- `node tools/test-arena-roster-source.js`（直接执行真实补刷函数的声明擦除投影：12/13/24/32、12/6、失败不吞条目、有界暂停；明确不是 AVM1 证据，仍须原生 suite）
 - `node tools/audit-arena-portrait-coverage.js --check`
 - `node tools/derive-arena-meta-teams.js --check`
 - `node tools/derive-arena-factions.js --check`
@@ -532,13 +536,14 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node tools/run-arena-harness.js --browser edge --case custom-match-pve`（覆盖 `玩家 vs 怪物` 走标准 `enter`、`custom_pve`、当前玩家、怪物 roster、Web 不携经济字段且 Host 固定重建 0 押金/奖金、不走 `custom_start`）。
 - `node tools/run-arena-harness.js --browser edge --case custom-secondary-page`（参数深层编辑页由共享 SecondaryPage 承载——inert/aria-hidden 分层、焦点移入 initialFocus、Tab 环页内 trap、DOM keydown 与宿主 panel_esc 双通道 Esc 逐层、opener 焦点归还、确认条共享 CommitBar 的 ready/busy 投影、结算页焦点栈层激活）。
 - `node tools/run-arena-harness.js --browser edge --case calibrated-roster-authority`（标定组合保序展示、参数透传、零 AS2 随机 preview，commit 只发送 session-scoped `calibratedRosterId` 且不夹带 roster）。
+- `node tools/run-arena-harness.js --browser edge --case blood-progression`（#524：0／2／5／10／20 胜的当前存档分档阈值、全部隐藏合约在第三档统一开放、按自身难度置尾、纵向血槽、实际出现档次分割线、多行/滚动/零横向溢出、配置保密及重排后原始 `previewIndex` 入场）。
 - `node tools/run-arena-harness.js --browser edge --viewports=1024x576,1366x768,1920x1080`（三视口门禁：runner 默认视口已对齐逻辑画布 1024×576，日常 `--case` 调用不再写死 `--viewport`；`--viewports` 同进程逐视口独立 launch 跑全量用例并分列汇总，任一视口失败整体非零退出；与 `--viewport` 同给时 `--viewports` 优先）。
 - `node --check` 语法门（精确文件清单，模块目录增删文件时同步本清单）：`node --check launcher/web/modules/arena-panel.js launcher/web/modules/arena/arena-core.js launcher/web/modules/arena/arena-shell.js launcher/web/modules/arena/arena-challenge-browser.js launcher/web/modules/arena/arena-preview-authority.js launcher/web/modules/arena/arena-custom-editor.js launcher/web/modules/arena/arena-result.js launcher/web/modules/arena-custom-parameters.js launcher/web/modules/arena-custom-undo.js launcher/web/modules/arena-custom-polling.js launcher/web/modules/arena-custom-param-editor.js launcher/web/modules/arena-custom-result-view.js launcher/web/modules/arena-custom-match-code.js launcher/web/modules/arena-custom-presets.js launcher/web/modules/arena-unit-catalog.js launcher/web/modules/arena-unit-param-presets.js launcher/web/modules/arena/dev/qa-suite.js tools/derive-arena-meta-teams.js tools/derive-arena-factions.js tools/derive-arena-unit-catalog.js tools/derive-arena-unit-param-presets.js tools/derive-arena-custom-presets.js`
 
 视改动追加：触及标准竞技场卡片行为时追加 `--case panel-open`、`--case grid-batch-preview`、`--case calibrated-roster-authority`、`--case keyboard-commit`、`--case reroll-all`、`--case hidden-mixed-enter`、`--case standard-mixed-card`、`--case no-merc-meta-dressup`、`--case no-merc-synthetic-dressup`；
-改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`（机器钉死 13/13）取得 fresh trace/output/compiler/32K 证据，发布时再精确 publish asLoader。
+改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaAutomaticRosterPlanner` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`（含 Web 冻结计划前置门）；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`，机器钉死值以 runner 为准：现役 `ArenaPanelAuthorityTest` 31 项，`ArenaRuntimePlanTest` 70 项。取得 fresh trace/output/compiler/32K 证据后，独立精确 publish asLoader 三包；云端未运行过的原生断言不能写为已通过。
 真实验收先跑 `node tools/workbench-live-e2e/arena-live-e2e.self-test.js`，再运行 `node tools/workbench-live-e2e/arena-live-e2e.js --candidate-root <candidate> --allow-read-only-live-seed`：必须从真实 WebView2 以 `isTrusted=true` 的 candidate-page 输入选择/确认，Web payload 无经济字段，Host 注入与 AS2 接受值一致，关闭重开后旧 session cardId 在到达 Flash 前被拒绝；
-标准页 DOM 允许同时呈现 10 张 `mode=standard` 卡与 2 张隐藏挑战卡，实跑器只以 10 张标准卡的顺序/身份对齐标准权威子集，不能把合法隐藏卡误判为超额；该输入不冒充物理鼠标，报告固定 `physicalInputAttestation=false`。Arena P5 权威真机门的完整合同见 [持久写与恢复](#save) 的受控进档段。
+标准页 DOM 按当前存档 `bloodWins` 呈现已解锁标准卡与隐藏挑战卡；实跑器只以已解锁标准卡的顺序/身份对齐标准权威子集，满 20 胜时为 10 张标准卡，不能把合法隐藏卡误判为超额或把锁档缺卡误判为丢失。`--scenario merc|monster|mixed|calibrated|uncalibrated|hidden` 按实际成功冻结计划选卡，`--rank` / `--expected-total` 限定目标，不通过反复随机点击碰运气。该输入不冒充物理鼠标，报告固定 `physicalInputAttestation=false`。Arena P5 权威真机门的完整合同见 [持久写与恢复](#save) 的受控进档段。#520 的云端实跑、基线门禁阻塞和唯一原生接手清单见 [CFN-520 原生交接](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
 
 <a id="suite-warlord"></a>
 ### 军阀（战棋）
@@ -958,7 +963,7 @@ seed-time SHA 不得被启动写回覆盖，只有同 attempt 严格 `start < ha
 入口必须逐字节 clone seed，在真实 WebView2 中由物理 GUI 输入完成同进程 `打开→关闭→重开→关闭`，再以同一 candidate/clone 新 PID 重启完成第三次读回；close 只接受命中可见 header 的 `isTrusted` 左键，或 exact close request 后紧邻、哈希连续且面板已隐藏的 Host `panel_esc`，后者须标记 `browserIsTrusted:false / physicalInputAttestation:false`，不得冒充 DOM 物理点击。
 三次都要固定 catalog、K 点和历史待领取投影一致，并同时证明原始 save JSON SHA-256/字节不变、clone 的 `shop` 与 K 点不变。该门禁止 `saveCart/checkout*/claim`，不替代带真实购买、SAFEEXIT 和 Inventory poststate 的写旅程。
 
-**Arena P5 权威真机门**：先跑 `node tools/workbench-live-e2e/arena-live-e2e.self-test.js`，再对同一最终 candidate 运行 `node tools/workbench-live-e2e/arena-live-e2e.js --candidate-root <candidate> --allow-read-only-live-seed`。
+**Arena P5 权威真机门**：先跑 `node tools/workbench-live-e2e/arena-live-e2e.self-test.js`（现役 28/28，含零胜只开放两张标准卡及冻结计划选择），再对同一最终 candidate 运行 `node tools/workbench-live-e2e/arena-live-e2e.js --candidate-root <candidate> --allow-read-only-live-seed`。
 固定 `agent_control openArena` 只可携当前专用槽和 attempt，Host 只发无参 `openArenaForAgent`，AS2 固定生成 `stage_select_arena_redirect` / `difficulty=冒险` 的生产 `panel_request`。正向关闭、选卡、确认都用绑定 candidate PID/页面的 CDP Input 命中可见目标，并由被动观察器证明 DOM `isTrusted=true`；这属于 candidate-page browser input，不是物理设备证明。
 唯一直接 `Bridge.send` 只准发送重开后旧 session cardId 的无写 `preview` 负例，必须 `stale_authority` 且 Flash dispatch 增量为 0，禁止借此调用成功 preview/enter。报告还必须绑定 source digest、Web 无经济字段、Host 重建命令、AS2 接受值、截图、seed 逐字节不变与受信 shutdown。
 

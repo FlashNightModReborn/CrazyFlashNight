@@ -74,6 +74,28 @@ class CfxAncientTurretPatch {
     static var KING_INIT:String = "王国毁灭者初始化";
     static var KING_CYCLE:String = "王国毁灭者周期";
 
+    // 混沌使者 fire loop. The SFX wire can only play a sample once (no stop, no loop), and the
+    // gun's report is a continuous loop: re-triggering it per shot chopped the sound and played
+    // the whole 3.5 s sample on a single click. The loop therefore lives in a tiny movie
+    // (sounds/cfx/chaos_fire.swf) driven by a Flash Sound object: every shot pulses it (start
+    // once, keep playing), and the loop is cut CHAOS_FIRE_HOLD_MS after the last shot, so
+    // sustained fire is seamless and a released trigger falls silent immediately, followed by
+    // the rotor spin-down sample (Minigun_ancient_rotor_stop). The trimmed wire sample is kept
+    // only as a per-shot fallback if that movie never loads.
+    static var CHAOS_LIBS:Array = ["sounds/cfx/chaos_fire.swf", "../sounds/cfx/chaos_fire.swf"];
+    static var SND_CHAOS_WIRE:String = "minigun_ancient_burst_loop.wav";
+    static var SND_CHAOS_STOP:String = "Minigun_ancient_rotor_stop.wav";
+    // The loop sample is mastered hot; scale it down (0.56 ~= -5 dB) so it sits with the rest.
+    static var CHAOS_FIRE_VOL:Number = 0.56;
+    // When a burst ends the stop sample starts immediately while the loop crossfades out
+    // over this many ms, so the two overlap instead of hard-cutting into a gap.
+    static var CHAOS_FIRE_FADE_MS:Number = 140;
+    static var CHAOS_FIRE_HOLD_MS:Number = 260;
+    static var chaosLastShotMs:Number = -99999;
+    static var chaosLoopLive:Boolean = false;
+    // True from the first shot of a burst until the loop is cut and the rotor stop plays.
+    static var chaosBurst:Boolean = false;
+
     static var beats:Number = 0;
     static var lastFail:String = "";
     static var installLogged:Boolean = false;
@@ -121,6 +143,13 @@ class CfxAncientTurretPatch {
     static var SKILL_TRAP_TICK_POWER:Number = 500;
     static var SKILL_TRAP_DURATION_MS:Number = 5000;
     static var SKILL_TRAP_INTERVAL_MS:Number = 1000;
+    static var SKILL_TRAP_SOUND:String = "SW3_WEP_SMG_Idle_Electric_Loop_01.wav";
+    // 王国毁灭者 rocket explosion sound (the rocket's 消失 frame normally leaves it silent).
+    static var KING_BOOM_SOUND:String = "rocket-explosion2.wav";
+    // Recall teleport-back sounds (same pair the old teleport vanish/arrive fx played).
+    static var TP_VANISH_SOUND:String = "超时空音效.wav";
+    static var TP_ARRIVE_SOUND:String = "闪现.wav";
+    static var _tpSndSeq:Number = 0;
     static var SKILL_EF_CRIT:Number = 64;
 
     static var _skillScope:Object = null;
@@ -194,6 +223,7 @@ class CfxAncientTurretPatch {
         scope._lockroot = false;
         CfxAncientTurretPatch.patchSalvoHook();
         CfxAncientTurretPatch.ensureShotGate();
+        CfxAncientTurretPatch.chaosLib();
         CfxAncientTurretPatch.patchDressupHook();
         CfxAncientTurretPatch.patchModeSwitchHook();
         CfxAncientTurretPatch.ensureSkillSystem();
@@ -217,6 +247,7 @@ class CfxAncientTurretPatch {
             CfxAncientTurretPatch.enforcePostRecallGate();
             CfxAncientTurretPatch.ensureSkillSystem();
             CfxAncientTurretPatch.tickSkillSystem();
+            CfxAncientTurretPatch.chaosFireTick();
             CfxAncientTurretPatch.beats = CfxAncientTurretPatch.beats + 1;
         };
     }
@@ -855,6 +886,7 @@ class CfxAncientTurretPatch {
      * where no cadence / pending-fire / stale-man edge case can leak a round.
      */
     static function ensureShotGate():Void {
+        CfxAncientTurretPatch.ensureInitHook();
         var cur:Function = _root["子弹区域shoot传递"];
         if (typeof cur != "function") return;
         if (cur["__cfxAncientShotGate"] === true) return;
@@ -875,6 +907,7 @@ class CfxAncientTurretPatch {
                 try { CfxAncientTurretPatch.noteDrop(prop); } catch (eDrop:Error) {}
                 return null;
             }
+            try { CfxAncientTurretPatch.prepareGateSound(prop); } catch (eSnd:Error) {}
             var shot:Object = null;
             try {
                 shot = orig.call(this, prop, shotReceipt);
@@ -883,11 +916,63 @@ class CfxAncientTurretPatch {
                 throw eOrig;
             }
             CfxAncientTurretPatch._gateDepth = 0;
+            try { CfxAncientTurretPatch.markKingRocket(prop, shot); } catch (eMark:Error) {}
             try { CfxAncientTurretPatch.noteShot(prop, shot); } catch (eNote:Error) {}
             return shot;
         };
         gate["__cfxAncientShotGate"] = true;
         _root["子弹区域shoot传递"] = gate;
+    }
+
+    /**
+     * 王国毁灭者 rocket explosion sound. The 重型火箭弹 symbol's own 消失 frame builds a
+     * silent 普通爆炸 child (`声音 = ""`), so the sound is carried along the rocket clip:
+     * the shot gate tags the rocket when it is fired, the 子弹属性初始化 wrapper copies that
+     * tag onto the explosion props, and the gate then sets the explosion's 声音 before the
+     * game's own shoot handler plays it.
+     */
+    static function isKingRocketProp(prop:Object):Boolean {
+        if (prop == null) return false;
+        if (String(prop["子弹种类"]) != "重型火箭弹") return false;
+        if (prop["__cfxAncientTurretShot"] === true) return true;
+        if (!CfxAncientTurretPatch.isHeroShot(prop)) return false;
+        var nm:String = CfxAncientTurretPatch.heroName();
+        var gw:MovieClip = _root["gameworld"];
+        var hero:MovieClip = null;
+        if (gw != null && nm != "") {
+            try { hero = gw[nm]; } catch (e0:Error) { hero = null; }
+        }
+        if (hero == null) return false;
+        return CfxAncientTurretPatch.isKingLongGun(hero);
+    }
+
+    static function prepareGateSound(prop:Object):Void {
+        if (prop == null) return;
+        if (prop["__cfxKingExplode"] === true) {
+            prop["声音"] = String(CfxAncientTurretPatch.KING_BOOM_SOUND);
+        }
+    }
+
+    static function markKingRocket(prop:Object, shot:Object):Void {
+        if (shot == null) return;
+        if (!CfxAncientTurretPatch.isKingRocketProp(prop)) return;
+        shot["__cfxKingRocket"] = true;
+    }
+
+    static function ensureInitHook():Void {
+        var cur:Function = _root["子弹属性初始化"];
+        if (typeof cur != "function") return;
+        if (cur["__cfxAncientInitHook"] === true) return;
+        var orig:Function = cur;
+        var hook:Function = function(mc:Object, kind:Object, owner:Object):Object {
+            var props:Object = orig.call(this, mc, kind, owner);
+            if (props != null && mc != null && mc["__cfxKingRocket"] === true) {
+                props["__cfxKingExplode"] = true;
+            }
+            return props;
+        };
+        hook["__cfxAncientInitHook"] = true;
+        _root["子弹属性初始化"] = hook;
     }
 
     static function buildRecallSkill(ref:Object):Object {
@@ -1540,6 +1625,7 @@ class CfxAncientTurretPatch {
             && (message == "炮塔回收" || message == "炮塔持续结束");
         var tpStyle:String = ref.ancientMode != null ? String(ref.ancientMode) : "chaos";
         if (recallTp) {
+            CfxAncientTurretPatch.playRecallSounds();
             var swallowedArt:MovieClip = CfxAncientTurretPatch.spawnRecallPortal(ref, tpStyle);
             if (swallowedArt != null) {
                 ref.art = null;
@@ -1916,6 +2002,37 @@ class CfxAncientTurretPatch {
         try {
             if (typeof _root["播放音效"] == "function") _root["播放音效"](id);
         } catch (e:Error) {}
+    }
+
+    /**
+     * Recall teleport-back audio: the vanish sound as the portal swallows the gun, then the
+     * arrive sound a beat later as the long gun lands back in hand. Runs for both the manual
+     * F recall and the timer expiry, since both go through the recall portal branch in
+     * endTurret.
+     */
+    static function playRecallSounds():Void {
+        CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.TP_VANISH_SOUND, "特效");
+        CfxAncientTurretPatch._tpSndSeq = CfxAncientTurretPatch._tpSndSeq + 1;
+        var host:MovieClip = _root["gameworld"];
+        if (host == null) host = _root;
+        var mc:MovieClip = null;
+        try {
+            mc = host.createEmptyMovieClip("__cfxAncientTpSnd" + CfxAncientTurretPatch._tpSndSeq,
+                host.getNextHighestDepth());
+        } catch (e0:Error) {
+            mc = null;
+        }
+        if (mc == null) {
+            CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.TP_ARRIVE_SOUND, "特效");
+            return;
+        }
+        var t0:Number = getTimer();
+        mc.onEnterFrame = function():Void {
+            if (getTimer() - t0 < 140) return;
+            delete this.onEnterFrame;
+            try { this.removeMovieClip(); } catch (e1:Error) {}
+            CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.TP_ARRIVE_SOUND, "特效");
+        };
     }
 
     static function teleportColor(style:String, layer:Number):Number {
@@ -3136,7 +3253,13 @@ class CfxAncientTurretPatch {
             return false;
         }
         delete bp["__cfxAncientTurretShot"];
-        if (shotBullet != null) CfxAncientTurretPatch.trackShot(ref, shotBullet);
+        if (shotBullet != null) {
+            CfxAncientTurretPatch.trackShot(ref, shotBullet);
+            if (String(ref.ancientMode) == "chaos"
+                    || (weaponAttr.dressup != undefined && String(weaponAttr.dressup) == "枪-长枪-混沌使者")) {
+                CfxAncientTurretPatch.chaosFirePulse();
+            }
+        }
         var ammo:Object = CfxAncientTurretPatch.ammoRuntime();
         if (ammo != null) {
             ammo.consume(unit, "长枪", ref.item);
@@ -3327,6 +3450,125 @@ class CfxAncientTurretPatch {
         }
     }
 
+    // ------------------------------------------------------------------ 混沌使者 fire loop
+
+    /** Carrier movie for the continuous firing loop (loaded once at boot, two relative
+     *  paths like the SBC charge sound because the loader sits in scripts/). */
+    static function chaosLib():Object {
+        var list:Object = _root.__cfxChaosLibs;
+        if (list != null) return list;
+        list = [];
+        _root.__cfxChaosLibs = list;
+        var host:MovieClip = _root;
+        var i:Number = 0;
+        for (i = 0; i < CfxAncientTurretPatch.CHAOS_LIBS.length; i++) {
+            var m:MovieClip = host.createEmptyMovieClip("__cfxChaosLib" + i, host.getNextHighestDepth());
+            m.loadMovie(String(CfxAncientTurretPatch.CHAOS_LIBS[i]));
+            list.push(m);
+        }
+        return list;
+    }
+
+    /** True when the weapon object is 混沌使者 (hand-held or turret). */
+    static function isChaosWeapon(w:Object):Boolean {
+        if (w == null) return false;
+        var nm:String = "";
+        var dr:String = "";
+        try {
+            if (w["name"] != undefined) nm = String(w["name"]);
+        } catch (e0:Error) {}
+        try {
+            var v:Object = w["value"];
+            if (v != null && v["dressup"] != undefined) dr = String(v["dressup"]);
+        } catch (e1:Error) {}
+        return nm == CfxAncientTurretPatch.CHAOS || dr == "枪-长枪-混沌使者";
+    }
+
+    static function chaosLoopOn():Boolean {
+        var list:Object = _root.__cfxChaosLibs;
+        if (list == null) list = CfxAncientTurretPatch.chaosLib();
+        var vol:Number = CfxAncientTurretPatch.chaosVolume();
+        var i:Number = 0;
+        for (i = 0; i < list.length; i++) {
+            var mv:Object = list[i];
+            if (mv != null && typeof mv.cfxChaosStart == "function") {
+                if (CfxAncientTurretPatch.chaosLoopLive != true) mv.cfxChaosStart(vol * CfxAncientTurretPatch.CHAOS_FIRE_VOL);
+                CfxAncientTurretPatch.chaosLoopLive = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Global SFX volume (0-100); falls back to full volume when the manager is absent. */
+    static function chaosVolume():Number {
+        var m:Object = _root.soundEffectManager;
+        if (m != null && typeof m.getGlobalVolume == "function") {
+            var v:Number = Number(m.getGlobalVolume());
+            if (!isNaN(v)) return v;
+        }
+        return 100;
+    }
+
+    /** Stops the loop. fadeMs > 0 fades it out over that time (used when a burst ends so
+     *  the rotor stop sample overlaps the tail of the loop); fadeMs <= 0 cuts immediately. */
+    static function chaosLoopOff(fadeMs:Number):Void {
+        if (CfxAncientTurretPatch.chaosLoopLive != true) return;
+        CfxAncientTurretPatch.chaosLoopLive = false;
+        var list:Object = _root.__cfxChaosLibs;
+        if (list == null) return;
+        var i:Number = 0;
+        for (i = 0; i < list.length; i++) {
+            var mv:Object = list[i];
+            if (mv == null) continue;
+            if (fadeMs > 0 && typeof mv.cfxChaosFadeOut == "function") {
+                mv.cfxChaosFadeOut(fadeMs);
+            } else if (typeof mv.cfxChaosStop == "function") {
+                mv.cfxChaosStop();
+            }
+        }
+    }
+
+    /** Every 混沌使者 shot calls this: start the loop if it is not running yet (never
+     *  restart it while live, so rapid fire stays seamless) and stamp the shot time. */
+    static function chaosFirePulse():Void {
+        if (_root["暂停"] == true) return;
+        CfxAncientTurretPatch.chaosLastShotMs = getTimer();
+        CfxAncientTurretPatch.chaosBurst = true;
+        if (CfxAncientTurretPatch.chaosLoopLive == true) return;
+        if (CfxAncientTurretPatch.chaosLoopOn()) return;
+        CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.SND_CHAOS_WIRE);
+    }
+
+    /** Per-frame watchdog: cut the loop the moment the trigger has been quiet longer than
+     *  one shot interval (plus margin), or while the game is paused. A burst that ends on
+     *  its own plays the rotor spin-down stop sample once; pause / mute cut silently. */
+    static function chaosFireTick():Void {
+        var now:Number = getTimer();
+        var paused:Boolean = (_root["暂停"] == true);
+        var quiet:Boolean = (now - Number(CfxAncientTurretPatch.chaosLastShotMs)) > CfxAncientTurretPatch.CHAOS_FIRE_HOLD_MS;
+        if (CfxAncientTurretPatch.chaosLoopLive == true) {
+            if (paused || CfxAncientTurretPatch.chaosVolume() <= 0) {
+                CfxAncientTurretPatch.chaosLoopOff(0);
+                CfxAncientTurretPatch.chaosBurst = false;
+                return;
+            }
+            if (quiet) {
+                CfxAncientTurretPatch.chaosBurst = false;
+                CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.SND_CHAOS_STOP, "武器");
+                CfxAncientTurretPatch.chaosLoopOff(CfxAncientTurretPatch.CHAOS_FIRE_FADE_MS);
+            }
+            return;
+        }
+        // Fallback path (carrier movie unavailable): seal the burst once it goes quiet.
+        if (CfxAncientTurretPatch.chaosBurst == true && (paused || quiet)) {
+            CfxAncientTurretPatch.chaosBurst = false;
+            if (!paused && CfxAncientTurretPatch.chaosVolume() > 0) {
+                CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.SND_CHAOS_STOP, "武器");
+            }
+        }
+    }
+
     /** Item identity check; accepts the item object passed to processShot. */
     static function weaponSkillKind(w:Object):String {
         if (w == null) return "";
@@ -3346,11 +3588,14 @@ class CfxAncientTurretPatch {
 
     /** Marks the bullet template of a hero shot so the hit/kill hooks can attribute it. */
     static function onHeroShot(owner:MovieClip, weaponType:String, muzzle:Object, props:Object, firedWeapon:Object):Void {
+        var chaosShot:Boolean = CfxAncientTurretPatch.isChaosWeapon(firedWeapon);
+        if (chaosShot) CfxAncientTurretPatch.chaosFirePulse();
         if (props == null) return;
         var kind:String = "";
         if (firedWeapon != null) kind = CfxAncientTurretPatch.weaponSkillKind(firedWeapon);
         delete props["__cfxOutlaw"];
         delete props["__cfxSidekick"];
+        if (chaosShot) return;
         if (kind == "") return;
         if (kind == "outlaw") {
             props["__cfxOutlaw"] = true;
@@ -3562,7 +3807,10 @@ class CfxAncientTurretPatch {
 
     static function doBlast(shooter:MovieClip, x:Number, y:Number):Void {
         CfxAncientTurretPatch.spawnExplosionFx(x, y);
-        CfxAncientTurretPatch.playSnd("ExplosionHuge01.wav", "武器");
+        // Keeps the original full-level sample under its own name: ExplosionHuge01.wav is now
+        // mastered down for the SBC cannon's own shell, which must not drag this skill blast
+        // down with it.
+        CfxAncientTurretPatch.playSnd("ExplosionHuge01_turret.wav", "武器");
         var targets:Array = CfxAncientTurretPatch.enemiesNear(x, y, CfxAncientTurretPatch.SKILL_BLAST_RADIUS);
         for (var i:Number = 0; i < targets.length; i++) {
             CfxAncientTurretPatch.applyHit(shooter, targets[i],
@@ -3596,7 +3844,7 @@ class CfxAncientTurretPatch {
         tr["ticks"] = 0;
         traps.push(tr);
         if (traps.length > 24) traps.splice(0, traps.length - 24);
-        CfxAncientTurretPatch.playSnd("电流1.mp3", "特效");
+        CfxAncientTurretPatch.playSnd(CfxAncientTurretPatch.SKILL_TRAP_SOUND, "特效");
     }
 
     static function trapTick(tr:Object, now:Number):Void {

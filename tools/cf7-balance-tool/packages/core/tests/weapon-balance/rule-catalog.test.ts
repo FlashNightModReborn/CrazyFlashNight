@@ -7,9 +7,9 @@ import {
 } from "../../src/index.js";
 
 describe("weapon balance rule catalog", () => {
-  it("contains the 69 stable WBR ids from the current rulebook", () => {
-    expect(WEAPON_BALANCE_RULE_CATALOG).toHaveLength(69);
-    expect(WEAPON_BALANCE_RULE_IDS.size).toBe(69);
+  it("contains the 72 stable WBR ids from the current rulebook", () => {
+    expect(WEAPON_BALANCE_RULE_CATALOG).toHaveLength(72);
+    expect(WEAPON_BALANCE_RULE_IDS.size).toBe(72);
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-AUTH-001");
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-FIRE-003");
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-WL-009");
@@ -20,6 +20,9 @@ describe("weapon balance rule catalog", () => {
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-WL-018");
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-WL-019");
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-WL-020");
+    expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-WL-021");
+    expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-AMMO-003");
+    expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-SHOT-004");
     expect(WEAPON_BALANCE_RULE_IDS).toContain("WBR-PRICE-004");
   });
 

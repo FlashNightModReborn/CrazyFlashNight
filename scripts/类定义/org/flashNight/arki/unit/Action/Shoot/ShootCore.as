@@ -354,10 +354,19 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             var preparedPoseToken:Object = man.__gunPoseToken;
             dispatcher.publish(attackMode + "射击");
             // _root.发布消息(attackMode + "射击");
+            // #530 仅本次键盘长枪主攻借出转身许可。不能让待机、借枪或副武器的姿势采样转身。
+            var scope:Object = core.__tacticalAimSession;
+            if (scope!=null && scope.scope!=null && preparedPoseToken!=null && !preparedPoseToken.retired
+                    && attackMode=="长枪" && params===ShootCore.primaryParams && request==null
+                    && !pointerShot && core.动作A && man.__gunPoseToken===preparedPoseToken && core.man===man) {
+                scope.turnToken=preparedPoseToken;
+            } else scope=null;
             if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose(jumpFrameName);
             else man.gotoAndPlay(jumpFrameName);
 
-            if ((preparedPoseToken != null && (preparedPoseToken.retired === true
+            var turnLost:Boolean = scope!=null && scope.turnToken!==preparedPoseToken;
+            if (scope!=null) scope.turnToken=null;
+            if (turnLost || (preparedPoseToken != null && (preparedPoseToken.retired === true
                     || man.__gunPoseToken !== preparedPoseToken || core.man !== man))
                     || (man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true)) {
                 ShootCore.finishCadence(core, cadence, false);

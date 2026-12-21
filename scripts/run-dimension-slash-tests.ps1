@@ -38,12 +38,12 @@ try {
             'org.flashNight.arki.unit.UnitComponent.Dressup.BladeAnchorTimingTest'
         )
         ExpectedTracePatterns = @(
-            '(?m)^DimensionSlashAssetTest Cases: 8\r?$'
+            '(?m)^DimensionSlashAssetTest Cases: 11\r?$'
             '(?m)^DimensionSlashAssetTest Tests Failed: 0\r?$'
             '(?m)^BladeAnchorTimingTest Cases: 3\r?$'
             '(?m)^BladeAnchorTimingTest Tests Failed: 0\r?$'
         )
-        SuccessSummary = '次元斩实际发射点与刀口时序探针已完成，各顺序的观测见 ANCHOR 行'
+        SuccessSummary = '次元斩落点/威力、飞沙走石内力迁移与刀口时序探针已完成，各顺序的观测见 ANCHOR 行'
         TimeoutSeconds = $TimeoutSeconds
         SkipCompile = $SkipCompile
     }

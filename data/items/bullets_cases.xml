@@ -545,6 +545,13 @@
         </attribute>
     </bullet>
     <bullet>
+        <name>小榴弹</name>
+        <!-- 保留独立的集束爆炸素材，只复用重力运动，不注册为可拦截单位弹。 -->
+        <movement>
+            <func>freeFall</func>
+        </movement>
+    </bullet>
+    <bullet>
         <name>榴弹</name>
         <movement>
             <func>freeFall</func>

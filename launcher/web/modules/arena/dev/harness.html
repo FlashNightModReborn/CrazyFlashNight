@@ -281,7 +281,7 @@
     <script src="../../minigames/shared/dev/harness-base.js"></script>
 
     <!-- PanelTooltip 容器（生产环境由 overlay.html 提供） -->
-    <div id="panel-tooltip" style="display:none;position:fixed;background:#1a1a1a;border:1px solid #444;padding:8px;font-size:11px;color:#ddd;z-index:9999;pointer-events:none;border-radius:3px;"></div>
+    <div id="panel-tooltip" style="display:none;position:fixed;font-size:11px;color:#ddd;z-index:9999;pointer-events:none;border-radius:3px;"></div>
 
     <!-- 面板业务逻辑 -->
     <script src="../../arena-meta-rosters.js"></script>
@@ -305,6 +305,8 @@
     <script src="../../arena/arena-custom-editor.js"></script>
     <script src="../../arena/arena-result.js"></script>
     <script src="../../arena-panel.js"></script>
+
+    <script src="host-preview-fixtures.js"></script>
 
     <!-- Harness 初始化 -->
     <script>
@@ -342,14 +344,13 @@
             '主角-尾上世莉架'
         ];
         // 默认 knownEnemies 环境：全量已知（known-enemies-fixtures.js 的 all()，工厂未载时回退手写 5 条）。
-        // 全量已知让 monster/mixed 角色卡的本地采样确定性成功（部分已知会让怪物角色卡回退 merc，
-        // AS2 preview 条数随 Math.random 角色落位漂移 —— roll-again / grid-batch-preview 的 7 条断言依赖此默认）。
+        // 仅决定 mock 选择完整展示样本或空候选响应；自动采样策略只由真实 Host 测试执行。
         function defaultKnownEnemies() {
             if (window.ArenaQaKnownFixtures) return window.ArenaQaKnownFixtures.all();
             return DEFAULT_KNOWN_ENEMIES.slice();
         }
         // P5 Host authority fixture：生产由 ArenaAuthorityCatalog 从 XML/JSON 生成；harness 只复刻 wire 形状，
-        // 让 Web QA 验证“只消费 snapshot / 只提交 cardId”，不把这份测试数据当运行时真源。
+        // 让 Web QA 验证“消费 snapshot/preview / 只提交冻结身份”，不把这份测试数据当运行时真源。
         var AUTHORITY_TIERS = [
             [1, 5, 1, 1], [5, 10, 1, 2], [10, 15, 2, 3], [15, 20, 2, 4],
             [20, 30, 3, 4], [30, 35, 3, 4], [35, 40, 4, 4], [40, 50, 4, 4],
@@ -488,12 +489,21 @@
                     });
                 }
             }
+            cards.forEach(function(card, index) {
+                if (card.mode === 'standard') card.standardRole = index === 4 ? 'mixed' : (index === 7 || index === 9 ? 'monster' : 'merc');
+            });
             return {
                 schemaVersion: 1,
                 source: 'harness-authority-fixture',
                 sourceDigest: 'HARNESS',
                 cards: cards,
-                calibratedRosters: calibratedRosters
+                calibratedRosters: calibratedRosters,
+                bloodTiers: [
+                    { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
+                    { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
+                    { index: 5, requiredWins: 20 }
+                ],
+                bloodHiddenUnlockTier: 3
             };
         }
         // ── Host 对象 ──
@@ -513,7 +523,11 @@
             // null = 未显式设置 → getSnapshot 注入默认环境（全量已知）
             _knownEnemies: null,
             _calibratedEnabled: false,
+            _bloodWins: 20,
             _authorityById: {},
+            _plans: {},
+            _previewScenario: '',
+            _calibratedFixtures: [],
 
             setViewport: function(value) {
                 var shell = document.getElementById('viewport-shell');
@@ -550,10 +564,20 @@
                 this._calibratedEnabled = false;
             },
 
+            setBloodWins: function(value) {
+                this._bloodWins = Math.max(0, Math.floor(Number(value) || 0));
+            },
+
+            resetBloodWins: function() {
+                this._bloodWins = 20;
+            },
+
             getSnapshot: function() {
                 var f = FIXTURES[this._fixture] || FIXTURES.normal;
                 var knownEnemies = this._knownEnemies ? this._knownEnemies.slice() : defaultKnownEnemies();
                 var authority = buildAuthorityFixture(f.playerLevel, knownEnemies, this._calibratedEnabled);
+                this._calibratedFixtures = authority.calibratedRosters;
+                delete authority.calibratedRosters;
                 this._authorityById = {};
                 for (var i = 0; i < authority.cards.length; i++) this._authorityById[authority.cards[i].id] = authority.cards[i];
                 return {
@@ -562,6 +586,7 @@
                     reuseCount: f.reuseCount,
                     reuseLimit: f.reuseLimit,
                     knownEnemies: knownEnemies,
+                    bloodWins: this._bloodWins,
                     arenaAuthority: authority
                 };
             },
@@ -597,6 +622,8 @@
             resetPreviewState: function() {
                 this.previewMessages = [];
                 this._previewCache = {};
+                this._plans = {};
+                this._previewScenario = '';
                 this.failNextPreviewByCardIdx = {};
             },
 
@@ -626,7 +653,13 @@
                 else if (message.cmd === 'enter') {
                     host.enterMessages.push(message);
                     setTimeout(function() {
-                        if (host.nextEnterError) {
+                        var plan = host._plans[message.cardId];
+                        var planError = message.mode === 'custom_pve' ? ''
+                            : (!plan || plan.calibratedRosterId !== message.calibratedRosterId || plan.generation !== message.generation)
+                                ? 'stale_arena_plan'
+                                : ['roster', 'deposit', 'reward', 'expr', 'pool'].some(function(key) { return Object.prototype.hasOwnProperty.call(message, key); })
+                                    ? 'automatic_roster_override' : '';
+                        if (host.nextEnterError || planError) {
                             chrome.webview.__dispatch({
                                 type: 'panel_resp',
                                 panel: 'arena',
@@ -634,7 +667,7 @@
                                 callId: message.callId,
                                 cardIndex: message.cardIndex,
                                 success: false,
-                                error: host.nextEnterError
+                                error: host.nextEnterError || planError
                             });
                             host.nextEnterError = '';
                         } else {
@@ -703,19 +736,52 @@
                                 ]
                             });
                         }
-                        if (cardIdx !== undefined) {
-                            host._previewCache[cardIdx] = opponents;
+                        var fixture = window.ArenaHarnessPreviewFixtures;
+                        var kind = 'merc', faction = '', source = 'native';
+                        var known = host._knownEnemies === null || host._knownEnemies.length > 0;
+                        function copy(value) { return JSON.parse(JSON.stringify(value)); }
+                        if (authorityCard && authorityCard.isHiddenChallenge) {
+                            if (!known) {
+                                chrome.webview.__dispatch({ type:'panel_resp',panel:'arena',cmd:'preview',callId:message.callId,
+                                    success:false,error:'no_roster_candidates' });
+                                return;
+                            }
+                            kind = 'mixed'; source = ''; opponents = [{ hidden: true }];
+                        } else if (authorityCard && authorityCard.isEscalation) {
+                            kind = 'escalation'; source = 'escalation'; opponents = [{ escalation: true }];
+                        } else if (authorityCard && authorityCard.isFallen) {
+                            kind = 'monster'; faction = authorityCard.faction; source = 'faction';
+                            opponents = copy(fixture.factions[faction] || []).slice(0, count);
+                        } else if (authorityCard && known && authorityCard.standardRole === 'monster') {
+                            kind = 'monster'; faction = '怪物组'; source = 'meta-team';
+                            var calibrated = host._calibratedFixtures.filter(function(row) { return row.cardId === authorityCard.id; })[0];
+                            if (host._calibratedEnabled && calibrated) {
+                                source = 'calibrated-roster'; faction = '标定组合'; opponents = [];
+                                calibrated.members.forEach(function(member) {
+                                    for (var n = 0; n < member.count; n++) {
+                                        var row = copy(member); row.isMonster = true; row.rosterKind = 'nonhuman'; opponents.push(row);
+                                    }
+                                });
+                            } else {
+                                var captured = authorityCard.index === 10 ? fixture.monster24 : fixture.monster32;
+                                opponents = copy(captured.opponents); faction = captured.faction; source = captured.source;
+                            }
+                        } else if (authorityCard && known && authorityCard.standardRole === 'mixed') {
+                            kind = 'mixed'; faction = '混编'; source = 'mercenary';
+                            if (host._previewScenario) {
+                                var fallback = host._previewScenario === 'meta-team' ? fixture.noMercMeta : fixture.noMercSynthetic;
+                                source = fallback.source; opponents = copy(fallback.opponents);
+                            } else opponents = copy(fixture.mixedGroups.opponents);
                         }
-                        chrome.webview.__dispatch({
-                            type: 'panel_resp',
-                            panel: 'arena',
-                            cmd: 'preview',
-                            callId: message.callId,
-                            cardIndex: cardIdx,
-                            success: true,
-                            expr: authorityCard ? authorityCard.expr : '',
-                            opponents: opponents
-                        });
+                        var plan = { calibratedRosterId:'harness:plan:' + message.generation,
+                            generation:message.generation, kind:kind, faction:faction, source:source,
+                            equivalentCount: authorityCard && authorityCard.isHiddenChallenge ? undefined : count };
+                        host._plans[message.cardId] = plan;
+                        if (cardIdx !== undefined) host._previewCache[cardIdx] = opponents;
+                        chrome.webview.__dispatch(Object.assign({
+                            type: 'panel_resp', panel: 'arena', cmd: 'preview', callId: message.callId,
+                            cardIndex: cardIdx, success: true, opponents: opponents
+                        }, plan));
                     }, 80);
                 }
                 else if (message.cmd === 'equip_tooltip') {

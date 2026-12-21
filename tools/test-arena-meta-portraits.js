@@ -16,7 +16,7 @@ const metaTeams = require(path.join(ROOT, 'data', 'arena', 'meta_teams.json'));
 const moduleText = fs.readFileSync(path.join(ROOT, 'launcher', 'web', 'modules', 'arena-meta-rosters.js'), 'utf8');
 const context = { window: {} };
 vm.runInNewContext(moduleText, context, { filename: 'arena-meta-rosters.js' });
-const webMercenaries = JSON.parse(JSON.stringify(context.window.ArenaMetaRosters.mercenaries));
+const webProjection = context.window.ArenaMetaRosters;
 
 function rawEquipment(merc) {
     const out = {};
@@ -44,14 +44,16 @@ const expected = sourceMercenaries
     .sort((a, b) => a.level - b.level || a.id - b.id);
 
 assert.strictEqual(expected.length, 199, 'fixture must retain the 199 public mercenary projections');
-assert.deepStrictEqual(webMercenaries, expected,
-    'Arena Web merc projections must preserve the exact source face/hair/equipment tuple plus canonical actor');
+assert(!Object.prototype.hasOwnProperty.call(webProjection, 'mercenaries'),
+    'automatic mercenary catalog must not be duplicated into the Web projection');
+assert(!Object.prototype.hasOwnProperty.call(webProjection, 'teams'),
+    'automatic source team catalog must not be duplicated into the Web projection');
 assert.deepStrictEqual(metaTeams.mercenaries, expected,
-    'meta_teams.json and Arena Web projection must derive from the same public mercenary tuple');
+    'Host meta_teams.json must derive from the exact public mercenary tuple');
 
 for (const hidden of sourceMercenaries.filter(merc => merc && merc.hidden)) {
-    assert(!webMercenaries.some(merc => Number(merc.id) === Number(hidden.id) && merc.name === String(hidden.name)),
-        `hidden mercenary ${hidden.id}/${hidden.name} must not leak into ArenaMetaRosters`);
+    assert(!metaTeams.mercenaries.some(merc => Number(merc.id) === Number(hidden.id) && merc.name === String(hidden.name)),
+        `hidden mercenary ${hidden.id}/${hidden.name} must not leak into the Host automatic mercenary catalog`);
 }
 
 process.stdout.write('Arena meta mercenary portrait tuple tests passed.\n');

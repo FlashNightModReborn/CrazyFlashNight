@@ -200,6 +200,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `AgentRuntime/` | pipe、adapter、credential、lease、runner 与生命周期 |
 | `Audio/` | managed bridge、qualification 合同与恢复语义 |
 | `Audio.Portable/` | 普通 .NET 复用音频与点歌机测试，设备和宿主定时器需另验 |
+| `ArenaAuthority.Portable/` | 普通 .NET 链接竞技场真实目录、生成器与 Host 入场契约；AS2 库存、素材及补刷另做原生验收 |
 | `Bus/` | Router、HTTP、XMLSocket 与消息边界 |
 | `Config/` | 配置解析、默认值、环境覆盖和用户偏好 |
 | `Contracts/` | 跨层 schema 与固定 envelope |
@@ -262,7 +263,7 @@ Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 �
 鼠标延迟 A/B：`automation/diagnose-input.ps1 -Cursor Native` / `-Cursor System`。`CF7_INPUT_LATENCY=1` 与焦点录制同时开启才启用观察，不改配置、不注入输入；提交耗时不等于显示器延迟。
 采样窗口、日志上限与捕获诊断见 [启动与呈现优化](../docs/startup-input-presentation-optimization.md)及[U12](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
 <!-- launcher-user-prefs-registry:start -->
-当前字段为 `lastPlayedSlot`、`lastPlayedBySlot`、`introEnabled`、`sfxEnabled`、`ambientEnabled`、`tutorialsAutoOpen`、`uiFontScale`、`suppressedHighDpiWarningRaw`、`mapDisplayPreference`、
+当前字段为 `lastPlayedSlot`、`lastPlayedBySlot`、`introEnabled`、`sfxEnabled`、`ambientEnabled`、`mouseFireMode`、`mouseTurnMode`、`mouseSwap`、`tutorialsAutoOpen`、`uiFontScale`、`suppressedHighDpiWarningRaw`、`mapDisplayPreference`、
 `hudMotionMode`（`full/reduced/static`，仅控制玩家 HUD 表现）、`hitNumberMode`、`hitNumberWorldRowLimit`、`reducedPresentation`、`casEnabled`、`motionFeedbackEnabled`、`ragTerminalAutoStart`、`performance` 和 `previousPerformance`。
 
 玩家 HUD 的交互、动效与 Buff 显示合同见 [本轮优化说明](../docs/玩家HUD交互与动效优化-2026-10-23.md)。
@@ -372,6 +373,7 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 | `tablet` | 平板联络与基建 Panel；当前实例经 Host 转发到 AS2 权威 | `modules/tablet.js` |
 | `help` | 工具 Panel；[共享教程目录与轨迹](../docs/U8引导迁移与共享教程基座-2026-09-30.md)，工作台帮助使用内部 SecondaryPage | `modules/help-panel.js` |
 | `jukebox` | 工具 Panel | `modules/jukebox/jukebox-panel.js` |
+| `stage-film` | 军阀前线基地第三图拾取资料后播放 [AS3 时间轴 SWF](../tools/stage-motion/README.md)（#43）。由 Host 按面板实例收口 | `modules/stage-film.js` |
 | `cutscene-test` | 开发 Panel | `modules/cutscene-test.js` |
 | `lut-lab` | 开发 Panel | `modules/lut-lab/lut-lab-panel.js` |
 | `dressup` | 工具 Panel | `modules/dressup/dressup-panel.js` |

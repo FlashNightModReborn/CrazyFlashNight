@@ -126,9 +126,10 @@
         </Pickups>
         <Event>
             <EventName>Pickup</EventName>
-            <Parameter>资料-暂时屏蔽</Parameter>
+            <Parameter>资料</Parameter>
             <Animation>
-                <Path>flashswf/movies/前线基地过场动画.swf</Path>
+                <!-- 只由受管影片路径消费。旧客户端没有 Path 时安全略过。 -->
+                <Film>frontline-record</Film>
             </Animation>
         </Event>
         <Wave>

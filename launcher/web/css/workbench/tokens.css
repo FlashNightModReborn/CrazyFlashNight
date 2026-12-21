@@ -1180,6 +1180,15 @@
     --wb-bartending-bart-confirm-disabled-border-color: #26304d;
 }
 
+#panel-content[data-panel="stage-film"], .stage-film {
+    --stage-film-matte: #000;
+    --stage-film-highlight: #fff;
+    --stage-film-button-border: #ffffff70;
+    --stage-film-button-bg: #080d14cf;
+    --stage-film-button-text: #f5f5f5;
+    --stage-film-button-hover: #121b28;
+}
+
 /* Fullscreen book comics retain their ink, paper and olive/gold palette. */
 #panel-container[data-panel="book-comic"], .book-comic-panel {
     --book-comic-bg: #080c09;

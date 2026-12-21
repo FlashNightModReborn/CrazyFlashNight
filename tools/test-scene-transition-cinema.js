@@ -316,7 +316,9 @@ async function setupPage(browser, options = {}) {
                 'fallen_sewer_gate.webp',
                 'base_gate_waterworks.webp',
                 'base_gate_bus_yard.webp',
-                'base_gate_ring_road.webp'
+                'base_gate_ring_road.webp',
+                'commune_fort.webp',
+                'constitutional_hq.webp'
             ];
             for (const blockedFile of earlyBlockedBgs) {
                 assert.equal(seenBgs.some(u => u.includes(blockedFile)), false, `Early-game rotation must skip hidden-portrait background ${blockedFile}`);
@@ -344,6 +346,10 @@ async function setupPage(browser, options = {}) {
                 return {
                     earlyUni: tc.poolForSector('university', 'university_campus', early),
                     earlyWasteland: tc.poolForSector('wasteland_outbreak', 'base_gate_waterworks', early),
+                    earlyCommune: tc.poolForSector('commune', 'commune_fort', early),
+                    lateCommuneAll: Array.from({ length: 12 }, () => tc.poolForSector('commune', 'commune_fort', late)),
+                    earlyConstitutional: tc.poolForSector('desert_polities', 'constitutional_hq', early),
+                    lateConstitutional: tc.poolForSector('desert_polities', 'constitutional_hq', late),
                     lateUni: tc.poolForSector('university', 'university_campus', late),
                     lateWastelandAll: wastelandBgs.map(bg => tc.poolForSector('wasteland_outbreak', bg, late)),
                     leaks
@@ -351,6 +357,10 @@ async function setupPage(browser, options = {}) {
             });
             assert.equal(poolChecks.earlyUni, '', 'university must yield empty portrait before encounter');
             assert.equal(poolChecks.earlyWasteland, '', 'wasteland_outbreak must yield empty portrait before encounter');
+            assert.equal(poolChecks.earlyCommune, '', 'commune must yield empty portrait before encounter');
+            assert.deepEqual(poolChecks.lateCommuneAll, Array.from({ length: 12 }, () => '幸存老兵'), 'commune must always draw 幸存老兵 and never general');
+            assert.equal(poolChecks.earlyConstitutional, '', 'desert_polities must yield empty portrait before encounter');
+            assert.equal(poolChecks.lateConstitutional, '前治安官', 'desert_polities must draw 前治安官 once unlocked');
             assert.equal(poolChecks.lateUni, '学生妹', 'university must draw 学生妹 once unlocked');
             assert.deepEqual(poolChecks.lateWastelandAll, ['前治安官', '前治安官', '前治安官', '前治安官', '前治安官'], 'All 5 wasteland_outbreak backgrounds must draw 前治安官');
             assert.deepEqual(poolChecks.leaks, [], 'a_corps characters must never leak into other sectors');

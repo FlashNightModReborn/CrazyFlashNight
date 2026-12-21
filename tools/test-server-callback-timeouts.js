@@ -84,9 +84,18 @@ check('production bootstrap keeps its 60-second prewarm budget', () => {
     .replace(/\b(?:private|public) static /g, '')), t.ctx);
   Object.assign(t.ctx, {setTimeout: () => 1, clearTimeout: () => {},
     _root: {server: t.ctx}, BootstrapHandshake: t.ctx});
-  t.ctx.org = {flashNight: {neur: {Server: {BootstrapHandshake: t.ctx}}}};
+  const schema = read('scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as');
+  const settings = {};
+  for (const [, name, value] of schema.matchAll(/public static var (\w+):(?:Number|String) = ([^;]+);/g))
+    settings[name] = JSON.parse(value);
+  let bootstrapBegun = false;
+  t.ctx.org = {flashNight: {neur: {Server: {
+    BootstrapHandshake: t.ctx, SettingsCanonicalSchema: settings,
+    SaveManager: {beginSettingsAuthorityBootstrap() { bootstrapBegun = true; }}
+  }}}};
   vm.runInContext(eraseTypes(read('scripts/通信/通信_fs_bootstrap.as')), t.ctx);
   t.ctx._root._bootstrap.startHandshake();
+  assert.equal(bootstrapBegun, true);
   t.sweep(2000); assert.equal(t.ctx.getState(), 'WaitResp');
   t.sweep(45000); assert.equal(t.ctx.getState(), 'WaitResp');
   t.sweep(60001); assert.equal(t.ctx.getState(), 'Failed');
@@ -94,6 +103,7 @@ check('production bootstrap keeps its 60-second prewarm budget', () => {
 });
 
 const budgets = [
+  ['scripts/类定义/org/flashNight/arki/scene/CutsceneService.as', [3000, 3000, 3000, 5000, 3000]],
   ['scripts/类定义/org/flashNight/arki/map/MapDomainBridge.as', [4000, 3000, 5000, 3000, 3000]],
   ['scripts/类定义/org/flashNight/arki/item/RewardInboxService.as', [20000]],
   ['scripts/类定义/org/flashNight/arki/item/LootContainerService.as', [20000]]

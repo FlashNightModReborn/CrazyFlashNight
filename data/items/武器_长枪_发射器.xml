@@ -80,17 +80,17 @@
       <dressup>枪-长枪-土豆炮</dressup>
       <capacity>2</capacity>
       <split>1</split>
-      <diffusion>8</diffusion>
+      <diffusion>12</diffusion>
       <interval>500</interval>
       <singleshoot>true</singleshoot>
-      <velocity>30</velocity>
+      <velocity>18</velocity>
       <bullet>小榴弹</bullet>
       <sound>airshoot.wav</sound>
       <muzzle>发射器枪火</muzzle>
       <bullethit>空中爆炸1</bullethit>
       <clipname>榴弹弹药</clipname>
       <bulletsize>50</bulletsize>
-      <power>2003</power>
+      <power>2050</power>
       <impact>0</impact>
       <reloadType>tube</reloadType>
       <reloadPenalty>0</reloadPenalty>
@@ -104,14 +104,14 @@
           <dualWield>1</dualWield>
           <pierce>1</pierce>
           <damageType>1</damageType>
-          <shotgun>4</shotgun>
+          <shotgun>7</shotgun>
           <magPrice>2500</magPrice>
-          <weightLayers>1</weightLayers>
+          <weightLayers>2</weightLayers>
           <category>1.5</category>
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:90efc10f</inputDigest>
+          <inputDigest>fnv1a32:22ba2fcd</inputDigest>
           <auditRef>weapon:土豆炮:data</auditRef>
         </data>
       </profiles>
@@ -1364,7 +1364,7 @@
     <type>武器</type>
     <use>长枪</use>
     <price>1200000</price>
-    <description>这门能单兵携带的巨型大炮是由科技与魔法共同制造的魔幻产物，炮身在经过复杂的加工后达到了完美的平衡。按住射击键可将高密度铀制炮弹蓄至三档，松手发射。蓄力越足，炮弹滚得越远，能贯穿的敌人越多，直到弹道末端或撞上挡得住它的目标才轰然炸开。</description>
+    <description>这门能单兵携带的巨型大炮是由科技与魔法共同制造的魔幻产物，炮身在经过复杂的加工后达到了完美的平衡。按住射击键可将高密度铀制炮弹蓄至三档，松手发射。蓄力越足，炮弹滚得越远，穿透判定也随档位变化——一档可穿透基础生命值不超过13500的精英、基础生命值不超过24300的无巨体普通敌人（巨体普通一律不可穿透）；二档精英与巨体普通不超过20250、无巨体普通不超过40500可穿透；三档精英与巨体普通不超过40500、无巨体普通不超过81000可穿透。武装JK、狙击女仆、医疗女仆、首领与挑战人形Boss（BPK三人、Blue、Andy）无法穿透；角斗场佣兵可穿透但只按1倍威力结算。除角斗场佣兵外，穿透命中时威力提升至1.2倍。炮弹会沿弹道持续飞行/滚动，直到弹道终点、达到穿透次数上限、撞上无法穿透的目标或地形才引爆，不会因周围没有其他敌人而提前爆炸。</description>
     <blockedTags>弹药</blockedTags>
     <data>
       <level>60</level>
@@ -1462,7 +1462,7 @@
       <singleshoot>true</singleshoot>
       <velocity>30</velocity>
       <bullet>重型火箭弹</bullet>
-      <sound>re_GL_m202.wav</sound>
+      <sound>Rocker_launcher_shoot04.wav</sound>
       <muzzle>发射器枪火</muzzle>
       <bullethit>火花</bullethit>
       <clipname>火箭弹弹药</clipname>

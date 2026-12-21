@@ -260,6 +260,7 @@
       "org.flashNight.arki.unit.Action.Shoot.GunRigPolicy",
       "org.flashNight.arki.unit.Action.Shoot.GunRecoilState",
       "org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile",
+      "org.flashNight.arki.unit.Action.Shoot.AimPointResolver",
       "org.flashNight.arki.unit.Action.Shoot.TacticalAimController",
       "org.flashNight.arki.unit.Action.Shoot.PersistentGunRig",
       "org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig",
@@ -865,6 +866,14 @@
       "org.flashNight.arki.unit.MagamiFixedStats",
       "CfxAncientBoot",
       "CfxAncientTurretPatch",
+      "CfxA24Patch",
+      "CfxBeamLightningPatch",
+      "CfxBoot",
+      "CfxRocketTrailPatch",
+      "CfxSalvoPatch",
+      "CfxSbcDiag",
+      "CfxSbcPatch",
+      "CfxXl2Patch",
       "org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"
     ]
   }
