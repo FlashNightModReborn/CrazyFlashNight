@@ -273,6 +273,17 @@ class ConsumerTests(unittest.TestCase):
         self.assertEqual(inv.consumers["env:instance:0"]["reachableRooms"], ["r"])
         self.assertEqual(inv.consumers["env:instance:0"]["decision"], "retain")
 
+    def test_unavailable_catalogue_is_reportable_without_admission(self):
+        source = "data/environment/foreground/source.json"
+        for value in (None, "{", "null", "{}", "[]", '{"assets":[],"profiles":[],"retained":false}'):
+            with self.subTest(value=value):
+                inv = Inventory(MemoryRepo({} if value is None else {source: value}))
+                inv.consumer("old", kind="cf6-layer", decision="candidate-unverified", reachableRooms=["r"])
+                inv.scan_optional()
+                self.assertEqual(inv.optional_sources, [])
+                self.assertEqual(inv.consumers["old"]["decision"], "retain")
+                self.assertIn("FOREGROUND_CONFIG_UNAVAILABLE", [e["code"] for e in inv.issues if e["severity"] == "error"])
+
     def test_four_native_profiles_and_92style_isolation(self):
         config = {"profiles": [{"id": p, "template": "static"} for p in ("campus", "concert", "riot", "overpass")], "assets": [], "retained": []}
         inv = Inventory(MemoryRepo({"data/environment/foreground/source.json": json.dumps(config)}))

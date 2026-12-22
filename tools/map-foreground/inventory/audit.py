@@ -866,9 +866,19 @@ class Inventory:
             self.issue("MISSING_SCENE_INSTANCE", WARLORD, ",".join(sorted(set(expected) - seen)), "error")
 
     def scan_optional(self):
+        # Older trees can predate the catalogue. Keep their census reportable,
+        # but never grant eligibility or a passing strict exit on missing proof.
+        self.optional_sources = []
         source_path = "data/environment/foreground/source.json"
         config = self.json(source_path, required=True)
-        if not config:
+        if not (isinstance(config, dict) and all(
+                isinstance(config.get(name), list) and all(isinstance(row, dict) for row in config[name])
+                for name in ("assets", "profiles", "retained"))):
+            self.issue("FOREGROUND_CONFIG_UNAVAILABLE", source_path, "missing or invalid catalogue", "error")
+            for row in self.consumers.values():
+                if row.get("kind") == "cf6-layer" and row.get("decision") == "candidate-unverified":
+                    row["decision"] = "retain"
+                    row["reason"] = ["cannot verify retained content and placement without the catalogue"]
             return
         profiles = {p["id"]: p for p in config.get("profiles", [])}
         asset_ids = [a.get("id") for a in config.get("assets", [])]
@@ -911,7 +921,6 @@ class Inventory:
                           semantic="optional-decoration", decision="optional-decoration", takeover="not-a-legacy-takeover",
                           reason=["existing profile binding; no legacy layer hidden"], mask="template-defined", scroll="existing camera/frame history",
                           interaction="visual only", readyRelease="existing exact-frame/resource gates; suppress optional output on failure")
-        self.optional_sources = []
         for asset in config.get("assets", []):
             path = asset.get("source")
             raw = self.repo.read(path) if path else None
