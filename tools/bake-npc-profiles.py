@@ -68,7 +68,10 @@ def render(entry: dict, size: int) -> bytes:
         factor = min((size - 16) / image.width, (size - 16) / image.height)
         target = (round(image.width * factor), round(image.height * factor))
         image = image.resize(target, Image.Resampling.LANCZOS)
-        canvas.alpha_composite(image, ((size - image.width) // 2, (size - image.height) // 2))
+        if entry.get('align') == 'left-bottom':
+            canvas.alpha_composite(image, (0, size - image.height))
+        else:
+            canvas.alpha_composite(image, ((size - image.width) // 2, (size - image.height) // 2))
     else:
         raise ValueError('不支持的头像派生模式: ' + entry['mode'])
     output = io.BytesIO()

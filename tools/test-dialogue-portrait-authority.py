@@ -214,8 +214,11 @@ def main() -> None:
     )
     require(len(production_manifest["entries"]) == expected_entries, "production manifest entry count mismatch")
     lady = production_manifest["entries"]["Lady"]
-    require(lady["source"] == "accepted-enemy-portrait", "Lady must reuse her accepted original portrait")
-    require(lady["sourceKey"] == "敌人-Lady" and lady["sourcePath"] == "flashswf/arts/new/lady.swf",
+    require(lady["source"] == "external-swf" and lady["coordinateSpace"] == "stage",
+            "Lady must use the external dialogue stage instead of the oversized default fit")
+    require(lady["acceptedSource"]["kind"] == "accepted-enemy-portrait",
+            "Lady must reuse her accepted original portrait")
+    require(lady["sourceKey"] == "敌人-Lady" and lady["sourcePath"] == "flashswf/portraits/lady.swf",
             "Lady original source identity changed")
     accepted = lady["acceptedSource"]
     accepted_png = ROOT / "launcher" / "web" / accepted["png"]
@@ -223,7 +226,11 @@ def main() -> None:
             "Lady accepted source PNG identity mismatch")
     lady_asset = lady["expressions"][lady["defaultExpression"]]
     with Image.open(accepted_png) as source_image, Image.open(PRODUCTION_ASSET_ROOT / lady_asset["uri"]) as baked_image:
-        require(source_image.convert("RGBA").tobytes() == baked_image.convert("RGBA").tobytes(),
+        bounds = lady_asset["bounds"]
+        cropped = baked_image.crop((bounds["x"], bounds["y"],
+                                    bounds["x"] + bounds["width"], bounds["y"] + bounds["height"]))
+        source_image = source_image.crop(source_image.getbbox())
+        require(source_image.convert("RGBA").tobytes() == cropped.convert("RGBA").tobytes(),
                 "Lady dialogue portrait pixels differ from the accepted original")
     assets = [
         expression

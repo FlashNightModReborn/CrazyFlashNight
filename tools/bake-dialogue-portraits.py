@@ -893,21 +893,30 @@ def bake_accepted_lady(
     entry = {
         "key": "Lady",
         "aliases": [alias for alias in alias_candidates("Lady") if alias != "Lady"],
-        "source": "accepted-enemy-portrait",
-        "sourcePath": "flashswf/arts/new/lady.swf",
+        "source": "external-swf",
+        "sourcePath": "flashswf/portraits/lady.swf",
         "sourceKey": ref,
+        "coordinateSpace": "stage",
         "acceptedSource": {
+            "kind": "accepted-enemy-portrait",
             "manifest": source_manifest_path.relative_to(project_root).as_posix(),
             "manifestSha256": hashlib.sha256(source_manifest_path.read_bytes()).hexdigest(),
             "variant": "default",
             "png": png["url"],
             "pngSha256": source_sha256,
+            "stagePlacement": {"x": 278, "y": 324},
         },
         "defaultExpression": DEFAULT_EXPRESSION,
         "expressions": {},
     }
+    staged_path = Path(args.tmp_dir) / "accepted-lady-stage.png"
+    staged_path.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(source_png) as source_image:
+        staged = Image.new("RGBA", (1024 * args.zoom, 576 * args.zoom), (0, 0, 0, 0))
+        staged.paste(source_image.convert("RGBA"), (139 * args.zoom, 162 * args.zoom))
+        staged.save(staged_path)
     entry["expressions"][DEFAULT_EXPRESSION] = copy_asset(
-        source_png,
+        staged_path,
         Path(args.output_dir),
         "external/p_lady",
         DEFAULT_EXPRESSION,

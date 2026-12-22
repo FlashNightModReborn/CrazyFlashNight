@@ -91,9 +91,13 @@ def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir
         baker.sha256_bytes(old_module.encode("utf-8")),
         {baker.sha256_bytes(old_refresh_tool), baker.sha256_file(Path(__file__).resolve())}, len(active))
     for shop_id in active:
-        if (shop_id == "Lady" and old_manifest["entries"].get(shop_id) is None
-                and manifest["entries"].get(shop_id, {}).get("source") == "accepted-enemy-portrait"):
-            continue
+        old_lady = old_manifest["entries"].get(shop_id)
+        new_lady = manifest["entries"].get(shop_id, {})
+        if shop_id == "Lady" and new_lady.get("acceptedSource", {}).get("kind") == "accepted-enemy-portrait":
+            old_kind = (old_lady.get("acceptedSource", {}).get("kind") if old_lady is not None else None)
+            if old_lady is None or ((old_kind == "accepted-enemy-portrait" or old_lady.get("source") == "accepted-enemy-portrait")
+                    and old_lady["acceptedSource"]["pngSha256"] == new_lady["acceptedSource"]["pngSha256"]):
+                continue
         if old_manifest["entries"].get(shop_id) != manifest["entries"].get(shop_id):
             raise RuntimeError(f"Consumed dialogue portrait changed: {shop_id}")
     updated["dialogueManifest"] = baker.artifact(manifest_path, ROOT)

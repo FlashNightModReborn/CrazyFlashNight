@@ -2,9 +2,9 @@
   "schema": "cf7-generated-npc-profiles-v1",
   "size": 400,
   "pillow": "12.1.0",
-  "generatorSha256": "4B6070BF18F280EFC979E74878E525903365DBEC4A991E841183D4A7754FA827",
-  "recipeSha256": "717387338EAE1AAA659E5CF45F26637A3060912BB417BEA8C29D494B8267EBD7",
-  "totalBytes": 1776963,
+  "generatorSha256": "D02F1226881EE024DDB9930B17EDB2BA1DDFB262C8CCB9B7891A74D11EAEFFE8",
+  "recipeSha256": "5FB104CCA389F5FE20A597D71113BCAD06DC0B95C79CDBB5D9256E6D311F2835",
+  "totalBytes": 1908120,
   "entries": [
     {
       "name": "A兵团士兵",
@@ -297,6 +297,27 @@
         }
       ],
       "note": "复用现有地图小头像；源分辨率 44×44，不声称高清重绘。"
+    },
+    {
+      "name": "Lady",
+      "uri": "Lady.png",
+      "sha256": "6920D6EC6CCE619361423D5D761CFAC9D94A92945B9776B898081C11F62E80BE",
+      "bytes": 131157,
+      "mode": "crop",
+      "sources": [
+        {
+          "path": "launcher/web/assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
+          "sha256": "0EFA57DCA380152C4FDBC141215B670025AB421F6896EE0222C77B5A2238AC7D",
+          "crop": [
+            0,
+            0,
+            464,
+            512
+          ]
+        }
+      ],
+      "note": "复用 Lady 原素材中已验收的默认头像，保持原有面部和服装细节。",
+      "align": "left-bottom"
     }
   ]
 }

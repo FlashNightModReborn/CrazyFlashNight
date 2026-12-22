@@ -3,6 +3,24 @@
   "size": 400,
   "entries": [
     {
+      "name": "Lady",
+      "mode": "crop",
+      "align": "left-bottom",
+      "sources": [
+        {
+          "path": "launcher/web/assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
+          "sha256": "0EFA57DCA380152C4FDBC141215B670025AB421F6896EE0222C77B5A2238AC7D",
+          "crop": [
+            0,
+            0,
+            464,
+            512
+          ]
+        }
+      ],
+      "note": "复用 Lady 原素材中已验收的默认头像，保持原有面部和服装细节。"
+    },
+    {
       "name": "A兵团士兵",
       "mode": "crop",
       "sources": [
