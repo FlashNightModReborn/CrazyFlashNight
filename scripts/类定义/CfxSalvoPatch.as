@@ -163,12 +163,18 @@ class CfxSalvoPatch {
             var send:Function = _root["子弹区域shoot传递"];
             if (typeof send != "function") return false;
             var queue:Array = [];
-            _root["子弹区域shoot传递"] = function(prop:Object) {
+            var capture:Function = function(prop:Object) {
                 queue.push(prop);
                 return prop;
             };
-            var result:Object = release.call(desc, u);
-            _root["子弹区域shoot传递"] = send;
+            var result:Object;
+            _root["子弹区域shoot传递"] = capture;
+            try {
+                result = release.call(desc, u);
+            } finally {
+                // 只撤回本次捕获。重入时后继安装的发送函数必须原样保留。
+                if (_root["子弹区域shoot传递"] === capture) _root["子弹区域shoot传递"] = send;
+            }
             if (result != true) return result;
             if (queue.length == 0) {
                 CfxSalvoPatch.diag("q=0");
@@ -332,7 +338,13 @@ class CfxSalvoPatch {
             var mode:String = this["攻击模式"];
             var sk:Object = this["主动战技"][mode];
             var fn:Object = (sk == undefined || sk == null) ? null : sk["战技函数"];
-            if (fn != undefined && fn != null && fn !== official) {
+            // 只处理当前 XPML21 的制导火箭副本，普通战技和炮台不属于齐射补丁。
+            var xpml:Object = this.__sam4Xpml21;
+            if (mode == "长枪" && sk != null && sk.名字 == "制导火箭"
+                    && xpml != null && xpml.自机 === this && xpml.item === this.长枪
+                    && xpml.版本号 === this.version && xpml.xpmlDispatcher === this.dispatcher
+                    && (arguments[0] === undefined || (arguments[0] === sk && arguments[1] === mode))
+                    && fn != null && fn !== official) {
                 if (fn[CfxSalvoPatch.DESC_FLAG] != true) {
                     CfxSalvoPatch.diag("alt desc -> rewrite");
                     CfxSalvoPatch.rewrite(fn);

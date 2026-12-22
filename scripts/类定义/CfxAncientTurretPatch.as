@@ -472,31 +472,22 @@ class CfxAncientTurretPatch {
     }
 
     /**
-     * Long-gun skill entry: idle -> deploy (canTrigger); turret out -> recall.
-     * The recall is only reachable while the hero still holds the long gun; in 空手 mode the
-     * unit-local ContextControlService resolves the recall without changing the base slot.
+     * 长枪战技只负责部署。强制写回长枪模式也不能将回收当作普通战技提交。
+     * 手动回收由空手上下文的独立控制完成。
      */
     static function canUseLongGun(unit:MovieClip, mode:String):Boolean {
         if (unit == null) return false;
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null || ref.ancientIsLongGun !== true) return false;
         if (String(ref.ancientMode) != mode) return false;
-        if (ref.turretOn === true) {
-            if (String(unit["攻击模式"]) != "长枪") return false;
-            if (_root["暂停"] == true) return false;
-            if (unit["倒地"] || unit["浮空"]) return false;
-            return Number(unit.hp) > 0;
-        }
+        if (ref.turretOn === true) return false;
         return CfxAncientTurretPatch.canTrigger(unit, mode);
     }
 
     static function useLongGun(unit:MovieClip, mode:String):Boolean {
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null) return false;
-        if (ref.turretOn === true) {
-            CfxAncientTurretPatch.endTurret(ref, true, "炮塔回收", true);
-            return true;
-        }
+        if (ref.turretOn === true) return false;
         return CfxAncientTurretPatch.trigger(unit, mode);
     }
 
@@ -557,10 +548,19 @@ class CfxAncientTurretPatch {
     static function blockHandFire(ref:Object, unit:MovieClip):Void {
         if (ref == null || unit == null || ref.turretOn !== true) return;
         var man:Object = unit.man;
-        if (man == null) return;
+        CfxAncientTurretPatch.closeHandFireGate(ref, man);
+    }
+
+    /** 外部接管或原本关闭的射击门不归本次激活，结束时也不应替其开门。 */
+    static function closeHandFireGate(ref:Object, man:Object):Void {
+        var activation:Object = ref.activation;
+        if (man == null || activation == null) return;
+        var owner:Object = man.__cfxAncientFireOwner;
+        if (owner != null && owner !== activation) return;
+        if (owner == null && man.射击许可标签 === false) return;
         try {
-            if (man["射击许可标签"] !== false) man["射击许可标签"] = false;
-            man.__cfxAncientFireOwner = ref.activation;
+            man.__cfxAncientFireOwner = activation;
+            if (man.射击许可标签 !== false) man.射击许可标签 = false;
             ref.blockedFire = true;
         } catch (eFire:Error) {}
     }
@@ -649,10 +649,7 @@ class CfxAncientTurretPatch {
         }
         var man:Object = unit.man;
         if (getTimer() < ref.handGraceUntilMs) {
-            if (man != null) {
-                man.__cfxAncientFireOwner = ref.activation;
-                man.射击许可标签 = false;
-            }
+            CfxAncientTurretPatch.closeHandFireGate(ref, man);
             return;
         }
         if (ref.turretOn !== true && man.__cfxAncientFireOwner === ref.activation) {
@@ -976,7 +973,13 @@ class CfxAncientTurretPatch {
         if (installingBinding == null || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
         var slot:String = ref["装备类型"] || "长枪";
         if (slot == null || slot == "") slot = "长枪";
-        if (unit.__ancientTurret[slot] === ref && ref.disposed !== true) return;
+        if (ref.ancientBinding != null && ref.disposed !== true) {
+            if (ref.ancientBinding === installingBinding && unit.__ancientTurret[slot] === ref) return;
+            // begin 可能先替换同一 ref 上的 gunBinding；仅释放旧安装的本地资源。
+            CfxAncientTurretPatch.dispose(ref, "invalid");
+            if (ref.gunBinding !== installingBinding || ref.disposed !== true
+                    || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
+        }
         CfxAncientTurretPatch.registerAll();
 
         ref.ancientMode = mode;
@@ -1091,6 +1094,7 @@ class CfxAncientTurretPatch {
         if (ref.gunBinding !== installingBinding || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
         if (unit.__ancientTurret == null) unit.__ancientTurret = {};
         unit.__ancientTurret[slot] = ref;
+        ref.ancientBinding = installingBinding;
         ref.ancientRegistry = unit.__ancientTurret;
         ref.ancientDispatcher = unit.dispatcher;
         ref.ancientWorld = _root.gameworld;
@@ -1164,7 +1168,7 @@ class CfxAncientTurretPatch {
     static function isLive(ref:Object):Boolean {
         if (ref == null || ref.disposed === true || !CfxAncientTurretPatch.ownsUnit(ref)) return false;
         var binding:Object = ref.gunBinding;
-        return binding != null && CfxAncientTurretPatch.glb().isLive(binding)
+        return binding != null && binding === ref.ancientBinding && CfxAncientTurretPatch.glb().isLive(binding)
             && ref.自机[ref.ancientSlot] === ref.item;
     }
 
@@ -1655,6 +1659,7 @@ class CfxAncientTurretPatch {
         var current:Boolean = CfxAncientTurretPatch.ownsUnit(ref);
         var unit:MovieClip = ref.自机;
         var binding:Object = ref.gunBinding;
+        var installed:Object = ref.ancientBinding;
         var registry:Object = ref.ancientRegistry;
         var activation:Object = ref.activation;
         var unloadId:String = ref.unloadId;
@@ -1682,16 +1687,17 @@ class CfxAncientTurretPatch {
         if (ref.gunBinding !== binding || ref.activation !== activation) return;
         CfxAncientTurretPatch.cleanupVisual(ref, releaseLocal);
         if (ref.gunBinding !== binding || ref.activation !== activation) return;
-        if (CfxAncientTurretPatch.ownsUnit(ref) && unit.__weaponSkillUntilExit === ref) delete unit.__weaponSkillUntilExit;
+        // 切图可能早于部署键松开。占用归属于 ref，失效时也只清自己的占用，不改输入锁存。
+        CfxAncientTurretPatch.clearHeldSkill(unit, ref);
         if (normalTeardown && wasOn && CfxAncientTurretPatch.ownsUnit(ref)) CfxAncientTurretPatch.commitCooldown(ref);
         if (ref.gunBinding !== binding || ref.activation !== activation) return;
-        if (binding != null) CfxAncientTurretPatch.glb().retire(binding);
+        if (installed != null) CfxAncientTurretPatch.glb().retire(installed);
         if (ref.gunBinding !== binding || ref.activation !== activation) return;
         if (registry[ref.ancientSlot] === ref) delete registry[ref.ancientSlot];
         ref.tmplOwner = null;
         ref.tmplIdentity = null;
         ref.activation = null;
-        ref.ancientWorld = ref.ancientDispatcher = ref.ancientRegistry = null;
+        ref.ancientBinding = ref.ancientWorld = ref.ancientDispatcher = ref.ancientRegistry = null;
     }
 
     // ------------------------------------------------------------------ turret visual

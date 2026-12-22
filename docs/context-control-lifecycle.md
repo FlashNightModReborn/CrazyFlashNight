@@ -45,7 +45,9 @@ ContextControlService.revoke(token);
 
 正常 F 保留持键等待冷却、尝试后锁存、松键重武装。部署那次长按不能立即回收，回收长按不能重新部署。输入先确定模式与 selection，再提交已有动作邮箱；消费和业务提交必须验证原选中对象、模式、输入代际和装备身份。
 
-玩家模板的 `释放主动战技(expectedSkill, expectedMode)` 对普通技能保留原费用/原子业务合同，同时拒绝旧选择。许可回调返回后重验动作对象及函数；实际调用使用已选函数。`CfxSalvoPatch` 的现役包装透传 arguments。
+玩家模板的 `释放主动战技(expectedSkill, expectedMode, intent)` 接收已经消费的请求。普通 F 在许可返回后、扣费前复核原选择、释放函数、战斗准入和输入身份。被动输入还核对输入对象、键盘代次、取消与配置序号、受控角色、模式序号和三把枪。SP 脏标记返回后再次确认请求仍有效。复核只读，不再取一次邮箱。
+
+`CfxSalvoPatch` 原样透传调用参数。只有当前 XPML21 长枪的制导火箭副本允许补装齐射包装。捕获发送函数的作用域止于同步释放返回或抛错，若其他逻辑已接管发送函数则保留新值。可以用实际制导控制器核对五发在第 0、4、8、11、15 个有效帧发射且仅扣一次 MP。
 
 直接 context 释放经 `WeaponSkillInputService.releaseUnit` 仲裁；`ContextControlService.execute` 是消费后的内部原语。普通脚本直接释放沿用历史合同，不借此改变 NPC 行为或增加玩家 F 限制。
 
@@ -55,20 +57,21 @@ ContextControlService.revoke(token);
 
 ## 4. 炮台 owner 与退出
 
-两款炮台共享此合同。正式 `攻击模式切换` 的长枪分支调用 `canSwitchToLongGun`；删除动态模式包装及其静态单位表。空手优先回收，其余合法模式的技能照常可用。
+两款炮台共享此合同。正式 `攻击模式切换` 的长枪分支调用 `canSwitchToLongGun`；删除动态模式包装及其静态单位表。空手优先回收，其余合法模式的技能照常可用。部署期间即使被直接改写成长枪模式，长枪的许可与提交也都拒绝，避免产生普通战技事件或重复冷却。
 
 正式入口覆盖现役玩家模板及其复制路径，不宣称所有历史素材只有一个切换函数。旧联机女王/暴走敌人素材另有自定义函数；本轮审计其当前游戏导出、单位配置和生命周期 loader 资格，未发现可安装并触发这两款炮台的现役路径。工具专用素材有不同导出，不能混同运行闭包。以后给自定义单位新增炮台能力时，须一并接入正式模式许可与控制入口，不能只复制初始化函数。
 
 | 资源 | 身份 / 释放边界 |
 | --- | --- |
-| 装备安装 | 原 `GunLifecycleBinding` + 捕获的 registry/dispatcher/version/world identity；旧 teardown/unload 闭包不能命中同 ref 的新安装 |
+| 装备安装 | `ancientBinding` 捕获安装时的 `GunLifecycleBinding`，并核对注册表、事件分发器、版本与世界身份。同 ref 先更换绑定时旧回收立即失效，重新安装只清理旧资源 |
 | 单次激活 | 新普通对象 token；`ref.activation` 与 `controlToken` 分离，控制撤销后尾项仍属于原激活 |
 | 基础槽 | 炮台不写空手槽，不保存或恢复旧值；长枪真实装备技能同步仍合法 |
 | context | end/dispose 精确 revoke；查询只判断有效性 |
 | owner guard | 部署至回收尾项结束期间的局部 `onEnterFrame`；不依赖 GLB 被取消后的 tick，常态 idle 自退 |
-| 回枪/短射击保护 | ref 局部队列与 token；回调后重验。同活单位失效只归还 exact-token 自有 gate，不强制回枪或提交 CD |
+| 回枪/短射击保护 | 逐次检查激活令牌。部署和回收保护期间只关闭尚未被其他逻辑占用的射击门，只释放自己关闭的门。失效时不强制回枪或提交 CD |
 | 图像/隐藏枪/弹体 | 资源自身普通对象 marker；同名/同深度后继不归旧激活清理 |
 | 最近玩家弹体 | world 局部有界列表，逐弹 entry marker；没有静态跨场景单位根 |
+| 持键占用 | 部署键松开前发生换图时，退役只清除仍指向本次安装的占用，不解开按键锁存，不改写接手方的占用 |
 | 共享 CD | 正常结束与同世界明确装备 teardown 保留现役一次提交；旧世界、卸载、无效 owner 静默退役 |
 
 `endTurret`/`dispose` 在外部调用前先认领状态；清理抛错不阻断其他独立资源退役。视觉移除、姿态/模式切换、CD 回调后核对捕获的 binding/activation，旧栈不能清新 hook、开新单位射击或发布旧回收事件。
@@ -76,6 +79,8 @@ ContextControlService.revoke(token);
 `GunLifecycleBinding.runCycle` 在失效时先 retire 并 return，装备 tick 不再获得业务清理机会。局部 guard 因此覆盖部署和仍存活的回枪/保护尾项；不能在撤销 context 时立即无条件删除它。真正 onUnload 的派发次序和异常中断仍必须原生验证。
 
 未改公共 `StaticDeinitializer`、`DressupInitializer`、`EventCoordinator` 或 `GunLifecycleBinding` 的生产行为。公共 teardown 的回调有共享 CD、模式恢复和后继列表写入等副作用；没有原生、影响面及重入证据时不全量接入卸载。套装基础投影恢复的既有风险另案处理。
+
+注册时发现另一单位的注册表，只替换本地引用。原单位的令牌由原单位释放。对同一单位的过期注册表，倒序撤销属于该表的令牌。
 
 ## 5. 编译、回归与回退
 

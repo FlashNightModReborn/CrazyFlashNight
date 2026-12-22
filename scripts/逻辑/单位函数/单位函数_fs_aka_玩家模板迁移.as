@@ -1938,7 +1938,7 @@ _root.主角函数.获取装备主动战技种类 = function(装备类型, 装�
     return null;
 }
 
-_root.主角函数.释放主动战技 = function(已选战技:Object, 已选模式:String) {
+_root.主角函数.释放主动战技 = function(已选战技:Object, 已选模式:String, 已消费请求:Object) {
     if (_root.gameworld.__combatAdmitted === false) return false;
     // F 由 class 输入服务调用，裸变量不能依赖调用方的时间轴 target。
     var 当前攻击模式:String = this.攻击模式;
@@ -1964,6 +1964,7 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
         return false;
     var 已选释放函数:Function = 战技函数.释放;
 
+    if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
     // SP 消耗：目前唯一吃 SP 的战技/技能入口。原子释放战技自行预检与提交，框架不代扣。
     var 消耗sp:Number = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
     var 技能点数余额:Number = _root.技能点数;
@@ -1984,6 +1985,7 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
         // 许可可能重入换装或切换模式，旧选择不能付款或执行另一个能力。
         if (this.攻击模式 !== 当前攻击模式 || 当前战技.战技函数 !== 战技函数 || 战技函数.释放 !== 已选释放函数
                 || !org.flashNight.arki.unit.Action.Skill.ContextControlService.isCurrent(this, 当前战技, 当前攻击模式)) return false;
+        if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
         // 许可回调可能修改余额/费用；实际扣款前再验证最终值，任何一项坏值都不写。
         if(战技函数.原子释放 !== true) {
             if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
@@ -2001,6 +2003,9 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
                 // SP 是持久化资产；脏标记失败必须在任何本次资源扣款之前返回。
                 try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
                 catch (战技存档错误) { return false; }
+                if (已消费请求 != null && (!org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)
+                        || 当前战技.战技函数 !== 战技函数 || 战技函数.释放 !== 已选释放函数
+                        || !org.flashNight.arki.unit.Action.Skill.ContextControlService.isCurrent(this, 当前战技, 当前攻击模式))) return false;
             }
         }
         if (this.浮空) {

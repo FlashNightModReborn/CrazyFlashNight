@@ -175,7 +175,7 @@ function environment(revision, minimal=false) {
   const root={暂停:false,控制目标:'hero',攻击模式:'空手',当前玩家总数:1,gameworld:world,
     GameInput:{passiveActive:false,gateOpen:true,cancelSerial:1,configInc:1,
       isInputAdmitted(){return this.gateOpen;},isCurrentActor(unit){return world.hero===unit;},
-      getKeyboardEpoch(){return 1;},isInputCurrent(epoch,serial,config){return epoch===1&&serial===this.cancelSerial&&config===this.configInc;}},
+      getKeyboardEpoch(){return 1;},isInputCurrent(epoch,serial,config){return this.isInputAdmitted()&&epoch===this.getKeyboardEpoch()&&serial===this.cancelSerial&&config===this.configInc;}},
     帧计时器:{当前帧数:100},技能点数:20,存档系统:{},服务器:{},主角函数:{},
     主动战技函数:{空手:{},长枪:{}},玩家信息界面:{玩家必要信息界面:{}}};
   const context=vm.createContext({_root:root,_global:{},org:{},trace(value){trace.push(String(value));},getTimer(){return 10000;},
@@ -1042,10 +1042,161 @@ function runMutationControls() {
     }),true);
 }
 
+
+function installSalvoHook(e,u) {
+  const salvo=sourceClass(e.c,'salvo','CfxSalvoPatch',null);
+  e.root.主角函数.释放主动战技=e.c.directRelease;
+  salvo.hookHero();u.释放主动战技=e.root.主角函数.释放主动战技;
+  return salvo;
+}
+function runAcceptanceCases() {
+  const changes={
+    cancel:e=>e.root.GameInput.cancelSerial++, remap:e=>e.root.GameInput.configInc++,
+    keyboard:e=>e.root.GameInput.getKeyboardEpoch=()=>2, gate:e=>e.root.GameInput.gateOpen=false,
+    inactive:e=>e.root.GameInput.passiveActive=false, newCell:e=>e.root.GameInput={...e.root.GameInput},
+    modeRoundTrip:(e,u)=>u.__attackModeSwitchSerial+=2, newLongGun:(e,u)=>u.长枪={},
+    pistol:(e,u)=>u.手枪={}, pistol2:(e,u)=>u.手枪2={}, actor:e=>e.world.hero={_name:'hero'},
+    identity:(e,u)=>u.__cf7InputIdentity={}, combatOff:e=>e.world.__combatAdmitted=false,
+    pause:e=>e.root.暂停=true, newSkill:(e,u)=>u.主动战技.空手=e.skill('other')
+  };
+  for(const [label,change] of Object.entries(changes))test('E2 ordinary F permission rejects '+label,'candidate',()=>{
+    const e=environment(null),u=e.unit(),a=e.skill('A',{cooldown:100});u.主动战技.空手=a;
+    e.root.GameInput.passiveActive=true;installSalvoHook(e,u);
+    a.战技函数.释放许可判定=()=>{change(e,u);return true;};
+    const before=snapshot(e,u);
+    assert.equal(e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100).released,false);
+    assert.deepEqual(snapshot(e,u),before);
+  });
+  test('E2 script release has no implicit input ticket','candidate',()=>{
+    const e=environment(null),u=e.unit(),a=e.skill('A');u.主动战技.空手=a;e.root.GameInput.passiveActive=true;
+    a.战技函数.释放许可判定=()=>{e.root.GameInput.cancelSerial++;return true;};
+    assert.equal(u.释放主动战技(),true);assert.deepEqual(e.resources.commits,['A']);
+  });
+  test('E2 SP dirty callback cannot charge after synchronous cancellation','candidate',()=>{
+    const e=environment(null),u=e.unit();e.root.GameInput.passiveActive=true;
+    u.主动战技.空手=e.skill('A',{cooldown:100});
+    e.c.org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired=()=>{e.root.GameInput.cancelSerial++;};
+    const before=snapshot(e,u);
+    assert.equal(e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100).released,false);
+    assert.deepEqual(snapshot(e,u),before);
+  });
+  for(const kind of ['ordinary','unowned-guided','xpml','xpml-reentry'])for(const fault of [false,true])
+    test('E3 full salvo hook '+kind+(fault?' throws':' returns'),'candidate',()=>{
+      const e=environment(null),u=e.unit(),guided=kind!=='ordinary',owned=kind.startsWith('xpml');
+      const initial=e.root.子弹区域shoot传递=()=>1,next=()=>2;
+      const a=e.skill(guided?'制导火箭':'ordinary',{atomic:guided,onRelease:()=>{
+        assert.equal(e.root.子弹区域shoot传递!==initial,owned);
+        if(kind==='xpml-reentry')e.root.子弹区域shoot传递=next;
+        if(fault)throw Error('injected-release');
+      }});
+      if(guided)u.攻击模式='长枪';
+      if(owned)u.__sam4Xpml21={自机:u,item:u.长枪,版本号:u.version,xpmlDispatcher:u.dispatcher};
+      u.主动战技[u.攻击模式]=a;e.root.GameInput.passiveActive=true;installSalvoHook(e,u);
+      const invoke=()=>e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100);
+      if(fault)assert.throws(invoke,/injected-release/);else assert.equal(invoke().released,true);
+      assert.equal(a.战技函数.__cfxSeq===true,owned);
+      assert.equal(e.root.子弹区域shoot传递,kind==='xpml-reentry'?next:initial);
+      assert.equal(e.events.length,fault?0:1);
+    });
+  test('E3 real XPML21 descriptor copy through salvo wrapper keeps five effective-frame shots','candidate',()=>{
+    const f=require('./tests/issue462-xpml-a24.cjs').fixture(),{u}=f.actor(),e=environment(null);
+    const a=u.主动战技.长枪;a.战技函数={...f.r.主动战技函数.长枪.制导火箭};
+    e.c._root=f.r;f.r.主角函数={};e.root=f.r;
+    const sender=f.r.子弹区域shoot传递;
+    installSalvoHook(e,u);
+    assert.equal(u.释放主动战技(a,'长枪'),true);
+    assert.equal(a.战技函数.__cfxSeq,true);assert.equal(f.r.子弹区域shoot传递,sender);
+    f.tick(20);assert.deepEqual(f.shots.map(s=>s.frame),[0,4,8,11,15]);
+    assert.equal(u.mp,43);assert.equal(u.长枪.value.shot,5);assert.equal(f.rawTasks.length,0);
+  });
+  test('E4 a foreign registry alias cannot revoke the original unit','candidate',()=>{
+    const e=capabilityFixture(),a=e.bind('A'),b=e.unit();b._name='unitB';
+    b.__contextControls=e.u.__contextControls;b.__contextControlIdentity={};
+    const t=e.svc.register(b,{},'空手',10,{名字:'B'},()=>true,()=>true,()=>true);
+    assert.equal(t.active,true);assert.equal(a.token.active,true);
+    assert.notEqual(b.__contextControls,e.u.__contextControls);assert.equal(e.svc.resolve(e.u,'空手'),a.selection);
+  });
+  for(const mode of ['chaos','king']){
+    test('E4 '+mode+' repeated world identities retire active controls, listeners and tasks','candidate',()=>{
+      const e=turretFixture(mode),u=e.u;
+      assert.doesNotMatch(readSource('turret',null),/\b_boundUnits\b/);
+      let previousUnload,previousGuard;
+      for(let i=0;i<64;i++) {
+        if(i) {
+          u.version++;u.攻击模式='长枪';u.状态='长枪站立';u.man={_parent:u,射击许可标签:true,换弹标签:false};
+          u.长枪_引用={_parent:u.man,_visible:true};u.生命周期函数列表=[];u.__ancientTurret={};
+          e.ref={自机:u,装备类型:'长枪',inputItem:u.长枪,版本号:u.version,标签名:'long-gun-fixture',
+            生命周期函数列表:u.生命周期函数列表,生命周期参数:{},是否为主角:true};
+          e.binding.begin(e.ref);e.ref.gunBinding.shotBindings={};e.p.initWeapon(e.ref,{},mode);
+          e.binding.startCycle(e.ref,e.p.tick);
+          e.advance(100,3);e.c.WeaponSkillInputService.updateUnit(u,false,true,null,e.root.帧计时器.当前帧数);
+        }
+        const result=e.c.WeaponSkillInputService.updateUnit(u,true,true,null,e.root.帧计时器.当前帧数);
+        assert.equal(result?.released,true,'activation '+i);const token=e.ref.controlToken;
+        if(previousUnload){previousUnload();previousGuard();}
+        assert.equal(token.active,true);assert.equal(e.tasks.size,1);assert.equal(e.callbacks.size,2);
+        previousUnload=e.callbacks.get(e.ref.unloadId).fn;previousGuard=e.callbacks.get(e.ref.guardId).fn;
+        e.world.__stageReturnWorldIdentity={sequence:i};e.runGuard();
+        assert.equal(token.active,false);assert.equal(u.__contextControls,undefined);
+        assert.equal(u.__weaponSkillUntilExit,undefined,'world invalidated while deploy F is still held');
+        assert.equal(e.tasks.size,0);assert.equal(e.callbacks.size,0);
+        assert.equal(e.cooldownTasks.length,0);assert.equal(e.eventCount('TurretRecall'),0);
+      }
+      return {worldIdentityChanges:64,remainingTasks:e.tasks.size,remainingCallbacks:e.callbacks.size};
+    });
+    test('E4 '+mode+' retiring a held deployment cannot clear the next hold','candidate',()=>{
+      const e=turretFixture(mode),successor={};e.deploy();assert.equal(e.u.__weaponSkillUntilExit,e.ref);
+      e.u.__weaponSkillUntilExit=successor;e.world.__stageReturnWorldIdentity={};e.runGuard();
+      assert.equal(e.ref.disposed,true);assert.equal(e.u.__weaponSkillUntilExit,successor);
+    });
+    test('E4 '+mode+' replacing binding before disposal invalidates old recall, keeps fresh base','candidate',()=>{
+      const e=turretFixture(mode);e.deploy();e.releaseKey();
+      const old=e.ref.activation,oldSelection=old.selection,unload=e.callbacks.get(e.ref.unloadId).fn,before=e.ref.gunBinding;
+      const after=e.binding.begin(e.ref);after.shotBindings={};
+      assert.equal(e.p.isLive(e.ref),false);assert.equal(e.c.ContextControlService.resolve(e.u,'空手'),e.u.主动战技.空手);
+      e.p.initWeapon(e.ref,{},mode);e.binding.startCycle(e.ref,e.p.tick);e.runGuard();unload();
+      assert.equal(before.active,false);assert.equal(old.active,false);
+      assert.equal(e.ref.gunBinding,after);assert.equal(e.p.isLive(e.ref),true);
+      assert.equal(e.callbacks.size,1);assert.equal(e.tasks.size,1);
+      assert.equal(e.c.WeaponSkillInputService.releaseUnit(e.u,101,oldSelection,'空手').released,false);
+      assert.equal(e.resources.commits.length,0);assert.equal(e.cooldownTasks.length,0);
+      assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,102).released,true);
+      assert.deepEqual(e.resources.commits,['base']);assert.equal(e.eventCount('TurretRecall'),0);
+    });
+    for(const phase of ['deployment','grace','initially-closed'])
+      test('E4 '+mode+' respects foreign fire gate during '+phase,'candidate',()=>{
+        const e=turretFixture(mode),man=e.u.man,next={};
+        if(phase==='initially-closed')man.射击许可标签=false;
+        e.deploy();e.releaseKey();
+        if(phase==='grace')assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,101).released,true);
+        if(phase!=='initially-closed'){man.__cfxAncientFireOwner=next;man.射击许可标签=false;}
+        e.advance(15,1);e.p.tick(e.ref);
+        assert.equal(man.__cfxAncientFireOwner??null,phase==='initially-closed'?null:next);
+        if(phase==='grace'){e.advance(410,12);e.p.tick(e.ref);}
+        e.p.dispose(e.ref,'invalid');
+        assert.equal(man.射击许可标签,false);
+        assert.equal(man.__cfxAncientFireOwner??null,phase==='initially-closed'?null:next);
+      });
+    test('E5 '+mode+' actual salvo hook skips turret, forced gun cannot emit an ordinary recall','candidate',()=>{
+      const e=turretFixture(mode),fn=e.u.主动战技.长枪.战技函数;
+      const send=e.root.子弹区域shoot传递=()=>1;installSalvoHook(e,e.u);
+      assert.equal(e.deploy().released,true);e.releaseKey();assert.notEqual(fn.__cfxSeq,true);
+      e.u.攻击模式='长枪';assert.equal(e.p.canUseLongGun(e.u,mode),false);assert.equal(e.p.useLongGun(e.u,mode),false);
+      assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,102).released,false);
+      assert.equal(e.ref.turretOn,true);assert.equal(e.eventCount('WeaponSkill'),1);
+      assert.equal(e.eventCount('TurretRecall'),0);assert.equal(e.cooldownTasks.length,0);
+      e.u.攻击模式='空手';e.releaseKey();
+      assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,104).released,true);
+      assert.equal(e.eventCount('TurretRecall'),1);assert.equal(e.eventCount('WeaponSkill'),1);assert.equal(e.cooldownTasks.length,1);
+      assert.equal(e.root.子弹区域shoot传递,send);
+    });
+  }
+}
+
 try {
   if(stage==='baseline'||stage==='all') {runBaselineSlotCases();runFixedSlotTrace('baseline');runCommonCases(baselineRef,'baseline');}
   if(stage==='minimal'||stage==='all'){runCapabilityCases(true);runFixedSlotTrace('minimal-local');}
-  if(stage==='candidate'||stage==='all') {runCommonCases(null,'candidate');runCapabilityCases(false);runFixedSlotTrace('candidate');runInputContextCases();runTurretCases();runEventCompatibilityCases();runHudCases();runMutationControls();}
+  if(stage==='candidate'||stage==='all') {runCommonCases(null,'candidate');runCapabilityCases(false);runFixedSlotTrace('candidate');runInputContextCases();runTurretCases();runEventCompatibilityCases();runHudCases();runAcceptanceCases();runMutationControls();}
   const failed=cases.filter(row=>row.status==='FAIL'||row.status==='UNEXPECTED_PASS');
   const receipt={schema:'cfn535-source-differential-v1',baselineRef,repo,stage,node:process.version,
     runner:{path:path.relative(repo,__filename),sha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex')},

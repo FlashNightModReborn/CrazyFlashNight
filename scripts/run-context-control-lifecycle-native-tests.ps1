@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=240,
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=900,
       [ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=90)
 
 $focusedRun = @{
@@ -23,6 +23,7 @@ $focusedRun = @{
         '(?m)^CFN535_NATIVE\|native_same_path_old\|.*new_clip_created\|.*\r?$',
         '(?m)^CFN535_NATIVE\|native_same_path_new\|.*context_same_path_complete\|.*\r?$',
         '(?m)^CFN535_NATIVE\|production_owner_late_unload_same_ref\|.*after_old_unload_closure\|.*\r?$',
+        '(?m)^CFN535_NATIVE\|native_binding_replaced_before_dispose\|.*rebound_gate\|previousActive=false,newLive=true,fireGate=false\r?$',
         '(?m)^CFN535_NATIVE\|native_remove_production_owner\|.*actual_owner_gate\|.*\r?$',
         '(?m)^CFN535_NATIVE\|native_production_grace_after_binding_retire\|.*grace_tail_gate\|.*\r?$',
         '(?m)^CFN535_NATIVE\|native_parent_remove_local_owner\|.*after_phase_wait\|.*\r?$',

@@ -91,6 +91,15 @@ The chosen composition keeps capability lifetime in B and action lifetime in C.
   four-entry bound, stable selection and registry identity, and reference cuts.
   Counts describe source-level plain-object operations, not AVM1 timings.
 
+The candidate also runs the real salvo wrapper over ordinary skills and both
+turrets, a copied guided descriptor with the XPML21 controller, and synchronous
+exceptions including sender replacement. It uses the existing
+`tools/tests/issue462-xpml-a24.cjs` fixture for the five-shot schedule.
+Permission callbacks invalidate one input identity or admission condition at a time.
+An expired selection must fail before payment, events, and cooldown. After
+same-reference equipment rebinding, a fresh key may use the current base skill.
+Replaying the old recall selection must still fail.
+
 ## Native acceptance still required
 
 Every receipt sets `nativeCompile`, `nativeBehavior`, and `nativePerformance` to

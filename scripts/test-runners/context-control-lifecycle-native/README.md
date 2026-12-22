@@ -15,6 +15,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-context-control-
 
 必须保留本轮 Compiler `0 errors / 0 warnings`、fresh TestLoader SWF、独立行为 trace 与完整 `CFN535_NATIVE|...` 行；只看到完成 marker 不构成通过。正常 runner 返回也不代表公共 teardown 已获批准。
 
+本套件默认给完整类编译留 900 秒。异步观测另计时。冷编译超过旧默认 240 秒时，沿用编译说明的迟到回执和原件恢复流程。重跑需新鲜的 runId、编译器结果、SWF 与行为 trace。
+
+`native_binding_replaced_before_dispose` 用真实 GLB、生产 init 和手工构造的激活态验证同 ref 先换绑定。应观测到旧令牌失效、后继安装存活、外部射击许可保持关闭。跨单位别名用例验证另一单位重新注册时不会撤销先前单位的令牌。上述观测均不代替实机关卡操作。
+
 ## 矩阵与证据级别
 
 | 用例 | 真正执行 | 观察 / 断言 |

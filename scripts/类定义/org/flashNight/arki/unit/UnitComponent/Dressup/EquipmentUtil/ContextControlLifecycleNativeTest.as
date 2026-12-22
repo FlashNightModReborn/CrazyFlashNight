@@ -333,6 +333,16 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ContextContro
         var first:Object = registerContext(actor,record);
         check(first!=null && ContextControlService.resolve(actor,"空手")===first.selection,
             "actual context resolver selects first activation");
+        var aliasRecord:Object = freshRecord("context_foreign_registry");
+        var other:MovieClip = makeActor(world,"contextAlias",aliasRecord);
+        other.__contextControls = actor.__contextControls;
+        other.__contextControlIdentity = {};
+        var foreign:Object = registerContext(other,aliasRecord);
+        check(first.active && foreign.active && actor.__contextControls !== other.__contextControls
+            && ContextControlService.resolve(actor,"空手")===first.selection,
+            "native foreign registry alias cannot retire a live actor");
+        ContextControlService.revoke(foreign);
+        removeMovieClip(other);
         var replacementBase:Object = {名字:"CFN535_base_replaced_during_control"};
         actor.主动战技.空手 = replacementBase;
         ContextControlService.revoke(first);
@@ -438,6 +448,56 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ContextContro
         observe(late,"after_old_unload_closure","successorDisposed=" + ref.disposed + ",bindingActive=" + nextBinding.active);
         patch.dispose(ref,"invalid");
         removeMovieClip(unit);
+
+        var rebound:Object = freshRecord("native_binding_replaced_before_dispose");
+        var hero:MovieClip = makeActor(world,"productionRebound",rebound);
+        installProductionOwner(hero,rebound);
+        var installed:Object = rebound.ref;
+        var unload:Function = patch.unloadHandler(installed);
+        var successor:Object = {};
+        hero.man.__cfxAncientFireOwner = successor;
+        patch.blockHandFire(installed,hero);
+        check(hero.man.__cfxAncientFireOwner === successor && hero.man.射击许可标签 === false,
+            "native deployment leaves successor fire lease closed");
+        check(!patch.canUseLongGun(hero,"chaos") && !patch.useLongGun(hero,"chaos") && installed.turretOn,
+            "native long gun entry cannot recall");
+        var replacement:Object = GunLifecycleBinding.begin(installed);
+        check(!patch.isLive(installed) && ContextControlService.resolve(hero,"空手") === rebound.base,
+            "old recall unavailable immediately after same-ref replacement");
+        patch.initWeapon(installed,{},"chaos");
+        unload();
+        check(!rebound.activation.active && GunLifecycleBinding.isLive(replacement) && patch.isLive(installed),
+            "same-ref reinstallation only retires the old binding and recall");
+        check(hero.man.__cfxAncientFireOwner === successor && hero.man.射击许可标签 === false,
+            "retiring old deployment respects successor fire lease");
+        observe(rebound,"rebound_gate","previousActive=" + rebound.activation.active
+            + ",newLive=" + patch.isLive(installed) + ",fireGate=" + hero.man.射击许可标签);
+        patch.dispose(installed,"invalid");
+        removeMovieClip(hero);
+
+        var transition:Object = freshRecord("native_world_change_while_held");
+        var held:MovieClip = makeActor(world,"heldAcrossWorld",transition);
+        installProductionOwner(held,transition);
+        var oldWorldIdentity:Object = world.__stageReturnWorldIdentity;
+        world.__stageReturnWorldIdentity = {};
+        var retireHeld:Function = patch.activationGuard(transition.ref,transition.activation);
+        retireHeld();
+        check(transition.ref.disposed && held.__weaponSkillUntilExit == null && !transition.activation.active,
+            "world invalidation while F is held releases the retired deployment");
+        world.__stageReturnWorldIdentity = oldWorldIdentity;
+        removeMovieClip(held);
+
+        var takeover:Object = freshRecord("native_world_change_new_hold");
+        var newer:MovieClip = makeActor(world,"newerHold",takeover);
+        installProductionOwner(newer,takeover);
+        newer.__weaponSkillUntilExit = successor;
+        world.__stageReturnWorldIdentity = {};
+        var retireOlder:Function = patch.activationGuard(takeover.ref,takeover.activation);
+        retireOlder();
+        check(takeover.ref.disposed && newer.__weaponSkillUntilExit === successor,
+            "world invalidation cannot revoke a successor hold");
+        world.__stageReturnWorldIdentity = oldWorldIdentity;
+        removeMovieClip(newer);
     }
 
     private static function beginProductionRemove():Void {

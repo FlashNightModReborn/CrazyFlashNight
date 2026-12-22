@@ -197,7 +197,7 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         SkillResourceService.begin(unit, "weapon", 0);
         var released:Boolean = false;
         try {
-            released = unit.释放主动战技(skill, mode);
+            released = unit.释放主动战技(skill, mode, intent);
         } finally {
             // 释放回调抛错仍结束本次资源反馈上下文；异常继续传播，不能伪造成功。
             SkillResourceService.finish(unit);

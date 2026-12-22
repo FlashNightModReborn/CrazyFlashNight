@@ -17,8 +17,13 @@ class org.flashNight.arki.unit.Action.Skill.ContextControlService {
         var registry:Object = unit.__contextControls;
         if (registry != null && (registry.unit !== unit || registry.identity !== unit.__contextControlIdentity
                 || registry.version !== unit.version || registry.dispatcher !== unit.dispatcher)) {
-            // 仅在重新登记的冷路径回收旧记录；不替代装备业务析构。
-            while (registry.entries.length > 0) revoke(registry.entries[registry.entries.length - 1]);
+            // 外来注册表只解除本地别名。冷路径倒序回收本单位的旧记录，损坏的条目也不能阻塞登记。
+            if (registry.unit === unit) {
+                for (var i:Number = registry.entries.length - 1; i >= 0; i--) {
+                    var stale:Object = registry.entries[i];
+                    if (stale.unit === unit && stale.registry === registry) revoke(stale);
+                }
+            }
             registry = null;
         }
         if (registry == null) {
