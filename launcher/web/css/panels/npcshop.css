@@ -326,6 +326,8 @@
 .npcshop-live-net.positive { color:var(--wb-semantic-success); }
 .npcshop-live-net.over-budget { color:var(--wb-role-reject); }
 .npcshop-live-trade-actions { display:flex; align-items:center; gap:6px; flex:0 0 auto; margin-left:auto; }
+.npcshop-trade-protection-btn { min-height:30px; padding:3px 7px; white-space:nowrap; font-size:10px; }
+.npcshop-trade-protection-btn[aria-pressed="false"] { color:var(--wb-muted); border-style:dashed; }
 .npcshop-bar-clear-btn[hidden] { display:none; }
 .npcshop-bar-commit-btn { min-height:36px; min-width:86px; }
 .npcshop-bar-commit-btn:not(:disabled) {

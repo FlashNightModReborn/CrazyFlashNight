@@ -679,8 +679,8 @@
             + '<div><h2>商店操作帮助</h2><p>所有选择都可以在确认交易前调整或取消。</p></div>'
             + '<button type="button" data-help-close data-audio-cue="back" aria-label="关闭 NPC 商店">×</button></header>'
             + '<div class="npcshop-help-grid">'
-            + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
-            + helpCard('02','左下角滑块调数','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','各图标左上角会实时显示已选数量；右侧汇总总价与净变动，核对无误后点击“完成交易”。','滑块 / 输入调数','完成交易')
+            + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数。对应保护关闭时，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
+            + helpCard('02','调数与交易保护','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','购买保护开启时会先确认物品；出售保护关闭时可一步售出。报价变化仍需确认，可在底栏分别开关保护。','滑块 / 输入调数','完成交易')
             + helpCard('03','同名全售','背包中的基础装备可直接点击“同名全售”，或在结算页切换。','只出售未强化且无插件的同名装备；强化、进阶和带插件装备自动保护。','同名匹配','保护特殊装备')
             + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后订单会自动重算；商品不会直接购买到战备箱。','整理背包','返回重算')
             + '</div><footer class="npcshop-help-rules"><b>记住三件事</b><span>选择 ≠ 交易</span><span>最大数量会动态变化</span><span>移动后的待售项可能被安全移除</span>'
@@ -1140,6 +1140,7 @@
         this._ports = {
             onClear:requirePort(options, 'onClear'),
             onDirectTrade:requirePort(options, 'onDirectTrade'),
+            onToggleProtection:requirePort(options, 'onToggleProtection'),
             onSetQuantity:requirePort(options, 'onSetQuantity')
         };
         this._focusState = null;
@@ -1148,7 +1149,7 @@
         this.root.className = 'npcshop-live-trade-bar workbench-commit-bar';
         this.root.setAttribute('data-workbench-shell-footer', '');
         this.root.innerHTML = '<div class="npcshop-live-focus" data-live-focus>'
-            + '<span class="npcshop-live-hint" data-live-hint>单击商品选中待购 · 单击背包选中待售 · 点图标右上角 × 取消 · 双击/右键快捷交易</span>'
+            + '<span class="npcshop-live-hint" data-live-hint>单击商品选中待购 · 单击背包选中待售 · 点图标右上角 × 取消 · 双击/右键快捷交易（受保护开关控制）</span>'
             + '<div class="npcshop-live-focus-body" data-live-focus-body hidden>'
             + '<span class="npcshop-live-focus-kind" data-live-focus-kind></span>'
             + '<b class="npcshop-live-focus-name" data-live-focus-name></b>'
@@ -1164,6 +1165,8 @@
             + '</div>'
             + '<div class="npcshop-live-trade-summary" data-live-trade-summary hidden></div>'
             + '<div class="npcshop-live-trade-actions">'
+            + '<button type="button" class="workbench-mode-btn npcshop-trade-protection-btn" data-purchase-protection aria-pressed="true">购买保护：开</button>'
+            + '<button type="button" class="workbench-mode-btn npcshop-trade-protection-btn" data-sale-protection aria-pressed="true">出售保护：开</button>'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-clear-btn" data-live-clear data-audio-cue="back" hidden>清空</button>'
             + '<button type="button" class="workbench-mode-btn npcshop-bar-commit-btn" data-live-commit data-audio-cue="activate">完成交易</button>'
             + '</div>';
@@ -1179,6 +1182,8 @@
         this._qtyCap = this.root.querySelector('[data-live-qty-cap]');
         this._qtyFixed = this.root.querySelector('[data-live-qty-fixed]');
         this._summary = this.root.querySelector('[data-live-trade-summary]');
+        this._purchaseProtectionBtn = this.root.querySelector('[data-purchase-protection]');
+        this._saleProtectionBtn = this.root.querySelector('[data-sale-protection]');
         this._clearBtn = this.root.querySelector('[data-live-clear]');
         this._commitBtn = this.root.querySelector('[data-live-commit]');
 
@@ -1232,6 +1237,10 @@
         this._qtyInput.addEventListener('compositionend', this._onCompEnd);
         this._qtyInput.addEventListener('blur', this._onInputBlur);
         this._qtyInput.addEventListener('keydown', this._onInputKeydown);
+        this._onTogglePurchaseProtection = function() { self._ports.onToggleProtection('purchase'); };
+        this._onToggleSaleProtection = function() { self._ports.onToggleProtection('sale'); };
+        this._purchaseProtectionBtn.addEventListener('click', this._onTogglePurchaseProtection);
+        this._saleProtectionBtn.addEventListener('click', this._onToggleSaleProtection);
         this._clearBtn.addEventListener('click', this._ports.onClear);
         this._commitBtn.addEventListener('click', this._ports.onDirectTrade);
         if (options.host) options.host.appendChild(this.root);
@@ -1373,7 +1382,7 @@
             hasBulkSale:hasBulkSale, hasUnknownSellPrice:hasUnknownSellPrice};
     }
 
-    function describeQuoteDrift(expected, preview) {
+    function describeQuoteDrift(expected, preview, options) {
         if (!expected || !preview) return '';
         var pLines = Array.isArray(preview.purchaseLines) ? preview.purchaseLines : [];
         var sLines = Array.isArray(preview.saleLines) ? preview.saleLines : [];
@@ -1392,7 +1401,7 @@
         }
         if (!expected.hasBulkSale) {
             if (sLines.length !== expected.saleCount) return '待售清单与当前核价不一致，请核对后再确认交易。';
-            if (expected.saleCount > 0 && expected.hasUnknownSellPrice) {
+            if (expected.saleCount > 0 && expected.hasUnknownSellPrice && !(options && options.allowUnknownSalePrice)) {
                 return '出售价格已核定（$' + Number(preview.sellTotal || 0).toLocaleString() + '），请确认后再交易。';
             }
             for (var s = 0; s < sLines.length; s++) {
@@ -1415,6 +1424,18 @@
 
     LiveTradeBar.prototype.update = function(state) {
         state = state || {};
+        var purchaseProtection = state.purchaseProtection !== false;
+        var saleProtection = state.saleProtection !== false;
+        this._purchaseProtectionBtn.textContent = '购买保护：' + (purchaseProtection ? '开' : '关');
+        this._purchaseProtectionBtn.setAttribute('aria-pressed', String(purchaseProtection));
+        this._purchaseProtectionBtn.title = purchaseProtection
+            ? '禁止右键/双击购买，完成交易前显示购买确认'
+            : '允许右键/双击快捷购买';
+        this._saleProtectionBtn.textContent = '出售保护：' + (saleProtection ? '开' : '关');
+        this._saleProtectionBtn.setAttribute('aria-pressed', String(saleProtection));
+        this._saleProtectionBtn.title = saleProtection
+            ? '禁止右键/双击出售；未知售价或报价变化需再次确认'
+            : '允许右键/双击快捷出售，完成交易直接结算；报价变化仍需确认';
         var purchases = state.purchases || {};
         var sales = state.sales || {};
         var buyLines = Object.keys(purchases), sellLines = Object.keys(sales);
@@ -1471,10 +1492,11 @@
         this._clearBtn.disabled = blocked || !totalLines;
         this._commitBtn.disabled = blocked || !totalLines || insufficientFunds;
         this._commitBtn.classList.toggle('is-insufficient', insufficientFunds);
-        this._commitBtn.textContent = insufficientFunds ? '金币不足' : (state.pendingConfirmation ? '确认出售' : '完成交易');
+        this._commitBtn.textContent = insufficientFunds ? '金币不足'
+            : (state.pendingConfirmation ? (state.confirmationLabel || '确认出售') : '完成交易');
         this._commitBtn.title = insufficientFunds
             ? ('净支出超出当前所持金币（差额 $' + (Math.abs(effectiveNet) - balanceVal).toLocaleString() + '）')
-            : (state.pendingConfirmation ? '按游戏核定价格出售' : '');
+            : (state.pendingConfirmation ? '按游戏核定的最新报价交易' : '');
     };
     LiveTradeBar.prototype.destroy = function() {
         this._qtyMinus.removeEventListener('click', this._onMinus);
@@ -1484,6 +1506,8 @@
         this._qtyInput.removeEventListener('compositionend', this._onCompEnd);
         this._qtyInput.removeEventListener('blur', this._onInputBlur);
         this._qtyInput.removeEventListener('keydown', this._onInputKeydown);
+        this._purchaseProtectionBtn.removeEventListener('click', this._onTogglePurchaseProtection);
+        this._saleProtectionBtn.removeEventListener('click', this._onToggleSaleProtection);
         this._clearBtn.removeEventListener('click', this._ports.onClear);
         this._commitBtn.removeEventListener('click', this._ports.onDirectTrade);
         if (this.root.parentNode) this.root.parentNode.removeChild(this.root);

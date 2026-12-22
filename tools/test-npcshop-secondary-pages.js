@@ -374,6 +374,17 @@ test('purchase line total matches AS2 permille rounding and drift guard detects 
     );
     assert.strictEqual(driftedModel.status, '报价已更新 · 请确认');
     assert.strictEqual(driftedModel.context, drift);
+
+    const unknownSale = Pages.captureDirectQuote(
+        {purchases:[], sales:[{source:{containerId:'背包', slot:3}, scope:'slot', quantity:1}]},
+        {}, {'bag:3':{item:{name:'药剂'}, quantity:1}}, null, {}
+    );
+    const quotedSale = {buyTotal:0, sellTotal:25, purchaseLines:[],
+        saleLines:[{sourceIdentity:'bag:3', scope:'slot', quantity:1, total:25}]};
+    assert(Pages.describeQuoteDrift(unknownSale, quotedSale).includes('出售价格已核定'));
+    assert.strictEqual(Pages.describeQuoteDrift(unknownSale, quotedSale, {allowUnknownSalePrice:true}), '');
+    unknownSale.saleLines['bag:3'].knownTotal = 20;
+    assert(Pages.describeQuoteDrift(unknownSale, quotedSale, {allowUnknownSalePrice:true}).includes('出售报价已变化'));
 });
 
 test('live trade bar focuses selected item with slider, removes adjust-draft and detail buttons, and computes slider max', () => {

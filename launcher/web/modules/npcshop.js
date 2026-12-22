@@ -1,4 +1,4 @@
-/** NPC 金币商店 — 主页面选择待购/待售，二级页面执行权威原子结算。 */
+/** NPC 金币商店 — 主页面选择待购/待售并按保护偏好执行权威原子结算。 */
 var NpcShop = (function() {
     'use strict';
     var _shellEl, _shell, _catalogView, _catalogRenderer, _categoryToolbar, _categoryNavigator;
@@ -6,6 +6,7 @@ var NpcShop = (function() {
     var _state = null, _shopId = '', _busy = false;
     var _scaleHandle = null, _retryButton, _organizeHeaderBtn, _liveTradeBar = null, _helpButton, _helpAction;
     var _purchaseIntents = {}, _saleIntents = {}, _focusedIntent = null;
+    var _tradeProtection = {purchase:true, sale:true};
     var _previewBusy = false, _previewEpoch = 0, _pendingDirectQuote = null;
     var _tooltipCache = {}, _tooltipScope = null;
     var _layoutMode = 'full', _densityController = null, _layoutToggle = null;
@@ -65,6 +66,7 @@ var NpcShop = (function() {
         return _shellEl;
     }
     function buildDOM() {
+        loadTradeProtection();
         disposeFilterNavigators();
         disposeSharedComponents();
         if (_shell) _shell.destroy();
@@ -127,9 +129,24 @@ var NpcShop = (function() {
         _liveTradeBar = new NpcShopSecondaryPages.LiveTradeBar({
             document:document, host:root,
             onClear:clearAllIntents, onDirectTrade:quickDirectTrade,
+            onToggleProtection:toggleTradeProtection,
             onSetQuantity:function(kind, id, qty) { setIntentQuantity(kind, id, qty, 'live'); }
         });
         switchRightView(_activeRight); refreshControls();
+    }
+    function loadTradeProtection() {
+        var prefs = Workbench.PanelPrefs;
+        if (!prefs) return;
+        var purchase = prefs.read('npcshop', 'purchaseProtection', true);
+        var sale = prefs.read('npcshop', 'saleProtection', true);
+        _tradeProtection = {purchase:purchase !== false, sale:sale !== false};
+    }
+    function toggleTradeProtection(kind) {
+        if (kind !== 'purchase' && kind !== 'sale') return false;
+        _tradeProtection[kind] = !_tradeProtection[kind];
+        if (Workbench.PanelPrefs) Workbench.PanelPrefs.write('npcshop', kind + 'Protection', _tradeProtection[kind]);
+        refreshControls();
+        return _tradeProtection[kind];
     }
     function createCatalogView() {
         var root = document.createElement('div'); root.className = 'workbench-view npcshop-catalog-view';
@@ -503,7 +520,9 @@ var NpcShop = (function() {
             _previewBusy = false; refreshControls();
             if (draftRev !== _draftRevision) return;
             if (!preview || !preview.success) { handlePreviewError(preview || {}, !!shortcutIntent); return; }
-            var drift = NpcShopSecondaryPages.describeQuoteDrift(expectedQuote, preview);
+            var drift = NpcShopSecondaryPages.describeQuoteDrift(expectedQuote, preview, {
+                allowUnknownSalePrice:!_tradeProtection.sale
+            });
             if (!preview.canCommit) {
                 var blk = String(preview.blockingError || 'invalid_payload');
                 toast(blk === 'inventory_full' ? '背包空间不足，请先点击顶栏“整理背包”腾出空位。' : errorMessage(blk), 'warning', {code:blk, domain:'npcshop'});
@@ -516,7 +535,9 @@ var NpcShop = (function() {
                     draftRev:draftRev,
                     epoch:epoch,
                     clearIntents:clearIntents,
-                    shortcutIntent:shortcutIntent
+                    shortcutIntent:shortcutIntent,
+                    confirmationLabel:expectedQuote.purchaseCount
+                        ? (expectedQuote.saleCount ? '确认交易' : '确认购买') : '确认出售'
                 };
                 refreshControls();
                 toast(drift, 'warning');
@@ -552,12 +573,41 @@ var NpcShop = (function() {
             cue('success');
         });
     }
+    function confirmPurchase(payload) {
+        var names = payload.purchases.map(function(line) {
+            var intent = _purchaseIntents[String(line.catalogIndex)] || {};
+            var item = intent.item || {};
+            return '「' + String(item.displayName || item.title || item.name || item.itemName || '商品') + '」×'
+                + Math.max(1, Math.floor(Number(line.quantity) || 1));
+        });
+        var draftRev = _draftRevision, epoch = _previewEpoch, owner = _owner.panelInstanceId;
+        _shell.openModal({
+            kind:'npcshop-purchase-confirm', kicker:'购买保护', title:'确认购买',
+            message:'是否要购买 ' + names.join('、') + '？',
+            detail:'确认后将按游戏核定的最新价格、余额和背包容量结算。',
+            actions:[
+                {id:'cancel', label:'取消', audioCue:'back'},
+                {id:'confirm', label:'确认购买', primary:true, audioCue:'activate', onSelect:function() {
+                    if (draftRev !== _draftRevision || epoch !== _previewEpoch || owner !== _owner.panelInstanceId) return;
+                    executeDirectTrade(payload, true);
+                }}
+            ]
+        });
+    }
     function quickDirectTrade() {
         if (_pendingDirectQuote) { commitPendingDirectTrade(); return; }
-        if (selectionCount()) executeDirectTrade(selectionPayload(), true);
+        if (!selectionCount()) return;
+        var payload = selectionPayload();
+        if (_tradeProtection.purchase && payload.purchases.length) { confirmPurchase(payload); return; }
+        executeDirectTrade(payload, true);
     }
     function quickSingleTrade(kind, target, fromDblClick) {
         if (_materialNavigation.isReturning() || _busy || _previewBusy || _owner.needsReconcile || inventoryWriteUnavailable()) return;
+        if (_tradeProtection[kind]) {
+            toast((kind === 'purchase' ? '购买' : '出售') + '保护已开启，请单击加入清单后使用“完成交易”。', 'warning');
+            cue('rejected');
+            return;
+        }
         var key = kind === 'purchase' ? String(target && target.catalogIndex) : saleIdentity(target && target.viewId, target && target.slot);
         if (fromDblClick && _lastClickUndo && _lastClickUndo.kind === kind && _lastClickUndo.key === key
                 && _lastClickUndo.revision === _draftRevision && Date.now() - _lastClickUndo.at <= 600) {
@@ -726,7 +776,9 @@ var NpcShop = (function() {
             buyRatePermille:_state && _state.buyRatePermille,
             disabled:draftBlocked || inventoryWriteUnavailable(),
             preview:_pendingDirectQuote && _pendingDirectQuote.preview,
-            pendingConfirmation:!!_pendingDirectQuote
+            pendingConfirmation:!!_pendingDirectQuote,
+            confirmationLabel:_pendingDirectQuote && _pendingDirectQuote.confirmationLabel,
+            purchaseProtection:_tradeProtection.purchase, saleProtection:_tradeProtection.sale
         });
         var rmBtns = _shell.getRoot().querySelectorAll('.npcshop-intent-remove');
         for (var rm = 0; rm < rmBtns.length; rm++) rmBtns[rm].disabled = draftBlocked;
@@ -841,6 +893,7 @@ var NpcShop = (function() {
         return {shopId:_shopId, activeRight:_activeRight, busy:_busy, needsReconcile:_owner.needsReconcile,
             reconcileEpoch:_owner.reconcileEpoch, panelInstanceId:_owner.panelInstanceId,
             purchaseCount:Object.keys(_purchaseIntents).length, saleCount:Object.keys(_saleIntents).length,
+            tradeProtection:{purchase:_tradeProtection.purchase, sale:_tradeProtection.sale},
             focusedIntent:_focusedIntent ? {kind:_focusedIntent.kind, key:_focusedIntent.key} : null,
             helping:!!(_helpPresenter && _helpPresenter.isActive()), organizingSpace:!!(_spacePresenter && _spacePresenter.isActive()),
             catalogNavigation:navigation.catalogNavigation,
