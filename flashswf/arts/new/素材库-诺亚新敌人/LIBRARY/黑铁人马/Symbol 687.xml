@@ -2755,10 +2755,10 @@
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="21" keyMode="9728" soundName="黑铁人马/音效/sound327.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="21" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0881.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

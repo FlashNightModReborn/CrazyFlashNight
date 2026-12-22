@@ -314,10 +314,10 @@ _root.敌人函数.摇滚集体加血(_parent, "键盘集体加血", 50, 900, 60
             <DOMFrame index="0" duration="162" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="162" duration="93" keyMode="9728" soundName="音效/sound522.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="162" duration="93" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0995.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

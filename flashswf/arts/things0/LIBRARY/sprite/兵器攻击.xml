@@ -32728,10 +32728,10 @@ onClipEvent(load){
             <DOMFrame index="385" duration="6" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="391" duration="10" keyMode="9728" soundName="sound/枪花1.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="391" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("枪花1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="401" duration="8" keyMode="9728" soundName="sound/spear_5.wav">
@@ -32743,19 +32743,19 @@ onClipEvent(load){
             <DOMFrame index="409" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="416" duration="8" keyMode="9728" soundName="sound/spear_6.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="416" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_6.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="424" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="431" duration="9" keyMode="9728" soundName="sound/spear_4.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="431" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="440" duration="4" keyMode="9728">
@@ -32767,10 +32767,10 @@ onClipEvent(load){
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="459" duration="10" keyMode="9728" soundName="sound/spear_4.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="459" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="469" keyMode="9728">

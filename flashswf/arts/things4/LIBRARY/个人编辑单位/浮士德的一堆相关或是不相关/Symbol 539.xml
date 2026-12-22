@@ -24456,10 +24456,10 @@
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="6" duration="108" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="6" duration="108" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -24469,7 +24469,7 @@
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="23" duration="91" keyMode="9728" soundName="个人编辑单位/音效/sound460.mp3 副本">
+            <DOMFrame index="23" duration="91" keyMode="9728" soundName="音效/sound460.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -24482,10 +24482,10 @@
             <DOMFrame index="0" duration="77" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="77" duration="37" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="77" duration="37" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -24495,7 +24495,7 @@
             <DOMFrame index="0" duration="90" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="90" duration="24" keyMode="9728" soundName="个人编辑单位/音效/sound460.mp3 副本">
+            <DOMFrame index="90" duration="24" keyMode="9728" soundName="音效/sound460.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -24508,7 +24508,7 @@
             <DOMFrame index="0" duration="95" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="95" duration="19" keyMode="9728" soundName="个人编辑单位/音效/sound461.mp3 副本 2">
+            <DOMFrame index="95" duration="19" keyMode="9728" soundName="音效/sound461.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -24521,7 +24521,7 @@
             <DOMFrame index="0" duration="99" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="99" duration="15" keyMode="9728" soundName="个人编辑单位/音效/sound461.mp3 副本 2">
+            <DOMFrame index="99" duration="15" keyMode="9728" soundName="音效/sound461.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>

@@ -12955,10 +12955,10 @@
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="5" duration="45" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="5" duration="45" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -12981,10 +12981,10 @@
             <DOMFrame index="0" duration="19" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="19" duration="31" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="19" duration="31" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -13007,10 +13007,10 @@
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="30" duration="20" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="30" duration="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

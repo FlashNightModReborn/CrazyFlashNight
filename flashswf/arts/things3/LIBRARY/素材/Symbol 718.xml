@@ -4606,10 +4606,10 @@
             <DOMFrame index="0" duration="14" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="14" duration="73" keyMode="9728" soundName="音效/挥手.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="14" duration="73" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

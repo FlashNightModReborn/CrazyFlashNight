@@ -5904,10 +5904,10 @@ _root.效果("灯光增幅",_parent._x,_parent._y,100);
             <DOMFrame index="0" duration="25" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="25" duration="48" keyMode="9728" soundName="音效/sound522.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="25" duration="48" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0995.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

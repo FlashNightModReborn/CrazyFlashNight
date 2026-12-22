@@ -8899,10 +8899,10 @@ onClipEvent(load){
             <DOMFrame index="0" duration="18" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="18" duration="173" keyMode="9728" soundName="音效/sound536.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="18" duration="173" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

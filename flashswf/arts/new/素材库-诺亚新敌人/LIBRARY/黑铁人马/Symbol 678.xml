@@ -36668,10 +36668,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="62" keyMode="9728" soundName="黑铁人马/音效/sound525.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="8" duration="62" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -36687,64 +36687,64 @@ onClipEvent(enterFrame){
             <DOMFrame index="12" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="20" duration="20" keyMode="9728" soundName="黑铁人马/音效/sound669.mp3 副本">
+            <DOMFrame index="20" duration="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound669.mp3");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="40" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("枪花1.wav");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="48" duration="9" keyMode="9728" soundName="黑铁人马/枪花2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="40" duration="8" keyMode="9728" soundName="黑铁人马/枪花1.wav 副本">
+            <DOMFrame index="57" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("枪花1.wav");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="62" duration="44" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound669.mp3");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="106" duration="55" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0995.mp3");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="161" duration="4" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="48" duration="9" keyMode="9728" soundName="黑铁人马/枪花2.wav 副本">
+            <DOMFrame index="165" duration="4" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="57" duration="5" keyMode="9728" soundName="黑铁人马/枪花1.wav 副本">
+            <DOMFrame index="169" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="62" duration="44" keyMode="9728" soundName="黑铁人马/音效/sound669.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="106" duration="55" keyMode="9728" soundName="黑铁人马/特效/1.特效文件夹 副本/02.黄金色系/吉他震地/sound522.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="161" duration="4" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="165" duration="4" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="169" keyMode="9728" soundName="黑铁人马/音效/spear_5.wav 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="170" keyMode="9728" soundName="黑铁人马/音效/spear_4.wav 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="170" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

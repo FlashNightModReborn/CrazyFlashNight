@@ -43022,10 +43022,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="4" duration="303" keyMode="9728" soundName="个人编辑单位/sound60.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="4" duration="303" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="5" keyMode="9728">
@@ -43218,10 +43218,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="122" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="122" duration="185" keyMode="9728" soundName="音效/硬化僵尸叫1.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="122" duration="185" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫1.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="11" keyMode="9728">

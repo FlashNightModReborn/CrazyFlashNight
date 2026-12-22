@@ -251,10 +251,10 @@ gotoAndPlay(_parent.近战招式);
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="20" duration="2" keyMode="9728" soundName="劫掠少女/sound/re_shotgun_m1887_reload.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="20" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("re_shotgun_m1887_reload.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="22" duration="11" keyMode="9728">
@@ -266,10 +266,10 @@ gotoAndPlay(_parent.近战招式);
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="36" duration="13" keyMode="9728" soundName="劫掠少女/sound/re_shotgun_m1887_reload.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="36" duration="13" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("re_shotgun_m1887_reload.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="49" duration="3" keyMode="9728" soundName="劫掠少女/sound/m1887_fire_ok.wav">
@@ -278,10 +278,10 @@ gotoAndPlay(_parent.近战招式);
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="52" duration="201" keyMode="9728" soundName="劫掠少女/sound/re_shotgun_m1887_reload.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="52" duration="201" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("re_shotgun_m1887_reload.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

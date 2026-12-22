@@ -5966,10 +5966,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="21" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="21" duration="191" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="21" duration="191" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

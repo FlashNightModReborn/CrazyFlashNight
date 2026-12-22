@@ -48006,7 +48006,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="7" duration="291" keyMode="9728" soundName="个人编辑单位/音效/黑白无常1.wav 副本 4">
+            <DOMFrame index="7" duration="291" keyMode="9728" soundName="音效/黑白无常1.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48022,7 +48022,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="18" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="18" duration="280" keyMode="9728" soundName="个人编辑单位/音效/黑白无常2.wav 副本 2">
+            <DOMFrame index="18" duration="280" keyMode="9728" soundName="音效/黑白无常2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48038,7 +48038,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="25" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="25" duration="273" keyMode="9728" soundName="个人编辑单位/音效/黑白无常2.wav 副本 2">
+            <DOMFrame index="25" duration="273" keyMode="9728" soundName="音效/黑白无常2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48054,7 +48054,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="32" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="32" duration="266" keyMode="9728" soundName="个人编辑单位/音效/黑白无常2.wav 副本 2">
+            <DOMFrame index="32" duration="266" keyMode="9728" soundName="音效/黑白无常2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48070,7 +48070,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="39" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="39" duration="259" keyMode="9728" soundName="个人编辑单位/音效/黑白无常2.wav 副本 2">
+            <DOMFrame index="39" duration="259" keyMode="9728" soundName="音效/黑白无常2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48086,7 +48086,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="44" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="44" duration="254" keyMode="9728" soundName="个人编辑单位/音效/黑白无常2.wav 副本 2">
+            <DOMFrame index="44" duration="254" keyMode="9728" soundName="音效/黑白无常2.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48102,19 +48102,19 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="102" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="102" duration="108" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
+            <DOMFrame index="102" duration="108" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="210" duration="48" keyMode="9728" soundName="音效/sound460.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="210" duration="48" keyMode="9728" soundName="个人编辑单位/音效/sound460.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="258" duration="40" keyMode="9728" soundName="个人编辑单位/音效/sound460.mp3 副本">
+            <DOMFrame index="258" duration="40" keyMode="9728" soundName="音效/sound460.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48130,22 +48130,22 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="117" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="117" duration="52" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
+            <DOMFrame index="117" duration="52" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="169" duration="107" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="169" duration="107" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
-              <elements/>
-            </DOMFrame>
-            <DOMFrame index="276" duration="22" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="276" duration="22" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="298" keyMode="9728">
@@ -48158,16 +48158,16 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="171" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="171" duration="116" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
+            <DOMFrame index="171" duration="116" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="287" duration="11" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="287" duration="11" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="298" keyMode="9728">
@@ -48180,7 +48180,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="173" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="173" duration="125" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
+            <DOMFrame index="173" duration="125" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48196,7 +48196,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="175" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="175" duration="123" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
+            <DOMFrame index="175" duration="123" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48212,7 +48212,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="177" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="177" duration="121" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
+            <DOMFrame index="177" duration="121" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48228,7 +48228,7 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="179" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="179" duration="119" keyMode="9728" soundName="个人编辑单位/音效/黑白无常4.wav 副本 4">
+            <DOMFrame index="179" duration="119" keyMode="9728" soundName="音效/黑白无常4.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -48244,16 +48244,16 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="175" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="175" duration="23" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="175" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="198" duration="100" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="198" duration="100" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="298" keyMode="9728">
@@ -48266,10 +48266,10 @@ else if (_parent._x < _root.gameworld[_parent.攻击目标]._x)
             <DOMFrame index="0" duration="180" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="180" duration="118" keyMode="9728" soundName="个人编辑单位/音效/sound220.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="180" duration="118" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="298" keyMode="9728">

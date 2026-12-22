@@ -1376,10 +1376,10 @@ function 旋刃重击()
             <DOMFrame index="10" duration="6" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="16" duration="10" keyMode="9728" soundName="sound/枪花1.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="16" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("枪花1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="26" duration="8" keyMode="9728" soundName="sound/spear_5.wav">
@@ -1391,19 +1391,19 @@ function 旋刃重击()
             <DOMFrame index="34" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="41" duration="8" keyMode="9728" soundName="sound/spear_6.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="41" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_6.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="49" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="56" duration="9" keyMode="9728" soundName="sound/spear_4.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="56" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="65" duration="4" keyMode="9728">
@@ -1415,10 +1415,10 @@ function 旋刃重击()
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="84" duration="10" keyMode="9728" soundName="sound/spear_4.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="84" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="94" keyMode="9728">

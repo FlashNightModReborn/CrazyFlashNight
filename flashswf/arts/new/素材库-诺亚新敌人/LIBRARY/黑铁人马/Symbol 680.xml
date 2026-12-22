@@ -10748,7 +10748,7 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="8" keyMode="9728" soundEffect="custom" soundName="黑铁人马/音效/sound679.mp3 副本">
+            <DOMFrame index="8" duration="8" keyMode="9728" soundEffect="custom" soundName="黑铁人马/音效/sound679.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
                 <SoundEnvelopePoint mark44="75953" level0="32768" level1="32768"/>
@@ -10757,22 +10757,22 @@ gotoAndPlay(_parent.近战招式);
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="16" duration="15" keyMode="9728" soundName="黑铁人马/音效/spear_3.wav 副本">
+            <DOMFrame index="16" duration="15" keyMode="9728" soundName="黑铁人马/音效/spear_3.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="31" duration="15" keyMode="9728" soundName="黑铁人马/音效/spear_3.wav 副本">
+            <DOMFrame index="31" duration="15" keyMode="9728" soundName="黑铁人马/音效/spear_3.wav">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="46" duration="8" keyMode="9728" soundName="黑铁人马/音效/spear_4.wav 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="46" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("spear_4.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

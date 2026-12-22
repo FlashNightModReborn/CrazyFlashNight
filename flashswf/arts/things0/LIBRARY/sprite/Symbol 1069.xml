@@ -8761,10 +8761,10 @@ _parent.动画完毕();
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="143" keyMode="9728" soundEffect="custom" soundName="sound/挥动.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="143" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -8787,10 +8787,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="48" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="48" duration="96" keyMode="9728" soundEffect="custom" soundName="sound/挥动2.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="48" duration="96" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

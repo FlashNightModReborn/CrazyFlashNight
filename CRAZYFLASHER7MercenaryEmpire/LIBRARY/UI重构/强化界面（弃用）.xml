@@ -6120,10 +6120,10 @@ on(rollOut){
             <DOMFrame index="0" duration="42" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="42" duration="108" keyMode="9728" soundName="sound/sound619.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="42" duration="108" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("levelup-2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -6146,10 +6146,10 @@ on(rollOut){
             <DOMFrame index="0" duration="114" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="114" duration="36" keyMode="9728" soundName="sound/sound619.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="114" duration="36" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("levelup-2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

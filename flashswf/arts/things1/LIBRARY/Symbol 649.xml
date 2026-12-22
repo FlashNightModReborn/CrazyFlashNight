@@ -59004,10 +59004,10 @@
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="142" duration="188" keyMode="9728" soundName="soundheadexplode.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="142" duration="188" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -59025,10 +59025,10 @@
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="208" duration="122" keyMode="9728" soundName="soundheadexplode.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="208" duration="122" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -59114,10 +59114,10 @@
             <DOMFrame index="0" duration="264" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="264" duration="66" keyMode="9728" soundName="soundheadexplode.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="264" duration="66" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

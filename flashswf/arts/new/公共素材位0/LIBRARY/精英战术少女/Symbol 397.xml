@@ -6181,10 +6181,10 @@
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" duration="58" keyMode="9728" soundName="精英战术少女/sound/sound636.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="2" duration="58" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("02_kin_a_2-22.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

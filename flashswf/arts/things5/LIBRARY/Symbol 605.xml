@@ -30334,10 +30334,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="51" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="51" duration="110" keyMode="9728" soundName="音效/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="51" duration="110" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30347,10 +30347,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="58" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="58" duration="103" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="58" duration="103" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30360,10 +30360,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="82" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="82" duration="79" keyMode="9728" soundName="音效/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="82" duration="79" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30373,10 +30373,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="96" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="96" duration="65" keyMode="9728" soundName="音效/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="96" duration="65" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30386,10 +30386,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="99" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="99" duration="62" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="99" duration="62" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30399,10 +30399,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="113" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="113" duration="48" keyMode="9728" soundName="音效/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="113" duration="48" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30412,10 +30412,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="116" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="116" duration="45" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="116" duration="45" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30425,10 +30425,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="133" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="133" duration="28" keyMode="9728" soundName="音效/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="133" duration="28" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤1.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -30438,10 +30438,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="141" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="141" duration="20" keyMode="9728" soundName="音效/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="141" duration="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

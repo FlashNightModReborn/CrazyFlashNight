@@ -36496,10 +36496,10 @@ onClipEvent(enterFrame) {
             <DOMFrame index="59" duration="3" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="62" duration="126" keyMode="9728" soundName="音效/sound208.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="62" duration="126" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("blood0.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="188" duration="106" keyMode="9728">
@@ -36515,10 +36515,10 @@ onClipEvent(enterFrame) {
             <DOMFrame index="59" duration="12" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="71" duration="117" keyMode="9728" soundName="音效/sound208.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="71" duration="117" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("blood0.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="188" duration="106" keyMode="9728">
@@ -36534,10 +36534,10 @@ onClipEvent(enterFrame) {
             <DOMFrame index="59" duration="22" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="81" duration="107" keyMode="9728" soundName="音效/sound210.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="81" duration="107" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("blood1.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="188" duration="106" keyMode="9728">

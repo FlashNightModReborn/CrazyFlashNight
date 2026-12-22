@@ -10287,10 +10287,10 @@
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="23" duration="123" keyMode="9728" soundName="音效/sound220.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="23" duration="123" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -10300,10 +10300,10 @@
             <DOMFrame index="0" duration="33" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="33" duration="113" keyMode="9728" soundName="音效/sound220.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="33" duration="113" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -10313,10 +10313,10 @@
             <DOMFrame index="0" duration="43" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="43" duration="103" keyMode="9728" soundName="音效/sound220.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="43" duration="103" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -10417,10 +10417,10 @@
             <DOMFrame index="0" duration="63" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="63" duration="83" keyMode="9728" soundName="音效/sound220.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="63" duration="83" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
