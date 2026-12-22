@@ -10,7 +10,7 @@ import org.flashNight.arki.weather.WeatherSystem;
 import org.flashNight.arki.unit.UnitComponent.Dressup.DressupSubscriber;
 import org.flashNight.gesh.object.ObjectUtil;
 
-/** 统合61式五甲共享运行态；只复用成功战技事件与现役付费装填，不拥有新技能槽。 */
+/** 统合61式五甲共享运行态；消费成功战技/显式炮塔回收与现役付费装填，不拥有新技能槽。 */
 class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
     public static var SET_ID:String = "unified_type_61_armor";
     public static var SHIELD_NAME:String = "unified_type_61_buffer";
@@ -214,6 +214,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
         modeHandler = function(unit:Object, oldMode:String, newMode:String):Void { self.onModeChanged(unit, oldMode, newMode); };
         placementHandler = function():Void { self.updateCannonVisual(); };
         if (!dispatcher.subscribe("WeaponSkill", skillHandler, this)
+                || !dispatcher.subscribe("TurretRecall", skillHandler, this)
                 || !dispatcher.subscribe("attackModeChanged", modeHandler, this)) return false;
         if (!target.syncRefs) target.syncRefs = {};
         DressupSubscriber.onPlacement(target, "身体_引用", placementHandler, this);
@@ -497,6 +498,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
         disposed = true;
         if (dispatcher) {
             if (skillHandler) dispatcher.unsubscribe("WeaponSkill", skillHandler, this);
+            if (skillHandler) dispatcher.unsubscribe("TurretRecall", skillHandler, this);
             if (modeHandler) dispatcher.unsubscribe("attackModeChanged", modeHandler, this);
             if (placementHandler) dispatcher.unsubscribe("身体_引用", placementHandler, this);
         }

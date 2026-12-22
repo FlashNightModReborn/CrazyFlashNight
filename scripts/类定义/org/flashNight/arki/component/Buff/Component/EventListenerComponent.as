@@ -225,6 +225,11 @@ class org.flashNight.arki.component.Buff.Component.EventListenerComponent
 
     // ==================== 公共接口 ====================
 
+    /** 显式业务信号复用同一过滤、激活与刷新计时；不伪造其他领域事件。 */
+    public function trigger(args:Array):Void {
+        if (_handler != null) _handleEvent(args);
+    }
+
     /**
      * 获取当前是否处于激活状态
      */

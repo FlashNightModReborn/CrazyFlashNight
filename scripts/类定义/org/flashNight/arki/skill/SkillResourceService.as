@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.Action.Skill.DrugInputService;
+import org.flashNight.arki.unit.Action.Skill.ContextControlService;
 import org.flashNight.arki.scene.StageReturnFlow;
 
 /** 只读资源预检与真实输入拒绝反馈。不得调用释放许可函数（旧战技中含扣物品）。 */
@@ -91,6 +92,8 @@ class org.flashNight.arki.skill.SkillResourceService {
     }
     public static function weapon(unit:Object, skill:Object, readItems:Object, previous:Object):Object {
         if (!skill || skill.isSubweaponControl === true) return state("unknown", "", previous);
+        // 上下文控制没有普通战技资源事务；显示查询不调用业务许可或执行回调。
+        if (skill.isContextControl === true) return state("ready", "", previous);
         // 猩红天秤等原子战技按缺口付款，零 MP 合法。不可套用配置中的固定消耗。
         if (skill.战技函数.原子释放 === true && skill.战技函数.固定资源消耗 !== true) return state("ready", "", previous);
         var cost:Number = Number(skill.消耗mp);
@@ -152,7 +155,7 @@ class org.flashNight.arki.skill.SkillResourceService {
             notice = null;
         }
         var oldWeapon:Object = previous.weapon;
-        var weaponHint:Object = weapon(unit, unit.主动战技[unit.攻击模式], readItems, oldWeapon);
+        var weaponHint:Object = weapon(unit, ContextControlService.resolve(unit, unit.攻击模式), readItems, oldWeapon);
         if (oldWeapon != null && oldWeapon.state === weaponHint.state && oldWeapon.reason === weaponHint.reason) weaponHint = oldWeapon;
         var switchBlocked:Boolean = !DrugInputService.hasBankStock(_root, 1 - Number(loadout.bank));
         var feedback:Object = null;
