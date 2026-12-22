@@ -196,7 +196,48 @@ class org.flashNight.arki.unit.Action.Skill.ComboExecution {
         var man:Object = unit.man;
         if (man == undefined || man.__comboPassiveRecorded === true) return;
         var name:String = ComboEligibility.canonicalName(skillName);
+        // 见切/贯穿等有闪避阶段的动作挂载时不计层，等真实反击/攻击帧再提交。
+        if (ComboEligibility.attackPhaseOnly(name)) return;
         var style:String = ComboEligibility.commandStyle(name);
+        if (style == "blade" && org.flashNight.arki.unit.Action.Huofeng.HuofengRules.coldMode(unit)) {
+            man.__comboPassiveRecorded = true;
+            BladeCombo.record(unit, name);
+        } else if (style == "fist" && unit.攻击模式 == "空手") {
+            man.__comboPassiveRecorded = true;
+            FistCombo.record(unit, name);
+        }
+    }
+
+    /**
+     * 见切/贯穿族只在真实攻击/反击帧提交一次计层。
+     * - 见切族：后撤/闪避段（含首帧消弹弱判定）不计；见切后撤/疾影后撤从第13帧追斩起、
+     *   微风拂柳/重架/交叠从第19帧反击斩起算。
+     * - 贯穿突刺族：容器进入即攻击帧，按实际攻击弹提交。
+     */
+    public static function isAttackPhaseShot(skillName:String, shooter:Object):Boolean {
+        var name:String = ComboEligibility.canonicalName(skillName);
+        var man:Object = shooter != null ? shooter.man : null;
+        if (name == "见切" || name == "见切后撤" || name == "疾影后撤") {
+            var f1:Number = Number(man != null ? man._currentframe : NaN);
+            return isFinite(f1) && f1 >= 13;
+        }
+        if (name == "微风拂柳" || name == "重架" || name == "交叠") {
+            var f2:Number = Number(man != null ? man._currentframe : NaN);
+            return isFinite(f2) && f2 >= 19;
+        }
+        return name == "贯穿突刺" || name == "飞跃砸击" || name == "疾影突进";
+    }
+
+    /**
+     * 延后计层动作的统一提交点：空手二段追击在跨容器追击挂载成功后调用，
+     * 见切反击/贯穿攻击在实际发弹时调用。同一动作容器只记一次，复用平A动画不计。
+     */
+    public static function recordFollowup(unit:Object, skillName:String):Void {
+        if (!unit || unit._name != _root.控制目标 || unit.兵种 !== "主角-男") return;
+        var man:Object = unit.man;
+        if (man == undefined || man.__comboPassiveRecorded === true) return;
+        var name:String = ComboEligibility.canonicalName(skillName);
+        var style:String = ComboEligibility.followupStyle(name);
         if (style == "blade" && org.flashNight.arki.unit.Action.Huofeng.HuofengRules.coldMode(unit)) {
             man.__comboPassiveRecorded = true;
             BladeCombo.record(unit, name);
