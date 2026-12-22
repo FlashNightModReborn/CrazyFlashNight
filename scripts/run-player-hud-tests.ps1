@@ -7,6 +7,7 @@ $focusedRun=@{
     SuiteRelativePaths=@('scripts\类定义\org\flashNight\arki\hud\PlayerHudServiceTest.as','scripts\类定义\org\flashNight\arki\hud\PlayerHudHotPathTest.as','scripts\类定义\org\flashNight\arki\hud\PlayerHudUnitHotWireTest.as','scripts\类定义\org\flashNight\arki\hud\PlayerHudAllyRosterTest.as')
     SuiteFqns=@('org.flashNight.arki.hud.PlayerHudServiceTest','org.flashNight.arki.hud.PlayerHudHotPathTest','org.flashNight.arki.hud.PlayerHudUnitHotWireTest','org.flashNight.arki.hud.PlayerHudAllyRosterTest')
     AdditionalAsRelativePaths=@(
+        'scripts\类定义\org\flashNight\neur\Server\test\LegacySettingsAdmissionFixture.as'
         'scripts\类定义\org\flashNight\arki\hud\PlayerHudService.as'
         'scripts\类定义\org\flashNight\arki\skill\SkillResourceService.as'
         'scripts\类定义\org\flashNight\arki\hud\PlayerHudShieldProjection.as'

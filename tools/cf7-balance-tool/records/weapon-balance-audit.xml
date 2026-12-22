@@ -38188,7 +38188,7 @@
         <ref>
           <id>WBR-MAP-002</id>
           <target>pricing.priceLayers</target>
-          <evidenceRef>data/shops/npcs/Pig.json#catalog.80;2026-12-21 维护者裁定按 1 个价格层定价（由 3 层下调）</evidenceRef>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-MAP-002;weapon:混沌使者:data;priceLayers=1;dpsDelta=0</evidenceRef>
         </ref>
         <ref>
           <id>WBR-PL-001</id>
@@ -38196,9 +38196,24 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!D25</evidenceRef>
         </ref>
         <ref>
+          <id>WBR-PL-003</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>data/shops/npcs/Pig.json#catalog.80</evidenceRef>
+        </ref>
+        <ref>
           <id>WBR-PRICE-001</id>
-          <target>pricing.recommendedGoldPrice</target>
+          <target>pricing.goldPrice</target>
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#装备价格!J5</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-PRICE-002</id>
+          <target>pricing.priceRatio</target>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-PRICE-002;price=510000;recommended=514800;ratio=0.990676</evidenceRef>
+        </ref>
+        <ref>
+          <id>WBR-PRICE-003</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>data/shops/npcs/Pig.json#catalog.80</evidenceRef>
         </ref>
         <ref>
           <id>WBR-AUTH-001</id>

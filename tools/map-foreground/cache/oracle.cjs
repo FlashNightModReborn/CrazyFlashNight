@@ -13,7 +13,7 @@ function loadProductionClass(root = path.resolve(__dirname, '../../..')) {
     .replace(/\b(?:public|private)\s+static\s+(?=var|function)/g, '')
     .replace(/:\s*(?:Void|Boolean|Number|String|Array|Object|MovieClip|Function|BaseJSONLoader)\b/g, '');
   const requests = [], rootObject = { cheatFlags: {}, savePath: 'cf7_agent_foreground_cache', gameworld: {} };
-  function BaseJSONLoader(file, codec) { this.file = file; this.codec = codec; this.load = (ok, fail) => requests.push({ file, ok, fail }); }
+  function BaseJSONLoader(file, codec) { this.file = file; this.codec = codec; this.load = (ok, fail) => requests.push({ file, codec, ok, fail }); }
   const context = { Array, Object, Number, String, Boolean, Math, isFinite, isNaN,
     _root: rootObject, _global: { ASSetPropFlags() {} }, BaseJSONLoader,
     org: { flashNight: { arki: { scene: {} } } } };

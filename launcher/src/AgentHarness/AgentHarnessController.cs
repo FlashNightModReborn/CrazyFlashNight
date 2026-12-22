@@ -556,6 +556,13 @@ namespace CF7Launcher.AgentHarness
             string action = (string)@params?["act"];
             if (action == "assist_clear" || action == "assist_heal")
                 return await PrepareWaveAsync(@params, action, ct).ConfigureAwait(false);
+            // Diagnostic opt-in only. AS2 rechecks the live slot and BookRun ownership at dispatch.
+            if (action == "retained_cache" && (!TestAssistEnabled ||
+                !AgentHarnessPolicy.IsValidAgentSlot(_boundAs2Slot) ||
+                (string)@params?["expectedSlot"] != _boundAs2Slot ||
+                (string)@params?["currentSlot"] != (string)(ReadLaunchStatusSnapshot()["saveRuntime"] as JObject)?["savePath"] ||
+                (@params?["enabled"] != null && @params["enabled"].Type != JTokenType.Boolean)))
+                return new JObject { ["ok"] = false, ["error"] = "foreground_probe_rejected" };
             if (action == "configure_book_debug")
             {
                 if (!TestAssistEnabled || !IsBookDebugRequest(@params))

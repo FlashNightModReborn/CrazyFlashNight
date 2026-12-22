@@ -28,7 +28,11 @@ class org.flashNight.arki.hud.PlayerHudWristbladeTest {
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var previousRegistrar:Function = _root.装备生命周期函数.剑圣套装登记Buff;
+        var previousEventRegistrar:Function = _root.装备生命周期函数.剑圣套装登记事件;
         _root.装备生命周期函数.剑圣套装登记Buff = function(ref:Object, manager:Object, id:String):Boolean { return true; };
+        _root.装备生命周期函数.剑圣套装登记事件 = function(ref:Object, dispatcher:Object, eventName:String, handler:Function, scope:Object):Boolean {
+            return dispatcher.subscribe(eventName, handler, scope);
+        };
         var target:MovieClip = _root.createEmptyMovieClip("__wristbladeHudTest", _root.getNextHighestDepth());
         target.装备刀锋利度加成 = 200;
         target.空手攻击力 = 0;
@@ -72,6 +76,13 @@ class org.flashNight.arki.hud.PlayerHudWristbladeTest {
             manager.update(30);
             var ticking:Array = projection.snapshot();
             check(row(ticking, "剑圣腕刃控制器").activation.remaining == 60, "the event clock advances through BuffManager");
+            target.dispatcher.publish("TurretRecall", "空手");
+            check(eventCompRemaining(projection) == 90, "explicit recall preserves the existing named-skill compatibility on the same clock");
+            manager.update(30);
+            target.技能名 = null;
+            target.dispatcher.publish("TurretRecall", "空手");
+            check(eventCompRemaining(projection) == 60, "recall does not bypass the named-skill filter");
+            target.技能名 = "刀剑乱舞";
             target.dispatcher.publish("WeaponSkill", "空手");
             var refreshed:Array = projection.snapshot();
             check(row(refreshed, "剑圣腕刃控制器").activation.remaining == 90, "retrigger refreshes the real activation timer");
@@ -108,8 +119,13 @@ class org.flashNight.arki.hud.PlayerHudWristbladeTest {
             target.removeMovieClip();
             if (previousRegistrar === undefined) delete _root.装备生命周期函数.剑圣套装登记Buff;
             else _root.装备生命周期函数.剑圣套装登记Buff = previousRegistrar;
+            if (previousEventRegistrar === undefined) delete _root.装备生命周期函数.剑圣套装登记事件;
+            else _root.装备生命周期函数.剑圣套装登记事件 = previousEventRegistrar;
         }
         trace("PlayerHudWristbladeTest Tests Passed: " + passed);
         trace("PlayerHudWristbladeTest Tests Failed: " + failed);
+    }
+    private static function eventCompRemaining(projection:PlayerHudBuffProjection):Number {
+        return row(projection.snapshot(), "剑圣腕刃控制器").activation.remaining;
     }
 }

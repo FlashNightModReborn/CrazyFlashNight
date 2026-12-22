@@ -10,6 +10,41 @@ const root = path.resolve(__dirname, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(root, CONFIG), 'utf8'));
 const clone = x => JSON.parse(JSON.stringify(x));
 const c = config.consumers.find(x => x.scope === 'cf6-layer');
+test('AVM1 catalogue uses the escape-aware reader for declaration evidence', () => {
+  const env = loadProductionClass(root);
+  env.api.setEnabled(true);
+  assert.equal(env.requests[0].codec, 'JSON');
+  assert.ok(config.consumers.some(x => x.declarationEvidence?.statement.includes('"Foreground"')));
+});
+test('book probe requires the bound active CF6 run and expires on replacement or disconnect', () => {
+  for (const mutate of [
+    env => { env.root._agentHarnessActive = false; },
+    env => { env.root._saveExt.bookRun.originSlot = 'cf7_agent_other'; },
+    env => { env.root._saveExt.bookRun.slot = 'bookrun_other'; },
+    env => { env.root._saveExt.bookRun.outcome = 'victory'; },
+    env => { env.root._saveExt.bookRun.bookId = 'unrelated'; },
+    env => { env.root._saveExt.bookRun.routeId = 'other'; },
+    env => { env.root._saveExt.bookRun = { ...env.root._saveExt.bookRun }; },
+    env => { env.root.savePath = 'normal'; }
+  ]) {
+    const env = loadProductionClass(root), f = cf6Fixture(env, c), origin = env.root.savePath;
+    env.root.savePath = 'bookrun_0123456789abcdef01234567';
+    env.root._saveExt = { bookRun: { slot: env.root.savePath, originSlot: origin, outcome: 'active',
+      bookId: 'cf6-sting', routeId: c.route } };
+    env.api.setEnabled(true);
+    assert.equal(env.requests.length, 0);
+    assert.equal(env.api.setForProbe(true, origin), false);
+    env.root._agentHarnessActive = true;
+    assert.equal(env.api.setForProbe(true, 'cf7_agent_other'), false);
+    assert.equal(env.api.setForProbe(true, origin), true);
+    env.requests[0].ok(clone(config));
+    assert.equal(env.api.status().active, 1);
+    mutate(env); env.api.update();
+    assert.equal(env.api.status().active, 0);
+    assert.equal(f.art.cacheAsBitmap, false);
+    assert.equal(env.root.cheatFlags.retainedForegroundCache, false);
+  }
+});
 function enabled() {
   const env = loadProductionClass(root), fixture = cf6Fixture(env, c);
   env.api.setEnabled(true); env.requests[0].ok(clone(config));

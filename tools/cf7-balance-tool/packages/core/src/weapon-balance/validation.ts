@@ -656,12 +656,13 @@ function validateBudget(
         `${auditPath}.priceLayers`,
         `priceLayers must be within -1..3, got ${audit.priceLayers}`
       );
-    } else if (audit.status === "confirmed" && !codes.has("acquisition.high-price")) {
+    } else if (audit.status === "confirmed" && !codes.has("acquisition.high-price") &&
+        !hasIndependentGoldPrice(audit)) {
       addError(
         issues,
         "price_layers_unsubstantiated",
         `${auditPath}.priceLayers`,
-        "confirmed record with explicit priceLayers requires acquisition.high-price evidence"
+        "explicit priceLayers requires high-price evidence or a documented independent gold price mapping"
       );
     }
   }
@@ -1056,4 +1057,24 @@ function addWarning(
   message: string
 ): void {
   issues.push({ severity: "warning", code, path, message });
+}
+
+/** WBR-MAP-002 独立金币定价。价格层只用于价格反验，不能凭售价给 DPS 增层。 */
+export function hasIndependentGoldPrice(record: WeaponBalanceAuditRecord): boolean {
+  if (record.priceLayers !== 1) return false;
+  const sources = record.budgetBreakdown.filter(entry => entry.code.startsWith("acquisition."));
+  const gold = sources[0];
+  if (sources.length !== 1 || gold?.code !== "acquisition.gold-standard" ||
+      gold.delta !== 0 || gold.ruleRef !== "WBR-WL-003" || !gold.evidenceRef) return false;
+  const required = [
+    ["WBR-MAP-001", "pricing.layerDomains"], ["WBR-MAP-002", "pricing.priceLayers"],
+    ["WBR-PL-001", "pricing.priceLayers"], ["WBR-PL-003", "pricing.priceLayers"],
+    ["WBR-PRICE-001", "pricing.goldPrice"], ["WBR-PRICE-002", "pricing.priceRatio"],
+    ["WBR-PRICE-003", "pricing.priceLayers"]
+  ] as const;
+  return required.every(([id, target]) => record.ruleRefs.some(ref =>
+    ref.id === id && ref.target === target && hasConcreteEvidence(ref.evidenceRef) &&
+    (id !== "WBR-PL-003" || ref.evidenceRef === gold.evidenceRef) &&
+    (id !== "WBR-MAP-002" || ref.evidenceRef ===
+      `tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-MAP-002;${record.auditRef};priceLayers=1;dpsDelta=0`)));
 }

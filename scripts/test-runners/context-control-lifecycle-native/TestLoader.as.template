@@ -1,0 +1,6 @@
+﻿_root.contextControlLifecycleNativeComplete = function():Void {
+    trace("FocusedTestRunId context-control-lifecycle-native Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId context-control-lifecycle-native Start: __FOCUSED_RUN_ID__");
+_root.__cfn535CfxApi = CfxAncientTurretPatch;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.ContextControlLifecycleNativeTest.runAllTests();

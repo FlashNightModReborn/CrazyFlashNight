@@ -5,6 +5,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 import {
   WEAPON_BALANCE_BUDGET_CODES,
   computeWeaponPrice,
+  hasIndependentGoldPrice,
   type WeaponBalanceAuditRecord
 } from "@cf7-balance-tool/core";
 import type { ResolvedWeaponItemProfile } from "./weapon-balance.js";
@@ -221,9 +222,10 @@ export function validateWeaponBalanceEvidence(
       );
     }
 
-    if (entry.code === "acquisition.high-price") {
-      validateHighPriceEvidence(itemName, record, index, priceContext,
-        entry.delta, entry.evidenceRef, issuePath, issues);
+    if (entry.code === "acquisition.high-price" ||
+        (entry.code === "acquisition.gold-standard" && record.priceLayers !== undefined)) {
+      validateGoldPriceEvidence(itemName, record, index, priceContext,
+        entry, issuePath, issues);
     }
     if (entry.code === "mechanic.tactical-mod-lock") {
       validateTacticalModLockEvidence(itemName, record, index.repositoryRoot,
@@ -680,14 +682,23 @@ function validateSpecialAttackBidirectional(
   }
 }
 
-/** 只支持已独立裁定的购买限定金币 +1；不推断其他物品的价格层。 */
-function validateHighPriceEvidence(
+function hasPublishedGoldMapping(root: string, record: WeaponBalanceAuditRecord): boolean {
+  const file = "tools/cf7-balance-tool/docs/weapon-balance-rulebook.md";
+  const rulebook = path.join(root, file);
+  // 只从固定的规则手册读取，不把台账的 evidenceRef 当作可访问的文件路径。
+  if (!fs.existsSync(rulebook)) return false;
+  const key = `WBR-MAP-002;${record.auditRef};priceLayers=1;dpsDelta=0`;
+  return record.auditRef === `weapon:${record.itemName}:${record.profileKey}` &&
+    fs.readFileSync(rulebook, "utf8").includes("`" + key + "`");
+}
+
+/** 两种金币定价均核验货位、仅购买来源及现价。DPS 加权单独按台账预算核算。 */
+function validateGoldPriceEvidence(
   itemName: string,
   record: WeaponBalanceAuditRecord,
   index: WeaponAcquisitionIndex,
   context: WeaponPriceEvidenceContext | undefined,
-  delta: number,
-  evidenceRef: string | undefined,
+  entry: WeaponBalanceAuditRecord["budgetBreakdown"][number],
   issuePath: string,
   issues: WeaponBalanceEvidenceIssue[]
 ): void {
@@ -699,10 +710,16 @@ function validateHighPriceEvidence(
     ["WBR-PRICE-002", "pricing.priceRatio"],
     ["WBR-PRICE-003", "pricing.priceLayers"]
   ];
-  if (record.priceLayers !== 1 || delta !== 1 || requiredRules.some(([id, target]) =>
+  const { evidenceRef } = entry;
+  const independent = entry.code === "acquisition.gold-standard";
+  const mapped = independent
+    ? hasIndependentGoldPrice(record) && hasPublishedGoldMapping(index.repositoryRoot, record)
+    : entry.code === "acquisition.high-price" && entry.delta === 1;
+  if (record.priceLayers !== 1 || !mapped ||
+      requiredRules.some(([id, target]) =>
     !record.ruleRefs.some((ref) => ref.id === id && ref.target === target))) {
     addError(issues, "high_price_mapping_unverified", issuePath,
-      "gold high-price +1 requires independent priceLayers=1 and explicit mapping/price rule references");
+      "gold pricing requires priceLayers=1 and explicit mapping/price rule references");
     return;
   }
 
@@ -713,9 +730,9 @@ function validateHighPriceEvidence(
   if ((index.craftingFilesByItem.get(itemName)?.length ?? 0) > 0 ||
       (index.kshopFilesByItem.get(itemName)?.length ?? 0) > 0) {
     addError(issues, "high_price_other_acquisition", issuePath,
-      `${itemName} also has crafting or K-point acquisition; gold-only +1 cannot be confirmed`);
+      `${itemName} also has crafting or K-point acquisition; gold-only pricing cannot be confirmed`);
   }
-  const unreviewed = findUnreviewedItemReferences(index, itemName);
+  const unreviewed = findUnreviewedItemReferences(index, itemName, independent);
   if (unreviewed.length > 0) {
     addError(issues, "high_price_unreviewed_acquisition", issuePath,
       `review named references outside the weapon definition and gold shops: ${unreviewed.join(", ")}`);
@@ -751,7 +768,7 @@ function validateHighPriceEvidence(
  * 不因它看似 NPC 预装就自动放行。动态拼接/通用随机池仍须规则证据说明。
  */
 function findUnreviewedItemReferences(
-  index: WeaponAcquisitionIndex, itemName: string
+  index: WeaponAcquisitionIndex, itemName: string, independent: boolean
 ): string[] {
   const { repositoryRoot } = index;
   const reviewed = new Set([
@@ -783,7 +800,13 @@ function findUnreviewedItemReferences(
         // 钛合金QJZ171 与 QJZ171 是独立物品，不能用子串把变体行为记到原枪名下。
         const focusedTest = relative.startsWith("scripts/类定义/") &&
           /(?:^|\/)[^/]+Test\.as$/.test(relative);
-        if (!focusedTest && quotedItemName.test(source)) matches.push(relative);
+        // 已复核的炮塔持枪音效身份比较。只排除这一对声明和读取，新增引用仍须复核。
+        if (independent && itemName === "混沌使者" && relative === "scripts/类定义/CfxAncientTurretPatch.as") {
+          const other = source
+            .replace(/^\s*static var CHAOS:String = "混沌使者";\s*$/m, "")
+            .replace(/^\s*return nm == CfxAncientTurretPatch\.CHAOS \|\| dr == "枪-长枪-混沌使者";\s*$/m, "");
+          if (quotedItemName.test(other) || /\bCHAOS\b/.test(other)) matches.push(relative);
+        } else if (!focusedTest && quotedItemName.test(source)) matches.push(relative);
         continue;
       }
       const parsed: unknown = ext === ".json" ? JSON.parse(source) : xmlParser.parse(source);

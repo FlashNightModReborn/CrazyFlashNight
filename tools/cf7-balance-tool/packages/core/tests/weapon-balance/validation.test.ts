@@ -322,6 +322,31 @@ describe("validateWeaponBalanceRecord strict v1", () => {
     );
   });
 
+  it("keeps an independently documented gold price layer separate from zero DPS delta", () => {
+    const fixture = createFixture();
+    const { audit } = fixture;
+    audit.priceLayers = 1;
+    const shelf = "data/shops/npcs/shop.json#测试手枪";
+    for (const [id, target] of [
+      ["WBR-MAP-001", "pricing.layerDomains"], ["WBR-PL-001", "pricing.priceLayers"],
+      ["WBR-PL-003", "pricing.priceLayers"], ["WBR-PRICE-001", "pricing.goldPrice"],
+      ["WBR-PRICE-002", "pricing.priceRatio"], ["WBR-PRICE-003", "pricing.priceLayers"]
+    ] as const) audit.ruleRefs.push({ id, target, evidenceRef: shelf });
+    const mapping = `tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-MAP-002;${audit.auditRef};priceLayers=1;dpsDelta=0`;
+    const ref = { id: "WBR-MAP-002", target: "pricing.priceLayers", evidenceRef: mapping } as const;
+    audit.ruleRefs.push(ref);
+    expect(validateFixture(fixture).valid).toBe(true);
+    const codes = () => validateFixture(fixture).issues.map(i => i.code);
+    audit.budgetBreakdown[0]!.delta = 1;
+    expect(codes()).toContain("price_layers_unsubstantiated");
+    audit.budgetBreakdown[0]!.delta = 0;
+    audit.ruleRefs.pop();
+    audit.ruleRefs.push({ ...ref, evidenceRef: mapping.replace("测试手枪", "其他物品") });
+    expect(codes()).toContain("price_layers_unsubstantiated");
+    audit.ruleRefs.pop();
+    expect(codes()).toContain("price_layers_unsubstantiated");
+  });
+
   it("enforces strict delta bounds on acquisition codes and priceLayers isolation", () => {
     const goldFake = createFixture("confirmed");
     goldFake.audit.weightLayers = 6;

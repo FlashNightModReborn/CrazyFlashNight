@@ -2221,10 +2221,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="70" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="70" duration="22" keyMode="9728" soundEffect="custom" soundName="sound/sound146.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="70" duration="22" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("子弹上膛.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

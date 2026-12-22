@@ -9404,10 +9404,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="221" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="221" duration="21" keyMode="9728" soundName="黑铁精英敌人/游侠/sound591.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="221" duration="21" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0908.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9417,10 +9417,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="98" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="98" duration="135" keyMode="9728" soundName="黑铁精英敌人/黑铁武士/动作/sound236.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="98" duration="135" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0296.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

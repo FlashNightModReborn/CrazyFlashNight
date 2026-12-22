@@ -646,6 +646,45 @@ class org.flashNight.neur.Server.AgentHarnessService {
             sendResponse(reqId, "world_act", true, "", { act:act, sample:sample, frame:now });
             return;
         }
+        if (act == "retained_cache") {
+            var cacheOrigin:String = _boundSlot;
+            var cacheRun:Object = _root._saveExt.bookRun;
+            if (!isActive() || cacheOrigin.indexOf("cf7_agent_") !== 0 || params.expectedSlot !== cacheOrigin
+                    || params.currentSlot !== _root.savePath || (_root.savePath !== cacheOrigin &&
+                        (cacheRun == null || cacheRun.originSlot !== cacheOrigin || cacheRun.slot !== _root.savePath
+                        || cacheRun.bookId !== "cf6-sting" || cacheRun.outcome !== "active"))
+                    || (params.enabled !== undefined && (typeof params.enabled !== "boolean"
+                        || !org.flashNight.arki.scene.StaticForegroundCache.setForProbe(params.enabled, cacheOrigin)))) {
+                sendResponse(reqId, "world_act", false, "foreground_probe_rejected", null);
+                return;
+            }
+            var cacheWorld:MovieClip = _root.gameworld;
+            var cacheSession:Object = cacheWorld.__cf6Mechanism;
+            var cacheReport:Object = org.flashNight.arki.scene.StaticForegroundCache.status();
+            cacheReport.frame = now;
+            cacheReport.ms = getTimer();
+            cacheReport.scene = cacheWorld.场景名;
+            cacheReport.map = cacheSession.mapId;
+            cacheReport.clips = [];
+            if (cacheSession.layers instanceof Array && cacheSession.layers.length <= 256) {
+                for (var ci:Number = 0; ci < cacheSession.layers.length; ci++) {
+                    var layer:Object = cacheSession.layers[ci];
+                    if (layer.spec.role === "foreground") cacheReport.clips.push(
+                        org.flashNight.arki.scene.StaticForegroundCache.inspectClip(layer.holder.art));
+                }
+            } else if (params.instances instanceof Array && params.instances.length <= 16) {
+                // Read only direct authored children. Never use a caller-supplied path or change eligibility.
+                for (var bi:Number = 0; bi < params.instances.length; bi++) {
+                    var itemName:String = params.instances[bi];
+                    if (typeof itemName !== "string" || itemName.length > 96 || itemName.charAt(0) === "_") continue;
+                    var itemClip:MovieClip = cacheWorld[itemName];
+                    if (typeof itemClip === "movieclip" && itemClip._parent === cacheWorld && itemClip._name === itemName)
+                        cacheReport.clips.push(org.flashNight.arki.scene.StaticForegroundCache.inspectClip(itemClip));
+                }
+            }
+            sendResponse(reqId, "world_act", true, "", cacheReport);
+            return;
+        }
         if (act == "configure_book_debug") {
             var debugSeed:Number = Number(params.seed);
             var startMap:Number = Number(params.startMap);

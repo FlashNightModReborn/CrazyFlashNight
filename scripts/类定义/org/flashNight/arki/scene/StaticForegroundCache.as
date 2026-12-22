@@ -15,10 +15,29 @@ class org.flashNight.arki.scene.StaticForegroundCache {
     private static var restored:Number = 0;
     private static var rejected:Number = 0;
 
-    /** Existing #set:cheatFlags.retainedForegroundCache=true is the game switch. */
+    // BookRun swaps savePath. A prefix on its own cannot prove a derived slot.
+    private static var probeRun:Object;
+    private static var probeOrigin:String;
+    private static function ownedBook(run:Object, origin:String):Boolean {
+        return _root._agentHarnessActive === true && typeof origin === "string" && origin.indexOf("cf7_agent_") === 0
+            && run != null && run === _root._saveExt.bookRun && run.originSlot === origin
+            && run.bookId === "cf6-sting" && (run.routeId === "historical" || run.routeId === "type61")
+            && run.outcome === "active" && typeof run.slot === "string" && run.slot.indexOf("bookrun_") === 0
+            && run.slot === _root.savePath;
+    }
     private static function requested():Boolean {
-        return _root.cheatFlags.retainedForegroundCache === true
-            && typeof _root.savePath === "string" && _root.savePath.indexOf("cf7_agent_") === 0;
+        if (_root.cheatFlags.retainedForegroundCache !== true) return false;
+        if (probeRun != null) return ownedBook(probeRun, probeOrigin);
+        return typeof _root.savePath === "string" && _root.savePath.indexOf("cf7_agent_") === 0;
+    }
+    /** Only the bound harness may explicitly opt in after entering a book. */
+    public static function setForProbe(value:Boolean, origin:String):Boolean {
+        if (_root._agentHarnessActive !== true || typeof origin !== "string" || origin.indexOf("cf7_agent_") !== 0) return false;
+        var run:Object = _root._saveExt.bookRun;
+        if (_root.savePath !== origin && !ownedBook(run, origin)) return false;
+        if (value && _root.savePath !== origin) { probeRun = run; probeOrigin = origin; }
+        setEnabled(value);
+        return enabled === value;
     }
     public static function setEnabled(value:Boolean):Void {
         if (value !== true) {
@@ -31,6 +50,8 @@ class org.flashNight.arki.scene.StaticForegroundCache {
         update();
     }
     private static function disable():Void {
+        if (probeRun != null && _root.cheatFlags !== undefined) _root.cheatFlags.retainedForegroundCache = false;
+        probeRun = undefined; probeOrigin = undefined;
         enabled = false; request = undefined; attempted = false; failure = "";
         if (leases !== undefined) for (var i:Number = 0; i < leases.length; i++) release(leases[i]);
         leases = undefined; cursor = 0; hasWork = false;
@@ -39,7 +60,8 @@ class org.flashNight.arki.scene.StaticForegroundCache {
         attempted = true;
         var ticket:Object = {};
         request = ticket;
-        var loader:BaseJSONLoader = new BaseJSONLoader("data/environment/foreground/retained-cache.json", "LiteJSON");
+        // declarationEvidence.statement contains escaped quotes. LiteJSON does not unescape them.
+        var loader:BaseJSONLoader = new BaseJSONLoader("data/environment/foreground/retained-cache.json", "JSON");
         loader.load(loadedCallback(ticket), failedCallback(ticket));
     }
     private static function loadedCallback(ticket:Object):Function {
@@ -138,6 +160,10 @@ class org.flashNight.arki.scene.StaticForegroundCache {
         }
         return true;
     }
+    // The JSON and book readers may round a decimal differently (e.g. 128/75).
+    private static function sameNumber(value:Number, expected:Number):Boolean {
+        return typeof value === "number" && Math.abs(value - expected) < 0.000000001;
+    }
     private static function close(value:Number, expected:Number):Boolean {
         return typeof value === "number" && isFinite(value) && Math.abs(value - expected) < 0.06;
     }
@@ -201,8 +227,8 @@ class org.flashNight.arki.scene.StaticForegroundCache {
         var p:Object = row.spec;
         return fields(p, "|id|role|url|x|y|width|height|depth|") && p.role === "foreground"
             && p.id === c.layerId && p.url === c.url && p.depth === c.sourceDepth
-            && s.runIdentity.routeId === c.route && s.mapId === c.map && s.assetScale === c.matrix[0]
-            && p.x === c.holder[0] && p.y === c.holder[1]
+            && s.runIdentity.routeId === c.route && s.mapId === c.map && sameNumber(s.assetScale, c.matrix[0])
+            && sameNumber(p.x, c.holder[0]) && sameNumber(p.y, c.holder[1])
             && mc === row.holder.art && mc._parent === row.holder && row.holder._parent === s.world.效果
             && close(row.holder._x, c.holder[0]) && close(row.holder._y, c.holder[1])
             && close(row.holder._xscale, 100) && close(row.holder._yscale, 100) && close(row.holder._rotation, 0);
@@ -288,6 +314,15 @@ class org.flashNight.arki.scene.StaticForegroundCache {
             if (live(ticket)) cursor++;
             else { release(ticket); leases.splice(cursor, 1); }
         }
+    }
+    /** Bounded, read-only inspection. Never called by the scene loop. */
+    public static function inspectClip(mc:MovieClip):Object {
+        if (mc == null) return {present:false};
+        var t:Object = mc.__staticForegroundCacheLease;
+        return {present:true, name:mc._name, depth:mc.getDepth(), policy:mc.__dmOwner.policy,
+            declared:mc.__worldDepthDeclaration.policy, placed:mc.__dmOwner.intent.ready,
+            x:mc._x, y:mc._y, sx:mc._xscale, sy:mc._yscale, ready:ready(mc), fits:withinBudget(mc),
+            cache:mc.cacheAsBitmap === true, leased:t != null, id:t.spec.id};
     }
     public static function status():Object {
         return {enabled:enabled, loading:request !== undefined, ready:definition !== undefined,

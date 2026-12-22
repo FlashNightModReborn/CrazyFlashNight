@@ -25294,10 +25294,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="105" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="105" duration="70" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound361.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="105" duration="70" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -606,10 +606,10 @@
         </DOMLayer>
         <DOMLayer name="Sound Layer 61" color="#4FFFFF" autoNamed="false">
           <frames>
-            <DOMFrame index="0" duration="33" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="0" duration="33" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

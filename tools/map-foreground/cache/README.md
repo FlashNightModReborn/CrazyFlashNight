@@ -17,7 +17,7 @@ CF6 第一份 SVG 使用 A03 作为已审计几何真源；A04/A05 复用同一 
 
 ## 实际开关
 
-在现有作弊码输入入口执行：
+普通隔离槽可在现有作弊码输入入口执行以下两条命令。
 
 ```text
 #set:cheatFlags.retainedForegroundCache=true
@@ -26,11 +26,15 @@ CF6 第一份 SVG 使用 A03 作为已审计几何真源；A04/A05 复用同一 
 
 开关仅在已经通过现有隔离启动/测试流程使用 `cf7_agent_` 前缀存档槽的会话生效。不要通过改 `_root.savePath` 把正在使用的真实存档会话伪装成隔离环境。`cheatFlags` 是已有的内存容器，不新增持久化设置或 `_root` 测试命令。
 
-启动和普通档默认关闭。关闭态的 update 路径只有 SceneManager 的两项 guard 读取；既有 loaded/finalize/teardown hook 有固定调用成本，teardown 在普通身份对象上写一枚本模块封存标记，没有配置请求、对象扫描、轮询、计时器或新 MovieClip 时钟。有效开关首次开启时，`BaseJSONLoader` 异步加载 JSON；配置未就绪或失败期间维持原矢量层。一次失败不会每帧重试，需要显式关/开重试。已加载的有效配置在本进程内复用；改 JSON 后重启隔离内容副本。
+进入《毒刺行动》时，当前档会切换到派生的 `bookrun_` 槽。先在隔离候选中启用 `CF7_AGENT_TEST_ASSIST=1`，由已绑定的 AgentHarness 使用 `world_act` 的 `retained_cache` 动作。`expectedSlot` 为原测试槽，`currentSlot` 必须是读回并核对来源后的当前槽。传入布尔 `enabled` 切换，省略时只读。控制器拒绝普通运行时、未授权助测和错槽。AS2 再核对来源、路线、活动状态和当前运行对象，离开书或断开绑定即回收该次授权。不要为测试修改存档路径。
+
+回执中 `active` 为仍在管理的实例数，`clips` 给出实例深度、策略、缓存和所属记录。CF6 自动读前景层。普通地图可用 `instances` 指定至多 16 个直接子实例，含负对照。读回名单不参与准入。军阀门口应检查左右沙袋 1、2、3 共六个实例，只有 2 和 3 可以命中。切换前后应同时复查深度、旧值和 `accepted/restored`。`nativeTakeovers` 始终为 0。
+
+启动和普通档默认关闭。关闭态的 update 路径只有 SceneManager 的两项 guard 读取；既有 loaded/finalize/teardown hook 有固定调用成本，teardown 在普通身份对象上写一枚本模块封存标记，没有配置请求、对象扫描、轮询、计时器或新 MovieClip 时钟。有效开关首次开启时，`BaseJSONLoader` 使用完整 `JSON` 解析器异步加载。沙袋声明含转义引号，`LiteJSON` 会破坏该配置。配置未就绪或失败期间维持原矢量层。一次失败不会每帧重试，需要显式关/开重试。已加载的有效配置在本进程内复用；改 JSON 后重启隔离内容副本。
 
 `#set` 改 flag 后，由下一次现有 `SceneManager.update()` 完成启停。当前 `ServerManager` 的 `frameUpdate` 和 `通信_fs_帧计时器.as` 的 SceneManager 调用在游戏逻辑暂停期间仍运行，所以普通游戏暂停中下一 Flash 帧会恢复旧缓存值；如果 Flash 播放器本身完全停帧，恢复要等它继续更新。组件调用 `StaticForegroundCache.setEnabled(false)` 会同步恢复，不依赖下一帧。
 
-要在真实游戏启用，隔离内容副本必须带本次更新后的 AS2 模块，以及 `data/environment/foreground/retained-cache.json` 和原有地图资源。这里没有发布 SWF，也没有把新增 JSON 塞入 C#/Host 构建。`config/build/runtime-inputs.v2.json` 的 native payload 不覆盖这份 AS2 游戏数据文件，不能把 Host 重建当成安装此配置的步骤。
+要在真实游戏启用，隔离内容副本必须带本次更新后的 AS2 模块，以及 `data/environment/foreground/retained-cache.json` 和原有地图资源。三包须从同一份源码成套发布。`config/build/runtime-inputs.v2.json` 的 native payload 不覆盖这份 AS2 游戏数据文件，不能把 Host 重建当成安装此配置的步骤。
 
 ## 准入和生命周期
 

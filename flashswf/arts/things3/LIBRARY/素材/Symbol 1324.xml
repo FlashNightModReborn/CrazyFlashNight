@@ -13236,10 +13236,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="103" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="103" duration="181" keyMode="9728" soundName="音效/sound233.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="103" duration="181" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("键盘武器展开音.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -30208,12 +30208,10 @@ gotoAndPlay(_parent.近战招式);
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="102" duration="107" keyMode="9728" soundEffect="custom" soundName="soundland.wav" outPoint44="109561" soundZoomLevel="2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-                <SoundEnvelopePoint mark44="16900" level0="32768" level1="32768"/>
-                <SoundEnvelopePoint mark44="31600" level0="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="102" duration="107" keyMode="9728" soundZoomLevel="2">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化扑倒.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

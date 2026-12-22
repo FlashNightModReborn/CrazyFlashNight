@@ -18333,10 +18333,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="70" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="70" duration="188" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="70" duration="188" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -18346,10 +18346,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="74" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="74" duration="184" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="74" duration="184" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -18359,10 +18359,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="77" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="77" duration="181" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="77" duration="181" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -18372,10 +18372,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="81" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="81" duration="177" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="81" duration="177" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -18385,10 +18385,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="85" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="85" duration="173" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="85" duration="173" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -18398,10 +18398,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="89" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="89" duration="169" keyMode="9728" soundName="音效/sound878.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="89" duration="169" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound4274.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
