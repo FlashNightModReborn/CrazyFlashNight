@@ -502,6 +502,124 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
                              up != 0 ? -up : down, false, direction);
     }
 
+    /**
+     * 敌人时间轴每次进入动作时取得独立租约；不改变旧玩家追踪锁。
+     * MovieClip 引用可能在同名重建后重绑，普通 owner 对象和捕获的 UID 才是身份。
+     */
+    public static function beginEnemyAction(action:MovieClip):Object {
+        if (!action) return undefined;
+        var previous:Object = action.enemyMotionOwner;
+        if (previous != undefined) previous.active = false;
+        var world:MovieClip = _root.gameworld;
+        var unit:MovieClip = action._parent;
+        if (!world || !unit || unit._parent !== world || world[unit._name] !== unit
+                || unit[action._name] !== action || !finite(unit.hp) || !(unit.hp > 0)
+                || !finite(unit._y)) return undefined;
+        var owner:Object = {action:action, actorName:unit._name, actionName:action._name,
+            worldUID:targetID(world), actorUID:targetID(unit), actionUID:targetID(action),
+            state:unit.状态, active:true, busy:false};
+        owner.selectedName = unit.攻击目标;
+        owner.selectedUID = targetID(world[unit.攻击目标]);
+        action.enemyMotionOwner = owner;
+        return owner;
+    }
+
+    public static function isEnemyActionCurrent(action:MovieClip, owner:Object):Boolean {
+        if (!action || owner == undefined || owner.active !== true
+                || action.enemyMotionOwner !== owner) return false;
+        var world:MovieClip = _root.gameworld;
+        var unit:MovieClip = action._parent;
+        return world != null && unit != null
+            && finite(owner.worldUID) && world.__dictUID === owner.worldUID
+            && finite(owner.actorUID) && unit.__dictUID === owner.actorUID
+            && finite(owner.actionUID) && action.__dictUID === owner.actionUID
+            && unit._parent === world && world[owner.actorName] === unit
+            && unit[owner.actionName] === action && unit.状态 === owner.state
+            && finite(unit.hp) && unit.hp > 0 && finite(unit._y);
+    }
+
+    public static function endEnemyAction(action:MovieClip, owner:Object):Void {
+        // 旧动作只撤销自己的租约，不清刚体、浮空、击退或其他动作的状态。
+        if (owner == undefined) return;
+        owner.active = false;
+        if (action.enemyMotionOwner === owner) delete action.enemyMotionOwner;
+    }
+
+    private static function isEnemyRequestCurrent(owner:Object):Boolean {
+        var action:MovieClip = owner.action;
+        if (owner.busy !== true || _root.暂停 === true || !isEnemyActionCurrent(action, owner)) return false;
+        var unit:MovieClip = action._parent;
+        var target:MovieClip = _root.gameworld[owner.targetName];
+        return unit.攻击目标 === owner.targetName && target != null && target !== unit
+            && target._parent === _root.gameworld && target.__dictUID === owner.targetUID
+            && _root.collisionLayer.__dictUID === owner.collisionUID
+            && finite(target.hp) && target.hp > 0
+            && target._x === owner.targetX && target.Z轴坐标 === owner.targetZ
+            && unit._x === owner.startX && unit.Z轴坐标 === owner.startZ && unit._y === owner.startY
+            && unit.方向 === owner.direction && unit.浮空 === owner.air
+            && unit.飞行浮空 === owner.flying
+            && (!owner.air || unit.起始Y === owner.airStartY);
+    }
+
+    /**
+     * 旧敌人追踪：保留面向、每段当前目标和 Z→X 路径；落在目标前 keep 距离。
+     * 同步 load 请求不排队。路径/身份失败只取消该次位移，原攻击时间轴继续。
+     * 每动作一个 owner，段内复用标量字段；普通移动、玩家 followAxes 不走此入口。
+     */
+    public static function followEnemyAxes(action:MovieClip, keep:Number, owner:Object):Boolean {
+        if (!isEnemyActionCurrent(action, owner) || owner.busy === true || _root.暂停 === true) return false;
+        var unit:MovieClip = action._parent;
+        if (!finite(keep) || keep < 0 || (unit.方向 !== "左" && unit.方向 !== "右")) return false;
+        // 在任何 hitTest 前捕获请求身份和起点；采样中发生替换/受击时拒绝旧请求。
+        var target:MovieClip = _root.gameworld[unit.攻击目标];
+        if (!target || target === unit || target._parent !== _root.gameworld
+                || _root.gameworld[target._name] !== target || !finite(target.hp) || !(target.hp > 0)
+                || !finite(target._x) || !finite(target.Z轴坐标) || !finite(target._y)) return false;
+        var selectedUID:Number = targetID(target);
+        // 名称未变不是重新选敌的凭据；同名换形/重建不能继承旧动作的追踪权。
+        if (unit.攻击目标 === owner.selectedName && selectedUID !== owner.selectedUID) {
+            owner.reason = "target-replaced";
+            return false;
+        }
+        owner.selectedName = unit.攻击目标;
+        owner.selectedUID = selectedUID;
+        owner.targetName = unit.攻击目标;
+        owner.targetUID = selectedUID;
+        owner.targetX = target._x;
+        owner.targetZ = target.Z轴坐标;
+        owner.startX = unit._x;
+        owner.startZ = unit.Z轴坐标;
+        owner.startY = unit._y;
+        owner.direction = unit.方向;
+        owner.air = unit.浮空;
+        owner.flying = unit.飞行浮空;
+        owner.airStartY = unit.起始Y;
+        owner.busy = true;
+        var layer:MovieClip = _root.collisionLayer;
+        owner.collisionUID = targetID(layer);
+        var revision:Number = _global.org.flashNight.arki.collision.CollisionLayerRenderer.revision;
+        var facing:Number = owner.direction === "右" ? 1 : -1;
+        var dx:Number = owner.targetX - owner.startX - facing * keep;
+        var dz:Number = owner.targetZ - owner.startZ;
+        var accepted:Boolean = false;
+        if (CombatMotionTelemetry.enemyObserverEnabled) CombatMotionTelemetry.observeEnemyMotion("before", action, owner, undefined);
+        if (!openPoint(owner.startX, owner.startZ)) {
+            owner.reason = "invalid-origin";
+        } else if (!openPoint(owner.targetX, owner.targetZ)) {
+            owner.reason = "invalid-target";
+        } else if (layer !== _root.collisionLayer
+                || revision !== _global.org.flashNight.arki.collision.CollisionLayerRenderer.revision
+                || !isEnemyRequestCurrent(owner)) {
+            owner.reason = "request-changed";
+        } else {
+            accepted = tryCommitAxes(unit, dx, dz, false, undefined, owner);
+            owner.reason = accepted ? "ok" : "path-budget-or-request-rejected";
+        }
+        owner.busy = false;
+        if (CombatMotionTelemetry.enemyObserverEnabled) CombatMotionTelemetry.observeEnemyMotion("after", action, owner, accepted);
+        return accepted;
+    }
+
     public static function followAxes(action:MovieClip, keep:Number, minX:Number,
             maxX:Number, maxZ:Number, owner:Number):Boolean {
         // 瞬时 load 调用同步消费。跨帧调用显式传入元件放置时保存的编号。
@@ -537,7 +655,7 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
     }
 
     private static function tryCommitAxes(unit:MovieClip, dx:Number, dz:Number,
-            xFirst:Boolean, direction:String):Boolean {
+            xFirst:Boolean, direction:String, enemyRequest:Object):Boolean {
         var x:Number = unit._x;
         var z:Number = unit.Z轴坐标;
         var y:Number = unit._y + dz;
@@ -563,6 +681,7 @@ class org.flashNight.arki.spatial.move.GroundTargetMotion {
         if ((midX != x || midZ != z) && !openSegment(x, z, midX, midZ)) return false;
         if ((endX != midX || endZ != midZ) && !openSegment(midX, midZ, endX, endZ)) return false;
         if (layer !== _root.collisionLayer || revision !== _global.org.flashNight.arki.collision.CollisionLayerRenderer.revision) return false;
+        if (enemyRequest !== undefined && !isEnemyRequestCurrent(enemyRequest)) return false;
 
         if (direction !== undefined) unit.方向改变(direction);
         if (dx != 0) unit._x = endX;

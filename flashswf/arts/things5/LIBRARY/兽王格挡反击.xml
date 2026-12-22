@@ -24,7 +24,8 @@
             </DOMFrame>
             <DOMFrame index="81" duration="21" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 
 ]]></script>
               </Actionscript>
@@ -36,7 +37,7 @@
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[攻击时移动 = _root.敌人二级函数.攻击时移动;
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.beginEnemyAction(this);
 攻击时四向移动 = _root.敌人二级函数.攻击时四向移动;]]></script>
               </Actionscript>
               <elements/>
@@ -52,7 +53,8 @@
                 <script><![CDATA[_parent.无敌 = false;
 if (_parent.受击招式 == "格挡")
 {
-	_parent.动画完毕();
+	_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 }]]></script>
               </Actionscript>
               <elements/>
@@ -4383,20 +4385,8 @@ onClipEvent (load) {
                     <Point/>
                   </transformationPoint>
                   <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
+                    <script><![CDATA[onClipEvent(load){
+   _global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(_parent,160,_parent.enemyMotionOwner);
 }
 ]]></script>
                   </Actionscript>
@@ -4464,20 +4454,8 @@ onClipEvent(load){
                     <Point/>
                   </transformationPoint>
                   <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
+                    <script><![CDATA[onClipEvent(load){
+   _global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(_parent,160,_parent.enemyMotionOwner);
 }
 ]]></script>
                   </Actionscript>
