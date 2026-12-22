@@ -9,16 +9,29 @@ on:
       - 'tools/map-foreground/**'
       - 'tools/fontctl/lib/xml.js'
       - 'tools/test-map-foreground-bridge.js'
+      - 'tools/cf6-map-runtime/Cf6MapMechanism.as.txt'
+      - 'tools/asloader-modules.json'
+      - 'scripts/asLoaderModuleRoots/shared.as'
+      - 'scripts/run-static-foreground-cache-tests.ps1'
+      - 'scripts/test-runners/static-foreground-cache/**'
       - 'data/environment/foreground/**'
       - 'data/stages/**'
       - 'flashswf/backgrounds/cf6/*_foreground.swf'
       - 'flashswf/arts/new/Codex素材源稿/CF6地图/**/parts/foreground-*.svg'
+      - 'flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml'
+      - 'flashswf/levels/地图-军阀基地/LIBRARY/素材/沙袋*.xml'
       - 'launcher/src/Guardian/WorldCompositor/MapForeground*.cs'
       - 'launcher/src/Guardian/WorldCompositor/MapPerformance*.cs'
       - 'launcher/src/Guardian/WorldCompositor/WorldCompositorController.Foreground.cs'
       - 'launcher/tests/MapForeground.Portable/**'
+      - 'launcher/Directory.Packages.props'
       - 'scripts/类定义/org/flashNight/arki/scene/StageManager.as'
       - 'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
+      - 'scripts/类定义/org/flashNight/arki/scene/SceneManager.as'
+      - 'scripts/类定义/org/flashNight/arki/scene/Cf6MapMechanism.as'
+      - 'scripts/类定义/org/flashNight/arki/scene/StaticForegroundCache*.as'
+      - 'scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as'
+      - 'scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as'
       - 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge*.as'
       - 'scripts/run-world-lighting-tests.ps1'
       - 'global.json'
@@ -52,17 +65,32 @@ jobs:
             /tools/map-foreground/
             /tools/fontctl/lib/xml.js
             /tools/test-map-foreground-bridge.js
+            /tools/cf6-map-runtime/Cf6MapMechanism.as.txt
+            /tools/asloader-modules.json
             /data/environment/foreground/
             /data/stages/**/*.xml
             /data/stages/books/*.runtime.json
             /flashswf/backgrounds/cf6/*_foreground.swf
             /flashswf/arts/new/Codex素材源稿/CF6地图/**/parts/foreground-*.svg
+            /flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml
+            /flashswf/levels/地图-军阀基地/LIBRARY/素材/沙袋堆.xml
+            /flashswf/levels/地图-军阀基地/LIBRARY/素材/沙袋.xml
             /launcher/tests/MapForeground.Portable/
+            /launcher/Directory.Packages.props
             /launcher/src/Guardian/WorldCompositor/MapForegroundCatalog.cs
             /launcher/src/Guardian/WorldCompositor/MapPerformance.cs
             /launcher/src/Guardian/WorldCompositor/MapPerformance.Concert.cs
             /scripts/类定义/org/flashNight/arki/scene/StageManager.as
             /scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as
+            /scripts/类定义/org/flashNight/arki/scene/SceneManager.as
+            /scripts/类定义/org/flashNight/arki/scene/Cf6MapMechanism.as
+            /scripts/类定义/org/flashNight/arki/scene/StaticForegroundCache*.as
+            /scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as
+            /scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as
+            /scripts/引擎/引擎_aka_作弊码.as
+            /scripts/asLoaderModuleRoots/shared.as
+            /scripts/run-static-foreground-cache-tests.ps1
+            /scripts/test-runners/static-foreground-cache/
             /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as
             /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridgeTest.as
             /scripts/run-world-lighting-tests.ps1
@@ -96,6 +124,17 @@ jobs:
         shell: bash
         run: |
           node tools/test-map-foreground-bridge.js | tee tmp/issue538-tests/bridge.log
+      - name: Verify isolated retained-cache admission and real AS2 source
+        shell: bash
+        run: |
+          node tools/map-foreground/cache/check.cjs --check | tee tmp/issue538-tests/retained-cache-admission.json
+          node --test tools/map-foreground/cache/test.cjs tools/map-foreground/test-retained-order.cjs | tee tmp/issue538-tests/retained-cache.log
+      - name: Check inventory parsers and consumer guards
+        shell: bash
+        # Fixture tests are deliberately not called a full-repository inventory.
+        # The reproducible full scan reads an immutable complete Git tree.
+        run: |
+          python3 -B -m unittest discover -s tools/map-foreground/inventory -p 'test_*.py' -v 2>&1 | tee tmp/issue538-tests/inventory-unit.log
       - name: Execute production C# catalog and quad generation
         shell: bash
         run: |
