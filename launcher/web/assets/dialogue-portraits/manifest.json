@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dialogue-portraits-v2",
-  "generatedAt": "2026-12-23T00:54:49+0800",
+  "generatedAt": "2026-12-23T01:51:08+0800",
   "zoom": 2,
   "baseSize": {
     "width": 2048,
@@ -4265,36 +4265,22 @@
         "LADY"
       ],
       "source": "external-swf",
-      "sourcePath": "flashswf/portraits/lady.swf",
-      "sourceKey": "敌人-Lady",
-      "coordinateSpace": "stage",
-      "acceptedSource": {
-        "kind": "accepted-enemy-portrait",
-        "manifest": "launcher/web/assets/enemy-portraits/manifest.json",
-        "manifestSha256": "8662fa6a7890af56dca6722e2973d94e3947fcb772b1e05d8405a7bc1a3d58ce",
-        "variant": "default",
-        "png": "assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
-        "pngSha256": "0efa57dca380152c4fdbc141215b670025ab421f6896ee0222c77b5a2238ac7d",
-        "stagePlacement": {
-          "x": 278,
-          "y": 324
-        }
-      },
+      "sourcePath": "flashswf/portraits/Lady.swf",
       "defaultExpression": "普通",
       "expressions": {
         "普通": {
-          "uri": "external/p_lady/e_7cda072d452b.webp",
-          "width": 2048,
-          "height": 1152,
-          "frame": null,
-          "sha256": "4be7f4ab86499232735d15c9ad6d29eab7146857a04c9992c588495512bf48fa",
-          "bytes": 101508,
+          "uri": "external/p_fc40dd4181e6/e_7cda072d452b.webp",
+          "width": 1100,
+          "height": 800,
+          "frame": 1,
+          "sha256": "2f900293016451e9941f3df6b22ee4b9c59ccde9e36e8610ca31e8bf39751a1c",
+          "bytes": 118286,
           "format": "webp",
           "bounds": {
-            "x": 278,
-            "y": 324,
-            "width": 464,
-            "height": 512
+            "x": 265,
+            "y": 233,
+            "width": 440,
+            "height": 567
           }
         }
       }
@@ -4406,7 +4392,7 @@
   "generatorInputs": [
     {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "aa22e76e922604dd40e1126309363f7954a92e5684cd3edc6871295303f17d6a"
+      "sha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2"
     },
     {
       "path": "tools/dialogue_svg_fallback.py",

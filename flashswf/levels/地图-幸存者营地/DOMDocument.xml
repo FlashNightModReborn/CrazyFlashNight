@@ -3,6 +3,17 @@
           <DOMFolderItem name="button" itemID="659760e3-00000e95"/>
           <DOMFolderItem name="image" itemID="65976161-00000eac"/>
           <DOMFolderItem name="NPC" itemID="66a62697-00005e1f" isExpanded="true"/>
+          <DOMFolderItem name="NPC/NPC-Lady" itemID="6c540001-00000039"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材" itemID="6c540001-0000003a"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/0非战斗动画" itemID="6c540001-0000003b"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/EDAPT objects" itemID="6c540001-0000003c"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件" itemID="6c540001-0000003d"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材" itemID="6c540001-00000040"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材/基础元件" itemID="6c540001-00000041"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1" itemID="6c540001-00000042"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/武器素材" itemID="6c540001-0000003e"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰" itemID="6c540001-0000003f"/>
+          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/重复的素材" itemID="6c540001-00000043"/>
           <DOMFolderItem name="NPC/杰克霜精" itemID="66a62697-00005e20"/>
           <DOMFolderItem name="NPC/杰克霜精/零件" itemID="65f482a0-00001ef3"/>
           <DOMFolderItem name="NPC/人修罗" itemID="6a9d8c2d-00000d5b"/>
@@ -10,6 +21,8 @@
           <DOMFolderItem name="shape" itemID="6597616a-00000eb3"/>
           <DOMFolderItem name="sound" itemID="66055aed-000010ea"/>
           <DOMFolderItem name="sprite" itemID="65976153-00000ea6"/>
+          <DOMFolderItem name="UI重构" itemID="668a7e49-000018c6"/>
+          <DOMFolderItem name="UI重构/商店相关" itemID="668a7e49-000018c7"/>
           <DOMFolderItem name="动画" itemID="65f7e940-00000bc1"/>
           <DOMFolderItem name="新地图素材" itemID="65c7a080-00000f7d"/>
           <DOMFolderItem name="新地图素材/居合" itemID="65957bd7-00000748"/>
@@ -20,19 +33,6 @@
           <DOMFolderItem name="新地图素材/女仆黑/步枪/狙击步枪/Revision 4" itemID="6577c619-0000070b"/>
           <DOMFolderItem name="新地图素材/女仆黑/弹药" itemID="6577dc9d-00000575"/>
           <DOMFolderItem name="重复项目文件夹" itemID="66a62699-00005e3d"/>
-          <DOMFolderItem name="NPC/NPC-Lady" itemID="6c540001-00000039"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材" itemID="6c540001-0000003a"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/0非战斗动画" itemID="6c540001-0000003b"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/EDAPT objects" itemID="6c540001-0000003c"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件" itemID="6c540001-0000003d"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/武器素材" itemID="6c540001-0000003e"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰" itemID="6c540001-0000003f"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材" itemID="6c540001-00000040"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材/基础元件" itemID="6c540001-00000041"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1" itemID="6c540001-00000042"/>
-          <DOMFolderItem name="NPC/NPC-Lady/素材/人物的部件/重复的素材" itemID="6c540001-00000043"/>
-          <DOMFolderItem name="UI重构" itemID="668a7e49-000018c6"/>
-          <DOMFolderItem name="UI重构/商店相关" itemID="668a7e49-000018c7"/>
      </folders>
      <media>
           <DOMBitmapItem name="新地图素材/1 2 副本" itemID="488d9613-000005ff" sourceExternalFilepath="./LIBRARY/新地图素材/1 2 副本" allowSmoothing="true" originalCompressionType="lossless" quality="50" href="新地图素材/1 2 副本" bitmapDataHRef="M 7 1707581568.dat" frameRight="2500" frameBottom="2880"/>
@@ -49,6 +49,63 @@
           <Include href="button/Symbol 3042.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000e05" lastModified="1704196122"/>
           <Include href="button/Symbol 51651.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000b8f" lastModified="1704196122"/>
           <Include href="button/Symbol 51820.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000c70" lastModified="1704196122"/>
+          <Include href="button/Symbol 51923.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000d4d" lastModified="1704196122"/>
+          <Include href="NPC/NPC-Lady/NPC-Lady.xml" loadImmediate="false" itemID="6c540001-00000038" lastModified="1797957829"/>
+          <Include href="NPC/NPC-Lady/素材/0非战斗动画/待机动画.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000001" lastModified="1797957812"/>
+          <Include href="NPC/NPC-Lady/素材/EDAPT objects/Center Marker.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000002" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/EDAPT objects/Magnet Target.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000003" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/发尾.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000016" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1/右小腿.xml" loadImmediate="false" itemID="6c540001-0000001a" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1/左小腿.xml" loadImmediate="false" itemID="6c540001-0000001b" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/沙鹰.xml" loadImmediate="false" itemID="6c540001-00000025" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/上臂.xml" loadImmediate="false" itemID="6c540001-0000001c" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/头.xml" loadImmediate="false" itemID="6c540001-00000020" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/头1.xml" loadImmediate="false" itemID="6c540001-00000021" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/眼镜.xml" loadImmediate="false" itemID="6c540001-00000026" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/腰带.xml" loadImmediate="false" itemID="6c540001-00000027" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右臂下.xml" loadImmediate="false" itemID="6c540001-0000001e" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右边鞋子.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000001f" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右手.xml" loadImmediate="false" itemID="6c540001-0000001d" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左臂上.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000023" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左手.xml" loadImmediate="false" itemID="6c540001-00000022" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左鞋子.xml" loadImmediate="false" itemID="6c540001-00000024" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/榴弹.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002c" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/人物身躯.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000008" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/人物腰部.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000007" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/沙鹰.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002d" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/头部.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000028" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/腰带.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002e" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右臂上.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000019" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右大腿.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000017" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右眼.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000018" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000010" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 4.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000011" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 6.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000012" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 7.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000013" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 8.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000014" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 9.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000015" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 10.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000009" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 12.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000a" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 14.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000b" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 15.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000c" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 18.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000d" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 19.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000e" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 20.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000f" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左臂下.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002b" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000029" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左眼.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002a" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/激光指示.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000006" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/加长弹夹.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000005" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/元件 2 复制.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000004" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/弹夹配件.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000033" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰1.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000035" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰2.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000036" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000037" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/文字.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000034" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 1.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002f" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 2.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000031" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000032" lastModified="1797926059"/>
+          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 19.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000030" lastModified="1797926059"/>
           <Include href="NPC/npc混沌王.xml" loadImmediate="false" itemID="6a9d8a1c-000005e8" lastModified="1788710074"/>
           <Include href="NPC/npc女仆白.xml" loadImmediate="false" itemID="65b6452d-00003a51" lastModified="1740635210"/>
           <Include href="NPC/npc女仆黑.xml" loadImmediate="false" itemID="65b649a8-00003bb2" lastModified="1740635197"/>
@@ -64,8 +121,6 @@
           <Include href="NPC/杰克霜精/零件/霜精头.xml" loadImmediate="false" itemID="65e968e9-000001db" lastModified="1709829788"/>
           <Include href="NPC/杰克霜精/零件/霜精右靴子.xml" loadImmediate="false" itemID="65e9adc0-000001e9" lastModified="1709821405"/>
           <Include href="NPC/杰克霜精/零件/霜精左靴子.xml" loadImmediate="false" itemID="65e9adb3-000001e4" lastModified="1709830293"/>
-          <Include href="NPC/人修罗/人物素材/人修罗上半身.xml" loadImmediate="false" itemID="6614e712-0000063d" lastModified="1712906818"/>
-          <Include href="NPC/人修罗/人物素材/左下臂花纹.xml" loadImmediate="false" itemID="6614eb77-00000660" lastModified="1712647031"/>
           <Include href="NPC/人修罗/人物素材/大腿.xml" loadImmediate="false" itemID="6614fe9c-00000750" lastModified="1712654277"/>
           <Include href="NPC/人修罗/人物素材/大腿花纹.xml" loadImmediate="false" itemID="6614fe47-0000074c" lastModified="1712651910"/>
           <Include href="NPC/人修罗/人物素材/耳朵.xml" loadImmediate="false" itemID="6615183c-00000222" lastModified="1712658492"/>
@@ -74,6 +129,7 @@
           <Include href="NPC/人修罗/人物素材/裸上身.xml" loadImmediate="false" itemID="6614e631-00000639" lastModified="1712645681"/>
           <Include href="NPC/人修罗/人物素材/人修罗大腿.xml" loadImmediate="false" itemID="6614fea9-00000754" lastModified="1712651945"/>
           <Include href="NPC/人修罗/人物素材/人修罗裤头.xml" loadImmediate="false" itemID="6614f8b0-0000073c" lastModified="1712661216"/>
+          <Include href="NPC/人修罗/人物素材/人修罗上半身.xml" loadImmediate="false" itemID="6614e712-0000063d" lastModified="1712906818"/>
           <Include href="NPC/人修罗/人物素材/人修罗头.xml" loadImmediate="false" itemID="6614d6de-0000020f" lastModified="1712923333"/>
           <Include href="NPC/人修罗/人物素材/人修罗小腿.xml" loadImmediate="false" itemID="66150d73-00000781" lastModified="1712736651"/>
           <Include href="NPC/人修罗/人物素材/人修罗右上臂.xml" loadImmediate="false" itemID="6614f1d2-000006cd" lastModified="1712736876"/>
@@ -96,6 +152,7 @@
           <Include href="NPC/人修罗/人物素材/右下臂花纹.xml" loadImmediate="false" itemID="6614f2d7-000006eb" lastModified="1712649524"/>
           <Include href="NPC/人修罗/人物素材/左上臂.xml" loadImmediate="false" itemID="6614e9cb-0000064c" lastModified="1712735613"/>
           <Include href="NPC/人修罗/人物素材/左上臂花纹.xml" loadImmediate="false" itemID="6614e98d-00000648" lastModified="1712657962"/>
+          <Include href="NPC/人修罗/人物素材/左下臂花纹.xml" loadImmediate="false" itemID="6614eb77-00000660" lastModified="1712647031"/>
           <Include href="NPC/人修罗元件.xml" loadImmediate="false" itemID="6a9d8c53-00000d81" lastModified="1788710087"/>
           <Include href="shape/Symbol 473.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000007a4" lastModified="1704196122"/>
           <Include href="shape/Symbol 476.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000007a5" lastModified="1704196122"/>
@@ -110,7 +167,10 @@
           <Include href="sprite/Symbol 3044.xml" loadImmediate="false" itemID="6597607e-00000e07" lastModified="1704196122"/>
           <Include href="sprite/场景门.xml" loadImmediate="false" itemID="66f59fc0-00000c5a" lastModified="1727373261"/>
           <Include href="sprite/透明控件.xml" loadImmediate="false" itemID="659f59dc-00000b36" lastModified="1704942044"/>
-          <Include href="地图-幸存者营地.xml" itemID="65c7a0f5-0000109e" lastModified="1788958705"/>
+          <Include href="UI重构/商店相关/npc商店名称UI.xml" loadImmediate="false" itemID="668a5bba-000008f1" lastModified="1720795931"/>
+          <Include href="UI重构/商店相关/npc商店名称框.xml" loadImmediate="false" itemID="668a5ba5-000008ed" lastModified="1720349306"/>
+          <Include href="UI重构/商店相关/购物图标UI.xml" loadImmediate="false" itemID="668a7428-00000c8d" lastModified="1720349737"/>
+          <Include href="地图-幸存者营地.xml" itemID="65c7a0f5-0000109e" lastModified="1797957774"/>
           <Include href="叠底门.xml" loadImmediate="false" itemID="6605761b-00001057" lastModified="1711633947"/>
           <Include href="动画/待机.xml" loadImmediate="false" itemID="65f4431c-00000940" lastModified="1710749398"/>
           <Include href="垃圾堆2.xml" loadImmediate="false" itemID="65df2759-00000043" lastModified="1709123417"/>
@@ -318,66 +378,6 @@
           <Include href="重复项目文件夹/Symbol 473.xml" itemIcon="1" loadImmediate="false" itemID="66a62699-00005e3f" lastModified="1704196122"/>
           <Include href="重复项目文件夹/Symbol 2363.xml" loadImmediate="false" itemID="66a62699-00005e3e" lastModified="1720343543"/>
           <Include href="左边门.xml" loadImmediate="false" itemID="66055925-00000718" lastModified="1711626640"/>
-          <Include href="button/Symbol 51923.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000d4d" lastModified="1704196122"/>
-          <Include href="UI重构/商店相关/npc商店名称UI.xml" loadImmediate="false" itemID="668a5bba-000008f1" lastModified="1720795931"/>
-          <Include href="UI重构/商店相关/npc商店名称框.xml" loadImmediate="false" itemID="668a5ba5-000008ed" lastModified="1720349306"/>
-          <Include href="UI重构/商店相关/购物图标UI.xml" loadImmediate="false" itemID="668a7428-00000c8d" lastModified="1720349737"/>
-          <Include href="NPC/NPC-Lady/素材/0非战斗动画/待机动画.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000001" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/EDAPT objects/Center Marker.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000002" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/EDAPT objects/Magnet Target.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000003" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/元件 2 复制.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000004" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/加长弹夹.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000005" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/武器素材/配件沙鹰/激光指示.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000006" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/人物腰部.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000007" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/人物身躯.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000008" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 10.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000009" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 12.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000a" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 14.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000b" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 15.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000c" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 18.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000d" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 19.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000e" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 20.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000000f" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000010" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 4.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000011" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 6.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000012" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 7.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000013" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 8.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000014" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/元件 9.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000015" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/发尾.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000016" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右大腿.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000017" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右眼.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000018" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/右臂上.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000019" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1/右小腿.xml" loadImmediate="false" itemID="6c540001-0000001a" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/1/左小腿.xml" loadImmediate="false" itemID="6c540001-0000001b" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/上臂.xml" loadImmediate="false" itemID="6c540001-0000001c" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右手.xml" loadImmediate="false" itemID="6c540001-0000001d" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右臂下.xml" loadImmediate="false" itemID="6c540001-0000001e" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/右边鞋子.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000001f" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/头.xml" loadImmediate="false" itemID="6c540001-00000020" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/头1.xml" loadImmediate="false" itemID="6c540001-00000021" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左手.xml" loadImmediate="false" itemID="6c540001-00000022" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左臂上.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000023" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/左鞋子.xml" loadImmediate="false" itemID="6c540001-00000024" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/沙鹰.xml" loadImmediate="false" itemID="6c540001-00000025" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/眼镜.xml" loadImmediate="false" itemID="6c540001-00000026" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/基础元件/腰带.xml" loadImmediate="false" itemID="6c540001-00000027" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/头部.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000028" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000029" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左眼.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002a" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/左臂下.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002b" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/榴弹.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002c" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/沙鹰.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002d" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/素材/腰带.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002e" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 1.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-0000002f" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 19.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000030" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 2.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000031" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/元件 3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000032" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/弹夹配件.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000033" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/文字.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000034" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰1.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000035" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰2.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000036" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/素材/人物的部件/重复的素材/沙鹰3.xml" itemIcon="1" loadImmediate="false" itemID="6c540001-00000037" lastModified="1797926059"/>
-          <Include href="NPC/NPC-Lady/NPC-Lady.xml" loadImmediate="false" itemID="6c540001-00000038" lastModified="1797926059"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">

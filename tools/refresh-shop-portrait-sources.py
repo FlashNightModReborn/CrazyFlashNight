@@ -67,8 +67,7 @@ def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir
     def consumed_module(source: bytes) -> str:
         tree = ast.parse(source.decode("utf-8"))
         tree.body = [node for node in tree.body
-                     if not (isinstance(node, ast.FunctionDef)
-                             and node.name in {"bake_external", "bake_accepted_lady"})]
+                     if not (isinstance(node, ast.FunctionDef) and node.name == "bake_external")]
         return ast.dump(tree, include_attributes=False)
     old_module = consumed_module(old_source)
     if old_module != consumed_module(source_path.read_bytes()):
@@ -91,13 +90,6 @@ def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir
         baker.sha256_bytes(old_module.encode("utf-8")),
         {baker.sha256_bytes(old_refresh_tool), baker.sha256_file(Path(__file__).resolve())}, len(active))
     for shop_id in active:
-        old_lady = old_manifest["entries"].get(shop_id)
-        new_lady = manifest["entries"].get(shop_id, {})
-        if shop_id == "Lady" and new_lady.get("acceptedSource", {}).get("kind") == "accepted-enemy-portrait":
-            old_kind = (old_lady.get("acceptedSource", {}).get("kind") if old_lady is not None else None)
-            if old_lady is None or ((old_kind == "accepted-enemy-portrait" or old_lady.get("source") == "accepted-enemy-portrait")
-                    and old_lady["acceptedSource"]["pngSha256"] == new_lady["acceptedSource"]["pngSha256"]):
-                continue
         if old_manifest["entries"].get(shop_id) != manifest["entries"].get(shop_id):
             raise RuntimeError(f"Consumed dialogue portrait changed: {shop_id}")
     updated["dialogueManifest"] = baker.artifact(manifest_path, ROOT)

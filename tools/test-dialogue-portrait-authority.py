@@ -214,24 +214,14 @@ def main() -> None:
     )
     require(len(production_manifest["entries"]) == expected_entries, "production manifest entry count mismatch")
     lady = production_manifest["entries"]["Lady"]
-    require(lady["source"] == "external-swf" and lady["coordinateSpace"] == "stage",
+    require(lady["source"] == "external-swf",
             "Lady must use the external dialogue stage instead of the oversized default fit")
-    require(lady["acceptedSource"]["kind"] == "accepted-enemy-portrait",
-            "Lady must reuse her accepted original portrait")
-    require(lady["sourceKey"] == "敌人-Lady" and lady["sourcePath"] == "flashswf/portraits/lady.swf",
-            "Lady original source identity changed")
-    accepted = lady["acceptedSource"]
-    accepted_png = ROOT / "launcher" / "web" / accepted["png"]
-    require(hashlib.sha256(accepted_png.read_bytes()).hexdigest() == accepted["pngSha256"],
-            "Lady accepted source PNG identity mismatch")
+    require(lady["sourcePath"] == "flashswf/portraits/Lady.swf" and "acceptedSource" not in lady,
+            "Lady must use the standard portrait SWF source chain")
+    require((ROOT / lady["sourcePath"]).is_file(), "Lady portrait SWF is missing")
     lady_asset = lady["expressions"][lady["defaultExpression"]]
-    with Image.open(accepted_png) as source_image, Image.open(PRODUCTION_ASSET_ROOT / lady_asset["uri"]) as baked_image:
-        bounds = lady_asset["bounds"]
-        cropped = baked_image.crop((bounds["x"], bounds["y"],
-                                    bounds["x"] + bounds["width"], bounds["y"] + bounds["height"]))
-        source_image = source_image.crop(source_image.getbbox())
-        require(source_image.convert("RGBA").tobytes() == cropped.convert("RGBA").tobytes(),
-                "Lady dialogue portrait pixels differ from the accepted original")
+    with Image.open(PRODUCTION_ASSET_ROOT / lady_asset["uri"]) as baked_image:
+        require(baked_image.convert("RGBA").getbbox() is not None, "Lady dialogue portrait is blank")
     assets = [
         expression
         for portrait in production_manifest["entries"].values()
