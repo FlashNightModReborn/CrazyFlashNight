@@ -1,0 +1,109 @@
+name: Map foreground authoring contract
+
+# Source-only authoring and real production C# logic. No SWF publication,
+# Runtime promotion, game launch, save access, or native-pixel acceptance.
+on:
+  pull_request:
+    paths:
+      - '.gitattributes'
+      - 'tools/map-foreground/**'
+      - 'tools/fontctl/lib/xml.js'
+      - 'tools/test-map-foreground-bridge.js'
+      - 'data/environment/foreground/**'
+      - 'data/stages/**'
+      - 'flashswf/backgrounds/cf6/*_foreground.swf'
+      - 'flashswf/arts/new/Codex素材源稿/CF6地图/**/parts/foreground-*.svg'
+      - 'launcher/src/Guardian/WorldCompositor/MapForeground*.cs'
+      - 'launcher/src/Guardian/WorldCompositor/MapPerformance*.cs'
+      - 'launcher/src/Guardian/WorldCompositor/WorldCompositorController.Foreground.cs'
+      - 'launcher/tests/MapForeground.Portable/**'
+      - 'scripts/类定义/org/flashNight/arki/scene/StageManager.as'
+      - 'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
+      - 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge*.as'
+      - 'scripts/run-world-lighting-tests.ps1'
+      - 'global.json'
+      - '.github/workflows/map-foreground-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-foreground-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Check out exact candidate inputs
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /global.json
+            /tools/map-foreground/
+            /tools/fontctl/lib/xml.js
+            /tools/test-map-foreground-bridge.js
+            /data/environment/foreground/
+            /data/stages/**/*.xml
+            /data/stages/books/*.runtime.json
+            /flashswf/backgrounds/cf6/*_foreground.swf
+            /flashswf/arts/new/Codex素材源稿/CF6地图/**/parts/foreground-*.svg
+            /launcher/tests/MapForeground.Portable/
+            /launcher/src/Guardian/WorldCompositor/MapForegroundCatalog.cs
+            /launcher/src/Guardian/WorldCompositor/MapPerformance.cs
+            /launcher/src/Guardian/WorldCompositor/MapPerformance.Concert.cs
+            /scripts/类定义/org/flashNight/arki/scene/StageManager.as
+            /scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as
+            /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as
+            /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridgeTest.as
+            /scripts/run-world-lighting-tests.ps1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Prepare the pinned rasterizer
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/foreground-node" --no-package-lock --ignore-scripts --no-audit --no-fund sharp@0.35.6
+          printf 'NODE_PATH=%s\n' "$RUNNER_TEMP/foreground-node/node_modules" >> "$GITHUB_ENV"
+      - name: Record toolchain and exact candidate
+        shell: bash
+        run: |
+          mkdir -p tmp/issue538-tests
+          git rev-parse HEAD > tmp/issue538-tests/head.txt
+          dotnet --info > tmp/issue538-tests/dotnet.txt
+          node -p 'JSON.stringify({node:process.version,sharp:require("sharp").versions},null,2)' > tmp/issue538-tests/rasterizer.json
+      - name: Verify authoring validation and deterministic generation
+        shell: bash
+        run: |
+          node --test tools/map-foreground/test.cjs | tee tmp/issue538-tests/authoring.log
+          node tools/map-foreground/build.cjs --check | tee tmp/issue538-tests/generation-check.json
+          node tools/map-foreground/build.cjs --plan > tmp/issue538-tests/plan-first.json
+          node tools/map-foreground/build.cjs --plan > tmp/issue538-tests/plan-second.json
+          diff -u tmp/issue538-tests/plan-first.json tmp/issue538-tests/plan-second.json
+      - name: Replay the real AS2 projection source
+        shell: bash
+        run: |
+          node tools/test-map-foreground-bridge.js | tee tmp/issue538-tests/bridge.log
+      - name: Execute production C# catalog and quad generation
+        shell: bash
+        run: |
+          dotnet run --project launcher/tests/MapForeground.Portable/MapForeground.Portable.csproj -- . | tee tmp/issue538-tests/portable.log
+      - name: Upload bounded source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-foreground-${{ github.event.pull_request.head.sha || github.sha }}
+          path: tmp/issue538-tests/
+          if-no-files-found: error

@@ -10,9 +10,9 @@ internal sealed partial class MapPerformance
     private readonly int[] _lostAt={-1000,-1000,-1000};
     private int _previousBand;
 
-    private void Concert(MapCue cue,float time,int age,int dt)
+    private void Concert(MapCue cue,string template,float time,int age,int dt)
     {
-        bool riot=cue.Profile=="riot";
+        bool riot=template=="riot";
         int[] colors=riot?Alarm:Neon;
         int members=riot?0:cue.Members;
         _seen|=members;

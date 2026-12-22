@@ -8,6 +8,8 @@
 
 书中历险的 JSON 配置与维护流程见 [books/README.md](books/README.md)。
 
+原生前景可在 `SubStage/BasicInformation` 下添加一个 `<Foreground>演出标识</Foreground>`。同一关的不同房间可独立选择。标识必须在 `data/environment/foreground/source.json` 中定义。生成房间目录、图集和关卡情报的命令见[原生前景接入指南](../../tools/map-foreground/README.md#下一张普通地图需要改什么)。
+
 ## 1. 先看这几条
 
 1. 调整现有关卡时，优先只改目标关卡 `.xml`；新增可选关卡时，才同步改同目录 `__list__.xml`。
