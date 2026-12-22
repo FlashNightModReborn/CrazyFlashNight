@@ -554,6 +554,44 @@ _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):
         && self.__tacticalAimSession.poseToken===man.__gunPoseToken;
     var lockFacing:Boolean = self.移动射击 && (firearm ? (aimActive || mouseFacing) : firing);
     var isWalking:Boolean = !effectiveRun && ((isReloading && !allowRunReload) || (aimActive && !allowRunShoot) || self.状态 != mode + "跑");
+    // 只有待雇地面 NPC 挂接此执行器。普通路径只增加一次字段读取和分支。
+    // 换弹/瞄准或玩家接管交回现役流程；不借导航改变移动射击的速度和朝向规则。
+    var groundNavigation:Object = self.__groundNavigation;
+    if (groundNavigation != null) {
+        if (restrictMovement || isPlayer) {
+            groundNavigation.stop(self, "combat-or-player-input");
+        } else {
+            var groundFrame:Number = _root.server.gameFrame;
+            var groundSpeedX:Number = isWalking ? self.行走X速度 : self.跑X速度;
+            var groundSpeedZ:Number = isWalking ? self.行走Y速度 : self.跑Y速度;
+            var groundRawMask:Number = (self.左行 ? 1 : 0) | (self.右行 ? 2 : 0)
+                | (self.上行 ? 4 : 0) | (self.下行 ? 8 : 0);
+            // 已过上方真实许可门；此分支无换弹/瞄准限制，四向均可提交。
+            var groundMask:Number = groundNavigation.prepare(self, groundRawMask, 15,
+                groundSpeedX, groundSpeedZ, groundFrame);
+            if (groundMask < 0) return;
+            rightMove = (groundMask & 2) != 0;
+            leftMove = (groundMask & 1) != 0;
+            upMove = (groundMask & 4) != 0;
+            downMove = (groundMask & 8) != 0;
+            if (rightMove || leftMove || upMove || downMove) {
+                var groundDir:String = rightMove ? "右" : (leftMove ? "左" : null);
+                if (groundDir != null) {
+                    self.方向改变(groundDir);
+                    self.移动(groundDir, groundSpeedX);
+                }
+                if (downMove) self.移动("下", groundSpeedZ);
+                else if (upMove) self.移动("上", groundSpeedZ);
+                // 状态改变可能卸载当前时间轴执行上下文，反馈必须先完成。
+                groundNavigation.observe(self, groundMask, groundFrame);
+                self.状态改变(mode + (isWalking ? "行走" : "跑"));
+            } else {
+                groundNavigation.observe(self, 0, groundFrame);
+                self.状态改变(mode + "站立");
+            }
+            return;
+        }
+    }
     if (rightMove || leftMove || upMove || downMove) {
         var moveDir:String = rightMove ? "右" : (leftMove ? "左" : null);
         if (moveDir != null) {
@@ -1054,6 +1092,7 @@ _root.主角函数.执行切手技 = function(定位器:MovieClip, 形态:String
 
 //切换武器
 _root.主角函数.攻击模式切换 = function(模式) {
+    if (模式 == "长枪" && !CfxAncientTurretPatch.canSwitchToLongGun(this)) return false;
     if (org.flashNight.arki.unit.Action.Huofeng.HuofengInput.locked(this)) return false;
     var previousAttackMode:String = this.攻击模式;
     var previousSwitchSerial:Number = this.__attackModeSwitchSerial | 0;
@@ -1899,13 +1938,19 @@ _root.主角函数.获取装备主动战技种类 = function(装备类型, 装�
     return null;
 }
 
-_root.主角函数.释放主动战技 = function() {
+_root.主角函数.释放主动战技 = function(已选战技:Object, 已选模式:String, 已消费请求:Object) {
     if (_root.gameworld.__combatAdmitted === false) return false;
     // F 由 class 输入服务调用，裸变量不能依赖调用方的时间轴 target。
     var 当前攻击模式:String = this.攻击模式;
-    var 当前战技 = this.主动战技[当前攻击模式];
+    var 当前战技 = org.flashNight.arki.unit.Action.Skill.ContextControlService.resolve(this, 当前攻击模式);
     if (!当前战技)
         return false;
+    // 直接调用解析当下能力；邮箱调用必须仍是提交时选中的同一能力与模式。
+    if (已选战技 !== undefined && (当前战技 !== 已选战技 || 当前攻击模式 !== 已选模式)) return false;
+    if (当前战技.isContextControl === true) {
+        var 控制结果:Object = WeaponSkillInputService.releaseUnit(this, _root.帧计时器.当前帧数, 当前战技, 当前攻击模式);
+        return 控制结果.released === true;
+    }
 
     if (当前战技.isSubweaponControl) {
         return WeaponSkillInputService.requestSubweaponControl(this, _root.帧计时器.当前帧数);
@@ -1917,7 +1962,9 @@ _root.主角函数.释放主动战技 = function() {
     var 战技函数 = 当前战技.战技函数;
     if (!战技函数.释放许可判定 || !战技函数.释放)
         return false;
+    var 已选释放函数:Function = 战技函数.释放;
 
+    if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
     // SP 消耗：目前唯一吃 SP 的战技/技能入口。原子释放战技自行预检与提交，框架不代扣。
     var 消耗sp:Number = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
     var 技能点数余额:Number = _root.技能点数;
@@ -1935,6 +1982,10 @@ _root.主角函数.释放主动战技 = function() {
                 || 技能点数余额 < 消耗sp)) return false;
     }
     if (战技函数.释放许可判定(this)) {
+        // 许可可能重入换装或切换模式，旧选择不能付款或执行另一个能力。
+        if (this.攻击模式 !== 当前攻击模式 || 当前战技.战技函数 !== 战技函数 || 战技函数.释放 !== 已选释放函数
+                || !org.flashNight.arki.unit.Action.Skill.ContextControlService.isCurrent(this, 当前战技, 当前攻击模式)) return false;
+        if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
         // 许可回调可能修改余额/费用；实际扣款前再验证最终值，任何一项坏值都不写。
         if(战技函数.原子释放 !== true) {
             if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
@@ -1952,6 +2003,9 @@ _root.主角函数.释放主动战技 = function() {
                 // SP 是持久化资产；脏标记失败必须在任何本次资源扣款之前返回。
                 try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
                 catch (战技存档错误) { return false; }
+                if (已消费请求 != null && (!org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)
+                        || 当前战技.战技函数 !== 战技函数 || 战技函数.释放 !== 已选释放函数
+                        || !org.flashNight.arki.unit.Action.Skill.ContextControlService.isCurrent(this, 当前战技, 当前攻击模式))) return false;
             }
         }
         if (this.浮空) {
@@ -1967,7 +2021,7 @@ _root.主角函数.释放主动战技 = function() {
             }
         }
         // 动态资源战技自行完成预检与一次提交；拒绝不能消耗共享冷却。
-        var 释放结果 = 战技函数.释放(this);
+        var 释放结果 = 已选释放函数.call(战技函数, this);
         if (战技函数.原子释放 === true && 释放结果 === false) return false;
         this.dispatcher.publish("WeaponSkill", 当前攻击模式);
         return true;

@@ -147,3 +147,45 @@ const initialization = serverSource.slice(serverSource.indexOf('public function 
 assert.match(initialization, /\bgameFrame\s*=\s*0\s*;/);
 assert.match(initialization, /\bgameFrameAdvanced\s*=\s*false\s*;/);
 console.log('PASS startup before PauseManager installation and scene reset during a 300-frame pause');
+
+// #516: navigation follows the existing frame clock, while honoring a pause acquired
+// after frame entry. The empty-world cases above remain real startup negative controls.
+const nav = fixture(0);
+const pumpCalls = [];
+const navigation = {hasPending(){ return true; }, pump(game, paused, revision) {
+    pumpCalls.push([game, paused, revision]);
+}};
+nav.world.gameworld = {__navigationService:navigation};
+nav.world.collisionLayer = {};
+Object.assign(nav.world, {Xmin:0, Ymin:0, Xmax:300, Ymax:180});
+nav.context.org.flashNight.neur.Navigation = {SceneNavigation:{forWorld(world, layer, revision) {
+    assert.equal(world, nav.world.gameworld);
+    assert.equal(layer, nav.world.collisionLayer);
+    assert.equal(revision, 7);
+    return navigation;
+}}};
+nav.context.org.flashNight.arki.collision = {CollisionLayerRenderer:{revision:7}};
+for (let i = 0; i < 3; i++) nav.step();
+nav.context.onTask = () => { nav.world.暂停 = true; };
+nav.step();
+assert.deepEqual(pumpCalls, [[1,false,7], [2,false,7], [3,false,7], [4,true,7]]);
+nav.context.onTask = () => { nav.world.暂停 = false; };
+nav.step();
+assert.equal(pumpCalls.length, 4, 'late release must not fabricate an admitted game frame');
+delete nav.context.onTask;
+nav.step();
+assert.deepEqual(pumpCalls.at(-1), [5,false,7]);
+nav.world.gameworld.__stageIntroExecutionHeld = true;
+nav.step();
+assert.deepEqual(pumpCalls.at(-1), [6,true,7]);
+delete nav.world.gameworld.__stageIntroExecutionHeld;
+nav.world.gameworld.__combatAdmitted = false;
+nav.step();
+assert.deepEqual(pumpCalls.at(-1), [7,true,7]);
+nav.context.org.flashNight.neur.Navigation.SceneNavigation.forWorld = () => null;
+nav.step();
+assert.equal(pumpCalls.length, 7, 'invalidated scene service must not pump');
+nav.world.gameworld = null;
+nav.step();
+assert.equal(pumpCalls.length, 7, 'missing world must not pump');
+console.log('PASS navigation startup, late pause/release, stage/combat hold and withdrawn scene service');

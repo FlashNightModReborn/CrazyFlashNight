@@ -147,7 +147,7 @@
     </Rewards>
     <SubStage id="0">
         <BasicInformation>
-            <Background>flashswf/backgrounds/deep-zone/gk24_1_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_dz_1_BG.swf</Background>
             <PlayerX>184</PlayerX>
             <PlayerY>372</PlayerY>
             <BGM>
@@ -156,7 +156,7 @@
                 <Loop>true</Loop>
             </BGM>
             <Environment>
-                <BackgroundURL>gk24_1_BG.swf</BackgroundURL>
+                <BackgroundURL>gk24_dz_1_BG.swf</BackgroundURL>
                 <DisableSky>true</DisableSky>
                 <Horizon>130</Horizon>
                 <Skybox>
@@ -248,11 +248,11 @@
     </SubStage>
     <SubStage id="1">
         <BasicInformation>
-            <Background>flashswf/backgrounds/deep-zone/gk24_2_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_dz_2_BG.swf</Background>
             <PlayerX>126</PlayerX>
             <PlayerY>468</PlayerY>
             <Environment>
-                <BackgroundURL>gk24_2_BG.swf</BackgroundURL>
+                <BackgroundURL>gk24_dz_2_BG.swf</BackgroundURL>
                 <DisableSky>true</DisableSky>
                 <Horizon>130</Horizon>
                 <Skybox>
@@ -377,11 +377,11 @@
     </SubStage>
     <SubStage id="2">
         <BasicInformation>
-            <Background>flashswf/backgrounds/deep-zone/gk24_3_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_dz_3_BG.swf</Background>
             <PlayerX>184</PlayerX>
             <PlayerY>372</PlayerY>
             <Environment>
-                <BackgroundURL>gk24_3_BG.swf</BackgroundURL>
+                <BackgroundURL>gk24_dz_3_BG.swf</BackgroundURL>
                 <DisableSky>true</DisableSky>
                 <Horizon>130</Horizon>
                 <Skybox>
@@ -515,11 +515,12 @@
     </SubStage>
     <SubStage id="3">
         <BasicInformation>
-            <Background>flashswf/backgrounds/deep-zone/gk24_4_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf</Background>
+            <Foreground>overpass</Foreground>
             <PlayerX>542</PlayerX>
             <PlayerY>369</PlayerY>
             <Environment>
-                <BackgroundURL>gk24_4_BG.swf</BackgroundURL>
+                <BackgroundURL>gk24_dz_4_BG.swf</BackgroundURL>
                 <DisableSky>true</DisableSky>
                 <Horizon>130</Horizon>
                 <Skybox>
@@ -667,7 +668,7 @@
     </SubStage>
     <SubStage id="4">
         <BasicInformation>
-            <Background>flashswf/backgrounds/deep-zone/gk24_5_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_dz_5_BG.swf</Background>
             <PlayerX>734</PlayerX>
             <PlayerY>299</PlayerY>
             <EarlyExtraction>
@@ -679,7 +680,7 @@
                 <Label>传回资料并撤离</Label>
             </EarlyExtraction>
             <Environment>
-                <BackgroundURL>gk24_5_BG.swf</BackgroundURL>
+                <BackgroundURL>gk24_dz_5_BG.swf</BackgroundURL>
                 <DisableSky>true</DisableSky>
             </Environment>
         </BasicInformation>

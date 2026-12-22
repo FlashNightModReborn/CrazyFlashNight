@@ -159,6 +159,8 @@ namespace CF7Launcher.Guardian.HitNumbers
         private const int EffectFlagCount = 9;
         private const int ColorCount = 11;
         private const int ExecuteFlagBit = 2;
+        private const int CriticalFlagBit = 6;
+        private const float CriticalVisibilityFloor = 0.35f;
         private const float FlagVisibilityFloor = 0.10f;
         private const float FlagVisibilityCeiling = 0.50f;
         private const float FlagDecayStep = 0.05f;
@@ -1034,6 +1036,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if ((flags & 2) != 0) AddLabel(labels, seen, "毒");
             if ((flags & 1) != 0) AddLabel(labels, seen, "溃");
             if ((flags & 4) != 0) AddLabel(labels, seen, "斩");
+            if ((flags & 64) != 0) AddLabel(labels, seen, "暴");
             if ((flags & 32) != 0 && lane.LifeSteal > 0) AddLabel(labels, seen, "汲");
             if ((flags & 256) != 0 && lane.ShieldAbsorb > 0) AddLabel(labels, seen, "盾");
             if (labels.Count == 0) return string.Empty;
@@ -1281,6 +1284,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if ((flags & 2) != 0) AddLabel(labels, seen, "毒");
             if ((flags & 1) != 0) AddLabel(labels, seen, "溃");
             if ((flags & 4) != 0) AddLabel(labels, seen, "斩");
+            if ((flags & 64) != 0) AddLabel(labels, seen, "暴");
             if ((flags & 32) != 0 && entry.LifeSteal > 0) AddLabel(labels, seen, "汲");
             if ((flags & 256) != 0 && entry.ShieldAbsorb > 0) AddLabel(labels, seen, "盾");
             if (labels.Count == 0) return string.Empty;
@@ -1500,6 +1504,9 @@ namespace CF7Launcher.Guardian.HitNumbers
                             (FlagVisibilityCeiling - FlagVisibilityFloor));
                     }
                 }
+
+                if (bit == CriticalFlagBit && flagDamageSums[bit] > 0)
+                    target = Math.Max(target, CriticalVisibilityFloor);
 
                 int elapsedFrames = Math.Min(
                     64,

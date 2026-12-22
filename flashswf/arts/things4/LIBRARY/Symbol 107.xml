@@ -43022,10 +43022,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="4" duration="303" keyMode="9728" soundName="个人编辑单位/sound60.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="4" duration="303" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="5" keyMode="9728">
@@ -43099,10 +43099,10 @@ function 纵劈攻击()
             <DOMFrame index="307" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="316" duration="12" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="316" duration="12" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="328" duration="11" keyMode="9728" soundName="音效/swordwhoosh1.wav">
@@ -43111,10 +43111,10 @@ function 纵劈攻击()
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="339" duration="46" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="339" duration="46" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -43167,10 +43167,10 @@ function 纵劈攻击()
             <DOMFrame index="307" duration="14" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="321" duration="64" keyMode="9728" soundName="音效/sound306.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="321" duration="64" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫2.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -43199,10 +43199,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="107" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="107" duration="200" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="107" duration="200" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="11" keyMode="9728">
@@ -43218,10 +43218,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="122" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="122" duration="185" keyMode="9728" soundName="音效/硬化僵尸叫1.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="122" duration="185" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫1.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="11" keyMode="9728">
@@ -43256,10 +43256,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="135" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="135" duration="172" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="135" duration="172" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="307" duration="11" keyMode="9728">
@@ -43348,10 +43348,10 @@ function 纵劈攻击()
             <DOMFrame index="0" duration="253" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="253" duration="57" keyMode="9728" soundName="音效/sound86.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="253" duration="57" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("铁血飞弹.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

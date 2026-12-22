@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import html
 import io
@@ -181,6 +182,12 @@ def alias_candidates(key: str) -> list[str]:
 
 
 def run_command(args: list[str], cwd: Path, timeout_seconds: int) -> subprocess.CompletedProcess[str]:
+    if args and args[0].lower().endswith(".jar"):
+        java_home = os.environ.get("JAVA_HOME")
+        java = Path(java_home) / "bin" / "java.exe" if java_home else shutil.which("java")
+        if java is None:
+            raise RuntimeError("FFDec jar requires Java 8 or newer (JAVA_HOME or PATH).")
+        args = [str(java), "-jar", *args]
     result = subprocess.run(
         args,
         cwd=str(cwd),

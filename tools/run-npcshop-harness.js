@@ -60,6 +60,13 @@ function audit(){
   if(/unitPrice\s*\*|basePrice\s*\*/.test(panel))throw new Error('Web must not reproduce authoritative price formula');
   if(/type\s*=\s*['"]number['"]|type=['"]number['"]/.test(panel))throw new Error('NPC shop must not use native number inputs');
   if(!panel.includes("'tradePreview'")||!panel.includes("'tradeCommit'"))throw new Error('atomic trade flow missing');
+  if(!panel.includes("kind + 'Protection'")||!panel.includes("kind:'npcshop-purchase-confirm'")
+      ||!panel.includes('allowUnknownSalePrice:!_tradeProtection.sale')
+      ||!secondary.includes('data-purchase-protection')||!secondary.includes('data-sale-protection')
+      ||!harness.includes('purchase protection blocks right-click and double-click before any trade request')
+      ||!harness.includes('sale preference survives reopen and multi-item completion settles in one step')) {
+    throw new Error('NPC independent trade protection or quick-sale regression coverage missing');
+  }
   if(panel.includes('SettlementPresenter')||panel.includes('openSettlement'))throw new Error('legacy settlement detail route must stay retired in npcshop.js');
   if(!panel.includes('focusIntent(')||!panel.includes('ensureValidFocus('))throw new Error('focused intent lifecycle missing');
   if(!secondary.includes('data-live-qty-slider')||!secondary.includes('npcshop-intent-qty'))throw new Error('live focus slider or icon quantity badge missing');

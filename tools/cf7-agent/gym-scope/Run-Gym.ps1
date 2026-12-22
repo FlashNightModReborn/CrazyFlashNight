@@ -2,7 +2,7 @@ param(
     [string]$GameRoot,
     [Parameter(Mandatory=$true)][ValidatePattern('^cf7_agent_[A-Za-z0-9_-]{1,64}$')][string]$SeedSlot,
     [ValidateSet('pierce','normal')][string]$Variant='pierce',
-    [ValidateSet('short','full','contact')][string]$Profile='full'
+    [ValidateSet('short','full','contact','crit')][string]$Profile='full'
 )
 $ErrorActionPreference='Stop'
 if (!$GameRoot) { $GameRoot=Join-Path $PSScriptRoot '../../..' }

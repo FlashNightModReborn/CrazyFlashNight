@@ -445,10 +445,10 @@ gotoAndPlay("a" + random(3));
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="31" keyMode="9728" soundName="sound2385.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="31" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -458,10 +458,10 @@ gotoAndPlay("a" + random(3));
             <DOMFrame index="0" duration="12" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="12" duration="20" keyMode="9728" soundName="sound2384.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="12" duration="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -471,10 +471,10 @@ gotoAndPlay("a" + random(3));
             <DOMFrame index="0" duration="22" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="22" duration="10" keyMode="9728" soundName="sound2385.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="22" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

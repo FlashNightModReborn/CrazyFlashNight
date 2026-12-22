@@ -186899,10 +186899,10 @@ onClipEvent (enterFrame) {
             <DOMFrame index="16" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="31" duration="34" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="31" duration="34" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="65" duration="8" keyMode="9728">
@@ -186935,10 +186935,10 @@ onClipEvent (enterFrame) {
             <DOMFrame index="145" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="160" duration="721" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="160" duration="721" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="881" duration="57" keyMode="9728">
@@ -186993,10 +186993,10 @@ onClipEvent (enterFrame) {
             <DOMFrame index="189" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="204" duration="73" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="204" duration="73" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="277" duration="40" keyMode="9728">
@@ -187005,16 +187005,16 @@ onClipEvent (enterFrame) {
             <DOMFrame index="317" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="332" duration="29" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="332" duration="29" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="361" duration="5" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="361" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="366" duration="8" keyMode="9728">
@@ -187041,10 +187041,10 @@ onClipEvent (enterFrame) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="405" duration="5" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="405" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="410" duration="8" keyMode="9728">
@@ -187071,10 +187071,10 @@ onClipEvent (enterFrame) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="449" duration="5" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="449" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="454" duration="8" keyMode="9728">
@@ -187104,19 +187104,19 @@ onClipEvent (enterFrame) {
             <DOMFrame index="493" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="508" duration="29" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="508" duration="29" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="537" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="552" duration="29" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="552" duration="29" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="581" duration="3" keyMode="9728">
@@ -187125,46 +187125,46 @@ onClipEvent (enterFrame) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="584" duration="4" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="584" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="588" duration="4" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="588" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="592" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="592" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="595" duration="2" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="595" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="597" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="597" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="600" duration="2" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="600" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="602" duration="4" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="602" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="606" duration="7" keyMode="9728">
@@ -187173,10 +187173,10 @@ onClipEvent (enterFrame) {
             <DOMFrame index="613" duration="12" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="625" duration="20" keyMode="9728" soundName="sound/sound250.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="625" duration="20" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="645" duration="18" keyMode="9728">
@@ -187188,37 +187188,37 @@ onClipEvent (enterFrame) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="666" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="666" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="669" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="669" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="672" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="672" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="675" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="675" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="678" duration="190" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="868" duration="13" keyMode="9728" soundName="sound/BERSERK ON.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="868" duration="13" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("暴走音效.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="881" duration="57" keyMode="9728">

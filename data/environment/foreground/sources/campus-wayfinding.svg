@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -120 230 302">
+  <title>大学城路口 · 受损的蓝色指路牌</title>
+  <defs>
+    <linearGradient id="enamel" x2="0.1" y2="1">
+      <stop stop-color="#4c5f60"/><stop offset=".48" stop-color="#414d50"/><stop offset="1" stop-color="#2d3438"/>
+    </linearGradient>
+    <linearGradient id="rail" x2=".8" y2=".2">
+      <stop stop-color="#121418"/><stop offset=".4" stop-color="#6b6860"/><stop offset=".67" stop-color="#333233"/><stop offset="1" stop-color="#161818"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#97938a"/><stop offset=".36" stop-color="#3f3836"/><stop offset="1" stop-color="#1a1c1e"/>
+    </linearGradient>
+    <g id="pin" stroke="#10171a" stroke-width="1.3">
+      <circle r="2.5" fill="#777167"/><path d="M-1.4 1 1.3-1" stroke="#30302c"/>
+    </g>
+    <g id="band" stroke-linejoin="round" stroke="#0b0d10" stroke-width="1.8">
+      <path d="M0 -126H9L10 106H-1Z" fill="url(#rail)"/>
+      <path d="M2 -124V81M7 49L8 92" stroke="#bdb196" stroke-opacity=".48" stroke-width="1"/>
+      <path d="M-2 51L11 49V56L-2 58ZM-2 86H12V97H-2Z" fill="#262426"/>
+      <path d="M-1 87H11M0 53L10 51" stroke="#756d60" stroke-width="1.5"/>
+      <path d="M0 69 9 65V73L0 77Z" fill="#bf8831" stroke-width="1"/>
+    </g>
+  </defs>
+  <use href="#band" x="34"/><use href="#band" x="176" y="-6"/>
+  <path d="M35 72C53 64 62 92 101 93S160 74 185 77Q199 74 203 88" fill="none" stroke="#151518" stroke-width="2.5"/>
+  <g transform="translate(5 103) rotate(-2)">
+    <path d="M0 5 5 0H206L216 6 218 25 214 32 217 41V65L212 71H4L0 66Z" fill="url(#steel)" stroke="#0a0d0f" stroke-width="3"/>
+    <path d="M1 5 5 1H205L214 7V26L211 31 215 41V61L208 67H5L1 62Z" fill="url(#enamel)" stroke="#14191b" stroke-width="1.5"/>
+    <path d="M6 15V8Q6 6 9 6H203L209 10V24M209 41V58Q209 62 204 62H11Q6 62 6 58V25" fill="none" stroke="#b4b4a5" stroke-width="1.75"/>
+    <path d="M5 2H204M2 8V60" stroke="#d0cbbb" stroke-opacity=".68" fill="none"/>
+    <!-- Stylized shield, open book and compass star. -->
+    <g transform="translate(15 14)">
+      <path d="M0 4 18 0 36 4V18Q36 32 18 40Q0 32 0 18Z" stroke="#acaf9f" fill="#303e41" stroke-width="2"/>
+      <path d="M18 3 19.7 8.2 26 9.5 20 11.3 18 16 16.3 11 10 9.5 16.2 8Z" fill="#d0a960"/>
+      <path d="M6 15Q12 14 17 18V30Q13 26 6 26ZM30 15Q24 14 19 18V30Q23 26 30 26Z" fill="#c1c3b4"/>
+      <path d="M4 19V28Q11 27 18 33 24 27 32 28V19" fill="none" stroke="#c1c3b4" stroke-width="1.5"/>
+    </g>
+    <path d="M57 12V56M161 12V56" stroke="#bdc9bb" opacity=".34" stroke-width="1.7"/>
+    <!-- Convert lettering to paths so every machine uses identical shapes. -->
+    <g fill="none" stroke="#d0cdba" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="bevel">
+      <g transform="translate(65 19)">
+        <path d="M0 10H25M12 0C12 14 10 21 0 27M13 11Q16 21 26 27"/>
+      </g>
+      <g transform="translate(96 19)">
+        <path d="M3 1 5 4M12 0 13 3M23 0 20 5M0 11V7H26V11M6 12H20L13 17V26H8M1 19H25" stroke-width="3.15"/>
+      </g>
+      <g transform="translate(128 19)" stroke-width="2.9">
+        <path d="M0 9H7M4 1V21M0 23 7 20M6 27C11 20 10 13 10 6H26M10 13H15L14 21H11M18 0Q19 23 25 26L27 22M24 12Q21 21 14 26M23 1 25 3"/>
+      </g>
+    </g>
+    <path d="M169 30H188L181 23 186 18 202 34 186 50 181 45 188 38H169Z" fill="#c3c2ae"/>
+    <path d="M68 53H153" stroke="#abc0b3" stroke-width="1" opacity=".57"/>
+    <path d="M2 6 5 2H80L13 66H5L2 62ZM90 2H122L54 66H22Z" fill="#a2c1bf" opacity=".025"/>
+    <path d="M205 2 213 9 214 27 210 30 207 19 202 20 204 13 197 10 202 7ZM0 40 7 43 4 46 6 53 1 51ZM47 67 52 61 57 63 63 57 64 62 75 66Z" fill="#654832"/>
+    <path d="M214 25 210 32 215 42 207 36 209 30 205 24" fill="#948576" stroke="#16191d" stroke-width="1.2"/>
+    <path d="M110 5 101 16 117 7M26 56 40 47M64 44 85 31M145 64 167 52M149 65 154 61M186 8 174 16" stroke="#b2c6bf" stroke-width=".9" opacity=".34"/>
+    <path d="M31 3 33 12 35 4M59 65 57 50 56 61M180 61 182 48 184 66M121 66 119 58 117 66" fill="#0a141a" opacity=".34"/>
+    <use href="#pin" x="10" y="11"/><use href="#pin" x="10" y="57"/><use href="#pin" x="204" y="12"/><use href="#pin" x="204" y="57"/>
+    <g fill="#111b1b" stroke="#a09379" stroke-width="1.3"><circle cx="50" cy="10" r="2.4"/><circle cx="157" cy="43" r="2.2"/><circle cx="150" cy="12" r="1.5"/></g>
+    <path d="M49 11 45 16 49 13 50 21 51 12 56 11 52 10 53 8" fill="#1a2526"/>
+  </g>
+</svg>

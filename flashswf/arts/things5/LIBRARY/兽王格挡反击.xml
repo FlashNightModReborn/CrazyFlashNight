@@ -24,7 +24,8 @@
             </DOMFrame>
             <DOMFrame index="81" duration="21" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 
 ]]></script>
               </Actionscript>
@@ -36,7 +37,7 @@
           <frames>
             <DOMFrame index="0" duration="5" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[攻击时移动 = _root.敌人二级函数.攻击时移动;
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.beginEnemyAction(this);
 攻击时四向移动 = _root.敌人二级函数.攻击时四向移动;]]></script>
               </Actionscript>
               <elements/>
@@ -52,7 +53,8 @@
                 <script><![CDATA[_parent.无敌 = false;
 if (_parent.受击招式 == "格挡")
 {
-	_parent.动画完毕();
+	_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 }]]></script>
               </Actionscript>
               <elements/>
@@ -4374,6 +4376,10 @@ onClipEvent (load) {
               </elements>
             </DOMFrame>
             <DOMFrame index="60" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,61);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="5.05" centerPoint3DY="-44.85">
                   <matrix>
@@ -4382,24 +4388,6 @@ onClipEvent (load) {
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
@@ -4455,6 +4443,10 @@ onClipEvent(load){
               <elements/>
             </DOMFrame>
             <DOMFrame index="67" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,68);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="5.05" centerPoint3DY="-44.85">
                   <matrix>
@@ -4463,24 +4455,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
@@ -15059,10 +15033,10 @@ onClipEvent(load){
             <DOMFrame index="26" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="33" duration="69" keyMode="9728" soundName="音效/sound536.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="33" duration="69" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("火凤_挥锤3.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

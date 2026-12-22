@@ -54399,19 +54399,19 @@ _parent.死亡检测();]]></script>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="175" keyMode="9728" soundName="个人编辑单位/音效/sound466.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="175" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="176" duration="2" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="178" duration="246" keyMode="9728" soundName="个人编辑单位/音效/sound466.mp3 副本 2">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="178" duration="246" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "atlasSha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
+  "profiles": [
+    {
+      "id": "concert",
+      "template": "concert"
+    },
+    {
+      "id": "riot",
+      "template": "riot"
+    },
+    {
+      "id": "overpass",
+      "template": "overpass"
+    },
+    {
+      "id": "campus-checkpoint",
+      "template": "static",
+      "items": [
+        {
+          "sprite": "campus-span",
+          "x": 256,
+          "y": 86,
+          "width": 616,
+          "height": 242,
+          "parallaxX": 1.2,
+          "parallaxY": 1.1,
+          "layer": 0
+        },
+        {
+          "sprite": "campus-span",
+          "x": 768,
+          "y": 86,
+          "width": 616,
+          "height": 242,
+          "parallaxX": 1.2,
+          "parallaxY": 1.1,
+          "layer": 1
+        },
+        {
+          "sprite": "campus-span",
+          "x": 1280,
+          "y": 86,
+          "width": 616,
+          "height": 242,
+          "parallaxX": 1.2,
+          "parallaxY": 1.1,
+          "layer": 2
+        },
+        {
+          "sprite": "campus-span",
+          "x": 1792,
+          "y": 86,
+          "width": 616,
+          "height": 242,
+          "parallaxX": 1.2,
+          "parallaxY": 1.1,
+          "layer": 3
+        },
+        {
+          "sprite": "campus-beacon",
+          "x": 311,
+          "y": 105.25,
+          "width": 118.08,
+          "height": 266.5,
+          "parallaxX": 1.23,
+          "parallaxY": 1.09,
+          "layer": 4
+        },
+        {
+          "sprite": "campus-beacon",
+          "x": 1246,
+          "y": 105.25,
+          "width": 118.08,
+          "height": 266.5,
+          "parallaxX": 1.23,
+          "parallaxY": 1.09,
+          "layer": 5
+        },
+        {
+          "sprite": "campus-wayfinding",
+          "x": 638,
+          "y": 94.83999999999999,
+          "width": 193.2,
+          "height": 253.67999999999998,
+          "parallaxX": 1.39,
+          "parallaxY": 1.09,
+          "layer": 6
+        },
+        {
+          "sprite": "campus-colors",
+          "x": 1386,
+          "y": 91.4,
+          "width": 85.32000000000001,
+          "height": 252.8,
+          "parallaxX": 1.52,
+          "parallaxY": 1.14,
+          "layer": 7
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "stage": "堕落城的骚动",
+      "room": 0,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "riot"
+    },
+    {
+      "stage": "深入禁区",
+      "room": 3,
+      "url": "flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf",
+      "profile": "overpass"
+    },
+    {
+      "stage": "大学城周边",
+      "room": 0,
+      "url": "flashswf/backgrounds/gk12_1_BG.swf",
+      "profile": "campus-checkpoint"
+    },
+    {
+      "stage": "摇滚公园",
+      "room": 4,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "concert"
+    }
+  ]
+}

@@ -2645,28 +2645,28 @@ onClipEvent (enterFrame) {
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="3" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="3" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="6" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="6" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="9" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="9" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="12" duration="3" keyMode="9728" soundName="sound/旋风腿.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="12" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("旋风腿.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="15" duration="6" keyMode="9728">

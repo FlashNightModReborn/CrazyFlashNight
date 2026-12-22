@@ -9603,10 +9603,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="17" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="17" duration="206" keyMode="9728" soundName="黑铁精英敌人/游侠/sound672.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="17" duration="206" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9616,10 +9616,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="22" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="22" duration="201" keyMode="9728" soundName="黑铁精英敌人/游侠/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="22" duration="201" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9629,7 +9629,7 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="27" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="27" duration="196" keyMode="9728" soundName="黑铁精英敌人/游侠/sound579.mp3">
+            <DOMFrame index="27" duration="196" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound536.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -9642,10 +9642,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="31" duration="192" keyMode="9728" soundName="黑铁精英敌人/游侠/sound672.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="31" duration="192" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9655,10 +9655,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="35" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="35" duration="188" keyMode="9728" soundName="黑铁精英敌人/游侠/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="35" duration="188" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9668,10 +9668,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="40" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="40" duration="183" keyMode="9728" soundName="黑铁精英敌人/游侠/sound672.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="40" duration="183" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9681,7 +9681,7 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="43" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="43" duration="180" keyMode="9728" soundName="黑铁精英敌人/游侠/sound579.mp3">
+            <DOMFrame index="43" duration="180" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound536.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>
@@ -9697,16 +9697,16 @@ onClipEvent(enterFrame){
             <DOMFrame index="72" duration="14" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="86" duration="16" keyMode="9728" soundName="黑铁精英敌人/游侠/sound591.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="86" duration="16" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0908.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="102" duration="121" keyMode="9728" soundName="黑铁精英敌人/重锤/sound599.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="102" duration="121" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0908.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -9716,7 +9716,7 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="46" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="46" duration="177" keyMode="9728" soundName="黑铁精英敌人/游侠/sound579.mp3">
+            <DOMFrame index="46" duration="177" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound536.mp3">
               <SoundEnvelope>
                 <SoundEnvelopePoint level0="32768" level1="32768"/>
               </SoundEnvelope>

@@ -67,6 +67,8 @@ _root.场景刷可雇用敌人 = function(机率)
 };
 
 _root.添加门口可雇用敌人 = function(X, Y){
+	var pos = org.flashNight.arki.merc.MercSpawner.legalGatePoint(X, Y);
+	if (pos == null) return;
 	// 暂时硬代码加一下主线限制
 	var 敌人列表 = _root.可雇佣敌人列表;
 	if(_root.主线任务进度 < 57){
@@ -77,7 +79,7 @@ _root.添加门口可雇用敌人 = function(X, Y){
 		敌人权重表[i] = 敌人列表[i].权重;
 	}
 	var 佣兵数据 = LinearCongruentialEngine.getInstance().getWeightedRandomElement(敌人列表, 敌人权重表);
-	_root.创建可雇用敌人实体对象(佣兵数据,X,Y);
+	_root.创建可雇用敌人实体对象(佣兵数据,pos.x,pos.y);
 };
 
 _root.添加场上可雇用敌人 = function(){
@@ -92,6 +94,7 @@ _root.添加场上可雇用敌人 = function(){
 	}
 	var 佣兵数据 = LinearCongruentialEngine.getInstance().getWeightedRandomElement(敌人列表, 敌人权重表);
 	var obj = _root.场景随机有效位置();
+	if (obj == null || _root.collisionLayer == null || _root.collisionLayer.hitTest(obj.x, obj.y, true)) return;
 	_root.创建可雇用敌人实体对象(佣兵数据,obj.x,obj.y);
 };
 

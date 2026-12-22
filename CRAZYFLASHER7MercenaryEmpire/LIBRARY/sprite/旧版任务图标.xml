@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/旧版任务图标" itemID="67cb166a-0000049c" lastModified="1741362807" lastUniqueIdentifier="1">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/旧版任务图标" itemID="67cb166a-0000049c" lastModified="1797904981" lastUniqueIdentifier="1">
   <timeline>
     <DOMTimeline name="旧版任务图标" currentFrame="10">
       <layers>
@@ -50,16 +50,7 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="6" duration="6" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="import/UI组件/对话框肖像" name="肖像" centerPoint3DX="22.95" centerPoint3DY="19.95">
-                  <matrix>
-                    <Matrix a="0.159774780273438" d="0.158828735351563" tx="7.7" ty="11.55"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point x="42.55" y="52.9"/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
+              <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>

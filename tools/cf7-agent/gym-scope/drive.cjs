@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const { randomUUID, createHash } = require('node:crypto');
 const { scenario } = require('./scenario.cjs');
 
-function fixture(d, variant, now) {
+function fixture(d, variant, now, critical = false) {
   const kit = d.inventory.装备栏,
     pack = d.inventory.背包;
   assert(
@@ -20,6 +20,11 @@ function fixture(d, variant, now) {
   };
   learn('战术目镜', 10, '被动&主动');
   learn('多重打击', 1, '被动');
+  if (critical && Array.isArray(d[0])) {
+    d[0][3] = 1;
+    d[0][4] = 0;
+    d[0][8] = 1000;
+  }
   d[1][18] = '战术目镜';
   let idx = 0;
   while (idx < 32 && pack[idx] != null) idx++;
@@ -30,7 +35,9 @@ function fixture(d, variant, now) {
     kit[key] = {
       name: rifle ? 'M134' : 'Glock 18',
       lastUpdate: now,
-      value: { level: 1, mods: rifle && variant === 'pierce' ? ['磁稳贯穿弹'] : [], shot: 0, reloadCount: 0 },
+      value: { level: 1, mods: rifle && variant === 'pierce'
+        ? ['磁稳贯穿弹', ...(critical ? ['烈性火药', '小型液晶屏'] : [])]
+        : [], shot: 0, reloadCount: 0 },
     };
     if (rifle) Object.assign(kit[key].value, { subweaponShot: 0, subweaponReloadCount: 0 });
   }
@@ -42,8 +49,9 @@ async function run([project, seedSlot, variant, profile]) {
     project &&
       seedSlot &&
       ['normal', 'pierce'].includes(variant) &&
-      ['short', 'full', 'contact'].includes(profile),
-    'node drive.cjs <game-root> <agent-seed> normal|pierce short|full|contact'
+      ['short', 'full', 'contact', 'crit'].includes(profile) &&
+      (profile !== 'crit' || variant === 'pierce'),
+    'node drive.cjs <game-root> <agent-seed> normal|pierce short|full|contact|crit'
   );
   const root = path.resolve(project),
     load = (mod) => require(path.join(root, 'tools', mod));
@@ -125,9 +133,9 @@ async function run([project, seedSlot, variant, profile]) {
           targetSlot: slot,
           validateSeed: G.isValidSaveData,
           validateTarget: G.isValidSaveData,
-          transformId: 'cfn531-' + variant,
+          transformId: 'cfn531-' + variant + (profile === 'crit' ? '-crit' : ''),
           transformJson(d) {
-            fixture(d, variant, Date.now());
+            fixture(d, variant, Date.now(), profile === 'crit');
             d.lastSaved = G.formatLocalSaveTimestamp();
             return d;
           },
@@ -193,6 +201,7 @@ async function run([project, seedSlot, variant, profile]) {
         const exit = await call('session_save_and_exit', { timeoutMs: 45000 });
         report.exitAudit = { exited: exit.exitedCleanly, shadow: exit.saveAndExitResult?.shadowConfirmed,
           protected: exit.playerSaveIntegrity?.ok, changes: exit.playerSaveIntegrity?.violations?.length };
+        report.playerSaveIntegrity = exit.playerSaveIntegrity;
         assert(exit.exitedCleanly && exit.saveAndExitResult?.shadowConfirmed && exit.playerSaveIntegrity?.ok);
         report.protectedFiles = exit.playerSaveIntegrity.checkedFiles;
         report.exitedCleanly = true;

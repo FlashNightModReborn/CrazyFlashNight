@@ -1408,10 +1408,10 @@
             <DOMFrame index="0" duration="3" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="3" duration="23" keyMode="9728" soundEffect="custom" soundName="sound/sound344.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="3" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("兵器2段攻击.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

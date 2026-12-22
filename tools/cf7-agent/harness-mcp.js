@@ -184,8 +184,11 @@ const TOOLS = [
       type: 'object',
       required: ['act'],
       properties: {
-        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'assist_debug_clear', 'return_after_victory', 'toggle_pause', 'configure_book_debug', 'preview_cutscene', 'open_panel'] },
+        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'assist_debug_clear', 'return_after_victory', 'toggle_pause', 'configure_book_debug', 'preview_cutscene', 'retained_cache', 'open_panel'] },
         expectedSlot: { type: 'string' },
+        currentSlot: { type: 'string', description: 'retained_cache only, verified current agent or derived CF6 slot' },
+        instances: { type: 'array', maxItems: 16, items: { type: 'string', maxLength: 96 }, description: 'retained_cache readback of direct world children' },
+        enabled: { type: 'boolean', description: 'retained_cache only, omit for read-only status' },
         expectedStage: { type: 'string' },
         expectedSubStage: { type: 'integer' },
         expectedWave: { type: 'integer' },

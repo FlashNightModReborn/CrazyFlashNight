@@ -8443,10 +8443,10 @@ while (i < 生成数量)
             <DOMFrame index="0" duration="12" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="12" duration="194" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="12" duration="194" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -8456,10 +8456,10 @@ while (i < 生成数量)
             <DOMFrame index="0" duration="65" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="65" duration="141" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="65" duration="141" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -8469,10 +8469,10 @@ while (i < 生成数量)
             <DOMFrame index="0" duration="129" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="129" duration="77" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="129" duration="77" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

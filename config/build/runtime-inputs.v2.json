@@ -238,6 +238,7 @@
         ".github/workflows/runtime-cloud-builder.yml",
         ".github/workflows/as2-artifact-ownership.yml",
         ".github/workflows/sam4-source-contract.yml",
+        ".github/workflows/navigation-contract.yml",
         "tools/issue462/run-cloud-checks.py",
         "tools/issue462/as2-runtime.cjs",
         "tools/issue462/flash-display-port.cjs",
@@ -263,6 +264,20 @@
         ".github/workflows/art-review-summary.yml",
         ".github/workflows/launcher-window-topology.yml",
         ".github/workflows/capture-recovery-tests.yml",
+        ".github/workflows/map-foreground-contract.yml",
+        "tools/map-foreground/build.cjs",
+        "tools/map-foreground/pipeline.cjs",
+        "tools/map-foreground/test.cjs",
+        "tools/map-foreground/test-retained-order.cjs",
+        "tools/map-foreground/cache/check.cjs",
+        "tools/map-foreground/cache/oracle.cjs",
+        "tools/map-foreground/cache/test.cjs",
+        "tools/map-foreground/inventory/audit.py",
+        "tools/map-foreground/inventory/source_sweep.py",
+        "tools/map-foreground/inventory/test_inventory.py",
+        "scripts/run-static-foreground-cache-tests.ps1",
+        "tools/test-map-foreground-bridge.js",
+        "scripts/run-world-lighting-tests.ps1",
         "tools/validate-window-topology.js",
         "tools/test-window-topology.js",
         "launcher/contracts/window-topology.v1.json",
@@ -683,7 +698,7 @@
         {
           "path": "launcher/native/world-compositor",
           "includeExtensions": [".cpp", ".h", ".cs", ".csproj", ".cjs", ".json", ".py", ".ps1", ".as", ".xfl", ".xml", ".swf", ".md", ".patch"],
-          "excludePaths": ["launcher/native/world-compositor/Compositor.cpp", "launcher/native/world-compositor/Compositor.h", "launcher/native/world-compositor/CompositionScene.cpp", "launcher/native/world-compositor/CompositionScene.h", "launcher/native/world-compositor/InputBridge.cpp", "launcher/native/world-compositor/InputBridge.h", "launcher/native/world-compositor/InputBroker.cpp", "launcher/native/world-compositor/InputTrace.h", "launcher/native/world-compositor/ShaderSources.h", "launcher/native/world-compositor/FeedbackHistory.h", "launcher/native/world-compositor/FrameSyncSurface.h", "launcher/native/world-compositor/CasSourceStage.h", "launcher/native/world-compositor/WorldShakeStage.h", "launcher/native/world-compositor/ShaderBake.cpp", "launcher/native/world-compositor/NightVisionShader.h", "launcher/native/world-compositor/NightVisionStage.h", "launcher/native/world-compositor/RayShader.h", "launcher/native/world-compositor/RayStyleShader.h", "launcher/native/world-compositor/RayFlameShader.h", "launcher/native/world-compositor/RayPassBuckets.h", "launcher/native/world-compositor/FocusFillGpu.h", "launcher/native/world-compositor/FocusFillShader.h"],
+          "excludePaths": ["launcher/native/world-compositor/Compositor.cpp", "launcher/native/world-compositor/Compositor.h", "launcher/native/world-compositor/CompositionScene.cpp", "launcher/native/world-compositor/CompositionScene.h", "launcher/native/world-compositor/InputBridge.cpp", "launcher/native/world-compositor/InputBridge.h", "launcher/native/world-compositor/InputBroker.cpp", "launcher/native/world-compositor/InputTrace.h", "launcher/native/world-compositor/ShaderSources.h", "launcher/native/world-compositor/FeedbackHistory.h", "launcher/native/world-compositor/FrameSyncSurface.h", "launcher/native/world-compositor/CasSourceStage.h", "launcher/native/world-compositor/WorldShakeStage.h", "launcher/native/world-compositor/ShaderBake.cpp", "launcher/native/world-compositor/NightVisionShader.h", "launcher/native/world-compositor/NightVisionStage.h", "launcher/native/world-compositor/RayShader.h", "launcher/native/world-compositor/RayStyleShader.h", "launcher/native/world-compositor/RayFlameShader.h", "launcher/native/world-compositor/RayPassBuckets.h", "launcher/native/world-compositor/FocusFillGpu.h", "launcher/native/world-compositor/FocusFillShader.h", "launcher/native/world-compositor/MapForegroundGpu.h"],
           "excludePrefixes": ["launcher/native/world-compositor/base-input-fixture/bin/", "launcher/native/world-compositor/base-input-fixture/obj/", "launcher/native/world-compositor/flash-hover-fixture/bin/", "launcher/native/world-compositor/flash-hover-fixture/obj/", "launcher/native/world-compositor/g1-fixture/bin/", "launcher/native/world-compositor/g1-fixture/obj/", "launcher/native/world-compositor/input-ownership-fixture/bin/", "launcher/native/world-compositor/input-ownership-fixture/obj/", "launcher/native/world-compositor/physical-input-fixture/bin/", "launcher/native/world-compositor/physical-input-fixture/obj/"]
         },
         {
@@ -734,6 +749,8 @@
             "launcher/tests/obj/",
             "launcher/tests/TooltipService.Host/bin/",
             "launcher/tests/TooltipService.Host/obj/",
+            "launcher/tests/MapForeground.Portable/bin/",
+            "launcher/tests/MapForeground.Portable/obj/",
             "launcher/tests/BalanceSummary.Portable/bin/",
             "launcher/tests/BalanceSummary.Portable/obj/"
           ]

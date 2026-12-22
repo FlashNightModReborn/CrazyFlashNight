@@ -1,0 +1,14 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1730" height="900" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media>
+<DOMBitmapItem name="plate.png" itemID="3868ca03-00000001" sourceExternalFilepath="./LIBRARY/plate.png" externalFileSize="543497" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="plate.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="37760" frameBottom="18800"/>
+<DOMBitmapItem name="approach.png" itemID="3868ca03-00000002" sourceExternalFilepath="./LIBRARY/approach.png" externalFileSize="377861" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="approach.png" bitmapDataHRef="M 2 1797200000.dat" frameRight="37760" frameBottom="18800"/>
+<DOMBitmapItem name="05-crossing.png" itemID="3868ca03-00000003" sourceExternalFilepath="./LIBRARY/05-crossing.png" externalFileSize="694891" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="05-crossing.png" bitmapDataHRef="M 3 1797200000.dat" frameRight="26140" frameBottom="9640"/>
+</media>
+<symbols><Include href="CityPlate.xml" itemIcon="1" loadImmediate="false" itemID="3868ca03-00000010"/><Include href="CrossingPlate.xml" itemIcon="1" loadImmediate="false" itemID="3868ca03-00000011"/></symbols>
+<timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+_root.贴背景图();]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="履带通道" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="CrossingPlate"><matrix><Matrix tx="-514.7" ty="-77.1"/></matrix><color><Color redMultiplier="0.607" greenMultiplier="0.7" blueMultiplier="0.775" redOffset="3" greenOffset="14" blueOffset="21"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="货运下穿道" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="approach.png"><matrix><Matrix tx="-1001.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="原景" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="CityPlate"><matrix><Matrix tx="-1001.7" ty="-245.1"/></matrix><color><Color redMultiplier="0.62" greenMultiplier="0.7" blueMultiplier="0.77" redOffset="8" greenOffset="15" blueOffset="18"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

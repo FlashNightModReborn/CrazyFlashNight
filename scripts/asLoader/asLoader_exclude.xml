@@ -101,6 +101,7 @@
   <asset name="org.flashNight.arki.spatial.transform.SceneCoordinateManager"/>
   <asset name="org.flashNight.arki.spatial.move.GroundTargetMotion"/>
   <asset name="org.flashNight.arki.spatial.move.Mover"/>
+  <asset name="org.flashNight.arki.spatial.move.GroundPathFollower"/>
   <asset name="org.flashNight.sara.util.Vertex3D"/>
   <asset name="org.flashNight.gesh.depth.DepthManager"/>
   <asset name="org.flashNight.gesh.depth.WorldDepthSpace"/>
@@ -197,6 +198,7 @@
   <asset name="org.flashNight.arki.scene.Cf6CheckpointRules"/>
   <asset name="org.flashNight.arki.scene.Cf6CheckpointService"/>
   <asset name="org.flashNight.arki.scene.Cf6MapMechanism"/>
+  <asset name="org.flashNight.arki.scene.StaticForegroundCache"/>
   <asset name="org.flashNight.arki.scene.StageManager"/>
   <asset name="org.flashNight.arki.scene.SceneManager"/>
   <asset name="org.flashNight.arki.item.MapChestStashService"/>

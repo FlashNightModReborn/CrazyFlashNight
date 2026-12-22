@@ -1,592 +1,400 @@
 ﻿import org.flashNight.neur.StateMachine.FSM_Status;
-import org.flashNight.neur.StateMachine.FSM_StateMachine;
-import org.flashNight.neur.Navigation.AStarGrid;
-import org.flashNight.neur.Event.EventBus;
-import org.flashNight.naki.RandomNumberEngine.*;
+import org.flashNight.neur.Navigation.SceneNavigation;
+import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.BaseUnitBehavior;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
-import org.flashNight.arki.spatial.move.*;
-import org.flashNight.sara.util.*;
-import org.flashNight.arki.render.*;
+import org.flashNight.arki.spatial.move.GroundPathFollower;
 import org.flashNight.arki.collision.CollisionLayerRenderer;
-import org.flashNight.arki.bullet.BulletComponent.Collider.*;
 
-// 场景中佣兵与可雇佣敌人NPC的状态机，继承单位状态机基类
-//
-// 寻路模拟器：tools/mercenary-ai-sim/
-//   Python 外部模拟环境，精确复刻本类 FSM 与 Mover.isReachable 的 L-path 逻辑，
-//   用于离线测试寻路改进方案。详见 tools/mercenary-ai-sim/README.md
-//
-// 寻路策略（已通过模拟器 10 种对抗性地图验证，全线正向零退化）：
-//   1. 优先 L-path（Mover.isReachable，快，O(1)）
-//   2. L-path 全部失败时懒加载 AStarGrid → find() → waypoint 缓存
-//   3. Walking 沿 waypoint 逐点移动；Thinking 复用未走完的 waypoint
-//   4. Wandering 保留 target 不清除，缩短 wander 时间后快速 repath
-
+/**
+ * 待雇佣的目标/休息/出门策略。规划由场景队列负责，执行由真实行走链负责。
+ * AI 仍随 UnitUpdateWheel 每四个有效游戏帧行动；不在这里按 16 帧持有盲走输入。
+ * 证据与原生验收见 docs/CFN-516-navigation.md。研究模型不代签 FP20 行为。
+ */
 class org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior extends BaseUnitBehavior {
-
     public static var IDLE_MIN_TIME:Number = 10;
     public static var IDLE_MAX_TIME:Number = 40;
-    public static var WALK_MIN_TIME:Number = 8;
-    public static var WALK_MAX_TIME:Number = 40;
     public static var WANDER_MIN_TIME:Number = 15;
     public static var WANDER_MAX_TIME:Number = 50;
-    public static var ALIVE_MAX_TIME:Number = 30 * 30; // 900 帧 = 30s @30fps
-    public static var STUCK_COUNT_MAX:Number = 3;
+    public static var ALIVE_MAX_TIME:Number = 900;
 
-    // A* 网格参数
-    private static var NAV_CELL_SIZE:Number = 15; // 格子大小（像素）
+    // 门快照只共享同一游戏帧，动态门下次行动可见。发现成本与路径采样分开计数。
+    private static var DOOR_SCAN_LIMIT:Number = 2048;
+    private static var DOOR_LIMIT:Number = 64;
 
-    // 导航网格脏标记（由 CollisionLayerRenderer.EVENT_COLLISION_CHANGED 驱动）
-    private static var _navDirty:Boolean = false;
-    private static var _navSubscribed:Boolean = false;
-    // 导航网格版本号：每次碰撞层变化递增，已缓存 waypoints 的单位比对此值判断自身路径是否过期
-    // 初值从 1 开始，data.wpNavVersion 默认 undefined → 永不等于 1，强制首次路径也打版本号
-    private static var _navVersion:Number = 1;
+    private var _scene:SceneNavigation;
+    private var _follower:GroundPathFollower;
+    private var _request:Object;
+    private var _bornFrame:Number;
+    private var _retryFrame:Number = 0;
+    private var _failures:Number = 0;
+    private var _doors:Array;
+    private var _doorCursor:Number = 0;
+    private var _doorAttempts:Number = 0;
+    private var _wanderAttempts:Number = 0;
+    private var _doorIdentity:Object;
+    private var _goalX:Number;
+    private var _goalZ:Number;
+    private var _disposed:Boolean = false;
+    private var _controlInterrupted:Boolean = false;
+    public var exitReason:String;
+    public var navigationReason:String;
 
     public function MecenaryBehavior(_data:UnitAIData) {
         super(_data);
-
-        // 状态列表（已存在基类的睡眠状态为默认状态）
-        this.AddStatus("Thinking", new FSM_Status(null, this.think, null));
+        _bornFrame = AIEnvironment.getGameFrame();
+        data.__navigationGeneration = 0;
+        _follower = new GroundPathFollower(data);
+        this.AddStatus("Thinking", new FSM_Status(this.think, this.think_enter, null));
         this.AddStatus("Idle", new FSM_Status(null, this.idle_enter, null));
         this.AddStatus("Walking", new FSM_Status(this.walk, this.walk_enter, null));
-        this.AddStatus("Wandering", new FSM_Status(null, this.wander_enter, null));
-
-        // 过渡线
-        this.pushGateTransition("Idle", "Thinking", function() {
+        this.AddStatus("Wandering", new FSM_Status(this.wander, this.wander_enter, null));
+        this.pushGateTransition("Idle", "Thinking", function():Boolean {
             return this.actionCount >= data.think_threshold;
         });
-        this.pushGateTransition("Walking", "Thinking", function() {
-            // 有未走完的 waypoint 时延长 Walking，不回 Thinking
-            if (data.waypoints != null && data.waypointIndex < data.waypoints.length) {
-                return false;
-            }
-            return this.actionCount >= data.think_threshold;
+        this.pushGateTransition("Wandering", "Thinking", function():Boolean {
+            // 排队/建图/冷却不消耗漫游执行时间；ready 在实际 start 后重置计数。
+            return this._follower.status == "moving" && this.actionCount >= data.think_threshold;
         });
-        this.pushGateTransition("Wandering", "Thinking", function() {
-            return this.actionCount >= data.think_threshold;
-        });
-
-        // 检测到思考标签时结束睡眠状态进入思考状态
         this.pushGateTransition("Sleeping", "Thinking", this.wakeupCheck);
     }
 
-    // ═══════════════════════════════════════════
-    //  A* 导航网格懒加载
-    // ═══════════════════════════════════════════
-
-    /**
-     * 碰撞层变化事件处理器：标记网格为脏，下次 getNavGrid() 时重建。
-     * 用 static 方法而非闭包，便于 EventBus v3.0 的 (callback, scope) 去重。
-     */
-    private static function _onCollisionChanged():Void {
-        _navDirty = true;
-        _navVersion++;
-    }
-
-    /**
-     * 获取或构建当前场景的 A* 导航网格（懒加载）。
-     * 网格挂在 AIEnvironment.getGameworld()._mercNavGrid 上，场景切换时随 gameworld 自动释放。
-     * 只在首次 L-path 全部失败时调用，大多数简单地图不会触发。
-     * 订阅 CollisionLayer 变化事件：运行时障碍物增减会自动触发下次重建。
-     */
-    private static function getNavGrid():AStarGrid {
-        // 首次调用时订阅碰撞层变化事件（EventBus 内部去重，安全）
-        if (!_navSubscribed) {
-            EventBus.getInstance().subscribe(
-                CollisionLayerRenderer.EVENT_COLLISION_CHANGED,
-                _onCollisionChanged,
-                null
-            );
-            _navSubscribed = true;
-        }
-
-        var gw:MovieClip = AIEnvironment.getGameworld();
-
-        // 消费脏标记：碰撞层自上次构建后有变化 → 丢弃旧网格
-        if (_navDirty && gw._mercNavGrid != undefined) {
-            delete gw._mercNavGrid;
-            delete gw._mercNavCellSize;
-            delete gw._mercNavXmin;
-            delete gw._mercNavYmin;
-        }
-        _navDirty = false;
-
-        if (gw._mercNavGrid != undefined) {
-            return AStarGrid(gw._mercNavGrid);
-        }
-
-        // 构建网格
-        var cs:Number = NAV_CELL_SIZE;
-        var xmin:Number = AIEnvironment.getXmin();
-        var xmax:Number = AIEnvironment.getXmax();
-        var ymin:Number = AIEnvironment.getYmin();
-        var ymax:Number = AIEnvironment.getYmax();
-        var cols:Number = Math.ceil((xmax - xmin) / cs);
-        var rows:Number = Math.ceil((ymax - ymin) / cs);
-
-        if (cols < 1)
-            cols = 1;
-        if (rows < 1)
-            rows = 1;
-
-        var nav:AStarGrid = new AStarGrid(cols, rows, true, false);
-
-        // 对 collisionLayer 做 hitTest 采样，构建可走性矩阵
-        var collisionLayer:MovieClip = AIEnvironment.getCollisionLayer();
-        var r:Number = 0;
-        while (r < rows) {
-            var c:Number = 0;
-            while (c < cols) {
-                // 格子中心的世界坐标
-                var wx:Number = xmin + (c + 0.5) * cs;
-                var wy:Number = ymin + (r + 0.5) * cs;
-                // hitTest(x, y, true) 检查像素级碰撞
-                if (collisionLayer.hitTest(wx, wy, true)) {
-                    nav.setWalkable(c, r, false);
-                }
-                c++;
-            }
-            r++;
-        }
-
-        // 挂到 gameworld 上，设为不可枚举（不影响 for..in 遍历）
-        gw._mercNavGrid = nav;
-        _global.ASSetPropFlags(gw, ["_mercNavGrid"], 1, false);
-
-        // 保存坐标转换参数
-        gw._mercNavCellSize = cs;
-        gw._mercNavXmin = xmin;
-        gw._mercNavYmin = ymin;
-        _global.ASSetPropFlags(gw, ["_mercNavCellSize", "_mercNavXmin", "_mercNavYmin"], 1, false);
-
-        // AIEnvironment.log("[佣兵AI] NavGrid构建: " + cols + "x" + rows + "=" + (cols * rows) + "格 bounds=(" + xmin + "," + ymin + ")-(" + xmax + "," + ymax + ")");
-
-        return nav;
-    }
-
-    /** 世界坐标 → 格子坐标（双向钳制） */
-    private static function worldToCell(worldVal:Number, origin:Number, cellSize:Number, maxCell:Number):Number {
-        var c:Number = Math.floor((worldVal - origin) / cellSize);
-        if (c < 0)
-            return 0;
-        if (c >= maxCell)
-            return maxCell - 1;
-        return c;
-    }
-
-    /**
-     * 用 A* 搜索从 (sx,sy) 到 (ex,ey) 的路径，返回世界坐标 waypoint 数组。
-     * 返回 null 表示不可达。
-     */
-    private static function findPathAStar(sx:Number, sy:Number, ex:Number, ey:Number):Array {
-        var nav:AStarGrid = getNavGrid();
-        var gw:MovieClip = AIEnvironment.getGameworld();
-        var cs:Number = gw._mercNavCellSize;
-        var ox:Number = gw._mercNavXmin;
-        var oy:Number = gw._mercNavYmin;
-
-        var navW:Number = nav.getWidth();
-        var navH:Number = nav.getHeight();
-        var sc:Number = worldToCell(sx, ox, cs, navW);
-        var sr:Number = worldToCell(sy, oy, cs, navH);
-        var ec:Number = worldToCell(ex, ox, cs, navW);
-        var er:Number = worldToCell(ey, oy, cs, navH);
-
-        // A* 搜索（限制展开节点数，避免极端卡帧）
-        var gridPath:Array = nav.find(sc, sr, ec, er, nav.getWidth() * nav.getHeight());
-        if (gridPath == null) {
-            return null;
-        }
-
-        // 格子坐标 → 世界坐标
-        var worldPath:Array = new Array(gridPath.length);
-        var i:Number = 0;
-        while (i < gridPath.length) {
-            worldPath[i] = {x: ox + (gridPath[i].x + 0.5) * cs,
-                    y: oy + (gridPath[i].y + 0.5) * cs};
-            i++;
-        }
-
-        // 轴对齐路径平滑：只保留方向变化的拐点
-        // 格栅路径中连续同方向的点（如一直向右走 10 格）合并为一步
-        if (worldPath.length > 2) {
-            var smoothed:Array = [worldPath[0]];
-            var j:Number = 1;
-            while (j < worldPath.length - 1) {
-                var pdx:Number = worldPath[j].x - worldPath[j - 1].x;
-                var pdy:Number = worldPath[j].y - worldPath[j - 1].y;
-                var ndx:Number = worldPath[j + 1].x - worldPath[j].x;
-                var ndy:Number = worldPath[j + 1].y - worldPath[j].y;
-                // 方向变化 → 保留为拐点
-                if (pdx != ndx || pdy != ndy) {
-                    smoothed.push(worldPath[j]);
-                }
-                j++;
-            }
-            smoothed.push(worldPath[worldPath.length - 1]);
-            worldPath = smoothed;
-        }
-
-        return worldPath;
-    }
-
-
-    // ═══════════════════════════════════════════
-    //  状态实现
-    // ═══════════════════════════════════════════
-
-    // 思考
-    public function think():Void {
+    /** BaseUnitAI 在 FSM 之外调用；暂停、控制权和退场不借状态超时绕过。 */
+    public function prepareUpdate():Boolean {
+        if (_disposed) return false;
         var self:MovieClip = data.self;
-
-        var aliveFrames:Number = AIEnvironment.getFrame() - data.createdFrame;
-        if (aliveFrames > ALIVE_MAX_TIME) {
-            // AIEnvironment.log("[佣兵AI] " + self._name + " 超时删除 alive=" + aliveFrames);
-            self.删除可雇用单位();
-            return;
+        var frame:Number = AIEnvironment.getGameFrame();
+        if (self.unitAI.data !== data || self.unitAI.type != "Mecenary" || self.NPC !== true
+                || self._parent !== AIEnvironment.getGameworld()) {
+            cancelPlan("owner-changed");
+            return false;
         }
-        data.updateSelf();
+        if ((frame - frame) != 0 || self.待机 || self._name == _root.控制目标
+                || (self.操控编号 != undefined && self.操控编号 != -1)
+                || self.__cf6TraversalOwner !== undefined || self.__cf6ElevatorPoseOwner !== undefined
+                || self.__cf6VehicleOwner !== undefined || self.__d12TurretRooted === true
+                || self._warlordActionAiHeld === true || self._封印冻结 === true) {
+            // 控制器接管时连 FSM 也让权，避免思考标签消失后 sleep_enter 清掉外部同值输入。
+            _controlInterrupted = true;
+            cancelPlan("control-unavailable");
+            return false;
+        }
+        if (AIEnvironment.isPaused() || self.思考标签 == null) {
+            cancelPlan("suspended");
+            return true;
+        }
+        if (_controlInterrupted) {
+            // Thinking/Wandering 可能没有重新入态；控制归还只在此处一次性撤销遗留方向。
+            _controlInterrupted = false;
+            self.左行 = self.右行 = self.上行 = self.下行 = false;
+        }
+        if (_scene != null && service() == null) {
+            deferRetry("scene-unavailable");
+            this.ChangeState("Thinking");
+            return true;
+        } // live layer/边界替换先使旧证明失效。
+        // 到达证明在真实行走当拍生成；FSM 外消费，不能把其后的击退位置重新签成到达。
+        if (_follower.status == "arrived" && data.target != null) {
+            if (validDoor() && _follower.isArrivalCurrent(self)) return leave("arrived");
+            deferRetry("arrival-invalidated");
+            this.ChangeState("Thinking");
+        }
+        if (frame - _bornFrame > ALIVE_MAX_TIME) return leave("lifetime-timeout");
+        // 搜索由 frameUpdate 末端逐有效帧推进；此处不将搜索降频成 AI 决策时钟。
+        return true;
+    }
 
-        // ── 如果已有未走完的 A* waypoint，检查版本后决定是否续行 ──
-        if (data.waypoints != null && data.waypointIndex < data.waypoints.length && data.target != null) {
-            if (data.wpNavVersion == _navVersion) {
-                // AIEnvironment.log("[佣兵AI] " + self._name + " wp续行 " + data.waypointIndex + "/" + data.waypoints.length);
-                this.superMachine.ChangeState("Walking");
-                return;
+    private function leave(reason:String):Boolean {
+        var self:MovieClip = data.self;
+        exitReason = reason;
+        var synced:Boolean = _root._agentHarnessActive === true && reason == "arrived"
+            && self.Z轴坐标 !== _follower.terminalZ;
+        cancelPlan(reason);
+        self.__navigationExitReason = reason;
+        // 退场后 MC 已被释放。只在隔离验收会话按场景保留计数，不保留引用。
+        if (_root._agentHarnessActive === true) {
+            var world:MovieClip = self._parent;
+            var counts:Object = world.__mercExitCounts;
+            if (counts == null) {
+                counts = {arrived:0, timeout:0, standSync:0};
+                world.__mercExitCounts = counts;
+                _global.ASSetPropFlags(world, ["__mercExitCounts"], 1, false);
             }
-            // 网格已变，旧 waypoint 过期 → 清空，落入下方重新搜索逻辑
-            // AIEnvironment.log("[佣兵AI] " + self._name + " wp失效 v" + data.wpNavVersion + "→v" + _navVersion);
+            if (reason == "arrived") {
+                counts.arrived++;
+                if (synced) counts.standSync++;
+            } else if (reason == "lifetime-timeout") counts.timeout++;
         }
+        // timeout 单独记因，永远不计为到达；保留原 30 秒存活/删除策略。
+        self.删除可雇用单位();
+        return false;
+    }
 
-        var newstate:String = null;
-        var engine:LinearCongruentialEngine = LinearCongruentialEngine.instance;
+    private function service():SceneNavigation {
+        _scene = SceneNavigation.forWorld(AIEnvironment.getGameworld(), AIEnvironment.getCollisionLayer(),
+            CollisionLayerRenderer.revision, AIEnvironment.getXmin(), AIEnvironment.getYmin(),
+            AIEnvironment.getXmax(), AIEnvironment.getYmax());
+        return _scene;
+    }
 
-        // waypoint 复用已在上面 early-return，到这里需要重新搜索
-        // 清除旧状态确保搜索逻辑执行（Bug2 修复：卡死恢复后必须 repath）
+    private static function doors(scene:SceneNavigation, frame:Number):Array {
+        if (scene == null) return [];
+        // 缓存由场景普通对象持有，不能用静态 MC 引用把已退场场景留在常驻类上。
+        var cache:Object = scene;
+        if (cache.__mercDoorFrame == frame) return cache.__mercDoorList;
+        var found:Array = [];
+        var world:MovieClip = AIEnvironment.getGameworld();
+        var scanned:Number = 0;
+        for (var key:String in world) {
+            if (++scanned > DOOR_SCAN_LIMIT) break;
+            var door:MovieClip = world[key];
+            if (key != "出生地" && door.是否从门加载主角 && door._parent === world) {
+                found[found.length] = door;
+                if (found.length == DOOR_LIMIT) break;
+            }
+        }
+        cache.__mercDoorFrame = frame;
+        cache.__mercDoorList = found;
+        cache.__mercDoorScanLimited = scanned > DOOR_SCAN_LIMIT || found.length == DOOR_LIMIT;
+        return found;
+    }
+
+    private function cancelPlan(reason:String):Void {
+        navigationReason = reason;
+        data.__navigationGeneration++;
+        _follower.stop(data.self, reason);
+        if (_request != null) _request.service.cancel(_request);
+        _request = null;
+        data.__navigationRequest = null;
+    }
+
+    private function validDoor():Boolean {
+        var target:MovieClip = data.target;
+        if (target == null || target._parent !== AIEnvironment.getGameworld()
+                || !target.是否从门加载主角 || target.__navigationDoorIdentity !== _doorIdentity) return false;
+        var z:Number = target.Z轴坐标;
+        if (isNaN(z)) z = target._y;
+        return target._x == _goalX && z == _goalZ;
+    }
+
+    private function requestGoal():Void {
+        var self:MovieClip = data.self;
+        var z:Number = self.Z轴坐标;
+        if (isNaN(z)) z = self._y;
+        var navigation:SceneNavigation = service();
+        if (navigation == null) { deferRetry("scene-unavailable"); return; }
+        // 基地的门注册点可能在边界外。只内移导航落脚点，目标身份和退场矩形仍取真实门。
+        var gx:Number = _goalX;
+        var gz:Number = _goalZ;
+        if (data.target != null && isFinite(gx) && isFinite(gz)) {
+            var x:Number = Math.max(AIEnvironment.getXmin() + 4, Math.min(AIEnvironment.getXmax() - 4, gx));
+            var y:Number = Math.max(AIEnvironment.getYmin() + 4, Math.min(AIEnvironment.getYmax() - 4, gz));
+            // 无交集时保留越界端点，按 invalid_coordinates 换门，禁止伪造到达。
+            if (Math.abs(x - gx) < 50 && Math.abs(y - gz) < 25) { gx = x; gz = y; }
+        }
+        data.__navigationGeneration++;
+        _request = navigation.request(data, data.__navigationGeneration,
+            self._x, z, gx, gz, self.行走X速度, self.行走Y速度);
+        _request.queuedFrame = AIEnvironment.getGameFrame();
+        // 保留现役门口 50×25 退场区；只由最后一段的真实执行消费，不能跨过前置拐点。
+        if (data.target != null) { _request.arrivalX = 50; _request.arrivalZ = 25; }
+        navigationReason = "waiting";
+    }
+
+    // 0 等待；1 可接管；-1 本次规划失败。预算耗尽与真实无路保持不同状态。
+    private function pollPath():Number {
+        if (_request == null) return 0;
+        if (!_scene.isCurrent(_request, data.__navigationGeneration, CollisionLayerRenderer.revision)) {
+            navigationReason = "request-invalidated";
+            return -1;
+        }
+        if (_request.status == "waiting") return 0;
+        if (_request.status != "ready") {
+            navigationReason = _request.status + ":" + _request.reason;
+            return -1;
+        }
+        var self:MovieClip = data.self;
+        var z:Number = self.Z轴坐标;
+        if (isNaN(z)) z = self._y;
+        if (!_scene.isCurrent(_request, data.__navigationGeneration, CollisionLayerRenderer.revision)
+                || Math.abs(self._x - _request.sx) > 0.01 || Math.abs(z - _request.sz) > 0.01) {
+            navigationReason = "start-displaced-or-invalidated";
+            return -1;
+        }
+        return 1;
+    }
+
+    private function deferRetry(reason:String):Void {
+        cancelPlan(reason);
+        _failures++;
+        var delay:Number = 8 * _failures;
+        if (delay > 64) delay = 64;
+        _retryFrame = AIEnvironment.getGameFrame() + delay;
+    }
+
+    public function think_enter():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        ai.cancelPlan("thinking");
+        // prepareUpdate 已取得控制权；重新规划时撤销接管结束遗留的方向，等待不是移动授权。
+        data.self.左行 = data.self.右行 = data.self.上行 = data.self.下行 = false;
         data.target = null;
-        data.waypoints = null;
-        data.waypointIndex = 0;
-        data.wpStallCount = 0;
-        data.wpPrevDecisionIdx = -1;
-
-        if (true) { // 始终执行门搜索（原条件 data.target==null 已由上面保证）
-            // ── Phase 1: L-path 搜索可达的门 ──
-            var 出生点列表:Array = [];
-            var 全部门:Array = [];
-            var _gw:MovieClip = AIEnvironment.getGameworld();
-            for (var 单位:String in _gw) {
-                var 出生点:MovieClip = _gw[单位];
-                if (出生点.是否从门加载主角 && 单位 != "出生地") {
-                    全部门.push(出生点);
-                    if (Mover.isReachable(self, 出生点, 50, AIEnvironment.isGlobalDebug())) {
-                        出生点列表.push(出生点);
-                    }
-                }
-            }
-
-            // AIEnvironment.log("[佣兵AI] " + self._name + " 门搜索: 全部=" + 全部门.length + " L可达=" + 出生点列表.length + " pos=(" + Math.round(data.x) + "," + Math.round(data.z) + ")");
-
-            if (出生点列表.length > 0) {
-                // L-path 找到可达门
-                data.target = engine.getRandomArrayElement(出生点列表);
-                data.waypoints = null; // L-path 可达，不需要 waypoint
-                data.waypointIndex = 0;
-                data.wpStallCount = 0;
-                data.wpPrevDecisionIdx = -1;
-                data.updateTarget();
-                // AIEnvironment.log("[佣兵AI] " + self._name + " L-path→" + data.target._name + " dist=(" + Math.round(data.absdiff_x) + "," + Math.round(data.absdiff_z) + ")");
-
-                if (AIEnvironment.isGlobalDebug()) {
-                    var aabb:AABB = AABB.fromMovieClip(data.target, 0);
-                    AABBRenderer.renderAABB(AABBCollider.fromAABB(aabb), 0, "filled");
-                }
-
-                if (data.absdiff_x < 100 && data.absdiff_z < 50) {
-                    // 已靠近门——基于存活时间的体验优化
-                    var aliveTime:Number = AIEnvironment.getFrame() - data.createdFrame;
-                    if (aliveTime <= 100) {
-                        newstate = engine.randomCheckThird() ? "Wandering" : "Idle";
-                    } else if (aliveTime <= 200) {
-                        var wanderingProbability:Number = 33 * (200 - aliveTime) / 100;
-                        newstate = engine.successRate(wanderingProbability) ? "Wandering" : "Idle";
-                    } else if (aliveTime <= 300) {
-                        newstate = "Idle";
-                    } else {
-                        newstate = "Walking";
-                    }
-                } else {
-                    newstate = engine.randomCheckHalf() ? "Idle" : "Walking";
-                }
-
-            } else if (全部门.length > 0) {
-                // ── Phase 2: L-path 全部失败 → A* 回退 ──
-                var bestDoor:MovieClip = null;
-                var bestPath:Array = null;
-                var i:Number = 0;
-                while (i < 全部门.length) {
-                    var door:MovieClip = 全部门[i];
-                    var doorZ:Number = isNaN(door.Z轴坐标) ? door._y : door.Z轴坐标;
-                    var path:Array = findPathAStar(data.x, data.z, door._x, doorZ);
-                    if (path != null) {
-                        bestDoor = door;
-                        bestPath = path;
-                        break;
-                    }
-                    i++;
-                }
-
-                if (bestDoor != null) {
-                    data.target = bestDoor;
-                    data.waypoints = bestPath;
-                    data.waypointIndex = 0;
-                    data.wpStallCount = 0;
-                    data.wpPrevDecisionIdx = -1;
-                    data.wpNavVersion = _navVersion;
-                    data.updateTarget();
-                    newstate = "Walking";
-                    // AIEnvironment.log("[佣兵AI] " + self._name + " A*→" + bestDoor._name + " wp=" + bestPath.length);
-                    // 按路径长度给足 walk 时长
-                    var pathLen:Number = 0;
-                    var j:Number = 1;
-                    while (j < bestPath.length) {
-                        var ddx:Number = bestPath[j].x - bestPath[j - 1].x;
-                        var ddy:Number = bestPath[j].y - bestPath[j - 1].y;
-                        pathLen += Math.sqrt(ddx * ddx + ddy * ddy);
-                        j++;
-                    }
-                    var speed:Number = self.行走X速度;
-                    if (isNaN(speed) || speed <= 0)
-                        speed = 4;
-                    data.think_threshold = Math.max(WALK_MAX_TIME, Math.ceil(pathLen / speed) + 10);
-
-                    if (AIEnvironment.isGlobalDebug()) {
-                        AIEnvironment.toast("A* path: " + bestPath.length + " waypoints, " + Math.round(pathLen) + "px");
-                    }
-                } else {
-                    // AIEnvironment.log("[佣兵AI] " + self._name + " A*也无路! 门=" + 全部门.length);
-                    newstate = "Wandering";
-                }
-
-            } else {
-                // AIEnvironment.log("[佣兵AI] " + self._name + " 场景无门");
-                newstate = "Wandering";
-            }
-        }
-
-        if (newstate == null) {
-            newstate = engine.randomCheckHalf() ? "Idle" : "Walking";
-        }
-
-        // AIEnvironment.log("[佣兵AI] " + self._name + " think→" + newstate + " alive=" + aliveFrames);
-        this.superMachine.ChangeState(newstate);
+        ai._doors = doors(ai.service(), AIEnvironment.getGameFrame());
+        ai._doorAttempts = 0;
+        ai._doorCursor = ai._doors.length > 0
+            ? LinearCongruentialEngine.instance.randomIntegerStrict(0, ai._doors.length - 1) : 0;
     }
 
-    // 移动
-    public function walk():Void {
-        var sm = this.superMachine;
-        var self:MovieClip = data.self;
-        var onDecisionTick:Boolean = ((sm.actionCount & 3) == 0);
-
-        // ── 网格版本失效检查：障碍物变化后立即回 Thinking 重算 ──
-        if (data.waypoints != null && data.wpNavVersion != _navVersion) {
-            // AIEnvironment.log("[佣兵AI] " + self._name + " walk中wp失效 v" + data.wpNavVersion + "→v" + _navVersion);
-            data.waypoints = null;
-            data.waypointIndex = 0;
-            data.wpStallCount = 0;
-            data.wpPrevDecisionIdx = -1;
-            this.superMachine.ChangeState("Thinking");
-            return;
-        }
-
-        // ── 每 tick 都执行：waypoint 到达检查与推进 ──
-        // 移动速度 ×4帧/action = 单次 action 的最大位移，作为到达半径
-        // 确保 agent 不会因为速度过快而反复越过 waypoint
-        if (data.waypoints != null && data.waypointIndex < data.waypoints.length) {
-            data.updateSelf();
-            var speed:Number = self.行走X速度;
-            if (isNaN(speed) || speed <= 0)
-                speed = 4;
-            // 到达半径 = 单次 action 最大位移（speed × 4帧），至少 cell_size
-            var WP_ARRIVE_SQ:Number = speed * 4;
-            if (WP_ARRIVE_SQ < NAV_CELL_SIZE)
-                WP_ARRIVE_SQ = NAV_CELL_SIZE;
-            WP_ARRIVE_SQ = WP_ARRIVE_SQ * WP_ARRIVE_SQ;
-
-            // 连续推进：可能一个 action 跨过了多个 waypoint
-            while (data.waypointIndex < data.waypoints.length) {
-                var wp:Object = data.waypoints[data.waypointIndex];
-                var wpDx:Number = wp.x - data.x;
-                var wpDz:Number = wp.y - data.z;
-                if (wpDx * wpDx + wpDz * wpDz < WP_ARRIVE_SQ) {
-                    data.waypointIndex++;
-                    data.wpStallCount = 0;
-                    data.wpPrevDecisionIdx = -1;
-                } else {
-                    break;
-                }
-            }
-        }
-
-        if (onDecisionTick) {
-            // 1) 卡死检测
-            var isStuck:Boolean = data.stuckProbeByDiffChange(true, 8, 3);
-            if (isStuck) {
-                // AIEnvironment.log("[佣兵AI] " + self._name + " 卡死! pos=(" + Math.round(data.x) + "," + Math.round(data.z) + ") wp=" + (data.waypoints != null ? data.waypointIndex + "/" + data.waypoints.length : "null"));
-                data.waypoints = null;
-                data.waypointIndex = 0;
-                data.wpStallCount = 0;
-                data.wpPrevDecisionIdx = -1;
-                this.superMachine.ChangeState("Wandering");
-                // think() 会清除 target 并重新搜索（Bug2 修复）
+    public function think():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        var frame:Number = AIEnvironment.getGameFrame();
+        if (frame < ai._retryFrame) return;
+        if (ai._request == null) {
+            if (ai._doorAttempts >= ai._doors.length) {
+                ai.ChangeState("Wandering");
                 return;
             }
-
-            // 2) 设置移动方向
-            self.左行 = false;
-            self.右行 = false;
-            self.上行 = false;
-            self.下行 = false;
-
-            if (data.waypoints != null && data.waypointIndex < data.waypoints.length) {
-                // ── A* waypoint 方向设定 ──
-                var curWp:Object = data.waypoints[data.waypointIndex];
-                var curDx:Number = curWp.x - data.x;
-                var curDz:Number = curWp.y - data.z;
-
-                // 停滞检测：比较跨 decision tick 的 waypointIndex
-                if (data.waypointIndex == data.wpPrevDecisionIdx) {
-                    // 与上个 decision tick 相同 → 累计停滞
-                    data.wpStallCount++;
-                    if (data.wpStallCount >= 3) {
-                        data.waypointIndex++;
-                        data.wpStallCount = 0;
-                        data.wpPrevDecisionIdx = -1;
-                        if (data.waypointIndex >= data.waypoints.length) {
-                            data.waypoints = null;
-                            data.waypointIndex = 0;
-                            data.wpStallCount = 0;
-                            data.wpPrevDecisionIdx = -1;
-                        } else {
-                            curWp = data.waypoints[data.waypointIndex];
-                            curDx = curWp.x - data.x;
-                            curDz = curWp.y - data.z;
-                        }
-                    }
-                } else {
-                    // 有推进 → 归零
-                    data.wpStallCount = 0;
-                    data.wpPrevDecisionIdx = -1;
-                }
-                data.wpPrevDecisionIdx = data.waypointIndex;
-
-                if (data.waypoints != null && data.waypointIndex < data.waypoints.length) {
-                    self.左行 = curDx < -10;
-                    self.右行 = curDx > 10;
-                    self.上行 = curDz < -5;
-                    self.下行 = curDz > 5;
-                }
-
-            } else if (data.waypoints != null && data.waypointIndex >= data.waypoints.length) {
-                // 所有 waypoint 走完 → 清路径，直奔目标
-                data.waypoints = null;
-                data.waypointIndex = 0;
-                data.wpStallCount = 0;
-                data.wpPrevDecisionIdx = -1;
-                data.updateTarget();
-                if (data.absdiff_x > 20) {
-                    self.左行 = (data.diff_x < 0);
-                    self.右行 = (data.diff_x > 0);
-                }
-                if (data.absdiff_z > 10) {
-                    self.上行 = (data.diff_z < 0);
-                    self.下行 = (data.diff_z > 0);
-                }
-
-            } else {
-                // ── 原版直线移动（L-path 可达时）──
-                data.updateTarget();
-                if (data.absdiff_x > 20) {
-                    self.左行 = (data.diff_x < 0);
-                    self.右行 = (data.diff_x > 0);
-                }
-                if (data.absdiff_z > 10) {
-                    self.上行 = (data.diff_z < 0);
-                    self.下行 = (data.diff_z > 0);
-                }
+            var door:MovieClip = ai._doors[ai._doorCursor];
+            ai._doorCursor = (ai._doorCursor + 1) % ai._doors.length;
+            ai._doorAttempts++;
+            if (door._parent !== AIEnvironment.getGameworld() || !door.是否从门加载主角) return;
+            if (door.__navigationDoorIdentity == undefined) {
+                door.__navigationDoorIdentity = {};
+                _global.ASSetPropFlags(door, ["__navigationDoorIdentity"], 1, false);
             }
-        } else {
-            // 非判定帧：只更新目标坐标
-            data.updateTarget();
-        }
-
-        // 到达判定
-        if (data.absdiff_x < 50 && data.absdiff_z < 25) {
-            // AIEnvironment.log("[佣兵AI] " + data.self._name + " 到达门! alive=" + (AIEnvironment.getFrame() - data.createdFrame) + " 方式=" + (data.waypoints != null ? "A*" : "L-path"));
-            data.self.删除可雇用单位();
+            data.target = door;
+            ai._doorIdentity = door.__navigationDoorIdentity;
+            ai._goalX = door._x;
+            ai._goalZ = isNaN(door.Z轴坐标) ? door._y : door.Z轴坐标;
+            ai.requestGoal();
             return;
         }
-    }
-
-    // 进入移动状态
-    public function walk_enter():Void {
-        // 如果有 A* waypoint，think() 中已设置 think_threshold，不覆盖
-        if (data.waypoints == null || data.waypointIndex >= data.waypoints.length) {
-            data.think_threshold = LinearCongruentialEngine.instance.randomIntegerStrict(WALK_MIN_TIME, WALK_MAX_TIME);
+        if (!ai.validDoor()) {
+            ai.deferRetry("door-invalidated");
+            return;
         }
+        var ready:Number = ai.pollPath();
+        if (ready == 0) return;
+        if (ready < 0) {
+            // 被占用/非法端点不能当作等待反复请求同一扇门；预算/版本失效保留下一次机会。
+            var rejectDoor:Boolean = ai._request.status == "no_path"
+                || (ai._request.status == "invalid"
+                    && (ai._request.reason == "blocked_endpoint" || ai._request.reason == "invalid_coordinates"));
+            if (!rejectDoor) {
+                ai._doorCursor = (ai._doorCursor + ai._doors.length - 1) % ai._doors.length;
+                ai._doorAttempts--;
+            }
+            ai.deferRetry(ai.navigationReason);
+            return;
+        }
+        var self:MovieClip = data.self;
+        var age:Number = frame - ai._bornFrame;
+        var engine:LinearCongruentialEngine = LinearCongruentialEngine.instance;
+        var next:String;
+        var z:Number = isNaN(self.Z轴坐标) ? self._y : self.Z轴坐标;
+        if (Math.abs(ai._goalX - self._x) < 100 && Math.abs(ai._goalZ - z) < 50) {
+            if (age <= 100) next = engine.randomCheckThird() ? "Wandering" : "Idle";
+            else if (age <= 200) next = engine.successRate(33 * (200 - age) / 100) ? "Wandering" : "Idle";
+            else if (age <= 300) next = "Idle";
+            else next = "Walking";
+        } else next = engine.randomCheckHalf() ? "Idle" : "Walking";
+        ai._failures = 0;
+        ai.ChangeState(next);
     }
 
-    // 进入停止状态
+    public function walk_enter():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        if (ai._request != null && ai.validDoor()
+                && ai._follower.start(data.self, ai._request, AIEnvironment.getGameFrame())) {
+            ai._follower.issue(data.self, AIEnvironment.getGameFrame());
+        } else ai.navigationReason = "start-rejected:" + ai._follower.reason;
+    }
+
+    public function walk():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        if (!ai.validDoor() || ai._request == null) {
+            ai.deferRetry("walking-invalidated");
+            ai.ChangeState("Thinking");
+            return;
+        }
+        if (ai._follower.status == "arrived") return; // prepareUpdate 在 FSM 外验证并消费。
+        if (ai._follower.status != "moving") {
+            ai.deferRetry("execution-" + ai._follower.status);
+            ai.ChangeState("Thinking");
+            return;
+        }
+        ai._follower.issue(data.self, AIEnvironment.getGameFrame());
+    }
+
     public function idle_enter():Void {
-        data.self.左行 = false;
-        data.self.右行 = false;
-        data.self.上行 = false;
-        data.self.下行 = false;
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        ai.cancelPlan("idle");
+        data.self.左行 = data.self.右行 = data.self.上行 = data.self.下行 = false;
         data.think_threshold = LinearCongruentialEngine.instance.randomIntegerStrict(IDLE_MIN_TIME, IDLE_MAX_TIME);
     }
 
-    // 进入漫游状态
     public function wander_enter():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        ai.cancelPlan("wander");
         data.target = null;
-        data.updateSelf();
+        ai._wanderAttempts = 0;
+        data.think_threshold = LinearCongruentialEngine.instance.randomIntegerStrict(WANDER_MIN_TIME, WANDER_MAX_TIME);
+    }
 
-        var self:MovieClip = data.self;
-        var engine:LinearCongruentialEngine = LinearCongruentialEngine.instance;
-
-        data.think_threshold = engine.randomIntegerStrict(WANDER_MIN_TIME, WANDER_MAX_TIME);
-
-        if (data.standby) {
-            self.左行 = false;
-            self.右行 = false;
-            self.上行 = false;
-            self.下行 = false;
+    public function wander():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        var frame:Number = AIEnvironment.getGameFrame();
+        if (frame < ai._retryFrame) return;
+        if (ai._follower.status == "moving") {
+            ai._follower.issue(data.self, frame);
             return;
         }
-
-        var maxAttempts:Number = 10;
-        var foundTarget:Boolean = false;
-        var randx:Number;
-        var randy:Number;
-
-        for (var i:Number = 0; i < maxAttempts; i++) {
-            randx = engine.randomIntegerStrict(AIEnvironment.getXmin(), AIEnvironment.getXmax());
-            randy = engine.randomIntegerStrict(AIEnvironment.getYmin(), AIEnvironment.getYmax());
-            if (Mover.isReachableToPoint(self, randx, randy, 30, false)) {
-                foundTarget = true;
-                break;
+        if (ai._follower.status == "arrived") {
+            ai.ChangeState("Idle");
+            return;
+        }
+        if (ai._request == null) {
+            if (ai._wanderAttempts == 10) {
+                ai.ChangeState("Idle");
+                return;
             }
+            var engine:LinearCongruentialEngine = LinearCongruentialEngine.instance;
+            ai._goalX = engine.randomIntegerStrict(AIEnvironment.getXmin(), AIEnvironment.getXmax());
+            ai._goalZ = engine.randomIntegerStrict(AIEnvironment.getYmin(), AIEnvironment.getYmax());
+            ai._wanderAttempts++;
+            ai.requestGoal();
+            return;
         }
-
-        if (!foundTarget) {
-            randx = engine.randomIntegerStrict(AIEnvironment.getXmin(), AIEnvironment.getXmax());
-            randy = engine.randomIntegerStrict(AIEnvironment.getYmin(), AIEnvironment.getYmax());
+        if (ai._follower.status == "blocked" || ai._follower.status == "invalid"
+                || ai._follower.status == "interrupted") {
+            ai.deferRetry("wander-" + ai._follower.status);
+            return;
         }
+        var ready:Number = ai.pollPath();
+        if (ready == 0) return;
+        if (ready < 0) { ai.deferRetry(ai.navigationReason); return; }
+        if (!ai._follower.start(data.self, ai._request, frame)) {
+            ai.deferRetry("start-rejected:" + ai._follower.reason);
+            return;
+        }
+        ai._failures = 0;
+        ai.actionCount = 0;
+        ai._follower.issue(data.self, frame);
+    }
 
-        self.左行 = randx < data.x;
-        self.右行 = !self.左行;
-        self.上行 = randy < data.z;
-        self.下行 = randy > data.z;
+    public function sleep_enter():Void {
+        var ai:MecenaryBehavior = MecenaryBehavior(this.superMachine);
+        if (ai._follower != null) ai.cancelPlan("sleeping");
+        data.self.左行 = data.self.右行 = data.self.上行 = data.self.下行 = false;
+    }
+
+    public function destroy():Void {
+        if (_disposed) return;
+        _disposed = true;
+        cancelPlan("destroyed");
+        _doors = null;
+        _scene = null;
+        _follower = null;
+        super.destroy();
     }
 }

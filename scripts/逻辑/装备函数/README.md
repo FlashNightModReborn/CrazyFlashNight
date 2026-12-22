@@ -74,7 +74,7 @@ asLoader.swf
 2. 有 `<skill>` → `装载主动战技`；有 `<bullet>` → 逐 `bullet_N` 经 `子弹属性初始化` 建 `ref.子弹配置[...]`；有 `<data>` → 存 `ref.data`。
 3. 有 `<init>` 时，调 `_root.装备生命周期函数[initRoutines](ref, initParam || {})`。
 4. 有 `<cycle>` 时，把 `_root.装备生命周期函数[cycleRoutines]` 经 `帧计时器.taskManager.addLifecycleTask` 注册为每帧任务，传 `[ref, cycleParam || {}]`。
-5. 周期任务注册卸载回调进 `自机.生命周期函数列表`——装备切换/版本变更时自动卸载（`EquipmentTick.open/cleanup` 内含 `移除异常周期函数` 检测）。整只单位被主动重建或移除时，调用方应先执行 `DressupInitializer.teardownLifeCycles(unit)`，再 `removeMovieClip()`；二次清理安全。
+5. 周期任务和装备业务析构有各自的退出责任。射击槽经 `GunLifecycleBinding` 捕获安装身份；失效周期可先退役并 return，不再调用装备 tick。已有显式安全移除路径先执行 `DressupInitializer.teardownLifeCycles(unit)`，再 `removeMovieClip()`；不能由任务已取消推断业务回调已执行，也不能把普通顺序二次调用扩大为重入/替换列表安全的保证。
 
 `<init>` 与 `<cycle>` 独立可选，但一个 `attr_N` 至少应声明其中之一。loader 对既有 init-only 节点使用空 routine 名生成稳定标签，不再访问缺失的 `cycle.cycleRoutines`。
 
@@ -89,6 +89,12 @@ _root.装备生命周期函数.XXX周期   = function(ref:Object, param:Object) 
 ```
 
 ---
+
+### 3.1 临时控制与装备析构
+
+炮台回收等临时能力通过单位局部 `ContextControlService` 提供，不写/恢复基础 `主动战技` 槽。F、直接控制入口、HUD 和资源提示共用当前选择；短 TTL 动作仍交给现役输入邮箱，业务自行提交费用、冷却与事件。
+
+炮台 owner 分别捕获装备安装和每次激活身份，并独立保护回收后的回枪/短射击门禁尾项。公共 teardown 的重入、原生卸载和错误回调未获本轮运行证据，不扩大到全仓卸载。职责、事件兼容、原生门槛与回退集合见 [上下文控制与生命周期合同](../../../docs/context-control-lifecycle.md)。
 
 ## 4. 物品 XML `<lifecycle>` schema
 

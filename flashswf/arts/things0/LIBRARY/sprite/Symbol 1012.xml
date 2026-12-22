@@ -1275,10 +1275,10 @@ if(_parent.hp < 0)
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="24" keyMode="9728" soundEffect="custom" soundName="sound/倒地.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="24" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound143.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

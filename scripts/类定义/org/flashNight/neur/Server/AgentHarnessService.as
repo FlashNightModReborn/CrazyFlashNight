@@ -375,6 +375,10 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         direction: (child.方向 == undefined) ? "" : String(child.方向),
                         interactive: (typeof child.互动 == "function" || child.NPC对话已绑定 === true || child.enableInteractionKey === true)
                     });
+                    // 复用现有快照遍历，只向已绑定的测试槽投影标量，绝不序列化 AI / 门 / 路径引用。
+                    if (_bound && child.unitAI.type == "Mecenary" && isBoundHarnessSlot(String(_root.savePath))) {
+                        units[units.length - 1].navigation = mercNavigationSnapshot(child);
+                    }
                 } else if (child.物品名 != undefined || child.掉落物 == true) {
                     if (pickups.length < 25) {
                         pickups.push({
@@ -451,6 +455,16 @@ class org.flashNight.neur.Server.AgentHarnessService {
             interactions: interactions,
             dialogue: { active: dlgActive, snapshot: dlgSnap }
         };
+
+        if (_bound && gw != null && isBoundHarnessSlot(snap.slot)) {
+            var nav:Object = gw.__navigationService;
+            var counts:Object = gw.__mercExitCounts;
+            if (nav != null || counts != null) {
+                snap.navigation = {frame:_root.server.gameFrame, completed:nav.completed | 0,
+                    gridBuilds:nav.gridBuilds | 0, peakQueue:nav.peakQueue | 0, wait:nav.maxWaitFrames | 0,
+                    arrived:counts.arrived | 0, timeout:counts.timeout | 0, standSync:counts.standSync | 0};
+            }
+        }
 
         // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
         // 仅响应已绑定的验收槽快照。只读战斗计数，绝不导出机密阵容或逐帧扫描场景。
@@ -632,6 +646,45 @@ class org.flashNight.neur.Server.AgentHarnessService {
             sendResponse(reqId, "world_act", true, "", { act:act, sample:sample, frame:now });
             return;
         }
+        if (act == "retained_cache") {
+            var cacheOrigin:String = _boundSlot;
+            var cacheRun:Object = _root._saveExt.bookRun;
+            if (!isActive() || cacheOrigin.indexOf("cf7_agent_") !== 0 || params.expectedSlot !== cacheOrigin
+                    || params.currentSlot !== _root.savePath || (_root.savePath !== cacheOrigin &&
+                        (cacheRun == null || cacheRun.originSlot !== cacheOrigin || cacheRun.slot !== _root.savePath
+                        || cacheRun.bookId !== "cf6-sting" || cacheRun.outcome !== "active"))
+                    || (params.enabled !== undefined && (typeof params.enabled !== "boolean"
+                        || !org.flashNight.arki.scene.StaticForegroundCache.setForProbe(params.enabled, cacheOrigin)))) {
+                sendResponse(reqId, "world_act", false, "foreground_probe_rejected", null);
+                return;
+            }
+            var cacheWorld:MovieClip = _root.gameworld;
+            var cacheSession:Object = cacheWorld.__cf6Mechanism;
+            var cacheReport:Object = org.flashNight.arki.scene.StaticForegroundCache.status();
+            cacheReport.frame = now;
+            cacheReport.ms = getTimer();
+            cacheReport.scene = cacheWorld.场景名;
+            cacheReport.map = cacheSession.mapId;
+            cacheReport.clips = [];
+            if (cacheSession.layers instanceof Array && cacheSession.layers.length <= 256) {
+                for (var ci:Number = 0; ci < cacheSession.layers.length; ci++) {
+                    var layer:Object = cacheSession.layers[ci];
+                    if (layer.spec.role === "foreground") cacheReport.clips.push(
+                        org.flashNight.arki.scene.StaticForegroundCache.inspectClip(layer.holder.art));
+                }
+            } else if (params.instances instanceof Array && params.instances.length <= 16) {
+                // Read only direct authored children. Never use a caller-supplied path or change eligibility.
+                for (var bi:Number = 0; bi < params.instances.length; bi++) {
+                    var itemName:String = params.instances[bi];
+                    if (typeof itemName !== "string" || itemName.length > 96 || itemName.charAt(0) === "_") continue;
+                    var itemClip:MovieClip = cacheWorld[itemName];
+                    if (typeof itemClip === "movieclip" && itemClip._parent === cacheWorld && itemClip._name === itemName)
+                        cacheReport.clips.push(org.flashNight.arki.scene.StaticForegroundCache.inspectClip(itemClip));
+                }
+            }
+            sendResponse(reqId, "world_act", true, "", cacheReport);
+            return;
+        }
         if (act == "configure_book_debug") {
             var debugSeed:Number = Number(params.seed);
             var startMap:Number = Number(params.startMap);
@@ -719,6 +772,24 @@ class org.flashNight.neur.Server.AgentHarnessService {
         } else if (panel == "bookshelf") {
             if (typeof cmds["openBookshelfForAgent"] == "function") {
                 ok = cmds["openBookshelfForAgent"]() === true;
+            }
+        } else if (panel == "npc-dungeon") {
+            // A background harness has no pointer for the native NPC menu. Resolve
+            // its task from the live NPC just as NativeMenuBridge does. This only
+            // opens the panel. Admission, payment and stage start stay in Tasks.
+            var targetName:String = String(params.target || "");
+            var world:Object = _root.gameworld;
+            if (isActive() && _boundSlot.indexOf("cf7_agent_") == 0 && _root.savePath === _boundSlot
+                    && params.expectedSlot === _boundSlot && _root.当前为战斗地图 !== true
+                    && _root.暂停 !== true && targetName != "" && world != null
+                    && typeof cmds["openWebDungeon"] == "function") {
+                var npc:MovieClip = world[targetName];
+                if (typeof npc == "movieclip" && npc._parent === world && npc._name === targetName
+                        && npc._visible === true && npc.NPC初始化完毕 === true
+                        && npc.NPC任务_任务_关卡路径 && params.expectedStage === npc.NPC任务_任务_关卡路径) {
+                    var taskData:Object = _root.getTaskData(npc.NPC任务_任务_关卡路径);
+                    if (taskData.id != null) ok = cmds["openWebDungeon"]({taskId:taskData.id}) === true;
+                }
             }
         } else if (panel == "npcshop") {
             if (typeof cmds["openNpcShop"] == "function") {
@@ -933,5 +1004,25 @@ class org.flashNight.neur.Server.AgentHarnessService {
             }
         };
         _root.server.sendSocketMessage(_json.stringifySafe(env));
+    }
+    private static function mercNavigationSnapshot(child:MovieClip):Object {
+        var machine:Object = child.unitAI.stateMachine;
+        var data:Object = child.unitAI.data;
+        var req:Object = data.__navigationRequest;
+        var follow:Object = child.__groundNavigation;
+        var door:MovieClip = data.target;
+        return {
+            state:String(machine.getActiveStateName()), reason:String(machine.navigationReason),
+            kind:String(child.兵种), control:child.操控编号 == undefined ? -1 : Number(child.操控编号),
+            template:child.移动 === _root.主角函数.移动 ? "human"
+                : (child.移动 === _root.敌人函数.移动 ? "enemy" : "custom"),
+            target:door == null ? "" : String(door._name),
+            request:req == null ? "" : String(req.status), pathReason:req == null ? "" : String(req.reason),
+            index:follow == null ? -1 : follow.index, steps:req.path.length | 0,
+            retryFrame:data.__doorRetryFrame | 0,
+            retryReason:data.__doorRetryReason == null ? "" : String(data.__doorRetryReason),
+            raw:(child.左行 ? 1 : 0) | (child.右行 ? 2 : 0) | (child.上行 ? 4 : 0) | (child.下行 ? 8 : 0),
+            step:follow == null ? 0 : follow._preparedMask | 0
+        };
     }
 }

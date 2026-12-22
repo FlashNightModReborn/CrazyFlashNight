@@ -3,20 +3,20 @@
           <DOMFolderItem name="button" itemID="659760e3-00000e95"/>
           <DOMFolderItem name="frameend事件发生器" itemID="69ce7d00-00001298"/>
           <DOMFolderItem name="image" itemID="65976161-00000eac"/>
-          <DOMFolderItem name="import" itemID="65977cdc-00001d38" isExpanded="true"/>
-          <DOMFolderItem name="import/arts" itemID="65981594-00000b2f"/>
-          <DOMFolderItem name="import/scripts" itemID="65996a47-00000b1c"/>
-          <DOMFolderItem name="import/UI组件" itemID="6700c220-00000b13"/>
+          <DOMFolderItem name="import" itemID="65977cdc-00001d38"/>
+          <DOMFolderItem name="import/arts" itemID="65981594-00000b2f" isExpanded="true"/>
+          <DOMFolderItem name="import/scripts" itemID="65996a47-00000b1c" isExpanded="true"/>
+          <DOMFolderItem name="import/UI组件" itemID="6700c220-00000b13" isExpanded="true"/>
           <DOMFolderItem name="import/关卡地图" itemID="65c78d54-00000eac"/>
-          <DOMFolderItem name="import/外部地图" itemID="65d313c5-00000b63" isExpanded="true"/>
+          <DOMFolderItem name="import/外部地图" itemID="65d313c5-00000b63"/>
           <DOMFolderItem name="shape" itemID="6597616a-00000eb3"/>
           <DOMFolderItem name="sound" itemID="6597612c-00000e9d"/>
-          <DOMFolderItem name="sprite" itemID="65976153-00000ea6"/>
+          <DOMFolderItem name="sprite" itemID="65976153-00000ea6" isExpanded="true"/>
           <DOMFolderItem name="sprite/标题画面" itemID="659bbce9-00001519"/>
           <DOMFolderItem name="sprite/加载UI" itemID="659bbb5f-000014bc"/>
           <DOMFolderItem name="sprite/物品栏" itemID="659d3927-00003122"/>
           <DOMFolderItem name="sprite/新地图" itemID="659bbd75-0000152d"/>
-          <DOMFolderItem name="sprite/悬浮UI" itemID="659bbbc2-000014cc"/>
+          <DOMFolderItem name="sprite/悬浮UI" itemID="659bbbc2-000014cc" isExpanded="true"/>
           <DOMFolderItem name="UI重构" itemID="6649a717-00000ffa"/>
           <DOMFolderItem name="UI重构/商店相关" itemID="6689822f-000044fa"/>
           <DOMFolderItem name="UI重构/通缉令UI" itemID="663afec8-00000c0c"/>
@@ -27,7 +27,7 @@
           <DOMFolderItem name="玩家buff界面素材" itemID="69a85c44-0000077a"/>
      </folders>
      <media>
-          <DOMBitmapItem name="面板/&lt;Mesh&gt;" itemID="64044ab7-0000714e" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/面板/&amp;#060Mesh&amp;#062" sourceLastImported="1678002871" allowSmoothing="true" originalCompressionType="lossless" quality="50" href="面板/&amp;#060Mesh&amp;#062" bitmapDataHRef="M 62 1728102884.dat" frameRight="12000" frameBottom="8000"/>
+          <DOMBitmapItem name="面板/&lt;Mesh&gt;" itemID="64044ab7-0000714e" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/面板/&amp;#060Mesh&amp;#062" sourceLastImported="1678002871" allowSmoothing="true" originalCompressionType="lossless" quality="50" href="面板/&amp;#060Mesh&amp;#062" bitmapDataHRef="M 62 1728102884.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
           <DOMBitmapItem name="image/bitmap1035.png" itemID="6597607b-000003fb" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/image/bitmap1035.png" sourceLastImported="1704419451" externalFileCRC32="579570632" externalFileSize="36973" originalCompressionType="lossless" quality="50" href="image/bitmap1035.png" bitmapDataHRef="M 114 1704196122.dat" frameRight="5320" frameBottom="4100"/>
           <DOMBitmapItem name="image/bitmap1807.png" itemID="6597607b-0000040a" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/image/bitmap1807.png" sourceLastImported="1704419451" externalFileCRC32="930014070" externalFileSize="1782" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="image/bitmap1807.png" bitmapDataHRef="M 117 1704196122.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
           <DOMBitmapItem name="image/bitmap1950.png" itemID="6597607b-00000410" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/image/bitmap1950.png" sourceLastImported="1704419451" externalFileCRC32="3872718240" externalFileSize="113" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="image/bitmap1950.png" bitmapDataHRef="M 119 1704196122.dat" frameRight="140" frameBottom="220"/>
@@ -403,10 +403,6 @@
                </SwcItem>
           </DOMCompiledClipItem>
           <DOMBitmapItem name="image/image 153" itemID="65982a73-00000099" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/image/image 153" sourceLastImported="1704471155" allowSmoothing="true" useImportedJPEGData="false" originalCompressionType="lossless" quality="100" href="image/image 153" bitmapDataHRef="M 298 1706436777.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
-          <DOMSoundItem name="sound/sound18.wav" itemID="6597607a-00000205" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/sound/sound18.wav" sourceLastImported="1704419450" externalFileSize="3830" href="sound/sound18.wav" soundDataHRef="M 2 1704419450.dat" format="22kHz 16bit Mono" sampleCount="1893" exportFormat="10"/>
-          <DOMSoundItem name="sound/sound19.wav" itemID="6597607a-00000206" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/sound/sound19.wav" sourceLastImported="1704196122" externalFileSize="10546" href="sound/sound19.wav" soundDataHRef="M 1 1704196122.dat" format="11kHz 16bit Mono" sampleCount="4282" exportFormat="5" exportBits="7"/>
-          <DOMSoundItem name="sound/sound1928.wav" itemID="6597607b-0000040b" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/sound/sound1928.wav" sourceLastImported="1704196122" externalFileCRC32="295431564" externalFileSize="23218" href="sound/sound1928.wav" soundDataHRef="M 118 1704196122.dat" format="11kHz 16bit Mono" sampleCount="10463" exportFormat="5" exportBits="7"/>
-          <DOMSoundItem name="sound/sound619.wav" itemID="6597607a-0000023f" linkageExportForAS="true" linkageIdentifier="levelup-2.wav" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/sound/sound619.wav" sourceLastImported="1780876680" externalFileCRC32="234572686" externalFileSize="29034" href="sound/sound619.wav" soundDataHRef="M 14 1704196122.dat" format="11kHz 16bit Mono" sampleCount="13277" exportFormat="5" exportBits="7"/>
           <DOMBitmapItem name="image/旧版基地一览" itemID="6787629a-000018b8" sourceExternalFilepath="../CRAZYFLASHER7MercenaryEmpire/LIBRARY/image/旧版基地一览.jpg" sourceLastImported="1736931319" externalFileCRC32="3047681187" externalFileSize="70362" originalCompressionType="lossless" quality="50" href="image/旧版基地一览.jpg" bitmapDataHRef="M 120 1704196122.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
      </media>
      <symbols>
@@ -543,15 +539,7 @@
           <Include href="import/arts/素材库-物品技能图标.xml" itemID="67bdd016-00001d33" lastModified="1740492929"/>
           <Include href="import/arts/原版素材库-子弹.xml" itemID="668ba6d6-00000931" lastModified="1720428941"/>
           <Include href="import/scripts/asLoader.xml" itemID="65996a6b-00000b1f" lastModified="1714731149"/>
-          <Include href="import/UI组件/地图界面.xml" itemID="6749c50f-00000907" lastModified="1732887944"/>
-          <Include href="import/UI组件/对话框界面.xml" itemID="6652e64d-00001d3c" lastModified="1751481175"/>
-          <Include href="import/UI组件/对话框肖像.xml" itemID="66790c16-0000226d" lastModified="1719209001"/>
-          <Include href="import/UI组件/平板电脑界面.xml" itemID="6700c1da-00000b05" lastModified="1734958722"/>
-          <Include href="import/UI组件/素材库-基地特殊UI.xml" itemID="67877020-00001f11" lastModified="1736929344"/>
           <Include href="import/UI组件/图片容器.xml" itemID="67363938-00000d15" lastModified="1731651812"/>
-          <Include href="import/UI组件/玩家信息界面.xml" itemID="6651fab3-00001a7e" lastModified="1716650227"/>
-          <Include href="import/UI组件/修改工具界面.xml" itemID="6749becf-0000094f" lastModified="1732886280"/>
-          <Include href="import/UI组件/选关界面.xml" itemID="663b3b17-00000ddd" lastModified="1715157863"/>
           <Include href="import/地图库-禁区.xml" loadImmediate="false" itemID="659d5b51-000067a5" lastModified="1752118761"/>
           <Include href="import/地图库-外部地图.xml" loadImmediate="false" itemID="65c79a79-00000dc4" lastModified="1780400005"/>
           <Include href="import/关卡地图/wuxianguotu_1.xml" itemID="659b414b-00000b2a" lastModified="1704673709"/>
@@ -794,7 +782,6 @@
           <Include href="sprite/多存档按钮.xml" loadImmediate="false" itemID="68521ee7-00022a5f" lastModified="1750295137"/>
           <Include href="sprite/复选框.xml" loadImmediate="false" itemID="67b05569-00000ab7" lastModified="1739609449"/>
           <Include href="sprite/后勤战备箱按钮.xml" loadImmediate="false" itemID="66521d9d-00000bd7" lastModified="1718802578"/>
-          <Include href="sprite/获得任务奖励.xml" itemID="694114fd-00006fc6" lastModified="1765873086"/>
           <Include href="sprite/积分兑换界面 弃用.xml" loadImmediate="false" itemID="67ed555e-0000081d" lastModified="1743607136"/>
           <Include href="sprite/积分兑换物品块块 弃用.xml" loadImmediate="false" itemID="67ed556b-00000820" lastModified="1743607148"/>
           <Include href="sprite/技能图标.xml" itemID="66433dc8-0000156b" lastModified="1726335519"/>
@@ -805,7 +792,7 @@
           <Include href="sprite/加载UI/新片头 1024&amp;#042768.xml" itemID="6632249c-00003eb1" lastModified="1737210985"/>
           <Include href="sprite/解决莫名其妙主角消失的BUG.xml" loadImmediate="false" itemID="6787749b-0000206a" lastModified="1739610507"/>
           <Include href="sprite/旧版任务栏界面.xml" loadImmediate="false" itemID="67cb1652-0000049b" lastModified="1741362770"/>
-          <Include href="sprite/旧版任务图标.xml" loadImmediate="false" itemID="67cb166a-0000049c" lastModified="1741362807"/>
+          <Include href="sprite/旧版任务图标.xml" loadImmediate="false" itemID="67cb166a-0000049c" lastModified="1797904981"/>
           <Include href="sprite/片头动画复选框.xml" loadImmediate="false" itemID="67b056ea-00000b0c" lastModified="1739609968"/>
           <Include href="sprite/确认按钮.xml" loadImmediate="false" itemID="659d4707-000039c7" lastModified="1740332618"/>
           <Include href="sprite/商城按钮.xml" loadImmediate="false" itemID="659d390d-00003110" lastModified="1741843909"/>
@@ -817,7 +804,6 @@
           <Include href="sprite/退出游戏按钮.xml" loadImmediate="false" itemID="69e2ece9-00000676" lastModified="1776479491"/>
           <Include href="sprite/外部动画加载壳mc.xml" itemID="65979b26-0000365c" lastModified="1725637787"/>
           <Include href="sprite/物品栏/物品满级框.xml" loadImmediate="false" itemID="659d3902-0000310e" lastModified="1704802562"/>
-          <Include href="sprite/系统UI.xml" itemID="684a25b0-00015777" lastModified="1749689861"/>
           <Include href="sprite/写入存档.xml" loadImmediate="false" itemID="6857c480-0000180d" lastModified="1750582808"/>
           <Include href="sprite/新地图/Symbol 51685.xml" loadImmediate="false" itemID="6597607e-00000bb3" lastModified="1704196122"/>
           <Include href="sprite/修改工具按钮.xml" loadImmediate="false" itemID="66521d8c-00000bd6" lastModified="1716657548"/>
@@ -848,16 +834,13 @@
           <Include href="sprite/悬浮UI/任务完成提示.xml" loadImmediate="false" itemID="67d51a9b-0000041f" lastModified="1742019227"/>
           <Include href="sprite/悬浮UI/通用按钮2.xml" loadImmediate="false" itemID="659bbc36-000014f8" lastModified="1740332134"/>
           <Include href="sprite/悬浮UI/退出游戏.xml" loadImmediate="false" itemID="68fc4b11-00003ed2" lastModified="1761366019"/>
-          <Include href="sprite/悬浮UI/消息窗.xml" itemID="66611486-00000fff" lastModified="1717638332"/>
           <Include href="sprite/佣兵按钮.xml" loadImmediate="false" itemID="66521e03-00000bda" lastModified="1716657696"/>
           <Include href="sprite/暂停按钮.xml" loadImmediate="false" itemID="659d3910-00003111" lastModified="1740332200"/>
           <Include href="sprite/战宠按钮.xml" loadImmediate="false" itemID="66521e0f-00000bdb" lastModified="1740332186"/>
           <Include href="sprite/注释框.xml" itemID="689d3d0a-0000061b" lastModified="1755135242"/>
           <Include href="sprite/装备强化按钮.xml" loadImmediate="false" itemID="66521e44-00000bdc" lastModified="1740332185"/>
-          <Include href="UI重构/K点图标.xml" itemID="666120fd-000010dd" lastModified="1717646028"/>
           <Include href="UI重构/存档显示块.xml" loadImmediate="false" itemID="68521747-000225fa" lastModified="1752651930"/>
           <Include href="UI重构/技能学习图标.xml" loadImmediate="false" itemID="66914f92-00004dff" lastModified="1720799123"/>
-          <Include href="UI重构/金币图标.xml" itemID="66612104-000010df" lastModified="1717646045"/>
           <Include href="UI重构/强化界面（弃用）.xml" loadImmediate="false" itemID="68a03a10-000009c4" lastModified="1755331225"/>
           <Include href="UI重构/商店相关/npc商店名称UI.xml" loadImmediate="false" itemID="668a5bba-000008f1" lastModified="1732205311"/>
           <Include href="UI重构/商店相关/npc商店名称框.xml" loadImmediate="false" itemID="668a5ba5-000008ed" lastModified="1720356537"/>
@@ -886,10 +869,12 @@
           <Include href="玩家buff界面素材/buff详细图标.xml" itemID="69a85c0e-00000773" lastModified="1772641405"/>
           <Include href="玩家buff界面素材/玩家buff界面.xml" loadImmediate="false" itemID="69a2b1f8-0000040c" lastModified="1772729356"/>
           <Include href="玩家buff界面素材/玩家buff界面边框.xml" loadImmediate="false" itemID="69a2b2d1-00000411" lastModified="1772273030"/>
-          <Include href="无限过图计时器.xml" itemID="689c1899-000001f2" lastModified="1755135414"/>
+          <Include href="无限过图计时器.xml" loadImmediate="false" itemID="689c1899-000001f2" lastModified="1797912402"/>
+          <Include href="sound/音效触发_button_rollover.xml" itemID="69490001-00000001" lastModified="1797912800"/>
+          <Include href="sound/音效触发_button_press.xml" itemID="69490001-00000002" lastModified="1797912800"/>
      </symbols>
      <timelines>
-          <DOMTimeline name="Scene 1" currentFrame="134" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="h"&gt;575&lt;/guideline&gt;&lt;guideline direction="v"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;1023&lt;/guideline&gt;&lt;guideline direction="h"&gt;397&lt;/guideline&gt;&lt;guideline direction="h"&gt;72&lt;/guideline&gt;&lt;guideline direction="h"&gt;29&lt;/guideline&gt;&lt;guideline direction="h"&gt;19&lt;/guideline&gt;&lt;guideline direction="h"&gt;476&lt;/guideline&gt;&lt;guideline direction="h"&gt;516&lt;/guideline&gt;&lt;/guidelines&gt;'>
+          <DOMTimeline name="Scene 1" currentFrame="148" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="h"&gt;575&lt;/guideline&gt;&lt;guideline direction="v"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;1023&lt;/guideline&gt;&lt;guideline direction="h"&gt;397&lt;/guideline&gt;&lt;guideline direction="h"&gt;72&lt;/guideline&gt;&lt;guideline direction="h"&gt;29&lt;/guideline&gt;&lt;guideline direction="h"&gt;19&lt;/guideline&gt;&lt;guideline direction="h"&gt;476&lt;/guideline&gt;&lt;guideline direction="h"&gt;516&lt;/guideline&gt;&lt;/guidelines&gt;'>
                <layers>
                     <DOMLayer name="Labels Layer 1" color="#E88C68" autoNamed="false">
                          <frames>
@@ -1756,16 +1741,7 @@ _root.无限过图模式 = true;
                                    </elements>
                               </DOMFrame>
                               <DOMFrame index="51" keyMode="9728">
-                                   <elements>
-                                        <DOMSymbolInstance libraryItemName="import/UI组件/素材库-基地特殊UI" centerPoint3DX="34.5" centerPoint3DY="606.7">
-                                             <matrix>
-                                                  <Matrix ty="600"/>
-                                             </matrix>
-                                             <transformationPoint>
-                                                  <Point x="34.5" y="6.7"/>
-                                             </transformationPoint>
-                                        </DOMSymbolInstance>
-                                   </elements>
+                                   <elements/>
                               </DOMFrame>
                               <DOMFrame index="52" keyMode="9728">
                                    <elements>
@@ -2364,19 +2340,13 @@ onClipEvent (mouseDown) {
                               </DOMFrame>
                          </frames>
                     </DOMLayer>
-                    <DOMLayer name="对话框界面" color="#A9FD4E" parentLayerIndex="20" autoNamed="false">
+                    <DOMLayer name="对话框界面" color="#A9FD4E" parentLayerIndex="20" current="true" isSelected="true" autoNamed="false">
                          <frames>
                               <DOMFrame index="0" duration="130" keyMode="9728">
                                    <elements/>
                               </DOMFrame>
                               <DOMFrame index="130" duration="81" keyMode="9728">
-                                   <elements>
-                                        <DOMSymbolInstance libraryItemName="import/UI组件/对话框界面" name="对话框界面" centerPoint3DX="351.4" centerPoint3DY="367.95">
-                                             <transformationPoint>
-                                                  <Point/>
-                                             </transformationPoint>
-                                        </DOMSymbolInstance>
-                                   </elements>
+                                   <elements/>
                               </DOMFrame>
                          </frames>
                     </DOMLayer>
@@ -2396,47 +2366,20 @@ onClipEvent (mouseDown) {
                                    <elements/>
                               </DOMFrame>
                               <DOMFrame index="130" duration="30" keyMode="9728">
-                                   <elements>
-                                        <DOMSymbolInstance libraryItemName="import/UI组件/平板电脑界面" name="平板电脑界面" selected="true" centerPoint3DX="735.75" centerPoint3DY="437.15">
-                                             <matrix>
-                                                  <Matrix tx="512" ty="288"/>
-                                             </matrix>
-                                             <transformationPoint>
-                                                  <Point x="223.75" y="149.15"/>
-                                             </transformationPoint>
-                                        </DOMSymbolInstance>
-                                   </elements>
+                                   <elements/>
                               </DOMFrame>
                               <DOMFrame index="160" duration="51" keyMode="9728">
                                    <elements/>
                               </DOMFrame>
                          </frames>
                     </DOMLayer>
-                    <DOMLayer name="修改工具界面" color="#4676EE" parentLayerIndex="20" current="true" isSelected="true" autoNamed="false" visible="false">
+                    <DOMLayer name="修改工具界面" color="#4676EE" parentLayerIndex="20" autoNamed="false" visible="false">
                          <frames>
                               <DOMFrame index="0" duration="134" keyMode="9728">
                                    <elements/>
                               </DOMFrame>
                               <DOMFrame index="134" duration="77" keyMode="9728">
-                                   <elements>
-                                        <DOMSymbolInstance libraryItemName="import/UI组件/修改工具界面" name="修改工具界面" selected="true" centerPoint3DX="504.95" centerPoint3DY="242.05">
-                                             <matrix>
-                                                  <Matrix tx="276.5" ty="76.1"/>
-                                             </matrix>
-                                             <transformationPoint>
-                                                  <Point/>
-                                             </transformationPoint>
-                                             <Actionscript>
-                                                  <script><![CDATA[onClipEvent(load){
-   this._visible = 0;
-}
-]]></script>
-                                             </Actionscript>
-                                             <color>
-                                                  <Color alphaMultiplier="0.80078125"/>
-                                             </color>
-                                        </DOMSymbolInstance>
-                                   </elements>
+                                   <elements/>
                               </DOMFrame>
                          </frames>
                     </DOMLayer>
@@ -2446,8 +2389,7 @@ onClipEvent (mouseDown) {
                                    <elements/>
                               </DOMFrame>
                               <DOMFrame index="130" duration="81" keyMode="9728">
-                                   <elements>
-                                   </elements>
+                                   <elements/>
                               </DOMFrame>
                          </frames>
                     </DOMLayer>

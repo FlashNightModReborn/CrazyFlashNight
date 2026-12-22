@@ -893,10 +893,10 @@ stop();
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="136" keyMode="9728" soundEffect="custom" soundName="sound6.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="136" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -939,10 +939,10 @@ stop();
             <DOMFrame index="0" duration="59" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="59" duration="78" keyMode="9728" soundEffect="custom" soundName="sound47.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="59" duration="78" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("blood3.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

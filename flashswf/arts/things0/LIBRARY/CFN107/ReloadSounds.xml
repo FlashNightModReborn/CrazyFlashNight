@@ -22,10 +22,10 @@
               </SoundEnvelope>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="3" keyMode="9728" soundName="sound/sound146.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("子弹上膛.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="4" keyMode="9728" soundName="sound/sound641.mp3">

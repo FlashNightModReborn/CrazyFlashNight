@@ -3359,10 +3359,10 @@
             <DOMFrame index="0" duration="33" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="33" duration="58" keyMode="9728" soundName="黑铁精英敌人/黑铁武士/动作/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="33" duration="58" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -3372,10 +3372,10 @@
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="23" duration="43" keyMode="9728" soundName="黑铁精英敌人/黑铁武士/动作/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="23" duration="43" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -3385,10 +3385,10 @@
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="11" duration="30" keyMode="9728" soundName="黑铁精英敌人/黑铁武士/动作/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="11" duration="30" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

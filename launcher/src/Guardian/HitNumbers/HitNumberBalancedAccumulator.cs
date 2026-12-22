@@ -319,6 +319,8 @@ namespace CF7Launcher.Guardian.HitNumbers
         private const float FlagVisibilityFloor = 0.10f;
         private const float FlagVisibilityCeiling = 0.50f;
         private const int ExecuteFlagBit = 2;
+        private const int CriticalFlagBit = 6;
+        private const float CriticalVisibilityFloor = 0.35f;
 
         private readonly long[] _effectFlagDamageSums = new long[EffectFlagCount];
         private readonly float[] _displayFlagScales = new float[EffectFlagCount];
@@ -663,6 +665,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                     else if (ratio >= FlagVisibilityCeiling) target = 1f;
                     else target = (float)((ratio - FlagVisibilityFloor)
                         / (FlagVisibilityCeiling - FlagVisibilityFloor));
+                    if (bit == CriticalFlagBit && _effectFlagDamageSums[bit] > 0)
+                        target = Math.Max(target, CriticalVisibilityFloor);
                 }
                 float current = _displayFlagScales[bit];
                 if (current < target)

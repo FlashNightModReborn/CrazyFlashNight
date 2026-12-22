@@ -2898,16 +2898,16 @@ gotoAndPlay(_parent.近战招式);]]></script>
             <DOMFrame index="0" duration="17" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="17" duration="10" keyMode="9728" soundName="刀狙少女/基础元件/普通刀挥刀.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("普通刀挥刀.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="27" duration="14" keyMode="9728" soundName="刀狙少女/基础元件/普通刀用力横斩.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="27" duration="14" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("普通刀用力横斩.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

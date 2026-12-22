@@ -99,6 +99,40 @@
             "native rain receives the legacy depth ground band");
         check(weatherWire != null && weatherWire.atmosphere.preset=="医疗警报"
             && weatherWire.atmosphere.alpha===0,"native atmosphere shares scene lighting packet");
+        // Native receiver resolves the profile template. A static optional layer is
+        // allowed to project before wave admission, but never across world identity.
+        var previousStage:String=_root.当前关卡名;
+        var foregroundWorld:MovieClip=_root.createEmptyMovieClip("foregroundBridgeTestWorld",76545);
+        _root.gameworld=foregroundWorld;
+        _root.当前关卡名="前景配置测试";
+        foregroundWorld.场景背景url="gk15_5_BG.swf";
+        foregroundWorld.__mapForeground={profile:"author-static",stage:"前景配置测试",room:0,
+            url:"gk15_5_BG.swf",wave:0,started:0,ended:false};
+        org.flashNight.arki.weather.WorldLightingBridge.publish(ws,true);
+        var foregroundWire:Object=_root.__weatherWireObserved.foreground;
+        check(foregroundWire != null && foregroundWire.profile=="author-static"
+            && foregroundWire.wave===0 && foregroundWire.started===0,
+            "static author profile projects before first wave without an AS2 whitelist");
+        check(foregroundWorld._visible===true && foregroundWorld._alpha===100,
+            "foreground projection keeps retained Flash visibility and light anchor ancestry");
+        _root.当前关卡名="其他房间";
+        org.flashNight.arki.weather.WorldLightingBridge.publish(ws,true);
+        check(_root.__weatherWireObserved.foreground===null,"stale stage cue is rejected");
+        _root.当前关卡名="前景配置测试";
+        foregroundWorld.场景背景url="gk92_BG.swf";
+        org.flashNight.arki.weather.WorldLightingBridge.publish(ws,true);
+        check(_root.__weatherWireObserved.foreground===null,"stale background cue is rejected");
+        foregroundWorld.场景背景url="gk15_5_BG.swf";
+        org.flashNight.arki.weather.WorldLightingBridge.sceneChanged();
+        org.flashNight.arki.weather.WorldLightingBridge.publish(ws,true);
+        check(_root.__weatherWireObserved.foreground===null,"not-ready transition suppresses optional foreground");
+        org.flashNight.arki.weather.WorldLightingBridge.sceneReady();
+        delete foregroundWorld.__mapForeground;
+        org.flashNight.arki.weather.WorldLightingBridge.publish(ws,true);
+        check(_root.__weatherWireObserved.foreground===null,"unconfigured room has no native foreground");
+        foregroundWorld.removeMovieClip();
+        _root.gameworld=oldWorld;
+        _root.当前关卡名=previousStage;
         org.flashNight.arki.render.GameWorldOverlayRenderer.dispose();
         check(org.flashNight.arki.render.GameWorldOverlayRenderer.getState().preset=="none",
             "scene disposal clears native atmosphere state");

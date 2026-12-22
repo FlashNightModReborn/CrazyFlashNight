@@ -52,6 +52,7 @@ class org.flashNight.arki.unit.Action.Input.UnitActionIntentService {
             priority: resolvedPriority
         };
         if (scoped) {
+            intent.inputCell = input;
             intent.actor = unit.__cf7InputIdentity;
             intent.epoch = input.getKeyboardEpoch();
             intent.cancelSerial = input.cancelSerial;
@@ -120,6 +121,17 @@ class org.flashNight.arki.unit.Action.Input.UnitActionIntentService {
             unit.__unitActionIntentSlots = slots;
         }
         return slots;
+    }
+
+    /** 已消费的普通战技请求只验证、不重入邮箱；许可回调可能同步取消输入或换装。 */
+    public static function canCommitWeaponSkill(unit:Object, intent:Object):Boolean {
+        if (!unit || !intent || intent.channel !== CHANNEL_COMBAT || intent.kind !== KIND_WEAPON_SKILL
+                || _root.gameworld.__combatAdmitted === false || _root.暂停) return false;
+        var input:Object = intent.inputCell;
+        if (input == null) return true;
+        return input === _root.GameInput && input.passiveActive === true && intent.actor != null
+            && unit._name === _root.控制目标 && input.isInputAdmitted()
+            && isCurrent(unit, intent, intent.frame);
     }
 
     private static function isCurrent(unit:Object, intent:Object, currentFrame:Number):Boolean {

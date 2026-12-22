@@ -1650,10 +1650,10 @@
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="31" keyMode="9728" soundName="音效/sound681.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="31" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0652.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -1663,10 +1663,10 @@
             <DOMFrame index="0" duration="15" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="15" duration="17" keyMode="9728" soundName="音效/sound681.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="15" duration="17" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0652.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

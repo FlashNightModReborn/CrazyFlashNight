@@ -620,6 +620,7 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
             tint.setTransform({ra:cm[0]*100/256,ga:cm[1]*100/256,ba:cm[2]*100/256,aa:cm[3]*100/256,rb:0,gb:0,bb:0,ab:0});
         }
         mc.stop();
+        org.flashNight.arki.scene.StaticForegroundCache.offerCf6(s,row.row,mc);
         if(row.row.spec.role=="scenic-actor" && row.row.spec.speech!==undefined) {
             var holder:MovieClip=row.row.holder;
             holder.createTextField("speech",1,-100,-198,200,26);
@@ -1042,6 +1043,7 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
         // 炮塔会话挂在本机制生命周期上：无论本房间是否成功挂接过都幂等拆除。
         org.flashNight.arki.scene.Cf6TutorialTurretService.teardown();
         var s:Object=active;active=null;
+        org.flashNight.arki.scene.StaticForegroundCache.endCf6(s);
         if(s==null) {if(watch!=undefined) delete watch.onEnterFrame;return;}
         if(s.roomReadyReported!==true) noteCombatAdmissionFailed(s);
         org.flashNight.arki.scene.Cf6MapPresentation.clearLoadingCover(s.world,s.owner);

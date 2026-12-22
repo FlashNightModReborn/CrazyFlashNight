@@ -28,9 +28,9 @@ MANIFEST_SCHEMA = "cf7-shop-portraits-v1"
 PROVENANCE_SCHEMA = "cf7-shop-portrait-provenance-v1"
 RECEIPT_SCHEMA = "cf7-shop-portrait-promotion-receipt-v1"
 GEOMETRY = {"width": 256, "height": 256}
-EXPECTED_LIST_COUNT = 52
-EXPECTED_ACTIVE_COUNT = 51
-EXPECTED_SUBJECT_COUNT = 39
+EXPECTED_LIST_COUNT = 53
+EXPECTED_ACTIVE_COUNT = 52
+EXPECTED_SUBJECT_COUNT = 40
 EXCLUDED_SHOP = "幸存老兵-暂时停用"
 SHARED_SHOP_PORTRAITS = {
     "书中-迷之盔甲君": "迷之盔甲君",
@@ -251,7 +251,7 @@ def validate_manifest(active: list[str]) -> tuple[dict[str, dict[str, Any]], int
 def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -> dict[str, Any]:
     provenance = read_json(PROVENANCE_PATH, "ShopPortraits provenance")
     require(provenance.get("schema") == PROVENANCE_SCHEMA, "Provenance schema drift")
-    require(provenance.get("generatorVersion") == "1.1.3", "Generator version drift")
+    require(provenance.get("generatorVersion") == "1.1.4", "Generator version drift")
     require(provenance.get("geometry") == {**GEOMETRY, "padding": 16, "fit": "alpha-bounds-contain-center"}, "Provenance geometry drift")
     require(provenance.get("sourcePartition") == {"externalDialogue": 36, "internalDialogue": 2, "exactXflSwfPilot": 1, "sharedShopPortrait": len(SHARED_SHOP_PORTRAITS)}, "Source partition drift")
     require(provenance.get("dialogueManifest", {}).get("path") == "launcher/web/assets/dialogue-portraits/manifest.json", "Dialogue manifest provenance drift")
@@ -271,7 +271,7 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
 
     sources = provenance.get("sources")
     require(isinstance(sources, dict) and list(sources) == active, "Provenance source closure/order drift")
-    kinds = {"external-dialogue-swf": 0, "dialogue-ui-linkage": 0, "exact-xfl-swf-pilot": 0, "shared-shop-portrait": 0}
+    kinds = {"external-dialogue-swf": 0, "dialogue-ui-linkage": 0, "exact-xfl-swf-pilot": 0, "shared-shop-portrait": 0, "accepted-enemy-portrait": 0}
     for shop_id, source in sources.items():
         require(isinstance(source, dict), f"Invalid source record: {shop_id}")
         kind = source.get("kind")
@@ -284,7 +284,21 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             require(source_id is not None and source.get("sourceShopId") == source_id, f"Undeclared shared shop source: {shop_id}")
             original = sources.get(source_id, {})
             require(original.get("kind") != kind and source.get("extractedPngSha256") == original.get("extractedPngSha256"), f"Shared shop source pixels drift: {shop_id}")
-    require(kinds == {"external-dialogue-swf": 36, "dialogue-ui-linkage": 2, "exact-xfl-swf-pilot": 1, "shared-shop-portrait": len(SHARED_SHOP_PORTRAITS)}, f"Source-kind count drift: {kinds}")
+    require(kinds == {"external-dialogue-swf": 36, "dialogue-ui-linkage": 2, "exact-xfl-swf-pilot": 1, "shared-shop-portrait": len(SHARED_SHOP_PORTRAITS), "accepted-enemy-portrait": 1}, f"Source-kind count drift: {kinds}")
+    lady = sources.get("Lady", {})
+    catalog_path = "launcher/web/assets/enemy-portraits/manifest.json"
+    entry = read_json(ROOT / catalog_path, "enemy portrait manifest")["entries"]["敌人-Lady"]
+    default = entry["variants"]["default"]
+    png = default["subject"]["pngFallback"]
+    digest = png["sha256"].lower()
+    require(lady.get("kind") == "accepted-enemy-portrait" and lady.get("sourceManifest") == catalog_path
+            and lady.get("portraitRef") == entry["portraitRef"] == "敌人-Lady"
+            and lady.get("variant") == entry["defaultVariant"] == "default"
+            and entry["status"] == "ready" and default["status"] == "human_accepted"
+            and png["url"] == f"assets/enemy-portraits/subjects/{digest[:24]}.png"
+            and lady.get("sourcePng") == {"path": "launcher/web/" + png["url"], "bytes": png["bytes"], "sha256": digest}
+            and lady.get("extractedPngSha256") == digest,
+            "Lady must use her accepted default portrait")
     dangu = sources.get("弹古", {})
     require(dangu.get("kind") == "external-dialogue-swf"
             and dangu.get("sourceSwf", {}).get("path") == "flashswf/portraits/弹古.swf"
@@ -341,7 +355,7 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "kind": "exact-xfl-swf-pilot",
             "sourceSwf": "flashswf/levels/地图-彩蛋地图.swf",
             "mapLinkage": "地图-彩蛋地图",
-            # 地图 bfa72633d1 经 XFL 矩阵定位并重烘，入口由 465 变为 468。
+            # #540 迁出 Lady 后按 XFL 矩阵重定位。三层编号恢复，霜精 37 帧与迁入前逐帧相同。
             # 仍要求原 NPC、霜精本体和中性帧，禁止退回普通霜精或任意首帧。
             "mapCharacterId": 468,
             "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",

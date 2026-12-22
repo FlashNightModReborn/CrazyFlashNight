@@ -71,7 +71,11 @@ struct BulletStylesState { int count = 0; float params[BulletStyleCap*32]{}; };
 // WGC and the socket are independent clocks. Keep bounded immutable packets so
 // a newer packet cannot evict the one belonging to the captured source frame.
 // Empty packets retain identity but allocate no item storage.
+constexpr UINT MapPieceLimit=512;
+struct MapAtlas { UINT width=0,height=0; std::vector<uint8_t> pixels; };
+struct MapPose { uint64_t scene=0; int epoch=-1,frame=-1; std::vector<float> values; };
 struct BulletFrameSnapshot {
+    std::shared_ptr<const MapPose> decor;
     int ordinaryEpoch=-1,ordinaryFrame=-1,chainEpoch=-1,chainFrame=-1;
     uint64_t version=0;
     double submittedQpcMs=0;
@@ -80,6 +84,7 @@ struct BulletFrameSnapshot {
     int count() const noexcept { return static_cast<int>(items.size()/8); }
 };
 constexpr size_t BulletHistoryCap=8;
+#include "MapForegroundGpu.h"
 
 // These buffers belong to the capture worker. Keep up to two spare buffers when
 // a batch list shrinks so small count changes can reuse existing allocations.
@@ -1045,6 +1050,39 @@ public:
         { std::lock_guard guard(mutex_);bulletStyles_=state;++bulletStylesVersion_;++bulletVersion_; }
         Signal();return true;
     }
+    bool SetMapAtlas(const uint8_t* pixels,int w,int h,int bytes) {
+        if(!pixels||w<=0||h<=0||w>2048||h>2048||bytes!=w*h*4)return false;
+        auto asset=std::make_shared<MapAtlas>();
+        asset->width=static_cast<UINT>(w);asset->height=static_cast<UINT>(h);
+        asset->pixels.assign(pixels,pixels+bytes);
+        std::lock_guard guard(mutex_);
+        if(mapAtlas_)return false;
+        mapAtlas_=std::move(asset);return true;
+    }
+    bool SetMapPose(const float* src,int count,uint64_t scene,int epoch,int frame) {
+        if(!count) {
+            std::lock_guard guard(mutex_);
+            mapScene_=0;mapPending_.reset();return true;
+        }
+        if(!src||count<0||count>static_cast<int>(MapPieceLimit)||!scene||epoch<0||frame<0)return false;
+        for(int i=0;i<count;++i) {
+            const float* p=src+16*i;
+            for(int k=0;k<16;++k)if(!std::isfinite(p[k])||std::abs(p[k])>8192.f)return false;
+            if(p[2]<=0||p[3]<=0||p[6]<0||p[6]>1||p[8]<0||p[9]<0||p[10]<=0||p[11]<=0||
+               p[8]+p[10]>1.00001f||p[9]+p[11]>1.00001f||p[15]<0||p[15]>1)return false;
+        }
+        auto pose=std::make_shared<MapPose>();
+        pose->scene=scene;pose->epoch=epoch;pose->frame=frame;
+        pose->values.assign(src,src+16*count);
+        std::lock_guard guard(mutex_);
+        if(!mapAtlas_)return false;
+        mapPending_=std::move(pose);return true;
+    }
+    void MapStats(uint64_t* out) {
+        out[0]=mapStats_.draws.load();out[1]=mapStats_.uploads.load();out[2]=mapStats_.samples.load();
+        out[3]=mapStats_.visible.load();out[4]=mapStats_.gpuUs.load();out[5]=mapStats_.errors.load();
+        mapStats_.requested=true;
+    }
     bool BulletFrame(const float* items,int count,float cameraX,float cameraY,float cameraScale,
         int ordinaryEpoch=-1,int ordinaryFrame=-1,int chainEpoch=-1,int chainFrame=-1) {
         if (count<0 || count>BulletItemCap || (count>0 && !items)) return false;
@@ -1074,6 +1112,10 @@ public:
                 if (static_cast<int>(items[b*8])>=bulletStyles_.count) return false;
             snapshot->submittedQpcMs=submittedAt;
             snapshot->version=++bulletSnapshotVersion_;
+            if(mapPending_ && ordinaryEpoch==mapPending_->epoch && ordinaryFrame==mapPending_->frame
+                    && chainEpoch>=0 && chainFrame==ordinaryFrame) snapshot->decor=std::move(mapPending_);
+            mapPending_.reset();
+            mapScene_=snapshot->decor?snapshot->decor->scene:0;
             bulletLatest_=snapshot;
             if(ordinaryEpoch<0 || chainEpoch<0) bulletHistory_.clear();
             else {
@@ -1456,6 +1498,7 @@ private:
         com_ptr<ID3D11ShaderResourceView> srv;
         com_ptr<ID3D11RenderTargetView> rtv;
         FrameSyncParameters frameSync;
+        MapForegroundGpu mapGpu;
         frameSync.Prepare(device.get());
         FrameTagSampler frameTagSampler;
         double lastTagRequestMs=-1000;
@@ -1799,8 +1842,12 @@ private:
             std::shared_ptr<std::vector<uint8_t>> bulletPixels;int bulletW=0,bulletH=0;uint64_t bulletAtlasVersion=0;
             uint64_t lightCaptureGeneration=0;
             bool bulletHistoryChanged=false;
+            std::shared_ptr<const MapAtlas> mapAtlas;
+            uint64_t mapScene=0;
             { std::lock_guard guard(mutex_);
                 lightCaptureGeneration=captureStatus_.generation;
+                mapScene=mapScene_;
+                if(mapScene)mapAtlas=mapAtlas_;
                 // Keep the weather state/style and their version together. This
                 // snapshot follows capture selection under presentationMutex_, so
                 // a host repaint fence cannot present a new frame with a weather
@@ -2053,6 +2100,8 @@ private:
             context->PSSetSamplers(1,1,&lutSamp);
             context->RSSetViewports(1,&contentViewport);
             appliedPostprocess=postprocessVersion;
+            if(mapAtlas && syncActive)
+                mapGpu.Draw(device.get(),context.get(),srv.get(),*mapAtlas,bulletHistory,mapScene,gradeLutActive,mapStats_);
             // Weather overlays the graded world inside the same content viewport,
             // blended after the source pass (not pre-grade composited). The base
             // grade cbuffer and LUT resource stay bound for the weather grade.
@@ -2542,6 +2591,10 @@ private:
     BulletStylesState bulletStyles_{}; std::shared_ptr<const BulletFrameSnapshot> bulletLatest_{std::make_shared<const BulletFrameSnapshot>()}; uint64_t bulletVersion_=0;
     uint64_t bulletStylesVersion_=0;
     std::vector<std::shared_ptr<const BulletFrameSnapshot>> bulletHistory_;
+    std::shared_ptr<const MapAtlas> mapAtlas_;
+    std::shared_ptr<const MapPose> mapPending_;
+    uint64_t mapScene_=0;
+    MapForegroundStats mapStats_;
     uint64_t bulletSnapshotVersion_=0;ProbeBulletSyncStats bulletSyncStats_{sizeof(ProbeBulletSyncStats)};
     ProbeBulletSourceStats bulletSourceStats_{sizeof(ProbeBulletSourceStats)};
     std::atomic<bool> sourceTagRequested_{false};
@@ -2555,6 +2608,18 @@ private:
 }
 
 uint32_t __cdecl ProbeGetAbiVersion() { return 13; }
+int __cdecl ProbeSetMapAtlas(void* handle,const uint8_t* pixels,int w,int h,int length) {
+    try { return handle && static_cast<Capture*>(handle)->SetMapAtlas(pixels,w,h,length) ? 1 : 0; }
+    catch(...) { return 0; }
+}
+int __cdecl ProbeSetMapPose(void* handle,const float* items,int count,uint64_t scene,int epoch,int frame) {
+    try { return handle && static_cast<Capture*>(handle)->SetMapPose(items,count,scene,epoch,frame) ? 1 : 0; }
+    catch(...) { return 0; }
+}
+int __cdecl ProbeReadMapStats(void* handle,uint64_t* values,int count) {
+    if(!handle||!values||count!=6)return 0;
+    static_cast<Capture*>(handle)->MapStats(values);return 1;
+}
 int __cdecl ProbeSetWorldShakeProfiles(void* handle,const float* profiles,int32_t count,float maxTotalOffsetStagePx) {
     return handle && static_cast<Capture*>(handle)->SetWorldShakeProfiles(profiles,count,maxTotalOffsetStagePx)?1:0;
 }

@@ -4982,10 +4982,10 @@
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="11" duration="92" keyMode="9728" soundName="黑铁精英敌人/重锤/sound532.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="11" duration="92" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -4995,10 +4995,10 @@
             <DOMFrame index="0" duration="49" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="49" duration="54" keyMode="9728" soundName="黑铁精英敌人/重锤/sound599.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="49" duration="54" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("CF6_0908.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

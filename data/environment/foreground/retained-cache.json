@@ -1,0 +1,251 @@
+{
+  "schema": "cfn-retained-cache.v1",
+  "defaultEnabled": false,
+  "mode": "same-layer-cache",
+  "assets": [
+    {
+      "id": "cf6-chandelier",
+      "semantics": "fixed-occlusion",
+      "vectorOnly": true,
+      "frames": 1,
+      "sourceKind": "svg",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
+      "sourceSha256": "f21a83bc8bb3cccfcde4b574428b983bd6a03142d94eeb79fda97f1dc40c1b09",
+      "closure": [],
+      "swfContentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e"
+    },
+    {
+      "id": "military-gate-sandbags",
+      "semantics": "fixed-occlusion",
+      "vectorOnly": true,
+      "frames": 1,
+      "sourceKind": "xfl-symbol",
+      "source": "flashswf/levels/地图-军阀基地/LIBRARY/素材/沙袋堆.xml",
+      "sourceSha256": "14656582c2b79888be6a681e09eb10bd33e416cbdfe3e2ea5df16d201a4a79d2",
+      "closure": [
+        {
+          "path": "flashswf/levels/地图-军阀基地/LIBRARY/素材/沙袋.xml",
+          "sha256": "f0e15efd9951e6fe5ba4117b681fca5434b5585fd62aed8d52a52e2856415f49"
+        }
+      ]
+    }
+  ],
+  "consumers": [
+    {
+      "id": "cf6-historical-a03-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A03",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-historical-a04-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A04",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-historical-a05-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A05",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a03-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A03",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a04-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A04",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a05-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A05",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "military-门右沙袋2",
+      "asset": "military-gate-sandbags",
+      "scope": "authored",
+      "scene": "地图-军阀基地",
+      "instance": "门右沙袋2",
+      "policy": "Foreground",
+      "matrix": [
+        0.766891479492188,
+        0,
+        0,
+        0.766891479492188,
+        816.1,
+        541.6
+      ],
+      "declarationEvidence": {
+        "path": "flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml",
+        "sha256": "771d063982f6ded0b3797ad7345f291347decbe7d553454b27489335461c2ace",
+        "statement": "登记门旁沙袋深度(this.门右沙袋2, \"Foreground\");"
+      }
+    },
+    {
+      "id": "military-门右沙袋3",
+      "asset": "military-gate-sandbags",
+      "scope": "authored",
+      "scene": "地图-军阀基地",
+      "instance": "门右沙袋3",
+      "policy": "Foreground",
+      "matrix": [
+        0.766891479492188,
+        0,
+        0,
+        0.766891479492188,
+        790.1,
+        578.8
+      ],
+      "declarationEvidence": {
+        "path": "flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml",
+        "sha256": "771d063982f6ded0b3797ad7345f291347decbe7d553454b27489335461c2ace",
+        "statement": "登记门旁沙袋深度(this.门右沙袋3, \"Foreground\");"
+      }
+    },
+    {
+      "id": "military-门左沙袋2",
+      "asset": "military-gate-sandbags",
+      "scope": "authored",
+      "scene": "地图-军阀基地",
+      "instance": "门左沙袋2",
+      "policy": "Foreground",
+      "matrix": [
+        0.766891479492188,
+        0,
+        0,
+        0.766891479492188,
+        543.05,
+        555.6
+      ],
+      "declarationEvidence": {
+        "path": "flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml",
+        "sha256": "771d063982f6ded0b3797ad7345f291347decbe7d553454b27489335461c2ace",
+        "statement": "登记门旁沙袋深度(this.门左沙袋2, \"Foreground\");"
+      }
+    },
+    {
+      "id": "military-门左沙袋3",
+      "asset": "military-gate-sandbags",
+      "scope": "authored",
+      "scene": "地图-军阀基地",
+      "instance": "门左沙袋3",
+      "policy": "Foreground",
+      "matrix": [
+        0.766891479492188,
+        0,
+        0,
+        0.766891479492188,
+        520.05,
+        583.6
+      ],
+      "declarationEvidence": {
+        "path": "flashswf/levels/地图-军阀基地/LIBRARY/地图-军阀基地.xml",
+        "sha256": "771d063982f6ded0b3797ad7345f291347decbe7d553454b27489335461c2ace",
+        "statement": "登记门旁沙袋深度(this.门左沙袋3, \"Foreground\");"
+      }
+    }
+  ]
+}

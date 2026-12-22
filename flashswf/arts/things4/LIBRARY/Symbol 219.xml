@@ -1633,10 +1633,10 @@ if (_root.敌人动作.isCurrent(_parent, this.__enemyActionToken)) {
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="46" keyMode="9728" soundName="音效/sound207.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="46" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("blood3.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

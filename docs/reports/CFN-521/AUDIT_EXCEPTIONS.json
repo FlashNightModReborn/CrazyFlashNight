@@ -1,0 +1,19 @@
+{
+  "schema": "cfn521.enemy-motion-exceptions.v1",
+  "baseline": "bb9f497808c444c57f08a61e6edd1de32019e3b8",
+  "exceptions": [],
+  "coverageExceptions": [
+    {
+      "path": "tools/enemy-motion/local-minimum.cjs",
+      "sourceSha256": "427f2338164836295636840fc379438ee499d3ac53be55082479df6f21a48e40",
+      "gapKind": "DYNAMIC_TEMPLATE_EXPANSION_REQUIRES_REVIEW",
+      "reason": "A1 是离线反事实及诊断 XFL 副本生成器；生成体已由独立差分执行。该模板不是生产加载路径。只接受这份精确源字节的模板展开审阅，不把它标记成已解析，不豁免缺字节、SWF 或原生验证。",
+      "owner": "CFN-521/offline-counterfactual-and-native-fixture",
+      "evidence": [
+        "tools/enemy-motion/differential.cjs",
+        "tools/enemy-motion/native/overlay.cjs"
+      ],
+      "nativeStatus": "NOT_RUN"
+    }
+  ]
+}

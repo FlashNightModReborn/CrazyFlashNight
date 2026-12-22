@@ -25084,10 +25084,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="17" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="17" duration="158" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="17" duration="158" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25097,10 +25097,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="22" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="22" duration="153" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="22" duration="153" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25123,10 +25123,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="31" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="31" duration="144" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="31" duration="144" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25136,10 +25136,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="41" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="41" duration="134" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="41" duration="134" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25149,10 +25149,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="46" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="46" duration="129" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="46" duration="129" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25175,10 +25175,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="137" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="137" duration="38" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="137" duration="38" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25191,10 +25191,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="137" duration="5" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="142" duration="32" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="142" duration="32" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25223,10 +25223,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="137" duration="14" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="151" duration="23" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="151" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25239,10 +25239,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="137" duration="24" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="161" duration="13" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound532.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="161" duration="13" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("挥动2.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25255,10 +25255,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="137" duration="29" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="166" duration="8" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="166" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25281,10 +25281,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="96" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="96" duration="79" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound525.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="96" duration="79" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("sound525.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -25294,10 +25294,10 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="105" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="105" duration="70" keyMode="9728" soundName="黑铁精英敌人/流星锤/sound361.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="105" duration="70" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("血痕爪杀.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

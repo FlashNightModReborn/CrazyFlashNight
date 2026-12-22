@@ -209,6 +209,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `Fonts/` | 字体投影、来源优先级、完整性、fallback 与重启边界 |
 | `Guardian/` | 窗口、HUD、Panel、焦点、DPI、地图和输入 |
 | `Infrastructure/` | 进程、文件、时间和平台设施 |
+| `MapForeground.Portable/` | 普通 .NET 直接链接前景目录、模板选择与 quad 生成；Bitmap、原生帧历史和 WGC 像素另验 |
 | `RagTerminal/` | 通讯终端 exe 发现/拉起/健康轮询与存档绑定 |
 | `RecoveryLifecycle.Host/` | 普通 .NET 运行画面捕获恢复事务及其生命周期测试 |
 | `Save/` | Protocol 2、SOL 定位、备份与 repair |

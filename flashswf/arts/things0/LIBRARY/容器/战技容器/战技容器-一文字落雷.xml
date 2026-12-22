@@ -4232,10 +4232,10 @@ onClipEvent(enterFrame){
         </DOMLayer>
         <DOMLayer name="图层 6" color="#808080">
           <frames>
-            <DOMFrame index="0" duration="43" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="0" duration="43" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -4245,10 +4245,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="20" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="20" duration="23" keyMode="9728" soundName="音效/sound77.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="20" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫1.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -4271,10 +4271,10 @@ onClipEvent(enterFrame){
             <DOMFrame index="0" duration="25" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="25" duration="18" keyMode="9728" soundName="个人编辑单位/浮士德的一堆相关或是不相关/sound73.mp3 副本">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="25" duration="18" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("凶斩原版.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -51,7 +51,7 @@ def validate_dialogue_baseline(previous: dict, baseline_sha: str, module_ast_sha
 
 def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir: Path,
                              baker_ref: str) -> None:
-    """只允许未被商店调用的 bake_external 和非商店对白条目发生变化。
+    """只允许未被商店调用的外部/独立来源生成器和非商店对白条目发生变化。
 
     对话资源的原始快照与 Git 源必须分别匹配旧 provenance；其余模块 AST、
     所有 active shop 条目与共用窗口完全一致，才更新未被消费的整文件摘要。

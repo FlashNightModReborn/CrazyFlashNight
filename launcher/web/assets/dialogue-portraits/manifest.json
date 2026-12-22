@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dialogue-portraits-v2",
-  "generatedAt": "2026-11-11T09:35:11.819044+00:00",
+  "generatedAt": "2026-12-23T01:51:08+0800",
   "zoom": 2,
   "baseSize": {
     "width": 2048,
@@ -4257,6 +4257,33 @@
           }
         }
       }
+    },
+    "Lady": {
+      "key": "Lady",
+      "aliases": [
+        "lady",
+        "LADY"
+      ],
+      "source": "external-swf",
+      "sourcePath": "flashswf/portraits/Lady.swf",
+      "defaultExpression": "普通",
+      "expressions": {
+        "普通": {
+          "uri": "external/p_fc40dd4181e6/e_7cda072d452b.webp",
+          "width": 1100,
+          "height": 800,
+          "frame": 1,
+          "sha256": "2f900293016451e9941f3df6b22ee4b9c59ccde9e36e8610ca31e8bf39751a1c",
+          "bytes": 118286,
+          "format": "webp",
+          "bounds": {
+            "x": 265,
+            "y": 233,
+            "width": 440,
+            "height": 567
+          }
+        }
+      }
     }
   },
   "aliases": {
@@ -4358,12 +4385,14 @@
     "the worker": "The Worker",
     "THE WORKER": "The Worker",
     "TheWorker": "The Worker",
-    "theworker": "The Worker"
+    "theworker": "The Worker",
+    "lady": "Lady",
+    "LADY": "Lady"
   },
   "generatorInputs": [
     {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e"
+      "sha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2"
     },
     {
       "path": "tools/dialogue_svg_fallback.py",
@@ -4376,14 +4405,6 @@
     {
       "path": "tools/dialogue-portrait-source-review/requirements.txt",
       "sha256": "96f34fac52b02291bc737b0a6e254aa8cab79664616103ee4d634ae091069211"
-    },
-    {
-      "path": "tools/dialogue_portrait_postprocess.py",
-      "sha256": "5ef751e18a606e8e4c9c8d21d5fdcabc6d3f6bde00552c4327d15d31e34d745f"
-    },
-    {
-      "path": "flashswf/portraits/postprocess.json",
-      "sha256": "63d83fab92dbd5bdef67f6a1f081215291f07f9ab5ca72920530c51d89db8440"
     }
   ],
   "postprocessInputs": [

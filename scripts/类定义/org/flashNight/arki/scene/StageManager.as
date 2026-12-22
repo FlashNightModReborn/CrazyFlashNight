@@ -347,6 +347,13 @@ class org.flashNight.arki.scene.StageManager {
         var spawnPointInfo = currentStageInfo.spawnPointInfo;
         
         gameworld = sceneManager.gameworld;
+        // 演出只附着在本轮房间。共用底图的不同关卡各自选择，未配置时没有额外工作。
+        delete gameworld.__mapForeground;
+        if (!isWarlordAction && typeof basicInfo.Foreground == "string") {
+            gameworld.__mapForeground = {profile:basicInfo.Foreground, stage:String(_root.当前关卡名),
+                room:currentStage, url:basicInfo.Background, wave:0, started:0, ended:false};
+            _global.ASSetPropFlags(gameworld, ["__mapForeground"], 1, false);
+        }
         focusScope = org.flashNight.arki.hud.FocusTargetHudService.activateScope(gameworld, StageRunSession.getCurrentRunId(), currentStage);
         // Before environment/instance/callback side effects; SceneReady keeps its old meaning.
         if (!isWarlordAction && basicInfo != null

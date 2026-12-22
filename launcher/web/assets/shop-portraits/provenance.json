@@ -1,6 +1,6 @@
 {
   "schema": "cf7-shop-portrait-provenance-v1",
-  "generatorVersion": "1.1.3",
+  "generatorVersion": "1.1.4",
   "geometry": {
     "width": 256,
     "height": 256,
@@ -11,13 +11,13 @@
   "toolchain": {
     "generator": {
       "path": "tools/bake-shop-portraits.py",
-      "sha256": "c45aa6c70c4a186cdf9bcc72566392473e4d88c0c4dec69cb99f63541e212e65",
-      "bytes": 37640
+      "sha256": "dd395a13e0573a02f32d3a5cb31c324eaea116e0e1615fab8e25cd0349376b06",
+      "bytes": 39215
     },
     "dialogueBaker": {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e",
-      "bytes": 55096
+      "sha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
+      "bytes": 55452
     },
     "python": "3.13.7",
     "pillow": "12.1.0",
@@ -41,11 +41,11 @@
   "activeShopSource": {
     "list": {
       "path": "data/shops/list.xml",
-      "sha256": "9d3f1c01f2a19bac54bdface3d97274240b45d5cef04a642395dc455799434f1",
-      "bytes": 2300
+      "sha256": "a7ede7f217528722e708579f7037e5fe0257c2b42ac74e52c71464790799fa6d",
+      "bytes": 2332
     },
-    "listedCount": 52,
-    "activeCount": 51,
+    "listedCount": 53,
+    "activeCount": 52,
     "excludedShopIds": [
       "幸存老兵-暂时停用"
     ],
@@ -144,6 +144,11 @@
         "path": "data/shops/npcs/诺艾尔.json",
         "sha256": "d3b19aaeace28939a61a93b5eb2b6146d18bec3ddf722e25ab83a867913d61e3",
         "bytes": 148
+      },
+      {
+        "path": "data/shops/npcs/Lady.json",
+        "sha256": "7dc55d05f28b7c9ffa9cee11d6bfdadb7e3e8523e0bf4ffee100657babc8cce8",
+        "bytes": 153
       },
       {
         "path": "data/shops/npcs/Singer.json",
@@ -314,8 +319,8 @@
   },
   "dialogueManifest": {
     "path": "launcher/web/assets/dialogue-portraits/manifest.json",
-    "sha256": "e3c2aaa26a1986e7d94bf3fc6191a2ab14550d92b983c9dd861bf980ca9127aa",
-    "bytes": 124100
+    "sha256": "f5567992a4f48538bbd66937427212d53751a3bd5dabf95304bdcbdbd83a8fe9",
+    "bytes": 128942
   },
   "sourcePartition": {
     "externalDialogue": 36,
@@ -764,6 +769,30 @@
         "sha256": "032890173c007c87c9e4c366e3255c6a4feb8dc0860bc62f70833b5df8fe4659"
       }
     },
+    "Lady": {
+      "kind": "accepted-enemy-portrait",
+      "sourceManifest": "launcher/web/assets/enemy-portraits/manifest.json",
+      "portraitRef": "敌人-Lady",
+      "variant": "default",
+      "sourcePng": {
+        "path": "launcher/web/assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
+        "sha256": "0efa57dca380152c4fdbc141215b670025ab421f6896ee0222c77b5a2238ac7d",
+        "bytes": 182465
+      },
+      "extractedPngSha256": "0efa57dca380152c4fdbc141215b670025ab421f6896ee0222c77b5a2238ac7d",
+      "output": {
+        "uri": "subjects/15d780108b64f2ec36fa74def81747c3f2514715c3f1923a9527833cc1d5fe45.png",
+        "width": 256,
+        "height": 256,
+        "bounds": {
+          "x": 26,
+          "y": 16,
+          "width": 203,
+          "height": 224
+        },
+        "sha256": "15d780108b64f2ec36fa74def81747c3f2514715c3f1923a9527833cc1d5fe45"
+      }
+    },
     "Singer": {
       "kind": "external-dialogue-swf",
       "sourceSwf": {
@@ -906,13 +935,13 @@
       "kind": "exact-xfl-swf-pilot",
       "sourceSwf": {
         "path": "flashswf/levels/地图-彩蛋地图.swf",
-        "sha256": "964fbe30f92783b66e2f8d74d0229d44f2d3a7c122d1906083b769cc6ccbe157",
-        "bytes": 4882430
+        "sha256": "c85d2a89b4910b4ce5ac20db40790c864c372ae9f041da378ac26737f6e16779",
+        "bytes": 4882429
       },
       "sourceXfl": [
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/地图-彩蛋地图.xml",
-          "sha256": "773054cc042ecd796f07a97e7c9bb95dab3d665f7907436d477ece12a8a2f508",
+          "sha256": "21901797b7028978c1c2ecbfd7fc2519fdea2dbc7eed3d58b52b7c4c1ad9f803",
           "bytes": 12195
         },
         {
@@ -1494,13 +1523,23 @@
       }
     }
   },
-  "shopSourceRefresh": {
-    "mode": "shop-id-metadata-only",
+  "dialogueMetadataRefresh": {
+    "mode": "unconsumed-dialogue-metadata-only",
     "tool": {
       "path": "tools/refresh-shop-portrait-sources.py",
-      "sha256": "9604d32c42147990b2720237bc9b3aaf261b2b4dd5fe8c51f9fdc4ea3367e949",
-      "bytes": 12118
+      "sha256": "84552948fbe6986dd0537556fdf732b624a546fd14e6582070f01f6590b68bea",
+      "bytes": 12131
     },
-    "previousActiveSourceSha256": "a1a1d310cc43fa8a0dba57ee5bdb0384851bdd300a555ab0559438af08bdbce9"
+    "previousManifestSha256": "33f7d1c7d00d88c1009b0f5f5fa70474b02ae8a65b82403bacc621d017f79889",
+    "previousBakerSha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
+    "currentBakerSha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
+    "consumedModuleAstSha256": "77d45629e928b65d4f9b09419183c7e19d57ccead69e4baf29cb876207023086",
+    "unchangedShopDialogueHelpers": [
+      "export_external_frames",
+      "export_swf_xml",
+      "frame_ranges_from_dialogue_portrait",
+      "timeline_labels_from_swf_xml"
+    ],
+    "unchangedShopEntries": 52
   }
 }

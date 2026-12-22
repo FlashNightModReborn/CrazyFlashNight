@@ -105,9 +105,16 @@ for (const [name, change] of Object.entries({
 const seed = () => ({ 1: Array(19).fill(null), 5: [[''], ['']], inventory: { 装备栏: {}, 背包: {} } });
 test('fixture only changes its dedicated input, with variant-specific ammo', () => {
   const a = fixture(seed(), 'pierce', 1),
-    b = fixture(seed(), 'normal', 2);
+    b = fixture(seed(), 'normal', 2),
+    critical = fixture(seed(), 'pierce', 3, true);
   assert.deepEqual(a.inventory.装备栏.长枪.value.mods, ['磁稳贯穿弹']);
   assert.deepEqual(b.inventory.装备栏.长枪.value.mods, []);
+  assert.deepEqual(critical.inventory.装备栏.长枪.value.mods, ['磁稳贯穿弹', '烈性火药', '小型液晶屏']);
+  const leveled = seed();
+  leveled[0] = [null, null, null, 60, 123];
+  fixture(leveled, 'pierce', 4, true);
+  assert.equal(leveled[0][3], 1);
+  assert.equal(leveled[0][4], 0);
   assert.equal(a[1][18], '战术目镜');
   assert.equal(b.inventory.装备栏.手枪2.name, 'Glock 18');
 });

@@ -51,7 +51,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             // Do not hold this lock while FrameTask parses under its domain locks.
             // Foreign-thread updates/clears publish immediately and cancel pending data.
-            lock (_weatherCameraLock) _worldLightSubmissions.Begin();
+            lock (_weatherCameraLock) {
+                _mapTick=-1;
+                _worldLightSubmissions.Begin();
+            }
         }
         internal void EndVisualFrame()
         {

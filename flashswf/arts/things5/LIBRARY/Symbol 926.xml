@@ -10051,10 +10051,10 @@ _parent.死亡检测(para);
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="206" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="206" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -10064,10 +10064,10 @@ _parent.死亡检测(para);
             <DOMFrame index="0" duration="56" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="56" duration="151" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="56" duration="151" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -10077,10 +10077,10 @@ _parent.死亡检测(para);
             <DOMFrame index="0" duration="130" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="130" duration="77" keyMode="9728" soundName="音效/sound49.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="130" duration="77" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

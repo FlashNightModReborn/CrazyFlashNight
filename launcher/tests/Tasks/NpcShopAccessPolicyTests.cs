@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -136,6 +136,18 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
+        public void LadyLocalShopUsesAnAlwaysPresentSurvivorCampPlacement()
+        {
+            var definition = Definition();
+            var projected = MapDomainService.Project(definition, Facts(1, 0, 0, 0, 0), new JObject());
+            var placement = projected["placements"]["place_easter_lady"];
+            Assert.True(placement.Value<bool>("present"));
+            Assert.True(placement.Value<bool>("worldReady"));
+            Assert.Equal("survivor_camp", placement.Value<string>("locationId"));
+            Assert.False(NpcShopAccessPolicy.Load(Root, definition).Project(definition, projected).Value<bool>("Lady"));
+        }
+
+        [Fact]
         public void PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput()
         {
             var materials = XDocument.Load(Path.Combine(Root, "data/dictionaries/material_catalog.xml"))
@@ -152,12 +164,13 @@ namespace CF7Launcher.Tests.Tasks
             var policy = JObject.Parse(File.ReadAllText(Path.Combine(Root, NpcShopAccessPolicy.RelativePath)));
             var type61Nodes = new[] { "A01", "A05", "A08", "A11", "A16", "A19" };
             Assert.Equal(31 + type61Nodes.Length, candidates.Count);
+            Assert.Equal("local", policy["shops"]["Lady"].Value<string>("mode"));
             Assert.Contains("heeho君", candidates);
             Assert.Equal("placement", policy["shops"]["heeho君"].Value<string>("mode"));
             // #227改用透镜后黑仔不再供给合成前置；保留其现役剧情门槛，不能因移出采购集合而放宽整店权限。
             Assert.DoesNotContain("黑仔", candidates);
             Assert.Equal("placement", policy["shops"]["黑仔"].Value<string>("mode"));
-            Assert.True(candidates.Concat(new[] { "黑仔" }).ToHashSet(StringComparer.Ordinal)
+            Assert.True(candidates.Concat(new[] { "黑仔", "Lady" }).ToHashSet(StringComparer.Ordinal)
                 .SetEquals(((JObject)policy["shops"]).Properties().Select(p => p.Name)));
             var loaded = NpcShopAccessPolicy.Load(Root, Definition());
             Assert.Contains(NpcShopAccessPolicy.RelativePath, loaded.SourceHashes.Keys);

@@ -213,6 +213,15 @@ def main() -> None:
         - len(collisions)
     )
     require(len(production_manifest["entries"]) == expected_entries, "production manifest entry count mismatch")
+    lady = production_manifest["entries"]["Lady"]
+    require(lady["source"] == "external-swf",
+            "Lady must use the external dialogue stage instead of the oversized default fit")
+    require(lady["sourcePath"] == "flashswf/portraits/Lady.swf" and "acceptedSource" not in lady,
+            "Lady must use the standard portrait SWF source chain")
+    require((ROOT / lady["sourcePath"]).is_file(), "Lady portrait SWF is missing")
+    lady_asset = lady["expressions"][lady["defaultExpression"]]
+    with Image.open(PRODUCTION_ASSET_ROOT / lady_asset["uri"]) as baked_image:
+        require(baked_image.convert("RGBA").getbbox() is not None, "Lady dialogue portrait is blank")
     assets = [
         expression
         for portrait in production_manifest["entries"].values()
