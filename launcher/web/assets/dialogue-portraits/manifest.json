@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dialogue-portraits-v2",
-  "generatedAt": "2026-11-11T09:35:11.819044+00:00",
+  "generatedAt": "2026-12-22T23:38:31+0800",
   "zoom": 2,
   "baseSize": {
     "width": 2048,
@@ -4257,6 +4257,41 @@
           }
         }
       }
+    },
+    "Lady": {
+      "key": "Lady",
+      "aliases": [
+        "lady",
+        "LADY"
+      ],
+      "source": "accepted-enemy-portrait",
+      "sourcePath": "flashswf/arts/new/lady.swf",
+      "sourceKey": "敌人-Lady",
+      "acceptedSource": {
+        "manifest": "launcher/web/assets/enemy-portraits/manifest.json",
+        "manifestSha256": "8662fa6a7890af56dca6722e2973d94e3947fcb772b1e05d8405a7bc1a3d58ce",
+        "variant": "default",
+        "png": "assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
+        "pngSha256": "0efa57dca380152c4fdbc141215b670025ab421f6896ee0222c77b5a2238ac7d"
+      },
+      "defaultExpression": "普通",
+      "expressions": {
+        "普通": {
+          "uri": "external/p_lady/e_7cda072d452b.webp",
+          "width": 512,
+          "height": 512,
+          "frame": null,
+          "sha256": "4406b43cb0c4d046f1f6c33429b74571c5ffb17b731342a33056bb4e797b9b5b",
+          "bytes": 92196,
+          "format": "webp",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 464,
+            "height": 512
+          }
+        }
+      }
     }
   },
   "aliases": {
@@ -4358,12 +4393,14 @@
     "the worker": "The Worker",
     "THE WORKER": "The Worker",
     "TheWorker": "The Worker",
-    "theworker": "The Worker"
+    "theworker": "The Worker",
+    "lady": "Lady",
+    "LADY": "Lady"
   },
   "generatorInputs": [
     {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e"
+      "sha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088"
     },
     {
       "path": "tools/dialogue_svg_fallback.py",
@@ -4376,14 +4413,6 @@
     {
       "path": "tools/dialogue-portrait-source-review/requirements.txt",
       "sha256": "96f34fac52b02291bc737b0a6e254aa8cab79664616103ee4d634ae091069211"
-    },
-    {
-      "path": "tools/dialogue_portrait_postprocess.py",
-      "sha256": "5ef751e18a606e8e4c9c8d21d5fdcabc6d3f6bde00552c4327d15d31e34d745f"
-    },
-    {
-      "path": "flashswf/portraits/postprocess.json",
-      "sha256": "63d83fab92dbd5bdef67f6a1f081215291f07f9ab5ca72920530c51d89db8440"
     }
   ],
   "postprocessInputs": [

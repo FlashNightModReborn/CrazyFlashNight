@@ -16,8 +16,8 @@
     },
     "dialogueBaker": {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e",
-      "bytes": 55096
+      "sha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
+      "bytes": 57404
     },
     "python": "3.13.7",
     "pillow": "12.1.0",
@@ -319,8 +319,8 @@
   },
   "dialogueManifest": {
     "path": "launcher/web/assets/dialogue-portraits/manifest.json",
-    "sha256": "e3c2aaa26a1986e7d94bf3fc6191a2ab14550d92b983c9dd861bf980ca9127aa",
-    "bytes": 124100
+    "sha256": "d4cdfc69dc46d95c23aa895188acf701d41490039808498a7c16e58461270dad",
+    "bytes": 129382
   },
   "sourcePartition": {
     "externalDialogue": 36,
@@ -935,14 +935,14 @@
       "kind": "exact-xfl-swf-pilot",
       "sourceSwf": {
         "path": "flashswf/levels/地图-彩蛋地图.swf",
-        "sha256": "0a979cd6b080e6ca0a842150473d8c1a9c3361324a13ed24f5c7fa8fbf955778",
-        "bytes": 4954483
+        "sha256": "c85d2a89b4910b4ce5ac20db40790c864c372ae9f041da378ac26737f6e16779",
+        "bytes": 4882429
       },
       "sourceXfl": [
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/地图-彩蛋地图.xml",
-          "sha256": "a8254c60d47da1b56d3778ef98aae0a3e988527c1a8bb14954f8d95dd6268800",
-          "bytes": 12872
+          "sha256": "21901797b7028978c1c2ecbfd7fc2519fdea2dbc7eed3d58b52b7c4c1ad9f803",
+          "bytes": 12195
         },
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/NPC/NPC-heeho君/NPC-heeho君.xml",
@@ -976,7 +976,7 @@
         }
       ],
       "mapLinkage": "地图-彩蛋地图",
-      "mapCharacterId": 531,
+      "mapCharacterId": 468,
       "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
       "outerCharacterId": 333,
       "outerDeclaredFrameCount": 10,
@@ -1522,5 +1522,24 @@
         "sha256": "243f48ee6ea051d7cd442563ff446fba350fb3797285ee8f9a4b49ffd0d582cf"
       }
     }
+  },
+  "dialogueMetadataRefresh": {
+    "mode": "unconsumed-dialogue-metadata-only",
+    "tool": {
+      "path": "tools/refresh-shop-portrait-sources.py",
+      "sha256": "ad0a170e9f83b110b6c7c7a7ca35f705d1ff624ea2da4a9a3455773bd18bb3ca",
+      "bytes": 12386
+    },
+    "previousManifestSha256": "e3c2aaa26a1986e7d94bf3fc6191a2ab14550d92b983c9dd861bf980ca9127aa",
+    "previousBakerSha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e",
+    "currentBakerSha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
+    "consumedModuleAstSha256": "77d45629e928b65d4f9b09419183c7e19d57ccead69e4baf29cb876207023086",
+    "unchangedShopDialogueHelpers": [
+      "export_external_frames",
+      "export_swf_xml",
+      "frame_ranges_from_dialogue_portrait",
+      "timeline_labels_from_swf_xml"
+    ],
+    "unchangedShopEntries": 52
   }
 }

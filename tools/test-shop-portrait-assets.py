@@ -355,9 +355,9 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "kind": "exact-xfl-swf-pilot",
             "sourceSwf": "flashswf/levels/地图-彩蛋地图.swf",
             "mapLinkage": "地图-彩蛋地图",
-            # 地图 76d6b4ebd0 新增 Lady 后经 XFL 矩阵定位并重烘，入口由 468 变为 531。
+            # Lady 迁移到幸存者营地后，彩蛋地图入口恢复为 468。
             # 仍要求原 NPC、霜精本体和中性帧，禁止退回普通霜精或任意首帧。
-            "mapCharacterId": 531,
+            "mapCharacterId": 468,
             "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
             "outerCharacterId": 333,
             "outerDeclaredFrameCount": 10,

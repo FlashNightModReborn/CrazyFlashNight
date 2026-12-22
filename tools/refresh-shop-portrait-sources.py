@@ -51,7 +51,7 @@ def validate_dialogue_baseline(previous: dict, baseline_sha: str, module_ast_sha
 
 def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir: Path,
                              baker_ref: str) -> None:
-    """只允许未被商店调用的 bake_external 和非商店对白条目发生变化。
+    """只允许未被商店调用的外部/独立来源生成器和非商店对白条目发生变化。
 
     对话资源的原始快照与 Git 源必须分别匹配旧 provenance；其余模块 AST、
     所有 active shop 条目与共用窗口完全一致，才更新未被消费的整文件摘要。
@@ -67,7 +67,8 @@ def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir
     def consumed_module(source: bytes) -> str:
         tree = ast.parse(source.decode("utf-8"))
         tree.body = [node for node in tree.body
-                     if not (isinstance(node, ast.FunctionDef) and node.name == "bake_external")]
+                     if not (isinstance(node, ast.FunctionDef)
+                             and node.name in {"bake_external", "bake_accepted_lady"})]
         return ast.dump(tree, include_attributes=False)
     old_module = consumed_module(old_source)
     if old_module != consumed_module(source_path.read_bytes()):
@@ -90,6 +91,9 @@ def refresh_dialogue_metadata(previous: dict, updated: dict, baker, baseline_dir
         baker.sha256_bytes(old_module.encode("utf-8")),
         {baker.sha256_bytes(old_refresh_tool), baker.sha256_file(Path(__file__).resolve())}, len(active))
     for shop_id in active:
+        if (shop_id == "Lady" and old_manifest["entries"].get(shop_id) is None
+                and manifest["entries"].get(shop_id, {}).get("source") == "accepted-enemy-portrait"):
+            continue
         if old_manifest["entries"].get(shop_id) != manifest["entries"].get(shop_id):
             raise RuntimeError(f"Consumed dialogue portrait changed: {shop_id}")
     updated["dialogueManifest"] = baker.artifact(manifest_path, ROOT)
