@@ -270,7 +270,7 @@ def check():
     stage = STAGES / "地下2层/深入禁区.xml"
     rooms = ET.parse(stage).findall("SubStage")
     check_encounters(rooms)
-    expected = [ZONE / f"gk24_{i}_BG.swf" for i in range(1, 6)] + [
+    expected = [ZONE / f"gk24_dz_{i}_BG.swf" for i in range(1, 6)] + [
         ZONE / "gk24_sector24_BG.swf",
         BG / "gk24_6_BG.swf",
     ]
@@ -289,7 +289,13 @@ def check():
         item = index["xfl"][file.stem]
         folder = file.with_suffix("")
         assert ROOT / item["dir"] == folder
-        assert digest((BG / file.name).read_bytes()) == spec["baseSwf"]
+        original = BG / f"gk24_{n}_BG.swf"
+        assert digest(original.read_bytes()) == spec["baseSwf"]
+        assert not (ZONE / original.name).exists(), "旧名新版 SWF 未清理"
+        assert not (ZONE / original.stem).exists(), "旧名新版 XFL 未清理"
+        assert (folder / (file.stem + ".xfl")).is_file()
+        profile = ET.parse(folder / "PublishSettings.xml")
+        assert profile.findtext(".//flashFileName") == file.name
         for rel, info in item["files"].items():
             data = (folder / rel).read_bytes()
             assert len(data) == info["bytes"] and digest(data) == info["sha256"], rel
@@ -338,7 +344,14 @@ def check():
         assert [int(basic.findtext(k)) for k in ("PlayerX", "PlayerY")] == spec["entry"]
         env, = environments.findall(f"Environment[BackgroundURL='{file.name}']")
         assert env.findtext("Alignment") == "false"
-        # 只在深入禁区覆盖天空。共享的几何、碰撞和 92 式副本的天空不变。
+        # 新版按独立文件名查环境。92 式副本仍用原图、原地形和自己的天空。
+        if n in (2, 3):
+            legacy, = environments.findall(f"Environment[BackgroundURL='{original.name}']")
+            assert legacy.find("Skybox") is None and legacy.find("DisableSky") is None
+            assert [legacy.findtext(k) for k in ("Alignment","Width","Height","Xmin","Xmax","Ymin","Ymax")] == [
+                env.findtext(k) for k in ("Alignment","Width","Height","Xmin","Xmax","Ymin","Ymax")]
+            assert [[p.text for p in c.findall("Point")] for c in legacy.findall("Collision")] == [
+                [p.text for p in c.findall("Point")] for c in env.findall("Collision")]
         sky = basic.find("Environment")
         assert sky.findtext("BackgroundURL") == file.name and sky.findtext("DisableSky") == "true"
         assert not set(p.tag for p in sky) - {"BackgroundURL","DisableSky","Horizon","Skybox"}

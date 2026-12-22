@@ -34,6 +34,7 @@ int wmain(int argc, wchar_t** argv) {
         {BulletShader,"BVS","vs_4_0"},{BulletShader,"BPS","ps_4_0"},
         {FrameTagDiagnosticShader,"TagPS","ps_4_0"},
         {CombatFxShader,"FVS","vs_4_0"},{CombatFxShader,"FPS","ps_4_0"},
+        {MapForegroundShader,"MapVS","vs_4_0"},{MapForegroundShader,"MapPS","ps_4_0"},
         {RayShader,"RVS","vs_4_0"},{RayShader,"RPS","ps_4_0"},
         {RayShader,"RPSFlame","ps_4_0"},{RayShader,"RPSScreen","ps_4_0"},
         {RayShader,"RPSTesla","ps_4_0"},{RayShader,"RPSOther","ps_4_0"},

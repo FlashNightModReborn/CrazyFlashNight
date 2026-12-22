@@ -1,0 +1,14 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1730" height="680" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media>
+<DOMBitmapItem name="street.png" itemID="c42d8a58-00000001" sourceExternalFilepath="./LIBRARY/street.png" externalFileSize="256823" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="street.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="37760" frameBottom="8840"/>
+<DOMBitmapItem name="approach.png" itemID="c42d8a58-00000002" sourceExternalFilepath="./LIBRARY/approach.png" externalFileSize="395367" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="approach.png" bitmapDataHRef="M 2 1797200000.dat" frameRight="37760" frameBottom="7300"/>
+<DOMBitmapItem name="02-motorcycle.png" itemID="c42d8a58-00000003" sourceExternalFilepath="./LIBRARY/02-motorcycle.png" externalFileSize="127858" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="02-motorcycle.png" bitmapDataHRef="M 3 1797200000.dat" frameRight="14760" frameBottom="5760"/>
+</media>
+<symbols><Include href="CityPlate.xml" itemIcon="1" loadImmediate="false" itemID="c42d8a58-00000010"/></symbols>
+<timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+_root.贴背景图();]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="战损" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="02-motorcycle.png"><matrix><Matrix tx="-60.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="沿途地标" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="approach.png"><matrix><Matrix tx="-1001.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="原景路面" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="CityPlate"><matrix><Matrix tx="-1001.7" ty="52.9"/></matrix><color><Color redMultiplier="0.86" greenMultiplier="0.79" blueMultiplier="0.72" redOffset="20" greenOffset="16" blueOffset="17"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

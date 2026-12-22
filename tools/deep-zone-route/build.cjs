@@ -118,10 +118,12 @@ function project(name,dir,[W,H],[px,py],sky) {
 
 async function background(room) {
     const [W,H] = room.world ?? layout.world;
-    const name = 'gk24_'+room.room+'_BG';
+    // 上级目录是原版底片来源。新版单独命名，不能据输出名反查原片。
+    const source = 'gk24_'+room.room+'_BG.swf';
+    const name = 'gk24_dz_'+room.room+'_BG';
     const dir = 'flashswf/backgrounds/deep-zone/'+name;
     const dst = path.join(root,dir);
-    const original = fs.readFileSync(path.join(root,'flashswf/backgrounds',name+'.swf'));
+    const original = fs.readFileSync(path.join(root,'flashswf/backgrounds',source));
     assert.equal(hash(original), room.baseSwf, '旧景已有变化，需要重新核对原生底片');
     const {add,emit,finish}=project(name,dir,[W,H],layout.parent);
     const raw=await plate(room,path.join(dst,'LIBRARY','plate.png'));

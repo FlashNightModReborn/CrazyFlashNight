@@ -323,6 +323,11 @@ class org.flashNight.arki.scene.WaveSpawner {
             org.flashNight.arki.scene.Cf6Type61Service.queueField(gameworld,currentWave+1,"primary");
             if (!canContinueWaveCommit(pending, generation)) return false;
         }
+        // 在暂停和开场对白真正放行后才交出波次，装饰不改变出生或流程。
+        if (gameworld.__mapForeground != undefined) {
+            gameworld.__mapForeground.wave = currentWave + 1;
+            gameworld.__mapForeground.started = org.flashNight.arki.render.CombatFxBridge.lightTick();
+        }
         gameworld.dispatcher.publish("WaveStarted", currentWave);
         return true;
     }
@@ -444,6 +449,9 @@ class org.flashNight.arki.scene.WaveSpawner {
         org.flashNight.arki.scene.Cf6Type61Service.finishField(gameworld,currentWave+1);
         if (pendingWave !== pending || pending.generation !== scheduleGeneration || !isCurrentScene()) return;
         if (arrivals != null) cancelArrivals(currentWave);
+        if (gameworld.__mapForeground != undefined && currentWave + 1 >= totalWave) {
+            gameworld.__mapForeground.ended = true;
+        }
         gameworld.dispatcher.publish("WaveFinished", currentWave);
         if (pendingWave !== pending) return;
         pending.ready = true;

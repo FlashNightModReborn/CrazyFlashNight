@@ -60,6 +60,26 @@ class org.flashNight.arki.weather.WorldLightingBridge {
         target.__nativeLightScene = _scene;
         _global.ASSetPropFlags(target, ["__nativeLightScene"], 1, false);
     }
+    // 低频只读投影。相机、精确帧号与暂停使用同一 F 帧里的现有快照。
+    private static function foregroundState():Object {
+        var world:MovieClip = _root.gameworld;
+        var cue:Object = world.__mapForeground;
+        if (!_ready || cue == null || !(cue.wave > 0) || cue.url !== world.场景背景url
+                || cue.stage !== _root.当前关卡名) return null;
+        var mask:Number = 0;
+        if (cue.profile == "concert") {
+            org.flashNight.arki.hud.FocusTargetHudService.visitRosterBindings(world, function(unit:MovieClip, role:String, id:String):Void {
+                if (role != "boss" || !(unit.hp > 0)) return;
+                if (unit.focusHudLabel == "吉他") mask |= 1;
+                else if (unit.focusHudLabel == "主唱") mask |= 2;
+                else if (unit.focusHudLabel == "键盘") mask |= 4;
+            });
+        }
+        return {profile:cue.profile, stage:cue.stage, room:cue.room, url:cue.url, wave:cue.wave,
+            started:cue.started, ended:cue.ended, members:mask,
+            epoch:org.flashNight.arki.render.BulletVisualProbe.nativeEpoch()};
+    }
+
     public static function publish(ws:Object, force:Boolean):Void {
         var now:Number = getTimer();
         if (!force && now-_lastSend < 500 && now >= _lastSend) return;
@@ -102,7 +122,8 @@ class org.flashNight.arki.weather.WorldLightingBridge {
             weatherQuality:weatherQuality,
             weatherGroundMin:groundMin, weatherGroundMax:groundMax,
             atmosphere:GameWorldOverlayRenderer.getState(),
-            sceneLights:org.flashNight.arki.render.SceneLightBridge.snapshot()
+            sceneLights:org.flashNight.arki.render.SceneLightBridge.snapshot(),
+            foreground:foregroundState()
         }, null) === true;
         if (sent) { _lastSend = now; _snap=false; org.flashNight.arki.render.SceneLightBridge.sent(); }
     }

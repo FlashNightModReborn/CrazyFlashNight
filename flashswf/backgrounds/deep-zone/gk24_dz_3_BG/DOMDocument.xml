@@ -1,0 +1,16 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1730" height="680" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media>
+<DOMBitmapItem name="street.png" itemID="3d0b9652-00000001" sourceExternalFilepath="./LIBRARY/street.png" externalFileSize="239155" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="street.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="37760" frameBottom="8640"/>
+<DOMBitmapItem name="approach.png" itemID="3d0b9652-00000002" sourceExternalFilepath="./LIBRARY/approach.png" externalFileSize="274659" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="approach.png" bitmapDataHRef="M 2 1797200000.dat" frameRight="37760" frameBottom="6780"/>
+<DOMBitmapItem name="03-toe-shadow.png" itemID="3d0b9652-00000003" sourceExternalFilepath="./LIBRARY/03-toe-shadow.png" externalFileSize="11826" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="03-toe-shadow.png" bitmapDataHRef="M 3 1797200000.dat" frameRight="9540" frameBottom="660"/>
+<DOMBitmapItem name="03-rhino-spider.png" itemID="3d0b9652-00000004" sourceExternalFilepath="./LIBRARY/03-rhino-spider.png" externalFileSize="313606" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="03-rhino-spider.png" bitmapDataHRef="M 4 1797200000.dat" frameRight="23820" frameBottom="5780"/>
+</media>
+<symbols><Include href="CityPlate.xml" itemIcon="1" loadImmediate="false" itemID="3d0b9652-00000010"/></symbols>
+<timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+_root.贴背景图();]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="战损" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="03-rhino-spider.png"><matrix><Matrix tx="-608.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="墙脚阴影" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="03-toe-shadow.png"><matrix><Matrix tx="-526.7" ty="23.9"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="沿途地标" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="approach.png"><matrix><Matrix tx="-1001.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="原景路面" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="CityPlate"><matrix><Matrix tx="-1001.7" ty="62.9"/></matrix><color><Color redMultiplier="0.76" greenMultiplier="0.74" blueMultiplier="0.72" redOffset="23" greenOffset="20" blueOffset="24"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

@@ -452,6 +452,7 @@ BasicInformation描述地图基本配置。
                 <Load>1</Load>
             </Animation>
             <Background>flashswf/backgrounds/gk15_5_BG.swf</Background>
+            <Foreground>concert</Foreground>
             <!-- #464：由舞台中段退至左侧入场；只降低贴脸风险，此改动未消除固定演员可见出生。 -->
             <PlayerX>400</PlayerX>
             <PlayerY>561</PlayerY>

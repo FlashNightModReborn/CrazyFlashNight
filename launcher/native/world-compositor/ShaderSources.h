@@ -1,5 +1,66 @@
 #pragma once
 
+// The source tag selects BOTH the pose and the camera. Never fall back to
+// the nearest light camera when a WGC frame outlives its decoration snapshot.
+constexpr char MapForegroundShader[] = R"hlsl(
+Texture2D mapSource : register(t10);
+Texture2D<float4> mapRows : register(t11);
+Texture2D mapAtlas : register(t12);
+Texture3D mapLut : register(t1);
+SamplerState mapSample : register(s12);
+SamplerState mapLutSample : register(s1);
+cbuffer MapGrade : register(b0) { float4 mapR; float4 mapG; float4 mapB; float4 mapOffset; };
+cbuffer MapHistory : register(b9) { float4 mapSlot[8]; };
+struct MapVertex {
+    float4 pos : SV_POSITION;
+    float2 uv : TEXCOORD0;
+    nointerpolation float4 tint : COLOR0;
+    nointerpolation float2 style : TEXCOORD1;
+    nointerpolation float3 camera : TEXCOORD2;
+};
+MapVertex MapVS(uint vertex:SV_VertexID,uint sprite:SV_InstanceID) {
+    MapVertex v=(MapVertex)0;
+    v.pos=float4(-4,-4,0,1);
+    FrameTag tag=ReadFrameTag(mapSource,bFrameSize.xy);
+    if (!tag.valid || bView.z<0.5) return v;
+    int row=-1;
+    [unroll] for (int i=0;i<8;++i) {
+        if (bCamIdentity[i].z>=0.5 && (uint)bCamIdentity[i].x==tag.epoch &&
+                (uint)bCamIdentity[i].y==tag.frame && sprite<(uint)mapSlot[i].y) {
+            row=(int)mapSlot[i].x;
+            v.camera=bCamTransform[i].xyz;
+            v.style.y=mapSlot[i].z;
+        }
+    }
+    if (row<0) return v;
+    int x=int(sprite)*4;
+    float4 a=mapRows.Load(int3(x,row,0)), b=mapRows.Load(int3(x+1,row,0));
+    float4 uv=mapRows.Load(int3(x+2,row,0));
+    v.tint=mapRows.Load(int3(x+3,row,0));
+    v.style.x=b.z;
+    float2 q=float2(vertex==1 || vertex==2 || vertex==4, vertex==2 || vertex==4 || vertex==5);
+    float2 d=(q-.5)*a.zw;
+    float2 p=a.xy+float2(d.x*b.x-d.y*b.y,d.x*b.y+d.y*b.x);
+    v.pos=float4(p*float2(2.0/1024,-2.0/576)+float2(-1,1),.5,1);
+    v.uv=uv.xy+uv.zw*q;
+    return v;
+}
+float4 MapPS(MapVertex v):SV_TARGET {
+    float4 tex=mapAtlas.Sample(mapSample,v.uv);
+    if (tex.a<.003) discard;
+    float3 base=saturate(tex.rgb/tex.a*v.tint.rgb);
+    float3 color=base;
+    if (v.style.x<.999) {
+        float4 c=float4(base,1);
+        float3 lit=v.style.y>.5 ? mapLut.SampleLevel(mapLutSample,base*(31.0/32.0)+(.5/32.0),0).rgb
+            : pow(saturate(float3(dot(c,mapR),dot(c,mapG),dot(c,mapB))+mapOffset.rgb),1.0/max(mapOffset.w,.001));
+        color=lerp(pointLitWithCamera(lit,base,pointUv(v.pos.xy),v.camera),base,v.style.x);
+    }
+    float alpha=tex.a*v.tint.a;
+    return float4(color*alpha,alpha);
+}
+)hlsl";
+
 constexpr char CasSourceShader[] = R"hlsl(
 Texture2D image : register(t0);
 cbuffer SourceCas : register(b0) { float2 sourceSize; float peak; float sourceReserved; };

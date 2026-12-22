@@ -27,7 +27,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         internal void ObserveSceneLightClock(int tick,bool paused)
         {
-            lock(_weatherCameraLock)_sceneLights.Tick(tick,paused);
+            lock(_weatherCameraLock) {
+                _mapTick=paused?-1:tick;
+                _sceneLights.Tick(tick,paused);
+            }
         }
         private bool ApplySceneLightsLocked()
         {
@@ -51,6 +54,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private void ResetSceneLights()
         {
             lock(_weatherCameraLock) {
+                ClearMapLocked();
                 _sceneLights.Reset();_pendingSceneLightSnapshot=null;_pendingSceneLightScene=0;_sentSceneLightVersion=-1;
                 _worldLights.SetSceneLights(Array.Empty<WorldLightCandidate>(),0);
                 _native?.SceneLightField(Array.Empty<float>(),0,_sceneLights.MaximumResponse);

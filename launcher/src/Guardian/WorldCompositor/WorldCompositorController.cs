@@ -226,7 +226,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal void HoldTransitionInput(bool held) {
             if (_transitionInputHeld==held) return;
             _transitionInputHeld=held;
-            lock (_weatherCameraLock) _worldShake.SetModalBlocked(held || _shakePanelBlocked);
+            lock (_weatherCameraLock) {
+                _worldShake.SetModalBlocked(held || _shakePanelBlocked);
+                if(held)_native?.ClearMap();
+            }
             if(held) {
                 ProtectPendingRefresh();
                 _surface?.CancelPointer("scene_transition");
@@ -373,6 +376,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             lock (_weatherCameraLock)
             {
                 if (!_bulletCapabilityAdvertised || !_bulletStylesReady || _native == null) return;
+                StageMapLocked(frame,cameraX,cameraY,cameraScale);
                 try {
                     _native.BulletFrame(frame,cameraX,cameraY,cameraScale);
                     if (frame.NativeOwned && frame.InstanceCount > 0) {
@@ -612,6 +616,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _setRenderHeight=setFlashRenderHeight;
             _bulletCatalog=bulletCatalog;
             _combatFxCatalog=combatFxCatalog;
+            _mapRoot=projectRoot;
             _shakeCatalog=shakeCatalog ?? WorldShakeCatalog.Load(projectRoot, LogManager.Log);
             var sceneCatalog=SceneLightCatalog.Load(projectRoot, LogManager.Log);
             _sceneLights=new SceneLightEngine(sceneCatalog, LogManager.Log);
@@ -656,6 +661,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 PresentationContextRetired?.Invoke("world_scene_changed");
             if(frame.Scene!=previousScene)_native?.ResetFeedback();
             _frame=frame;
+            lock(_weatherCameraLock)AdoptMapLocked(frame);
             QueueSceneLights(frame);
             if (!frame.Ready || frame.Scene!=previousScene) InvalidateWeather();
             if (_lighting.Pending && (!wasPending || frame.Scene!=previousScene))
@@ -1791,6 +1797,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             lock (_weatherCameraLock)
             {
                 _shakePanelBlocked = blocked;
+                if(blocked)_native?.ClearMap();
                 _worldShake.SetModalBlocked(blocked || _transitionInputHeld);
             }
             if(blocked) ProtectPendingRefresh();

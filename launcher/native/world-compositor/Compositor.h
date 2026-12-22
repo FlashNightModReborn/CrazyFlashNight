@@ -203,6 +203,11 @@ __declspec(dllexport) int __cdecl ProbeGetHudRasterStats(void* handle, ProbeHudR
 __declspec(dllexport) int __cdecl ProbeSetHudCostSampling(void* handle,int enabled);
 __declspec(dllexport) int __cdecl ProbeGetHudCostStats(void* handle,ProbeHudCostStats* stats);
 __declspec(dllexport) int __cdecl ProbeGetPresentationDiagStats(void* handle, ProbePresentationDiagStats* stats);
+// Optional additive ABI 13 extension. One lazy, immutable premultiplied BGRA atlas.
+// 16 floats per quad. A frame is consumed only by the matching full F5/F8 identity.
+__declspec(dllexport) int __cdecl ProbeSetMapAtlas(void* handle,const uint8_t* pixels,int width,int height,int length);
+__declspec(dllexport) int __cdecl ProbeSetMapPose(void* handle,const float* items,int count,uint64_t scene,int epoch,int frame);
+__declspec(dllexport) int __cdecl ProbeReadMapStats(void* handle,uint64_t* values,int count);
 // Required scene-light-v1 extension; existing ABI12 record layouts are unchanged.
 // Up to 128 cached world lights, rendered in bounded batches of 16. No camera
 // in this snapshot: panning/zooming samples the existing world-space field.

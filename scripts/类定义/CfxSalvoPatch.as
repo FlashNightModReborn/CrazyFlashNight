@@ -46,6 +46,9 @@ class CfxSalvoPatch {
         CfxSalvoPatch.diagSeq = CfxSalvoPatch.diagSeq + 1;
         if (CfxSalvoPatch.diagSeq > 120) return;
         CfxSalvoPatch.diagLog = CfxSalvoPatch.diagLog + " | " + s;
+        // 启动握手前尚无槽位归属。隔离验收只留内存日志，不刷新所有槽共用的诊断 SOL。
+        if (_root._bootstrapSavePathReady !== true || _root._agentHarnessActive === true
+                || String(_root.savePath).indexOf("cf7_agent_") == 0) return;
         if (CfxSalvoPatch.diagSo == null) CfxSalvoPatch.diagSo = SharedObject.getLocal("cfxSalvoDiag");
         CfxSalvoPatch.diagSo.data.log = CfxSalvoPatch.diagLog;
         CfxSalvoPatch.diagSo.flush();
