@@ -553,12 +553,32 @@ class org.flashNight.arki.merc.MercSpawner {
         return mc;
     }
 
+    // 只在创建前修正门锚点和随机抖动。就近 5 个候选都被挡则放弃本次刷新。
+    public static function legalGatePoint(x:Number, z:Number):Object {
+        var layer:MovieClip = _root.collisionLayer;
+        var left:Number = _root.Xmin + 4, right:Number = _root.Xmax - 4;
+        var top:Number = _root.Ymin + 4, bottom:Number = _root.Ymax - 4;
+        if (!isFinite(x) || !isFinite(z) || layer == null || layer.hitTest == undefined
+                || !(right >= left) || !(bottom >= top)) return null;
+        x = Math.max(left, Math.min(right, x));
+        z = Math.max(top, Math.min(bottom, z));
+        for (var i:Number = 0; i < 5; i++) {
+            var px:Number = x + (i == 1 ? 18 : (i == 2 ? -18 : 0));
+            var pz:Number = z + (i == 3 ? 12 : (i == 4 ? -12 : 0));
+            if (px >= left && px <= right && pz >= top && pz <= bottom
+                    && !layer.hitTest(px, pz, true)) return {x:px, y:pz};
+        }
+        return null;
+    }
+
     public static function addGateMerc(n:Number, X:Number, Y:Number):Void {
         // MercBudget 赤字门控：每个调度任务 fire 时复查，避免一批任务 schedule 时 OK
         // 但 fire 时已超 cap 的过冲。kill switch (MercBudget.enabled=false) 直接放行。
         if (!MercBudget.shouldSpawn()) return;
+        var pos:Object = legalGatePoint(X, Y);
+        if (pos == null) return;
         var data:Array = createMercData(n, _root.杂交佣兵几率);
-        var mc:MovieClip = createMercEntity(data, X, Y);
+        var mc:MovieClip = createMercEntity(data, pos.x, pos.y);
         if (mc != null && MercBudget.telemetryEnabled) {
             MercBudget.emit("SPAWN", "id=" + mc.佣兵库编号 + " atGate=true alive_after=" + MercCensus.countAlive());
         }
@@ -568,6 +588,7 @@ class org.flashNight.arki.merc.MercSpawner {
         if (!MercBudget.shouldSpawn()) return;
         var data:Array = createMercData(n, _root.杂交佣兵几率);
         var pos:Object = randomValidPosition();
+        if (_root.collisionLayer == null || _root.collisionLayer.hitTest(pos.x, pos.y, true)) return;
         var mc:MovieClip = createMercEntity(data, pos.x, pos.y);
         if (mc != null && MercBudget.telemetryEnabled) {
             MercBudget.emit("SPAWN", "id=" + mc.佣兵库编号 + " atGate=false alive_after=" + MercCensus.countAlive());

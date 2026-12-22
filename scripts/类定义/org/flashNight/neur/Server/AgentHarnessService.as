@@ -375,6 +375,10 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         direction: (child.方向 == undefined) ? "" : String(child.方向),
                         interactive: (typeof child.互动 == "function" || child.NPC对话已绑定 === true || child.enableInteractionKey === true)
                     });
+                    // 复用现有快照遍历，只向已绑定的测试槽投影标量，绝不序列化 AI / 门 / 路径引用。
+                    if (_bound && child.unitAI.type == "Mecenary" && isBoundHarnessSlot(String(_root.savePath))) {
+                        units[units.length - 1].navigation = mercNavigationSnapshot(child);
+                    }
                 } else if (child.物品名 != undefined || child.掉落物 == true) {
                     if (pickups.length < 25) {
                         pickups.push({
@@ -451,6 +455,16 @@ class org.flashNight.neur.Server.AgentHarnessService {
             interactions: interactions,
             dialogue: { active: dlgActive, snapshot: dlgSnap }
         };
+
+        if (_bound && gw != null && isBoundHarnessSlot(snap.slot)) {
+            var nav:Object = gw.__navigationService;
+            var counts:Object = gw.__mercExitCounts;
+            if (nav != null || counts != null) {
+                snap.navigation = {frame:_root.server.gameFrame, completed:nav.completed | 0,
+                    gridBuilds:nav.gridBuilds | 0, peakQueue:nav.peakQueue | 0, wait:nav.maxWaitFrames | 0,
+                    arrived:counts.arrived | 0, timeout:counts.timeout | 0, standSync:counts.standSync | 0};
+            }
+        }
 
         // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
         // 仅响应已绑定的验收槽快照。只读战斗计数，绝不导出机密阵容或逐帧扫描场景。
@@ -933,5 +947,25 @@ class org.flashNight.neur.Server.AgentHarnessService {
             }
         };
         _root.server.sendSocketMessage(_json.stringifySafe(env));
+    }
+    private static function mercNavigationSnapshot(child:MovieClip):Object {
+        var machine:Object = child.unitAI.stateMachine;
+        var data:Object = child.unitAI.data;
+        var req:Object = data.__navigationRequest;
+        var follow:Object = child.__groundNavigation;
+        var door:MovieClip = data.target;
+        return {
+            state:String(machine.getActiveStateName()), reason:String(machine.navigationReason),
+            kind:String(child.兵种), control:child.操控编号 == undefined ? -1 : Number(child.操控编号),
+            template:child.移动 === _root.主角函数.移动 ? "human"
+                : (child.移动 === _root.敌人函数.移动 ? "enemy" : "custom"),
+            target:door == null ? "" : String(door._name),
+            request:req == null ? "" : String(req.status), pathReason:req == null ? "" : String(req.reason),
+            index:follow == null ? -1 : follow.index, steps:req.path.length | 0,
+            retryFrame:data.__doorRetryFrame | 0,
+            retryReason:data.__doorRetryReason == null ? "" : String(data.__doorRetryReason),
+            raw:(child.左行 ? 1 : 0) | (child.右行 ? 2 : 0) | (child.上行 ? 4 : 0) | (child.下行 ? 8 : 0),
+            step:follow == null ? 0 : follow._preparedMask | 0
+        };
     }
 }

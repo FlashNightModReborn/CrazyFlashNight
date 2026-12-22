@@ -238,6 +238,7 @@
         ".github/workflows/runtime-cloud-builder.yml",
         ".github/workflows/as2-artifact-ownership.yml",
         ".github/workflows/sam4-source-contract.yml",
+        ".github/workflows/navigation-contract.yml",
         "tools/issue462/run-cloud-checks.py",
         "tools/issue462/as2-runtime.cjs",
         "tools/issue462/flash-display-port.cjs",
