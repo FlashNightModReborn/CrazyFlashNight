@@ -699,7 +699,8 @@ class org.flashNight.arki.spatial.move.Mover {
 
         // === 世界坐标（与特效/调试层一致，假定都在 _root.gameworld）===
         var sx:Number = startEntity._x;
-        var sy:Number = startEntity._y;
+        var sy:Number = startEntity.Z轴坐标;
+        if (isNaN(sy)) sy = startEntity._y;
         var ex:Number = endX;
         var ey:Number = endY;
 
@@ -741,8 +742,9 @@ class org.flashNight.arki.spatial.move.Mover {
                 return true;
             }
             var steps:Number = Math.ceil(dist / step);
-            var stepx:Number = (dx / dist) * step;
-            var stepy:Number = (dy / dist) * step;
+            // 均分保证末采样恰为终点，不越过目标去误撞其后的障碍。
+            var stepx:Number = dx / steps;
+            var stepy:Number = dy / steps;
 
             for (var i:Number = 1; i <= steps; i++) {
                 var cx:Number = x0 + stepx * i;
@@ -765,7 +767,7 @@ class org.flashNight.arki.spatial.move.Mover {
                 var dl0:MovieClip = getDebugLayer();
                 drawLine(dl0, sx, sy, ex, ey, 0x00FF00, 1, 100);
             }
-            return true;
+            return Mover.isPointValid(ex, ey);
         }
 
         var straightFailX:Number = NaN, straightFailY:Number = NaN;
@@ -861,7 +863,9 @@ class org.flashNight.arki.spatial.move.Mover {
      *      · 全部失败：两条 L 都画红（HV 透明度 60，VH 透明度 100），失败点落"调试用失败定位"
      */
     public static function isReachable(startEntity:MovieClip, endEntity:MovieClip, stepSize:Number, debugMode:Boolean):Boolean {
-        return isReachableToPoint(startEntity, endEntity._x, endEntity._y, stepSize, debugMode);
+        var ez:Number = endEntity.Z轴坐标;
+        if (isNaN(ez)) ez = endEntity._y;
+        return isReachableToPoint(startEntity, endEntity._x, ez, stepSize, debugMode);
     }
 
 }

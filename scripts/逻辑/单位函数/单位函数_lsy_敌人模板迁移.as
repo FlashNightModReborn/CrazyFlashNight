@@ -157,6 +157,31 @@ _root.敌人函数.行走 = function() {
         }
         delete self.__enemyPauseWalkState;
     }
+    // 只有已获默认地面移动能力的待雇 NPC 才绑定此钩子；普通敌人沿下方原函数。
+    var groundNavigation:Object = self.__groundNavigation;
+    if (groundNavigation != null) {
+        var groundFrame:Number = _root.server.gameFrame;
+        var groundRunning:Boolean = self.状态 === self.攻击模式 + "跑";
+        var groundSpeedX:Number = groundRunning ? self.跑X速度 : self.行走X速度;
+        var groundSpeedZ:Number = groundRunning ? self.跑Y速度 : self.行走Y速度;
+        var groundRawMask:Number = (self.左行 ? 1 : 0) | (self.右行 ? 2 : 0)
+            | (self.上行 ? 4 : 0) | (self.下行 ? 8 : 0);
+        var groundMask:Number = groundNavigation.prepare(self, groundRawMask, 15,
+            groundSpeedX, groundSpeedZ, groundFrame);
+        if (groundMask & 2) {
+            self.方向改变("右");
+            self.移动("右", groundSpeedX);
+        } else if (groundMask & 1) {
+            self.方向改变("左");
+            self.移动("左", groundSpeedX);
+        }
+        if (groundMask & 8) self.移动("下", groundSpeedZ);
+        else if (groundMask & 4) self.移动("上", groundSpeedZ);
+        // 状态切换可能卸载当前动画；在其前确认本轮 Mover 的真实结果。
+        groundNavigation.observe(self, groundMask, groundFrame);
+        self.状态改变(self.攻击模式 + (groundMask != 0 ? (groundRunning ? "跑" : "行走") : "站立"));
+        return;
+    }
     if (self.右行 || self.左行 || self.上行 || self.下行) {
         // 定义策略对象，封装跑和走两种移动方式的参数
         var 移动策略 = {

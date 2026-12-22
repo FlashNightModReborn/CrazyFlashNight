@@ -83,6 +83,8 @@ class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
     // 复合tickInterval会导致Z轴阈值(10-20px)内振荡永远无法进入Engaging。
     // 反应对AI灵敏度的影响通过 ActionExecutor.commitBody 的 commitFrames × tickInterval 实现。
     public function update():Void{
+        // 在 FSM 回调之外处理导航失效和退场，避免回调内销毁状态机。
+        if (type == "Mecenary" && !stateMachine.prepareUpdate()) return;
         if (type == "Hero" || _incoming != null) {
             if (type == "Hero" && AIEnvironment.mayAssessFire(self)) {
                 if (_incoming == null) {

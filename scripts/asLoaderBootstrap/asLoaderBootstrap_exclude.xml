@@ -100,6 +100,7 @@
   <asset name="org.flashNight.arki.spatial.transform.SceneCoordinateManager"/>
   <asset name="org.flashNight.arki.spatial.move.GroundTargetMotion"/>
   <asset name="org.flashNight.arki.spatial.move.Mover"/>
+  <asset name="org.flashNight.arki.spatial.move.GroundPathFollower"/>
   <asset name="org.flashNight.sara.util.Vertex3D"/>
   <asset name="org.flashNight.gesh.depth.DepthManager"/>
   <asset name="org.flashNight.gesh.depth.WorldDepthSpace"/>
@@ -405,6 +406,7 @@
   <asset name="org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy"/>
   <asset name="org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior"/>
   <asset name="org.flashNight.neur.Navigation.AStarGrid"/>
+  <asset name="org.flashNight.neur.Navigation.SceneNavigation"/>
   <asset name="org.flashNight.arki.render.AABBRenderer"/>
   <asset name="org.flashNight.arki.render.VectorAfterimageRenderer"/>
   <asset name="org.flashNight.sara.util.ObjectPool"/>
