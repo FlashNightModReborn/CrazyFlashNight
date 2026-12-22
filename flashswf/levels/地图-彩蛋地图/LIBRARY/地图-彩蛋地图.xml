@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="地图-彩蛋地图" itemID="660112d4-00000ccf" linkageExportForAS="true" linkageIdentifier="地图-彩蛋地图" lastModified="1789065047" lastUniqueIdentifier="60">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="地图-彩蛋地图" itemID="660112d4-00000ccf" linkageExportForAS="true" linkageIdentifier="地图-彩蛋地图" lastModified="1797926059" lastUniqueIdentifier="60">
   <timeline>
     <DOMTimeline name="地图-彩蛋地图">
       <layers>
@@ -73,6 +73,24 @@ _root.配置场景环境信息();]]></script>
 	方向 = "右";
 	NPC任务_任务_关卡路径 = "挑战诺艾尔";
 	_root.初始化NPC(this);
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="NPC/NPC-Lady/NPC-Lady" centerPoint3DX="1600" centerPoint3DY="650">
+                  <matrix>
+                    <Matrix tx="1600" ty="650"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+        名字 = "Lady";
+        商店 = "特殊武器出售";
+        身高 = 175;
+        性别 = "女";
+        方向 = "左";
+        _root.初始化NPC(this);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
