@@ -893,10 +893,10 @@ stop();
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="136" keyMode="9728" soundEffect="custom" soundName="sound6.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="136" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("soundheadexplode.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -10,11 +10,10 @@
             <DOMFrame index="1" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" keyMode="9728" soundEffect="custom" soundName="sound/sound19.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
-              <elements/>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="sound/音效触发_button_press"/>
+              </elements>
             </DOMFrame>
             <DOMFrame index="3" keyMode="9728">
               <elements/>

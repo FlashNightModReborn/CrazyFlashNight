@@ -6107,10 +6107,7 @@ on(rollOut){
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="149" keyMode="9728" soundName="sound/sound1928.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" duration="149" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
@@ -6133,10 +6130,7 @@ on(rollOut){
             <DOMFrame index="0" duration="66" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="66" duration="84" keyMode="9728" soundName="sound/sound1928.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="66" duration="84" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>

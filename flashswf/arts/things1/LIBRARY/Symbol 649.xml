@@ -59038,10 +59038,10 @@
             <DOMFrame index="0" duration="110" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="110" duration="140" keyMode="9728" soundName="sound462.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="110" duration="140" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("dz_rush.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="250" duration="41" keyMode="9728" soundName="soundpigfootstep.wav">
