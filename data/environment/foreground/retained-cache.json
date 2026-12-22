@@ -1,0 +1,152 @@
+{
+  "schema": "cfn-retained-cache.v1",
+  "defaultEnabled": false,
+  "mode": "same-layer-cache",
+  "assets": [
+    {
+      "id": "cf6-chandelier",
+      "semantics": "fixed-occlusion",
+      "vectorOnly": true,
+      "frames": 1,
+      "sourceKind": "svg",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
+      "sourceSha256": "f21a83bc8bb3cccfcde4b574428b983bd6a03142d94eeb79fda97f1dc40c1b09",
+      "closure": [],
+      "swfContentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "cf6-historical-a03-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A03",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-historical-a04-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A04",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-historical-a05-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "historical",
+      "map": "A05",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a03-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A03",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a04-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A04",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cf6-type61-a05-foreground",
+      "asset": "cf6-chandelier",
+      "scope": "cf6-layer",
+      "route": "type61",
+      "map": "A05",
+      "layerId": "foreground",
+      "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sourceDepth": 10,
+      "holder": [
+        189.44,
+        0.9387
+      ],
+      "matrix": [
+        1.7066666666666668,
+        0,
+        0,
+        1.7066666666666668,
+        0,
+        0
+      ]
+    }
+  ]
+}
