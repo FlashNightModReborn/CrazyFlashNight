@@ -1,0 +1,49 @@
+{
+  "schema": "cf7-foreground-inventory-provenance.v1",
+  "researchIssue": 470,
+  "baseline": "25f59930dd4bf4d4f9f88de7a7122c66638f04b8",
+  "sourceArchive": "CFN-470-Native-Foreground-Research-20261216.zip",
+  "sourceScripts": [
+    {
+      "name": "scan_foreground.py",
+      "sha256": "c40b0a25cf2659a30209b732ac1e9fe27682c228f200df0ba9350860748095d2",
+      "bytes": 24214
+    },
+    {
+      "name": "scan_background_sources.py",
+      "sha256": "0be412177e2b51328d4bc1b9847a4fcae98ad4e6d9df6cee30bfd2fc1bd543a6",
+      "bytes": 3305
+    },
+    {
+      "name": "scan_scene_objects.py",
+      "sha256": "bf0cec6eb05638796af3f24f24372a01b55de55ed8a0d55dc9791acc93e95216",
+      "bytes": 8894
+    },
+    {
+      "name": "inspect_swf.py",
+      "sha256": "8d751f8ac65a63cf49f5aa140576a41a87defb024ff0e1d64b923b97df977829",
+      "bytes": 5056
+    },
+    {
+      "name": "build_candidate_ledger.py",
+      "sha256": "c66262f1b7dead14ecd84f569afc9200bf7eeaed09fcd38187b2aee80310fd37",
+      "bytes": 11340
+    }
+  ],
+  "inheritedBoundaries": [
+    "all tracked background XFL/FLA authoring sources",
+    "all tracked scene XFL/FLA exported shared scene direct children",
+    "environment and registered stage/book consumer identity joins",
+    "read-only SWF structure and top-level Metadata-independent content identity",
+    "no source/text/grouping evidence upgrades to runtime takeover"
+  ],
+  "changes": [
+    "immutable Git tree batch reader and explicit missing objects",
+    "bounded stdlib XML/ZIP/SWF parsing",
+    "stable structural instance identifiers instead of source line identities",
+    "reachable bitmap closure distinct from all-library metrics",
+    "same-source Foreground/WorldY authority negative test",
+    "explicit Warlord dynamic Action-room adapter",
+    "native optional binding exclusion; all takeover counts remain zero"
+  ]
+}
