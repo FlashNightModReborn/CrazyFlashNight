@@ -6,7 +6,7 @@ XFL 身份约定、`hurtbox_audit` 的 Git/ZIP 输入、`hurtbox_closure` 的导
 
 ## 复跑
 
-使用 Python 3.11+、lxml 和 Git。输出目录必须在游戏仓库外。先取得待审 commit 的源文件与
+使用 Python 3.11+、lxml 和支持 `git --no-lazy-fetch` 的 Git。输出目录必须在游戏仓库外。先取得待审 commit 的源文件与
 FLA/SWF/归档真实字节；缺失输入会登记为未决。以下 `BASE` 为本轮冻结 commit，
 `AUDIT_OUT` 为仓库外目录，PowerShell 可按同义环境变量/参数传入。
 
