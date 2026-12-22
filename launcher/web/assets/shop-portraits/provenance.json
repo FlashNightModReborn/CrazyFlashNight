@@ -935,14 +935,14 @@
       "kind": "exact-xfl-swf-pilot",
       "sourceSwf": {
         "path": "flashswf/levels/地图-彩蛋地图.swf",
-        "sha256": "0a979cd6b080e6ca0a842150473d8c1a9c3361324a13ed24f5c7fa8fbf955778",
-        "bytes": 4954483
+        "sha256": "c85d2a89b4910b4ce5ac20db40790c864c372ae9f041da378ac26737f6e16779",
+        "bytes": 4882429
       },
       "sourceXfl": [
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/地图-彩蛋地图.xml",
-          "sha256": "a8254c60d47da1b56d3778ef98aae0a3e988527c1a8bb14954f8d95dd6268800",
-          "bytes": 12872
+          "sha256": "21901797b7028978c1c2ecbfd7fc2519fdea2dbc7eed3d58b52b7c4c1ad9f803",
+          "bytes": 12195
         },
         {
           "path": "flashswf/levels/地图-彩蛋地图/LIBRARY/NPC/NPC-heeho君/NPC-heeho君.xml",
@@ -976,12 +976,12 @@
         }
       ],
       "mapLinkage": "地图-彩蛋地图",
-      "mapCharacterId": 531,
+      "mapCharacterId": 468,
       "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
-      "outerCharacterId": 333,
+      "outerCharacterId": 270,
       "outerDeclaredFrameCount": 10,
       "bodyLibraryItem": "NPC/NPC-heeho君/霜精",
-      "characterId": 331,
+      "characterId": 268,
       "declaredFrameCount": 37,
       "xflNeutralFrameIndex": 0,
       "frame1Based": 1,

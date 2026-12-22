@@ -355,14 +355,14 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "kind": "exact-xfl-swf-pilot",
             "sourceSwf": "flashswf/levels/地图-彩蛋地图.swf",
             "mapLinkage": "地图-彩蛋地图",
-            # 地图 76d6b4ebd0 新增 Lady 后经 XFL 矩阵定位并重烘，入口由 468 变为 531。
+            # #540 迁出 Lady 后按 XFL 矩阵重定位。三层编号恢复，霜精 37 帧与迁入前逐帧相同。
             # 仍要求原 NPC、霜精本体和中性帧，禁止退回普通霜精或任意首帧。
-            "mapCharacterId": 531,
+            "mapCharacterId": 468,
             "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
-            "outerCharacterId": 333,
+            "outerCharacterId": 270,
             "outerDeclaredFrameCount": 10,
             "bodyLibraryItem": "NPC/NPC-heeho君/霜精",
-            "characterId": 331,
+            "characterId": 268,
             "declaredFrameCount": 37,
             "xflNeutralFrameIndex": 0,
             "frame1Based": 1,
@@ -410,7 +410,7 @@ def main() -> None:
                     "subjectBytes": subject_bytes,
                     "assetTreeBytes": tree_bytes,
                     "weaponMaster": {"characterId": 981, "frame1Based": 257},
-                    "heeho": {"characterId": 331, "frame1Based": 1},
+                    "heeho": {"characterId": 268, "frame1Based": 1},
                     "subjectsFirst": True,
                     "manifestLast": True,
                 },
