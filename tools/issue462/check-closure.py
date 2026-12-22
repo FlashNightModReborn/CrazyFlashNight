@@ -49,12 +49,6 @@ active = ['tools/asloader-modules.json', 'scripts/asLoaderModuleRoots/boot.as',
 for relative in active:
     check(not re.search(r'\bCfx(?:Boot|SalvoPatch|A24Patch|Xl2Patch|RocketTrailPatch|BeamLightningPatch|SbcPatch|SbcDiag)\b',
                         read(relative)), 'no retired production ownership: ' + relative)
-# #541 keeps exact retired carrier bytes until real audio acceptance (D8).
-# Source retirement is stronger than filename absence: no consumer, local PCM
-# replacement, explicit native block. Historical #462 receipt stays unchanged.
-quarantine = runpy.run_path(str(ROOT / 'tools/issue541/source-closure.py'), run_name='cfn541_source_closure')
-quarantine['check_audio_quarantine']()
-check(True, 'legacy audio unreachable; exact native-pending quarantine')
 module_names = [row['name'] for row in closure['modules']]
 canonical_modules = {name for name, row in catalog.items()
                      if isinstance(row, dict) and 'classes' in row and 'xfl' in row and 'swf' in row}
@@ -160,5 +154,11 @@ for item in closure['unchangedConsumers']:
     check(bool(relative) and exists, 'unchanged consumer has real tracked files: ' + relative)
 check(closure['nativeExecuted'] is False and closure['state'] == 'source_candidate_native_pending',
       'source delivery never masquerades as native publication')
+# #541 keeps exact retired carrier bytes until real audio acceptance (D8).
+# Source retirement is stronger than filename absence: no consumer, local PCM
+# replacement, explicit native block. Historical #462 receipt stays unchanged.
+quarantine = runpy.run_path(str(ROOT / 'tools/issue541/source-closure.py'), run_name='cfn541_source_closure')
+quarantine['check_audio_quarantine']()
+check(True, 'legacy audio unreachable; exact native-pending quarantine')
 print(json.dumps({'passed': True, 'checks': count, 'legacyMethods': 175, 'decisionGroups': len(decisions['groups']),
                   'soundLinkages': sorted(audio), 'nativeExecuted': False}, ensure_ascii=False))
