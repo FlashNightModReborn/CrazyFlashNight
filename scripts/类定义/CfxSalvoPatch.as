@@ -338,7 +338,7 @@ class CfxSalvoPatch {
                     CfxSalvoPatch.rewrite(fn);
                 }
             }
-            return oldRelease.call(this);
+            return oldRelease.apply(this, arguments);
         };
         CfxSalvoPatch.diag("hooked hero");
     }

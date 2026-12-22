@@ -173,6 +173,12 @@ _root.装备生命周期函数.剑圣手甲初始化Buff系统 = function(ref:Ob
     var controllerId:String = target.buffManager.addBuff(controllerMeta, groupId);
     if (!controllerId || !_root.装备生命周期函数.剑圣套装登记Buff(ref, target.buffManager, controllerId)) return false;
     ref.hudGroupId = controllerId;
+    // 旧回收伪战技曾经过相同技能名过滤；沿用同一组件和计时，不伪造 WeaponSkill。
+    var turretRecallHandler:Function = function(mode:String):Void {
+        eventComp.trigger([mode]);
+    };
+    if (!_root.装备生命周期函数.剑圣套装登记事件(
+        ref, target.dispatcher, "TurretRecall", turretRecallHandler, ref)) return false;
 
     // ========== 2. 立即应用常驻态效果 ==========
     _root.装备生命周期函数.剑圣手甲切换到常驻态(ref);

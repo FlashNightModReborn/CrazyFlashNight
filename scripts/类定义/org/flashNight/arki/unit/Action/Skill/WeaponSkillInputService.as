@@ -3,6 +3,7 @@
 import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
+import org.flashNight.arki.unit.Action.Skill.ContextControlService;
 import org.flashNight.arki.skill.SkillResourceService;
 
 /**
@@ -92,14 +93,16 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         }
 
         var sharedCooldownReady:Boolean = ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY);
-        if (!canTriggerUnit(unit, sharedCooldownReady)) {
+        var mode:String = unit.攻击模式 ? unit.攻击模式 : _root.攻击模式;
+        var skill:Object = ContextControlService.resolve(unit, mode);
+        if (!canTriggerSelection(unit, sharedCooldownReady, skill, mode)) {
             if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.profileActive(unit)) unit.__weaponSkillInputConsumed = true;
             return null;
         }
 
         // 必须在 release 前锁存；失败释放同样只允许本次按住尝试一次。
         unit.__weaponSkillInputConsumed = true;
-        var result:Object = releaseUnit(unit, inputFrame);
+        var result:Object = releaseUnit(unit, inputFrame, skill, mode);
         if (result.startSharedCooldown) {
             result.cooldownTime = getCooldownTimeFromPort(cooldownPort, result.skill);
             if (result.cooldownTime > 0) {
@@ -115,20 +118,29 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
     }
 
     public static function canTriggerUnit(unit:Object, sharedCooldownReady:Boolean):Boolean {
+        if (!unit) return false;
+        var mode:String = unit.攻击模式 ? unit.攻击模式 : _root.攻击模式;
+        return canTriggerSelection(unit, sharedCooldownReady, ContextControlService.resolve(unit, mode), mode);
+    }
+
+    private static function canTriggerSelection(unit:Object, sharedCooldownReady:Boolean,
+                                                skill:Object, mode:String):Boolean {
         if (org.flashNight.arki.unit.Action.Huofeng.HuofengInput.locked(unit)) return false;
         if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.profileActive(unit) && !unit.__huofeng.canEnterSpin()) return false;
-        var skill:Object = getCurrentSkill(unit);
         if (!skill) {
             return false;
         }
+        if (skill.isContextControl === true) return ContextControlService.canExecute(unit, skill, mode);
         if (isSubweaponControlSkill(skill)) {
             return true;
         }
         return sharedCooldownReady && unit.__weaponSkillUntilExit == null;
     }
 
-    public static function releaseUnit(unit:Object, inputFrame:Number):Object {
-        var skill:Object = getCurrentSkill(unit);
+    public static function releaseUnit(unit:Object, inputFrame:Number,
+                                       selectedSkill:Object, selectedMode:String):Object {
+        var mode:String = selectedMode ? selectedMode : (unit.攻击模式 ? unit.攻击模式 : _root.攻击模式);
+        var skill:Object = selectedSkill === undefined ? ContextControlService.resolve(unit, mode) : selectedSkill;
         var isSubweapon:Boolean = isSubweaponControlSkill(skill);
         var result:Object = {
             released: false,
@@ -136,10 +148,11 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
             startSharedCooldown: false,
             cooldownTime: 0,
             isSubweaponControl: isSubweapon,
+            isContextControl: skill != null && skill.isContextControl === true,
             skill: skill
         };
 
-        if (!unit || !skill) {
+        if (!unit || !skill || !ContextControlService.isCurrent(unit, skill, mode)) {
             return result;
         }
 
@@ -152,14 +165,14 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
             return result;
         }
 
-        if (!unit.释放主动战技) return result;
+        if (skill.isContextControl !== true && !unit.释放主动战技) return result;
         var submitted:Boolean = UnitActionIntentService.submit(
             unit,
             UnitActionIntentService.CHANNEL_COMBAT,
             UnitActionIntentService.KIND_WEAPON_SKILL,
             frame,
             UnitActionIntentService.DEFAULT_TTL_FRAMES,
-            {skill: skill},
+            {skill: skill, mode: mode},
             WEAPON_SKILL_PRIORITY
         );
         if (!submitted) return result;
@@ -171,11 +184,24 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
             frame,
             false
         );
-        if (!intent) return result;
+        if (!intent || intent.payload.skill !== skill || intent.payload.mode !== mode
+                || (unit.攻击模式 ? unit.攻击模式 : _root.攻击模式) !== mode
+                || !ContextControlService.isCurrent(unit, skill, mode)) return result;
+
+        // 控制只提交自身业务，不进入普通战技付款、事件或共享冷却编排。
+        if (skill.isContextControl === true) {
+            result.released = ContextControlService.execute(unit, skill, mode);
+            return result;
+        }
 
         SkillResourceService.begin(unit, "weapon", 0);
-        var released:Boolean = unit.释放主动战技();
-        SkillResourceService.finish(unit);
+        var released:Boolean = false;
+        try {
+            released = unit.释放主动战技(skill, mode);
+        } finally {
+            // 释放回调抛错仍结束本次资源反馈上下文；异常继续传播，不能伪造成功。
+            SkillResourceService.finish(unit);
+        }
         if (!released) {
             return result;
         }
@@ -214,18 +240,7 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
     }
 
     private static function getCurrentSkill(unit:Object):Object {
-        if (!unit || !unit.主动战技) {
-            return null;
-        }
-
-        var mode:String = unit.攻击模式;
-        if (!mode) {
-            mode = _root.攻击模式;
-        }
-        if (!mode) {
-            return null;
-        }
-        return unit.主动战技[mode];
+        return ContextControlService.resolve(unit, null);
     }
 
     private static function isSubweaponControlSkill(skill:Object):Boolean {
