@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "atlasSha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467",
+  "profiles": [
+    {
+      "id": "concert",
+      "template": "concert"
+    },
+    {
+      "id": "riot",
+      "template": "riot"
+    },
+    {
+      "id": "overpass",
+      "template": "overpass"
+    }
+  ],
+  "rooms": [
+    {
+      "stage": "摇滚公园",
+      "room": 4,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "concert"
+    },
+    {
+      "stage": "堕落城的骚动",
+      "room": 0,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "riot"
+    },
+    {
+      "stage": "深入禁区",
+      "room": 3,
+      "url": "flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf",
+      "profile": "overpass"
+    }
+  ]
+}

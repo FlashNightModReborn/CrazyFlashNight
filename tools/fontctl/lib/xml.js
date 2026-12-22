@@ -52,7 +52,12 @@ function decodeEntities(value, fail) {
     });
 }
 
-function parseXml(sourceText, file) {
+function parseXml(sourceText, file, options = {}) {
+    // Font catalogs keep their original ASCII name grammar. Stage XML additionally
+    // uses Chinese parameter names; opt in to Unicode letters/marks explicitly.
+    // Namespace punctuation and digit-leading names remain unsupported.
+    const nameStart = options.allowUnicodeNames === true ? /^[\p{L}_]$/u : /^[A-Za-z_]$/;
+    const namePart = options.allowUnicodeNames === true ? /^[\p{L}\p{M}\p{Nd}_.\-\u00b7]$/u : /^[A-Za-z0-9_.-]$/;
     const source = sourceText.charCodeAt(0) === 0xfeff ? sourceText.slice(1) : sourceText;
     const lineStarts = buildLineStarts(source);
     let index = 0;
@@ -71,11 +76,15 @@ function parseXml(sourceText, file) {
 
     function readName() {
         const start = index;
-        if (index >= source.length || !/[A-Za-z_]/.test(source[index])) {
-            fail('XML_NAME', 'XML 元素或属性名非法');
+        if (index >= source.length) fail('XML_NAME', 'XML 元素或属性名非法');
+        let character = String.fromCodePoint(source.codePointAt(index));
+        if (!nameStart.test(character)) fail('XML_NAME', 'XML 元素或属性名非法');
+        index += character.length;
+        while (index < source.length) {
+            character = String.fromCodePoint(source.codePointAt(index));
+            if (!namePart.test(character)) break;
+            index += character.length;
         }
-        index += 1;
-        while (index < source.length && /[A-Za-z0-9_.-]/.test(source[index])) index += 1;
         return source.slice(start, index);
     }
 

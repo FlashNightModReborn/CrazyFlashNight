@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "atlas": {
+    "width": 2048,
+    "height": 1024,
+    "legacySvg": "data/environment/foreground/sources/legacy-atlas.svg",
+    "legacyLayout": "data/environment/foreground/sources/legacy-layout.json"
+  },
+  "consumerSources": [
+    "data/stages/books/cf6-sting.runtime.json",
+    "data/stages/books/cf6-type61.runtime.json"
+  ],
+  "assets": [
+    {
+      "id": "cf6-chandelier",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
+      "pixelsPerUnit": 3,
+      "semantics": "retained-flash",
+      "reason": "A03/A04/A05 共用吊灯母版的离线准备件；现役效果子树与其他 Flash 像素的顺序不能由 WGC 后叠保证，保留原层。"
+    },
+    {
+      "id": "cf6-elevator-front",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A10-R2/cf6-stage10-redraw-r2/parts/foreground-1884.svg",
+      "pixelsPerUnit": 3,
+      "semantics": "retained-flash",
+      "reason": "A10/A13 电梯前框包含内嵌原稿纹理，依赖双 tile 窗口与滚动层遮挡；保留 Flash，派生仅用于本机对照。"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "concert",
+      "template": "concert"
+    },
+    {
+      "id": "riot",
+      "template": "riot"
+    },
+    {
+      "id": "overpass",
+      "template": "overpass"
+    }
+  ],
+  "rooms": [
+    {
+      "stage": "摇滚公园",
+      "room": 4,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "concert"
+    },
+    {
+      "stage": "堕落城的骚动",
+      "room": 0,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "riot"
+    },
+    {
+      "stage": "深入禁区",
+      "room": 3,
+      "url": "flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf",
+      "profile": "overpass"
+    }
+  ],
+  "retained": [
+    {
+      "id": "cf6-chandeliers",
+      "asset": "cf6-chandelier",
+      "semantics": "fixed-occlusion",
+      "reason": "固定遮挡仍由 gameworld.效果 子树绘制。未证明 WGC 合成前后像素顺序等价；不隐藏、不跳过加载、不改变灯光锚点。",
+      "consumers": [
+        {
+          "route": "historical",
+          "map": "A03",
+          "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "historical",
+          "map": "A04",
+          "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "historical",
+          "map": "A05",
+          "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "type61",
+          "map": "A03",
+          "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "type61",
+          "map": "A04",
+          "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "type61",
+          "map": "A05",
+          "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        }
+      ]
+    },
+    {
+      "id": "cf6-elevator-fronts",
+      "asset": "cf6-elevator-front",
+      "semantics": "fixed-occlusion",
+      "reason": "前框与 cabin、deadbody 双 tile 滚动层和窗口遮罩共同定义可见区；本轮缺少原生接管的像素顺序与失帧回退证据，保留原加载和帧驱动。",
+      "consumers": [
+        {
+          "route": "historical",
+          "map": "A10",
+          "url": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "historical",
+          "map": "A13",
+          "url": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "type61",
+          "map": "A10",
+          "url": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        },
+        {
+          "route": "type61",
+          "map": "A13",
+          "url": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果"
+        }
+      ]
+    }
+  ],
+  "stageSources": [
+    {
+      "stage": "摇滚公园",
+      "path": "data/stages/基地车库/摇滚公园.xml"
+    },
+    {
+      "stage": "堕落城的骚动",
+      "path": "data/stages/副本任务/堕落城的骚动.xml"
+    },
+    {
+      "stage": "深入禁区",
+      "path": "data/stages/地下2层/深入禁区.xml"
+    }
+  ]
+}

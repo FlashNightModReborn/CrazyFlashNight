@@ -64,10 +64,11 @@ class org.flashNight.arki.weather.WorldLightingBridge {
     private static function foregroundState():Object {
         var world:MovieClip = _root.gameworld;
         var cue:Object = world.__mapForeground;
-        if (!_ready || cue == null || !(cue.wave > 0) || cue.url !== world.场景背景url
+        if (!_ready || cue == null || cue.url !== world.场景背景url
                 || cue.stage !== _root.当前关卡名) return null;
         var mask:Number = 0;
-        if (cue.profile == "concert") {
+        // 模板由 Host 目录选择；开波信号与 profile 名称解耦，静态图不等待开波。
+        if (cue.wave > 0) {
             org.flashNight.arki.hud.FocusTargetHudService.visitRosterBindings(world, function(unit:MovieClip, role:String, id:String):Void {
                 if (role != "boss" || !(unit.hp > 0)) return;
                 if (unit.focusHudLabel == "吉他") mask |= 1;

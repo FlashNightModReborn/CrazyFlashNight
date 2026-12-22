@@ -45,7 +45,7 @@ internal sealed partial class WorldCompositorController
     private MapCue _mapCue;
     private long _mapScene;
     private int _mapTick=-1,_mapReports;
-    private bool _mapFailed;
+    private bool _mapFailed,_mapPoseSubmitted;
     private readonly ulong[] _mapStats=new ulong[6];
     private Task<float> _meter;
     private long _meterAt;
@@ -56,7 +56,8 @@ internal sealed partial class WorldCompositorController
     private void AdoptMapLocked(WorldLightingFrame frame)
     {
         var cue=frame.Ready && !_mapDisabled ? frame.Foreground : null;
-        if(_mapScene!=frame.Scene || cue?.Profile!=_mapCue?.Profile || cue?.Epoch!=_mapCue?.Epoch) {
+        if(_mapScene!=frame.Scene || cue?.Profile!=_mapCue?.Profile || cue?.Epoch!=_mapCue?.Epoch ||
+            cue?.Stage!=_mapCue?.Stage || cue?.Room!=_mapCue?.Room || cue?.Url!=_mapCue?.Url) {
             ClearMapLocked();
             if(cue!=null) {
                 _mapScene=frame.Scene;
@@ -70,12 +71,22 @@ internal sealed partial class WorldCompositorController
     }
     private void ClearMapLocked()
     {
+        RetireMapPoseLocked();
         if(_mapCue!=null){
-            _native?.ClearMap();
             LogManager.Log($"event=map_foreground_retired scene={_mapScene} profile={_mapCue.Profile}");
         }
         _mapCue=null;_mapScene=0;_mapTick=-1;_mapReports=0;_performance=null;
         _meter=null;_meterAt=0;_music=0;_mapFailed=false;
+    }
+    private void RetireMapPoseLocked(bool force=false)
+    {
+        if(!_mapPoseSubmitted && !force)return;
+        _mapPoseSubmitted=false;
+        try { _native?.ClearMap(); }
+        catch(Exception error) {
+            _mapFailed=true;
+            LogManager.Log("event=map_foreground_disabled reason=clear_"+error.Message);
+        }
     }
 
     // Observe the existing audio owner, never synchronously wait for the device
@@ -104,25 +115,29 @@ internal sealed partial class WorldCompositorController
     private void StageMapLocked(BulletVisualFrame frame,float x,float y,float scale)
     {
         var cue=_mapCue;
-        if(cue==null || _mapFailed || _mapTick<0 || _transitionInputHeld || _shakePanelBlocked ||
+        if(cue==null || _mapFailed)return;
+        if(_mapTick<0 || _transitionInputHeld || _shakePanelBlocked ||
             _lighting.Pending || _lighting.WaitingForCapture || _lighting.ReadyScene!=_mapScene ||
-            frame.Epoch!=cue.Epoch || frame.Frame!=frame.ChainFrame || frame.ChainEpoch<0 ||
-            _mapLoad?.IsCompleted!=true)return;
+            !MapForegroundCatalog.FrameMatches(cue.Epoch,frame.Epoch,frame.Frame,frame.ChainEpoch,frame.ChainFrame) ||
+            _mapLoad?.IsCompleted!=true) { RetireMapPoseLocked();return; }
         try {
             var art=_mapLoad.GetAwaiter().GetResult();
+            var profile=art.Catalog.Resolve(cue.Profile,cue.Stage,cue.Room,cue.Url,cue.Wave);
+            if(profile==null) { RetireMapPoseLocked();return; }
             if(!_native.EnsureMapArt(art))throw new InvalidOperationException("missing_atlas_extension");
-            _performance??=new MapPerformance(art);
-            float level=cue.Profile=="overpass"?0:MusicLevel();
+            _performance??=new MapPerformance(art.Pieces,art.Catalog);
+            float level=profile.Template is "concert" or "riot" ? MusicLevel() : 0;
             int count=_performance.Draw(cue,_mapTick,x,y,scale,level);
-            if(count==0)return;
+            if(count==0) { RetireMapPoseLocked();return; }
             if(!_native.StageMap(_performance,_mapScene,frame.Epoch,frame.Frame))throw new InvalidOperationException("pose_rejected");
+            _mapPoseSubmitted=true;
             if(_mapReports++==0)
                 LogManager.Log($"event=map_foreground_active scene={_mapScene} profile={cue.Profile} tick={_mapTick} count={count} epoch={frame.Epoch} frame={frame.Frame}");
             if(_mapDiagnostics && _mapReports%15==1 && _native.ReadMap(_mapStats))
                 LogManager.Log(FormattableString.Invariant($"event=map_foreground_sample scene={_mapScene} profile={cue.Profile} tick={_mapTick} count={count} frame={frame.Frame} level={level:F3} draws={_mapStats[0]} uploads={_mapStats[1]} samples={_mapStats[2]} visible={_mapStats[3]} gpuUs={_mapStats[4]} errors={_mapStats[5]}"));
         } catch(Exception ex) {
             // Never send optional art faults down the projectile failure path.
-            _mapFailed=true;_native.ClearMap();
+            _mapFailed=true;RetireMapPoseLocked(true);
             LogManager.Log("event=map_foreground_disabled reason="+ex.Message);
         }
     }
