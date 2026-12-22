@@ -44,7 +44,7 @@ function fixture(sourceRef){
   const shots=[],targets=[],rawTasks=[];
   c.ItemUtil={singleContain:()=>packs>0?{}:null,singleSubmit:(n,q,context)=>{submissions++;equal([n,q,context.source,context.reason],['火箭弹弹药',1,'weapon_cost','sam4_xpml21_salvo'],'inventory authority arguments');if(!submitAllowed||packs<1)return false;packs--;r.存档系统.dirtyMark=true;return true;}};
   r.对象浅拷贝=o=>Object.assign({},o);
-  r.子弹区域shoot传递=prop=>{shots.push({frame:r.server.gameFrame,raw:r.帧计时器.当前帧数,prop});return prop;};
+  r.子弹区域shoot传递=(prop,receipt)=>{shots.push({frame:r.server.gameFrame,raw:r.帧计时器.当前帧数,prop});if(receipt)receipt.rounds++;return prop;};
   r.帧计时器.获取敌人缓存=()=>targets;
   const wheel=c.EnhancedCooldownWheel.I(),bus=c.EventBus.getInstance();
   r.帧计时器.添加单次任务=function(fn,ms,...args){rawTasks.push({due:r.帧计时器.当前帧数+Math.ceil(ms/wheel.每帧毫秒),fn,args});return rawTasks.length;};

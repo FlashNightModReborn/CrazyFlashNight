@@ -1,0 +1,282 @@
+{
+  "schema": "cfn541-transactions.v1",
+  "frozen": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "anchors": {
+    "merge": "93a94c570c62e90c83c56c76a77727ea154ef7c7",
+    "restoreStart": "91138f409eb14ba09890f13b76e4c67297dc4345",
+    "restore": "97abd7f3f5e96d49eb0485c3469dc61ae9096ddb"
+  },
+  "mode": "candidate-only",
+  "node": "v24.24.0",
+  "runner": {
+    "path": "tools/issue541/test-transactions.cjs",
+    "sha256": "b1709efafd36eab661258c4bc006e8ff42dac957724300ff87e04855d6a1bd62"
+  },
+  "evidenceKind": "production method-body execution with explicit host ports",
+  "nativeExecuted": false,
+  "assertions": 608,
+  "groups": 15,
+  "rows": [
+    {
+      "name": "XPML installation is idempotent and replacement rejects old cleanup/cancel/task",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "XPML duplicate bind/late callback stress keeps one task and exact emission count",
+      "status": "PASS",
+      "details": {
+        "cycles": 100,
+        "emissions": 500,
+        "maxTasks": 1
+      }
+    },
+    {
+      "name": "XPML resource receipt never claims actual emission on zero/null/exception",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "XPML synchronous inventory/sender reentry cannot overwrite the successor cast",
+      "status": "PASS",
+      "details": [
+        {
+          "site": "inventory",
+          "old": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "owner_lost"
+          },
+          "successor": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 5,
+            "rounds": 1,
+            "terminal": true,
+            "reason": "completed"
+          }
+        },
+        {
+          "site": "sender",
+          "old": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 1,
+            "rounds": 1,
+            "terminal": true,
+            "reason": "disposed"
+          },
+          "successor": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 5,
+            "rounds": 1,
+            "terminal": true,
+            "reason": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "XPML exact resource/MP/emission receipts survive incarnation and post-creation faults",
+      "status": "PASS",
+      "details": {
+        "accepted": true,
+        "mp": 91,
+        "uiWrites": 0,
+        "inventory": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "shots": 0,
+        "receipt": {
+          "resourceCommitted": true,
+          "resourceOutcome": "committed",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": true,
+          "plannedRounds": 5,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "owner_lost"
+        }
+      }
+    },
+    {
+      "name": "standard special-shot faults finalize exact created-round cost and preserve the original exception",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "XPML actual skill caller interprets bool as resource/CD acceptance, not projectile count",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "XL2 repeated init is idempotent and an old binding cannot dispose/commit successor",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "XL2 commit is exact once, both forms/three slots keep defaults and denial untouched",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "A24 standard Core commits all three slots with exact 0/3/5/8/12, never wraps sender/fire",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "A24 zero creation/reentrant preparation and stale receipt never commit pose/ammo",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "A24 retains the legitimate post-462 target/budget/damage evolution",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "A24 recoil freezes on pause and ordinary payload keeps generic fire authority",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "actual data -> dressup -> three-slot traits -> BulletInitializer/execute/shield regression",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "deliberate production-method mutations are killed by independent transaction oracles",
+      "status": "PASS",
+      "details": [
+        {
+          "mutation": "remove XPML same-binding init guard",
+          "status": "KILLED",
+          "oracle": "same-binding cast identity must survive"
+        },
+        {
+          "mutation": "remove XL2 exact-once receipt guard",
+          "status": "KILLED",
+          "oracle": "one receipt must produce one heat/pose commit"
+        },
+        {
+          "mutation": "disconnect A24 standard commit receipt",
+          "status": "KILLED",
+          "oracle": "zero created bullets must reject without ammo"
+        },
+        {
+          "mutation": "remove XPML actor-incarnation payment guard",
+          "status": "KILLED",
+          "oracle": "old resource callback must not debit or refresh successor"
+        },
+        {
+          "mutation": "remove partial-creation cadence commit",
+          "status": "KILLED",
+          "oracle": "already-paid partial creation must retain its cadence"
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+    "candidate:scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+    "candidate:scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+    "candidate:scripts/类定义/org/flashNight/neur/Event/EventBus.as": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+    "candidate:scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+    "candidate:scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "candidate:scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+    "candidate:scripts/类定义/org/flashNight/arki/pause/PauseManager.as": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+    "candidate:scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+    "candidate:scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/MuzzleWorldShoot.as": "c45942462ccd9d8fdbcf3d0769a877ef2deb78f6cc804a19c09434bd85d5da75",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "63b49bbaed3b0ae0bebc9f4b4bcfd624390c3be626668d0fe3159db747cce299",
+    "candidate:scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+    "candidate:scripts/类定义/org/flashNight/naki/RandomNumberEngine/SeededLinearCongruentialEngine.as": "e14fda4ff9f970c9a81247702399bdf0d5535fcaa5307f3673bed28aa294300c",
+    "candidate:scripts/类定义/org/flashNight/arki/render/VisualRandom.as": "956fe4cc2ab145d6d52797ed80138ac6f1e0e90d42215e0c5a59bffd47c72fe7",
+    "candidate:scripts/类定义/org/flashNight/neur/Event/Delegate.as": "69f4f73c1b4601a464b88f1eff7b2f1d4ef948c4d366e25cbbd8f6e2a2f16b86",
+    "candidate:scripts/类定义/org/flashNight/sara/util/ObjectPool.as": "0b07250061a787b6bf28d25c953bf96186c7de70e0ff6c2e7673e533402d0464",
+    "candidate:scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as": "65c7c0720acae955f9a42bcaaf4e0f71bf4c7ebaeaf32a015d9201ef2ad00163",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as": "e3320911f69edd2e659209bfa13274e04dc283685f5d06d6599d24877ec2a2f2",
+    "candidate:scripts/类定义/org/flashNight/arki/render/Sam4DisplayLayer.as": "60cac1e5c68efb44a944db3105946f1a69fb997a403c7cb0a30b665f7101bbb6",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Damage/CritResolver.as": "0e90012282498be1acc1a66916f5669f223546fcc2026d63cbad0da1549df2a6",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypeUtil.as": "241e1373d3c23400e907261e1715c364d43b6e090cca2bfb8de9b9daba20cddc",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as": "5234d1ca110397886b119804e8f1490db830761e4f3a0cee396deb0b3b6a38c6",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as": "7157eaadd6ec82ca48abe9ae00e2ab132cddd129f7d7a8bd150cd8db4e053dd6",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as": "7fcf8dcc28ad4f69f20974613327726db06df4996fd1659a141851595440eb2c",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/PierceBulletProfile.as": "6e407cd5b147d638457d3d77d7f1c1707f5b588bea2dff35560125817357cd9b",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as": "a4f3738abcc82c65906a1d83bb62caac5a8cf94df111fbd323bb0eb933cfb202",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as": "93b870b257eec221a0b42d6dd84986487d1c5803b945f04343d4ee0a2c626310",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Loader/AttributeLoader.as": "5e7ea1a18153d300a216921f5f7ff5a2c993d47fd2ae32b1b468ee311042edab",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/UnitBulletLifecycle.as": "51ef7332be781e2751a2c1c566f20df010a4f65b9cacc246126c21596ae0b353",
+    "candidate:scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": "6a56a8977494acb52fa127c7e731141df463e653f14842b232a4bdde3decb2de",
+    "candidate:scripts/类定义/org/flashNight/arki/input/IsolatedInputPolicy.as": "35bbfb43e0a0b7ff801ab3f2e755a9e776910dc34fd1b6dcb0742a4bc6dae11c",
+    "candidate:scripts/类定义/org/flashNight/sara/util/Vector.as": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+    "candidate:scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as": "9eecf3a917303f8c5b9c0d85e519b5f9eb6d8b6431ef5e3085b64a644457eb46",
+    "candidate:scripts/类定义/org/flashNight/gesh/depth/DepthManager.as": "cd2e1c89340331e7d8eeb5d3ace730839563155891a021bdefd8e5bdd024c5f8",
+    "candidate:scripts/类定义/org/flashNight/arki/spatial/transform/SceneCoordinateManager.as": "700dc01ea69cc8e3faf05dc6ca7daa694f8ba2655b4b7fc6a686b18b9a443cb8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponSpreadRuntime.as": "965bfb25cc577d620bc19d5be902b6eda3b28f9a9e397a958e123cc2b2a2d81d",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/KeyEdgeTrigger.as": "644caca34e4ce22019ef73078c262da21d6e586748885edcae345042005982f0",
+    "candidate:scripts/类定义/org/flashNight/arki/render/VfxPresets.as": "286c236c584cbc7469032a39066abaee9220aded0b6b0a4890ef4e417b311bd6",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Config/TeslaRayConfig.as": "01a30e7a5a743b06b7b1733e9cbf5b189ff5880ed47199621037c2a2409356a0",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/TeslaRenderer.as": "39b75d1313372e861612a5829cf3bcbc240e8deb76b9ed7872144d3ce4dbf171",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PrismRenderer.as": "2bc07b0d5729f5199efe8790d6951f94783ed6231c41f5557668e61901d77a8e",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/RadianceRenderer.as": "d058ae51da3c70b9c0932d65fc450e70b713d96697ad06149e1841405425e9a9",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/SpectrumRenderer.as": "dbbbecd3ada3c59b94f17ce8a2e2f3eb96fc59dd90fb4b0d5e5ce010ac62d76c",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/WaveRenderer.as": "6b11e612e5c31b1745b474d32846f6fbef62a1250b1993e1f88207c97152ce15",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PhaseResonanceRenderer.as": "751038c58b5164dff7e63191796c19815ff57441d8b98c87ca322d26dd4868da",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/ThermalRenderer.as": "c7ea1ffd648c2d874b9b840af4551f8101d05d18010c25ffbe793e0a7ab738d4",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/VortexRenderer.as": "3522572332b66abd3a386c05238c8b124ac5cd7c6d45981393c24c4a5167aa0b",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PlasmaRenderer.as": "ca64d1ce21d3b35d3a67b526d67e59b9106d39a3d987144f635ee56e91d42046",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/ConvergenceRenderer.as": "18220429cda276c8753531053444062272982008542fb5372e9539c05d824f1a",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/BaguaRodRenderer.as": "8867d72ec5b5c40783d9c30cd6208cff014464eda7fdbcb1afc3c761416f0e6a",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/FlameStreamRenderer.as": "2f69aabee75657831e96b832eaed62e644a506b8542a6593e519d9c72905b4ff",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayStyleRegistry.as": "a1c833797951f19b6afc01347c9533ee8c157ffd7b663cf94dc3a045153c56c3",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayVisualBridge.as": "605865db493944529d695b07b0869cce393f73e0b67b3525b7b0f0c8c4b18637",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as": "6a975a24010c63e78755f3a55920df31ea21af1d0e90a52a7dc9ade15a65440b",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9",
+    "candidate:scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as": "58ef0b99e0e5578e6ac7659bddab3e1a3ed1bce09401e872c90dbac2194d1d09",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayVfxManager.as": "21c9e1147b5ef2ab8fe1cd7ce37563d9dae17ec4fb44d6be5635e93a5a770998",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": "f5d3530ce5f09aae340aa5769a1c298af7eab9b4388a43a6f8a0b121fae57698",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as": "e70c542e7fad35575d4a0d6ec86da8d25f8455ba23dbb1d5162e1bc8e56f7a9f"
+  },
+  "nativePending": [
+    "AVM1 same-path MC rebinding",
+    "pose/muzzle animation sequence",
+    "eight-weapon live audio",
+    "CS6 publication and native timing"
+  ]
+}

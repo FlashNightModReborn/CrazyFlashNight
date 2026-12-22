@@ -1,0 +1,1027 @@
+{
+  "schema": "cfn541-audit.v1",
+  "refs": {
+    "formal": "93a94c570c62e90c83c56c76a77727ea154ef7c7",
+    "evolved": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+    "preRestore": "10ce2304bbe3244fe851d9d6abc035fe3102fc68",
+    "restore": "91138f409eb14ba09890f13b76e4c67297dc4345",
+    "firstFrame": "97abd7f3f5e96d49eb0485c3469dc61ae9096ddb",
+    "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+    "candidate": "candidate"
+  },
+  "scope": "source/static SWF/XFL graph only",
+  "native": "NOT_RUN",
+  "restorationCommits": [
+    {
+      "commit": "91138f409eb14ba09890f13b76e4c67297dc4345",
+      "parent": "10ce2304bbe3244fe851d9d6abc035fe3102fc68",
+      "files": [
+        {
+          "status": "M",
+          "path": "flashswf/arts/new/Antigravity专用素材.swf"
+        },
+        {
+          "status": "M",
+          "path": "flashswf/arts/things.swf"
+        },
+        {
+          "status": "M",
+          "path": "flashswf/arts/things0.swf"
+        },
+        {
+          "status": "M",
+          "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml"
+        },
+        {
+          "status": "M",
+          "path": "scripts/asLoaderLogic.swf"
+        },
+        {
+          "status": "M",
+          "path": "scripts/asLoaderModuleRoots/boot.as"
+        },
+        {
+          "status": "M",
+          "path": "scripts/asLoaderShared/asLoaderShared_exclude.xml"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxA24Patch.as"
+        },
+        {
+          "status": "M",
+          "path": "scripts/类定义/CfxAncientBoot.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxBeamLightningPatch.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxBoot.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxRocketTrailPatch.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxSalvoPatch.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxSbcDiag.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxSbcPatch.as"
+        },
+        {
+          "status": "A",
+          "path": "scripts/类定义/CfxXl2Patch.as"
+        },
+        {
+          "status": "A",
+          "path": "sounds/cfx/charge.swf"
+        },
+        {
+          "status": "M",
+          "path": "tools/asloader-modules.json"
+        }
+      ]
+    },
+    {
+      "commit": "97abd7f3f5e96d49eb0485c3469dc61ae9096ddb",
+      "parent": "db27ae11f3be14086e7a650cedef9bc8af642e68",
+      "files": [
+        {
+          "status": "M",
+          "path": "scripts/asLoaderLogic.swf"
+        }
+      ]
+    }
+  ],
+  "restorationChangedPaths": [
+    "flashswf/arts/new/Antigravity专用素材.swf",
+    "flashswf/arts/things.swf",
+    "flashswf/arts/things0.swf",
+    "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+    "scripts/asLoaderLogic.swf",
+    "scripts/asLoaderModuleRoots/boot.as",
+    "scripts/asLoaderShared/asLoaderShared_exclude.xml",
+    "scripts/类定义/CfxA24Patch.as",
+    "scripts/类定义/CfxAncientBoot.as",
+    "scripts/类定义/CfxBeamLightningPatch.as",
+    "scripts/类定义/CfxBoot.as",
+    "scripts/类定义/CfxRocketTrailPatch.as",
+    "scripts/类定义/CfxSalvoPatch.as",
+    "scripts/类定义/CfxSbcDiag.as",
+    "scripts/类定义/CfxSbcPatch.as",
+    "scripts/类定义/CfxXl2Patch.as",
+    "sounds/cfx/charge.swf",
+    "tools/asloader-modules.json"
+  ],
+  "restorationIntervalIncludingInterveningCommits": [
+    {
+      "status": "M",
+      "path": "agentsDoc/game-design.md"
+    },
+    {
+      "status": "M",
+      "path": "flashswf/arts/new/Antigravity专用素材.swf"
+    },
+    {
+      "status": "M",
+      "path": "flashswf/arts/things.swf"
+    },
+    {
+      "status": "M",
+      "path": "flashswf/arts/things0.swf"
+    },
+    {
+      "status": "M",
+      "path": "launcher/src/Tasks/ArenaAuthorityCatalog.cs"
+    },
+    {
+      "status": "M",
+      "path": "launcher/src/Tasks/ArenaAutomaticRosterPlanner.cs"
+    },
+    {
+      "status": "M",
+      "path": "launcher/tests/Tasks/ArenaAutomaticPlanTests.cs"
+    },
+    {
+      "status": "M",
+      "path": "launcher/web/css/workbench/arena.css"
+    },
+    {
+      "status": "M",
+      "path": "launcher/web/modules/arena-unit-catalog.js"
+    },
+    {
+      "status": "M",
+      "path": "launcher/web/modules/arena/dev/harness.html"
+    },
+    {
+      "status": "M",
+      "path": "launcher/web/modules/arena/dev/qa-suite.js"
+    },
+    {
+      "status": "M",
+      "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml"
+    },
+    {
+      "status": "M",
+      "path": "scripts/asLoaderLogic.swf"
+    },
+    {
+      "status": "M",
+      "path": "scripts/asLoaderModuleRoots/boot.as"
+    },
+    {
+      "status": "M",
+      "path": "scripts/asLoaderShared/asLoaderShared_exclude.xml"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxA24Patch.as"
+    },
+    {
+      "status": "M",
+      "path": "scripts/类定义/CfxAncientBoot.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxBeamLightningPatch.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxBoot.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxRocketTrailPatch.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxSalvoPatch.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxSbcDiag.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxSbcPatch.as"
+    },
+    {
+      "status": "A",
+      "path": "scripts/类定义/CfxXl2Patch.as"
+    },
+    {
+      "status": "A",
+      "path": "sounds/cfx/charge.swf"
+    },
+    {
+      "status": "M",
+      "path": "tools/asloader-modules.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/derive-arena-unit-catalog.js"
+    },
+    {
+      "status": "M",
+      "path": "tools/test-arena-combat-eligibility.js"
+    }
+  ],
+  "legacyMethods": 176,
+  "sourceFiles": 26,
+  "binaryStructuralFindings": [
+    {
+      "sha256": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642",
+      "errors": [
+        "duplicate export 枪-手枪-法外狂徒",
+        "duplicate export 图标-法外狂徒",
+        "duplicate export 枪-手枪-超级跟班",
+        "duplicate export 图标-超级跟班"
+      ],
+      "appearances": [
+        {
+          "path": "flashswf/arts/things.swf",
+          "version": "restore"
+        },
+        {
+          "path": "flashswf/arts/things.swf",
+          "version": "firstFrame"
+        }
+      ]
+    },
+    {
+      "sha256": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e",
+      "errors": [
+        "duplicate export 枪-手枪-法外狂徒",
+        "duplicate export 图标-法外狂徒",
+        "duplicate export 枪-手枪-超级跟班",
+        "duplicate export 图标-超级跟班"
+      ],
+      "appearances": [
+        {
+          "path": "flashswf/arts/things.swf",
+          "version": "baseline"
+        },
+        {
+          "path": "flashswf/arts/things.swf",
+          "version": "candidate"
+        }
+      ]
+    }
+  ],
+  "sourceGraphSummary": [
+    {
+      "owner": "flashswf/arts/new/Antigravity专用素材",
+      "status": "SOURCE_GRAPH_PARSED",
+      "includes": 1122,
+      "resolved": 1122,
+      "unresolved": []
+    },
+    {
+      "owner": "flashswf/arts/things",
+      "status": "SOURCE_GRAPH_PARSED",
+      "includes": 2321,
+      "resolved": 2321,
+      "unresolved": []
+    },
+    {
+      "owner": "flashswf/arts/things0",
+      "status": "SOURCE_GRAPH_PARSED",
+      "includes": 2678,
+      "resolved": 2678,
+      "unresolved": []
+    }
+  ],
+  "unresolvedDenominators": {
+    "missingXflIncludes": 0,
+    "swfStructuralErrors": 8,
+    "nativeVisualAudioAcceptance": 8,
+    "nativeRecompile": "NOT_RUN",
+    "restorationStructuralExportDeltas": {
+      "scripts/asLoaderLogic.swf": 9,
+      "flashswf/arts/new/Antigravity专用素材.swf": 10,
+      "flashswf/arts/things.swf": 461,
+      "flashswf/arts/things0.swf": 234,
+      "sounds/cfx/charge.swf": 3
+    },
+    "structuralDeltaMeaning": "all indexed, not all visually or semantically equivalent; raw ID/reference changes are not behavior verdicts"
+  },
+  "binaries": [
+    {
+      "path": "scripts/asLoaderLogic.swf",
+      "versions": {
+        "formal": {
+          "present": true,
+          "sha256": "da51538bf6fbc4fd3a22ed93ab2c6dcf6d42f1fcd26d2c909d8dc0fb6dd870b5",
+          "bytes": 4397711,
+          "metadata": "da51538bf6fbc4fd3a22ed93ab2c6dcf6d42f1fcd26d2c909d8dc0fb6dd870b5.swf.json",
+          "exports": 465,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "evolved": {
+          "present": true,
+          "sha256": "db1ca4a2dd217ebc63ebb0c0a8801566c8b1f012c01f4ba67109be7242038e32",
+          "bytes": 4551570,
+          "metadata": "db1ca4a2dd217ebc63ebb0c0a8801566c8b1f012c01f4ba67109be7242038e32.swf.json",
+          "exports": 468,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientBoot": 0,
+            "CfxAncientTurretPatch": 0
+          }
+        },
+        "preRestore": {
+          "present": true,
+          "sha256": "1944dbcd085a8bf01229bdea98cd51014169f20ae1b40e4405a324f7b198c7b2",
+          "bytes": 4557083,
+          "metadata": "1944dbcd085a8bf01229bdea98cd51014169f20ae1b40e4405a324f7b198c7b2.swf.json",
+          "exports": 468,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientBoot": 0,
+            "CfxAncientTurretPatch": 0
+          }
+        },
+        "restore": {
+          "present": true,
+          "sha256": "0d6c69cce65c1e47f4c08c4ba332d98961a64c3f549d42a92d45d0b9d870a835",
+          "bytes": 4647768,
+          "metadata": "0d6c69cce65c1e47f4c08c4ba332d98961a64c3f549d42a92d45d0b9d870a835.swf.json",
+          "exports": 476,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientBoot": 0,
+            "CfxAncientTurretPatch": 0,
+            "CfxA24Patch": 1,
+            "CfxBeamLightningPatch": 1,
+            "CfxBoot": 1,
+            "CfxRocketTrailPatch": 1,
+            "CfxSalvoPatch": 1,
+            "CfxSbcDiag": 1,
+            "CfxSbcPatch": 1,
+            "CfxXl2Patch": 1
+          }
+        },
+        "firstFrame": {
+          "present": true,
+          "sha256": "9209ef1853345ec665a9c45daa362977550475b48b125d5a455bece5221c13d3",
+          "bytes": 4645781,
+          "metadata": "9209ef1853345ec665a9c45daa362977550475b48b125d5a455bece5221c13d3.swf.json",
+          "exports": 476,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientBoot": 0,
+            "CfxAncientTurretPatch": 0,
+            "CfxA24Patch": 0,
+            "CfxBeamLightningPatch": 0,
+            "CfxBoot": 0,
+            "CfxRocketTrailPatch": 0,
+            "CfxSalvoPatch": 0,
+            "CfxSbcDiag": 0,
+            "CfxSbcPatch": 0,
+            "CfxXl2Patch": 0
+          }
+        },
+        "baseline": {
+          "present": true,
+          "sha256": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30",
+          "bytes": 4713479,
+          "metadata": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30.swf.json",
+          "exports": 478,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientTurretPatch": 0,
+            "CfxA24Patch": 0,
+            "CfxSalvoPatch": 0,
+            "CfxXl2Patch": 0,
+            "CfxSbcPatch": 0,
+            "CfxSbcDiag": 0,
+            "CfxAncientBoot": 0,
+            "CfxRocketTrailPatch": 0,
+            "CfxBeamLightningPatch": 0,
+            "CfxBoot": 0
+          }
+        },
+        "candidate": {
+          "present": true,
+          "sha256": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30",
+          "bytes": 4713479,
+          "metadata": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30.swf.json",
+          "exports": 478,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxAncientTurretPatch": 0,
+            "CfxA24Patch": 0,
+            "CfxSalvoPatch": 0,
+            "CfxXl2Patch": 0,
+            "CfxSbcPatch": 0,
+            "CfxSbcDiag": 0,
+            "CfxAncientBoot": 0,
+            "CfxRocketTrailPatch": 0,
+            "CfxBeamLightningPatch": 0,
+            "CfxBoot": 0
+          }
+        }
+      },
+      "differences": [
+        {
+          "from": "formal",
+          "to": "restore",
+          "changedExportCount": 50,
+          "added": [
+            "__Packages.CfxA24Patch",
+            "__Packages.CfxAncientBoot",
+            "__Packages.CfxAncientTurretPatch",
+            "__Packages.CfxBeamLightningPatch",
+            "__Packages.CfxBoot",
+            "__Packages.CfxRocketTrailPatch",
+            "__Packages.CfxSalvoPatch",
+            "__Packages.CfxSbcDiag",
+            "__Packages.CfxSbcPatch",
+            "__Packages.CfxXl2Patch",
+            "__Packages.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"
+          ],
+          "removed": []
+        },
+        {
+          "from": "evolved",
+          "to": "restore",
+          "changedExportCount": 14,
+          "added": [
+            "__Packages.CfxA24Patch",
+            "__Packages.CfxBeamLightningPatch",
+            "__Packages.CfxBoot",
+            "__Packages.CfxRocketTrailPatch",
+            "__Packages.CfxSalvoPatch",
+            "__Packages.CfxSbcDiag",
+            "__Packages.CfxSbcPatch",
+            "__Packages.CfxXl2Patch"
+          ],
+          "removed": []
+        },
+        {
+          "from": "preRestore",
+          "to": "restore",
+          "changedExportCount": 9,
+          "added": [
+            "__Packages.CfxA24Patch",
+            "__Packages.CfxBeamLightningPatch",
+            "__Packages.CfxBoot",
+            "__Packages.CfxRocketTrailPatch",
+            "__Packages.CfxSalvoPatch",
+            "__Packages.CfxSbcDiag",
+            "__Packages.CfxSbcPatch",
+            "__Packages.CfxXl2Patch"
+          ],
+          "removed": []
+        },
+        {
+          "from": "restore",
+          "to": "firstFrame",
+          "changedExportCount": 12,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "firstFrame",
+          "to": "baseline",
+          "changedExportCount": 33,
+          "added": [
+            "__Packages.org.flashNight.arki.unit.Action.Skill.ContextControlService",
+            "__Packages.org.flashNight.neur.Navigation.SceneNavigation"
+          ],
+          "removed": []
+        }
+      ]
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材.swf",
+      "versions": {
+        "formal": {
+          "present": true,
+          "sha256": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79",
+          "bytes": 433565,
+          "metadata": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79.swf.json",
+          "exports": 25,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "evolved": {
+          "present": true,
+          "sha256": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79",
+          "bytes": 433565,
+          "metadata": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79.swf.json",
+          "exports": 25,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "preRestore": {
+          "present": true,
+          "sha256": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79",
+          "bytes": 433565,
+          "metadata": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79.swf.json",
+          "exports": 25,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "restore": {
+          "present": true,
+          "sha256": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8",
+          "bytes": 1295182,
+          "metadata": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8.swf.json",
+          "exports": 29,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "firstFrame": {
+          "present": true,
+          "sha256": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8",
+          "bytes": 1295182,
+          "metadata": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8.swf.json",
+          "exports": 29,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "baseline": {
+          "present": true,
+          "sha256": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8",
+          "bytes": 1295182,
+          "metadata": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8.swf.json",
+          "exports": 29,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "candidate": {
+          "present": true,
+          "sha256": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8",
+          "bytes": 1295182,
+          "metadata": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8.swf.json",
+          "exports": 29,
+          "soundTags": 0,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        }
+      },
+      "differences": [
+        {
+          "from": "formal",
+          "to": "restore",
+          "changedExportCount": 10,
+          "added": [
+            "__old__图标-混沌使者",
+            "__old__图标-王国毁灭者",
+            "__old__枪-长枪-混沌使者",
+            "__old__枪-长枪-王国毁灭者"
+          ],
+          "removed": []
+        },
+        {
+          "from": "evolved",
+          "to": "restore",
+          "changedExportCount": 10,
+          "added": [
+            "__old__图标-混沌使者",
+            "__old__图标-王国毁灭者",
+            "__old__枪-长枪-混沌使者",
+            "__old__枪-长枪-王国毁灭者"
+          ],
+          "removed": []
+        },
+        {
+          "from": "preRestore",
+          "to": "restore",
+          "changedExportCount": 10,
+          "added": [
+            "__old__图标-混沌使者",
+            "__old__图标-王国毁灭者",
+            "__old__枪-长枪-混沌使者",
+            "__old__枪-长枪-王国毁灭者"
+          ],
+          "removed": []
+        },
+        {
+          "from": "restore",
+          "to": "firstFrame",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "firstFrame",
+          "to": "baseline",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        }
+      ]
+    },
+    {
+      "path": "flashswf/arts/things.swf",
+      "versions": {
+        "formal": {
+          "present": true,
+          "sha256": "1221c66e23cbc66fabc4c3cf0aed9d049940eeb141b756a9fcd00e315eac547d",
+          "bytes": 2904909,
+          "metadata": "1221c66e23cbc66fabc4c3cf0aed9d049940eeb141b756a9fcd00e315eac547d.swf.json",
+          "exports": 1370,
+          "soundTags": 4,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "evolved": {
+          "present": true,
+          "sha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+          "bytes": 3863262,
+          "metadata": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "preRestore": {
+          "present": true,
+          "sha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+          "bytes": 3863262,
+          "metadata": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "restore": {
+          "present": true,
+          "sha256": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642",
+          "bytes": 3857564,
+          "metadata": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [
+            "duplicate export 枪-手枪-法外狂徒",
+            "duplicate export 图标-法外狂徒",
+            "duplicate export 枪-手枪-超级跟班",
+            "duplicate export 图标-超级跟班"
+          ],
+          "cfxClassFrames": {}
+        },
+        "firstFrame": {
+          "present": true,
+          "sha256": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642",
+          "bytes": 3857564,
+          "metadata": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [
+            "duplicate export 枪-手枪-法外狂徒",
+            "duplicate export 图标-法外狂徒",
+            "duplicate export 枪-手枪-超级跟班",
+            "duplicate export 图标-超级跟班"
+          ],
+          "cfxClassFrames": {}
+        },
+        "baseline": {
+          "present": true,
+          "sha256": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e",
+          "bytes": 3857564,
+          "metadata": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [
+            "duplicate export 枪-手枪-法外狂徒",
+            "duplicate export 图标-法外狂徒",
+            "duplicate export 枪-手枪-超级跟班",
+            "duplicate export 图标-超级跟班"
+          ],
+          "cfxClassFrames": {}
+        },
+        "candidate": {
+          "present": true,
+          "sha256": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e",
+          "bytes": 3857564,
+          "metadata": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e.swf.json",
+          "exports": 1378,
+          "soundTags": 4,
+          "unresolved": [
+            "duplicate export 枪-手枪-法外狂徒",
+            "duplicate export 图标-法外狂徒",
+            "duplicate export 枪-手枪-超级跟班",
+            "duplicate export 图标-超级跟班"
+          ],
+          "cfxClassFrames": {}
+        }
+      },
+      "differences": [
+        {
+          "from": "formal",
+          "to": "restore",
+          "changedExportCount": 8,
+          "added": [
+            "图标-法外狂徒",
+            "图标-混沌使者",
+            "图标-王国毁灭者",
+            "图标-超级跟班",
+            "枪-手枪-法外狂徒",
+            "枪-手枪-超级跟班",
+            "枪-长枪-混沌使者",
+            "枪-长枪-王国毁灭者"
+          ],
+          "removed": []
+        },
+        {
+          "from": "evolved",
+          "to": "restore",
+          "changedExportCount": 461,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "preRestore",
+          "to": "restore",
+          "changedExportCount": 461,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "restore",
+          "to": "firstFrame",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "firstFrame",
+          "to": "baseline",
+          "changedExportCount": 2,
+          "added": [],
+          "removed": []
+        }
+      ]
+    },
+    {
+      "path": "flashswf/arts/things0.swf",
+      "versions": {
+        "formal": {
+          "present": true,
+          "sha256": "07989f827df0fad754b26593bfaa2ada2fe6e05540b8500908cc85c498120598",
+          "bytes": 5441463,
+          "metadata": "07989f827df0fad754b26593bfaa2ada2fe6e05540b8500908cc85c498120598.swf.json",
+          "exports": 245,
+          "soundTags": 26,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "evolved": {
+          "present": true,
+          "sha256": "55b6f26a4a0143d22a948aa37c02e013d4c250d11d74fab4cab52791069c66a6",
+          "bytes": 5442277,
+          "metadata": "55b6f26a4a0143d22a948aa37c02e013d4c250d11d74fab4cab52791069c66a6.swf.json",
+          "exports": 249,
+          "soundTags": 26,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "preRestore": {
+          "present": true,
+          "sha256": "584341341ce2d1756714d5485ab7ffd23b8fae3a6e8d80eb3e3bc165e42b885d",
+          "bytes": 5442260,
+          "metadata": "584341341ce2d1756714d5485ab7ffd23b8fae3a6e8d80eb3e3bc165e42b885d.swf.json",
+          "exports": 249,
+          "soundTags": 26,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "restore": {
+          "present": true,
+          "sha256": "63bbe932d4dd702bb9262a3f5dbc831c493a808db8c728e122edbc73c46f6e6c",
+          "bytes": 5368174,
+          "metadata": "63bbe932d4dd702bb9262a3f5dbc831c493a808db8c728e122edbc73c46f6e6c.swf.json",
+          "exports": 245,
+          "soundTags": 26,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "firstFrame": {
+          "present": true,
+          "sha256": "63bbe932d4dd702bb9262a3f5dbc831c493a808db8c728e122edbc73c46f6e6c",
+          "bytes": 5368174,
+          "metadata": "63bbe932d4dd702bb9262a3f5dbc831c493a808db8c728e122edbc73c46f6e6c.swf.json",
+          "exports": 245,
+          "soundTags": 26,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "baseline": {
+          "present": true,
+          "sha256": "7f5ecd7203c713eeac87083f1372d806c423c47298b5c5fb105aef96c6fb4b16",
+          "bytes": 5371778,
+          "metadata": "7f5ecd7203c713eeac87083f1372d806c423c47298b5c5fb105aef96c6fb4b16.swf.json",
+          "exports": 243,
+          "soundTags": 13,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        },
+        "candidate": {
+          "present": true,
+          "sha256": "7f5ecd7203c713eeac87083f1372d806c423c47298b5c5fb105aef96c6fb4b16",
+          "bytes": 5371778,
+          "metadata": "7f5ecd7203c713eeac87083f1372d806c423c47298b5c5fb105aef96c6fb4b16.swf.json",
+          "exports": 243,
+          "soundTags": 13,
+          "unresolved": [],
+          "cfxClassFrames": {}
+        }
+      },
+      "differences": [
+        {
+          "from": "formal",
+          "to": "restore",
+          "changedExportCount": 217,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "evolved",
+          "to": "restore",
+          "changedExportCount": 234,
+          "added": [],
+          "removed": [
+            "持枪容器-双枪",
+            "持枪容器-手枪",
+            "持枪容器-手枪2",
+            "持枪容器-长枪"
+          ]
+        },
+        {
+          "from": "preRestore",
+          "to": "restore",
+          "changedExportCount": 234,
+          "added": [],
+          "removed": [
+            "持枪容器-双枪",
+            "持枪容器-手枪",
+            "持枪容器-手枪2",
+            "持枪容器-长枪"
+          ]
+        },
+        {
+          "from": "restore",
+          "to": "firstFrame",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "firstFrame",
+          "to": "baseline",
+          "changedExportCount": 242,
+          "added": [
+            "持枪容器-双枪",
+            "持枪容器-手枪",
+            "持枪容器-手枪2",
+            "持枪容器-长枪"
+          ],
+          "removed": [
+            "knifehit0",
+            "shoot.wav",
+            "挥动.mp3",
+            "挥动2.mp3",
+            "爆炸1",
+            "男角色飞踢呐喊.mp3"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "sounds/cfx/charge.swf",
+      "versions": {
+        "formal": {
+          "present": false
+        },
+        "evolved": {
+          "present": false
+        },
+        "preRestore": {
+          "present": false
+        },
+        "restore": {
+          "present": true,
+          "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+          "bytes": 251634,
+          "metadata": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1.swf.json",
+          "exports": 3,
+          "soundTags": 2,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxChargeSound": 0
+          }
+        },
+        "firstFrame": {
+          "present": true,
+          "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+          "bytes": 251634,
+          "metadata": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1.swf.json",
+          "exports": 3,
+          "soundTags": 2,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxChargeSound": 0
+          }
+        },
+        "baseline": {
+          "present": true,
+          "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+          "bytes": 251634,
+          "metadata": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1.swf.json",
+          "exports": 3,
+          "soundTags": 2,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxChargeSound": 0
+          }
+        },
+        "candidate": {
+          "present": true,
+          "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+          "bytes": 251634,
+          "metadata": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1.swf.json",
+          "exports": 3,
+          "soundTags": 2,
+          "unresolved": [],
+          "cfxClassFrames": {
+            "CfxChargeSound": 0
+          }
+        }
+      },
+      "differences": [
+        {
+          "from": "formal",
+          "to": "restore",
+          "changedExportCount": 3,
+          "added": [
+            "CfxChargeFull",
+            "CfxRollLoop",
+            "__Packages.CfxChargeSound"
+          ],
+          "removed": []
+        },
+        {
+          "from": "evolved",
+          "to": "restore",
+          "changedExportCount": 3,
+          "added": [
+            "CfxChargeFull",
+            "CfxRollLoop",
+            "__Packages.CfxChargeSound"
+          ],
+          "removed": []
+        },
+        {
+          "from": "preRestore",
+          "to": "restore",
+          "changedExportCount": 3,
+          "added": [
+            "CfxChargeFull",
+            "CfxRollLoop",
+            "__Packages.CfxChargeSound"
+          ],
+          "removed": []
+        },
+        {
+          "from": "restore",
+          "to": "firstFrame",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        },
+        {
+          "from": "firstFrame",
+          "to": "baseline",
+          "changedExportCount": 0,
+          "added": [],
+          "removed": []
+        }
+      ]
+    }
+  ]
+}

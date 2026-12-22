@@ -66,9 +66,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
                 for (var key:String in source) copy[key] = source[key];
                 return copy;
             };
-            _root.子弹区域shoot传递 = function(prop:Object):Object {
+            _root.子弹区域shoot传递 = function(prop:Object, receipt:Object):Object {
                 Sam4WeaponsTest.projectiles.push(prop);
                 Sam4WeaponsTest.shotFrames.push(_root.server.gameFrame);
+                if (receipt != null) receipt.rounds++;
                 return prop;
             };
             _root.主动战技函数 = {长枪:{existing:{}}};
@@ -90,6 +91,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             testSalvoAmmo();
             testSalvoTargets();
             testSalvoClockAndOwnership();
+            testSalvoInstallation();
+            testSalvoEmissionReceipt();
+            testSalvoActorReplacement();
         } catch (error) {
             check(false, "unexpected exception: " + error);
         } finally {
@@ -319,22 +323,34 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         var unit:MovieClip = actor(5, 5, "毁灭者穿刺榴弹");
         var ref:Object = reflector(unit);
         projectiles = [];
+        ref.标签名 = "sam4A24Fixture";
+        GunLifecycleBinding.begin(ref);
+        var fire:Function = unit.长枪射击;
         Sam4PierceDetonate.initDevastator(ref, {pierceLimit:"3"});
-        check(unit.长枪射击(unit.长枪_引用.枪口位置, unit.man.子弹属性)
+        var binding:Object = ref.gunBinding;
+        var shot:Object = binding.prepareShot(ref, unit.长枪_引用.枪口位置, unit.man.子弹属性);
+        // The fixture supplies creation/ammo as a port; prepare/commit are the
+        // real production methods. The cloud suite also drives WeaponFireCore.
+        var fired:Boolean = unit.长枪射击(unit.长枪_引用.枪口位置, shot.props);
+        if (fired) binding.commitShot(ref, shot);
+        check(fired && unit.长枪射击 === fire
             && projectiles[0].pierceLimit == 3 && typeof projectiles[0].击中时触发函数 == "function"
             && typeof projectiles[0].命中前伤害参数函数 == "function"
             && projectiles[0].sam4BasePower == 100,
-            "Devastator installs the shared impact behavior on a real fire call");
+            "Devastator uses the formal shot binding without replacing the fire function");
         check(unit.man.子弹属性.击中时触发函数 === undefined && unit.长枪_引用.动画._currentframe == 2,
             "Devastator keeps the template clean and kicks on an accepted shot");
-        _root.帧计时器.当前帧数 += 2;
+        _root.server.gameFrame += 2;
         Sam4PierceDetonate.tickDevastator(ref);
         check(unit.长枪_引用.动画._currentframe == 1, "Devastator returns to idle after two frames");
         Sam4PierceDetonate.disposeDevastator(ref);
-        check(unit.长枪射击 === ref.originalFire, "Devastator releases its fire override");
+        check(unit.长枪射击 === fire && !GunLifecycleBinding.isLive(binding)
+            && unit.__gunShotBindings.长枪 === undefined, "Devastator retires its binding without a fire override");
 
         var defaultUnit:MovieClip = actor(5, 5, "毁灭者穿刺榴弹");
         var defaultRef:Object = reflector(defaultUnit);
+        defaultRef.标签名 = "sam4A24DefaultFixture";
+        GunLifecycleBinding.begin(defaultRef);
         Sam4PierceDetonate.initDevastator(defaultRef, {});
         check(defaultRef.pierceLimit == 6, "Devastator defaults to six pierces when initParam omits the budget");
         Sam4PierceDetonate.disposeDevastator(defaultRef);
@@ -528,6 +544,108 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         unit.dispatcher.publish0("death");
         check(!ref.salvoInProgress && testWheel.getActiveTaskCount() == 0,
             "original death dispatcher retires pending task");
+        Sam4Xpml21Controller.dispose(ref);
+    }
+
+    /** #541: real native MovieClips, actual wheel; no live game state is touched. */
+    private static function testSalvoInstallation():Void {
+        enemies = [];
+        packs = 0;
+        var unit:MovieClip = launcher(5, 5, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        projectiles = [];
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "installation fixture starts an accepted cast");
+        var oldCast:Object = ref.salvo;
+        var oldCancel:Function = oldCast.cancel;
+        var oldCleanup:Object = ref.生命周期函数列表[ref.生命周期函数列表.length - 1];
+        var count:Number = ref.生命周期函数列表.length;
+        Sam4Xpml21Controller.init(ref, {guidedUpgrade:true});
+        check(ref.salvo === oldCast && testWheel.getActiveTaskCount() == 1
+            && ref.生命周期函数列表.length == count,
+            "same binding initialization preserves cast, task and cleanup identity");
+        check(!Sam4Xpml21Controller.tryFireSalvo(unit), "duplicate initialization cannot reset the active cast lock");
+
+        ref.标签名 = "sam4XpmlInstallation";
+        GunLifecycleBinding.begin(ref);
+        // Empty lookup map is also compatible with the offline source port.
+        ref.gunBinding.shotBindings = {};
+        Sam4Xpml21Controller.init(ref, {guidedUpgrade:true});
+        check(testWheel.getActiveTaskCount() == 0 && oldCast.receipt.terminal,
+            "replacement installation retires the previous cast before publishing");
+        unit.长枪.value.shot = 0;
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "successor installation can start independently");
+        var current:Object = ref.salvo;
+        oldCleanup.动作(oldCleanup.额外参数);
+        oldCancel();
+        check(ref.salvo === current && ref.salvoInProgress,
+            "old installation cleanup/cancel cannot retire a successor using the same reflector");
+        flushSalvo();
+        check(projectiles.length == 6 && ref.lastSalvoReceipt.resourceCommitted
+            && ref.lastSalvoReceipt.plannedRounds == 5 && ref.lastSalvoReceipt.emittedRounds == 5
+            && ref.lastSalvoReceipt.terminal && ref.lastSalvoReceipt.reason == "completed",
+            "emission receipt counts successor shots independently from one resource commit");
+        Sam4Xpml21Controller.dispose(ref);
+        GunLifecycleBinding.retire(ref.gunBinding);
+    }
+
+    /** Creation rejection is not a successful emission or a second cost transaction. */
+    private static function testSalvoEmissionReceipt():Void {
+        enemies = [];
+        packs = 0;
+        var unit:MovieClip = launcher(5, 5, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        var send:Function = _root.子弹区域shoot传递;
+        _root.子弹区域shoot传递 = function(prop:Object):Object { return null; };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit),
+            "atomic skill accepts its already committed resource transaction");
+        var receipt:Object = ref.lastSalvoReceipt;
+        check(receipt.resourceCommitted && receipt.plannedRounds == 5 && receipt.emittedRounds == 0
+            && receipt.terminal && receipt.reason == "emission_rejected",
+            "null factory result records zero emitted rounds separately from payment");
+        check(unit.mp == 43 && unit.长枪.value.shot == 5 && testWheel.getActiveTaskCount() == 0,
+            "first-shot failure clears pending work without refund or repeated payment");
+        _root.子弹区域shoot传递 = send;
+        Sam4Xpml21Controller.dispose(ref);
+
+        unit = launcher(5, 5, true, true);
+        ref = unit.__sam4Xpml21;
+        _root.子弹区域shoot传递 = function(prop:Object, shotReceipt:Object):Object {
+            send(prop, shotReceipt);
+            throw "after actual creation";
+        };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "post-create fault retains paid transaction");
+        check(ref.lastSalvoReceipt.emittedRounds == 1 && ref.lastSalvoReceipt.reason == "exception"
+            && testWheel.getActiveTaskCount() == 0,
+            "factory receipt counts creation before later presentation failure exactly once");
+        _root.子弹区域shoot传递 = send;
+        Sam4Xpml21Controller.dispose(ref);
+    }
+
+    /** Native same-path replacement is intentionally exercised on an isolated MovieClip. */
+    private static function testSalvoActorReplacement():Void {
+        enemies = [];
+        packs = 1;
+        var unit:MovieClip = launcher(5, 1, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        var name:String = unit._name;
+        var submit:Function = ItemUtil.singleSubmit;
+        ItemUtil.singleSubmit = function(ammo:String, amount:Number, context:Object):Boolean {
+            Sam4WeaponsTest.packs--;
+            unit.removeMovieClip();
+            var next:MovieClip = _root.gameworld.createEmptyMovieClip(name, _root.gameworld.getNextHighestDepth());
+            next.version = 88;
+            next.dispatcher = new EventDispatcher();
+            next.mp = 91;
+            next.hp = 100;
+            return true;
+        };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "old inventory transaction is accepted once");
+        check(_root.gameworld[name].mp == 91 && ref.lastSalvoReceipt.resourceCommitted
+            && !ref.lastSalvoReceipt.mpCommitted && ref.lastSalvoReceipt.actorRetiredAfterResource,
+            "old stack cannot debit a same-path successor's MP");
+        check(ref.lastSalvoReceipt.emittedRounds == 0 && testWheel.getActiveTaskCount() == 0,
+            "replaced actor emits no pending attack");
+        ItemUtil.singleSubmit = submit;
         Sam4Xpml21Controller.dispose(ref);
     }
 

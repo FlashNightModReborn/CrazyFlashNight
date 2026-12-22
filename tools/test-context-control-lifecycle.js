@@ -21,6 +21,11 @@ const repo = path.resolve(option('--repo', path.join(__dirname, '..')));
 const out = option('--out', null);
 const baselineRef = option('--baseline-ref', '7ff12665d100a0a0f0a22fef9f8e30035bba9071');
 const stage = option('--stage', 'all');
+// #541 retired the production wrapper. The default candidate needs no historical
+// object; an explicitly requested comparator reads the wrapper only from Git.
+const historicalSalvoRef = option('--historical-salvo-ref', null);
+const releaseRoute = historicalSalvoRef ? 'historical salvo comparator' : 'formal unwrapped release';
+const releaseVariant = historicalSalvoRef ? 'candidate-with-historical-wrapper' : 'candidate';
 if(!['all','baseline','minimal','candidate'].includes(stage))throw new Error('Unknown --stage: '+stage);
 const {loadStaticClass, eraseTypes, functionBody} = require(path.join(repo, 'tools/cf6-soldier-assets/offline/as2-source'));
 const {loadClass} = require(path.join(repo,'tools/fire-cadence/timer-source'));
@@ -35,6 +40,7 @@ const sourcePaths = {
   template:'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as',
   context:'scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as',
   salvo:'scripts/类定义/CfxSalvoPatch.as',
+  ancientBoot:'scripts/类定义/CfxAncientBoot.as',
   d12:'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/D12BastionController.as',
   eventComponent:'scripts/类定义/org/flashNight/arki/component/Buff/Component/EventListenerComponent.as',
   gauntlet:'scripts/逻辑/装备函数/剑圣手甲.as',
@@ -222,6 +228,7 @@ function test(name, variant, fn, expectedFailure=false) {
   const expected=expectedFailure ? !!assertion : !error;
   const row={name,variant,status:error?(expected?'EXPECTED_FAIL':'FAIL'):(expected?'PASS':'UNEXPECTED_PASS'),
     evidence:variant==='negative-mutation'?'INTENTIONAL_TEMPORARY_PRODUCTION_SOURCE_MUTATION_KILLED_BY_ASSERTION_NOT_AVM1':
+      variant==='historical-wrapper-negative'?'REINJECTED_RETIRED_WRAPPER_BREAKS_CURRENT_RECEIPT_ASSERTION_NOT_HISTORICAL_VERSION_REGRESSION':
       variant==='minimal-local'?'ISOLATED_ALTERNATIVE_AS2_BODY_WITH_ADAPTERS_NOT_PRODUCTION_NOT_AVM1':
       'PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1',expectedFailure,
     ...(error?{reason:error.message,stack:expected?undefined:error.stack}:{}),...(details?{observed:details}:{})};
@@ -432,11 +439,10 @@ function runInputContextCases() {
     const r=e.c.WeaponSkillInputService.releaseUnit(e.u,100);assert.equal(r.released,false);
     assert.equal(A.owner.commits,0);assert.equal(B.owner.commits,0);assert.equal(e.svc.resolve(e.u,'空手'),B.selection);
   });
-  test('E2 CfxSalvo release wrapper forwards pinned arguments and receiver','candidate',()=>{
+  test('E2 '+releaseRoute+' preserves pinned arguments and receiver',releaseVariant,()=>{
     const e=environment(null),u=e.unit(),A=e.skill('A'),B=e.skill('B');u.主动战技.空手=B;
-    const salvo=sourceClass(e.c,'salvo','CfxSalvoPatch',null);
-    e.root.主角函数.释放主动战技=e.c.directRelease;salvo.diag=()=>{};salvo.rewrite=()=>{};
-    salvo.hookHero();u.释放主动战技=e.root.主角函数.释放主动战技;
+    const salvo=installReleaseEntry(e,u);
+    if(salvo){salvo.diag=()=>{};salvo.rewrite=()=>{};}
     assert.equal(u.释放主动战技(A,'空手'),false);assert.equal(e.resources.commits.length,0);
     assert.equal(u.释放主动战技(B,'空手'),true);assert.equal(e.resources.commits.join(','),'B');
   });
@@ -1043,13 +1049,21 @@ function runMutationControls() {
 }
 
 
-function installSalvoHook(e,u) {
-  const salvo=sourceClass(e.c,'salvo','CfxSalvoPatch',null);
+function installReleaseEntry(e,u) {
   e.root.主角函数.释放主动战技=e.c.directRelease;
-  salvo.hookHero();u.释放主动战技=e.root.主角函数.释放主动战技;
+  const salvo=historicalSalvoRef ? sourceClass(e.c,'salvo','CfxSalvoPatch',historicalSalvoRef) : null;
+  if(salvo)salvo.hookHero();
+  u.释放主动战技=e.root.主角函数.释放主动战技;
   return salvo;
 }
 function runAcceptanceCases() {
+  test('E2 retired Sam4 wrapper is absent and turret boot remains independent','candidate',()=>{
+    assert.equal(fs.existsSync(path.join(repo,sourcePaths.salvo)),false,'retired wrapper is not a production source shell');
+    const boot=readSource('ancientBoot',null),turret=readSource('turret',null);
+    assert.match(boot,/CfxAncientTurretPatch\.boot\(scope\)/);
+    assert.doesNotMatch(boot,/\bCfxBoot\b/);
+    assert.doesNotMatch(turret,/\bCfx(?:Salvo|Sbc|Xl2|A24|RocketTrail|BeamLightning)Patch\b/);
+  });
   const changes={
     cancel:e=>e.root.GameInput.cancelSerial++, remap:e=>e.root.GameInput.configInc++,
     keyboard:e=>e.root.GameInput.getKeyboardEpoch=()=>2, gate:e=>e.root.GameInput.gateOpen=false,
@@ -1059,9 +1073,9 @@ function runAcceptanceCases() {
     identity:(e,u)=>u.__cf7InputIdentity={}, combatOff:e=>e.world.__combatAdmitted=false,
     pause:e=>e.root.暂停=true, newSkill:(e,u)=>u.主动战技.空手=e.skill('other')
   };
-  for(const [label,change] of Object.entries(changes))test('E2 ordinary F permission rejects '+label,'candidate',()=>{
+  for(const [label,change] of Object.entries(changes))test('E2 '+releaseRoute+' permission rejects '+label,releaseVariant,()=>{
     const e=environment(null),u=e.unit(),a=e.skill('A',{cooldown:100});u.主动战技.空手=a;
-    e.root.GameInput.passiveActive=true;installSalvoHook(e,u);
+    e.root.GameInput.passiveActive=true;installReleaseEntry(e,u);
     a.战技函数.释放许可判定=()=>{change(e,u);return true;};
     const before=snapshot(e,u);
     assert.equal(e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100).released,false);
@@ -1081,34 +1095,35 @@ function runAcceptanceCases() {
     assert.deepEqual(snapshot(e,u),before);
   });
   for(const kind of ['ordinary','unowned-guided','xpml','xpml-reentry'])for(const fault of [false,true])
-    test('E3 full salvo hook '+kind+(fault?' throws':' returns'),'candidate',()=>{
+    test('E3 '+releaseRoute+' '+kind+(fault?' throws':' returns'),releaseVariant,()=>{
       const e=environment(null),u=e.unit(),guided=kind!=='ordinary',owned=kind.startsWith('xpml');
       const initial=e.root.子弹区域shoot传递=()=>1,next=()=>2;
       const a=e.skill(guided?'制导火箭':'ordinary',{atomic:guided,onRelease:()=>{
-        assert.equal(e.root.子弹区域shoot传递!==initial,owned);
+        assert.equal(e.root.子弹区域shoot传递!==initial,owned&&historicalSalvoRef!=null);
         if(kind==='xpml-reentry')e.root.子弹区域shoot传递=next;
         if(fault)throw Error('injected-release');
       }});
       if(guided)u.攻击模式='长枪';
       if(owned)u.__sam4Xpml21={自机:u,item:u.长枪,版本号:u.version,xpmlDispatcher:u.dispatcher};
-      u.主动战技[u.攻击模式]=a;e.root.GameInput.passiveActive=true;installSalvoHook(e,u);
+      u.主动战技[u.攻击模式]=a;e.root.GameInput.passiveActive=true;installReleaseEntry(e,u);
       const invoke=()=>e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100);
       if(fault)assert.throws(invoke,/injected-release/);else assert.equal(invoke().released,true);
-      assert.equal(a.战技函数.__cfxSeq===true,owned);
+      assert.equal(a.战技函数.__cfxSeq===true,owned&&historicalSalvoRef!=null);
       assert.equal(e.root.子弹区域shoot传递,kind==='xpml-reentry'?next:initial);
       assert.equal(e.events.length,fault?0:1);
     });
-  test('E3 real XPML21 descriptor copy through salvo wrapper keeps five effective-frame shots','candidate',()=>{
+  test('E3 real XPML21 descriptor copy through '+releaseRoute+' keeps five effective-frame shots',
+      historicalSalvoRef?'historical-wrapper-negative':'candidate',()=>{
     const f=require('./tests/issue462-xpml-a24.cjs').fixture(),{u}=f.actor(),e=environment(null);
     const a=u.主动战技.长枪;a.战技函数={...f.r.主动战技函数.长枪.制导火箭};
     e.c._root=f.r;f.r.主角函数={};e.root=f.r;
     const sender=f.r.子弹区域shoot传递;
-    installSalvoHook(e,u);
+    installReleaseEntry(e,u);
     assert.equal(u.释放主动战技(a,'长枪'),true);
-    assert.equal(a.战技函数.__cfxSeq,true);assert.equal(f.r.子弹区域shoot传递,sender);
+    assert.equal(a.战技函数.__cfxSeq===true,historicalSalvoRef!=null);assert.equal(f.r.子弹区域shoot传递,sender);
     f.tick(20);assert.deepEqual(f.shots.map(s=>s.frame),[0,4,8,11,15]);
     assert.equal(u.mp,43);assert.equal(u.长枪.value.shot,5);assert.equal(f.rawTasks.length,0);
-  });
+  },historicalSalvoRef!=null);
   test('E4 a foreign registry alias cannot revoke the original unit','candidate',()=>{
     const e=capabilityFixture(),a=e.bind('A'),b=e.unit();b._name='unitB';
     b.__contextControls=e.u.__contextControls;b.__contextControlIdentity={};
@@ -1177,9 +1192,9 @@ function runAcceptanceCases() {
         assert.equal(man.射击许可标签,false);
         assert.equal(man.__cfxAncientFireOwner??null,phase==='initially-closed'?null:next);
       });
-    test('E5 '+mode+' actual salvo hook skips turret, forced gun cannot emit an ordinary recall','candidate',()=>{
+    test('E5 '+mode+' '+releaseRoute+' keeps turret recall outside ordinary skill acceptance',releaseVariant,()=>{
       const e=turretFixture(mode),fn=e.u.主动战技.长枪.战技函数;
-      const send=e.root.子弹区域shoot传递=()=>1;installSalvoHook(e,e.u);
+      const send=e.root.子弹区域shoot传递=()=>1;installReleaseEntry(e,e.u);
       assert.equal(e.deploy().released,true);e.releaseKey();assert.notEqual(fn.__cfxSeq,true);
       e.u.攻击模式='长枪';assert.equal(e.p.canUseLongGun(e.u,mode),false);assert.equal(e.p.useLongGun(e.u,mode),false);
       assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,102).released,false);
@@ -1198,7 +1213,7 @@ try {
   if(stage==='minimal'||stage==='all'){runCapabilityCases(true);runFixedSlotTrace('minimal-local');}
   if(stage==='candidate'||stage==='all') {runCommonCases(null,'candidate');runCapabilityCases(false);runFixedSlotTrace('candidate');runInputContextCases();runTurretCases();runEventCompatibilityCases();runHudCases();runAcceptanceCases();runMutationControls();}
   const failed=cases.filter(row=>row.status==='FAIL'||row.status==='UNEXPECTED_PASS');
-  const receipt={schema:'cfn535-source-differential-v1',baselineRef,repo,stage,node:process.version,
+  const receipt={schema:'cfn535-source-differential-v1',baselineRef,historicalSalvoRef,releaseRoute,repo,stage,node:process.version,
     runner:{path:path.relative(repo,__filename),sha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex')},
     adapters:['tools/cf6-soldier-assets/offline/as2-source.js','tools/fire-cadence/timer-source.js'].map(file=>({path:file,
       sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(repo,file))).digest('hex')})),

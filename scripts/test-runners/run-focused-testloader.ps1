@@ -201,7 +201,8 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
         'wing-tiger' = 'org.flashNight.arki.unit.UnitAI.Custom.WingTigerTest'
         'pierce-bullet' = 'org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycleTest'
-        'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4A24Test,org.flashNight.arki.render.Sam4ProjectileTrailTest'
+        'sam4-sbc-audio' = 'org.flashNight.arki.audio.test.Sam4SbcAudioNativeTest'
+        'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4A24Test,org.flashNight.arki.render.Sam4ProjectileTrailTest,org.flashNight.arki.render.Sam4DisplayLayerTest'
         'd12-bastion' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionControllerTest'
         'stage-intro' = 'org.flashNight.arki.scene.StageIntroServiceTest,org.flashNight.arki.ui.SceneTransitionServiceTest,org.flashNight.arki.scene.BookComicServiceTest,org.flashNight.arki.scene.BookComicSequenceTest,org.flashNight.arki.scene.Cf6BookRunStoryTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.scene.BookRunRulesTest'
     }
@@ -299,6 +300,16 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
                 'scripts/类定义/org/flashNight/arki/render/BulletVisualProbe.as'
             ) -join ','
         }
+        'sam4-sbc-audio' {
+            @(
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as'
+                'scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as'
+                'scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as'
+                'scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as'
+            ) -join ','
+        }
         'sam4-weapons' {
             @(
                 'scripts/逻辑/装备函数/萨姆武器组.as'
@@ -309,6 +320,10 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as'
                 'scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as'
                 'scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as'
+                'scripts/类定义/org/flashNight/arki/render/Sam4DisplayLayer.as'
+                'scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as'
+                'scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as'
+                'scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as'
                 'scripts/类定义/org/flashNight/arki/render/RayVfxManager.as'
                 'scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as'
                 'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as'

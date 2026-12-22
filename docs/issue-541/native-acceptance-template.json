@@ -1,0 +1,172 @@
+{
+  "schema": "cfn541-native-acceptance-template.v1",
+  "templateOnly": true,
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "candidateCommit": null,
+  "candidateTree": null,
+  "runId": null,
+  "machine": null,
+  "flashPlayerExactVersion": null,
+  "cs6ExactVersion": null,
+  "sourceEvidence": [],
+  "artifacts": [],
+  "nativeGates": {
+    "CS6ThreeModules": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "CS6Antigravity": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "CS6Things": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "freshArtifactOwnership": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "focusedAVM1": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "localSoundVoices": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "eightWeaponsGameplay": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "eightWeaponsVisualAudio": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "SbcCollisionContract": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "OverlayForeground": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "performanceABBA": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    }
+  },
+  "audio": {
+    "nativeAttach": {
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    "nativeStop": {
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    "nativePauseResume": {
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    "audition": {
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    "nativeArtifactRetirement": {
+      "status": "NOT_RUN",
+      "evidence": []
+    }
+  },
+  "weapons": [
+    {
+      "itemId": "A-24 毁灭者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XL2 激光枪",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XL2 死亡激光枪",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XPML21 火箭发射器",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XPML21 制导火箭发射器",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "SBC 大炮",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "王国毁灭者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "混沌使者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    }
+  ],
+  "decisions": {
+    "SbcCollisionContract": {
+      "status": "NOT_RUN",
+      "candidateArea": [
+        40,
+        40
+      ],
+      "restoredArea": [
+        136,
+        136
+      ],
+      "signedContract": null
+    },
+    "SbcFlameApproximation": {
+      "status": "NOT_RUN",
+      "accepted": null
+    },
+    "OverlayForeground": {
+      "status": "NOT_RUN",
+      "accepted": null
+    }
+  },
+  "performance": {
+    "status": "NOT_RUN",
+    "abbaRuns": [],
+    "aaNoise": null,
+    "thresholdsFrozenBeforeB": null
+  },
+  "releaseAllowed": false,
+  "notes": "Never fill PASS from source checks. Copy this template into a unique local acceptance run; attach fresh compiler/trace/hash/video evidence."
+}

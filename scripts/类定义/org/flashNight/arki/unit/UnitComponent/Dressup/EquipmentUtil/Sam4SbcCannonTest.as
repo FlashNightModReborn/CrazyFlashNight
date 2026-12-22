@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.Action.Shoot.*;
+import org.flashNight.arki.audio.Sam4SbcSoundVoice;
+import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 import org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile;
@@ -20,6 +22,88 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private static var shots:Array;
     private static var serial:Number;
     private static var sounds:Array;
+    private static var nativeAudioProbe:Object;
+
+    /**
+     * Run only in an isolated native fixture after the actual Antigravity library is loaded.
+     * owner must be a normal world/unit clip: this exercises the production cross-library
+     * attachMovie -> Sound(anchor).attachSound path, not a replacement audio API.
+     * The asynchronous probe prints its own result; runAllTests does not claim to run it.
+     */
+    public static function beginNativeAudioProbe(owner:MovieClip, complete:Function):Boolean {
+        if (nativeAudioProbe != null || owner == null || _root.暂停) return false;
+        var first:Sam4SbcSoundVoice = new Sam4SbcSoundVoice(owner, "Sam4CannonChargeFull", false, 1);
+        var second:Sam4SbcSoundVoice = new Sam4SbcSoundVoice(owner, "Sam4CannonRollLoop", true, 0.62);
+        if (!first.isAvailable() || !second.isAvailable()) {
+            trace("[TEST_FAIL] SBC541_NATIVE_AUDIO linkage: " + first.getFailure() + "/" + second.getFailure());
+            first.dispose(); second.dispose();
+            return false;
+        }
+        var driver:MovieClip = _root.createEmptyMovieClip("__sam4SbcAudioNativeProbe", _root.getNextHighestDepth());
+        nativeAudioProbe = {first:first, second:second, driver:driver, frames:0, failures:0,
+            assertions:0, lease:null, heldPosition:0, done:false, finished:false, complete:complete};
+        first.start(); second.start();
+        driver.onEnterFrame = advanceNativeAudioProbe;
+        driver.onUnload = abortNativeAudioProbe;
+        trace("[SBC541_NATIVE_AUDIO] started; real Sound/linkage API, listening remains a separate gate");
+        return true;
+    }
+
+    private static function nativeAudioCheck(value:Boolean, label:String):Void {
+        var probe:Object = nativeAudioProbe;
+        probe.assertions++;
+        if (!value) {
+            probe.failures++;
+            trace("[TEST_FAIL] SBC541_NATIVE_AUDIO " + label);
+        }
+    }
+
+    private static function advanceNativeAudioProbe():Void {
+        var probe:Object = nativeAudioProbe;
+        if (probe == null || probe.done) return;
+        probe.frames++;
+        if (probe.frames == 6) {
+            nativeAudioCheck(probe.first.getPosition() > 0 && probe.second.getPosition() > 0,
+                "both real native voices advance");
+            probe.first.stop();
+            nativeAudioCheck(!probe.first.isActive() && probe.second.isActive(),
+                "one owner stops without stopping its peer");
+            probe.lease = PauseManager.lease(true, "sbc541_native_audio");
+            probe.heldPosition = probe.second.getPosition();
+            nativeAudioCheck(probe.second.isPaused(), "pause event reaches voice without equipment tick");
+        } else if (probe.frames == 12) {
+            nativeAudioCheck(probe.second.getPosition() == probe.heldPosition,
+                "position is held while game time is paused");
+            PauseManager.releaseLease(probe.lease);
+            probe.lease = null;
+            nativeAudioCheck(!probe.second.isPaused(), "release resumes the owned loop");
+        } else if (probe.frames == 18) {
+            var position:Number = probe.second.getPosition();
+            nativeAudioCheck(position > 0 && position < 800,
+                "resume position uses seconds rather than millisecond-as-seconds");
+            probe.second.dispose();
+            nativeAudioCheck(!probe.second.isActive(), "owner disposal stops the looping voice");
+            trace("--- SBC541_NATIVE_AUDIO: " + (probe.assertions-probe.failures) + "/"
+                + probe.assertions + " passed, " + probe.failures + " failed ---");
+            probe.finished = true;
+            abortNativeAudioProbe();
+        }
+    }
+
+    public static function cancelNativeAudioProbe():Void { abortNativeAudioProbe(); }
+
+    private static function abortNativeAudioProbe():Void {
+        var probe:Object = nativeAudioProbe;
+        if (probe == null || probe.done) return;
+        probe.done = true;
+        if (probe.lease != null) PauseManager.releaseLease(probe.lease);
+        probe.first.dispose(); probe.second.dispose();
+        delete probe.driver.onEnterFrame;
+        delete probe.driver.onUnload;
+        probe.driver.removeMovieClip();
+        nativeAudioProbe = null;
+        if (typeof probe.complete == "function") probe.complete(probe.finished && probe.failures == 0);
+    }
 
     public static function runAllTests():Void {
         passed = failed = serial = 0;
@@ -232,7 +316,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         var first:Number = sounds.length;
         press(unit, true);
         ticks(unit, 10);
-        check(sounds[first] == "Cannon_Charging_04_Start.wav", "charge uses finite start cue");
+        check(sounds.length == first, "charge uses an owned Sound rather than unstoppable short SFX");
         var cues:Number = sounds.length;
         unit.__sam4SbcCannon.tick();
         check(sounds.length == cues, "same effective frame does not replay charge cue");

@@ -3,6 +3,7 @@
 import json
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -48,7 +49,12 @@ active = ['tools/asloader-modules.json', 'scripts/asLoaderModuleRoots/boot.as',
 for relative in active:
     check(not re.search(r'\bCfx(?:Boot|SalvoPatch|A24Patch|Xl2Patch|RocketTrailPatch|BeamLightningPatch|SbcPatch|SbcDiag)\b',
                         read(relative)), 'no retired production ownership: ' + relative)
-check(not (ROOT / RETIRED_SOUND).exists(), 'orphan binary-only sound carrier retired')
+# #541 keeps exact retired carrier bytes until real audio acceptance (D8).
+# Source retirement is stronger than filename absence: no consumer, local PCM
+# replacement, explicit native block. Historical #462 receipt stays unchanged.
+quarantine = runpy.run_path(str(ROOT / 'tools/issue541/source-closure.py'), run_name='cfn541_source_closure')
+quarantine['check_audio_quarantine']()
+check(True, 'legacy audio unreachable; exact native-pending quarantine')
 module_names = [row['name'] for row in closure['modules']]
 canonical_modules = {name for name, row in catalog.items()
                      if isinstance(row, dict) and 'classes' in row and 'xfl' in row and 'swf' in row}
@@ -56,7 +62,9 @@ check(len(module_names) == len(set(module_names)) == 3 and set(module_names) == 
       'publication has exactly the three canonical modules without duplicates')
 for owner in sorted(canonical_modules):
     folder = ROOT / 'tmp/asloader-modules' / owner / 'types'
-    check(not folder.exists() or not list(folder.glob('Cfx*.as')), 'no dead compile-path mirrors: ' + owner)
+    retired_names = {item['name'] for item in history['inventory']}
+    check(not folder.exists() or not [p for p in folder.glob('*.as') if p.stem in retired_names],
+          'no dead compile-path mirrors: ' + owner)
     row = next(x for x in closure['modules'] if x['name'] == owner)
     check(row['xfl'] == catalog[owner]['xfl'] and row['output'] == catalog[owner]['swf']
           and row['entry'] == MODULE_PUBLISHER,
@@ -109,7 +117,7 @@ for name, folder in [('Sam4WeaponsTest', 'unit/UnitComponent/Dressup/EquipmentUt
                      ('Sam4SbcCannonTest', 'unit/UnitComponent/Dressup/EquipmentUtil'),
                      ('Sam4Xl2Test', 'unit/UnitComponent/Dressup/EquipmentUtil'),
                      ('Sam4A24Test', 'unit/UnitComponent/Dressup/EquipmentUtil'),
-                     ('Sam4ProjectileTrailTest', 'render')]:
+                     ('Sam4ProjectileTrailTest', 'render'), ('Sam4DisplayLayerTest', 'render')]:
     relative = class_root + 'arki/' + folder + '/' + name + '.as'
     fqn = 'org.flashNight.arki.' + folder.replace('/', '.') + '.' + name
     check((ROOT / relative).is_file() and relative in runner and fqn in runner,

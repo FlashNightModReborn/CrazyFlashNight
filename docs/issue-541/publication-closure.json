@@ -1,0 +1,88 @@
+{
+  "schema": "cfn541-publication-closure.v1",
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "state": "SOURCE_CANDIDATE_NATIVE_BLOCKED",
+  "nativeStatus": "NOT_RUN",
+  "atomicAcceptance": true,
+  "releaseAllowed": false,
+  "modules": [
+    {
+      "name": "resident",
+      "xfl": "scripts/asLoaderBootstrap/asLoaderBootstrap.xfl",
+      "output": "scripts/asLoader.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    },
+    {
+      "name": "shared",
+      "xfl": "scripts/asLoaderShared/asLoaderShared.xfl",
+      "output": "scripts/asLoaderShared.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    },
+    {
+      "name": "boot",
+      "xfl": "scripts/asLoader/asLoader.xfl",
+      "output": "scripts/asLoaderLogic.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    }
+  ],
+  "art": [
+    {
+      "owner": "flashswf/arts/new/Antigravity专用素材",
+      "xfl": "flashswf/arts/new/Antigravity专用素材/Antigravity专用素材.xfl",
+      "output": "flashswf/arts/new/Antigravity专用素材.swf",
+      "sourceTools": [
+        "tools/sam4-weapons-assets/build.py",
+        "tools/issue541/assemble-audio.py"
+      ],
+      "reason": "four XPML/A24/SBC wrapper placements, exact PCM media+anchor; source-owned SBC shell"
+    },
+    {
+      "owner": "flashswf/arts/things",
+      "xfl": "flashswf/arts/things/things.xfl",
+      "output": "flashswf/arts/things.swf",
+      "sourceTools": [
+        "tools/issue541/recover-turrets.py"
+      ],
+      "reason": "four missing turret exports and closed editable dependency graph"
+    }
+  ],
+  "legacyAudio": {
+    "path": "sounds/cfx/charge.swf",
+    "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+    "state": "QUARANTINED_UNREACHABLE_NATIVE_PENDING",
+    "sourceAssembly": "tools/issue541/assemble-audio.py",
+    "sourceManifest": "tools/issue541/audio-provenance.json",
+    "voiceClass": "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+    "anchorSource": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/Sam4音频/Sam4SbcAudioAnchor.xml",
+    "nativeAttach": "NOT_RUN",
+    "nativeStop": "NOT_RUN",
+    "nativePauseResume": "NOT_RUN",
+    "audition": "NOT_RUN",
+    "nativeArtifactRetirement": "NOT_RUN",
+    "deleteAfter": "Fresh Antigravity + three module set, native local voice attach/play/stop/pause/resume, two-owner/world teardown and audition all accepted. Then delete exact carrier, rerun source/artifact gates; no fallback loader."
+  },
+  "data": [
+    "data/items/asset_source_map.xml"
+  ],
+  "unchangedReviewed": [
+    "flashswf/arts/things0.swf",
+    "flashswf/arts/things-new.fla",
+    "flashswf/arts/things-new.swf",
+    "CRAZYFLASHER7MercenaryEmpire.swf",
+    "launcher/"
+  ],
+  "nativeGates": {
+    "CS6ThreeModules": "NOT_RUN",
+    "CS6Antigravity": "NOT_RUN",
+    "CS6Things": "NOT_RUN",
+    "freshArtifactOwnership": "NOT_RUN",
+    "focusedAVM1": "NOT_RUN",
+    "localSoundVoices": "NOT_RUN",
+    "eightWeaponsGameplay": "NOT_RUN",
+    "eightWeaponsVisualAudio": "NOT_RUN",
+    "SbcCollisionContract": "NOT_RUN",
+    "OverlayForeground": "NOT_RUN",
+    "performanceABBA": "NOT_RUN"
+  },
+  "rollback": "Revert the candidate commits together and restore exact frozen complete module/art/data set. Never combine new modules with restoration binaries."
+}

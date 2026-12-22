@@ -29,7 +29,9 @@ class org.flashNight.gesh.depth.WorldDepthSpace {
             Ground: makeBand(1024, BULLET_DEPTH - 1),
             overflow: makeBand(WORLD_HIGH + 1, 889999),
             Foreground: makeBand(890000, 899999),
-            creation: makeBand(900000, 999999)
+            creation: makeBand(900000, 999999),
+            // Explicit presentation leases only; fixedBand/map declarations do not admit this band.
+            Overlay: makeBand(1048200, 1048299)
         };
         bands.__proto__ = null;
         records = {};

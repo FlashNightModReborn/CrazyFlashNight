@@ -517,6 +517,13 @@ def weapon(symbols, source, spec, variant, parts, effects):
     # 后续作者只缩过普通XPML21动画，枪口/图标的既有校准保持原样。
     animation_scale = variant.get('animationScale', scale)
     animation_mount = animation_scale, 0, 0, animation_scale, mount[4], mount[5]
+    # #541: the restored shipping wrappers changed the XPML/A24/SBC placements.
+    # Keep the measured muzzle and visible gun in one explicit source recipe.
+    restored = variant.get('restoredPlacement')
+    if restored is not None:
+        assert source in ('RocketLauncher.svg', 'Devastator.svg', 'Cannon.svg') and len(restored['animationMatrix']) == 6
+        animation_mount = tuple(restored['animationMatrix'])
+        muzzle = tuple(restored['muzzle'])
     symbol(symbols, PREFIX + '/' + dressup, [
         layer('停止', [frame(0, script=STOP)]),
         layer('枪口接口', [frame(0, [place(MUZZLE, move(*muzzle), movie=True, named='枪口位置')])]),
@@ -538,7 +545,9 @@ def weapon(symbols, source, spec, variant, parts, effects):
             frame(1, [place(still, display)]),
         ]),
     ], movie=True, linkage=icon)
-    return {'length': round((x1-x0)*scale, 3), 'gripTranslation': list(mount[4:]),
+    # Recipe/icon calibration and restored visible placement are different measurements.
+    return {'nominalLength': round((x1-x0)*scale, 3), 'gripTranslation': list(animation_mount[4:]),
+            'visibleLength': round((x1-x0)*abs(animation_mount[0]), 3),
             'muzzle': list(muzzle), 'dropScale': drop}
 
 

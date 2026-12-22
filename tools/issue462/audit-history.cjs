@@ -81,6 +81,7 @@ function artifact(ref,file) {
     rootDoActions:rootActions(raw).map(a=>({frame:a.frame,bodyOffset:a.offset,bytes:a.bytes.length,
       sha256:hash(a.bytes),...rootCalls(a.bytes)}))};
 }
+if (require.main === module) {
 const classes=['CfxBoot','CfxSalvoPatch','CfxA24Patch','CfxXl2Patch','CfxRocketTrailPatch','CfxBeamLightningPatch','CfxSbcPatch','CfxSbcDiag'];
 const inventory=classes.map(name=>{
   const file='scripts/类定义/'+name+'.as',raw=read(baseline,file),text=raw.toString('utf8').replace(/^\uFEFF/,'');
@@ -102,3 +103,6 @@ if(output){fs.mkdirSync(path.dirname(path.resolve(output)),{recursive:true});fs.
 console.log(JSON.stringify({baseline,classes:inventory.length,methods:inventory.reduce((n,c)=>n+c.methods.length,0),
   artifacts:artifacts.map(a=>({ref:a.ref,sha256:a.sha256,bytes:a.bytes,cfxClasses:a.cfxClasses.length,
     cfxRootCalls:a.rootDoActions.flatMap(x=>x.cfxCalls)}))},null,2));
+
+}
+module.exports = {rootActions, rootCalls};

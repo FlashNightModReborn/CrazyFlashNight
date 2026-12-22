@@ -29,11 +29,7 @@
 //     and recovers symmetrically after the trigger is released. Applied to the hand-held
 //     shot template (站立/移动子弹散射度) and to turret volleys.
 //
-// NOTE on receipts: a shipping CfxSalvoPatch.hookSend wrapper drops the second argument of
-// _root["子弹区域shoot传递"], which breaks any shot-binding weapon that needs the round
-// receipt. This patch (a) does not install a shot binding for these two weapons and
-// (b) replaces CfxSalvoPatch.hookSend with an argument-forwarding version at boot so the
-// shared pipeline keeps its receipt contract.
+// #541: the normal sender already preserves shotReceipt. No Sam4 patch is installed here.
 
 class CfxAncientTurretPatch {
 
@@ -213,7 +209,6 @@ class CfxAncientTurretPatch {
     static function boot(scope:Object):Void {
         if (scope == undefined || scope == null) scope = _root;
         scope._lockroot = false;
-        CfxAncientTurretPatch.patchSalvoHook();
         CfxAncientTurretPatch.ensureShotGate();
         CfxAncientTurretPatch.chaosLib();
         CfxAncientTurretPatch.patchDressupHook();
@@ -226,10 +221,9 @@ class CfxAncientTurretPatch {
         }
         CfxAncientTurretPatch.diagReset();
         // Persistent watchdog: re-registers our global routines whenever the game rebuilds
-        // its tables (and keeps the shoot-transmission receipt contract intact).
+        // its tables. Retained turret compatibility is outside the Sam4 retirement scope.
         var poll:MovieClip = _root["createEmptyMovieClip"]("__cfxAncientPoll", 55351);
         poll.onEnterFrame = function():Void {
-            CfxAncientTurretPatch.patchSalvoHook();
             CfxAncientTurretPatch.ensureShotGate();
             CfxAncientTurretPatch.patchDressupHook();
             CfxAncientTurretPatch.tryInstall();
@@ -367,30 +361,6 @@ class CfxAncientTurretPatch {
         if (unit == null || unit.__ancientTurret == null) return false;
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         return ref != null && ref.turretOn === true;
-    }
-
-    /**
-     * CfxSalvoPatch.hookSend wraps _root["子弹区域shoot传递"] with a 1-argument closure that
-     * swallows the shot receipt. Replace that static hook with a forwarding version before
-     * its first poll runs (and keep checking, in case the module is loaded later).
-     */
-    static function patchSalvoHook():Void {
-        var S:Object = _global["CfxSalvoPatch"];
-        if (S == null || typeof S["hookSend"] != "function") return;
-        if (S["hookSend"]["__cfxAncientFix"] === true) return;
-        var flagName:String = S["SEND_FLAG"] != null ? String(S["SEND_FLAG"]) : "__cfxSendCount";
-        var fixed:Function = function():Void {
-            if (_root[flagName] == true) return;
-            var orig:Function = _root["子弹区域shoot传递"];
-            if (typeof orig != "function") return;
-            _root[flagName] = true;
-            _root["子弹区域shoot传递"] = function(prop:Object, shotReceipt:Object):Object {
-                S["shots"] = Number(S["shots"]) + 1;
-                return orig.call(this, prop, shotReceipt);
-            };
-        };
-        fixed["__cfxAncientFix"] = true;
-        S["hookSend"] = fixed;
     }
 
     static function ensureFns():Void {

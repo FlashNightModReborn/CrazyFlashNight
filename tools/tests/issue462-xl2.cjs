@@ -252,8 +252,9 @@ function run({candidateOnly=false}={}){
    equal([f.r.server.gameFrame,a.ref.heat,a.item.value.xl2DeathRayMode],[0,heat,false],'pause freezes heat and edge');
    f.r.暂停=false;f.tick();check(a.item.value.xl2DeathRayMode,'Q edge consumed once after resume');
    f.tick(2);f.fire(a);const ray=f.shots.at(-1).prop;f.beam(a,500,0,ray);
-   const state=f.c.Sam4DeathRayVisual.state,rec=state.pool[0],frame=rec.frame,sounds=f.sounds.length;
-   f.r.暂停=true;f.tick(300);equal([rec.frame,rec.mc._alpha,a.ref.poseMan,f.sounds.length],[frame,100,a.man,sounds],'pause freezes visual TTL/body/audio schedule');
+   const state=f.c.Sam4DeathRayVisual.state,rec=state.pool[0],frame=rec.frame,sounds=f.sounds.length,alpha=rec.mc._alpha;
+   check(alpha>=86&&alpha<=100,'restored authored flicker remains in its bounded range');
+   f.r.暂停=true;f.tick(300);equal([rec.frame,rec.mc._alpha,a.ref.poseMan,f.sounds.length],[frame,alpha,a.man,sounds],'pause freezes visual TTL/body/audio schedule');
    check(!f.fire(a),'paused shoot rejected');f.r.暂停=false;a.u.攻击模式='手枪';f.tick();
    equal([f.c.Sam4DeathRayVisual.getStats().active,f.c.Sam4DeathRayVisual.getStats().subscriptions,a.ref.poseMan],[0,0,null],'switch actively retires visuals and pose');
    check(a.man.playing,'current pose released');check(f.r.存档系统.dirtyMark,'mode persistence dirtied through existing save path');
@@ -461,7 +462,10 @@ function run({candidateOnly=false}={}){
    check(f.r.gameworld===oldWorld&&f.c.Sam4DeathRayVisual.state===oldState&&f.c.EventBus.instance===oldBus,'native-suite cleanup restores previous world, active pool and bus');
    equal(f.c.Sam4DeathRayVisual.getStats().active,1,'prior active source fixture remains owned after isolated suite');
    for(const source of f.rt.sources)sourceEvidence.set('candidate:'+source.path,{...source,sourceRef:'candidate-working-tree'});
-   observations.push({test:'Sam4Xl2Test source-port inspection',portableAssertionsPassed:67,unmodeledNativeAssertions:2,
+   const suiteTrace=f.rt.logs.find(line=>line.startsWith('--- Sam4Xl2Test:'));
+   const suiteCounts=suiteTrace&&/--- Sam4Xl2Test: (\d+)\/(\d+) passed, (\d+) failed ---/.exec(suiteTrace);
+   check(suiteCounts&&Number(suiteCounts[3])===failed,'fresh suite trace agrees with actual source-port failure count');
+   observations.push({test:'Sam4Xl2Test source-port inspection',portableAssertionsPassed:Number(suiteCounts[1]),unmodeledNativeAssertions:failed,trace:suiteTrace,
      nativeSuiteRun:false,explanation:'Actual AS2 test bodies run; the object port intentionally does not emulate AVM1 same-path MovieClip rebinding. No native pass is claimed.'});
  });
  if(!candidateOnly)test('frozen Cfx execution proves two-round cost/offsets but 50ms remains an ineffective historical intent',()=>{

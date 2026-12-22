@@ -10,7 +10,19 @@ const {performance}=require('node:perf_hooks');
 const {eraseTypes}=require('../cf6-soldier-assets/offline/as2-source');
 const path=require('node:path');
 const {ROOT,createRuntime}=require('../issue462/as2-runtime.cjs');
-const {flashClip}=require('./issue462-xpml-a24.cjs');
+const {flashClip:baseFlashClip}=require('./issue462-xpml-a24.cjs');
+// Native attachment is an explicit port; it proves calls/ownership, not symbol resolution.
+function flashClip(parent,name){
+ const clip=baseFlashClip(parent,name);
+ clip.stop=function(){this.playing=false;};
+ clip.play=function(){this.playing=true;};
+ clip.createEmptyMovieClip=function(childName,depth){const child=flashClip(this,childName);child.depth=depth;return child;};
+ clip.attachMovie=function(linkage,childName,depth){
+  if(linkage!=='Sam4SbcAudioAnchor'||this.rejectAudioAnchor)return undefined;
+  return this.createEmptyMovieClip(childName,depth);
+ };
+ return clip;
+}
 const BASE='2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95';
 const P='scripts/类定义/org/flashNight/';
 let assertions=0;
@@ -19,8 +31,9 @@ function check(v,label){assert.ok(v,label);assertions++;}
 function equal(a,b,label){assert.deepEqual(a,b,label);assertions++;}
 function near(a,b,label){check(Math.abs(a-b)<1e-6,label+': '+a+' vs '+b);}
 function test(name,fn){fn();observations.push({test:name,status:'pass'});console.log('PASS '+name);}
-function runtime(sourceRef){
+function runtime(sourceRef,sourceTransform){
  const rt=createRuntime({sourceRef,transformSource(source,relative){
+  if(sourceTransform)source=sourceTransform(source,relative);
   // AVM1 permits a read through undefined; JS does not. This one read is an
   // existing legacy-ammunition path, not a replacement for its arithmetic.
   if(relative.endsWith('/WeaponAmmoRuntime.as'))return source.replace('unit[slot].value.ammoState.ghost','unit[slot].value.ammoState?.ghost');
@@ -30,7 +43,17 @@ function runtime(sourceRef){
  Object.assign(r,flashClip(null,'_root'));c.length=value=>value==null?0:String(value).length;
  r.gameworld=flashClip(r,'gameworld');r.暂停=false;r.帧计时器.帧率=30;
  r.GameInput={passiveActive:false};r.对象浅拷贝=o=>Object.assign({},o);
- const sounds=[],dust=[];
+ const sounds=[],dust=[],nativeSounds=[];
+ c.Sound=function(anchor){
+  this.anchor=anchor;this.position=0;this.duration=0;this.starts=[];this.stops=0;this.playing=false;
+  this.attachSound=function(id){this.linkage=id;this.duration=anchor.rejectSound?0:({Sam4CannonChargeFull:2150,Sam4CannonRollLoop:800}[id]||0);};
+  this.start=function(seconds,loops){this.starts.push({seconds,loops});this.position=seconds*1000;this.playing=true;};
+  this.stop=function(){this.stops++;this.playing=false;};
+  this.setVolume=function(value){this.volume=value;};
+  nativeSounds.push(this);
+ };
+ r.watch=function(key,fn){let value=this[key];Object.defineProperty(this,key,{get(){return value;},set(next){value=fn(key,value,next);},configurable:true,enumerable:true});};
+ rt.setPackage('org.flashNight.arki.input.IsolatedInputPolicy',{forbidsLegacyDrivers:()=>false});
  r.soundEffectManager={playSound:(id,owner)=>sounds.push({id,owner,frame:r.帧计时器.当前帧数})};
  r.效果=(id,x,y,scale)=>dust.push({id,x,y,scale});r.受击变红=()=>{};
  const load=p=>rt.load(P+p+'.as');
@@ -57,7 +80,7 @@ function runtime(sourceRef){
  load('arki/bullet/BulletComponent/Queue/BulletQueueProcessor');
  c.HitNumberBatchProcessor={isHostEnabled:()=>false};
  c.DamageManagerFactory.init();
- if(!sourceRef){load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
+ if(!sourceRef){load('arki/pause/PauseManager');load('arki/audio/Sam4SbcSoundVoice');load('arki/render/Sam4SbcFlameVisual');load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate');
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController');
  const shooter=flashClip(r.gameworld,'shooter');
@@ -108,7 +131,7 @@ function runtime(sourceRef){
  }
  function tick(b,n=1){for(let i=0;i<n;i++){r.帧计时器.当前帧数++;r.server.gameFrameAdvanced=!r.暂停;if(r.server.gameFrameAdvanced)r.server.gameFrame++;if(b.updateMovement)b.updateMovement(b);}}
  function record(){for(const s of rt.sources)sourceRows.set(s.path+'@'+(sourceRef||'candidate'),{...s,sourceRef:sourceRef||'candidate'});}
- return {rt,c,r,load,shooter,layer,sounds,dust,projectile,target,settle,tick,record,randomCalls:()=>randomCalls};
+ return {rt,c,r,load,shooter,layer,sounds,nativeSounds,dust,projectile,target,settle,tick,record,randomCalls:()=>randomCalls};
 }
 
 function run(){
@@ -310,7 +333,9 @@ test('SBC 128 concurrent source projectiles have bounded work and complete finit
  check(bullets.every(b=>b.vanishes===1&&b.__sam4Sbc.done&&b.__sam4Sbc.seen===null),'every projectile retired once with identity references released');
  check(bullets.every(b=>b.__sam4Sbc.dustCount<=24),'dust bounded per projectile');
  equal(f.sounds.filter(s=>s.id==='ExplosionHuge01.wav').length,128,'one boom per concurrent projectile');
- check(f.sounds.filter(s=>s.id==='ProjectileFly06_mono.wav').length<=4*128,'finite active-frame sound budget');
+ equal(f.sounds.filter(s=>s.id==='ProjectileFly06_mono.wav').length,0,'rolling no longer emits unstoppable short SFX');
+ equal(f.nativeSounds.filter(s=>s.linkage==='Sam4CannonRollLoop').length,128,'one local rolling voice per projectile');
+ check(f.nativeSounds.every(s=>!s.playing),'all rolling voices stop on terminal ownership release');
  observations.push({stress:{projectiles:128,renderSteps:150,maxDust:Math.max(...bullets.map(b=>b.__sam4Sbc.dustCount)),elapsedNodeMs:Math.round(performance.now()-start),note:'Node source execution timing only; not AVM1 frame-rate evidence'}});f.record();
 });
 

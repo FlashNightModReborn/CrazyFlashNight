@@ -1,0 +1,1449 @@
+{
+  "schema": "cfn541-behavior-decisions.v1",
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "methodCount": 176,
+  "legacyClasses": 8,
+  "historical462Methods": 175,
+  "unmappedMethods": 0,
+  "noLongerDeclared": [
+    "CfxSbcPatch/bodiesAhead",
+    "CfxSbcPatch/cacheReady"
+  ],
+  "addedSince462": [
+    "CfxBeamLightningPatch/topLayer",
+    "CfxRocketTrailPatch/topLayer",
+    "CfxSbcPatch/acceptsPierce"
+  ],
+  "groups": [
+    {
+      "legacyClass": "CfxBoot",
+      "methods": [
+        "main"
+      ],
+      "currentOwner": "BootSequencer / 装备生命周期配置 / factory / ray entry",
+      "verification": "历史69B DoAction + production-entry omit-installer负控",
+      "historicalDecision": "退役整体启动旁路；标准装备与子弹入口直接到达正式消费者",
+      "decision": "退役整体启动旁路；标准装备与子弹入口直接到达正式消费者",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "main",
+          "line": 2,
+          "sha256": "e737eac780c7beaf463a162cd63594825ef9f6215674a8fd9d9361085bfc6a94"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSalvoPatch",
+      "methods": [
+        "diag",
+        "boot",
+        "poll",
+        "util",
+        "hookSend",
+        "hookHero",
+        "tryInstall"
+      ],
+      "currentOwner": "Sam4Xpml21Controller / normal sender receipt",
+      "verification": "transactions.md 双恢复锚点实际q=1、同binding重入/旧cancel/异常反例",
+      "historicalDecision": "退役全局busy、root sender临时替换、轮询安装与SharedObject诊断；已有正式逐发不能再套齐射拆分",
+      "decision": "退役全局捕获、轮询和持久诊断；q=1并非重复齐射，实测只额外首发pose/RNG；采用单个正式施放身份/receipt。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "diag",
+          "line": 45,
+          "sha256": "08aef4de00484612f62b2698bb8fc834d06a0d7855ccc481ac10ebd38ee72fcc"
+        },
+        {
+          "name": "boot",
+          "line": 59,
+          "sha256": "bc989e512faba83aa36e2a4bb37efca132dbb3f6f1d787951333115e5828e714"
+        },
+        {
+          "name": "poll",
+          "line": 95,
+          "sha256": "edd7b7a4469ff2ca4fdd773334c24ee18988c1555c1db59576799a1bb9563cfe"
+        },
+        {
+          "name": "util",
+          "line": 122,
+          "sha256": "dd549e56f730a5752263ca5b47a4437c735282a14d533fddfc23dde586bae47b"
+        },
+        {
+          "name": "hookSend",
+          "line": 315,
+          "sha256": "b318e4fe5e3dc08daaf2cb8560660ba6711858ca2dfc073b7865f1ecea88456a"
+        },
+        {
+          "name": "hookHero",
+          "line": 329,
+          "sha256": "4d8dc9d963828515d2e98af4b7e601c07075b86578addb9eadd9efd4fb14091e"
+        },
+        {
+          "name": "tryInstall",
+          "line": 360,
+          "sha256": "0a82573105b8281e49bbaeef533ee6329db7bcfab34066ce73b315bcc9562756"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSalvoPatch",
+      "methods": [
+        "blocked",
+        "rewrite",
+        "straighten",
+        "deferredShot",
+        "endBurst"
+      ],
+      "currentOwner": "Sam4Xpml21Controller / EnhancedCooldownWheel / GunLifecycleBinding",
+      "verification": "真实wheel/pause/双单位/拒绝与取消源执行；native待验",
+      "historicalDecision": "合并到现有正式单序列；模板快照、120ms有效帧、逐发枪口/目标、取消不退款",
+      "decision": "合并到现有正式单序列；模板快照、120ms有效帧、逐发枪口/目标、取消不退款",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "blocked",
+          "line": 113,
+          "sha256": "2ee37ce5b344779a49d0d5e31b5483a8c6c87c002a6c0246bd80dc4731899cc6"
+        },
+        {
+          "name": "rewrite",
+          "line": 142,
+          "sha256": "9193b725d59442378c4da92d99d8ab9097207615f077f14b3446bd980823e986"
+        },
+        {
+          "name": "straighten",
+          "line": 224,
+          "sha256": "6af0a2413deca5cdced6244dd612539bc75110d82647e2345d3e98b658effecf"
+        },
+        {
+          "name": "deferredShot",
+          "line": 258,
+          "sha256": "afaa1be8637bbfae1c3625eb83a6b2e115de8331ec573d3e9a6b3036c2b2885f"
+        },
+        {
+          "name": "endBurst",
+          "line": 252,
+          "sha256": "5fec98c15fa386bc2f64b35bd73999c7505a5878770bbe93ec585a87414e344f"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSalvoPatch",
+      "methods": [
+        "playShotPose"
+      ],
+      "currentOwner": "Sam4Xpml21Controller emit path / ShootCore pose hook",
+      "verification": "移动rig端口与原始patch反证；真实动作待验",
+      "historicalDecision": "保留正式prepareStandardShotPose优先路径及每发音画；不引入强制站立复位（冻结方法本身也没有该行为）",
+      "decision": "保留正式prepareStandardShotPose优先路径及每发音画；不引入强制站立复位（冻结方法本身也没有该行为）",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "playShotPose",
+          "line": 239,
+          "sha256": "27faf25c1a0dea4c30dffd20c30ed6c4a2ed2c81ea9a3f14fdb8d4aae4419b8e"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxA24Patch",
+      "methods": [
+        "pkg",
+        "boot",
+        "tryInstall"
+      ],
+      "currentOwner": "Sam4PierceDetonate / GunLifecycleBinding / standard damage chain",
+      "verification": "transactions.md 三槽/插件/非A24及失败事务",
+      "historicalDecision": "退役强制最小8的工厂包装；8%已来自真实A24物品data并进入标准execute权威，显式禁用不被旧patch抬回",
+      "decision": "退役8%下限；三槽统一GLB prepare/commit，物品和插件数值为唯一权威，0/3/5/8/12均可真实进入标准damage链。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "pkg",
+          "line": 31,
+          "sha256": "ad21abc0f71f014a76edcaadc1785646ce70df09fd1fd9451c28b207ee8b8319"
+        },
+        {
+          "name": "boot",
+          "line": 43,
+          "sha256": "2434ba9a3f45229f7dc861a6d37a78fc836f57ee9f0ecc3e51fa0f2d9bd51eca"
+        },
+        {
+          "name": "tryInstall",
+          "line": 67,
+          "sha256": "c83c4fc40697de59d96b143c03f460d732c2e3d485d00ca140a79ba2373772da"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxXl2Patch",
+      "methods": [
+        "diag",
+        "pkg",
+        "boot",
+        "ensureTick",
+        "pump",
+        "tryInstall",
+        "attach",
+        "callFire"
+      ],
+      "currentOwner": "Sam4Xl2Controller / GunLifecycleBinding",
+      "verification": "真实WeaponFireCore和拒绝创建；重复装卸/事件退订",
+      "historicalDecision": "退役根tick/global射击wrapper/持久诊断；使用装备正式周期与prepare/commit/dispose",
+      "decision": "退役根tick/global射击wrapper/持久诊断；使用装备正式周期与prepare/commit/dispose",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "diag",
+          "line": 85,
+          "sha256": "e6ee08fb1fd77903b6b06c90933eac2a4a00dcf4d9415897c670e6b3cfc65fc4"
+        },
+        {
+          "name": "pkg",
+          "line": 97,
+          "sha256": "8d28b3b13f927b4f1aa0cd6adabfaaa714e4899181871df0c9db4abeda989ce7"
+        },
+        {
+          "name": "boot",
+          "line": 112,
+          "sha256": "46e6ad78f9cbe479e02b98da5b26f1cd7ffb00c9399522135ff85a2f043d904a"
+        },
+        {
+          "name": "ensureTick",
+          "line": 142,
+          "sha256": "26e9ef999834277f438e1a52f2fc4f20cd1803eae9816ae945b27defd5fc7954"
+        },
+        {
+          "name": "pump",
+          "line": 285,
+          "sha256": "7b627a729891679cbd0ec96552332f5d9f6c3415f28e6a3c949dc0e3100181bf"
+        },
+        {
+          "name": "tryInstall",
+          "line": 337,
+          "sha256": "dd9d81e0d1b9f7e246b1f6d60c1bc3b34df37ae1ea17f8c4054ce340f69a016f"
+        },
+        {
+          "name": "attach",
+          "line": 367,
+          "sha256": "16374526f6a0a9b6f327b612a83e5748c326845f8283daeba8bee63da5192a91"
+        },
+        {
+          "name": "callFire",
+          "line": 385,
+          "sha256": "dc3b268a8cdbb7033a4f4b9270130788481bef5839adea8ed7ff55ec2da4b0e6"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxXl2Patch",
+      "methods": [
+        "equip",
+        "isRay",
+        "stateOf",
+        "ammoRuntime",
+        "patchRayCost",
+        "shot"
+      ],
+      "currentOwner": "Sam4Xl2Controller / existing ShootCore cadence / WeaponAmmoRuntime",
+      "verification": "冻结正式+旧patch实执行仍为0/3/6帧；候选默认100ms、其他装备/增益间隔沿用、2/1尾弹、模板不变；不以注释批准翻倍射速",
+      "historicalDecision": "状态移至槽位/装备实例，成功发射才推进交替、热量和声音；恢复已生效的最多2发耗弹，沿用正式射击间隔权威及默认100ms；未生效的历史50ms意图不激活",
+      "decision": "状态移至槽位/装备实例，成功发射才推进交替、热量和声音；恢复已生效的最多2发耗弹，沿用正式射击间隔权威及默认100ms；未生效的历史50ms意图不激活",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "equip",
+          "line": 154,
+          "sha256": "38cbc23522a7943966716adec1d0084d6690383ab6882d3a1df5a4125ede563e"
+        },
+        {
+          "name": "isRay",
+          "line": 166,
+          "sha256": "f1f0476f8ccf9a3831d5b1dfa351c965270b568dc0a28b2058b1ea0bdb49fd33"
+        },
+        {
+          "name": "stateOf",
+          "line": 173,
+          "sha256": "f25e244ede387c42963ef55f6d774b785dcad3422bb8173553336950757641df"
+        },
+        {
+          "name": "ammoRuntime",
+          "line": 300,
+          "sha256": "46628ed1801eda9223e42a10a8bb10ee99753f17aa37c8d228bd51a85e80b374"
+        },
+        {
+          "name": "patchRayCost",
+          "line": 316,
+          "sha256": "5d6a20dc9a3725cf45b2e688cafd2fff1c8b70f95a0b33ac4e96e585b4b033f2"
+        },
+        {
+          "name": "shot",
+          "line": 390,
+          "sha256": "4a21103c20e3f8e9b59a761790784afac6c9fa18e5348e697c8113a67b290693"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxXl2Patch",
+      "methods": [
+        "isMoving",
+        "restore",
+        "tickTail",
+        "aimKey",
+        "clampShotPose",
+        "track"
+      ],
+      "currentOwner": "Sam4Xl2Controller / existing SoundEffectManager",
+      "verification": "左右/上下/移动/双手/暂停/scene source tests；像素与听感待本地",
+      "historicalDecision": "保留双管/短枪口、站立连续pose、起手/loop/尾音；取消wall-clock泵，用有效帧及身份戳，短音段自然收尾",
+      "decision": "保留双管/短枪口、站立连续pose、起手/loop/尾音；取消wall-clock泵，用有效帧及身份戳，短音段自然收尾",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "isMoving",
+          "line": 177,
+          "sha256": "0b41fa983e3117594b0328e610b1931e6a401094b137f00042cce9bdd659c39d"
+        },
+        {
+          "name": "restore",
+          "line": 182,
+          "sha256": "2a3b28c244549bf8c62f41ef20f5f75b7a6015886c00c8d4e723a99912150d95"
+        },
+        {
+          "name": "tickTail",
+          "line": 196,
+          "sha256": "0433ef33f583243a40cb4b6c8bea2f7f8304d220f552cc27f87452b6823bdd81"
+        },
+        {
+          "name": "aimKey",
+          "line": 221,
+          "sha256": "fab483ea2349975d8601e39650a08d7f117dea86eba672a71adae2d80244ef05"
+        },
+        {
+          "name": "clampShotPose",
+          "line": 230,
+          "sha256": "d46902869c18a6fe4dc7212d0ac4204b38a56b95cec74e183050a34c221caf69"
+        },
+        {
+          "name": "track",
+          "line": 267,
+          "sha256": "4915b9dda9101cbd9ff3925860fb854e3a65cce94ec3b6d69f02826544e926d1"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxRocketTrailPatch",
+      "methods": [
+        "pkg",
+        "boot",
+        "tryInstall",
+        "ensureDriver"
+      ],
+      "currentOwner": "BulletFactory / BulletLifecycle / Sam4ProjectileTrail",
+      "verification": "真实sender→Factory→Lifecycle接入；非目标弹负例",
+      "historicalDecision": "退役BulletFactory全函数包装和独立根驱动；仅三种真实弹型出生/安全销毁接缝",
+      "decision": "退役BulletFactory全函数包装和独立根驱动；仅三种真实弹型出生/安全销毁接缝",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "pkg",
+          "line": 84,
+          "sha256": "ad21abc0f71f014a76edcaadc1785646ce70df09fd1fd9451c28b207ee8b8319"
+        },
+        {
+          "name": "boot",
+          "line": 96,
+          "sha256": "127c5a402112113975589f96fc2f999fe87108d44c305ee246f04d40f3e6f418"
+        },
+        {
+          "name": "tryInstall",
+          "line": 120,
+          "sha256": "89e0e55b27f6b8ce8305b5915e5322367dddcee8778650766cd968dbe9e066e1"
+        },
+        {
+          "name": "ensureDriver",
+          "line": 189,
+          "sha256": "cf2dcdef9f2e560ac8208f3ae758298064a06ec002efcd439b57bbffe89da504"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxRocketTrailPatch",
+      "methods": [
+        "rnd",
+        "cfgFor",
+        "arm",
+        "tailWorld",
+        "tick",
+        "updateRockets",
+        "updateFlame",
+        "drawTongue"
+      ],
+      "currentOwner": "Sam4ProjectileTrail / VisualRandom",
+      "verification": "旧128焰无上限/暂停仍动/vanish残留反例；新同名MC所有权native待验",
+      "historicalDecision": "保留三型缩放与静态尾焰几何；视觉RNG、普通owner身份、有效帧，32尾焰上限",
+      "decision": "保留三型缩放与静态尾焰几何；视觉RNG、普通owner身份、有效帧，32尾焰上限",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "rnd",
+          "line": 79,
+          "sha256": "66791d931ad25a75d6c9a43ca27e65280d4b41a65748580d3610abfecefbf7e6"
+        },
+        {
+          "name": "cfgFor",
+          "line": 181,
+          "sha256": "1e663608cc5e7da1c246b775ab7927d315040415c1b15f9c57e586c673a9a5d8"
+        },
+        {
+          "name": "arm",
+          "line": 199,
+          "sha256": "d9a8c89983573e5994ebbda07979c30b4ebeb5299de6e142ea242012d69f834e"
+        },
+        {
+          "name": "tailWorld",
+          "line": 249,
+          "sha256": "5b1aedbe3ed69770381da2ee8cb1ff8311e0cbfb314bccac71e4fed6f35835c3"
+        },
+        {
+          "name": "tick",
+          "line": 264,
+          "sha256": "26239ea5de486178c1b0c10e5a7b839e70b3b831ad0ee7450ff2eb5dd56ef814"
+        },
+        {
+          "name": "updateRockets",
+          "line": 272,
+          "sha256": "f03b93d487277124170406861adccf5509d6e0244b4f7d77c4f35d5b1c5b76a2"
+        },
+        {
+          "name": "updateFlame",
+          "line": 296,
+          "sha256": "d6cf1910f6064699ae54d911fb2198f5f50ef4b8e5ef7ff59e51e6634adbd162"
+        },
+        {
+          "name": "drawTongue",
+          "line": 329,
+          "sha256": "8fcf2289f49c85ae49954de606b9370d0aad0e215c78ce5fc5d9aab9be0c1333"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxRocketTrailPatch",
+      "methods": [
+        "emitAll",
+        "acquirePuff",
+        "emitPuff",
+        "updatePuffs",
+        "applyPuff",
+        "drawPuff"
+      ],
+      "currentOwner": "Sam4ProjectileTrail / ObjectPool / EventBus",
+      "verification": "多弹体压力与分配/驱动计数；FP20 frame timing待验",
+      "historicalDecision": "96烟团、每有效帧最多4团、轮转公平与现役ObjectPool；静态几何复用、空闲退订",
+      "decision": "96烟团、每有效帧最多4团、轮转公平与现役ObjectPool；静态几何复用、空闲退订",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "emitAll",
+          "line": 360,
+          "sha256": "042add6402b3e9431f02b03ad3a59d367b68bd0c7eedce093ef18d65b26fba2b"
+        },
+        {
+          "name": "acquirePuff",
+          "line": 390,
+          "sha256": "3d26743b6ae3ec7d1b71de8965d77afb624c1b0ec336028b7204bff9cbe69711"
+        },
+        {
+          "name": "emitPuff",
+          "line": 419,
+          "sha256": "a2b0dc32c34d9888c6bec32c9674679a622e9ba676b00d2b53f5772b7d439533"
+        },
+        {
+          "name": "updatePuffs",
+          "line": 478,
+          "sha256": "9a8f45325955680b27b064232ec8834071c41090bfc74e9197f1192581b002bd"
+        },
+        {
+          "name": "applyPuff",
+          "line": 504,
+          "sha256": "d126e7010784181c81ab0858c2c175bf8f6d0509d8426ea9d84fca09818c7abc"
+        },
+        {
+          "name": "drawPuff",
+          "line": 517,
+          "sha256": "d6eeea3c9041a9d2209c9d3c2bb4bd81b16453bb9603ec9ca1a884e5ffedbcee"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "pkg",
+        "boot",
+        "tryInstall",
+        "ensureDriver"
+      ],
+      "currentOwner": "RayVfxManager.spawnForBullet / bullets_cases.xml",
+      "verification": "真实射线入口、能力/池失败与非XL2 prism负例",
+      "historicalDecision": "退役RayVfxManager包装、根onEnterFrame和隐式黑细线契约；显式单消费者接缝、绿色可见回退",
+      "decision": "退役RayVfxManager包装、根onEnterFrame和隐式黑细线契约；显式单消费者接缝、绿色可见回退",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "pkg",
+          "line": 98,
+          "sha256": "ad21abc0f71f014a76edcaadc1785646ce70df09fd1fd9451c28b207ee8b8319"
+        },
+        {
+          "name": "boot",
+          "line": 110,
+          "sha256": "5c4e829b4a692475e8a8773e45c8de442039a12fe6d970e41108ec897c9d7535"
+        },
+        {
+          "name": "tryInstall",
+          "line": 134,
+          "sha256": "67e44e11b7d5849ad7de79fd73b00e3f2abc38e6a80494ddf19d6f048032e548"
+        },
+        {
+          "name": "ensureDriver",
+          "line": 169,
+          "sha256": "01f8a9ef2a66fbd8262aa1c22274d6da343f9bd077dc32fcb7f0489b56031828"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "sceneCoords",
+        "depthOf",
+        "hostDepth",
+        "resetPool",
+        "beamLayerFor",
+        "worldCoords",
+        "unitScale"
+      ],
+      "currentOwner": "Sam4DisplayLayer / Sam4DeathRayVisual / WorldDepthSpace",
+      "verification": "rendering.md 空间门、旧同名层释放压力；原生前景/Host合成 NOT_RUN",
+      "historicalDecision": "改用当前SceneCoordinateManager/WorldDepthSpace正式Ground预留与owner；不沿用旧Unity宿主注释",
+      "decision": "按正式WorldDepthSpace的显式Overlay预约显示；保留SceneCoordinate和代际，未申请全局前景或Host wire改造。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "sceneCoords",
+          "line": 177,
+          "sha256": "5e5a7fc4a6f28b78c4e483a641e87109a4cfad4256889dec0227ca87a645bccf"
+        },
+        {
+          "name": "depthOf",
+          "line": 187,
+          "sha256": "41a14e4de5c107886d300dce184bd2406761d5a3c3f9442cf8bae0a4818cd08d"
+        },
+        {
+          "name": "hostDepth",
+          "line": 204,
+          "sha256": "e5d4ff5a0918f5bc21843a080dbd0af0abffc763eb3503370a91e0ad520fecba"
+        },
+        {
+          "name": "resetPool",
+          "line": 220,
+          "sha256": "577c169fc4b5143c9ee3cbf1783d69af974f66704e61e212b434d80c296dde21"
+        },
+        {
+          "name": "beamLayerFor",
+          "line": 243,
+          "sha256": "bfc5a897a4b8e64d051b262741ae03acae76d9017106d7962c81eb3d4fcb84c2"
+        },
+        {
+          "name": "worldCoords",
+          "line": 291,
+          "sha256": "ebbd1cf98bb21b5680edaf83cbffbe281c09e1ba389cf946439cb82e8063a27a"
+        },
+        {
+          "name": "unitScale",
+          "line": 321,
+          "sha256": "6882eeff78befdf953d5555fc171afba308d7f81c6c89f9d44b55fada961e503"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "findContinuation",
+        "applyGeometry",
+        "onBeam",
+        "acquire",
+        "createRec",
+        "makeChild",
+        "tick",
+        "applyRec",
+        "showVariant"
+      ],
+      "currentOwner": "Sam4DeathRayVisual",
+      "verification": "真实BQP持久pierce/连续发射、跨TTL后续命中、10束压力",
+      "historicalDecision": "保留十束有界静态池、多目标延长与连续束复用；用普通shot/record身份、有效TTL，不复制攻击逻辑",
+      "decision": "保留十束有界静态池、多目标延长与连续束复用；用普通shot/record身份、有效TTL，不复制攻击逻辑",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "findContinuation",
+          "line": 331,
+          "sha256": "dba33870970cb404e427086d7d33fe4fdb0d81eafeae490d0794080c445da5c9"
+        },
+        {
+          "name": "applyGeometry",
+          "line": 359,
+          "sha256": "345ab69dabcf527559ca8e81a6af5486f0eae82b9fc9f01493e853aa9b3e0baa"
+        },
+        {
+          "name": "onBeam",
+          "line": 398,
+          "sha256": "aa07939d02f9c4ccaba10f1c313f39c00cf1b1c49eb5471ce6eaa2703da4075d"
+        },
+        {
+          "name": "acquire",
+          "line": 553,
+          "sha256": "c2f244d1f3c7d82e50c5722d4f628c232724ebbe03a0edae82c66d60bf0f2835"
+        },
+        {
+          "name": "createRec",
+          "line": 587,
+          "sha256": "00cba6b0d38bf8f602018b89b6c3eb57e127a3542eee1eaad7f6781f27c46b9f"
+        },
+        {
+          "name": "makeChild",
+          "line": 635,
+          "sha256": "cd00aff0fd8902e540d7f1961e767c49c394d8f1fe8eadc5c3f60e37206473b8"
+        },
+        {
+          "name": "tick",
+          "line": 647,
+          "sha256": "6754d9dbfe234c37c1b6ea128850b9193aa8d716ac4862d8d72deafeee659858"
+        },
+        {
+          "name": "applyRec",
+          "line": 697,
+          "sha256": "c476f2c70fb2ec1d58650982fbabd31c469ee691dd4227be2ad4041e98d0e87c"
+        },
+        {
+          "name": "showVariant",
+          "line": 710,
+          "sha256": "339b7d91bd3bb6f266e89b74edf7acfc50383d2365e232436d3d7a274b5bf56e"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "spawnMuzzle"
+      ],
+      "currentOwner": "Sam4DeathRayVisual / EffectSystem",
+      "verification": "rendering.md 实际EffectSystem方法、幂等/异常变异；真实素材动态 NOT_RUN",
+      "historicalDecision": "用池内静态枪口/端点耀斑等价替代gunfire MC及removeMovieClip替换，不再争抢枪焰池",
+      "decision": "保留静态耀斑并恢复作者枪口动画，经现役EffectSystem按精确shot一次调用，异常/同步退役局部隔离；不另包枪焰池。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "spawnMuzzle",
+          "line": 508,
+          "sha256": "3a157f5f8e016faa42754793371e515ed2bb2e8a11f2ac5c680b851505fe6af3"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "rnd",
+        "drawBar",
+        "disc",
+        "drawFlare",
+        "drawVariant",
+        "buildJagged",
+        "strokeBundle",
+        "strokeThin",
+        "drawFork",
+        "strokePath"
+      ],
+      "currentOwner": "Sam4DeathRayVisual",
+      "verification": "5000有效帧资源/重绘计数；渲染观感待验",
+      "historicalDecision": "保留原作者绿色束体/蓝白电弧、分层几何与三组静态变体；仅冷创建绘制",
+      "decision": "保留原作者绿色束体/蓝白电弧、分层几何与三组静态变体；仅冷创建绘制",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "rnd",
+          "line": 92,
+          "sha256": "bd2cb81eb0287a4033af217afd0eeb9d0013bcff3be4f67bd4609c1dcbbca756"
+        },
+        {
+          "name": "drawBar",
+          "line": 721,
+          "sha256": "de7e9c0c98ed427fc4d7df1ec9734915cf1eaad331f6a6d2b7fe8fe66b3796cd"
+        },
+        {
+          "name": "disc",
+          "line": 733,
+          "sha256": "61ad46ef4edafeea6a3a9e794890b52ae0b6cd763eb50464253dad198f26e75b"
+        },
+        {
+          "name": "drawFlare",
+          "line": 746,
+          "sha256": "b2d2422dabd08be169909dfae25c2531ca258885ac29fa8f2f12f83fe30c8942"
+        },
+        {
+          "name": "drawVariant",
+          "line": 754,
+          "sha256": "084b5db4d2d8d3ca924b69d70cce72a4e12348fc8e8038136bc67eda80423907"
+        },
+        {
+          "name": "buildJagged",
+          "line": 778,
+          "sha256": "ab7fc151ef6630dd6e6ba2d085e67c6e49245019c3ce1f6242174e3375e1c8c6"
+        },
+        {
+          "name": "strokeBundle",
+          "line": 819,
+          "sha256": "af818a6cc4b344e9b2dcc45d142cb68077d0b5659a89eb4220b1ae292c46a54a"
+        },
+        {
+          "name": "strokeThin",
+          "line": 828,
+          "sha256": "44887a0bfe5009107723a9785f6ab9b60e175ea57ba61c96fb7c350234ed0f60"
+        },
+        {
+          "name": "drawFork",
+          "line": 837,
+          "sha256": "f9847911e7fc498be356b28b84e702fbf08d40e010363ccb82f2dc0f06ad77cd"
+        },
+        {
+          "name": "strokePath",
+          "line": 865,
+          "sha256": "8d5aefd95d181c2259eedf912caeb789d0b6899f2627e027c315a966f790fd69"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "pkg",
+        "boot",
+        "tryInstall",
+        "installBlast",
+        "installFactory",
+        "installCannon"
+      ],
+      "currentOwner": "Sam4SbcCannonController / Sam4PierceDetonate / SBC XFL",
+      "verification": "生产装载/工厂/真源消失帧回归",
+      "historicalDecision": "退役全局安装泵；SBC真源爆炸帧+既有工厂bindFlight进入专用弹体",
+      "decision": "退役全局安装泵；SBC真源爆炸帧+既有工厂bindFlight进入专用弹体",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "pkg",
+          "line": 172,
+          "sha256": "ad21abc0f71f014a76edcaadc1785646ce70df09fd1fd9451c28b207ee8b8319"
+        },
+        {
+          "name": "boot",
+          "line": 186,
+          "sha256": "7b56c7514b5cd5329ceec18e0614fab50f0fc8207570740f5af8811a9131c9a1"
+        },
+        {
+          "name": "tryInstall",
+          "line": 213,
+          "sha256": "86aa9cb7587d1987b49e87e836c962ee3d2c76ce1db0baaeaa4167226b415bd1"
+        },
+        {
+          "name": "installBlast",
+          "line": 402,
+          "sha256": "7cece88af36e59450130f56b8537ae80cbb6859d48ec8d9cafb292ded2de58f2"
+        },
+        {
+          "name": "installFactory",
+          "line": 426,
+          "sha256": "91fb4320fbe4872d5bd90cb1a7f642a4048ceba527c7bff9d07f77c6504ae54f"
+        },
+        {
+          "name": "installCannon",
+          "line": 447,
+          "sha256": "6e231116ceff9201be5824dcf2bea640487adc6abaca8bb4cea1e4a0edd0b272"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "installHitHook",
+        "installImpactHook",
+        "installDodgeHook",
+        "installBonusPump",
+        "bonusFraction",
+        "queueBonus",
+        "pumpBonus"
+      ],
+      "currentOwner": "Sam4SbcDamageManager / one guarded BQP contact seam",
+      "verification": "真实damage/Shield/execute/crumble/MISS/重复目标负控；差异见sbc.md",
+      "historicalDecision": "退役HitUpdater/Impact/Dodge全局替换与下一帧injectHit；同一DamageCalculator提交二/三档1/4、1/3冲伤；真伤组合明确裁剪",
+      "decision": "退役HitUpdater/Impact/Dodge全局替换与下一帧injectHit；同一DamageCalculator提交二/三档1/4、1/3冲伤；真伤组合明确裁剪",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "installHitHook",
+          "line": 231,
+          "sha256": "e1844dc3643771c9729c65d4c18886fedd47813a587a2ebeffb625da3a1b207e"
+        },
+        {
+          "name": "installImpactHook",
+          "line": 253,
+          "sha256": "50f02e46d270449196e209a797c18266c0bc59ab74d90c6048b5fcfa7a8f9199"
+        },
+        {
+          "name": "installDodgeHook",
+          "line": 273,
+          "sha256": "2a5fb8286115c10754e66f69369a544b5e8c913fbde315edb0e1074f899e9abd"
+        },
+        {
+          "name": "installBonusPump",
+          "line": 291,
+          "sha256": "58e47e3ed0b705cf53a8ccf672b1e69dcb5d22cc5f186944334f0a6fc8a94466"
+        },
+        {
+          "name": "bonusFraction",
+          "line": 309,
+          "sha256": "30dd6c650aa0e4db748cdf7e7be85e660f77d6be08261f5a412edf9322cb2629"
+        },
+        {
+          "name": "queueBonus",
+          "line": 316,
+          "sha256": "89884847110cfdcd370d2dcc2aa49a180ac7837684aa9926d619a8fe39d4c6a2"
+        },
+        {
+          "name": "pumpBonus",
+          "line": 344,
+          "sha256": "852c0505b71c5807e24c5c3de99569db82a07780f35bac1b23bbc1e8ef19838a"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "bodyHeight",
+        "artLen",
+        "holsterTarget",
+        "invert",
+        "concat",
+        "toMan",
+        "nodeInMan",
+        "applyMatrix",
+        "solveHolster",
+        "placeHolster",
+        "cannonTick",
+        "rememberBodyHeight"
+      ],
+      "currentOwner": "Sam4SbcCannonController / Sam4SbcFlameVisual",
+      "verification": "sbc.md 与原方法矩阵差分、稳定姿态不重复求解、旧placement负控；native NOT_RUN",
+      "historicalDecision": "裁剪临时肩持/收枪矩阵求解；cannonTick原来还聚合重蓄力、声音与诊断，分别由下列正式周期/音频裁决收口，不再覆盖man骨架",
+      "decision": "恢复SBC局部背负矩阵，按placement/姿态边沿求解并有身份保护地恢复；不包装公共骨架和装扮入口。体型缓存供纯表现使用。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "bodyHeight",
+          "line": 478,
+          "sha256": "15e89135d7cb8ea9f679003d8039e4d73dc4120a92c818456ca26c32fbab5234"
+        },
+        {
+          "name": "artLen",
+          "line": 488,
+          "sha256": "ac2a530e8154e1f0f36f4003a13872eb138df33ee54876c9e5edef4831466485"
+        },
+        {
+          "name": "holsterTarget",
+          "line": 501,
+          "sha256": "5425d414d9835b011fb709f8ff5258f771cc32f608bf165c0dee77158cb92aab"
+        },
+        {
+          "name": "invert",
+          "line": 519,
+          "sha256": "c5495ba3695d0a09b0ca7fa30a33b74dfea5987782d8f91a70bbd0f69f41b258"
+        },
+        {
+          "name": "concat",
+          "line": 531,
+          "sha256": "1ac69ac1d974f32ee72e702897bd952f44244f2a01e8bd8cc5995131f6141fab"
+        },
+        {
+          "name": "toMan",
+          "line": 542,
+          "sha256": "97fa464425fb25cc11bbe5728030cd71d0c41c815f4f0653de6629f58da13ab7"
+        },
+        {
+          "name": "nodeInMan",
+          "line": 558,
+          "sha256": "454da80b22c8b527e741831c588ce6c4f5a8532b0979f992eadea4bf35655707"
+        },
+        {
+          "name": "applyMatrix",
+          "line": 572,
+          "sha256": "50ef7d0c1d69f927f233ca8e30ea713c1f5d330492c28306d4a711a47752452f"
+        },
+        {
+          "name": "solveHolster",
+          "line": 593,
+          "sha256": "165a78e860ac7bcbb650b2395c84348f7dc71140b519b4d135116a792a34b047"
+        },
+        {
+          "name": "placeHolster",
+          "line": 642,
+          "sha256": "7276873274c0815e61649a7c7df36a6e61b7258e9766fc45fcd4d816907ce666"
+        },
+        {
+          "name": "cannonTick",
+          "line": 694,
+          "sha256": "732dcdae3c050e995c40932e63b58be7d927aa1a98b79a4d2863c5b02cebfc12"
+        },
+        {
+          "name": "rememberBodyHeight",
+          "line": 821,
+          "sha256": "3199e24236960d08d98063354157a959283b6208dad850aa77d20d1b6b0613b4"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "fmt",
+        "diag",
+        "flow",
+        "flowFlush",
+        "hasVal"
+      ],
+      "currentOwner": "source/native regression receipts",
+      "verification": "无生产持久诊断写入",
+      "historicalDecision": "退役SharedObject与高频流程日志；通用字段存在辅助hasVal随旧消费者退出，不作为新独立业务能力",
+      "decision": "退役SharedObject与高频流程日志；通用字段存在辅助hasVal随旧消费者退出，不作为新独立业务能力",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "fmt",
+          "line": 618,
+          "sha256": "7729517a679a284b7ff9c8fd2a26578bb79d6d1eaeced3ef84a6aaa686317a61"
+        },
+        {
+          "name": "diag",
+          "line": 630,
+          "sha256": "545f4e0a8f562ba39583d429f5db90ba13bf9679588700e2e99deaa9dbd0bcbd"
+        },
+        {
+          "name": "flow",
+          "line": 709,
+          "sha256": "224f2749594a2e5b2c213656defefd78505f1ed96c336d381416d4cd3545be91"
+        },
+        {
+          "name": "flowFlush",
+          "line": 717,
+          "sha256": "92c2ddd8aee92ce81483e0be2c40eb58ec4b7cb1770d0643c31a7742ecf485b9"
+        },
+        {
+          "name": "hasVal",
+          "line": 728,
+          "sha256": "0b08c3e68c0a35c3324f5488acf1b064d9696fe589c04c71b193739f50a90c6b"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "allowHeldRecharge",
+        "resumeCharge",
+        "tryCommit",
+        "isAiming",
+        "autoFireFrame",
+        "releaseSemiLock",
+        "autoFire"
+      ],
+      "currentOwner": "Sam4SbcCannonController / ShootCore / EquipmentFireIntent",
+      "verification": "transactions.md 七个7dec方法保留；sbc.md 实际现役射击回归",
+      "historicalDecision": "保留正式三档蓄力、松键射击、半自动/换弹/暂停取消；不搬无限按住自动重蓄/自动放炮旁路",
+      "decision": "保留7dec正式新增的满蓄自动开火、按住续蓄和已有输入准入；只退役旧全局实现，不能按早期#462条款回滚有效演进。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "allowHeldRecharge",
+          "line": 739,
+          "sha256": "4ebd4d162fb2b12ed814456cf6c2babcfca74f821b6026a4b57e97a832a91b3d"
+        },
+        {
+          "name": "resumeCharge",
+          "line": 759,
+          "sha256": "1bb0cdaf39b5a1198dc086c64384fd9efa271f0b8ace37559c9a109220164b62"
+        },
+        {
+          "name": "tryCommit",
+          "line": 798,
+          "sha256": "49e90b476844cb70fea2219cf9064108410133d46e352913b9e38a406c1340c7"
+        },
+        {
+          "name": "isAiming",
+          "line": 814,
+          "sha256": "88735d07bf51c2f43a299f0c4ce848f9fc5fa3e807207179d52cd42ed09b246a"
+        },
+        {
+          "name": "autoFireFrame",
+          "line": 992,
+          "sha256": "9736b773fb8505986e36ea217849f7d8d60629467df0f76e82c91f21ef1e38cc"
+        },
+        {
+          "name": "releaseSemiLock",
+          "line": 1002,
+          "sha256": "bbe0e49551053e2d8a7822b53bcd0f273e6ceca8ff83f1e86570325f56e57a23"
+        },
+        {
+          "name": "autoFire",
+          "line": 1064,
+          "sha256": "1002eaa4dfc8bf83af4de6c00eb78b8b306abcdfb43b4fa140280dbcc06527ef"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "playSnd",
+        "chargeLib",
+        "chargeOn",
+        "noteCharge",
+        "chargeOff",
+        "rollOn",
+        "rollOff",
+        "chargeTick"
+      ],
+      "currentOwner": "Sam4SbcSoundVoice / Sam4SbcCannonController / Sam4SbcProjectile / Antigravity音源",
+      "verification": "sbc.md 声音六负控；audio-provenance；独立原生runner NOT_RUN",
+      "historicalDecision": "退役仅二进制charge.swf及自建Sound驱动；有限原有WAV片段走宿主SFX；chargeTick内AUTO_FIRE_AT自动开火退役，已提交短片段自然收尾",
+      "decision": "完整旧PCM恢复为标准可编辑WAV和既有XFL资源；每owner局部Sound支持真实stop/pause/resume；旧carrier仅原字节隔离，原生验收前不物理删除。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "playSnd",
+          "line": 832,
+          "sha256": "d046ca31f3719884ef36136abedc741f27e9483e3f00bf0c505c1564883c4906"
+        },
+        {
+          "name": "chargeLib",
+          "line": 847,
+          "sha256": "a5f8ae01d18db684a73891160b1d5f6aee237ac7d6d23c06c666631dfdab9ca1"
+        },
+        {
+          "name": "chargeOn",
+          "line": 867,
+          "sha256": "62909759c19fbfb99ecdb1a7a2dad7ee58c0b2c56a5afd263ae8932ce2e0bdb6"
+        },
+        {
+          "name": "noteCharge",
+          "line": 884,
+          "sha256": "645c13d30112b4566b32b08ae47c1334258ca4b05e5fed1473b9fa5c5ddcc804"
+        },
+        {
+          "name": "chargeOff",
+          "line": 895,
+          "sha256": "da39676e9897bdc0ebc2444fe1b28070c857ecc226912295298cc36f9b9e9a16"
+        },
+        {
+          "name": "rollOn",
+          "line": 911,
+          "sha256": "29c8a7971154b3f175e3374dca93368b5bef861f9cd61adc5eef2494be9a62a2"
+        },
+        {
+          "name": "rollOff",
+          "line": 927,
+          "sha256": "fea20d6ea1e21e8ec749fd2fbe45f3c988a3390f2337af66d6ffc82fd3974014"
+        },
+        {
+          "name": "chargeTick",
+          "line": 947,
+          "sha256": "09c3e15e858e4ce3497748954bb5c61dda9ab2f92c41ce22771ae9b0e6e8a679"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "shellScale",
+        "applyShellScale",
+        "bindBall",
+        "spinBall",
+        "killStillFlame",
+        "dropClip"
+      ],
+      "currentOwner": "Sam4SbcFlameVisual / Sam4SbcProjectile / 原生SBC XFL",
+      "verification": "rendering.md 90%/100%及0/180度；sbc.md 数值补偿反证；native尺寸/碰撞 NOT_RUN",
+      "historicalDecision": "以现役414px SVG×0.10627外观为半径依据，保留真实球体/三档火焰；不改碰撞体尺寸或重复缩放",
+      "decision": "恢复与体型关联的球体/火层可见大小及贴地，保留正式弹根、area和物理radius；136与40碰撞差异作为必须签收阻断项。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "shellScale",
+          "line": 1122,
+          "sha256": "362126f62414aca5227d96bbc6958f3639b172c6aa7d04498ebd543ff4301c84"
+        },
+        {
+          "name": "applyShellScale",
+          "line": 1149,
+          "sha256": "b5cc857c5907f513d248fc0b33f727d967bdf42a46b7598bb93917afe2f93458"
+        },
+        {
+          "name": "bindBall",
+          "line": 1161,
+          "sha256": "9fec975a437c07010baa4ab76b81b4a76dab6cec5158c40c7cea235f71aacd18"
+        },
+        {
+          "name": "spinBall",
+          "line": 1173,
+          "sha256": "ec53842702e5c91a82e7ce20c42eea3fde7136d634bba209f0277d4f8c967445"
+        },
+        {
+          "name": "killStillFlame",
+          "line": 1191,
+          "sha256": "51ef8668bf1f9a78c4f91c547f495ffa65c7d0a74443bb7c2dee5db440ea84fd"
+        },
+        {
+          "name": "dropClip",
+          "line": 1281,
+          "sha256": "e1da261b84b40c1ec773bac76ae0503fbade925e2e9bf507debd2cfbe1771c4f"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "fireInit",
+        "fireEdge",
+        "fireHalo",
+        "fireEmber",
+        "watchTrail",
+        "bindFire",
+        "killFire",
+        "fireShell",
+        "fireShellPath",
+        "fireHug",
+        "fireWrap",
+        "fire",
+        "inShellSpace"
+      ],
+      "currentOwner": "Sam4SbcFlameVisual；复用Sam4SbcProjectile有效帧",
+      "verification": "rendering.md 96900比0绘图调用的固定100帧方法计数、预算/回收负控；实机观感 NOT_RUN",
+      "historicalDecision": "裁剪动态矢量重绘火衣、火星与额外MC驱动；使用作者可维护三档静态火焰和旋转球体",
+      "decision": "恢复局部动态火衣/火星，三种缓存轮廓+transform代替逐帧重绘；每世界8活动、每有效帧2冷创建；预算失败显示作者静态火层，明确有界近似。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "fireInit",
+          "line": 1290,
+          "sha256": "40b35e2e73fdee577b1c736e987b27e0081a67ed6bee30f0fdc152fe518a5e77"
+        },
+        {
+          "name": "fireEdge",
+          "line": 1307,
+          "sha256": "3f84b4691a84442a3bde98144b35639bafcaa8454a20559241216ac0a458ba1b"
+        },
+        {
+          "name": "fireHalo",
+          "line": 1314,
+          "sha256": "1d3b359e7d5818fa3cf0b41de8ff66ce98ff04412eb844987c1674bcef4944a1"
+        },
+        {
+          "name": "fireEmber",
+          "line": 1333,
+          "sha256": "f2a29177706d76cdc5deb0db6dc02f3648e87d78bd315b9bdbf47b56c88d7c5e"
+        },
+        {
+          "name": "watchTrail",
+          "line": 1347,
+          "sha256": "6243cb14e2ee5bbfad12f8021d79e5e7d71295e0206e9dd4addfbc136102a388"
+        },
+        {
+          "name": "bindFire",
+          "line": 1366,
+          "sha256": "236a23f23d79991ed3c18cb670c8f828569f84282a40571fe687e55e0d2269c7"
+        },
+        {
+          "name": "killFire",
+          "line": 1448,
+          "sha256": "1659ac29930881c2fc9807df6c18042cf69acb6833a6a4ab085cf051d1727785"
+        },
+        {
+          "name": "fireShell",
+          "line": 1466,
+          "sha256": "4fa4323273732674fa0c3859de59df282cee0ddb28f3f510487559bb7848752d"
+        },
+        {
+          "name": "fireShellPath",
+          "line": 1550,
+          "sha256": "fa5f3915cd656ed0c4216ffa8afe35eacb172700db351a0838cc05412dda34b2"
+        },
+        {
+          "name": "fireHug",
+          "line": 1572,
+          "sha256": "f923fbd27226a9d3eb7d2c5eeb3bab3d902d16cf4092e7bc71c3c660d16b1c7e"
+        },
+        {
+          "name": "fireWrap",
+          "line": 1616,
+          "sha256": "1daa1f69e7a42006e88fbdcf743d00da9714c4881701f1666e9be691d214fcb9"
+        },
+        {
+          "name": "fire",
+          "line": 1648,
+          "sha256": "9761be1fa7b40e711b2fbaad01827d25c6f220ffbf3b5cb4ec06c109606799d5"
+        },
+        {
+          "name": "inShellSpace",
+          "line": 1795,
+          "sha256": "3d450d8982dc7cd9ad98c939136f61bc15e04a07c022d8934560f5d4a601b43c"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "groundLine",
+        "halfHeight",
+        "restY",
+        "airFrames",
+        "airFramesFor",
+        "arm",
+        "step",
+        "stageRow",
+        "unitScale"
+      ],
+      "currentOwner": "Sam4SbcProjectile / normal collision lifecycle",
+      "verification": "三档有效帧/终点/暂停/旧世界/stale callbacks",
+      "historicalDecision": "恢复档位/仰角驱动抛物线与滚动；规范匀减速积分替代低速尾步跳跃；原队列地图裁决与单爆炸",
+      "decision": "恢复档位/仰角驱动抛物线与滚动；规范匀减速积分替代低速尾步跳跃；原队列地图裁决与单爆炸",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "groundLine",
+          "line": 1818,
+          "sha256": "209c9cd3a87fbb9bd1a7270e5ac4f8b70877e848eb3e505243738cc70323ac16"
+        },
+        {
+          "name": "halfHeight",
+          "line": 1849,
+          "sha256": "048f2691cc859067d653db6ecc9121792ef0cc0af273ef5fe5758c0d92d4dc56"
+        },
+        {
+          "name": "restY",
+          "line": 1855,
+          "sha256": "219dbe464a966d328e0c31e2902df23c028af5fe923bd4d1b9cf215f33f85ed5"
+        },
+        {
+          "name": "airFrames",
+          "line": 1862,
+          "sha256": "bcd16a51cbbc771e322187e5556a85f99e23e68c8deb37e4b977e32fb30df215"
+        },
+        {
+          "name": "airFramesFor",
+          "line": 1869,
+          "sha256": "71b880fa737d3f609a9d052a06a35f65f8fe8f8001492c26cf6a3579258104ad"
+        },
+        {
+          "name": "arm",
+          "line": 1875,
+          "sha256": "334a4cdf12bcb40374be2b27eb76eab9aa071c27ed34a8eac93053434dca0731"
+        },
+        {
+          "name": "step",
+          "line": 2029,
+          "sha256": "dcc3585f1169145716d65682a60bcd862dcb74c38e2364586d1cf60a0ce89396"
+        },
+        {
+          "name": "stageRow",
+          "line": 2141,
+          "sha256": "ba9deb9a7fc3f30577456c637761b8a65a6cb95ec489d99efa383e6a8fe3f52b"
+        },
+        {
+          "name": "unitScale",
+          "line": 2158,
+          "sha256": "e2ef16eddeff62976ec39d96cc3af803cb2da7ec348bb41ee88bc7a0bec6f710"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "dustBurst",
+        "dustLand",
+        "dustRoll",
+        "blob"
+      ],
+      "currentOwner": "Sam4SbcProjectile / existing effect authority",
+      "verification": "分配上界与压力；密集尘土需实机比较",
+      "historicalDecision": "复用既有灰尘1效果，按距离触发且每弹限量；退役手绘fallback puff，不恢复第二套尘土绘制器",
+      "decision": "复用既有灰尘1效果，按距离触发且每弹限量；退役手绘fallback puff，不恢复第二套尘土绘制器",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "dustBurst",
+          "line": 2170,
+          "sha256": "aa819fac8a48a6c1dcfe0df75423fac875118bc384e0737d49248558c1b64352"
+        },
+        {
+          "name": "dustLand",
+          "line": 2185,
+          "sha256": "e7dffae69785f1a8a9c89ee95b568067b145123f421aac09564be91e21d6ea78"
+        },
+        {
+          "name": "dustRoll",
+          "line": 2238,
+          "sha256": "8d60aefe762ba03b4f353071a5bfbf2cbfb32d5534eb0391d9c7dd27868a8df4"
+        },
+        {
+          "name": "blob",
+          "line": 2246,
+          "sha256": "06faef5b49e08e8d8c6cb6abc49c56811609adee688a210062e069742b95e2de"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "onHit",
+        "onMapHit",
+        "crush",
+        "boom"
+      ],
+      "currentOwner": "Sam4SbcProjectile / Sam4SbcDamageManager / BQP / formal XFL",
+      "verification": "sbc.md 同输入1200二档两次接触的三方实际方法反例；排队不冒充已扣伤",
+      "historicalDecision": "只用正式碰撞候选；退役全场预测扫描及额外命中注入，真实接触保留韧性-40。按dispatcher身份一次命中，真实档位预算4/8/15而非旧注释MAX_CRUSH=4",
+      "decision": "正式BQP/同target账本唯一提交；恢复旧arm会绕开正式ledger造成同靶再次1800并额外排队600；不迁回旧命中旁路或爆炸0.65补偿。",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "onHit",
+          "line": 2260,
+          "sha256": "d0771e2c6f1b685bd5420e1b021935f6a92ebec25e4311f05a6a80c2dfce1847"
+        },
+        {
+          "name": "onMapHit",
+          "line": 2299,
+          "sha256": "5445e2e79c538ff0c6146dc2f856c53a25793a811c1dd0c48912a8c5b1306442"
+        },
+        {
+          "name": "crush",
+          "line": 2305,
+          "sha256": "017769e986200245fc13d72dac4f83c19488394bf451f391690d385db455d053"
+        },
+        {
+          "name": "boom",
+          "line": 2312,
+          "sha256": "e7840d8aabedb37340cdbaf4b79b3402b7c6505d7819eb20141cc92adeee0de4"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcDiag",
+      "methods": [
+        "spawn",
+        "n1",
+        "start",
+        "pt",
+        "line",
+        "flush"
+      ],
+      "currentOwner": "test evidence / bounded counters",
+      "verification": "静态无生产诊断持久写；历史文件保留于Git",
+      "historicalDecision": "全部退役默认live=true的SharedObject诊断；不伪装第七业务功能",
+      "decision": "全部退役默认live=true的SharedObject诊断；不伪装第七业务功能",
+      "changedFrom462": false,
+      "sourceMethods": [
+        {
+          "name": "spawn",
+          "line": 40,
+          "sha256": "0dda616c194735624683a26b9d30e0241ea8da24f55b4ccc0e1646bebf464ab8"
+        },
+        {
+          "name": "n1",
+          "line": 78,
+          "sha256": "bbbc67b7adc970ea7c645322b811bcbde5057925308a122f72f17478a4ae5a89"
+        },
+        {
+          "name": "start",
+          "line": 83,
+          "sha256": "0d393b7ddd6d795bf5fd2cf1ddb5a2a476616edac58e80e983deaa2b256545a9"
+        },
+        {
+          "name": "pt",
+          "line": 92,
+          "sha256": "303727db6eecc6d5acacc77d73940947797e0dee9cd3aa793d65cb6250ed26b2"
+        },
+        {
+          "name": "line",
+          "line": 100,
+          "sha256": "30a869a8c70335fa98f88b31f60d21ccb24ad9ba5a5feb356cfc1a67565845a2"
+        },
+        {
+          "name": "flush",
+          "line": 106,
+          "sha256": "5d1454ddba2dff0524394f04576ca761f53e6e01126d92ff49d57aa6cb10e7fb"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxRocketTrailPatch",
+      "methods": [
+        "topLayer"
+      ],
+      "historicalDecision": null,
+      "decision": "退役临时全局子弹区域替换，仅三个普通MC精确弹型且原区域同平面时选择正式Overlay；XPML单位弹保持现役WorldY父链。",
+      "currentOwner": "Sam4DisplayLayer / BulletFactory",
+      "verification": "rendering.md 条件挂载、非目标与同名压力",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "topLayer",
+          "line": 169,
+          "sha256": "e3e8e6841bcc27a86540e40fdc608e7ef0e8513d52f7238bd71ee0e98fdd30bf"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxBeamLightningPatch",
+      "methods": [
+        "topLayer"
+      ],
+      "historicalDecision": null,
+      "decision": "退役私有顶层深度争抢；同一个正式预约层，保留projection policy与fallback。",
+      "currentOwner": "Sam4DisplayLayer / Sam4DeathRayVisual",
+      "verification": "rendering.md 关闭投影/绿色非XL2/预约失败",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "topLayer",
+          "line": 230,
+          "sha256": "467eea1928bb028aa8df7b75e53de09553529a6f442d7be4ac9677c5d393431a"
+        }
+      ]
+    },
+    {
+      "legacyClass": "CfxSbcPatch",
+      "methods": [
+        "acceptsPierce"
+      ],
+      "historicalDecision": null,
+      "decision": "保留正式7dec目标穿透规则；不让旧Cfx命中账本另立权威。",
+      "currentOwner": "Sam4PierceDetonate.acceptsPierce / 7dec规则",
+      "verification": "sbc.md NPC/佣兵/竞技场/预算/重复目标回归",
+      "changedFrom462": true,
+      "sourceMethods": [
+        {
+          "name": "acceptsPierce",
+          "line": 2288,
+          "sha256": "389ed9c5c391e34b7a3f01a8b9d1dba13c47f4a0b6863e6e033774dece2c6615"
+        }
+      ]
+    }
+  ],
+  "nativeStatus": "NOT_RUN",
+  "scope": "source implementation retired; effective behavior disposition and native gates differ by domain"
+}

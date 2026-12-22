@@ -97,6 +97,7 @@
           <DOMFolderItem name="战术配件系列/枪托" itemID="5eff39f8-00001206"/>
           <DOMFolderItem name="重复项目文件夹" itemID="688f099a-00005706"/>
           <DOMFolderItem name="主角身体元件副本" itemID="67bc22a2-00001315"/>
+          <DOMFolderItem name="远古炮台" itemID="6b541100-00000020"/>
      </folders>
      <fonts>
           <DOMFontItem name="Font 28" itemID="668e7c19-000001d1" font="MicrosoftYaHei" size="0" id="28" embeddedCharacters=",.INabcdefghijklmnoprstuvwy力援支火"/>
@@ -126,8 +127,23 @@
           <DOMSoundItem name="3.音效相关/soundice.wav" itemID="678d1912-00000d50" sourceExternalFilepath="Workspaces/Flash+An/resources/flashswf/arts/things/LIBRARY/3.音效相关/soundice.wav" sourceLastImported="1737536156" externalFileCRC32="3654815919" externalFileSize="170024" href="3.音效相关/soundice.wav" soundDataHRef="M 151 1720984971.dat" format="44kHz 16bit Stereo" sampleCount="41014" exportFormat="5"/>
           <DOMSoundItem name="3.音效相关/soundice2.wav" itemID="678d1913-00000d51" sourceExternalFilepath="Workspaces/Flash+An/resources/flashswf/arts/things/LIBRARY/3.音效相关/soundice2.wav" sourceLastImported="1737536156" externalFileCRC32="541532369" externalFileSize="170024" href="3.音效相关/soundice2.wav" soundDataHRef="M 152 1720984971.dat" format="44kHz 16bit Stereo" sampleCount="41014" exportFormat="5"/>
           <DOMSoundItem name="3.音效相关/soundice3.wav" itemID="678d1913-00000d52" sourceExternalFilepath="Workspaces/Flash+An/resources/flashswf/arts/things/LIBRARY/3.音效相关/soundice3.wav" sourceLastImported="1737536156" externalFileCRC32="1192382104" externalFileSize="170024" href="3.音效相关/soundice3.wav" soundDataHRef="M 153 1720984971.dat" format="44kHz 16bit Stereo" sampleCount="41014" exportFormat="5"/>
+
+          <DOMBitmapItem name="远古炮台/混沌使者-图标.png" itemID="6b541100-00000001" sourceLastImported="0" externalFileSize="77213" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="远古炮台/混沌使者-图标.png" bitmapDataHRef="sam4-混沌使者-图标.dat" frameRight="7240" frameBottom="3420" />
+          <DOMBitmapItem name="远古炮台/王国毁灭者-图标.png" itemID="6b541100-00000002" sourceLastImported="0" externalFileSize="76352" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="远古炮台/王国毁灭者-图标.png" bitmapDataHRef="sam4-王国毁灭者-图标.dat" frameRight="7240" frameBottom="3620" />
      </media>
      <symbols>
+          <Include href="远古炮台/混沌使者-矢量总装.xml" itemID="6b541100-00000003"/>
+          <Include href="远古炮台/混沌使者-动画.xml" itemID="6b541100-00000004"/>
+          <Include href="远古炮台/枪-长枪-混沌使者.xml" itemID="6b541100-00000005"/>
+          <Include href="远古炮台/混沌使者-枪口.xml" itemID="6b541100-00000006"/>
+          <Include href="远古炮台/图标-混沌使者.xml" itemID="6b541100-00000007"/>
+          <Include href="远古炮台/混沌使者-图标图像.xml" itemID="6b541100-00000008"/>
+          <Include href="远古炮台/王国毁灭者-矢量总装.xml" itemID="6b541100-00000009"/>
+          <Include href="远古炮台/王国毁灭者-动画.xml" itemID="6b541100-0000000a"/>
+          <Include href="远古炮台/枪-长枪-王国毁灭者.xml" itemID="6b541100-0000000b"/>
+          <Include href="远古炮台/王国毁灭者-枪口.xml" itemID="6b541100-0000000c"/>
+          <Include href="远古炮台/图标-王国毁灭者.xml" itemID="6b541100-0000000d"/>
+          <Include href="远古炮台/王国毁灭者-图标图像.xml" itemID="6b541100-0000000e"/>
           <Include href="0.防具相关/01.Andy套装相关/男变装-Andy领子.xml" itemID="668e94f1-000014b8" lastModified="1766418129"/>
           <Include href="0.防具相关/01.Andy套装相关/男变装-Andy上装上臂.xml" itemID="668e9293-000014a1" lastModified="1766416309"/>
           <Include href="0.防具相关/01.Andy套装相关/男变装-Andy上装身体.xml" itemID="668e9297-000014a2" lastModified="1766416249"/>

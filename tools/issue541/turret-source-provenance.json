@@ -1,0 +1,150 @@
+{
+  "schema": "cfn541-turret-source.v1",
+  "sourceCommit": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "binary": "flashswf/arts/things.swf",
+  "binarySha256": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e",
+  "exporter": "JPEXS Free Flash Decompiler 21.1.1, xfl:cs6",
+  "owner": "flashswf/arts/things",
+  "namespace": "远古炮台",
+  "roots": [
+    "枪-长枪-混沌使者",
+    "图标-混沌使者",
+    "枪-长枪-王国毁灭者",
+    "图标-王国毁灭者"
+  ],
+  "sourceCount": 14,
+  "sourceFiles": [
+    {
+      "oldName": "Bitmap 49231.png",
+      "name": "远古炮台/混沌使者-图标.png",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-图标.png",
+      "sha256": "d603f6250c32c9a26d7d81da1f706ff45b7809d4623d980787aca90a318e361c",
+      "nativeData": "flashswf/arts/things/bin/sam4-混沌使者-图标.dat",
+      "nativeDataSha256": "aa9d86d2b4588aae9aba74f37989d3a15f9e743d486d15d49ffa41eee46b4e80"
+    },
+    {
+      "oldName": "Bitmap 49331.png",
+      "name": "远古炮台/王国毁灭者-图标.png",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-图标.png",
+      "sha256": "79e47d2ea17f0625f59c919ff60a6adbdaee5106113b36d250ccc35e110d95fe",
+      "nativeData": "flashswf/arts/things/bin/sam4-王国毁灭者-图标.dat",
+      "nativeDataSha256": "e19bd7d5dba9378db0d256dfebc1322680617369e05edc42fe95cd326b7cd366"
+    },
+    {
+      "oldName": "Symbol 49200",
+      "name": "远古炮台/混沌使者-矢量总装",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-矢量总装.xml",
+      "sha256": "ec9583eb3a7e2ec9ea8544ba403fa99069d0b7bde057eed5cc575c6a2a0f1884",
+      "shapeCount": 1612,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49220",
+      "name": "远古炮台/混沌使者-动画",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-动画.xml",
+      "sha256": "34c39ed9abe8336a28be21de685ca3c7b30bf0235313b96980942384230afe30",
+      "shapeCount": 0,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49221",
+      "name": "远古炮台/枪-长枪-混沌使者",
+      "linkage": "枪-长枪-混沌使者",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-混沌使者.xml",
+      "sha256": "d2d2af04b2c64642525842f649a8f3049d4ace40c7932c7d51cf8bd0fdd02826",
+      "shapeCount": 0,
+      "scriptCount": 1
+    },
+    {
+      "oldName": "Symbol 49222",
+      "name": "远古炮台/混沌使者-枪口",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-枪口.xml",
+      "sha256": "10b1131c0ab963f258baee24a5733bb1332a6177036cd890057a3741557e26bb",
+      "shapeCount": 0,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49230",
+      "name": "远古炮台/图标-混沌使者",
+      "linkage": "图标-混沌使者",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/图标-混沌使者.xml",
+      "sha256": "2422b4cd71c5423b0993d40aebb9f381303a897e778e477ef1a790f4742248ab",
+      "shapeCount": 0,
+      "scriptCount": 1
+    },
+    {
+      "oldName": "Symbol 49232",
+      "name": "远古炮台/混沌使者-图标图像",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-图标图像.xml",
+      "sha256": "9d0d5cbaef6d7e9863d1b85b9e4f22701a8c03d7eaff82e2579a1703c1323b5e",
+      "shapeCount": 1,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49300",
+      "name": "远古炮台/王国毁灭者-矢量总装",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-矢量总装.xml",
+      "sha256": "ca886f241d0b40e3a70f21b10ccd2da4354baf4b6295c5345daf83d2c9c078a4",
+      "shapeCount": 1573,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49320",
+      "name": "远古炮台/王国毁灭者-动画",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-动画.xml",
+      "sha256": "878138419d8f35e20eb1ba458da096e61ae3306ae14f3ca48835b9d21f7fc71d",
+      "shapeCount": 0,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49321",
+      "name": "远古炮台/枪-长枪-王国毁灭者",
+      "linkage": "枪-长枪-王国毁灭者",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-王国毁灭者.xml",
+      "sha256": "9066c57bb57d213d3bdc90ac3b30e1a811b4d0bf19e1f11f94dfd2c7c93f99cb",
+      "shapeCount": 0,
+      "scriptCount": 1
+    },
+    {
+      "oldName": "Symbol 49322",
+      "name": "远古炮台/王国毁灭者-枪口",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-枪口.xml",
+      "sha256": "a937c5aaa4595c65faa7e0b211bb7e9152f0224f3017b681aa308bc743bbb9ca",
+      "shapeCount": 0,
+      "scriptCount": 0
+    },
+    {
+      "oldName": "Symbol 49330",
+      "name": "远古炮台/图标-王国毁灭者",
+      "linkage": "图标-王国毁灭者",
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/图标-王国毁灭者.xml",
+      "sha256": "cfeb743c118cf75450352545e34f3bbbd652424b8eb24e7af0c58a18a9c16b43",
+      "shapeCount": 0,
+      "scriptCount": 1
+    },
+    {
+      "oldName": "Symbol 49332",
+      "name": "远古炮台/王国毁灭者-图标图像",
+      "linkage": null,
+      "path": "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-图标图像.xml",
+      "sha256": "24098df6836241a68b7370208436edbcd9bb3095779f9cd4d1c16a756fb90d89",
+      "shapeCount": 1,
+      "scriptCount": 0
+    }
+  ],
+  "scope": "four exports, exact transitive closure, preserve matrices/frames/geometry/stop; no old runtime patches",
+  "native": "NOT_RUN",
+  "shapeGeometry": "editable original vectors; two existing icon bitmap pixels preserved",
+  "nativeRisks": [
+    "CS6 open/publish and bytecode/geometry round-trip",
+    "44px icon crop and ground frame2",
+    "grip/muzzle and deployment presentation"
+  ]
+}

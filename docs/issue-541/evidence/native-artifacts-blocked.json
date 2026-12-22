@@ -1,0 +1,53 @@
+{
+  "schema": "cfn541-native-artifacts.v1",
+  "status": "BLOCKED",
+  "readOnly": true,
+  "nativeExecutedByThisTool": false,
+  "errors": [
+    "retired executable class in scripts/asLoaderLogic.swf:CfxBoot",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxSalvoPatch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxA24Patch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxXl2Patch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxRocketTrailPatch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxBeamLightningPatch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxSbcPatch",
+    "retired executable class in scripts/asLoaderLogic.swf:CfxSbcDiag",
+    "expected exactly shared owner org.flashNight.arki.render.Sam4DisplayLayer; actual []",
+    "expected exactly shared owner org.flashNight.arki.render.Sam4SbcFlameVisual; actual []",
+    "expected exactly shared owner org.flashNight.arki.audio.Sam4SbcSoundVoice; actual []",
+    "Antigravity still contains obsolete duplicate turret exports",
+    "native SBC source authority does not match formal area40 candidate",
+    "native audio anchor missing",
+    "exact native PCM export missing/different Sam4CannonChargeFull",
+    "exact native PCM export missing/different Sam4CannonRollLoop",
+    "legacy carrier deletion awaiting native stop/pause/audio acceptance",
+    "native acceptance matrix contains NOT_RUN or failed gates"
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/asLoader.swf",
+      "sha256": "41402b5d4ed59a30847854981c2d5bf4caaf920e0edb259294f9d9f3c2a56060",
+      "classCount": 1
+    },
+    {
+      "path": "scripts/asLoaderShared.swf",
+      "sha256": "fff365089e7fb0f3ff1ab2e76360d813f7fc4e9826ea45f08bc1dc554763c18a",
+      "classCount": 381
+    },
+    {
+      "path": "scripts/asLoaderLogic.swf",
+      "sha256": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30",
+      "classCount": 477
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材.swf",
+      "sha256": "66da20d2082a6c024342036b858c4f43575ea1b722266fd42284d798282401c8",
+      "exports": 29
+    },
+    {
+      "path": "flashswf/arts/things.swf",
+      "sha256": "95c83564f179d925420f9ce2c959927c8051877b8f29cbdcfc85c090c4be046e",
+      "exports": 1378
+    }
+  ]
+}

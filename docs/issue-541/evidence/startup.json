@@ -1,0 +1,573 @@
+{
+  "schema": "cfn541-startup.v1",
+  "scope": "static AVM1 instructions + candidate source; not native execution",
+  "native": "NOT_RUN",
+  "rows": [
+    {
+      "version": "formal",
+      "ref": "93a94c570c62e90c83c56c76a77727ea154ef7c7",
+      "sha256": "da51538bf6fbc4fd3a22ed93ab2c6dcf6d42f1fcd26d2c909d8dc0fb6dd870b5",
+      "classes": [],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 978339,
+          "sha256": "459269dfadaeaef67dd40ccc43a60ae62a19b00d7f66a91657a93bb877a90576",
+          "cfxReads": [],
+          "cfxCalls": [],
+          "smallBlockDisassembly": []
+        }
+      ]
+    },
+    {
+      "version": "evolved",
+      "ref": "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+      "sha256": "db1ca4a2dd217ebc63ebb0c0a8801566c8b1f012c01f4ba67109be7242038e32",
+      "classes": [
+        {
+          "fqn": "CfxAncientBoot",
+          "spriteId": 428,
+          "actionBytes": 224,
+          "actionSha256": "1cad9f1c487f52887d7d38fbced8c79824870a1c0a47084f77f93c30f380aadf"
+        },
+        {
+          "fqn": "CfxAncientTurretPatch",
+          "spriteId": 429,
+          "actionBytes": 98421,
+          "actionSha256": "2a4dd79af647b166dc1a2357d666aef678535e4fad36e976e5753557117f2cc7"
+        }
+      ],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 990002,
+          "sha256": "5e377616e1d3589c51f2fdbb79addb0ddcfbaccab338de1a41a861af6857b8fc",
+          "cfxReads": [
+            {
+              "at": 27751,
+              "name": "CfxAncientBoot"
+            },
+            {
+              "at": 27759,
+              "name": "CfxAncientTurretPatch"
+            },
+            {
+              "at": 27822,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 27829,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": []
+        }
+      ]
+    },
+    {
+      "version": "preRestore",
+      "ref": "91138f409eb14ba09890f13b76e4c67297dc4345^",
+      "sha256": "1944dbcd085a8bf01229bdea98cd51014169f20ae1b40e4405a324f7b198c7b2",
+      "classes": [
+        {
+          "fqn": "CfxAncientBoot",
+          "spriteId": 428,
+          "actionBytes": 224,
+          "actionSha256": "1cad9f1c487f52887d7d38fbced8c79824870a1c0a47084f77f93c30f380aadf"
+        },
+        {
+          "fqn": "CfxAncientTurretPatch",
+          "spriteId": 429,
+          "actionBytes": 99963,
+          "actionSha256": "3097e721afd980e2c9682bfa33d50743bc5e2a85e5ee6824731aee162baecf06"
+        }
+      ],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 991309,
+          "sha256": "5e377616e1d3589c51f2fdbb79addb0ddcfbaccab338de1a41a861af6857b8fc",
+          "cfxReads": [
+            {
+              "at": 27751,
+              "name": "CfxAncientBoot"
+            },
+            {
+              "at": 27759,
+              "name": "CfxAncientTurretPatch"
+            },
+            {
+              "at": 27822,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 27829,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": []
+        }
+      ]
+    },
+    {
+      "version": "restore",
+      "ref": "91138f409eb14ba09890f13b76e4c67297dc4345",
+      "sha256": "0d6c69cce65c1e47f4c08c4ba332d98961a64c3f549d42a92d45d0b9d870a835",
+      "classes": [
+        {
+          "fqn": "CfxA24Patch",
+          "spriteId": 469,
+          "actionBytes": 1509,
+          "actionSha256": "eb8f19fa1f8b6c9de888b58548c7b1a5eb1390348173c7a1de87f2bd4d19bb5b"
+        },
+        {
+          "fqn": "CfxBeamLightningPatch",
+          "spriteId": 470,
+          "actionBytes": 16345,
+          "actionSha256": "0172d25efc68af4eefbb87842d79b1fb91b93c5625aae921cce1d1af30112cd6"
+        },
+        {
+          "fqn": "CfxBoot",
+          "spriteId": 471,
+          "actionBytes": 410,
+          "actionSha256": "b4ee7a94c8d2a1b73570a0b5d7f888802b7c0b988a46d40b2ecfd7243d067708"
+        },
+        {
+          "fqn": "CfxRocketTrailPatch",
+          "spriteId": 472,
+          "actionBytes": 11846,
+          "actionSha256": "d1d718be8c6f71b01593ce70611cef6fd536467bf6167b00346274b5ac1d79bf"
+        },
+        {
+          "fqn": "CfxSalvoPatch",
+          "spriteId": 473,
+          "actionBytes": 7396,
+          "actionSha256": "7ec6d7e9858a33c587aa6de86601ebcf6133c9c4270b8b40d14871361b88c9bc"
+        },
+        {
+          "fqn": "CfxSbcDiag",
+          "spriteId": 474,
+          "actionBytes": 2624,
+          "actionSha256": "b02185e6851f3047a029f492c8896af39271332cb35432526d7766d2849e0744"
+        },
+        {
+          "fqn": "CfxSbcPatch",
+          "spriteId": 475,
+          "actionBytes": 44566,
+          "actionSha256": "1f3142c2dcc8d7b26a30059c3b7b1385d08c48dd21771203be5e33834969aab3"
+        },
+        {
+          "fqn": "CfxXl2Patch",
+          "spriteId": 476,
+          "actionBytes": 7805,
+          "actionSha256": "9268602b393d08d9e2e7ccb448469d602e8981876c5a681f743840f2a1a4faee"
+        },
+        {
+          "fqn": "CfxAncientBoot",
+          "spriteId": 428,
+          "actionBytes": 417,
+          "actionSha256": "e2c3113e075914e2b99e94194d8a72a54293600066253a97b74c2a63d7231640"
+        },
+        {
+          "fqn": "CfxAncientTurretPatch",
+          "spriteId": 429,
+          "actionBytes": 99963,
+          "actionSha256": "3097e721afd980e2c9682bfa33d50743bc5e2a85e5ee6824731aee162baecf06"
+        }
+      ],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 991584,
+          "sha256": "5e377616e1d3589c51f2fdbb79addb0ddcfbaccab338de1a41a861af6857b8fc",
+          "cfxReads": [
+            {
+              "at": 27751,
+              "name": "CfxAncientBoot"
+            },
+            {
+              "at": 27759,
+              "name": "CfxAncientTurretPatch"
+            },
+            {
+              "at": 27822,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 27829,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": []
+        }
+      ]
+    },
+    {
+      "version": "firstFrame",
+      "ref": "97abd7f3f5e96d49eb0485c3469dc61ae9096ddb",
+      "sha256": "9209ef1853345ec665a9c45daa362977550475b48b125d5a455bece5221c13d3",
+      "classes": [
+        {
+          "fqn": "CfxA24Patch",
+          "spriteId": 469,
+          "actionBytes": 1509,
+          "actionSha256": "eb8f19fa1f8b6c9de888b58548c7b1a5eb1390348173c7a1de87f2bd4d19bb5b"
+        },
+        {
+          "fqn": "CfxBeamLightningPatch",
+          "spriteId": 470,
+          "actionBytes": 16345,
+          "actionSha256": "0172d25efc68af4eefbb87842d79b1fb91b93c5625aae921cce1d1af30112cd6"
+        },
+        {
+          "fqn": "CfxBoot",
+          "spriteId": 471,
+          "actionBytes": 410,
+          "actionSha256": "b4ee7a94c8d2a1b73570a0b5d7f888802b7c0b988a46d40b2ecfd7243d067708"
+        },
+        {
+          "fqn": "CfxRocketTrailPatch",
+          "spriteId": 472,
+          "actionBytes": 11846,
+          "actionSha256": "d1d718be8c6f71b01593ce70611cef6fd536467bf6167b00346274b5ac1d79bf"
+        },
+        {
+          "fqn": "CfxSalvoPatch",
+          "spriteId": 473,
+          "actionBytes": 7396,
+          "actionSha256": "7ec6d7e9858a33c587aa6de86601ebcf6133c9c4270b8b40d14871361b88c9bc"
+        },
+        {
+          "fqn": "CfxSbcDiag",
+          "spriteId": 474,
+          "actionBytes": 2624,
+          "actionSha256": "b02185e6851f3047a029f492c8896af39271332cb35432526d7766d2849e0744"
+        },
+        {
+          "fqn": "CfxSbcPatch",
+          "spriteId": 475,
+          "actionBytes": 44566,
+          "actionSha256": "1f3142c2dcc8d7b26a30059c3b7b1385d08c48dd21771203be5e33834969aab3"
+        },
+        {
+          "fqn": "CfxXl2Patch",
+          "spriteId": 476,
+          "actionBytes": 7805,
+          "actionSha256": "9268602b393d08d9e2e7ccb448469d602e8981876c5a681f743840f2a1a4faee"
+        },
+        {
+          "fqn": "CfxAncientBoot",
+          "spriteId": 428,
+          "actionBytes": 417,
+          "actionSha256": "e2c3113e075914e2b99e94194d8a72a54293600066253a97b74c2a63d7231640"
+        },
+        {
+          "fqn": "CfxAncientTurretPatch",
+          "spriteId": 429,
+          "actionBytes": 98421,
+          "actionSha256": "2a4dd79af647b166dc1a2357d666aef678535e4fad36e976e5753557117f2cc7"
+        }
+      ],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 991520,
+          "sha256": "5e377616e1d3589c51f2fdbb79addb0ddcfbaccab338de1a41a861af6857b8fc",
+          "cfxReads": [
+            {
+              "at": 27751,
+              "name": "CfxAncientBoot"
+            },
+            {
+              "at": 27759,
+              "name": "CfxAncientTurretPatch"
+            },
+            {
+              "at": 27822,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 27829,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": []
+        },
+        {
+          "frame": 0,
+          "offset": 4645693,
+          "sha256": "5af35be953838d75d16cbdbce2f1d495e15bc24ee750c37ae2b691c2a2385a27",
+          "cfxReads": [
+            {
+              "at": 67,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 73,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": [
+            {
+              "at": 0,
+              "opcode": "0x88",
+              "detail": [
+                "MTASC_MAIN",
+                "this",
+                "CfxAncientBoot",
+                "main"
+              ]
+            },
+            {
+              "at": 41,
+              "opcode": "0x96",
+              "detail": [
+                "MTASC_MAIN"
+              ]
+            },
+            {
+              "at": 46,
+              "opcode": "0x87",
+              "detail": {
+                "register": 0
+              }
+            },
+            {
+              "at": 50,
+              "opcode": "0x17"
+            },
+            {
+              "at": 51,
+              "opcode": "0x96",
+              "detail": [
+                "this"
+              ]
+            },
+            {
+              "at": 56,
+              "opcode": "0x1c"
+            },
+            {
+              "at": 57,
+              "opcode": "0x96",
+              "detail": [
+                1,
+                "CfxAncientBoot"
+              ]
+            },
+            {
+              "at": 67,
+              "opcode": "0x1c"
+            },
+            {
+              "at": 68,
+              "opcode": "0x96",
+              "detail": [
+                "main"
+              ]
+            },
+            {
+              "at": 73,
+              "opcode": "0x52",
+              "detail": {
+                "receiver": {
+                  "variable": "CfxAncientBoot"
+                },
+                "method": "main",
+                "count": 1
+              }
+            },
+            {
+              "at": 74,
+              "opcode": "0x17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "baseline",
+      "ref": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+      "sha256": "f4b07cee812e1acad329e53991b1553e1dda4abffadd95b2eff5859ff6f3cd30",
+      "classes": [
+        {
+          "fqn": "CfxAncientTurretPatch",
+          "spriteId": 290,
+          "actionBytes": 102159,
+          "actionSha256": "4bd676920e17e2b0fb3feeba257229df23c05d76a762f449a9612311f7069100"
+        },
+        {
+          "fqn": "CfxA24Patch",
+          "spriteId": 397,
+          "actionBytes": 1525,
+          "actionSha256": "f41635d734d1a9965574f836101bad439c3e7f065945a441c788dd38ed1f0322"
+        },
+        {
+          "fqn": "CfxSalvoPatch",
+          "spriteId": 414,
+          "actionBytes": 7945,
+          "actionSha256": "8a410194f4db3bb8da59248c15a49fb22624284f37c4dd8b5a1e3a4dfc78a7b0"
+        },
+        {
+          "fqn": "CfxXl2Patch",
+          "spriteId": 422,
+          "actionBytes": 7887,
+          "actionSha256": "4ab7ad3b3d370fcbd1be8d7cd6caff452b9ae952cd58a268c943798c88963c43"
+        },
+        {
+          "fqn": "CfxSbcPatch",
+          "spriteId": 429,
+          "actionBytes": 45224,
+          "actionSha256": "87553ba5823220092b8f87d8de511b89d74390851cadda553328fd450a4aa662"
+        },
+        {
+          "fqn": "CfxSbcDiag",
+          "spriteId": 430,
+          "actionBytes": 2670,
+          "actionSha256": "bb20dc3478b54b9f32e2765c401e69ada67a99d3dc1ae6586ce368ee58525d19"
+        },
+        {
+          "fqn": "CfxAncientBoot",
+          "spriteId": 436,
+          "actionBytes": 436,
+          "actionSha256": "b6bb1942840cd1822a87f26070ca950f569a4618819336c046e223afab980c2e"
+        },
+        {
+          "fqn": "CfxRocketTrailPatch",
+          "spriteId": 437,
+          "actionBytes": 12761,
+          "actionSha256": "e5107fff55a815e8bbf6bc02b447df20f161a0122a1db17d451c3ceb97192444"
+        },
+        {
+          "fqn": "CfxBeamLightningPatch",
+          "spriteId": 438,
+          "actionBytes": 17174,
+          "actionSha256": "59f0fba33bc977da5ccee13134ef9bc16c96b68e159bb899713cf8a2d4aecc06"
+        },
+        {
+          "fqn": "CfxBoot",
+          "spriteId": 460,
+          "actionBytes": 429,
+          "actionSha256": "0ff3d1848f75d67d54fdd957068128b1ca476d49668ce73b7a87fb178771cc84"
+        }
+      ],
+      "rootActions": [
+        {
+          "frame": 0,
+          "offset": 996252,
+          "sha256": "145b63535af0413b894db1a86568fb3844693f4444db2cd43fa4259ec7a53afd",
+          "cfxReads": [
+            {
+              "at": 27976,
+              "name": "CfxAncientBoot"
+            },
+            {
+              "at": 27984,
+              "name": "CfxAncientTurretPatch"
+            },
+            {
+              "at": 27992,
+              "name": "CfxA24Patch"
+            },
+            {
+              "at": 28000,
+              "name": "CfxBeamLightningPatch"
+            },
+            {
+              "at": 28008,
+              "name": "CfxBoot"
+            },
+            {
+              "at": 28016,
+              "name": "CfxRocketTrailPatch"
+            },
+            {
+              "at": 28024,
+              "name": "CfxSalvoPatch"
+            },
+            {
+              "at": 28032,
+              "name": "CfxSbcDiag"
+            },
+            {
+              "at": 28040,
+              "name": "CfxSbcPatch"
+            },
+            {
+              "at": 28048,
+              "name": "CfxXl2Patch"
+            },
+            {
+              "at": 28111,
+              "name": "CfxAncientBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 28118,
+              "receiver": "CfxAncientBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": []
+        }
+      ]
+    }
+  ],
+  "candidate": {
+    "source": "scripts/类定义/CfxAncientBoot.as",
+    "sha256": "a6b80ebd39959a3659df82d40afccad3af5fe4a66fef8f15d6863393a147a9b1",
+    "code": "/** #541: independent turret entry; Sam4 uses its declared production lifecycle. */\nclass CfxAncientBoot {\n    static function main(scope:Object):Void {\n        CfxAncientTurretPatch.boot(scope);\n    }\n}\n"
+  }
+}

@@ -263,59 +263,42 @@
         return true;
     }
 
+    /** All three slots use the same standard prepare/commit authority. */
     public static function initDevastator(ref:Object, param:Object):Void {
-        var unit:MovieClip = ref.自机;
+        var binding:Object = ref.gunBinding;
+        if (ref.devastatorBinding === binding && ref.devastatorInstalled === true) return;
+        if (ref.devastatorInstalled === true) disposeDevastator(ref);
+        ref.devastatorBinding = binding;
+        ref.devastatorInstalled = true;
         ref.devastatorSlot = ref.装备类型 || "长枪";
-        ref.item = unit[ref.devastatorSlot];
+        ref.item = ref.inputItem;
         var requestedLimit:Number = param.pierceLimit !== undefined ? Number(param.pierceLimit) : MAX_PIERCE;
         if (!isFinite(requestedLimit) || requestedLimit <= 0) requestedLimit = MAX_PIERCE;
         requestedLimit = Math.floor(requestedLimit);
         ref.pierceLimit = requestedLimit > MAX_PIERCE ? MAX_PIERCE : requestedLimit;
         ref.kickUntil = 0;
-        if (ref.devastatorSlot != "长枪") {
-            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, prepareDualDevastator, commitDualDevastator);
-            return;
-        }
-        if (unit.__sam4A24 != null) disposeDevastator(unit.__sam4A24);
-        ref.originalFire = unit.长枪射击;
-        ref.fire = createDevastatorFire(ref);
-        unit.__sam4A24 = ref;
-        unit.长枪射击 = ref.fire;
-        ref.生命周期函数列表.push({动作:disposeDevastator, 额外参数:ref});
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref,
+            prepareDevastator, commitDevastator);
+        ref.生命周期函数列表.push({动作:disposeDevastatorInstallation, 额外参数:{ref:ref, binding:binding}});
     }
 
-    private static function prepareDualDevastator(ref:Object, muzzle:MovieClip, props:Object):Object {
-        if (props.子弹种类 != DEVASTATOR_BULLET) return null;
+    private static function prepareDevastator(ref:Object, muzzle:MovieClip, props:Object):Object {
+        if (!ownsDevastator(ref) || props.子弹种类 != DEVASTATOR_BULLET) return null;
         var shot:Object = _root.对象浅拷贝(props);
         attachToProps(shot, ref.pierceLimit, 0, 1);
-        return {props:shot};
+        return {props:shot, binding:ref.devastatorBinding, committed:false};
     }
 
-    private static function commitDualDevastator(ref:Object, shot:Object):Void {
-        ref.kickUntil = _root.帧计时器.当前帧数 + 2;
+    private static function commitDevastator(ref:Object, shot:Object):Void {
+        if (!ownsDevastator(ref) || shot == null || shot.binding !== ref.devastatorBinding || shot.committed === true) return;
+        shot.committed = true;
+        ref.kickUntil = org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel.nowGameFrame() + 2;
         tickDevastator(ref);
     }
 
-    private static function createDevastatorFire(ref:Object):Function {
-        return function(muzzle:MovieClip, props:Object):Boolean {
-            var unit:MovieClip = ref.自机;
-            if (!Sam4PierceDetonate.ownsDevastator(ref) || unit.攻击模式 != "长枪"
-                    || props.子弹种类 != Sam4PierceDetonate.DEVASTATOR_BULLET) return ref.originalFire.call(this, muzzle, props);
-            var shot:Object = _root.对象浅拷贝(props);
-            Sam4PierceDetonate.attachToProps(shot, ref.pierceLimit, 0, 1);
-            var fired:Boolean = ref.originalFire.call(this, muzzle, shot);
-            if (fired && Sam4PierceDetonate.ownsDevastator(ref)) {
-                ref.kickUntil = _root.帧计时器.当前帧数 + 2;
-                Sam4PierceDetonate.tickDevastator(ref);
-            }
-            return fired;
-        };
-    }
-
     private static function ownsDevastator(ref:Object):Boolean {
-        var unit:MovieClip = ref.自机;
-        if (ref.devastatorSlot != "长枪") return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding);
-        return unit.__sam4A24 === ref && unit.长枪 === ref.item && unit.version === ref.版本号;
+        return ref != null && ref.devastatorInstalled === true && ref.devastatorBinding === ref.gunBinding
+            && org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.devastatorBinding);
     }
 
     public static function tickDevastator(ref:Object):Void {
@@ -323,9 +306,11 @@
             disposeDevastator(ref);
             return;
         }
+        // Recoil is a presentation of a committed shot; pause freezes its remaining frames.
+        if (_root.暂停) return;
         var unit:MovieClip = ref.自机;
-        if (_root.暂停 || !(unit.hp > 0) || !org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent.isHeld(unit, ref.devastatorSlot)) ref.kickUntil = 0;
-        poseDevastator(ref, _root.帧计时器.当前帧数 < ref.kickUntil ? 2 : 1);
+        if (!(unit.hp > 0) || !org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent.isHeld(unit, ref.devastatorSlot)) ref.kickUntil = 0;
+        poseDevastator(ref, org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel.nowGameFrame() < ref.kickUntil ? 2 : 1);
     }
 
     private static function poseDevastator(ref:Object, frame:Number):Void {
@@ -333,12 +318,16 @@
         if (animation && animation._currentframe != frame) animation.gotoAndStop(frame);
     }
 
+    private static function disposeDevastatorInstallation(owner:Object):Void {
+        if (owner.ref.devastatorBinding === owner.binding) disposeDevastator(owner.ref);
+    }
+
     public static function disposeDevastator(ref:Object):Void {
-        var unit:MovieClip = ref.自机;
+        if (ref == null || ref.devastatorInstalled !== true) return;
+        var live:Boolean = ownsDevastator(ref);
+        ref.devastatorInstalled = false;
         ref.kickUntil = 0;
-        if (unit.__sam4A24 !== ref) return;
-        if (unit.长枪射击 === ref.fire) unit.长枪射击 = ref.originalFire;
-        if (unit.长枪 === ref.item) poseDevastator(ref, 1);
-        delete unit.__sam4A24;
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.retire(ref.devastatorBinding);
+        if (live) poseDevastator(ref, 1);
     }
 }

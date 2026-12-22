@@ -1,0 +1,1356 @@
+{
+  "schema": "cfn535-source-differential-v1",
+  "baselineRef": "7ff12665d100a0a0f0a22fef9f8e30035bba9071",
+  "historicalSalvoRef": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "releaseRoute": "historical salvo comparator",
+  "repo": "/workspace/scratch/1cac154316c5/source",
+  "stage": "candidate",
+  "node": "v24.24.0",
+  "runner": {
+    "path": "tools/test-context-control-lifecycle.js",
+    "sha256": "05a3571315841a893c85891a3bdda7688608e871263be1ab68066a8aa5054da2"
+  },
+  "adapters": [
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "sha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d"
+    },
+    {
+      "path": "tools/fire-cadence/timer-source.js",
+      "sha256": "3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0"
+    }
+  ],
+  "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+  "nativeCompile": "NOT_RUN",
+  "nativeBehavior": "NOT_RUN",
+  "nativePerformance": "NOT_RUN",
+  "cases": 151,
+  "passed": 147,
+  "expectedFailures": 4,
+  "unexpected": 0,
+  "observations": {
+    "candidate-no-context-queries": {
+      "queries": 10000,
+      "plainObjectPropertyReads": {
+        "__contextControls": 10000,
+        "主动战技": 10000
+      },
+      "validityCalls": 0,
+      "note": "Logical source-operation count with plain-object proxy; not MC timings or AVM1 allocation measurement."
+    },
+    "candidate-active-queries": {
+      "queries": 10000,
+      "validityCalls": 10000,
+      "ownerCommits": 0,
+      "stableSelection": true
+    },
+    "candidate-four-active-queries": {
+      "queries": 10000,
+      "validityCalls": 40000,
+      "peakEntries": 4,
+      "retainedEntriesAfterRevoke": 0,
+      "note": "Bounded logical work/ref-cut assertions only. GC and native frame percentiles remain NOT_RUN."
+    },
+    "candidate-fixed-slot-trace": {
+      "sequence": [
+        "activate",
+        "query x 60",
+        "external set B",
+        "query x 60",
+        "revoke"
+      ],
+      "queries": 120,
+      "slotReads": 0,
+      "totalSlotWrites": 1,
+      "externalSlotWrites": 1,
+      "controlSlotWrites": 0,
+      "expectedFinalBase": "B",
+      "actualFinalBase": "B",
+      "nativeTime": "NOT_RUN",
+      "note": "One fixed sequence, identical external-state oracle. Counts are source-level plain-object property operations, not native MC access cost."
+    },
+    "chaos-real-manual-recall": {
+      "ordinaryWeaponSkillEvents": 1,
+      "manualRecallEvents": 1,
+      "cooldownTasks": 1,
+      "remainingEquipmentCycles": 1,
+      "remainingCallbacks": 1,
+      "shotCount": 0
+    },
+    "king-real-manual-recall": {
+      "ordinaryWeaponSkillEvents": 1,
+      "manualRecallEvents": 1,
+      "cooldownTasks": 1,
+      "remainingEquipmentCycles": 1,
+      "remainingCallbacks": 1,
+      "shotCount": 0
+    },
+    "chaos-fire-reload": {
+      "volleys": 21,
+      "roundCostPerVolley": 1,
+      "successfulMagazineCommits": 1,
+      "rejectedMagazineCommits": 1,
+      "ordinarySkillEvents": 1,
+      "manualRecallEvents": 0,
+      "cooldownTasks": 1,
+      "removedProjectiles": 21,
+      "nativeBulletFactoryDamageRendering": "NOT_RUN",
+      "nativeInventoryPersistence": "NOT_RUN"
+    },
+    "king-fire-reload": {
+      "volleys": 21,
+      "roundCostPerVolley": 1,
+      "successfulMagazineCommits": 1,
+      "rejectedMagazineCommits": 1,
+      "ordinarySkillEvents": 1,
+      "manualRecallEvents": 0,
+      "cooldownTasks": 1,
+      "removedProjectiles": 21,
+      "nativeBulletFactoryDamageRendering": "NOT_RUN",
+      "nativeInventoryPersistence": "NOT_RUN"
+    },
+    "M1-stale-snapshot": {
+      "expected": "B",
+      "actual": "A"
+    },
+    "M2-late-old-token": {
+      "expected": "B",
+      "actual": "base",
+      "successorTokenActive": true
+    },
+    "M3-wrong-normal-event": {
+      "expectedEvents": [],
+      "actualEvents": [
+        [
+          "WeaponSkill",
+          "空手"
+        ]
+      ]
+    }
+  },
+  "sources": {
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Input/UnitActionIntentService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Input/UnitActionIntentService.as",
+      "source": "working-tree",
+      "bytes": 6812,
+      "sha256": "58982e18b9c482ad1e12fe0133c0c6b35acd50454a2c6be222a7d5066768f781"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as",
+      "source": "working-tree",
+      "bytes": 12766,
+      "sha256": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+      "source": "working-tree",
+      "bytes": 1484,
+      "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "source": "working-tree",
+      "bytes": 12036,
+      "sha256": "6e9ce1b0c55d82fa808523915e651a274ce131f8709aeee1eed35aab20783fa9"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "source": "working-tree",
+      "bytes": 12634,
+      "sha256": "0a9483767e6418094074804b7e8c8111a4f326bfe033d353c403c104689da2b6"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as",
+      "source": "working-tree",
+      "bytes": 7649,
+      "sha256": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c"
+    },
+    "candidate:scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": {
+      "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "source": "working-tree",
+      "bytes": 149686,
+      "sha256": "6a56a8977494acb52fa127c7e731141df463e653f14842b232a4bdde3decb2de"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/D12BastionController.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/D12BastionController.as",
+      "source": "working-tree",
+      "bytes": 51665,
+      "sha256": "634c708cc47fe9a807399c2494c7626f2a72878d9c1e9325057c0fe3f8db5d2f"
+    },
+    "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec:scripts/类定义/CfxSalvoPatch.as": {
+      "path": "scripts/类定义/CfxSalvoPatch.as",
+      "source": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+      "bytes": 18171,
+      "sha256": "4542aa7436c24933bc8778b180a2cf83f27a30c56c00bc08eef428190aeab048"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as",
+      "source": "working-tree",
+      "bytes": 6174,
+      "sha256": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8"
+    },
+    "candidate:scripts/类定义/CfxAncientTurretPatch.as": {
+      "path": "scripts/类定义/CfxAncientTurretPatch.as",
+      "source": "working-tree",
+      "bytes": 199298,
+      "sha256": "246579cf825ef74e028669ef968441d02ea2279ac7a1b35ae409443bdefff33c"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as",
+      "source": "working-tree",
+      "bytes": 91208,
+      "sha256": "8b69cf4fa68b97056c4c1d87d485e622c91b399427d736bff3dc6474038cb1a1"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as",
+      "source": "working-tree",
+      "bytes": 17566,
+      "sha256": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",
+      "source": "working-tree",
+      "bytes": 71000,
+      "sha256": "9b7efebf1617d001f4fd0bcddf6f7481d71e22e691e090f2cb7db8fe2c6352dd"
+    },
+    "candidate:scripts/逻辑/装备函数/剑圣手甲.as": {
+      "path": "scripts/逻辑/装备函数/剑圣手甲.as",
+      "source": "working-tree",
+      "bytes": 15621,
+      "sha256": "dd6424fc1fe833c09b2fc61707ab934fa4f6a4a6270c6c7ccb034170b44db668"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/Component/EventListenerComponent.as": {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/EventListenerComponent.as",
+      "source": "working-tree",
+      "bytes": 10189,
+      "sha256": "e90933b2a02194702c6edbbd4c9087b524feb476bb7cac65901ba5eb58f5e0e5"
+    },
+    "candidate:scripts/逻辑/装备函数/剑圣胸甲.as": {
+      "path": "scripts/逻辑/装备函数/剑圣胸甲.as",
+      "source": "working-tree",
+      "bytes": 23916,
+      "sha256": "915712156702b2ae6182c43dbe6a73c459e6e51b09058f28287b55da4a9df431"
+    },
+    "candidate:scripts/逻辑/装备函数/剑圣装甲鞋.as": {
+      "path": "scripts/逻辑/装备函数/剑圣装甲鞋.as",
+      "source": "working-tree",
+      "bytes": 8179,
+      "sha256": "709d87e6806afadc3a0ef9139ca7c7317484ff69b3593c458b398562eb9d1d47"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/UnifiedType61Runtime.as": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/UnifiedType61Runtime.as",
+      "source": "working-tree",
+      "bytes": 28802,
+      "sha256": "5019bfc653c902b81979a87cfedab1cfd64882375cf654344cdf19427700c1d8"
+    },
+    "candidate:scripts/类定义/org/flashNight/arki/hud/PlayerHudService.as": {
+      "path": "scripts/类定义/org/flashNight/arki/hud/PlayerHudService.as",
+      "source": "working-tree",
+      "bytes": 61349,
+      "sha256": "4feaca8bbfd4ce67e7435c248bcb4832867224f5a0f53de2a85f5bfdd903cec0"
+    },
+    "candidate:scripts/类定义/CfxAncientBoot.as": {
+      "path": "scripts/类定义/CfxAncientBoot.as",
+      "source": "working-tree",
+      "bytes": 207,
+      "sha256": "a6b80ebd39959a3659df82d40afccad3af5fe4a66fef8f15d6863393a147a9b1"
+    },
+    "mutation:M1-stale-snapshot": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as",
+      "source": "INTENTIONAL_TEMPORARY_MUTATION_NOT_PRODUCTION",
+      "originalSha256": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c",
+      "mutatedSha256": "0e8d185f751f70b1cec7f7fdd83390b41fb8db1e041fa06f643697be4332b583"
+    },
+    "mutation:M2-late-old-token": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as",
+      "source": "INTENTIONAL_TEMPORARY_MUTATION_NOT_PRODUCTION",
+      "originalSha256": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c",
+      "mutatedSha256": "bf7d09cb19ca5243a2f8fdf3275d5d98848bdfd0e88f89dfdcaed7885e6f1172"
+    },
+    "mutation:M3-wrong-normal-event": {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "source": "INTENTIONAL_TEMPORARY_MUTATION_NOT_PRODUCTION",
+      "originalSha256": "0a9483767e6418094074804b7e8c8111a4f326bfe033d353c403c104689da2b6",
+      "mutatedSha256": "37f4f527fc7bf2d118b3eccedb9aae1e6fd8c0a799b0ab8608cb7c197f47b5ff"
+    }
+  },
+  "results": [
+    {
+      "name": "E3 ordinary non-atomic payment/event/cooldown transaction",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 dirty marker failure precedes any resource debit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 atomic failure has no ordinary event or shared cooldown",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 atomic success keeps its own payment and one ordinary event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource negative-mp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource string-hp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource fraction-sp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource overflow-sp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource insufficient-sp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource insufficient-hp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 rejected resource nonfinite-mp cannot partially pay or emit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 direct entry rejects stale expected descriptor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 permission reentry cannot replace the selected release function",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 hold waits for ready then latches one attempt until release",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 business denial also consumes current hold",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 selected ordinary identity cannot drift at intent take",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates cancel",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates mode",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates equipment",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates actor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates ttl",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 mailbox invalidates admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 D12 until-exit ownership retains its shared cooldown contract",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 subweapon quick-load queues its own TTL intent without ordinary payment/event/CD",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 read-only control preserves live base B",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 read-only control preserves live base empty",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 read-only control preserves live base null",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 read-only control preserves live base new-table",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 invalid and inapplicable controls fall back; blocked controls do not",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 same owner A -> revoke -> B -> late A revoke stays isolated",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 descriptor reuse cannot rewrite a submitted activation identity",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 explicit revoke cuts owner and callback references; repeated revoke is inert",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 stale selection after version cannot execute",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 stale selection after dispatcher cannot execute",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 stale selection after mode cannot execute",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 stale selection after cross-unit cannot execute",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass pause admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass combat admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass dead admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass passive-admission admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass passive-actor admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context cannot bypass huofeng admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback reentry cannot acquire a later activation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1 simultaneous modes and deterministic priority restoration",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E7 no-context query keeps unit fields and identities unchanged",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E7 active queries are read-only and stable; owner retires explicitly",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback cancelSerial invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback modeSerial invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback longGun invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback pistol invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback pistol2 invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback actorIdentity invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission callback inputObject invalidates old passive admission",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 stale registry object cannot regain identity by being written back",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false,
+      "observed": {
+        "scope": "Independent plain-object identity mismatch only; native same-path MovieClip proxy equality remains NOT_RUN."
+      }
+    },
+    {
+      "name": "E7 collection has an explicit cap and failed registration is atomic",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 a new dispatcher/version reclaims stale registry only at registration",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E7 four active contributions remain bounded under repeated queries and revocation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1/E7 identical activate/60 reads/B/60 reads/revoke trace",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context input commits once with no ordinary resources/event/cooldown",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context blocked while held cannot fall through to ready base",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 context execution failure consumes hold without false success",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 old context selection rejected after take replaces activation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator preserves pinned arguments and receiver",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 permission cancel followed by reopened gate cannot commit an old epoch",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 one-time preflight cancellation cannot become a fresh mailbox generation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 direct context entry preserves a higher priority combat intent",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 throwing ordinary callback cannot leave a resource-attempt owner",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1/E2 chaos real deploy/held/release/manual-recall preserves live base",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E5 chaos formal mode entry blocks long gun only while deployed",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos timeout ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos down ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos air ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos dead ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos out-of-ammo ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E1/E2 king real deploy/held/release/manual-recall preserves live base",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E5 king formal mode entry blocks long gun only while deployed",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king timeout ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king down ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king air ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king dead ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king out-of-ammo ends once without manual recall event",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 GLB invalid retirement cannot strand local control when cycle never invokes tick",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 GLB retires before handback tail guard still releases local ownership",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 GLB retires before grace tail guard still releases local ownership",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 silent unload retirement cannot pay cooldown or hand back into successor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 silent world-change retirement cannot pay cooldown or hand back into successor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 silent remain-movie retirement cannot pay cooldown or hand back into successor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 silent dispatcher-change retirement cannot pay cooldown or hand back into successor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 silent same-name-replacement retirement cannot pay cooldown or hand back into successor",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 actual equipment teardown loop commits one cooldown and releases local owners",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 late old guard/unload/token cannot affect a fresh activation on same ref",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 visual/shot/hidden ownership stamps protect rebound objects",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 one visual removal error cannot strand retired task or remaining owners",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 cooldown callback reinstallation on the same ref preserves new unload owner",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 reentrant projectile cleanup cannot latch input on replacement owner",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 delayed handback and grace are local and reject stale activation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 delayed handback reentry cannot close the successor hand-fire gate",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 recent-shot sweep is world local and rejects rebound bullet stamp",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 chaos real volley/ammo/automatic-reload chain preserves one-round economics",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3/E5 king real volley/ammo/automatic-reload chain preserves one-round economics",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 dedicated gauntlet signal reuses real filter, active refresh and detach lifetime",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 shoulder cannon dedicated subscription retains ready-only one-shot handler",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 shoes preserve exact skill-name filtering on the dedicated signal",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 Unified 61 dedicated signal keeps same-frame dedupe and shield/cannon behavior",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E6 real combat projection and resource snapshot share live read-only selection",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E6 real weapon tooltip branch rejects stale key and projects current resource data",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false,
+      "observed": {
+        "scope": "Actual tooltip branch; outer epoch/admission/loadout/native rendering are collaborators and remain native acceptance gates."
+      }
+    },
+    {
+      "name": "E2 retired Sam4 wrapper is absent and turret boot remains independent",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects cancel",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects remap",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects keyboard",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects gate",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects inactive",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects newCell",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects modeRoundTrip",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects newLongGun",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects pistol",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects pistol2",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects actor",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects identity",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects combatOff",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects pause",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 historical salvo comparator permission rejects newSkill",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 script release has no implicit input ticket",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E2 SP dirty callback cannot charge after synchronous cancellation",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator ordinary returns",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator ordinary throws",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator unowned-guided returns",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator unowned-guided throws",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator xpml returns",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator xpml throws",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator xpml-reentry returns",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 historical salvo comparator xpml-reentry throws",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E3 real XPML21 descriptor copy through historical salvo comparator keeps five effective-frame shots",
+      "variant": "historical-wrapper-negative",
+      "status": "EXPECTED_FAIL",
+      "evidence": "REINJECTED_RETIRED_WRAPPER_BREAKS_CURRENT_RECEIPT_ASSERTION_NOT_HISTORICAL_VERSION_REGRESSION",
+      "expectedFailure": true,
+      "reason": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n-   4,\n-   8,\n-   11,\n-   15\n  ]\n"
+    },
+    {
+      "name": "E4 a foreign registry alias cannot revoke the original unit",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 chaos repeated world identities retire active controls, listeners and tasks",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false,
+      "observed": {
+        "worldIdentityChanges": 64,
+        "remainingTasks": 0,
+        "remainingCallbacks": 0
+      }
+    },
+    {
+      "name": "E4 chaos retiring a held deployment cannot clear the next hold",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 chaos replacing binding before disposal invalidates old recall, keeps fresh base",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 chaos respects foreign fire gate during deployment",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 chaos respects foreign fire gate during grace",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 chaos respects foreign fire gate during initially-closed",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E5 chaos historical salvo comparator keeps turret recall outside ordinary skill acceptance",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 king repeated world identities retire active controls, listeners and tasks",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false,
+      "observed": {
+        "worldIdentityChanges": 64,
+        "remainingTasks": 0,
+        "remainingCallbacks": 0
+      }
+    },
+    {
+      "name": "E4 king retiring a held deployment cannot clear the next hold",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 king replacing binding before disposal invalidates old recall, keeps fresh base",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 king respects foreign fire gate during deployment",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 king respects foreign fire gate during grace",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E4 king respects foreign fire gate during initially-closed",
+      "variant": "candidate",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "E5 king historical salvo comparator keeps turret recall outside ordinary skill acceptance",
+      "variant": "candidate-with-historical-wrapper",
+      "status": "PASS",
+      "evidence": "PRODUCTION_AS2_METHOD_BODY_WITH_EXPLICIT_ADAPTERS_NOT_AVM1",
+      "expectedFailure": false
+    },
+    {
+      "name": "M1 deliberately restored snapshot must be killed by live-base oracle",
+      "variant": "negative-mutation",
+      "status": "EXPECTED_FAIL",
+      "evidence": "INTENTIONAL_TEMPORARY_PRODUCTION_SOURCE_MUTATION_KILLED_BY_ASSERTION_NOT_AVM1",
+      "expectedFailure": true,
+      "reason": "independent oracle: a completed control may not restore historic base A\n+ actual - expected\n\n  {\n    '冷却时间': 0,\n+   '名字': 'A',\n-   '名字': 'B',\n    '战技函数': {\n      '原子释放': false,\n      '释放': [Function: 释放],\n      '释放许可判定': [Function: 释放许可判定]\n    },\n"
+    },
+    {
+      "name": "M2 deliberately retained old token must be killed by successor-identity oracle",
+      "variant": "negative-mutation",
+      "status": "EXPECTED_FAIL",
+      "evidence": "INTENTIONAL_TEMPORARY_PRODUCTION_SOURCE_MUTATION_KILLED_BY_ASSERTION_NOT_AVM1",
+      "expectedFailure": true,
+      "reason": "independent oracle: late A retirement may not remove current B\n+ actual - expected\n\n+ {\n- <ref *3> {\n    '冷却时间': 0,\n+   '名字': 'base',\n+   '战技函数': {\n+     '原子释放': false,\n+     '释放': [Function: 释放],\n+     '释放许可判定': [Function: 释放许可判定]\n-   '名字': 'B',\n-   '消耗hp': 0,\n-   '消耗mp': 0,\n-   '消耗sp': 0,\n-   contextToken: <ref *2> {\n-     active: true,\n-     canExecuteCallback: [Function (anonymous)],\n-     executeCallback: [Function (anonymous)],\n-     isValid: [Function (anonymous)],\n-     mode: '空手',\n-     owner: {\n-       allowed: true,\n-       commits: 0,\n-       valid: true\n-     },\n-     priority: 10,\n-     registry: {\n-       dispatcher: {\n-         publish: [Function: publish]\n-       },\n-       entries: [\n-         [Circular *2]\n-       ],\n-       identity: {},\n-       sequence: 1,\n-       unit: <ref *1> {\n-         '主动战技': {\n-           '空手': {\n-             '冷却时间': 0,\n-             '名字': 'base',\n-             '战技函数': {\n-               '原子释放': false,\n-               '释放': [Function: 释放],\n-               '释放许可判定': [Function: 释放许可判定]\n-             },\n-             '消耗hp': 2,\n-             '消耗mp': 3,\n-             '消耗sp': 1\n-           }\n-         },\n-         '手枪': {},\n-         '手枪2': {},\n-         '攻击模式': '空手',\n-         '释放主动战技': [Function: directRelease],\n-         '长枪': {\n-           name: 'probe'\n-         },\n-         __attackModeSwitchSerial: 0,\n-         __cf7InputIdentity: {},\n-         _name: 'hero',\n-         _parent: {\n-           __combatAdmitted: true,\n-           hero: [Circular *1]\n-         },\n-         _y: 0,\n-         dispatcher: {\n-           publish: [Function: publish]\n-         },\n-         hp: 100,\n-         mp: 100,\n-         version: 1\n-       },\n-       version: 1\n-     },\n-     selection: [Circular *3],\n-     sequence: 1,\n-     unit: <ref *1> {\n-       '主动战技': {\n-         '空手': {\n-           '冷却时间': 0,\n-           '名字': 'base',\n-           '战技函数': {\n-             '原子释放': false,\n-             '释放': [Function: 释放],\n-             '释放许可判定': [Function: 释放许可判定]\n-           },\n-           '消耗hp': 2,\n-           '消耗mp': 3,\n-           '消耗sp': 1\n-         }\n-       },\n-       '手枪': {},\n-       '手枪2': {},\n-       '攻击模式': '空手',\n-       '释放主动战技': [Function: directRelease],\n-       '长枪': {\n-         name: 'probe'\n-       },\n-       __attackModeSwitchSerial: 0,\n-       __cf7InputIdentity: {},\n-       _name: 'hero',\n-       _parent: {\n-         __combatAdmitted: true,\n-         hero: [Circular *1]\n-       },\n-       _y: 0,\n-       dispatcher: {\n-         publish: [Function: publish]\n-       },\n-       hp: 100,\n-       mp: 100,\n-       version: 1\n-     }\n    },\n+   '消耗hp': 2,\n+   '消耗mp': 3,\n+   '消耗sp': 1\n-   isContextControl: true\n  }\n"
+    },
+    {
+      "name": "M3 deliberately published WeaponSkill must be killed by event oracle",
+      "variant": "negative-mutation",
+      "status": "EXPECTED_FAIL",
+      "evidence": "INTENTIONAL_TEMPORARY_PRODUCTION_SOURCE_MUTATION_KILLED_BY_ASSERTION_NOT_AVM1",
+      "expectedFailure": true,
+      "reason": "independent oracle: context control cannot publish the ordinary skill event\n\n1 !== 0\n"
+    }
+  ]
+}

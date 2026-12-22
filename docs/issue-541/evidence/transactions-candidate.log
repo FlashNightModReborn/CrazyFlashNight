@@ -1,0 +1,19 @@
+PASS XPML installation is idempotent and replacement rejects old cleanup/cancel/task
+PASS XPML duplicate bind/late callback stress keeps one task and exact emission count
+PASS XPML resource receipt never claims actual emission on zero/null/exception
+PASS XPML synchronous inventory/sender reentry cannot overwrite the successor cast
+PASS XPML exact resource/MP/emission receipts survive incarnation and post-creation faults
+PASS standard special-shot faults finalize exact created-round cost and preserve the original exception
+PASS XPML actual skill caller interprets bool as resource/CD acceptance, not projectile count
+PASS XL2 repeated init is idempotent and an old binding cannot dispose/commit successor
+PASS XL2 commit is exact once, both forms/three slots keep defaults and denial untouched
+PASS A24 standard Core commits all three slots with exact 0/3/5/8/12, never wraps sender/fire
+PASS A24 zero creation/reentrant preparation and stale receipt never commit pose/ammo
+PASS A24 retains the legitimate post-462 target/budget/damage evolution
+PASS A24 recoil freezes on pause and ordinary payload keeps generic fire authority
+PASS A24 real XML -> dressup -> slot projection -> bullet inheritance, plugin merge once
+PASS A24 execute strict threshold, shield power, MISS and chain-hit authority
+PASS A24 native TestLoader suite source replay (not native execution)
+PASS actual data -> dressup -> three-slot traits -> BulletInitializer/execute/shield regression
+PASS deliberate production-method mutations are killed by independent transaction oracles
+{"assertions":608,"groups":15,"nativeExecuted":false,"output":"/workspace/scratch/1cac154316c5/source/tmp/issue541-transactions-candidate/summary.json"}
