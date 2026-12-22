@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.hud.PlayerHudService;
+import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
 import org.flashNight.arki.skill.SkillResourceService;
 import org.flashNight.arki.unit.Action.Skill.DrugInputService;
 import org.flashNight.arki.item.ItemUtil;
@@ -22,7 +23,13 @@ class org.flashNight.arki.hud.PlayerHudServiceTest {
         testBuffDetailsCapability();
         testBuffVisualsCapability();
         testDrugTooltipProjection();
-        testDrugUnequip();
+        // 药剂栏使用内存库存和存档替身，不经过设置握手。只在此项使用既有隔离夹具。
+        var admission:Object = LegacySettingsAdmissionFixture.begin();
+        try {
+            testDrugUnequip();
+        } finally {
+            LegacySettingsAdmissionFixture.end(admission);
+        }
         testRealMovieClipGeneration();
         testAmmoOwnershipAndEncoding();
         testFrameEndCapture();

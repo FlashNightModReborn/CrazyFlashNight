@@ -5,6 +5,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const {createRuntime}=require('./as2-source-runtime');
 const rt=createRuntime(),base='scripts/类定义/org/flashNight/arki/',c=rt.context;
+// BladeCombo checks optional callbacks on the skill table even in the minimal source fixture.
+c._root.技能函数 = c._root.技能函数 || {};
 for(const name of ['BladeCombo','FistCombo','ComboEligibility','ComboExecution'])rt.load(base+'unit/Action/Skill/'+name+'.as');
 for(const name of ['RoutingRuntime','ContainerSpec','ContainerAttachAction','RoutingIntent','RoutingLifecycle'])rt.load(base+'unit/UnitComponent/Routing/'+name+'.as');
 rt.setPackage('org.flashNight.arki.unit.Action.Huofeng.HuofengNative',{linkage:(u,k,a,l)=>l,snapshot:()=>null});
