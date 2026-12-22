@@ -170,6 +170,8 @@ class org.flashNight.arki.scene.SceneManager {
      */
     public function update():Void{
         if (retiringWorlds !== undefined) finishRetiringWorlds();
+        if (_root.cheatFlags.retainedForegroundCache === true || org.flashNight.arki.scene.StaticForegroundCache.hasWork)
+            org.flashNight.arki.scene.StaticForegroundCache.update();
         if(!this.active) return;
         
         depthManager.maintain(WorldDepthSpace.serviceFrame());
@@ -254,6 +256,7 @@ class org.flashNight.arki.scene.SceneManager {
         // 先停止帧更新，再在 gameworld/area 仍存活时清理碰撞层与 MC 引用。
         // 即使 gameworld 已为 null，也要收敛可能遗留的管理器状态。
         this.active = false;
+        org.flashNight.arki.scene.StaticForegroundCache.endWorld(cleanupWorldIdentity);
         org.flashNight.arki.scene.WaveSpawnLedger.retireWorld(gameworld);
         if (SceneCollisionManager.instance) {
             SceneCollisionManager.instance.dispose();
@@ -652,7 +655,11 @@ class org.flashNight.arki.scene.SceneManager {
             intent.offset = declared.offset;
         }
         var policy:String = intent.policy === undefined ? "WorldY" : intent.policy;
-        if (policy !== "WorldY") return depthManager.placeFixed(mc, owner, policy, intent.fixedDepth);
+        if (policy !== "WorldY") {
+            var placed:Boolean = depthManager.placeFixed(mc, owner, policy, intent.fixedDepth);
+            if (placed) org.flashNight.arki.scene.StaticForegroundCache.offerAuthored(gameworld, cleanupWorldIdentity, mc, owner, policy);
+            return placed;
+        }
         var sortY:Number;
         var presentation:Object = mc.__cf6TraversalDepthOwner;
         if (presentation !== undefined && mc.__cf6TraversalOwner === presentation && isFinite(presentation.sortY))
