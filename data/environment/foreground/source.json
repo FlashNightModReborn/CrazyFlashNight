@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "atlas": {
+    "width": 2048,
+    "height": 1024,
+    "legacySvg": "data/environment/foreground/sources/legacy-atlas.svg",
+    "legacyLayout": "data/environment/foreground/sources/legacy-layout.json"
+  },
+  "assets": [],
+  "profiles": [
+    {
+      "id": "concert",
+      "template": "concert"
+    },
+    {
+      "id": "riot",
+      "template": "riot"
+    },
+    {
+      "id": "overpass",
+      "template": "overpass"
+    }
+  ],
+  "rooms": [
+    {
+      "stage": "摇滚公园",
+      "room": 4,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "concert"
+    },
+    {
+      "stage": "堕落城的骚动",
+      "room": 0,
+      "url": "flashswf/backgrounds/gk15_5_BG.swf",
+      "profile": "riot"
+    },
+    {
+      "stage": "深入禁区",
+      "room": 3,
+      "url": "flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf",
+      "profile": "overpass"
+    }
+  ],
+  "retained": [],
+  "stageSources": [
+    {
+      "stage": "摇滚公园",
+      "path": "data/stages/基地车库/摇滚公园.xml"
+    },
+    {
+      "stage": "堕落城的骚动",
+      "path": "data/stages/副本任务/堕落城的骚动.xml"
+    },
+    {
+      "stage": "深入禁区",
+      "path": "data/stages/地下2层/深入禁区.xml"
+    }
+  ]
+}
