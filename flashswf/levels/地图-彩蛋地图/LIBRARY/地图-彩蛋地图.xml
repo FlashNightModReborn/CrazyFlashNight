@@ -76,24 +76,6 @@ _root.配置场景环境信息();]]></script>
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="NPC/NPC-Lady/NPC-Lady" centerPoint3DX="1600" centerPoint3DY="650">
-                  <matrix>
-                    <Matrix tx="1600" ty="650"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-        名字 = "Lady";
-        商店 = "特殊武器出售";
-        身高 = 175;
-        性别 = "女";
-        方向 = "左";
-        _root.初始化NPC(this);
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="NPC/NPC-文天/NPC-文天" centerPoint3DX="1047" centerPoint3DY="524.45">
                   <matrix>
                     <Matrix tx="1029.8" ty="453.75"/>

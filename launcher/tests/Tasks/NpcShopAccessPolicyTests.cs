@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -136,14 +136,14 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
-        public void LadyLocalShopUsesAnAlwaysPresentEasterPlacement()
+        public void LadyLocalShopUsesAnAlwaysPresentSurvivorCampPlacement()
         {
             var definition = Definition();
             var projected = MapDomainService.Project(definition, Facts(1, 0, 0, 0, 0), new JObject());
             var placement = projected["placements"]["place_easter_lady"];
             Assert.True(placement.Value<bool>("present"));
             Assert.True(placement.Value<bool>("worldReady"));
-            Assert.Equal("easter_egg", placement.Value<string>("locationId"));
+            Assert.Equal("survivor_camp", placement.Value<string>("locationId"));
             Assert.False(NpcShopAccessPolicy.Load(Root, definition).Project(definition, projected).Value<bool>("Lady"));
         }
 

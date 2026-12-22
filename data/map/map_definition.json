@@ -8090,8 +8090,8 @@
     },
     "place_easter_lady": {
       "npcId": "npc_easter_lady",
-      "locationId": "easter_egg",
-      "label": "Lady · 彩蛋地图",
+      "locationId": "survivor_camp",
+      "label": "Lady · 幸存者营地",
       "enabled": true,
       "presenceWhen": {
         "type": "always"

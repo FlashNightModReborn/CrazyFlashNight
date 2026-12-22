@@ -46,9 +46,9 @@ Z轴坐标 = this._y;
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="UI重构/商店相关/npc商店名称UI" centerPoint3DX="5.65" centerPoint3DY="-97.7">
+                <DOMSymbolInstance libraryItemName="UI重构/商店相关/npc商店名称UI" centerPoint3DX="5.65" centerPoint3DY="-180">
                   <matrix>
-                    <Matrix a="0.656417846679688" d="0.656417846679688" tx="2.8" ty="-97.55"/>
+                    <Matrix a="0.656417846679688" d="0.656417846679688" tx="2.8" ty="-179.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="4.35" y="-0.25"/>
@@ -62,9 +62,9 @@ Z轴坐标 = this._y;
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="NPC/Symbol 2363" name="文字信息" centerPoint3DX="52.25" centerPoint3DY="-49.9">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 2363" name="文字信息" centerPoint3DX="52.25" centerPoint3DY="-155">
                   <matrix>
-                    <Matrix a="0.736465454101563" d="0.736495971679688" tx="0.25" ty="-73.5"/>
+                    <Matrix a="0.736465454101563" d="0.736495971679688" tx="0.25" ty="-178.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
