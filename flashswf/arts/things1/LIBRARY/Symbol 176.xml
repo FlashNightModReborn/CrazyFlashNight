@@ -3813,10 +3813,10 @@
             <DOMFrame index="0" duration="13" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="13" duration="35" keyMode="9728" soundName="sound159.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="13" duration="35" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("终结者脚步声.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -3826,10 +3826,10 @@
             <DOMFrame index="0" duration="35" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="35" duration="13" keyMode="9728" soundName="sound159.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="35" duration="13" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("终结者脚步声.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

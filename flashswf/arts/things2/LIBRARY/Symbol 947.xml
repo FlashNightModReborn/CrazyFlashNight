@@ -27338,10 +27338,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="376" keyMode="9728" soundName="sound728.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="8" duration="376" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫2.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -27403,10 +27403,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="157" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="157" duration="227" keyMode="9728" soundName="sound728.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="157" duration="227" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫2.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -27481,10 +27481,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="329" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="329" duration="55" keyMode="9728" soundName="sound783.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="329" duration="55" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("铁血飞弹.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -27494,10 +27494,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="342" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="342" duration="42" keyMode="9728" soundName="sound783.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="342" duration="42" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("铁血飞弹.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

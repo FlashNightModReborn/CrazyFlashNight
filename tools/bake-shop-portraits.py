@@ -31,11 +31,11 @@ from PIL import Image, __version__ as PILLOW_VERSION
 SCHEMA = "cf7-shop-portraits-v1"
 PROVENANCE_SCHEMA = "cf7-shop-portrait-provenance-v1"
 RECEIPT_SCHEMA = "cf7-shop-portrait-promotion-receipt-v1"
-GENERATOR_VERSION = "1.1.3"
+GENERATOR_VERSION = "1.1.4"
 GEOMETRY = {"width": 256, "height": 256}
 PADDING = 16
-EXPECTED_LIST_COUNT = 52
-EXPECTED_ACTIVE_COUNT = 51
+EXPECTED_LIST_COUNT = 53
+EXPECTED_ACTIVE_COUNT = 52
 EXCLUDED_SHOPS = {"幸存老兵-暂时停用"}
 # Same character, separate inventory authority. Keep both exact runtime shopIds;
 # only these declared identities may share the existing portrait pixels.
@@ -649,6 +649,33 @@ def build_heeho_source(
     }
 
 
+def build_lady_source(root: Path) -> tuple[Path, dict[str, Any]]:
+    # Lady has no dialogue sprite. Use only her approved default portrait.
+    web = root / "launcher" / "web"
+    manifest = web / "assets" / "enemy-portraits" / "manifest.json"
+    catalog = read_json(manifest, "enemy portrait manifest")
+    ref = "敌人-Lady"
+    entry = catalog["entries"][ref]
+    variant = entry["variants"]["default"]
+    if (entry.get("portraitRef") != ref or entry.get("status") != "ready"
+            or entry.get("defaultVariant") != "default" or variant.get("status") != "human_accepted"):
+        raise BakeError("Lady requires her accepted default portrait")
+    png = variant["subject"]["pngFallback"]
+    digest = png["sha256"].lower()
+    if not SHA256_RE.fullmatch(digest) or png["url"] != f"assets/enemy-portraits/subjects/{digest[:24]}.png":
+        raise BakeError("Invalid Lady portrait asset reference")
+    path = require_file(web / png["url"], "Lady portrait PNG")
+    if sha256_file(path) != digest or path.stat().st_size != png["bytes"]:
+        raise BakeError("Lady portrait PNG does not match its manifest")
+    return path, {
+        "kind": "accepted-enemy-portrait",
+        "sourceManifest": repo_path(manifest, root, "enemy portrait manifest"),
+        "portraitRef": ref,
+        "variant": "default",
+        "sourcePng": artifact(path, root),
+    }
+
+
 def subject_closure(entries: dict[str, dict[str, Any]]) -> str:
     lines = [f"{shop_id}\0{entry['uri']}\0{entry['sha256']}" for shop_id, entry in sorted(entries.items())]
     return sha256_bytes(("\n".join(lines) + "\n").encode("utf-8"))
@@ -682,6 +709,9 @@ def build_stage(
             source_id = SHARED_SHOP_PORTRAITS[shop_id]
             if source_id not in active_shops or source_id in SHARED_SHOP_PORTRAITS:
                 raise BakeError(f"Invalid shared shop portrait source: {shop_id} -> {source_id}")
+            continue
+        if shop_id == "Lady":
+            source_choices[shop_id] = {"kind": "accepted-enemy-portrait"}
             continue
         if shop_id == HEEHO:
             source_choices[shop_id] = {"kind": "heeho"}
@@ -736,6 +766,7 @@ def build_stage(
         source_images[shop_id] = image
         source_evidence[shop_id] = evidence
     heeho_image, heeho_evidence = build_heeho_source(root, ffdec, work, timeout_seconds, supersample)
+    source_images["Lady"], source_evidence["Lady"] = build_lady_source(root)
     source_images[HEEHO] = heeho_image
     source_evidence[HEEHO] = heeho_evidence
     for shop_id, source_id in SHARED_SHOP_PORTRAITS.items():

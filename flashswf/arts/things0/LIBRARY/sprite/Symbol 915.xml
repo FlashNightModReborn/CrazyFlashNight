@@ -4507,10 +4507,10 @@
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="6" duration="48" keyMode="9728" soundEffect="custom" soundName="sound/sound146.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="6" duration="48" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("子弹上膛.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -4559,10 +4559,10 @@
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="30" duration="24" keyMode="9728" soundEffect="custom" soundName="sound/sound149.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="30" duration="24" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("金属刮擦.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

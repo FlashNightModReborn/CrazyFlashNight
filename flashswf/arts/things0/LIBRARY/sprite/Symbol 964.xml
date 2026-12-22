@@ -7955,10 +7955,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="10" duration="75" keyMode="9728" soundEffect="custom" soundName="sound/sound344.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="10" duration="75" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("兵器2段攻击.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7968,10 +7968,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="20" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="20" duration="65" keyMode="9728" soundEffect="custom" soundName="sound/sound361.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="20" duration="65" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("兵器3段攻击.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7981,10 +7981,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="29" duration="56" keyMode="9728" soundEffect="custom" soundName="sound/sound377.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="29" duration="56" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("兵器4段攻击.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -7994,10 +7994,10 @@ _parent.动画完毕();
             <DOMFrame index="0" duration="42" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="42" duration="43" keyMode="9728" soundEffect="custom" soundName="sound/sound390.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32769" level1="32769"/>
-              </SoundEnvelope>
+            <DOMFrame index="42" duration="43" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("兵器5段攻击.wav");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -8822,10 +8822,10 @@
             <DOMFrame index="0" duration="16" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="16" duration="71" keyMode="9728" soundName="sound728.wav">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="16" duration="71" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.播放音效("硬化僵尸叫2.mp3");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

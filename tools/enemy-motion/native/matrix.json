@@ -1,0 +1,29 @@
+{
+  "schema": "enemy-motion-native-matrix/v1",
+  "baseline": "bb9f497808c444c57f08a61e6edd1de32019e3b8",
+  "playerMajor": 20,
+  "requiredContractIds": [
+    "owner.created", "geometry.front-right", "geometry.front-left", "geometry.cross-body",
+    "geometry.keep-epsilon", "geometry.zero", "geometry.zx-only", "geometry.xz-only",
+    "geometry.outside-endpoint", "geometry.wall-ring", "geometry.thin-wall", "geometry.path-budget",
+    "geometry.invalid-values", "geometry.invalid-origin", "geometry.revision-change",
+    "identity.target-dead", "identity.target-selection", "identity.same-name-target",
+    "identity.same-name-action", "identity.same-name-actor", "identity.same-name-world",
+    "identity.action-reentry", "identity.sample-target-replace", "identity.sample-cancel",
+    "identity.sample-layer-replace", "impact.interrupt", "height.airborne", "height.flight",
+    "height.invalid-startY", "height.flight-owner", "depth.refusal", "identity.dead-after-ok", "lifecycle.end-preserves", "observer.default-off",
+    "observer.emission-capture", "observer.legacy-emission", "observer.rebound-settlement",
+    "observer.cleanup", "observer.bounded", "depth.hook-positive", "depth.native-bypass-diagnostic",
+    "depth.observer-no-repair", "depth.hook-negative", "cull.render-schedule", "cull.show-again",
+    "cull.nested-bounds", "cleanup.fixture"
+  ],
+  "performanceCases": ["dense-1", "dense-8", "dense-32"],
+  "notSignedByContractFixture": [
+    "actual things5 timeline execution, direct action frames and simultaneous attack ordering",
+    "real same-frame exit/reentry or same-path replacement on the authored timeline",
+    "actual ordinary-beast transformation timeline", "full Launcher / AgentHarness battle journey",
+    "damage/count/rhythm gameplay preservation", "production reachability of injected depth mismatch",
+    "sub-2px walls without sample misses", "baseline/minimal/candidate native ABBA",
+    "GC pressure", "multi-actor whole-frame P50/P95/P99", "runtime promotion", "standard-entry acceptance"
+  ]
+}

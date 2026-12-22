@@ -56,9 +56,6 @@ class CfxAncientTurretPatch {
     static var DEPLOY_SILENCE_MS:Number = 1400;
     static var RECALL_SILENCE_MS:Number = 800;
     static var HERO_SWEEP_MS:Number = 750;
-    static var _silenceUnit:MovieClip = null;
-    static var _silenceUntilMs:Number = 0;
-    static var _heroShots:Array = null;
     static var _gateDepth:Number = 0;
     static var _gateLoggedMs:Number = -99999;
     // Keep the bounded trace local to this run. A global SOL would cross save slots.
@@ -110,13 +107,8 @@ class CfxAncientTurretPatch {
     static var _fireCore:Object = null;
     static var _cooldown:Object = null;
     static var _unitUtil:Object = null;
-    static var _backQueue:Array = null;
-    static var _wrapHidden:Array = null;
-    static var _boundUnits:Array = null;
     static var _lastBlockToastMs:Number = -99999;
     static var _tpSeq:Number = 0;
-    static var _graceUnit:MovieClip = null;
-    static var _graceUntilMs:Number = 0;
 
     // one-time closures / descriptors (identity is compared by tryInstall)
     static var _fnInitC:Function = null;
@@ -225,7 +217,6 @@ class CfxAncientTurretPatch {
         CfxAncientTurretPatch.ensureShotGate();
         CfxAncientTurretPatch.chaosLib();
         CfxAncientTurretPatch.patchDressupHook();
-        CfxAncientTurretPatch.patchModeSwitchHook();
         CfxAncientTurretPatch.ensureSkillSystem();
         var first:Boolean = _root[CfxAncientTurretPatch.BOOT_FLAG] != true;
         _root[CfxAncientTurretPatch.BOOT_FLAG] = true;
@@ -241,10 +232,7 @@ class CfxAncientTurretPatch {
             CfxAncientTurretPatch.patchSalvoHook();
             CfxAncientTurretPatch.ensureShotGate();
             CfxAncientTurretPatch.patchDressupHook();
-            CfxAncientTurretPatch.patchModeSwitchHook();
             CfxAncientTurretPatch.tryInstall();
-            CfxAncientTurretPatch.flushBackQueue();
-            CfxAncientTurretPatch.enforcePostRecallGate();
             CfxAncientTurretPatch.ensureSkillSystem();
             CfxAncientTurretPatch.tickSkillSystem();
             CfxAncientTurretPatch.chaosFireTick();
@@ -273,10 +261,9 @@ class CfxAncientTurretPatch {
                 if (unit != null) {
                     var modeNow:String = String(unit["攻击模式"]);
                     if (modeNow != "长枪") {
-                        var noUnit:MovieClip = _root["__cfxAncientNoBackGunUnit"];
-                        var hideBack:Boolean = (noUnit != null && unit === noUnit) || (unit["__cfxAncientNoBackGun"] === true);
+                        var hideBack:Boolean = CfxAncientTurretPatch.isTurretOut(unit);
                         if (hideBack) {
-                            CfxAncientTurretPatch.registerBackGunHide(container, res);
+                            CfxAncientTurretPatch.registerBackGunHide(unit, container, res);
                         } else {
                             var isKing:Boolean = false;
                             if (skinConfig != null && String(skinConfig) == "枪-长枪-王国毁灭者") isKing = true;
@@ -352,82 +339,29 @@ class CfxAncientTurretPatch {
         } catch (e3:Error) {}
     }
 
-    static function registerBackGunHide(container:MovieClip, res:MovieClip):Void {
-        if (container != null) {
-            if (container._visible !== false) container._visible = false;
-            var arr:Array = CfxAncientTurretPatch._wrapHidden;
-            if (arr == null) {
-                arr = [];
-                CfxAncientTurretPatch._wrapHidden = arr;
-            }
-            var found:Boolean = false;
-            for (var i:Number = 0; i < arr.length; i++) {
-                if (arr[i] === container) { found = true; break; }
-            }
-            if (!found) arr.push(container);
-        }
-        if (res != null && res._visible !== false) res._visible = false;
+    static function registerBackGunHide(unit:MovieClip, container:MovieClip, res:MovieClip):Void {
+        var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
+        if (ref == null || ref.turretOn !== true) return;
+        CfxAncientTurretPatch.noteHidden(ref, container);
+        CfxAncientTurretPatch.noteHidden(ref, res);
     }
 
     /**
      * While a turret is out the long gun itself is lying on the ground: block every
      * long-gun attack-mode switch attempt (key 4, pick-up manager, scene routes...). Units
-     * copy the routine at template init, so registered units are re-pointed too.
+     * copy the formal template routine at initialization; no dynamic rebinding is needed.
      */
-    static function patchModeSwitchHook():Void {
-        var P:Object = _root["主角函数"];
-        if (P == null) return;
-        var cur:Function = P["攻击模式切换"];
-        if (typeof cur != "function") return;
-        if (cur["__cfxAncientModeHook"] === true) return;
-        var orig:Function = cur;
-        var wrapped:Function = function(modeArg:String):Boolean {
-            if (modeArg == "长枪" && CfxAncientTurretPatch.isTurretOut(this)) {
-                var now:Number = getTimer();
-                if (now - Number(CfxAncientTurretPatch._lastBlockToastMs) > 1500) {
-                    CfxAncientTurretPatch._lastBlockToastMs = now;
-                    CfxAncientTurretPatch.notify(this, "炮塔放置中，无法切换长枪");
-                }
-                return false;
-            }
-            var res:Object = orig.call(this, modeArg);
-            return res == true;
-        };
-        wrapped["__cfxAncientModeHook"] = true;
-        P["攻击模式切换"] = wrapped;
-        var arr:Array = CfxAncientTurretPatch._boundUnits;
-        if (arr != null) {
-            for (var i:Number = 0; i < arr.length; i++) {
-                var u:MovieClip = arr[i];
-                if (u != null && u._parent != undefined) {
-                    try {
-                        if (u["攻击模式切换"] !== wrapped) u["攻击模式切换"] = wrapped;
-                    } catch (e0:Error) {}
-                }
-            }
+    static function canSwitchToLongGun(unit:MovieClip):Boolean {
+        if (!CfxAncientTurretPatch.isTurretOut(unit)) return true;
+        var now:Number = getTimer();
+        if (now - CfxAncientTurretPatch._lastBlockToastMs > 1500) {
+            CfxAncientTurretPatch._lastBlockToastMs = now;
+            CfxAncientTurretPatch.notify(CfxAncientTurretPatch.getLiveRef(unit, "长枪"), "炮塔放置中，无法切换长枪");
         }
+        return false;
     }
 
-    static function bindUnit(unit:MovieClip):Void {
-        if (unit == null) return;
-        var arr:Array = CfxAncientTurretPatch._boundUnits;
-        if (arr == null) {
-            arr = [];
-            CfxAncientTurretPatch._boundUnits = arr;
-        }
-        var found:Boolean = false;
-        for (var i:Number = 0; i < arr.length; i++) {
-            if (arr[i] === unit) { found = true; break; }
-        }
-        if (!found) arr.push(unit);
-        var P:Object = _root["主角函数"];
-        if (P != null && typeof P["攻击模式切换"] == "function"
-                && P["攻击模式切换"]["__cfxAncientModeHook"] === true) {
-            if (unit["攻击模式切换"] !== P["攻击模式切换"]) {
-                try { unit["攻击模式切换"] = P["攻击模式切换"]; } catch (e1:Error) {}
-            }
-        }
-    }
+
 
     static function isTurretOut(unit:MovieClip):Boolean {
         if (unit == null || unit.__ancientTurret == null) return false;
@@ -538,31 +472,22 @@ class CfxAncientTurretPatch {
     }
 
     /**
-     * Long-gun skill entry: idle -> deploy (canTrigger); turret out -> recall.
-     * The recall is only reachable while the hero still holds the long gun; in 空手 mode the
-     * per-unit bare-hand slot carries the recall descriptor installed by ensureBareSkill().
+     * 长枪战技只负责部署。强制写回长枪模式也不能将回收当作普通战技提交。
+     * 手动回收由空手上下文的独立控制完成。
      */
     static function canUseLongGun(unit:MovieClip, mode:String):Boolean {
         if (unit == null) return false;
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null || ref.ancientIsLongGun !== true) return false;
         if (String(ref.ancientMode) != mode) return false;
-        if (ref.turretOn === true) {
-            if (String(unit["攻击模式"]) != "长枪") return false;
-            if (_root["暂停"] == true) return false;
-            if (unit["倒地"] || unit["浮空"]) return false;
-            return Number(unit.hp) > 0;
-        }
+        if (ref.turretOn === true) return false;
         return CfxAncientTurretPatch.canTrigger(unit, mode);
     }
 
     static function useLongGun(unit:MovieClip, mode:String):Boolean {
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null) return false;
-        if (ref.turretOn === true) {
-            CfxAncientTurretPatch.endTurret(ref, true, "炮塔回收", true);
-            return true;
-        }
+        if (ref.turretOn === true) return false;
         return CfxAncientTurretPatch.trigger(unit, mode);
     }
 
@@ -580,41 +505,29 @@ class CfxAncientTurretPatch {
         return String(unit["攻击模式"]) == "长枪";
     }
 
-    static function queueBack(unit:MovieClip, item:Object):Void {
-        if (unit == null) return;
-        var q:Array = CfxAncientTurretPatch._backQueue;
-        if (q == null) {
-            q = [];
-            CfxAncientTurretPatch._backQueue = q;
-        }
-        var deadline:Number = CfxAncientTurretPatch.currentFrame() + 600;
-        for (var i:Number = 0; i < q.length; i++) {
-            if (q[i].unit === unit) {
-                q[i].item = item;
-                q[i].deadline = deadline;
-                return;
-            }
-        }
-        q.push({unit: unit, item: item, deadline: deadline});
+    static function queueBack(ref:Object):Void {
+        ref.backPending = true;
+        ref.backActivation = ref.activation;
+        ref.backDeadline = CfxAncientTurretPatch.currentFrame() + 600;
     }
 
     /** Watchdog: keep retrying the forced switch back to 长枪 until it lands. */
-    static function flushBackQueue():Void {
-        var q:Array = CfxAncientTurretPatch._backQueue;
-        if (q == null || q.length == 0) return;
-        var frame:Number = CfxAncientTurretPatch.currentFrame();
-        for (var i:Number = q.length - 1; i >= 0; i--) {
-            var e:Object = q[i];
-            var unit:MovieClip = e.unit;
-            if (unit == null || unit._parent == undefined || frame > e.deadline
-                    || !(Number(unit.hp) > 0) || (e.item != null && unit["长枪"] !== e.item)) {
-                q.splice(i, 1);
-                continue;
-            }
-            if (unit["倒地"] || unit["浮空"]) continue;
-            var st:String = String(unit["状态"]);
-            if (st == "击倒" || st == "倒地" || st == "血腥死") continue;
-            if (CfxAncientTurretPatch.switchToLongGun(unit, e.item)) q.splice(i, 1);
+    static function flushBack(ref:Object, unit:MovieClip):Void {
+        if (ref.backPending !== true) return;
+        if (ref.backActivation !== ref.activation || !CfxAncientTurretPatch.isLive(ref)
+                || CfxAncientTurretPatch.currentFrame() > ref.backDeadline || !(unit.hp > 0)) {
+            ref.backPending = false;
+            ref.backActivation = null;
+            return;
+        }
+        if (unit.倒地 || unit.浮空 || unit.状态 == "击倒" || unit.状态 == "倒地" || unit.状态 == "血腥死") return;
+        var activation:Object = ref.backActivation;
+        var switched:Boolean = CfxAncientTurretPatch.switchToLongGun(unit, ref.item);
+        if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
+        if (switched && ref.backActivation === activation) {
+            ref.backPending = false;
+            ref.backActivation = null;
+            CfxAncientTurretPatch.startPostRecallGrace(unit, ref);
         }
     }
 
@@ -635,9 +548,19 @@ class CfxAncientTurretPatch {
     static function blockHandFire(ref:Object, unit:MovieClip):Void {
         if (ref == null || unit == null || ref.turretOn !== true) return;
         var man:Object = unit.man;
-        if (man == null) return;
+        CfxAncientTurretPatch.closeHandFireGate(ref, man);
+    }
+
+    /** 外部接管或原本关闭的射击门不归本次激活，结束时也不应替其开门。 */
+    static function closeHandFireGate(ref:Object, man:Object):Void {
+        var activation:Object = ref.activation;
+        if (man == null || activation == null) return;
+        var owner:Object = man.__cfxAncientFireOwner;
+        if (owner != null && owner !== activation) return;
+        if (owner == null && man.射击许可标签 === false) return;
         try {
-            if (man["射击许可标签"] !== false) man["射击许可标签"] = false;
+            man.__cfxAncientFireOwner = activation;
+            if (man.射击许可标签 !== false) man.射击许可标签 = false;
             ref.blockedFire = true;
         } catch (eFire:Error) {}
     }
@@ -685,6 +608,7 @@ class CfxAncientTurretPatch {
         for (var i:Number = list.length - 1; i >= 0; i--) {
             if (!CfxAncientTurretPatch.shotAlive(list[i])) list.splice(i, 1);
         }
+        shot.__cfxTurretOwner = ref.activation;
         list.push(shot);
         if (list.length > 64) list.splice(0, list.length - 64);
     }
@@ -693,57 +617,47 @@ class CfxAncientTurretPatch {
     static function clearShotBullets(ref:Object):Void {
         if (ref == null) return;
         var list:Array = ref.shotBullets;
+        var activation:Object = ref.activation;
         if (list != null) {
             for (var i:Number = list.length - 1; i >= 0; i--) {
                 var b:Object = list[i];
-                if (!CfxAncientTurretPatch.shotAlive(b)) continue;
+                if (ref.activation !== activation) break;
+                if (!CfxAncientTurretPatch.shotAlive(b) || b.__cfxTurretOwner !== activation) continue;
                 try {
                     b.removeMovieClip();
                 } catch (eRm:Error) {}
             }
         }
-        ref.shotBullets = [];
+        if (list != null) list.length = 0;
     }
 
     /** Brief hand-fire grace after a recall returns the long gun (see RECALL_HAND_GRACE_MS). */
     static function startPostRecallGrace(unit:MovieClip, ref:Object):Void {
-        if (unit == null || ref == null) return;
-        var until:Number = getTimer() + CfxAncientTurretPatch.RECALL_HAND_GRACE_MS;
-        ref.handGraceUntilMs = until;
-        CfxAncientTurretPatch._graceUnit = unit;
-        CfxAncientTurretPatch._graceUntilMs = until;
-        var man:Object = unit.man;
-        if (man != null) {
-            try { man["射击许可标签"] = false; } catch (eG:Error) {}
-        }
+        if (!CfxAncientTurretPatch.isLive(ref)) return;
+        ref.handGraceUntilMs = getTimer() + CfxAncientTurretPatch.RECALL_HAND_GRACE_MS;
+        ref.graceActivation = ref.activation;
+        CfxAncientTurretPatch.enforcePostRecallGate(ref, unit);
     }
 
     /** Poll watchdog: keep the hand fire gate shut during the post-recall grace, then restore. */
-    static function enforcePostRecallGate():Void {
-        var u:MovieClip = CfxAncientTurretPatch._graceUnit;
-        if (u == null) return;
-        var now:Number = getTimer();
-        var active:Boolean = now < Number(CfxAncientTurretPatch._graceUntilMs)
-            && u._parent != undefined && Number(u.hp) > 0;
-        if (active) {
-            var live:Object = CfxAncientTurretPatch.getLiveRef(u, "长枪");
-            if (live != null && live.turretOn === true) active = false;
-        }
-        var man:Object = u.man;
-        if (active) {
-            if (man != null) {
-                try { man["射击许可标签"] = false; } catch (eBlock:Error) {}
-            }
+    static function enforcePostRecallGate(ref:Object, unit:MovieClip):Void {
+        if (!(ref.handGraceUntilMs > 0)) return;
+        if (ref.graceActivation !== ref.activation || !CfxAncientTurretPatch.isLive(ref) || !(unit.hp > 0)) {
+            ref.handGraceUntilMs = 0;
+            ref.graceActivation = null;
             return;
         }
-        // Restore only if the turret is not deployed again (deploy gate owns the flag then).
-        var live2:Object = CfxAncientTurretPatch.getLiveRef(u, "长枪");
-        var turretOut:Boolean = live2 != null && live2.turretOn === true;
-        if (!turretOut && u._parent != undefined && man != null) {
-            try { man["射击许可标签"] = true; } catch (eRestore:Error) {}
+        var man:Object = unit.man;
+        if (getTimer() < ref.handGraceUntilMs) {
+            CfxAncientTurretPatch.closeHandFireGate(ref, man);
+            return;
         }
-        CfxAncientTurretPatch._graceUnit = null;
-        CfxAncientTurretPatch._graceUntilMs = 0;
+        if (ref.turretOn !== true && man.__cfxAncientFireOwner === ref.activation) {
+            man.__cfxAncientFireOwner = null;
+            man.射击许可标签 = true;
+        }
+        ref.handGraceUntilMs = 0;
+        ref.graceActivation = null;
     }
 
     // ------------------------------------------------------------------ shot shield
@@ -754,7 +668,7 @@ class CfxAncientTurretPatch {
     }
 
     static function diagLog(msg:String):Void {
-        if (msg == null) return;
+        if (_root.__cfxAncientDiagnostics !== true || msg == null) return;
         CfxAncientTurretPatch._diagSeq = Number(CfxAncientTurretPatch._diagSeq) + 1;
         if (CfxAncientTurretPatch._diagSeq > 240) return;
         CfxAncientTurretPatch._diagLog = CfxAncientTurretPatch._diagLog + " | " + msg;
@@ -779,12 +693,10 @@ class CfxAncientTurretPatch {
     }
 
     static function silenceHeroFire(unit:MovieClip, ms:Number):Void {
-        if (unit == null) return;
+        var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
+        if (ref == null) return;
         var until:Number = getTimer() + (ms > 0 ? ms : 0);
-        CfxAncientTurretPatch._silenceUnit = unit;
-        if (until > Number(CfxAncientTurretPatch._silenceUntilMs)) {
-            CfxAncientTurretPatch._silenceUntilMs = until;
-        }
+        if (until > ref.silenceUntilMs) ref.silenceUntilMs = until;
     }
 
     /**
@@ -815,13 +727,8 @@ class CfxAncientTurretPatch {
                 try { hero = tcm["findHero"](); } catch (eT:Error) { hero = null; }
             }
         }
-        if (hero != null && CfxAncientTurretPatch.isTurretDeployed(hero)) return true;
-        var su:MovieClip = CfxAncientTurretPatch._silenceUnit;
-        if (su != null && now < Number(CfxAncientTurretPatch._silenceUntilMs)
-                && String(su._name) == nm) {
-            return true;
-        }
-        return false;
+        var ref:Object = CfxAncientTurretPatch.getLiveRef(hero, "长枪");
+        return ref != null && (ref.turretOn === true || now < ref.silenceUntilMs);
     }
 
     static function noteDrop(prop:Object):Void {
@@ -841,31 +748,35 @@ class CfxAncientTurretPatch {
         if (prop["lockShooterAttributes"] === true) return;
         if (!CfxAncientTurretPatch.isHeroShot(prop)) return;
         if (typeof shot.removeMovieClip != "function") return;
-        var list:Array = CfxAncientTurretPatch._heroShots;
+        var world:MovieClip = _root.gameworld;
+        var list:Array = world.__cfxRecentHeroShots;
         if (list == null) {
             list = [];
-            CfxAncientTurretPatch._heroShots = list;
+            world.__cfxRecentHeroShots = list;
         }
         var now:Number = getTimer();
         for (var i:Number = list.length - 1; i >= 0; i--) {
             var e:Object = list[i];
-            if (e == null || !CfxAncientTurretPatch.shotAlive(e.b) || now - Number(e.t) > 3000) {
+            if (e == null || e.b.__cfxRecentHeroEntry !== e || !CfxAncientTurretPatch.shotAlive(e.b) || now - Number(e.t) > 3000) {
                 list.splice(i, 1);
             }
         }
-        list.push({b: shot, t: now});
+        var entry:Object = {b:shot, t:now};
+        shot.__cfxRecentHeroEntry = entry;
+        list.push(entry);
         if (list.length > 48) list.splice(0, list.length - 48);
     }
 
     /** Destroys hero rounds fired within maxAgeMs that are still alive; returns the count. */
     static function clearRecentHeroShots(maxAgeMs:Number):Number {
-        var list:Array = CfxAncientTurretPatch._heroShots;
+        var world:MovieClip = _root.gameworld;
+        var list:Array = world.__cfxRecentHeroShots;
         if (list == null) return 0;
         var now:Number = getTimer();
         var killed:Number = 0;
         for (var i:Number = list.length - 1; i >= 0; i--) {
             var e:Object = list[i];
-            if (e == null || e.b == null || !CfxAncientTurretPatch.shotAlive(e.b)) {
+            if (e == null || e.b == null || e.b.__cfxRecentHeroEntry !== e || !CfxAncientTurretPatch.shotAlive(e.b)) {
                 list.splice(i, 1);
                 continue;
             }
@@ -975,81 +886,57 @@ class CfxAncientTurretPatch {
         _root["子弹属性初始化"] = hook;
     }
 
-    static function buildRecallSkill(ref:Object):Object {
+    static function buildRecallDisplay(ref:Object):Object {
         var desc:Object = {};
-        desc["名字"] = "炮塔回收";
-        desc["冷却时间"] = 0;
-        desc["消耗hp"] = 0;
-        desc["消耗mp"] = 0;
-        desc["消耗sp"] = 0;
-        desc["技能等级"] = 1;
-        desc["描述"] = "回收已放置的自动炮塔并切回长枪";
-        desc["信息"] = "回收炮塔";
-        var unit:MovieClip = ref != null ? ref["自机"] : null;
-        var gunSkill:Object = (unit != null && unit["主动战技"] != null) ? unit["主动战技"]["长枪"] : null;
-        if (gunSkill != null) {
-            desc["iconKey"] = gunSkill["iconKey"];
-            desc["装备来源"] = gunSkill["装备来源"];
-        }
-        var fn:Object = {};
-        fn["原子释放"] = true;
-        fn["初始化"] = null;
-        fn["释放许可判定"] = function(u:MovieClip):Boolean {
-            return CfxAncientTurretPatch.canRecallEmptyHand(u, ref);
-        };
-        fn["释放"] = function(u:MovieClip):Boolean {
-            return CfxAncientTurretPatch.recallEmptyHand(u, ref);
-        };
-        desc["战技函数"] = fn;
+        desc.名字 = "炮塔回收";
+        desc.冷却时间 = 0;
+        desc.消耗hp = desc.消耗mp = desc.消耗sp = 0;
+        desc.描述 = "回收已放置的自动炮塔并切回长枪";
+        desc.信息 = "回收炮塔";
+        var gunSkill:Object = ref.自机.主动战技.长枪;
+        desc.iconKey = gunSkill.iconKey;
+        desc.装备来源 = gunSkill.装备来源;
         return desc;
     }
 
-    static function canRecallEmptyHand(unit:MovieClip, ref:Object):Boolean {
-        if (unit == null || ref == null) return false;
-        if (ref.turretOn !== true || unit !== ref["自机"]) return false;
-        if (String(unit["攻击模式"]) != "空手") return false;
-        if (_root["暂停"] == true) return false;
-        if (!(Number(unit.hp) > 0)) return false;
-        if (unit["倒地"] || unit["浮空"]) return false;
-        return true;
+    static function validRecall(unit:Object, ref:Object, token:Object):Boolean {
+        return ref != null && ref.controlToken === token && ref.turretOn === true
+            && ref.自机 === unit && CfxAncientTurretPatch.isLive(ref);
     }
 
-    static function recallEmptyHand(unit:MovieClip, ref:Object):Boolean {
-        if (!CfxAncientTurretPatch.canRecallEmptyHand(unit, ref)) return false;
+    static function currentActivation(ref:Object, token:Object):Boolean {
+        return ref != null && ref.activation === token && CfxAncientTurretPatch.isLive(ref);
+    }
+
+    /** 业务重入边界：旧激活失效即局部退役；新激活已接管时完全不触碰它。 */
+    static function continueActivation(ref:Object, token:Object):Boolean {
+        if (CfxAncientTurretPatch.currentActivation(ref, token)) return true;
+        if (ref != null && ref.activation === token) CfxAncientTurretPatch.dispose(ref, "invalid");
+        return false;
+    }
+
+    static function canRecallEmptyHand(unit:MovieClip, ref:Object, token:Object):Boolean {
+        return CfxAncientTurretPatch.validRecall(unit, ref, token)
+            && unit.攻击模式 == "空手" && !_root.暂停 && unit.hp > 0
+            && !unit.倒地 && !unit.浮空 && ref.waitRelease !== true;
+    }
+
+    static function recallEmptyHand(unit:MovieClip, ref:Object, token:Object):Boolean {
+        if (!CfxAncientTurretPatch.canRecallEmptyHand(unit, ref, token)) return false;
+        var dispatcher:Object = ref.ancientDispatcher;
         CfxAncientTurretPatch.endTurret(ref, true, "炮塔回收", true);
+        // 现役肩炮/套装联动显式保留；回收不再伪装普通战技或走战技付款事务。
+        if (ref.activation !== token || ref.turretOn === true || ref.ending === true
+                || ref.disposed === true || !CfxAncientTurretPatch.ownsUnit(ref)
+                || unit.dispatcher !== dispatcher) return false;
+        dispatcher.publish("TurretRecall", "空手");
         return true;
     }
 
-    /** While the turret is out in 空手 mode the F key recalls it (replaces the bare-hand skill). */
-    static function ensureBareSkill(ref:Object, unit:MovieClip):Void {
-        if (ref == null || unit == null || ref.turretOn !== true) return;
-        var table:Object = unit["主动战技"];
-        if (table == null) return;
-        if (String(unit["攻击模式"]) != "空手") return;
-        var cur:Object = table["空手"];
-        if (cur != null && cur === ref.recallDesc) return;
-        if (ref.hasSavedBare !== true || ref.bareSwapped !== true) {
-            ref.savedBareSkill = cur;
-            ref.hasSavedBare = true;
-        }
-        if (ref.recallDesc == null) ref.recallDesc = CfxAncientTurretPatch.buildRecallSkill(ref);
-        table["空手"] = ref.recallDesc;
-        ref.bareSwapped = true;
-        CfxAncientTurretPatch.refreshSkillBar(ref);
-        CfxAncientTurretPatch.diag("bare skill -> recall");
-    }
+    // 空手回收由 ContextControlService 解析，撤销只移除本次激活贡献。
 
-    static function restoreBareSkill(ref:Object, unit:MovieClip):Void {
-        if (ref == null || ref.bareSwapped !== true) return;
-        ref.bareSwapped = false;
-        if (unit == null) return;
-        var table:Object = unit["主动战技"];
-        if (table == null) return;
-        if (table["空手"] === ref.recallDesc) {
-            table["空手"] = ref.hasSavedBare === true ? ref.savedBareSkill : null;
-            CfxAncientTurretPatch.refreshSkillBar(ref);
-        }
-    }
+
+
 
     static function currentFrame():Number {
         var timer:Object = _root["帧计时器"];
@@ -1073,7 +960,7 @@ class CfxAncientTurretPatch {
 
     /** Low-volume trace diagnostics (visible in the launcher log's LogBatch lines). */
     static function diag(msg:String):Void {
-        if (msg == null) return;
+        if (_root.__cfxAncientDiagnostics !== true || msg == null) return;
         trace("[cfxAncient] " + msg);
     }
 
@@ -1082,10 +969,18 @@ class CfxAncientTurretPatch {
     static function initWeapon(ref:Object, param:Object, mode:String):Void {
         var unit:MovieClip = ref["自机"];
         if (unit == null) return;
+        var installingBinding:Object = ref.gunBinding;
+        if (installingBinding == null || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
         var slot:String = ref["装备类型"] || "长枪";
         if (slot == null || slot == "") slot = "长枪";
+        if (ref.ancientBinding != null && ref.disposed !== true) {
+            if (ref.ancientBinding === installingBinding && unit.__ancientTurret[slot] === ref) return;
+            // begin 可能先替换同一 ref 上的 gunBinding；仅释放旧安装的本地资源。
+            CfxAncientTurretPatch.dispose(ref, "invalid");
+            if (ref.gunBinding !== installingBinding || ref.disposed !== true
+                    || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
+        }
         CfxAncientTurretPatch.registerAll();
-        CfxAncientTurretPatch.bindUnit(unit);
 
         ref.ancientMode = mode;
         ref.ancientSlot = slot;
@@ -1146,13 +1041,19 @@ class CfxAncientTurretPatch {
         ref.artDress = null;
         ref.artFailed = false;
         ref.artScale = 100;
-        ref.bareSwapped = false;
-        ref.savedBareSkill = null;
-        ref.hasSavedBare = false;
-        ref.recallDesc = null;
+        ref.controlToken = null;
+        ref.activation = null;
+        ref.backPending = false;
+        ref.backActivation = null;
+        ref.handGraceUntilMs = 0;
+        ref.graceActivation = null;
+        ref.silenceUntilMs = 0;
+        ref.guardId = null;
+        ref.unloadId = null;
         ref.volleys = 0;
         ref.noTargetTicks = 0;
         ref.tmplOwner = null;
+        ref.tmplIdentity = null;
         ref.tmplCaptured = false;
         ref.tmplStand = NaN;
         ref.tmplMove = NaN;
@@ -1187,15 +1088,25 @@ class CfxAncientTurretPatch {
 
         // Replace a stale instance on the same slot.
         var oldTable:Object = unit.__ancientTurret;
-        if (oldTable != null && oldTable[slot] != null) {
+        if (oldTable != null && oldTable[slot] != null && oldTable[slot] !== ref) {
             CfxAncientTurretPatch.dispose(oldTable[slot]);
         }
+        if (ref.gunBinding !== installingBinding || !CfxAncientTurretPatch.glb().isLive(installingBinding)) return;
         if (unit.__ancientTurret == null) unit.__ancientTurret = {};
         unit.__ancientTurret[slot] = ref;
+        ref.ancientBinding = installingBinding;
+        ref.ancientRegistry = unit.__ancientTurret;
+        ref.ancientDispatcher = unit.dispatcher;
+        ref.ancientWorld = _root.gameworld;
+        ref.ancientWorldIdentity = org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld);
+        ref.unloadId = org.flashNight.aven.Coordinator.EventCoordinator.addUnloadCallback(
+            unit, CfxAncientTurretPatch.unloadHandler(ref));
+        ref.coordinatorIdentity = unit.__EC_uid__;
 
         // Make sure the slot carries our skill descriptor (equipment init may have run before
         // this patch registered the skill functions).
         CfxAncientTurretPatch.equipSkill(ref);
+        if (ref.gunBinding !== installingBinding || !CfxAncientTurretPatch.isLive(ref)) return;
 
         var itemName:String = (ref.item != null && ref.item.name != undefined) ? String(ref.item.name) : "null";
         var curSkill:Object = (unit["主动战技"] != null) ? unit["主动战技"]["长枪"] : null;
@@ -1205,8 +1116,8 @@ class CfxAncientTurretPatch {
             + " fireMs=" + ref.turretFireIntervalMs);
 
         var entry:Object = {};
-        entry["动作"] = CfxAncientTurretPatch.dispose;
-        entry["额外参数"] = ref;
+        entry["动作"] = CfxAncientTurretPatch.retireEquipment;
+        entry["额外参数"] = {ref:ref, binding:installingBinding, registry:ref.ancientRegistry};
         ref["生命周期函数列表"].push(entry);
     }
 
@@ -1244,15 +1155,76 @@ class CfxAncientTurretPatch {
 
     // ------------------------------------------------------------------ live / cooldown
 
+    static function ownsUnit(ref:Object):Boolean {
+        if (ref == null || ref.ancientWorldIdentity == null) return false;
+        var unit:MovieClip = ref.自机;
+        return unit._parent != undefined && unit.version === ref.版本号
+            && unit.__ancientTurret === ref.ancientRegistry && ref.ancientRegistry[ref.ancientSlot] === ref
+            && unit.dispatcher === ref.ancientDispatcher
+            && _root.gameworld.__stageReturnWorldIdentity === ref.ancientWorldIdentity
+            && unit._parent.__stageReturnWorldIdentity === ref.ancientWorldIdentity;
+    }
+
     static function isLive(ref:Object):Boolean {
-        if (ref == null || ref.disposed === true) return false;
-        var unit:MovieClip = ref["自机"];
-        if (unit == null || unit._parent == undefined || unit.version !== ref["版本号"]) return false;
-        var slot:String = ref.ancientSlot;
-        var table:Object = unit.__ancientTurret;
-        if (table == null || table[slot] !== ref) return false;
-        if (ref.item != null && unit[slot] !== ref.item) return false;
-        return true;
+        if (ref == null || ref.disposed === true || !CfxAncientTurretPatch.ownsUnit(ref)) return false;
+        var binding:Object = ref.gunBinding;
+        return binding != null && binding === ref.ancientBinding && CfxAncientTurretPatch.glb().isLive(binding)
+            && ref.自机[ref.ancientSlot] === ref.item;
+    }
+
+    static function unloadHandler(ref:Object):Function {
+        var binding:Object = ref.gunBinding;
+        var registry:Object = ref.ancientRegistry;
+        return function():Void {
+            if (ref.gunBinding === binding && ref.ancientRegistry === registry)
+                CfxAncientTurretPatch.dispose(ref, "unload");
+        };
+    }
+
+    /** 装备安装代际与激活代际分开；旧 teardown 列表不能退役同 ref 的后继安装。 */
+    static function retireEquipment(owner:Object):Void {
+        var ref:Object = owner.ref;
+        if (ref.gunBinding === owner.binding && ref.ancientRegistry === owner.registry)
+            CfxAncientTurretPatch.dispose(ref);
+    }
+
+    static function activationGuard(ref:Object, token:Object):Function {
+        return function():Void {
+            if (ref.activation !== token || ref.disposed === true) return;
+            if (!CfxAncientTurretPatch.isLive(ref) || ref.自机._deInitialized === true)
+                CfxAncientTurretPatch.dispose(ref, "invalid");
+            else if (ref.turretOn !== true && ref.ending !== true
+                    && ref.backPending !== true && ref.graceActivation == null)
+                CfxAncientTurretPatch.retireOwnerGuard(ref);
+        };
+    }
+
+    static function revokeControl(ref:Object, keepOwnerGuard:Boolean):Void {
+        var token:Object = ref.controlToken;
+        ref.controlToken = null;
+        if (token != null) org.flashNight.arki.unit.Action.Skill.ContextControlService.revoke(token);
+        if (keepOwnerGuard !== true) CfxAncientTurretPatch.retireOwnerGuard(ref);
+    }
+
+    /** 控制结束后，guard 继续保护回枪/短射击门禁，尾项归还后即摘除。 */
+    static function retireOwnerGuard(ref:Object):Void {
+        var id:String = ref.guardId;
+        ref.guardId = null;
+        var unit:MovieClip = ref.自机;
+        if (id != null && unit.__EC_uid__ === ref.coordinatorIdentity)
+            try { org.flashNight.aven.Coordinator.EventCoordinator.removeEventListener(unit, "onEnterFrame", id); }
+            catch (guardError) { CfxAncientTurretPatch.diag("guard retirement failed"); }
+    }
+
+    static function commitCooldown(ref:Object):Void {
+        var cdMs:Number = ref.turretCooldownMs > 0 ? ref.turretCooldownMs : 10000;
+        ref.cooldownUntilMs = getTimer() + cdMs;
+        ref.cdCleared = false;
+        ref.cooldownUntilFrame = CfxAncientTurretPatch.currentFrame() + Math.max(1, Math.ceil(cdMs / CfxAncientTurretPatch.FRAME_MS));
+        if (ref.是否为主角 === true) {
+            var cd:Object = CfxAncientTurretPatch.cooldownService();
+            if (cd != null && typeof cd.start == "function") cd.start(cd.WEAPON_SKILL_KEY, cdMs);
+        }
     }
 
     static function getLiveRef(unit:MovieClip, slot:String):Object {
@@ -1273,7 +1245,7 @@ class CfxAncientTurretPatch {
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null || ref.ancientIsLongGun !== true) return "no live ref";
         if (String(ref.ancientMode) != mode) return "mode mismatch " + ref.ancientMode + "/" + mode;
-        if (ref.turretOn === true) return "already on";
+        if (ref.turretOn === true || ref.ending === true) return "already on";
         if (unit.__weaponSkillUntilExit != null) return "skillUntilExit";
         if (_root["暂停"] == true) return "paused";
         var gw:Object = _root["gameworld"];
@@ -1402,7 +1374,22 @@ class CfxAncientTurretPatch {
         if (!CfxAncientTurretPatch.canTrigger(unit, mode)) return false;
         var ref:Object = CfxAncientTurretPatch.getLiveRef(unit, "长枪");
         if (ref == null) return false;
-        CfxAncientTurretPatch.bindUnit(unit);
+        var token:Object = org.flashNight.arki.unit.Action.Skill.ContextControlService.register(
+            unit, ref, "空手", 100, CfxAncientTurretPatch.buildRecallDisplay(ref),
+            CfxAncientTurretPatch.validRecall, CfxAncientTurretPatch.canRecallEmptyHand, CfxAncientTurretPatch.recallEmptyHand);
+        if (token == null) return false;
+        CfxAncientTurretPatch.retireOwnerGuard(ref);
+        ref.controlToken = token;
+        ref.activation = token;
+        ref.backPending = false;
+        ref.backActivation = null;
+        ref.graceActivation = null;
+        ref.guardId = org.flashNight.aven.Coordinator.EventCoordinator.addEnterFrameCallback(
+            unit, CfxAncientTurretPatch.activationGuard(ref, token));
+        if (ref.guardId == null) {
+            CfxAncientTurretPatch.revokeControl(ref);
+            return false;
+        }
         var frame:Number = CfxAncientTurretPatch.currentFrame();
         var dur:Number = ref.turretDurationMs > 0 ? Number(ref.turretDurationMs) : 30000;
         var nowMs:Number = getTimer();
@@ -1413,6 +1400,7 @@ class CfxAncientTurretPatch {
         // firing) so no round appears while the gun is being set down.
         CfxAncientTurretPatch.silenceHeroFire(unit, CfxAncientTurretPatch.DEPLOY_SILENCE_MS);
         var sweptHero:Number = CfxAncientTurretPatch.clearRecentHeroShots(CfxAncientTurretPatch.HERO_SWEEP_MS);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         CfxAncientTurretPatch.diagLog("deploy " + mode + " swept=" + sweptHero + " state=" + String(unit["状态"]));
         ref.state = "active";
         ref.activeStartFrame = frame;
@@ -1452,6 +1440,7 @@ class CfxAncientTurretPatch {
         ref.noTargetTicks = 0;
         // Deploy immediately (before the first tick) so the turret appears on the same frame.
         CfxAncientTurretPatch.syncTurretArt(ref, unit);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         ref.hoverLift = 0;
         ref.hoverAmp = 0;
         ref.hoverPhaseMs = 0;
@@ -1509,6 +1498,7 @@ class CfxAncientTurretPatch {
                 ref.hoverStartMs = getTimer();
                 ref.lastFxMs = -1;
                 CfxAncientTurretPatch.buildTurretFx(ref, unit);
+                if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
             }
         }
         ref.deployFrame = frame;
@@ -1518,8 +1508,6 @@ class CfxAncientTurretPatch {
         ref.hiddenGuns = [];
         // From this instant every 长枪 pose skin attached on the hero is hidden immediately
         // (the 空手 move/run/jump clips instantiate a fresh 主角肢体素材/长枪 every frame).
-        _root["__cfxAncientNoBackGunUnit"] = unit;
-        unit.__cfxAncientNoBackGun = true;
         // Drop straight into the pick-up/place action: switch the mode field silently (no
         // 攻击模式切换 stance animation), then play 拾取 while 攻击模式 is already 空手.
         // Close the hand-held fire gate and cancel any in-flight long-gun cadence before
@@ -1527,9 +1515,10 @@ class CfxAncientTurretPatch {
         // keep firing right at deploy time.
         CfxAncientTurretPatch.blockHandFire(ref, unit);
         CfxAncientTurretPatch.stopHandShooting(unit);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         var modeBefore:String = String(unit["攻击模式"]);
         if (modeBefore != "空手") CfxAncientTurretPatch.enterBareSilently(unit);
-        CfxAncientTurretPatch.ensureBareSkill(ref, unit);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         CfxAncientTurretPatch.hideHeldGun(ref, unit);
         try {
             if (typeof unit["状态改变"] == "function") {
@@ -1537,10 +1526,13 @@ class CfxAncientTurretPatch {
                 CfxAncientTurretPatch.diag("pickup direct frame=" + frame);
             }
         } catch (ePick:Error) {}
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         CfxAncientTurretPatch.hideHeldGun(ref, unit);
         CfxAncientTurretPatch.blockHandFire(ref, unit);
         CfxAncientTurretPatch.stopHandShooting(unit);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         var sweptLate:Number = CfxAncientTurretPatch.clearRecentHeroShots(160);
+        if (!CfxAncientTurretPatch.continueActivation(ref, token)) return false;
         if (sweptLate > 0) {
             CfxAncientTurretPatch.diagLog("deploy swept late=" + sweptLate);
         }
@@ -1553,71 +1545,62 @@ class CfxAncientTurretPatch {
         return true;
     }
 
-    static function cleanupVisual(ref:Object):Void {
-        var unit:MovieClip = ref["自机"];
+    static function cleanupVisual(ref:Object, restoreUnit:Boolean):Void {
+        var unit:MovieClip = ref.自机;
+        var activation:Object = ref.activation;
+        var binding:Object = ref.gunBinding;
         var fx:MovieClip = ref.fx;
-        if (fx != null) {
-            try { if (fx._parent != undefined) fx.removeMovieClip(); } catch (eFx:Error) {}
+        if (fx != null && fx.__cfxTurretOwner === activation) {
+            fx.__cfxLiveRef = null;
+            fx.onEnterFrame = null;
+            try { if (fx._parent != undefined) fx.removeMovieClip(); }
+            catch (fxError) { CfxAncientTurretPatch.diag("fx retirement failed"); }
         }
-        ref.fx = null;
-        var gw:MovieClip = _root["gameworld"];
-        if (gw != null) {
-            try {
-                var namedFx:MovieClip = gw["__cfxAncientTurretFx"];
-                if (namedFx != null && namedFx._parent != undefined) namedFx.removeMovieClip();
-            } catch (eFx2:Error) {}
-        }
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
         var art:MovieClip = ref.art;
-        if (art != null) {
-            if (art._parent != undefined) art.removeMovieClip();
+        if (art != null && art.__cfxTurretOwner === activation && art._parent != undefined) {
+            try { art.removeMovieClip(); }
+            catch (artError) { CfxAncientTurretPatch.diag("art retirement failed"); }
         }
-        ref.art = null;
-        ref.artParent = null;
-        ref.artBounds = null;
-        ref.hoverLift = 0;
-        ref.hoverAmp = 0;
-        ref.hoverBob = 0;
-        ref.fxParts = null;
-        ref.fxGeo = null;
-        ref.fxSparks = null;
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        ref.fx = ref.art = ref.artParent = ref.artBounds = null;
+        ref.fxParts = ref.fxGeo = ref.fxSparks = null;
+        ref.hoverLift = ref.hoverAmp = ref.hoverBob = ref.fxUnderH = ref.fxTopH = ref.groundY = 0;
         ref.artFace = 0;
-        ref.fxUnderH = 0;
-        ref.fxTopH = 0;
-        ref.groundY = 0;
         ref.lastFxMs = -1;
         ref.pickupPending = false;
-        if (unit != null) {
-            if (ref.blockedFire === true) {
-                var manRestore:Object = unit.man;
-                if (manRestore != null) {
-                    try { manRestore["射击许可标签"] = true; } catch (eFire2:Error) {}
-                }
+        if (restoreUnit && CfxAncientTurretPatch.ownsUnit(ref)) {
+            var man:Object = unit.man;
+            if (activation != null && man.__cfxAncientFireOwner === activation) {
+                man.__cfxAncientFireOwner = null;
+                man.射击许可标签 = true;
             }
-            ref.blockedFire = false;
-            if (unit.__cfxAncientNoBackGun === true) {
-                try { delete unit.__cfxAncientNoBackGun; } catch (eD:Error) {}
-            }
-            var noU:MovieClip = _root["__cfxAncientNoBackGunUnit"];
-            if (noU === unit) _root["__cfxAncientNoBackGunUnit"] = null;
-        }
-        CfxAncientTurretPatch.restoreHiddenGuns(ref);
-        if (unit != null) {
+            CfxAncientTurretPatch.restoreHiddenGuns(ref, true);
             CfxAncientTurretPatch.restoreSpreadTemplate(ref, unit);
-        }
+        } else CfxAncientTurretPatch.restoreHiddenGuns(ref, false);
+        ref.blockedFire = false;
     }
 
     static function endTurret(ref:Object, startCooldown:Boolean, message:String, forceBack:Boolean):Void {
+        if (!CfxAncientTurretPatch.isLive(ref)) { CfxAncientTurretPatch.dispose(ref, "invalid"); return; }
         var unit:MovieClip = ref["自机"];
+        var activation:Object = ref.activation;
         var wasOn:Boolean = ref.turretOn === true;
+        if (!wasOn || ref.ending === true) return;
+        ref.ending = true;
+        ref.turretOn = false;
+        CfxAncientTurretPatch.revokeControl(ref, true);
         // Drop every turret projectile still in the air first, so nothing keeps flying,
         // growing (联弹) or spawning during the recall portal animation.
         CfxAncientTurretPatch.clearShotBullets(ref);
+        if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
         ref.fireGuardUntilMs = 0;
         if (wasOn && forceBack == true && unit != null) {
             // Keep the hand gun silent through the recall portal and stance hand-back;
             // any shot attempt in this window is dropped at the final pipeline.
             CfxAncientTurretPatch.silenceHeroFire(unit, CfxAncientTurretPatch.RECALL_SILENCE_MS);
             var sweptEnd:Number = CfxAncientTurretPatch.clearRecentHeroShots(240);
+            if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
             CfxAncientTurretPatch.diagLog("end " + message + " swept=" + sweptEnd);
         }
         // F-key recall and timer expiry: a portal opens over the placed gun and swallows it.
@@ -1626,7 +1609,9 @@ class CfxAncientTurretPatch {
         var tpStyle:String = ref.ancientMode != null ? String(ref.ancientMode) : "chaos";
         if (recallTp) {
             CfxAncientTurretPatch.playRecallSounds();
+            if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
             var swallowedArt:MovieClip = CfxAncientTurretPatch.spawnRecallPortal(ref, tpStyle);
+            if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
             if (swallowedArt != null) {
                 ref.art = null;
                 ref.artParent = null;
@@ -1637,33 +1622,25 @@ class CfxAncientTurretPatch {
         ref.state = "idle";
         ref.reloadUntilFrame = 0;
         ref.fireAccMs = 0;
-        CfxAncientTurretPatch.cleanupVisual(ref);
-        if (unit == null) return;
-        CfxAncientTurretPatch.restoreBareSkill(ref, unit);
+        CfxAncientTurretPatch.cleanupVisual(ref, true);
+        if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
         if (unit.__weaponSkillUntilExit === ref) delete unit.__weaponSkillUntilExit;
         if (wasOn) {
             // Keep the held skill key latched so releasing/long-pressing F cannot re-deploy
             // without a fresh press after the recall.
             unit.__weaponSkillInputConsumed = true;
         }
-        if (wasOn && startCooldown == true) {
-            var cdMs:Number = ref.turretCooldownMs > 0 ? ref.turretCooldownMs : 10000;
-            ref.cooldownUntilMs = getTimer() + cdMs;
-            ref.cdCleared = false;
-            ref.cooldownUntilFrame = CfxAncientTurretPatch.currentFrame() + Math.max(1, Math.ceil(cdMs / CfxAncientTurretPatch.FRAME_MS));
-            if (ref["是否为主角"] == true) {
-                var cd:Object = CfxAncientTurretPatch.cooldownService();
-                if (cd != null && typeof cd.start == "function") {
-                    cd.start(cd.WEAPON_SKILL_KEY, cdMs);
-                }
-            }
-        }
+        if (wasOn && startCooldown == true && CfxAncientTurretPatch.ownsUnit(ref))
+            CfxAncientTurretPatch.commitCooldown(ref);
+        if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
         // Timer expiry / recall always hands the long gun back to the hero, whatever mode
         // they drifted into (空手, 手枪, 冷兵器 ...).
         if (wasOn && forceBack == true) {
             var backItem:Object = ref.item;
-            if (!CfxAncientTurretPatch.switchToLongGun(unit, backItem)) {
-                CfxAncientTurretPatch.queueBack(unit, backItem);
+            var switched:Boolean = CfxAncientTurretPatch.switchToLongGun(unit, backItem);
+            if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
+            if (!switched) {
+                CfxAncientTurretPatch.queueBack(ref);
             } else {
                 CfxAncientTurretPatch.startPostRecallGrace(unit, ref);
             }
@@ -1673,23 +1650,54 @@ class CfxAncientTurretPatch {
                 + CfxAncientTurretPatch.loadedRounds(unit, "长枪") + " cooldown=" + startCooldown
                 + " forceBack=" + forceBack + " modeNow=" + unit["攻击模式"]);
         }
+        ref.ending = false;
         CfxAncientTurretPatch.notify(ref, message);
     }
 
-    static function dispose(ref:Object):Void {
+    static function dispose(ref:Object, reason:String):Void {
         if (ref == null || ref.disposed === true) return;
-        if (ref.turretOn === true) {
-            var u0:MovieClip = ref["自机"];
-            var keepItem:Boolean = (u0 != null && u0[ref.ancientSlot] === ref.item);
-            CfxAncientTurretPatch.endTurret(ref, true, null, keepItem);
-        } else {
-            CfxAncientTurretPatch.cleanupVisual(ref);
-        }
+        var current:Boolean = CfxAncientTurretPatch.ownsUnit(ref);
+        var unit:MovieClip = ref.自机;
+        var binding:Object = ref.gunBinding;
+        var installed:Object = ref.ancientBinding;
+        var registry:Object = ref.ancientRegistry;
+        var activation:Object = ref.activation;
+        var unloadId:String = ref.unloadId;
+        var coordinatorIdentity:Object = ref.coordinatorIdentity;
+        // 明确装备 teardown 沿用防换装刷 CD；旧世界、卸载/失效只退资源。
+        var releaseLocal:Boolean = current && reason != "unload"
+            && unit._deInitialized !== true && unit.hp > 0
+            && ref.ancientWorld.__waveSpawnLedger.open !== false;
+        var normalTeardown:Boolean = releaseLocal && reason != "invalid";
+        var wasOn:Boolean = ref.turretOn === true;
         ref.disposed = true;
-        var unit:MovieClip = ref["自机"];
-        if (unit != null && unit.__ancientTurret != null && unit.__ancientTurret[ref.ancientSlot] === ref) {
-            delete unit.__ancientTurret[ref.ancientSlot];
-        }
+        ref.turretOn = false;
+        ref.state = "disposed";
+        ref.ending = false;
+        ref.unloadId = null;
+        if (reason != "unload" && unloadId != null && unit.__EC_uid__ === coordinatorIdentity)
+            try { org.flashNight.aven.Coordinator.EventCoordinator.removeEventListener(unit, "onUnload", unloadId); }
+            catch (unloadError) { CfxAncientTurretPatch.diag("unload listener retirement failed"); }
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        CfxAncientTurretPatch.revokeControl(ref);
+        ref.backPending = false;
+        ref.backActivation = ref.graceActivation = null;
+        ref.handGraceUntilMs = ref.silenceUntilMs = 0;
+        CfxAncientTurretPatch.clearShotBullets(ref);
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        CfxAncientTurretPatch.cleanupVisual(ref, releaseLocal);
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        // 切图可能早于部署键松开。占用归属于 ref，失效时也只清自己的占用，不改输入锁存。
+        CfxAncientTurretPatch.clearHeldSkill(unit, ref);
+        if (normalTeardown && wasOn && CfxAncientTurretPatch.ownsUnit(ref)) CfxAncientTurretPatch.commitCooldown(ref);
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        if (installed != null) CfxAncientTurretPatch.glb().retire(installed);
+        if (ref.gunBinding !== binding || ref.activation !== activation) return;
+        if (registry[ref.ancientSlot] === ref) delete registry[ref.ancientSlot];
+        ref.tmplOwner = null;
+        ref.tmplIdentity = null;
+        ref.activation = null;
+        ref.ancientBinding = ref.ancientWorld = ref.ancientDispatcher = ref.ancientRegistry = null;
     }
 
     // ------------------------------------------------------------------ turret visual
@@ -1711,7 +1719,7 @@ class CfxAncientTurretPatch {
         if (parent == null || dress == null || dress == "") return null;
         var art:MovieClip = null;
         try {
-            art = parent.attachMovie(dress, "__cfxAncientTurretArt", depth);
+            art = parent.attachMovie(dress, "__cfxAncientTurretArt" + (++CfxAncientTurretPatch._tpSeq), depth);
         } catch (e:Error) {
             art = null;
         }
@@ -1808,12 +1816,13 @@ class CfxAncientTurretPatch {
 
     static function syncTurretArt(ref:Object, unit:MovieClip):Void {
         if (unit == null) return;
+        var activation:Object = ref.activation;
         // The 空手/拾取 pose changes instantiate fresh man clips with 射击许可标签=true;
         // keep the hand-held fire gate shut while the turret is out.
         CfxAncientTurretPatch.blockHandFire(ref, unit);
         // make sure the dropped entity exists (hero man may have been swapped)
         var art:MovieClip = ref.art;
-        if (art != null && art._parent == undefined) {
+        if (art != null && (art._parent == undefined || art.__cfxTurretOwner !== activation)) {
             ref.art = null;
             art = null;
         }
@@ -1827,12 +1836,15 @@ class CfxAncientTurretPatch {
                     var depth:Number = 1;
                     try { depth = gw.getNextHighestDepth(); } catch (e1:Error) { depth = 9000; }
                     made = CfxAncientTurretPatch.attachTo(gw, dress, depth);
+                    if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
                 }
                 if (made == null && unit.man != null) {
                     made = CfxAncientTurretPatch.attachTo(unit.man, dress, 7999);
+                    if (!CfxAncientTurretPatch.continueActivation(ref, activation)) return;
                 }
                 if (made != null) {
                     ref.art = made;
+                    made.__cfxTurretOwner = ref.activation;
                     ref.artParent = made._parent;
                     ref.artScale = CfxAncientTurretPatch.heldWorldScale(unit, ref);
                     CfxAncientTurretPatch.placeArt(ref, unit);
@@ -1866,14 +1878,17 @@ class CfxAncientTurretPatch {
         } catch (eP:Error) {}
     }
 
-    static function noteHidden(list:Array, c:MovieClip):Void {
-        if (c == null) return;
-        if (c._visible !== false) c._visible = false;
-        var n:Number = list.length;
-        for (var i:Number = 0; i < n; i++) {
-            if (list[i] === c) return;
+    static function noteHidden(ref:Object, clip:MovieClip):Void {
+        if (clip == null || clip._parent == undefined) return;
+        var list:Array = ref.hiddenGuns;
+        for (var i:Number = list.length - 1; i >= 0; i--) {
+            var old:MovieClip = list[i];
+            if (old._parent == undefined || old.__cfxHiddenOwner !== ref.activation) list.splice(i, 1);
+            else if (old === clip) { clip._visible = false; return; }
         }
-        list.push(c);
+        clip.__cfxHiddenOwner = ref.activation;
+        clip._visible = false;
+        list.push(clip);
     }
 
     /**
@@ -1882,59 +1897,25 @@ class CfxAncientTurretPatch {
      * 枪-named holders that must be left alone (touching man["枪"] hid one of the short guns).
      */
     static function hideHeldGun(ref:Object, unit:MovieClip):Void {
-        if (ref == null || unit == null || ref.turretOn !== true) return;
-        if (String(unit["攻击模式"]) != "空手") return;
-        var list:Array = ref.hiddenGuns;
-        if (list == null) {
-            list = [];
-            ref.hiddenGuns = list;
-        }
-        var gw:MovieClip = _root["gameworld"];
-        var g:MovieClip = null;
-        try { g = unit["长枪_引用"]; } catch (e1:Error) { g = null; }
-        if (g != null) {
-            CfxAncientTurretPatch.noteHidden(list, g);
-            var p:MovieClip = null;
-            try { p = g._parent; } catch (e3:Error) { p = null; }
-            if (p != null && p !== unit && p !== unit.man && p !== _root && p !== gw) {
-                CfxAncientTurretPatch.noteHidden(list, p);
-            }
-        }
-        // Holders intercepted at 配置装扮 time (newly loaded pose clips): keep hidden, drop dead entries.
-        var arr:Array = CfxAncientTurretPatch._wrapHidden;
-        if (arr != null) {
-            for (var i:Number = arr.length - 1; i >= 0; i--) {
-                var c:MovieClip = arr[i];
-                if (c == null || c._parent == undefined) {
-                    arr.splice(i, 1);
-                    continue;
-                }
-                if (c._visible !== false) c._visible = false;
-            }
-        }
+        if (ref == null || unit == null || ref.turretOn !== true || unit.攻击模式 != "空手") return;
+        var gun:MovieClip = unit.长枪_引用;
+        CfxAncientTurretPatch.noteHidden(ref, gun);
+        var holder:MovieClip = gun._parent;
+        if (holder != null && holder !== unit && holder !== unit.man && holder !== _root && holder !== _root.gameworld)
+            CfxAncientTurretPatch.noteHidden(ref, holder);
     }
 
-    static function restoreHiddenGuns(ref:Object):Void {
-        var list:Array = ref != null ? ref.hiddenGuns : null;
-        if (list != null) {
-            for (var i:Number = 0; i < list.length; i++) {
-                var c:MovieClip = list[i];
-                if (c != null && c._parent != undefined) {
-                    try { c._visible = true; } catch (e1:Error) {}
-                }
+    static function restoreHiddenGuns(ref:Object, restore:Boolean):Void {
+        var list:Array = ref.hiddenGuns;
+        if (list == null) return;
+        for (var i:Number = list.length - 1; i >= 0; i--) {
+            var clip:MovieClip = list[i];
+            if (restore && clip._parent != undefined && clip.__cfxHiddenOwner === ref.activation) {
+                clip.__cfxHiddenOwner = null;
+                clip._visible = true;
             }
-            ref.hiddenGuns = [];
         }
-        var arr:Array = CfxAncientTurretPatch._wrapHidden;
-        if (arr != null) {
-            for (var j:Number = 0; j < arr.length; j++) {
-                var c2:MovieClip = arr[j];
-                if (c2 != null && c2._parent != undefined) {
-                    try { c2._visible = true; } catch (e2:Error) {}
-                }
-            }
-            CfxAncientTurretPatch._wrapHidden = [];
-        }
+        list.length = 0;
     }
 
     /**
@@ -2068,7 +2049,8 @@ class CfxAncientTurretPatch {
         // Gun body centre at its hover height; the portal is centred on the weapon.
         var cy:Number = gy - lift - h * 0.5;
         var art:MovieClip = ref.art;
-        if (art != null && art._parent == undefined) art = null;
+        var portalActivation:Object = ref.activation;
+        if (art != null && (art._parent == undefined || art.__cfxTurretOwner !== portalActivation)) art = null;
         var depth:Number = 55280;
         try {
             var nd:Number = Number(gw.getNextHighestDepth());
@@ -2169,6 +2151,7 @@ class CfxAncientTurretPatch {
         mc.onEnterFrame = function():Void {
             var d:Object = this["__portal"];
             if (d == null) return;
+            if (hasArt && art.__cfxTurretOwner !== portalActivation) hasArt = false;
             var el:Number = getTimer() - Number(d.t0);
             if (el < 0) el = 0;
             var durMs:Number = Number(d.dur);
@@ -2796,10 +2779,6 @@ class CfxAncientTurretPatch {
         if (ref == null || ref.art == null) return;
         var gw:MovieClip = _root["gameworld"];
         if (gw == null) return;
-        try {
-            var prev:MovieClip = gw["__cfxAncientTurretFx"];
-            if (prev != null && prev._parent !== undefined) prev.removeMovieClip();
-        } catch (e0:Error) {}
         var depth:Number = 55130;
         try {
             var nd:Number = Number(gw.getNextHighestDepth());
@@ -2814,7 +2793,7 @@ class CfxAncientTurretPatch {
         }
         var fx:MovieClip = null;
         try {
-            fx = gw.createEmptyMovieClip("__cfxAncientTurretFx", depth);
+            fx = gw.createEmptyMovieClip("__cfxAncientTurretFx" + (++CfxAncientTurretPatch._tpSeq), depth);
         } catch (e1:Error) {
             fx = null;
         }
@@ -2823,6 +2802,7 @@ class CfxAncientTurretPatch {
             return;
         }
         ref.fx = fx;
+        fx.__cfxTurretOwner = ref.activation;
         fx._x = Number(ref.fxGroundX);
         fx._y = Number(ref.fxGroundY);
         fx._alpha = 100;
@@ -2841,7 +2821,7 @@ class CfxAncientTurretPatch {
         fx["__cfxLiveRef"] = ref;
         fx.onEnterFrame = function():Void {
             var r:Object = this["__cfxLiveRef"];
-            if (r == null) return;
+            if (r == null || this.__cfxTurretOwner !== r.activation) return;
             CfxAncientTurretPatch.animateTurretFx(r);
         };
         CfxAncientTurretPatch.animateTurretFx(ref);
@@ -2855,12 +2835,13 @@ class CfxAncientTurretPatch {
         if (unit == null || unit.man == null) return;
         var tmpl:Object = unit.man["子弹属性"];
         if (tmpl == null) return;
-        if (ref.tmplOwner === unit.man && ref.tmplCaptured === true) return;
+        if (ref.tmplOwner === unit.man && ref.tmplIdentity === tmpl && ref.tmplCaptured === true) return;
         var s:Number = Number(tmpl["站立子弹散射度"]);
         var m:Number = Number(tmpl["移动子弹散射度"]);
         if (!isFinite(s)) s = Number(ref.baseDiffusion);
         if (!isFinite(m)) m = s;
         ref.tmplOwner = unit.man;
+        ref.tmplIdentity = tmpl;
         ref.tmplStand = s;
         ref.tmplMove = m;
         ref.tmplCaptured = true;
@@ -2875,7 +2856,7 @@ class CfxAncientTurretPatch {
             return;
         }
         var tmpl:Object = man["子弹属性"];
-        if (tmpl != null) {
+        if (tmpl != null && tmpl === ref.tmplIdentity) {
             tmpl["站立子弹散射度"] = ref.tmplStand;
             tmpl["移动子弹散射度"] = ref.tmplMove;
         }
@@ -2886,7 +2867,7 @@ class CfxAncientTurretPatch {
         if (!(ref.spreadDecayPerSec > 0)) return;
         if (unit == null || unit.man == null) return;
         CfxAncientTurretPatch.captureSpreadTemplate(ref, unit);
-        if (ref.tmplCaptured !== true || ref.tmplOwner !== unit.man) return;
+        if (ref.tmplCaptured !== true || ref.tmplOwner !== unit.man || ref.tmplIdentity !== unit.man.子弹属性) return;
         var tmpl:Object = unit.man["子弹属性"];
         if (tmpl == null) return;
         var base:Number = Number(ref.baseDiffusion);
@@ -2924,12 +2905,11 @@ class CfxAncientTurretPatch {
                 + " frame=" + frame + " state=" + unit["状态"] + " mode=" + unit["攻击模式"]);
         }
         if (ref.turretOn !== true) {
-            // Post-recall hand grace: keep the returning long gun silent for a beat so a
-            // held attack key cannot auto-fire it during the recall animation.
-            var graceUntil:Number = Number(ref.handGraceUntilMs);
-            if (graceUntil > 0 && getTimer() < graceUntil && unit.man != null) {
-                try { unit.man["射击许可标签"] = false; } catch (eGrace:Error) {}
-            }
+            var idleBinding:Object = ref.gunBinding;
+            var idleActivation:Object = ref.activation;
+            CfxAncientTurretPatch.flushBack(ref, unit);
+            if (ref.gunBinding !== idleBinding || !CfxAncientTurretPatch.continueActivation(ref, idleActivation)) return;
+            CfxAncientTurretPatch.enforcePostRecallGate(ref, unit);
             CfxAncientTurretPatch.updateSpread(ref, frame);
             if (String(unit["攻击模式"]) == "长枪") CfxAncientTurretPatch.applySpreadTemplate(ref, unit);
             return;
@@ -2968,7 +2948,6 @@ class CfxAncientTurretPatch {
 
         CfxAncientTurretPatch.syncTurretArt(ref, unit);
         CfxAncientTurretPatch.ensureFxDepth(ref);
-        CfxAncientTurretPatch.ensureBareSkill(ref, unit);
         CfxAncientTurretPatch.maybePickup(ref, unit);
         CfxAncientTurretPatch.hideHeldGun(ref, unit);
         CfxAncientTurretPatch.blockHandFire(ref, unit);

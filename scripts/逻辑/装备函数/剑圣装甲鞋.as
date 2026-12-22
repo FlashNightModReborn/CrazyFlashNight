@@ -129,6 +129,11 @@ _root.装备生命周期函数.剑圣装甲鞋初始化 = function(ref:Object, p
         ref, target.dispatcher, "WeaponSkill", weaponSkillHandler, ref)) {
         return org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController.FAILURE;
     }
+    // 保留旧回收信号下既有技能名过滤；本单不重定义一文字落雷的强化时机。
+    if (!_root.装备生命周期函数.剑圣套装登记事件(
+        ref, target.dispatcher, "TurretRecall", weaponSkillHandler, ref)) {
+        return org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController.FAILURE;
+    }
 
     // _root.发布消息("剑圣装甲鞋系统启动 - " + tier + " 速度倍率=" + speedMultiplier);
     return org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController.READY_STATIC;

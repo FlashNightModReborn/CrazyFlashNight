@@ -57,6 +57,8 @@ function runTrails(){
 }
 function productionFixture(){
  const f=trails(),{c,r,load,rt}=f;
+ // The production sender checks the melee hook before creating a bullet.
+ load('arki/unit/Action/Skill/BladeCombo');
  for(const p of ['arki/component/Damage/CritResolver','arki/bullet/BulletComponent/Init/BulletInitializer','arki/bullet/BulletComponent/Type/BulletTypeUtil','arki/bullet/BulletComponent/Type/BulletTypesetter','arki/bullet/BulletComponent/Lifecycle/BulletLifecycle','arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle','arki/bullet/BulletComponent/Lifecycle/PierceBulletProfile','arki/bullet/BulletComponent/Utils/ShootingAngleCalculator','arki/bullet/Factory/BulletFactory'])load(p);
  load('arki/bullet/BulletComponent/Loader/AttributeLoader');
  load('arki/bullet/BulletComponent/Lifecycle/UnitBulletLifecycle');

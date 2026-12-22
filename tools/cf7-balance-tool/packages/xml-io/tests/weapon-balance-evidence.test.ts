@@ -143,6 +143,52 @@ describe("weapon balance project evidence", () => {
     return { record, context };
   }
 
+  it("requires a published mapping, current shelf, fair price and no extra sources for zero-delta gold", () => {
+    withFixtureRepository((root) => {
+      const { record, context } = highPriceFixture(root);
+      const shelf = "data/shops/npcs/Pig.json#catalog.80";
+      writeJson(root, "data/shops/npcs/Pig.json", { schema: "npc-shop.v2", shopId: "Pig", catalog: { "80": "混沌使者" } });
+      record.itemName = context.itemName = "混沌使者";
+      record.category = 1.5;
+      context.itemPrice = 510000;
+      context.runtimeInputs.level = 55;
+      const gold = createRecord("acquisition.gold-standard", shelf);
+      record.auditRef = "weapon:混沌使者:data";
+      record.weightLayers = 0;
+      record.budgetBreakdown = gold.budgetBreakdown;
+      record.ruleRefs[0] = gold.ruleRefs[0]!;
+      const file = "tools/cf7-balance-tool/docs/weapon-balance-rulebook.md";
+      const key = "WBR-MAP-002;weapon:混沌使者:data;priceLayers=1;dpsDelta=0";
+      record.ruleRefs.push({ id: "WBR-MAP-001", target: "pricing.layerDomains", evidenceRef: shelf });
+      record.ruleRefs.find(r => r.id === "WBR-MAP-002")!.evidenceRef = file + "#" + key;
+      record.ruleRefs.find(r => r.id === "WBR-PL-003")!.evidenceRef = shelf;
+      const codes = () => validateWeaponBalanceEvidence(record.itemName, record,
+        buildWeaponAcquisitionIndex(root), context).issues.map(i => i.code);
+      expect(codes()).toContain("high_price_mapping_unverified");
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), "`" + key + "`");
+      expect(codes()).toEqual([]);
+      context.itemPrice = 100;
+      expect(codes()).toContain("high_price_outside_audit_band");
+      context.itemPrice = 510000;
+      const turret = path.join(root, "scripts/类定义/CfxAncientTurretPatch.as");
+      const sound = 'static var CHAOS:String = "混沌使者";\n' +
+        'return nm == CfxAncientTurretPatch.CHAOS || dr == "枪-长枪-混沌使者";\n';
+      fs.mkdirSync(path.dirname(turret), { recursive: true });
+      fs.writeFileSync(turret, sound);
+      expect(codes()).toEqual([]);
+      for (const grant of ['give("混沌使者");', 'give(CfxAncientTurretPatch.CHAOS);']) {
+        fs.writeFileSync(turret, sound + grant);
+        expect(codes()).toContain("high_price_unreviewed_acquisition");
+      }
+      fs.writeFileSync(turret, sound);
+      writeJson(root, "data/shops/npcs/Pig.json", { schema: "npc-shop.v2", shopId: "Pig", catalog: { "54": "混沌使者" } });
+      expect(codes()).toContain("high_price_gold_shop_mismatch");
+      writeJson(root, "data/tasks/reward.json", { rewards: [["混沌使者", 1]] });
+      expect(codes()).toContain("high_price_unreviewed_acquisition");
+    });
+  });
+
   it("confirms independent gold price mapping against current acquisition and price", () => {
     withFixtureRepository((root) => {
       const { record, context } = highPriceFixture(root);

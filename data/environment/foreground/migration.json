@@ -1,0 +1,666 @@
+{
+  "version": 1,
+  "pipeline": "map-foreground-v1",
+  "scope": "All foreground-role entries inside declared consumerSources, plus registered direct GameStage bindings discovered under data/stages and manifest assets; not a repository-wide migration approval.",
+  "generator": {
+    "textEol": "LF",
+    "sharp": "0.35.6",
+    "libvips": "8.18.8",
+    "librsvg": "2.63.4",
+    "sources": [
+      {
+        "path": "tools/map-foreground/build.cjs",
+        "sha256": "a6c790f6284b8b5b5819f2208b4e4d5b31f9223416ecc089ccf1f0e7481725ee"
+      },
+      {
+        "path": "tools/map-foreground/pipeline.cjs",
+        "sha256": "691ecda3d3721dfa94f01315e1939087f00df0a24433a5b12704a33849e2fc81"
+      },
+      {
+        "path": "tools/fontctl/lib/xml.js",
+        "sha256": "818c719200e6844d838639ba99c43f5a01823609dffcccd073d0bc8f289c9027"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "data/combat_visuals/screen_shake.v1.json",
+      "sha256": "605f84bf85d1a2e598b11f258bbec3f86a6d6b09f48116bc09014e1e3eb8a533",
+      "bytes": 2550
+    },
+    {
+      "path": "data/environment/foreground/source.json",
+      "sha256": "7439322fffbf09b06abfca6491b85a83b78e924dccf032c37eeca92c32873869",
+      "bytes": 7678
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-beacon.svg",
+      "sha256": "a5940e3b9d76175054a7541e311e97f9f6f9c9792eb5c4f0e438c0c1acdba3d0",
+      "bytes": 2171
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-colors.svg",
+      "sha256": "aeee4d63b0aba8321b3bd2cbce39acdefed19448485d1ca97bb4f37c886ce22b",
+      "bytes": 2190
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-span.svg",
+      "sha256": "6d5974cf6757f631a2dec6826968c46f1909b9e534373f473ce78414043a8c6c",
+      "bytes": 1716
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-wayfinding.svg",
+      "sha256": "18132528a6ab78a50adc85c8df503f4cf67b65e01093facd912ad8e1299c9b94",
+      "bytes": 4489
+    },
+    {
+      "path": "data/environment/foreground/sources/legacy-atlas.svg",
+      "sha256": "c87fc8b1faa75a1bac17278b85dea5569dd43cf3318b16d981dfad90819d97a4",
+      "bytes": 15470
+    },
+    {
+      "path": "data/environment/foreground/sources/legacy-layout.json",
+      "sha256": "11388887a01e118be25a6723ba8c9e0c1fee073221f54beae2e07fd073db4c0a",
+      "bytes": 3202
+    },
+    {
+      "path": "data/stages/books/cf6-sting.runtime.json",
+      "sha256": "50a726e099c15a4e5b7bede59b79bc0fbf9f990c82a214af472f823139f118bf",
+      "bytes": 234527
+    },
+    {
+      "path": "data/stages/books/cf6-type61.runtime.json",
+      "sha256": "01e66b69d92393a6f57bc7182be800ec06b9754f09c0b77f2f3749a6fbd92280",
+      "bytes": 595511
+    },
+    {
+      "path": "data/stages/副本任务/堕落城的骚动.xml",
+      "sha256": "1b18b2f18feb3f7d77bd5f41ce33695c668cf3f5bc73ebeff647f5a3f8eac44d",
+      "bytes": 54202
+    },
+    {
+      "path": "data/stages/地下2层/深入禁区.xml",
+      "sha256": "7b35dcac739248f7dba7cf9057c56cdd0f4ae780392c45ddb80a0a221dbb929f",
+      "bytes": 39612
+    },
+    {
+      "path": "data/stages/基地车库/大学城周边.xml",
+      "sha256": "9c127d014167853f5b2f54fea56bf5a5f5ef92ad854875a47f7f1dbe26f1380e",
+      "bytes": 51926
+    },
+    {
+      "path": "data/stages/基地车库/摇滚公园.xml",
+      "sha256": "45f42a5dc1876702b96856b65c4c3905dfea87f24f097aae818166c69e1bd2aa",
+      "bytes": 29458
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
+      "sha256": "f21a83bc8bb3cccfcde4b574428b983bd6a03142d94eeb79fda97f1dc40c1b09",
+      "bytes": 132649
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6地图/A10-R2/cf6-stage10-redraw-r2/parts/foreground-1884.svg",
+      "sha256": "e8d1bf6e602512d16363afd15da0a2007d0607aa5ceb101c02b527e791826ae9",
+      "bytes": 2441077
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sha256": "671894bd4d52b78ee8e29023e056f3a788a73a63134f53d4d3893dee91b6e39f",
+      "bytes": 4567
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sha256": "0a2e36ca59c285eacd7388ea7a1b0e450456e3f79942c84d58614eda58de9fe6",
+      "bytes": 4556
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sha256": "b23fb749cc9124c0b4fea54d1ab9b06f70579fa9cdddabba0f11376caf137a2b",
+      "bytes": 4556
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+      "sha256": "613beb43641d70ab2875dcfc4cbb25a9b833ab75a5a97e623da37e9cf0f59ca5",
+      "bytes": 1743625
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+      "sha256": "6f3033d8d67c82a1d4a830f0f3f8135856f60449832733e5104dbdfe364f2056",
+      "bytes": 1743625
+    }
+  ],
+  "atlas": {
+    "width": 2048,
+    "height": 1472,
+    "sha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
+    "rgbaBytes": 12058624,
+    "sprites": 31,
+    "legacyPngSha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467"
+  },
+  "roomConsumers": {
+    "sources": [
+      {
+        "stage": "堕落城的骚动",
+        "path": "data/stages/副本任务/堕落城的骚动.xml",
+        "subStages": 1
+      },
+      {
+        "stage": "深入禁区",
+        "path": "data/stages/地下2层/深入禁区.xml",
+        "subStages": 7
+      },
+      {
+        "stage": "大学城周边",
+        "path": "data/stages/基地车库/大学城周边.xml",
+        "subStages": 4
+      },
+      {
+        "stage": "摇滚公园",
+        "path": "data/stages/基地车库/摇滚公园.xml",
+        "subStages": 5
+      }
+    ],
+    "consumers": [
+      {
+        "stage": "堕落城的骚动",
+        "room": 0,
+        "url": "flashswf/backgrounds/gk15_5_BG.swf",
+        "profile": "riot",
+        "source": "data/stages/副本任务/堕落城的骚动.xml"
+      },
+      {
+        "stage": "深入禁区",
+        "room": 3,
+        "url": "flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf",
+        "profile": "overpass",
+        "source": "data/stages/地下2层/深入禁区.xml"
+      },
+      {
+        "stage": "大学城周边",
+        "room": 0,
+        "url": "flashswf/backgrounds/gk12_1_BG.swf",
+        "profile": "campus-checkpoint",
+        "source": "data/stages/基地车库/大学城周边.xml"
+      },
+      {
+        "stage": "摇滚公园",
+        "room": 4,
+        "url": "flashswf/backgrounds/gk15_5_BG.swf",
+        "profile": "concert",
+        "source": "data/stages/基地车库/摇滚公园.xml"
+      }
+    ]
+  },
+  "mounts": [
+    {
+      "profile": "campus-checkpoint",
+      "layer": 0,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 1,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 2,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 3,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 4,
+      "asset": "campus-beacon",
+      "anchors": [
+        53,
+        66,
+        78
+      ],
+      "margin": 16,
+      "worstTop": -29.625500000000013
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 5,
+      "asset": "campus-beacon",
+      "anchors": [
+        53,
+        66,
+        78
+      ],
+      "margin": 16,
+      "worstTop": -29.625500000000013
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 6,
+      "asset": "campus-wayfinding",
+      "anchors": [
+        38,
+        180
+      ],
+      "margin": 16,
+      "worstTop": -30.612880000000022
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 7,
+      "asset": "campus-colors",
+      "anchors": [
+        10,
+        16,
+        91,
+        95
+      ],
+      "margin": 16,
+      "worstTop": -44.76079999999999
+    }
+  ],
+  "assets": [
+    {
+      "id": "campus-beacon",
+      "source": "data/environment/foreground/sources/campus-beacon.svg",
+      "sourceSha256": "a5940e3b9d76175054a7541e311e97f9f6f9c9792eb5c4f0e438c0c1acdba3d0",
+      "viewBox": [
+        0,
+        -128,
+        144,
+        325
+      ],
+      "pixelsPerUnit": 1.35,
+      "pixelWidth": 195,
+      "pixelHeight": 439,
+      "pixelSha256": "2f84603f8da08dd9002abe0555ae83bf73540271b2d1f4efe9a80aac5ffd7ef7",
+      "pngSha256": "4a4d69210e9f01d1cc348634c749cb301ca16242d800b96f4c05b33b4f1fcadf",
+      "canonical": "campus-beacon",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-colors",
+      "source": "data/environment/foreground/sources/campus-colors.svg",
+      "sourceSha256": "aeee4d63b0aba8321b3bd2cbce39acdefed19448485d1ca97bb4f37c886ce22b",
+      "viewBox": [
+        0,
+        -104,
+        108,
+        320
+      ],
+      "pixelsPerUnit": 1.36,
+      "pixelWidth": 147,
+      "pixelHeight": 436,
+      "pixelSha256": "62026d93cff70106e0e5c800e3b883cda40351d74c7cd943ef9d5bdfb25f67c4",
+      "pngSha256": "9eb481b21360d3712eb4472e99b16aef1b7fb40be3fd1f166bfc874a5913b687",
+      "canonical": "campus-colors",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-span",
+      "source": "data/environment/foreground/sources/campus-span.svg",
+      "sourceSha256": "6d5974cf6757f631a2dec6826968c46f1909b9e534373f473ce78414043a8c6c",
+      "viewBox": [
+        0,
+        -110,
+        616,
+        242
+      ],
+      "pixelsPerUnit": 1.6,
+      "pixelWidth": 986,
+      "pixelHeight": 388,
+      "pixelSha256": "4ef483e1834f19744a24e915a0b3fd70a7a64dbb77ce376318dac5683c2cfcac",
+      "pngSha256": "26e5e200ec1aef0f5243fa73029ad2d17b8f9e29bc47e52681e7647eec124e78",
+      "canonical": "campus-span",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-wayfinding",
+      "source": "data/environment/foreground/sources/campus-wayfinding.svg",
+      "sourceSha256": "18132528a6ab78a50adc85c8df503f4cf67b65e01093facd912ad8e1299c9b94",
+      "viewBox": [
+        0,
+        -120,
+        230,
+        302
+      ],
+      "pixelsPerUnit": 1.45,
+      "pixelWidth": 334,
+      "pixelHeight": 438,
+      "pixelSha256": "5e6c6bbd2eb2f013158cb68f013838ce5c87195453b47ba86904e98807325e36",
+      "pngSha256": "d62c50170967850de362a63919aafe8a11b6b690f395480713ebcad74cfbd63c",
+      "canonical": "campus-wayfinding",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "cf6-chandelier",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
+      "sourceSha256": "f21a83bc8bb3cccfcde4b574428b983bd6a03142d94eeb79fda97f1dc40c1b09",
+      "contentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e",
+      "viewBox": [
+        111,
+        0.55,
+        1211.95,
+        178.75
+      ],
+      "pixelsPerUnit": 3,
+      "pixelWidth": 3636,
+      "pixelHeight": 537,
+      "pixelSha256": "1e34c7300ffdcc1f1cc12a457439bb1de214242d7d196547e892fb92be8d6e8d",
+      "pngSha256": "042b545b003a1cbdb3ff8ac3687e7ba9fe4c01054d924bb2d3e65d82db9a2f10",
+      "canonical": "cf6-chandelier",
+      "semantics": "retained-flash",
+      "output": "prepared/cf6-chandelier.png"
+    },
+    {
+      "id": "cf6-elevator-front",
+      "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A10-R2/cf6-stage10-redraw-r2/parts/foreground-1884.svg",
+      "sourceSha256": "e8d1bf6e602512d16363afd15da0a2007d0607aa5ceb101c02b527e791826ae9",
+      "contentSha256": "fb03f021f1c04e6aac8320af8d3a0b65ef1d675744c0beb115fa9ccb6833dda5",
+      "viewBox": [
+        -240,
+        -194,
+        480,
+        388
+      ],
+      "pixelsPerUnit": 3,
+      "pixelWidth": 1440,
+      "pixelHeight": 1164,
+      "pixelSha256": "433a6c9fe06a7844ca8971fca330be4829c6ea0380c2e64c0666ab8fe09a1aa2",
+      "pngSha256": "9be8e62fd0a9b550669c41ceec6f237480ffdb46ca5a2844fe5f25b13cfb5f6a",
+      "canonical": "cf6-elevator-front",
+      "semantics": "retained-flash",
+      "output": "prepared/cf6-elevator-front.png"
+    }
+  ],
+  "retained": [
+    {
+      "id": "cf6-chandeliers",
+      "asset": "cf6-chandelier",
+      "semantics": "fixed-occlusion",
+      "reason": "固定遮挡仍由 gameworld.效果 子树绘制。未证明 WGC 合成前后像素顺序等价；不隐藏、不跳过加载、不改变灯光锚点。",
+      "consumers": [
+        {
+          "route": "historical",
+          "map": "A03",
+          "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-sting.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        },
+        {
+          "route": "historical",
+          "map": "A04",
+          "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-sting.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        },
+        {
+          "route": "historical",
+          "map": "A05",
+          "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-sting.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        },
+        {
+          "route": "type61",
+          "map": "A03",
+          "url": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-type61.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        },
+        {
+          "route": "type61",
+          "map": "A04",
+          "url": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-type61.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        },
+        {
+          "route": "type61",
+          "map": "A05",
+          "url": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+          "x": 189.44,
+          "y": 0.9387,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-type61.runtime.json",
+          "width": 2068.3947,
+          "height": 305.0667,
+          "sourceDepth": 10
+        }
+      ],
+      "decision": "retain-flash",
+      "nativeActive": false,
+      "preparedAsset": "prepared/cf6-chandelier.png"
+    },
+    {
+      "id": "cf6-elevator-fronts",
+      "asset": "cf6-elevator-front",
+      "semantics": "fixed-occlusion",
+      "reason": "前框与 cabin、deadbody 双 tile 滚动层和窗口遮罩共同定义可见区；本轮缺少原生接管的像素顺序与失帧回退证据，保留原加载和帧驱动。",
+      "consumers": [
+        {
+          "route": "historical",
+          "map": "A10",
+          "url": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-sting.runtime.json",
+          "width": 819.2,
+          "height": 662.1867,
+          "sourceDepth": 10
+        },
+        {
+          "route": "historical",
+          "map": "A13",
+          "url": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-sting.runtime.json",
+          "width": 819.2,
+          "height": 662.1867,
+          "sourceDepth": 10
+        },
+        {
+          "route": "type61",
+          "map": "A10",
+          "url": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-type61.runtime.json",
+          "width": 819.2,
+          "height": 662.1867,
+          "sourceDepth": 10
+        },
+        {
+          "route": "type61",
+          "map": "A13",
+          "url": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+          "x": 103.168,
+          "y": 11.008,
+          "scale": 1.7066666666666668,
+          "parent": "gameworld.效果",
+          "source": "data/stages/books/cf6-type61.runtime.json",
+          "width": 819.2,
+          "height": 662.1867,
+          "sourceDepth": 10
+        }
+      ],
+      "decision": "retain-flash",
+      "nativeActive": false,
+      "preparedAsset": "prepared/cf6-elevator-front.png"
+    }
+  ],
+  "swfs": [
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+      "sha256": "671894bd4d52b78ee8e29023e056f3a788a73a63134f53d4d3893dee91b6e39f",
+      "contentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e",
+      "metadataTagsRemoved": 1
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+      "sha256": "0a2e36ca59c285eacd7388ea7a1b0e450456e3f79942c84d58614eda58de9fe6",
+      "contentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e",
+      "metadataTagsRemoved": 1
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A05_foreground.swf",
+      "sha256": "b23fb749cc9124c0b4fea54d1ab9b06f70579fa9cdddabba0f11376caf137a2b",
+      "contentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e",
+      "metadataTagsRemoved": 1
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+      "sha256": "613beb43641d70ab2875dcfc4cbb25a9b833ab75a5a97e623da37e9cf0f59ca5",
+      "contentSha256": "fb03f021f1c04e6aac8320af8d3a0b65ef1d675744c0beb115fa9ccb6833dda5",
+      "metadataTagsRemoved": 1
+    },
+    {
+      "path": "flashswf/backgrounds/cf6/CF6_A13_foreground.swf",
+      "sha256": "6f3033d8d67c82a1d4a830f0f3f8135856f60449832733e5104dbdfe364f2056",
+      "contentSha256": "fb03f021f1c04e6aac8320af8d3a0b65ef1d675744c0beb115fa9ccb6833dda5",
+      "metadataTagsRemoved": 1
+    }
+  ],
+  "swfContentGroups": [
+    {
+      "contentSha256": "ecf41e3d7c992eec54a1ce9c496a29362fac86ca3fee80c465de40a28402947e",
+      "paths": [
+        "flashswf/backgrounds/cf6/CF6_A03_foreground.swf",
+        "flashswf/backgrounds/cf6/CF6_A04_foreground.swf",
+        "flashswf/backgrounds/cf6/CF6_A05_foreground.swf"
+      ]
+    },
+    {
+      "contentSha256": "fb03f021f1c04e6aac8320af8d3a0b65ef1d675744c0beb115fa9ccb6833dda5",
+      "paths": [
+        "flashswf/backgrounds/cf6/CF6_A10_foreground.swf",
+        "flashswf/backgrounds/cf6/CF6_A13_foreground.swf"
+      ]
+    }
+  ],
+  "allowed": {
+    "semantics": [
+      "optional-decoration"
+    ],
+    "templates": [
+      "concert",
+      "riot",
+      "overpass",
+      "static"
+    ],
+    "exactFrameRequired": true,
+    "maxQuads": 512,
+    "maxAtlasDimension": 2048
+  },
+  "excluded": [
+    {
+      "id": "cf6-chandeliers",
+      "semantics": "fixed-occlusion",
+      "reason": "固定遮挡仍由 gameworld.效果 子树绘制。未证明 WGC 合成前后像素顺序等价；不隐藏、不跳过加载、不改变灯光锚点。",
+      "decision": "retain-flash"
+    },
+    {
+      "id": "cf6-elevator-fronts",
+      "semantics": "fixed-occlusion",
+      "reason": "前框与 cabin、deadbody 双 tile 滚动层和窗口遮罩共同定义可见区；本轮缺少原生接管的像素顺序与失帧回退证据，保留原加载和帧驱动。",
+      "decision": "retain-flash"
+    }
+  ],
+  "unverified": [
+    "Windows WGC exact-frame presentation",
+    "CS6/native Flash pixel equivalence",
+    "Occlusion against retained Flash pixels",
+    "Source-frame CPU and foreground GPU performance"
+  ],
+  "outputs": [
+    {
+      "path": "atlas.json",
+      "sha256": "d2164264448e32945d6cd094902a7ec3c604a75d13def434ac8c448af18bd5ea",
+      "bytes": 11937
+    },
+    {
+      "path": "atlas.png",
+      "sha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
+      "bytes": 505740
+    },
+    {
+      "path": "catalog.json",
+      "sha256": "b208fc502c8e814a0516e130b3f09689a2649dcca5bf1646b7db05f2f78891af",
+      "bytes": 2873
+    },
+    {
+      "path": "prepared/cf6-chandelier.png",
+      "sha256": "042b545b003a1cbdb3ff8ac3687e7ba9fe4c01054d924bb2d3e65d82db9a2f10",
+      "bytes": 491901
+    },
+    {
+      "path": "prepared/cf6-elevator-front.png",
+      "sha256": "9be8e62fd0a9b550669c41ceec6f237480ffdb46ca5a2844fe5f25b13cfb5f6a",
+      "bytes": 809336
+    }
+  ]
+}

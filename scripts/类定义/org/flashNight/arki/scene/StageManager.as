@@ -351,7 +351,7 @@ class org.flashNight.arki.scene.StageManager {
         delete gameworld.__mapForeground;
         if (!isWarlordAction && typeof basicInfo.Foreground == "string") {
             gameworld.__mapForeground = {profile:basicInfo.Foreground, stage:String(_root.当前关卡名),
-                room:currentStage, url:basicInfo.Background, wave:0, ended:false};
+                room:currentStage, url:basicInfo.Background, wave:0, started:0, ended:false};
             _global.ASSetPropFlags(gameworld, ["__mapForeground"], 1, false);
         }
         focusScope = org.flashNight.arki.hud.FocusTargetHudService.activateScope(gameworld, StageRunSession.getCurrentRunId(), currentStage);

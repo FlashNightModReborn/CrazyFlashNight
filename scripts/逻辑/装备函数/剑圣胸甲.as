@@ -326,6 +326,11 @@ _root.装备生命周期函数.剑圣胸甲初始化 = function(ref:Object, para
         ref, target.dispatcher, "WeaponSkill", weaponSkillHandler, ref)) {
         return org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController.FAILURE;
     }
+    // 炮塔回收原先经伪战技触发肩炮；保留现役联动，改用专属业务事件。
+    if (!_root.装备生命周期函数.剑圣套装登记事件(
+        ref, target.dispatcher, "TurretRecall", weaponSkillHandler, ref)) {
+        return org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController.FAILURE;
+    }
 
     var shoulderFireHandler:Function = function() {
         // 使用预解析的子弹配置，更新坐标

@@ -7,6 +7,7 @@ import org.flashNight.arki.hud.PlayerHudShieldProjection;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 import org.flashNight.arki.unit.Action.Input.EnemyActionRuntime;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
+import org.flashNight.arki.unit.Action.Skill.ContextControlService;
 import org.flashNight.arki.unit.Action.Skill.DrugInputService;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 import org.flashNight.arki.skill.SkillLoadoutService;
@@ -546,7 +547,7 @@ class org.flashNight.arki.hud.PlayerHudService {
     }
     private static function readCombat(unit:Object):Object {
         var mode:String = text(unit.攻击模式);
-        var skill:Object = unit.主动战技[unit.攻击模式];
+        var skill:Object = ContextControlService.resolve(unit, unit.攻击模式);
         // 同一特殊槽按装备阶段切换时，就绪的普通战技仍需显示 F 与冷却。
         if (mode == "长枪" && LongGunSubWeaponCore.hasSubweapon(unit)
                 && (skill == null || skill.isSubweaponControl === true)) mode = "长枪副武器";
@@ -912,7 +913,7 @@ class org.flashNight.arki.hud.PlayerHudService {
             }
         } else if (p.kind == "weapon") {
             var unit:Object = hero();
-            var skill:Object = unit.主动战技[unit.攻击模式];
+            var skill:Object = ContextControlService.resolve(unit, unit.攻击模式);
             if (skill != null && skill.isSubweaponControl !== true && weaponName(skill) == text(p.key)) {
                 NativeTooltipBridge.show({version:1, kind:"hud", mode:"weapon", data:{
                     name:weaponName(skill), cooldown:finiteValue(skill.冷却时间),
