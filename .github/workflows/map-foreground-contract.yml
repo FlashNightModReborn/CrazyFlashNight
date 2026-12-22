@@ -19,6 +19,7 @@ on:
       - 'scripts/类定义/org/flashNight/arki/scene/StageManager.as'
       - 'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
       - 'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge*.as'
+      - 'scripts/run-world-lighting-tests.ps1'
       - 'global.json'
       - '.github/workflows/map-foreground-contract.yml'
   workflow_dispatch:
@@ -72,6 +73,7 @@ jobs:
             /scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as
             /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as
             /scripts/类定义/org/flashNight/arki/weather/WorldLightingBridgeTest.as
+            /scripts/run-world-lighting-tests.ps1
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

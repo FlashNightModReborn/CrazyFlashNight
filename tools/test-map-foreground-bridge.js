@@ -40,6 +40,13 @@ check('changed AS2 keeps exactly one UTF-8 BOM',()=>{
     const b=fs.readFileSync(path.join(root,p));assert.equal(b.subarray(0,3).toString('hex'),'efbbbf');assert.notEqual(b.subarray(3,6).toString('hex'),'efbbbf');
   }
 });
+check('native runner expectation follows the straight-line AS2 suite assertions',()=>{
+  const suite=read('scripts/类定义/org/flashNight/arki/weather/WorldLightingBridgeTest.as');
+  const assertions=[...suite.matchAll(/^\s*check\(/gm)].length;
+  const runner=read('scripts/run-world-lighting-tests.ps1');
+  const matches=[...runner.matchAll(/WorldLightingBridgeTest Tests Passed: (\d+)/g)];
+  assert.ok(assertions>0);assert.equal(matches.length,1);assert.equal(Number(matches[0][1]),assertions);
+});
 check('unconfigured room retires previous cue',()=>{const s=environment();s.initialize();delete s.context.basicInfo.Foreground;s.initialize();assert.equal(s.world.__mapForeground,undefined);});
 check('new author profile needs no AS2 whitelist',()=>{const s=environment();s.initialize();assert.equal(s.world.__mapForeground.profile,'author-static');assert.equal(s.world.__mapForeground.started,0);});
 check('stage and zero-based room are captured separately from background',()=>{const s=environment();s.context.currentStage=4;s.initialize();const q=s.snapshot();assert.equal(q.stage,'演出甲');assert.equal(q.room,4);assert.equal(q.url,'gk15_5_BG.swf');});
