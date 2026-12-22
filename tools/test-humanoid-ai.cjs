@@ -699,9 +699,13 @@ const firingOnly = pulse("full", tiny, 0);
 assert(firingOnly.every(r => r[5] === true), "same-line target fire remains visible with no incoming bullets");
 assert(firingOnly.every(r => r[2] === false), "target fire alone does not request an emergency dodge");
 const defs = install(flagsSrc, ["definitionKey", "copyForUnit"], { length: (s) => s.length });
+const storyRoot = { 主角函数: {}, 技能缓存: {}, gameworld: {}, 控制目标: "player" };
+const story = install(read(unit + "behavior/StoryHumanoidBehavior"),
+  ["isStoryEnemy", "usesProbability", "presetKey", "chance", "retreatExpired"], { _root: storyRoot });
 const live = vm.createContext({
-  _root: { 主角函数: {}, 技能缓存: {} },
-  org: { flashNight: { arki: { merc: { ArenaSkillCache: defs } } } },
+  _root: storyRoot,
+  org: { flashNight: { arki: { merc: { ArenaSkillCache: defs },
+    unit: { UnitAI: { behavior: { StoryHumanoidBehavior: story } } } } } },
 });
 for (const [a, b] of [
   ["var 技能点数查找表:Array", "//用于实现可控的伪随机生成"],
@@ -724,6 +728,42 @@ assert(u1.length > 0 && u1[0] !== u2[0] && Number.isNaN(u2[0].上次使用时间
 spawn({ 刀: true }, 0.12);
 spawn({ 手枪: true }, 0.11);
 assert.equal(Object.keys(live._root.技能缓存).length, 3);
+// 枚举真实目录及所有受保护的入口，独立于同名和素材。
+const registry = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../data/units/units.json"), "utf8"));
+const storyUnits = registry.filter(u => u.spritename.startsWith("主角-"));
+const sceneActor = row => ({ 单位键: row.key, 单位编号: row.id, 名字: row.name, _stageHumanoidKey: row.key,
+  _parent: storyRoot.gameworld, _name: "stageEnemy", 是否为敌人: true, 操控编号: -1, 等级: 30, hp: 12, 刀: row.data.melee });
+assert.deepEqual(storyUnits.map(sceneActor).filter(story.usesProbability).map(u => u.单位编号), [271,295,303,305,306,307,349]);
+const example = sceneActor(registry.find(u => u.id === 271));
+for (const blocked of [{ 是否为敌人: false }, { _stageHumanoidKey: undefined }, { _stageHumanoidKey: "other" },
+  { 单位编号: 391 }, { NPC: true }, { 操控编号: 0 }, { _name: "player" }, { unitAIType: "None" },
+  { unitAIType: "Hero" }, { 是否为佣兵: true }, { 佣兵数据: {} }, { __mercArenaOpponent: true },
+  { _arenaRound: {} }, { _arenaCalibrationUnit: true }, { _arenaContext: {} }, { _parent: {} }]) {
+  const u = { ...example, ...blocked };
+  assert(!story.usesProbability(u) && story.presetKey(u) == null);
+}
+assert(!story.usesProbability({ ...example, _stageHumanoidKey: "", 单位键: undefined }));
+assert.equal(story.presetKey({ ...example, 等级: 50 }), null);
+assert.equal(story.chance(30, 50, true), 100);
+assert.equal(story.chance(30, 100, true), 60);
+assert.equal(story.chance(30, 100, false), 20);
+assert(!story.retreatExpired(example, 120, 119) && story.retreatExpired(example, 120, 120));
+assert(!story.retreatExpired({ ...example, 是否为佣兵: true }, 120, 2000));
+const presetLines = srcActor.split("\n").filter(l => l.startsWith('_root.技能缓存["尾上世莉架_'));
+assert.equal(presetLines.length, 18);
+vm.runInContext(presetLines.join("\n"), live);
+for (const level of [30, 40]) {
+  const first = spawn({ ...example, 等级: level }, 0);
+  assert.equal(first.length, 8);
+  assert.equal(first[7].技能名, "拔刀术");
+  first[0].上次使用时间 = 200;
+  const next = spawn({ ...example, 等级: level }, 0);
+  assert(Number.isNaN(next[0].上次使用时间) && next[0] !== first[0]);
+  assert.notDeepEqual(spawn({ ...example, 等级: level, 是否为敌人: false }, 0).map(s => s.技能名),
+    first.map(s => s.技能名));
+}
+console.log("PASS: story identity routing across " + storyUnits.length + " humanoids, two preset levels, independent cooldowns");
+
 console.log(
   "PASS: unmarked Hero, four pressure arms, cover fire, stale/unknown/control vetoes, cooldown isolation"
 );

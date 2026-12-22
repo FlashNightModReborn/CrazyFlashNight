@@ -7,6 +7,7 @@ import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.AIContext;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
+import org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheProvider;
 import org.flashNight.arki.merc.ArenaSkillCache;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
@@ -52,6 +53,7 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
         testHumanoidFire();
         testLocalQueries();
         testSharedDefinitions();
+        testStoryHumanoids();
         testMercEdge();
         benchmarkTrace();
         _root.AI调试模式 = oldDebug;
@@ -508,6 +510,129 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
         }
         t.removeMovieClip();
         u.removeMovieClip();
+    }
+
+    private static function testStoryHumanoids():Void {
+        var w:MovieClip = _root.createEmptyMovieClip("__storyAIProof", _root.getNextHighestDepth());
+        var u:MovieClip = w.createEmptyMovieClip("subject", 1);
+        var t:MovieClip = w.createEmptyMovieClip("player", 2);
+        var world = _root.gameworld;
+        var player = _root.控制目标;
+        var pause = _root.暂停;
+        var route = _root.技能路由;
+        var clock:Number = _root.帧计时器.当前帧数;
+        var cache:Object = TargetCacheManager;
+        var find:Function = cache.findValidEnemyForAI;
+        var behavior:StoryHumanoidBehavior;
+        try {
+            _root.gameworld = w;
+            _root.控制目标 = "player";
+            _root.暂停 = false;
+            cache.findValidEnemyForAI = function():Object { return t.hp > 0 ? t : null; };
+            _root.技能路由 = {技能标签跳转_旧:function(actor:MovieClip, skill:String):Void {
+                actor.技能名 = skill;
+                actor.状态 = "技能";
+            }};
+            u.单位键 = u._stageHumanoidKey = "通缉犯.尾上世莉架";
+            u.单位编号 = 271;
+            u.等级 = 30;
+            u.操控编号 = -1;
+            u.是否为敌人 = true;
+            u.思考标签 = true;
+            u.使用人形怪AI = true;
+            u.状态 = "兵器站立";
+            u.攻击模式 = "兵器";
+            u.刀 = "剑";
+            u.方向改变 = function(dir:String):Void { this.方向 = dir; };
+            u.dispatcher = {publish:function(event:String, a:MovieClip, target:MovieClip):Void {
+                a.攻击目标 = event == "aggroSet" ? target._name : "无";
+            }};
+            u.hp满血值 = t.hp满血值 = t.hp = 100;
+            u.mp = 100;
+            u.hp = 10;
+            u._x = 50;
+            t._x = 0;
+            u._y = t._y = u.Z轴坐标 = t.Z轴坐标 = 140;
+            t.是否为敌人 = false;
+            u.man = {};
+            u.已学技能表 = [];
+            check(StoryHumanoidBehavior.usesProbability(u)
+                && StoryHumanoidBehavior.presetKey(u) == "尾上世莉架_30", "enemy identity and exact preset");
+            u.是否为敌人 = false;
+            check(!StoryHumanoidBehavior.usesProbability(u) && StoryHumanoidBehavior.presetKey(u) == null, "friendly override");
+            u.是否为敌人 = true;
+            u.__mercArenaOpponent = true;
+            check(!StoryHumanoidBehavior.usesProbability(u) && !StoryHumanoidBehavior.retreatExpired(u, 100, 2000), "arena excluded");
+            delete u.__mercArenaOpponent;
+            check(!StoryHumanoidBehavior.retreatExpired(u, 120, 119)
+                && StoryHumanoidBehavior.retreatExpired(u, 120, 120)
+                && StoryHumanoidBehavior.retreatExpired(u, NaN, 2000), "low HP bounded retreat");
+            check(StoryHumanoidBehavior.chance(30, 0, true) == 100
+                && StoryHumanoidBehavior.chance(30, 50, true) == 100
+                && StoryHumanoidBehavior.chance(30, 150, true) == 60
+                && StoryHumanoidBehavior.chance(30, 150, false) == 20, "legacy chances");
+            _root.帧计时器.当前帧数 = 100;
+            var d:UnitAIData = new UnitAIData(u);
+            behavior = new StoryHumanoidBehavior(d);
+            behavior.activate();
+            behavior.onAction();
+            behavior.onAction();
+            check(behavior.getActiveStateName() == "StoryAttack" && d.target === t
+                && u.方向 == "左" && u.动作A && !u.动作B, "empty skill pool falls back to primary at x=0");
+            var s:Object = {技能名:"日字冲拳", 技能等级:10, 冷却:5, 距离min:0, 距离max:100, 消耗:15, 上次使用时间:NaN};
+            u.已学技能表 = [s];
+            _root.帧计时器.当前帧数 = 104;
+            behavior.onAction();
+            check(u.状态 == "兵器站立" && isNaN(s.上次使用时间), "no new roll after just four frames");
+            _root.帧计时器.当前帧数 = 112;
+            behavior.onAction();
+            check(!u.动作A && u.技能名 == s.技能名 && u.技能等级 == 10 && s.上次使用时间 >= 0, "skill routed once");
+            check(behavior.pickSkill(u, 50, s.上次使用时间 + 5000) == null
+                && behavior.pickSkill(u, 50, s.上次使用时间 + 5001) === s
+                && behavior.pickSkill(u, 101, s.上次使用时间 + 5001) == null, "distance and cooldown");
+            u.mp = 0;
+            check(behavior.pickSkill(u, 50, s.上次使用时间 + 5001) == null, "mana unavailable");
+            _root.帧计时器.当前帧数 = 140;
+            behavior.onAction();
+            check(!u.动作A && u.状态 == "技能", "animation lock");
+            u.状态 = "兵器站立";
+            u.man.换弹标签 = true;
+            behavior.onAction();
+            check(!u.动作A, "reload lock");
+            u.man.换弹标签 = false;
+            behavior.onAction();
+            check(u.动作A, "no valid skill falls through to attack");
+            _root.暂停 = true;
+            behavior.onAction();
+            check(!u.动作A && behavior.getActiveStateName() == "Sleeping", "pause releases attack");
+            _root.暂停 = false;
+            u.操控编号 = 0;
+            u.动作B = true;
+            behavior.onAction();
+            behavior.onAction();
+            check(u.动作B && !u.动作A, "manual input untouched");
+            u.操控编号 = -1;
+            t.hp = 0;
+            behavior.onAction();
+            check(!u.动作A && !u.动作B && d.target == null, "target loss releases input");
+            t.hp = 100;
+            _root.帧计时器.当前帧数 = 164;
+            behavior.onAction();
+            check(u.动作A && d.target === t, "reacquisition and attack");
+            u.hp = 0;
+            behavior.onAction();
+            check(!u.动作A && !u.动作B, "death releases input");
+            trace("Story humanoid: identity, probability, timing, lock and reentry");
+        } finally {
+            if (behavior != null) behavior.destroy();
+            cache.findValidEnemyForAI = find;
+            _root.帧计时器.当前帧数 = clock;
+            _root.技能路由 = route;
+            _root.gameworld = world;
+            _root.控制目标 = player;
+            _root.暂停 = pause;
+            w.removeMovieClip();
+        }
     }
 
     private static function testHumanoidFire():Void {
