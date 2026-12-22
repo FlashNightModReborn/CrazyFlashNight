@@ -1,0 +1,309 @@
+{
+  "boundaries": [
+    "All counts are fixed-commit source/configuration evidence, not runtime sessions.",
+    "Full authored map source sweep is separate from consumer-reachable symbol closure.",
+    "Dynamic callsite rows are text matches, not an executable call graph.",
+    "Unknown source, missing author authority and historical data defects are preserved.",
+    "Candidate lists are reviewed source rules, not future retained-cache configuration.",
+    "Prepared/candidate assets and optional decorations count as zero legacy takeovers."
+  ],
+  "comparison470": {
+    "addedBackgroundProjects": [
+      "flashswf/backgrounds/deep-zone/gk24_dz_1_BG/gk24_dz_1_BG.xfl",
+      "flashswf/backgrounds/deep-zone/gk24_dz_2_BG/gk24_dz_2_BG.xfl",
+      "flashswf/backgrounds/deep-zone/gk24_dz_3_BG/gk24_dz_3_BG.xfl",
+      "flashswf/backgrounds/deep-zone/gk24_dz_4_BG/gk24_dz_4_BG.xfl",
+      "flashswf/backgrounds/deep-zone/gk24_dz_5_BG/gk24_dz_5_BG.xfl",
+      "flashswf/backgrounds/deep-zone/gk24_sector24_BG/gk24_sector24_BG.xfl",
+      "flashswf/backgrounds/gk24_6_BG/gk24_6_BG.xfl"
+    ],
+    "changedInputs": 21,
+    "counts": {
+      "CF6ForegroundConsumers": {
+        "current": 10,
+        "delta": 0,
+        "old": 10
+      },
+      "authoredSceneObjects": {
+        "current": 768,
+        "delta": 2,
+        "old": 766
+      },
+      "backgroundFla": {
+        "current": 158,
+        "delta": 0,
+        "old": 158
+      },
+      "backgroundSources": {
+        "current": 250,
+        "delta": 7,
+        "old": 243
+      },
+      "backgroundXfl": {
+        "current": 92,
+        "delta": 7,
+        "old": 85
+      },
+      "exportedSceneSymbols": {
+        "current": 53,
+        "delta": 0,
+        "old": 53
+      },
+      "mapProductionTasks": {
+        "current": 68,
+        "delta": 0,
+        "old": 68
+      },
+      "sceneEnvironmentRows": {
+        "current": 53,
+        "delta": 0,
+        "old": 53
+      },
+      "sceneFla": {
+        "current": 33,
+        "delta": 0,
+        "old": 33
+      },
+      "sceneXfl": {
+        "current": 9,
+        "delta": 0,
+        "old": 9
+      },
+      "stageEnvironmentRows": {
+        "current": 292,
+        "delta": 6,
+        "old": 286
+      },
+      "stageXmlFiles": {
+        "current": 243,
+        "delta": 2,
+        "old": 241
+      },
+      "tableSkyboxEntries": {
+        "current": 44,
+        "delta": 4,
+        "old": 40
+      }
+    },
+    "oldInputsNotRead": 0,
+    "oldSourceCommit": "25f59930dd4bf4d4f9f88de7a7122c66638f04b8",
+    "sameInputs": 44419
+  },
+  "dynamicCoverage": {
+    "callsites": 2415,
+    "matchedSourceFiles": 467,
+    "readSources": 2956,
+    "trackedSources": 2956,
+    "unreadableSources": 0
+  },
+  "findingsByCode": {
+    "DUPLICATE_LIBRARY_NAME": 76,
+    "DUPLICATE_STAGE_FOLDER": 2,
+    "EDITOR_SOURCE_NOT_RESOLVED": 221,
+    "REGISTERED_STAGE_WITHOUT_XML": 1
+  },
+  "fullSourceSweep": {
+    "allAuthoredXmlExpected": 53655,
+    "allAuthoredXmlRead": 53655,
+    "backgroundSourceCount": 250,
+    "inspectionCounts": {
+      "read-complete": 292
+    },
+    "scene": {
+      "authoredObjects": 768,
+      "classifications": {
+        "WorldY": 2,
+        "fixed-Foreground": 4,
+        "interaction-or-unit": 268,
+        "unknown-authored-object": 450,
+        "world-sorting-script": 44
+      },
+      "explicitPolicies": 6,
+      "exportedSceneSymbols": 53,
+      "sceneEnvironmentResolved": 53,
+      "sceneFlaSources": 33,
+      "sceneXflRoots": 9
+    },
+    "sceneSourceCount": 42,
+    "scriptSignals": 5763,
+    "sourceFormatCounts": {
+      "xfl-xml": 101,
+      "zip-fla": 191
+    },
+    "trackedSourceProjects": 292
+  },
+  "generatorFiles": [
+    {
+      "path": "tools/map-foreground/inventory/audit.py",
+      "sha256": "9c0ded10023cca5ef02000a1a74dede254b72ab48269f4844d30930a9fe6f2db"
+    },
+    {
+      "path": "tools/map-foreground/inventory/provenance.json",
+      "sha256": "ba713ba181d62305344d4e30a200b9ee025ead24ddfb1c4ccf887a32dd27e2d7"
+    },
+    {
+      "path": "tools/map-foreground/inventory/source_sweep.py",
+      "sha256": "6012e879d9d49206a11ea66111c0449ac475f6627eb55a7b04d483ce5d408a7d"
+    },
+    {
+      "path": "tools/map-foreground/inventory/test_inventory.py",
+      "sha256": "b389c959dd685d243b193893104019aacbb7fb12f15c0c5a65ffca06393dacce"
+    }
+  ],
+  "linkageCoverage": {
+    "configuredConsumers": 70,
+    "distinctLinkageIdentifiers": 80,
+    "mainLibraryXmlExpected": 491,
+    "mainLibraryXmlRead": 491,
+    "notProven": "runtime import availability; external library closure; interaction execution",
+    "oneAuthoredBinding": 0,
+    "unreadable": []
+  },
+  "mapResourceCensus": {
+    "FLA": 191,
+    "SWF": 518,
+    "XFL": 101
+  },
+  "mapSwfNotConsumerResolved": 60,
+  "mapSwfRead": 458,
+  "report": {
+    "artifact": "inventory.json",
+    "bytes": 43046937,
+    "inputClosureSha256": "9793662dc8b9e2d40c81388a7a46ab06e4f7c2e105f00ff422558c5be8d18b25",
+    "sha256": "d281622639178bfb1216707504f540865e6839bc9043d2a8375c5283cbf20cfa"
+  },
+  "schema": "cf7-foreground-inventory-baseline-coverage.v1",
+  "scope": {
+    "invalidResourceUrls": 14,
+    "missingGitObjects": 0,
+    "missingObjectPolicy": "no network or lazy fetch; report unknown explicitly",
+    "readPaths": 48683,
+    "semantics": "registry reachability + static source closure; dynamic execution and player unlock state not inferred",
+    "trackedPaths": 126172,
+    "unreadablePaths": 14
+  },
+  "sourceCommit": "f636aa1d0af6e479d1ec9a8786e75f72ff9eb2e3",
+  "sourceStatusCounts": {
+    "historical-mixed": 204,
+    "unknown": 221,
+    "vector-closed": 91
+  },
+  "sourceTree": "48d44562bd792a2216fbefce44c464f5ef6de882",
+  "summary": {
+    "authoredSceneObjects": 768,
+    "candidateUnverified": 10,
+    "consumerKinds": {
+      "baked-background": 1074,
+      "cf6-layer": 112,
+      "configured-door": 10,
+      "configured-instance": 94,
+      "optional-decoration": 4,
+      "reviewed-scene-instance": 6,
+      "skybox-layer": 60
+    },
+    "consumerRecords": 1360,
+    "consumerRoomEdges": 1395,
+    "contentGroups": 490,
+    "decisions": {
+      "candidate-unverified": 10,
+      "optional-decoration": 4,
+      "retain": 1346
+    },
+    "editableSourceClosures": 516,
+    "environmentRecords": 345,
+    "errors": 0,
+    "optionalDecorationBindings": 4,
+    "preparedAssetsCountedAsTakenOver": 0,
+    "reachableRoomRecords": 1139,
+    "registeredStages": 221,
+    "resolvedConsumerRecords": 1360,
+    "retained": 1346,
+    "runtimeResourceFiles": 515,
+    "takenOverLegacyConsumers": 0,
+    "unknown": 0,
+    "unknownAuthoredSceneObjects": 450,
+    "unresolvedConsumerRecords": 0,
+    "warnings": 300
+  },
+  "unreadable": [
+    {
+      "gitBlob": null,
+      "path": "flashswf/avp1_2_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/avp1_3_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/avp1_5_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/avp1_7_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk12_5_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk19_1_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk19_2_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk19_3_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk19_4_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/gk19_5_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/nyxssd_1_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/nyxssd_2_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/nyxssd_3_BG.swf",
+      "status": "not-in-tree"
+    },
+    {
+      "gitBlob": null,
+      "path": "flashswf/斯巴达战场.swf",
+      "status": "not-in-tree"
+    }
+  ],
+  "validation": {
+    "fullRegenerationByteEquality": "passed: two fresh processes, same fixed commit, all regenerated bytes identical",
+    "runtimeAcceptance": false,
+    "selfContainedFixtures": 30,
+    "strictRunExitCodes": [
+      0,
+      0
+    ]
+  }
+}

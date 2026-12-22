@@ -4,6 +4,26 @@
 
 原生层当前只准入**可选装饰**。固定遮挡、WorldY 交错、交互和遮罩依赖仍由 Flash 保持原显示关系。WGC 已将原画面拍平，后叠纹理不能证明与保留的 Flash 像素顺序等价。精确帧身份、资源或配置失败时停用可选装饰；本工具不隐藏、卸载或跳过任何旧 Flash 层。
 
+## 存量清点与同层缓存候选（#545）
+
+存量固定遮挡另走默认关闭的 `StaticForegroundCache` 候选：只请求原实例的 `cacheAsBitmap`，保持父链、深度和唯一绘制实例。它不进入原生可选图集，也不代表已经通过 Windows／WGC 画质或性能验收。
+
+- [全仓清点](../../docs/issue-545-inventory.md)：`inventory/audit.py` 从指定完整 Git 提交读取真实消费者、XFL／FLA／SWF 和脚本；输出机器清单及不可读、未知项，准备件和候选不计接管。
+- [缓存配置与验证](cache/README.md)：`data/environment/foreground/retained-cache.json` 独立登记资源闭包和精确消费者；CF6 A03／A04／A05 与军阀固定沙袋共用运行时，WorldY 同图负例拒绝。
+- [复杂层裁决](../../docs/issue-545-complex-layer-decision.md)：保留 A10／A13 电梯、混合稿、遮罩与交错物件；记录全局后叠改变像素顺序的可复现反例和本机验收矩阵。
+
+```text
+node tools/map-foreground/cache/check.cjs --check
+node --test tools/map-foreground/cache/test.cjs tools/map-foreground/test-retained-order.cjs
+python3 -B -m unittest discover -s tools/map-foreground/inventory -p 'test_*.py' -v
+python3 tools/map-foreground/inventory/audit.py --root . --ref <完整提交SHA> --out tmp/issue545-inventory/inventory.json --strict
+python3 tools/map-foreground/inventory/audit.py --root . --ref <同一完整提交SHA> --check tmp/issue545-inventory/inventory.json --strict
+```
+
+缓存开关仅对 `cf7_agent_` 隔离存档前缀生效；具体开启、恢复和原生 focused runner 见缓存 README。默认关闭无配置加载、全场扫描或新计时器。首次安装须按合并后的 AS2 源重编三包；上述 Node／Python 通过不能替代 CS6、AVM1 和实机画面签收。
+
+#545 与 P0 并行时仅运行既有派生物的 `--check`，不执行本页面向完整美术批次的共享 `--write`，不覆盖 `atlas`、`catalog`、`migration` 或 `prepared`。
+
 ## 文件职责
 
 | 文件 | 所有者与用途 |
