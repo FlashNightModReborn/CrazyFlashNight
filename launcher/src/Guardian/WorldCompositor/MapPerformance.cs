@@ -79,35 +79,51 @@ internal sealed partial class MapPerformance
         return Count;
     }
 
+    // Both endpoints use the same transform as the object they attach to.
+    private void Suspension(float x,float top,float u,float bottom,float width)
+    {
+        float dx=u-x,dy=bottom-top;
+        if(dy<=0)return;
+        Sprite("cord",(x+u)*.5f,(top+bottom)*.5f,width,MathF.Sqrt(dx*dx+dy*dy)+2,
+            -MathF.Atan2(dx,dy));
+    }
+
     private void Overpass(float t)
     {
         float z=Math.Clamp(_zoom,.7f,1.25f);
-        for(int i=-2;i<=7;i++){
-            float x=X(225+i*352,1.5f),y=-11+Math.Clamp(_dy*.08f,-14,2);
-            float sway=1+.043f*Sin(3.14f*t+i*1.8f);
-            Sprite("wire",x-35*z,y+20*z,354*z,51*z*sway,-.07f);
-            Sprite("cable",x,y+42*z*sway,356*z,84*z*sway);
-            Sprite("spar",x-155*z,y+19*z,111*z,47*z,.024f);
-            y+=73*z*sway;
-            Sprite("grip",x,y,29*z,18*z);
-            float r=.14f*Sin(3.14f*t+2*i)+.045f*Sin(4.71f*t+i);
-            float len=(i%2==0?36:22)*z;
-            float dx=-len*Sin(r),dy=len*MathF.Cos(r);
-            Sprite("cord",x+dx*.5f,y+dy*.5f,6*z,len,r);
-            x+=dx;y+=dy;
+        // Advance by the actual on-screen pitch. An independently scaled wire
+        // used to end in midair when the camera reached the top of the map.
+        float pitch=352*1.5f*z,origin=X(225,1.5f);
+        int first=(int)MathF.Floor(-origin/pitch);
+        for(int j=0;j<6;j++){
+            int i=first+j;
+            float x=origin+i*pitch;
+            if(x+pitch*.5f+62<0 || x-pitch*.5f-62>1024)continue;
+            float y=-18-16*z+Math.Clamp(_dy*.045f,-8,0);
+            float sway=1+.028f*Sin(3.14f*t+i*1.8f);
+            float height=91*z*sway;
+            Sprite("wire",x,y+29*z,pitch+4,58*z);
+            Sprite("cable",x,y+height*.5f,pitch+4,height);
+            Sprite("spar",x-pitch*.5f,y+18*z,108*z,48*z);
+            y+=height*(73f/83f);
+            Sprite("grip",x,y,27*z,17*z);
+            float r=.098f*Sin(3.14f*t+2*i)+.032f*Sin(4.71f*t+i);
+            float len=(i%2==0?35:22)*z;
+            float u=x-len*Sin(r),v=y+len*MathF.Cos(r);
+            Suspension(x,y,u,v,5*z);
             if(i%2==0){
-                Sprite("lamp",x-19*z*Sin(r),y+19*z,34*z,44*z,r,1,0xffffff,.51f);
+                Sprite("lamp",u-19*z*Sin(r),v+19*z*MathF.Cos(r),32*z,42*z,r,1,0xffecce,.34f);
                 float power=MathF.Max(0,Sin(4*t+i*1.4f));
-                Sprite("glow",x-25*z*Sin(r),y+25*z,77*z,72*z,0,.18f+.74f*power*power,0xffffff,1);
+                Sprite("glow",u-25*z*Sin(r),v+25*z*MathF.Cos(r),64*z,60*z,0,.14f+.49f*power*power,0xffdfa4,1);
             }else{
-                float a=.49f+.20f*Sin(4*t+i)+.1f*Sin(10*t+i);
-                Sprite("grip",x,y,18*z,11*z,r);
-                Sprite("ribbon",x+18*z*MathF.Cos(a),y+18*z*Sin(a),39*z,10*z,a);
+                float a=.51f+.14f*Sin(4*t+i)+.06f*Sin(10*t+i);
+                Sprite("grip",u,v,18*z,11*z,r);
+                Sprite("ribbon",u+17*z*MathF.Cos(a),v+17*z*Sin(a),36*z,9*z,a,.9f,0xe7d8bd);
             }
         }
-        for(int i=0;i<16;i++){
-            float k=(t*.23f+Seed(i))%1;
-            Sprite("spark",((Seed(18+i)*1200+132*k+_dx*.17f+4096)%1152)-60,141-124*k,6,6,0,.64f*Sin(k*3.14f),0xffffff,1);
+        for(int i=0;i<5;i++){
+            float k=(t*.19f+Seed(i))%1;
+            Sprite("spark",((Seed(18+i)*1200+132*k+_dx*.17f+4096)%1152)-60,117-104*k,4,4,0,.36f*Sin(k*3.14f),0xffbb77,.6f);
         }
     }
 }

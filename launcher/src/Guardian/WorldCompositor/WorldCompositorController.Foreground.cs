@@ -134,7 +134,7 @@ internal sealed partial class WorldCompositorController
             if(_mapReports++==0)
                 LogManager.Log($"event=map_foreground_active scene={_mapScene} profile={cue.Profile} tick={_mapTick} count={count} epoch={frame.Epoch} frame={frame.Frame}");
             if(_mapDiagnostics && _mapReports%15==1 && _native.ReadMap(_mapStats))
-                LogManager.Log(FormattableString.Invariant($"event=map_foreground_sample scene={_mapScene} profile={cue.Profile} tick={_mapTick} count={count} frame={frame.Frame} level={level:F3} draws={_mapStats[0]} uploads={_mapStats[1]} samples={_mapStats[2]} visible={_mapStats[3]} gpuUs={_mapStats[4]} errors={_mapStats[5]}"));
+                LogManager.Log(FormattableString.Invariant($"event=map_foreground_sample scene={_mapScene} profile={cue.Profile} tick={_mapTick} count={count} frame={frame.Frame} level={level:F3} cameraX={x:F2} cameraY={y:F2} zoom={scale:F4} draws={_mapStats[0]} uploads={_mapStats[1]} samples={_mapStats[2]} visible={_mapStats[3]} gpuUs={_mapStats[4]} errors={_mapStats[5]}"));
         } catch(Exception ex) {
             // Never send optional art faults down the projectile failure path.
             _mapFailed=true;RetireMapPoseLocked(true);

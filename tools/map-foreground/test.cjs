@@ -327,3 +327,77 @@ test('shared XML parser preserves ASCII default and explicitly accepts Unicode s
   for (const bad of ['<root><2攻击力/></root>', '<root><！/></root>', '<root><攻击力:名字/></root>']) assert.throws(() => parseXml(bad, 'fixture', { allowUnicodeNames: true }));
   assert.equal(parseXml('<root><ordinary_name-2/></root>', 'fixture').children[0].name, 'ordinary_name-2');
 });
+
+test('reject embedded raster, namespaced image, CSS and feImage even in new retained art', () => {
+  for (const tag of ['<image href="data:image/png;base64,iVBORw0KGgo="/>',
+    '<ns0:image xlink:href="data:image/jpeg;base64,YWJj"/>', '<image href="#x"/>',
+    '<filter><feImage href="#x"/></filter>', '<style>.x {fill: url(data:image/png;base64,AA==)}</style>']) {
+    const svg = Buffer.from(`<svg viewBox="0 0 4 4">${tag}</svg>`);
+    for (const retained of [false, true]) assert.throws(() => svgInfo(svg, 'fixture', retained), expected('UNSUPPORTED_SVG'));
+  }
+});
+test('historical textured reference is offline only and cannot be silently replaced', () => {
+  const source = JSON.parse(fs.readFileSync(path.join(PROJECT, 'data/environment/foreground/source.json'), 'utf8'));
+  const asset = source.assets.find(a => a.id === 'cf6-elevator-front');
+  const raw = Buffer.from(fs.readFileSync(path.join(PROJECT, asset.source), 'utf8').replace(/\r\n/g, '\n'));
+  assert.throws(() => svgInfo(raw, asset.source), expected('UNSUPPORTED_SVG'));
+  assert.ok(svgInfo(raw, asset.source, true).viewBox);
+  assert.throws(() => svgInfo(Buffer.concat([raw, Buffer.from(' ')]), asset.source, true), expected('UNSUPPORTED_SVG'));
+});
+function suspended(f) {
+  write(f.root, 'data/combat_visuals/screen_shake.v1.json', { maxTotalOffsetStagePx: 14 });
+  f.source.assets.push({id:'cable',source:'anchor.svg',semantics:'optional-decoration',pixelsPerUnit:1,columns:4,topAnchors:[2,10]});
+  Object.assign(f.source.profiles[0].items[0], { asset:'cable', scale:1, y:-36, parallaxY:1.09 });
+  f.save();
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 12 24"><path fill="none" stroke="black" stroke-width="2" d="M2 -10V14M10 -10V14"/></svg>';
+  write(f.root, 'anchor.svg', svg);
+  return svg;
+}
+test('exposed top and transparent extensions are blocked at either hanging point', withFixture(async f => {
+  const svg=suspended(f), generate=()=>build({root:f.root,manifest:'source.json'});
+  const r=await generate();
+  assert.equal(r.migration.mounts[0].margin,16);
+  assert.ok(r.migration.mounts[0].worstTop<=-16);
+  for (const x of [2,10]) {
+    write(f.root,'anchor.svg',svg.replace(`M${x} -10`,`M${x} -4`));
+    await assert.rejects(generate(),expected('OPEN_MOUNT'));
+  }
+  write(f.root,'anchor.svg',svg);
+  f.source.profiles[0].items[0].y=75; f.save();
+  await assert.rejects(generate(),expected('EXPOSED_MOUNT'));
+}));
+test('use the shake setting and enforce both ends of the zoom interval', withFixture(async f => {
+  suspended(f);
+  const item=f.source.profiles[0].items[0], generate=()=>build({root:f.root,manifest:'source.json'});
+  item.y=-25;item.parallaxY=1;f.save();
+  await assert.rejects(generate(),expected('EXPOSED_MOUNT'));
+  item.y=-36;item.parallaxY=1.09;f.save();
+  write(f.root,'data/combat_visuals/screen_shake.v1.json',{maxTotalOffsetStagePx:48});
+  await assert.rejects(generate(),expected('EXPOSED_MOUNT'));
+  f.source.assets[0].columns=13;f.save();
+  await assert.rejects(generate(),expected('INVALID_NUMBER'));
+}));
+test('the accepted overhead profile keeps its mounts and has no cable seam across the map', async () => {
+  const r=await build({root:PROJECT});
+  const items=r.catalog.profiles.find(p=>p.id==='campus-checkpoint').items;
+  const span=items.filter(i=>i.sprite==='campus-span');
+  assert.ok(span.length>=2);
+  const mounts=r.migration.mounts.filter(m=>m.profile==='campus-checkpoint');
+  for(const item of items) {
+    const mount=mounts.find(m=>m.layer===item.layer);
+    assert.ok(mount && mount.anchors.length>=2 && mount.worstTop<=-mount.margin);
+  }
+  for(const z of [.8,1,1.25,1.5,2,3,5]) {
+    const x=(i,dx)=>512+(i.x*z+dx-512)*i.parallaxX;
+    const left=span[0],right=span.at(-1);
+    assert.ok(x(left,0)-left.width*z/2<=-16);
+    assert.ok(x(right,1024-1800*z)+right.width*z/2>=1040);
+    for(let i=1;i<span.length;i++) {
+      const a=span[i-1],b=span[i];
+      assert.equal(a.parallaxX,b.parallaxX);
+      assert.equal(a.parallaxY,b.parallaxY);
+      assert.equal(a.y,b.y);
+      assert.ok(x(b,0)-x(a,0)<=z*(a.width+b.width)/2);
+    }
+  }
+});

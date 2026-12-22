@@ -16,7 +16,7 @@
 | `prepared/*.png` | 保留 Flash 的存量资产离线准备件；不进入运行图集，不增加 GPU 常驻显存，不表示已经迁移 |
 | `migration.json` | 自动派生输入／生成器／输出 hash、真实消费者、去重组、允许与排除项、未验证项 |
 
-`build.cjs` 是 CLI，`pipeline.cjs` 是有界校验和派生实现。SVG 图元已从生成器源码移出。SVG 保留组、路径、内嵌原稿纹理及可编辑性；只对加载用派生物栅格化，不覆盖原稿。A03 和 A10 沿现役 CF6 SVG 真源，不从 SWF 重新描摹或另造一份编辑源。
+`build.cjs` 是 CLI，`pipeline.cjs` 是有界校验和派生实现。SVG 图元已从生成器源码移出。新前景只接收可编辑的纯矢量 SVG。栅格化仅用于自动派生的图集和离线对照，不得使用位图母版、截图描图或外链纹理。A03 和 A10 沿现役 CF6 SVG 真源，不从 SWF 重新描摹或另造一份编辑源。
 
 ## 重建、预览与批次
 
@@ -81,6 +81,14 @@ python tools/derive-stage-select-intel.py --check
 
 若使用新 SVG，另在 `assets` 中登记 `{id, source, pixelsPerUnit, semantics:"optional-decoration"}`，并将 static item 的 `asset` 指向它。普通装饰 SVG 放在 `data/environment/foreground/sources/`，`source` 填仓库相对路径。该目录和关卡 XML 已纳入 CI，无需逐图改工作流。图集按稳定 ID 顺序装配，完全相同的 RGBA 像素和尺寸共享一个矩形；语义不同的输入不互相升级所有权。旧 sheet 位于左上角，新增可选素材只能排在其后；需要时把 `atlas.height` 增到不超过 2048，超出预算明确失败。宽高最大 2048，不修改 GPU ABI 或默认扩大纹理上限。
 
+## 画面和悬挂件验收
+
+- 沿用原图的线宽、明度、色板和材质简化程度。保留视差和演出信号，减少非必要的强光、颗粒和覆盖面积。开关对照时需能看清人物、头顶信息、危险提示和原灯位。
+- 新素材拒绝内嵌 PNG、JPEG、SVG 的 `image` / `feImage` 元素、外链和活动内容。旧 A10/A13 混合稿只凭既有规范化内容摘要用于 `retained-flash` 离线核对。内容改变、借用相同字节作为装饰或往母版里加位图都会被拒绝。图集 PNG 只从矢量稿派生。
+- 从图外垂下的装饰，在 `assets` 对应项声明 `topAnchors`。数组每项为一条吊索距 SVG viewBox 左边界的源单位数。举例，大学城路牌两条吊带为 `[38,180]`。要同时延伸矢量路径、调整 viewBox 和放置坐标，不能只扩大透明边。可用 `columns`（1 到 32）切掉大块透明区域，切片数计入每套 512 个矩形的预算。
+- 对有声明的素材，生成器核对各吊点从首行开始的连续像素。取普通相机上界 `cameraY=0`，按 Host 的缩放上下限 0.2 和 5 计算顶边最大值，留出 `data/combat_visuals/screen_shake.v1.json` 的震屏幅度和 2 个舞台单位的滤波余量。报告保存在 `migration.json` 的 `mounts`。有自定义镜头偏移的房间要另验实际边界。
+- 新样板验收应包含四角、八向移动、最远和最近镜头、急停反向、暂停恢复及切图。记录实机原生画面，核对连续线缆的接头、吊点、屏幕边缘、视差和前后关系。几何检查不能替代实机遮挡检查。性能对照先固定相同 Flash 源分辨率，再独立测自动画质。不要把录屏轮计入开关性能差值。
+
 ## 坐标与语义合同
 
 - 源 item 的 `x/y` 表示 **SVG viewBox 裁切后的左上角世界坐标**，`scale` 是每个源单位对应的世界单位。工具解析 viewBox 宽高，再生成中心坐标与尺寸。viewBox 的原点留在迁移清单中，不能再从已适配的 holder 坐标减一次。
@@ -96,6 +104,7 @@ python tools/derive-stage-select-intel.py --check
 
 | 实际关卡 | 子关 | profile | 完整背景相对路径 |
 | --- | ---: | --- | --- |
+| 大学城周边 | 0 | campus-checkpoint（static） | `flashswf/backgrounds/gk12_1_BG.swf` |
 | 摇滚公园 | 4 | concert | `flashswf/backgrounds/gk15_5_BG.swf` |
 | 堕落城的骚动 | 0 | riot | `flashswf/backgrounds/gk15_5_BG.swf` |
 | 深入禁区 | 3 | overpass | `flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf` |
@@ -124,7 +133,7 @@ dotnet run --project launcher/tests/MapForeground.Portable/MapForeground.Portabl
 
 Host 无 Windows 依赖的目录、投影和真实模板逻辑由 `launcher/tests/MapForeground.Portable/` 下的项目验证；它不加载 D3D、WGC 或真实 Flash，不代签 Windows 集成。测试覆盖失败资源、未知配置、重复标识、层序、派生漂移、重复生成、暂停／转场／身份门的相应边界。
 
-实机继续回归三个样板、原始 92 式地图和未配置关卡，重点验证暂停恢复、地图切换、精确帧失配、缺图／坏目录回退、原生 HUD 可读性与灯光锚点。非战斗如没有可信画面身份，仍保留 Flash，不能为了显示装饰猜测邻帧。固定遮挡后续接管必须先证明顺序等价和可恢复交接；当前没有隐层握手，因此失败时不会出现旧层已消失的半接管状态。
+实机继续回归四个已配置房间、原始 92 式地图和未配置关卡，重点验证暂停恢复、地图切换、精确帧失配、缺图／坏目录回退、原生 HUD 可读性与灯光锚点。非战斗如没有可信画面身份，仍保留 Flash，不能为了显示装饰猜测邻帧。固定遮挡后续接管必须先证明顺序等价和可恢复交接；当前没有隐层握手，因此失败时不会出现旧层已消失的半接管状态。
 
 旧层收益在同一设备／输出档／同一场景分别测原版、同父容器同深度缓存、同层位图、原生候选和无前景；未证明收益超过重复噪声就保留旧层。无前景及缓存／原生实验只在隔离候选开展，不改真实存档。SVG 准备件与现役 Flash 转换器存在渐变／纹理实现差异，必须做真实像素对照，不能拿源尺寸和离线 hash 代替等价性结论。
 

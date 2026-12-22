@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "atlasSha256": "b6b317560f4ed262064ae579c9ce00db7487c148e9fedec0fe58c7ad3da1dc4c",
+  "atlasSha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
   "profiles": [
     {
       "id": "concert",
@@ -21,9 +21,9 @@
         {
           "sprite": "campus-span",
           "x": 256,
-          "y": 125,
+          "y": 86,
           "width": 616,
-          "height": 192,
+          "height": 242,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
           "layer": 0
@@ -31,9 +31,9 @@
         {
           "sprite": "campus-span",
           "x": 768,
-          "y": 125,
+          "y": 86,
           "width": 616,
-          "height": 192,
+          "height": 242,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
           "layer": 1
@@ -41,9 +41,9 @@
         {
           "sprite": "campus-span",
           "x": 1280,
-          "y": 125,
+          "y": 86,
           "width": 616,
-          "height": 192,
+          "height": 242,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
           "layer": 2
@@ -51,9 +51,9 @@
         {
           "sprite": "campus-span",
           "x": 1792,
-          "y": 125,
+          "y": 86,
           "width": 616,
-          "height": 192,
+          "height": 242,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
           "layer": 3
@@ -61,9 +61,9 @@
         {
           "sprite": "campus-beacon",
           "x": 311,
-          "y": 174.5,
-          "width": 144,
-          "height": 197,
+          "y": 105.25,
+          "width": 118.08,
+          "height": 266.5,
           "parallaxX": 1.23,
           "parallaxY": 1.09,
           "layer": 4
@@ -71,9 +71,9 @@
         {
           "sprite": "campus-beacon",
           "x": 1246,
-          "y": 175.5,
-          "width": 144,
-          "height": 197,
+          "y": 105.25,
+          "width": 118.08,
+          "height": 266.5,
           "parallaxX": 1.23,
           "parallaxY": 1.09,
           "layer": 5
@@ -81,9 +81,9 @@
         {
           "sprite": "campus-wayfinding",
           "x": 638,
-          "y": 166,
-          "width": 230,
-          "height": 182,
+          "y": 94.83999999999999,
+          "width": 193.2,
+          "height": 253.67999999999998,
           "parallaxX": 1.39,
           "parallaxY": 1.09,
           "layer": 6
@@ -91,9 +91,9 @@
         {
           "sprite": "campus-colors",
           "x": 1386,
-          "y": 175,
-          "width": 108,
-          "height": 216,
+          "y": 91.4,
+          "width": 85.32000000000001,
+          "height": 252.8,
           "parallaxX": 1.52,
           "parallaxY": 1.14,
           "layer": 7

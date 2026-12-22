@@ -10,6 +10,7 @@ on:
       - 'tools/fontctl/lib/xml.js'
       - 'tools/test-map-foreground-bridge.js'
       - 'data/environment/foreground/**'
+      - 'data/combat_visuals/screen_shake.v1.json'
       - 'data/stages/**'
       - 'flashswf/backgrounds/cf6/*_foreground.swf'
       - 'flashswf/arts/new/Codex素材源稿/CF6地图/**/parts/foreground-*.svg'
@@ -53,6 +54,7 @@ jobs:
             /tools/fontctl/lib/xml.js
             /tools/test-map-foreground-bridge.js
             /data/environment/foreground/
+            /data/combat_visuals/screen_shake.v1.json
             /data/stages/**/*.xml
             /data/stages/books/*.runtime.json
             /flashswf/backgrounds/cf6/*_foreground.swf

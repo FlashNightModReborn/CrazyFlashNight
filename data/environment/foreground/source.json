@@ -30,26 +30,49 @@
     {
       "id": "campus-span",
       "source": "data/environment/foreground/sources/campus-span.svg",
-      "pixelsPerUnit": 1.625,
-      "semantics": "optional-decoration"
+      "pixelsPerUnit": 1.6,
+      "semantics": "optional-decoration",
+      "columns": 22,
+      "topAnchors": [
+        1,
+        615
+      ]
     },
     {
       "id": "campus-beacon",
       "source": "data/environment/foreground/sources/campus-beacon.svg",
-      "pixelsPerUnit": 1.625,
-      "semantics": "optional-decoration"
+      "pixelsPerUnit": 1.35,
+      "semantics": "optional-decoration",
+      "columns": 7,
+      "topAnchors": [
+        53,
+        66,
+        78
+      ]
     },
     {
       "id": "campus-wayfinding",
       "source": "data/environment/foreground/sources/campus-wayfinding.svg",
-      "pixelsPerUnit": 2,
-      "semantics": "optional-decoration"
+      "pixelsPerUnit": 1.45,
+      "semantics": "optional-decoration",
+      "columns": 10,
+      "topAnchors": [
+        38,
+        180
+      ]
     },
     {
       "id": "campus-colors",
       "source": "data/environment/foreground/sources/campus-colors.svg",
-      "pixelsPerUnit": 2,
-      "semantics": "optional-decoration"
+      "pixelsPerUnit": 1.36,
+      "semantics": "optional-decoration",
+      "columns": 6,
+      "topAnchors": [
+        10,
+        16,
+        91,
+        95
+      ]
     }
   ],
   "profiles": [
@@ -71,8 +94,8 @@
       "items": [
         {
           "asset": "campus-span",
-          "x": -52,
-          "y": 29,
+          "x": -52.0,
+          "y": -35,
           "scale": 1,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
@@ -80,8 +103,8 @@
         },
         {
           "asset": "campus-span",
-          "x": 460,
-          "y": 29,
+          "x": 460.0,
+          "y": -35,
           "scale": 1,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
@@ -89,8 +112,8 @@
         },
         {
           "asset": "campus-span",
-          "x": 972,
-          "y": 29,
+          "x": 972.0,
+          "y": -35,
           "scale": 1,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
@@ -98,8 +121,8 @@
         },
         {
           "asset": "campus-span",
-          "x": 1484,
-          "y": 29,
+          "x": 1484.0,
+          "y": -35,
           "scale": 1,
           "parallaxX": 1.2,
           "parallaxY": 1.1,
@@ -107,36 +130,36 @@
         },
         {
           "asset": "campus-beacon",
-          "x": 239,
-          "y": 76,
-          "scale": 1,
+          "x": 251.96,
+          "y": -28,
+          "scale": 0.82,
           "parallaxX": 1.23,
           "parallaxY": 1.09,
           "layer": 4
         },
         {
           "asset": "campus-beacon",
-          "x": 1174,
-          "y": 77,
-          "scale": 1,
+          "x": 1186.96,
+          "y": -28,
+          "scale": 0.82,
           "parallaxX": 1.23,
           "parallaxY": 1.09,
           "layer": 5
         },
         {
           "asset": "campus-wayfinding",
-          "x": 523,
-          "y": 75,
-          "scale": 1,
+          "x": 541.4,
+          "y": -32,
+          "scale": 0.84,
           "parallaxX": 1.39,
           "parallaxY": 1.09,
           "layer": 6
         },
         {
           "asset": "campus-colors",
-          "x": 1332,
-          "y": 67,
-          "scale": 1,
+          "x": 1343.34,
+          "y": -35,
+          "scale": 0.79,
           "parallaxX": 1.52,
           "parallaxY": 1.14,
           "layer": 7

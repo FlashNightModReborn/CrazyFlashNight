@@ -269,6 +269,40 @@ internal static class Program
                 Draw(pose,cue with { Ended=true },200,0);
                 Check(Draw(pose,cue with { Ended=true },240,0).Length==0);
             }
+            // The camera can touch each boundary independently. Replay the native
+            // pose calculation at top, bottom and intermediate positions.
+            var overhead=JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"migration.json")))["mounts"].AsArray();
+            foreach(var room in JsonNode.Parse(source)["rooms"].AsArray()) {
+                var cue=new MapCue((string)room["profile"],(string)room["stage"],(int)room["room"],
+                    (string)room["url"],9,1,0,7,false);
+                var profile=catalog.Resolve(cue.Profile,cue.Stage,cue.Room,cue.Url,1);
+                var pose=new MapPerformance(pieces,catalog);
+                var mounts=overhead.Where(m=>(string)m["profile"]==cue.Profile).ToArray();
+                foreach(float z in new[]{.2f,.5f,.8f,1f,1.25f,1.5f,2f,3f,5f})
+                foreach(float pan in new[]{0,.25f,.5f,.75f,1})
+                foreach(float tilt in new[]{0,.5f,1}) {
+                    float x=Math.Min(0,1024-1800*z)*pan, y=Math.Min(0,576-800*z)*tilt;
+                    foreach(var mount in mounts) {
+                        var item=profile.Items.Single(item=>item.Layer==(int)mount["layer"]);
+                        var projected=item.Project(x,y,z);
+                        Check(projected.Y-projected.Height*.5f<=-(float)mount["margin"]+.01f);
+                    }
+                    int count=pose.Draw(cue,142,x,y,z,.75f);
+                    Check(count<=MapPerformance.Limit && pose.Quads.Take(16*count).All(float.IsFinite));
+                    if(profile.Template!="static")Check(count>0 && count<MapPerformance.Limit);
+                    if(profile.Template is "concert" or "riot") {
+                        var rail=pieces["truss"][0];
+                        float edge=0;
+                        for(int i=0;i<count*16;i+=16) {
+                            if(pose.Quads[i+8]!=rail.U || pose.Quads[i+9]!=rail.V)continue;
+                            Check(pose.Quads[i]-pose.Quads[i+2]/2<=edge+.01f);
+                            edge=Math.Max(edge,pose.Quads[i]+pose.Quads[i+2]/2);
+                        }
+                        Check(edge>=1024);
+                    }
+                }
+                Console.WriteLine($"PASS {profile.Template} camera sweep (135 poses, {mounts.Length} top mounts)");
+            }
             float[] Signals(MapCue first,MapCue next,float music=.4f) {
                 var pose=new MapPerformance(pieces,catalog);
                 Draw(pose,first,150,0);

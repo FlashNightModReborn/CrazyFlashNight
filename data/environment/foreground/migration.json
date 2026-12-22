@@ -14,7 +14,7 @@
       },
       {
         "path": "tools/map-foreground/pipeline.cjs",
-        "sha256": "17ef6bc1338ad0125f561c4a57d4f03eda89081c1ab2542a67a0158088ead4bb"
+        "sha256": "691ecda3d3721dfa94f01315e1939087f00df0a24433a5b12704a33849e2fc81"
       },
       {
         "path": "tools/fontctl/lib/xml.js",
@@ -24,29 +24,34 @@
   },
   "inputs": [
     {
+      "path": "data/combat_visuals/screen_shake.v1.json",
+      "sha256": "605f84bf85d1a2e598b11f258bbec3f86a6d6b09f48116bc09014e1e3eb8a533",
+      "bytes": 2550
+    },
+    {
       "path": "data/environment/foreground/source.json",
-      "sha256": "524605e6a48892ebbbf1e8ac98ced5e89913c0f35c4a93ea5cd9e18facfa4b54",
-      "bytes": 7301
+      "sha256": "7439322fffbf09b06abfca6491b85a83b78e924dccf032c37eeca92c32873869",
+      "bytes": 7678
     },
     {
       "path": "data/environment/foreground/sources/campus-beacon.svg",
-      "sha256": "36f7db87f134bc78956242f94471bf929b07d5edd812be2b27f9ec42135a6691",
-      "bytes": 2118
+      "sha256": "a5940e3b9d76175054a7541e311e97f9f6f9c9792eb5c4f0e438c0c1acdba3d0",
+      "bytes": 2171
     },
     {
       "path": "data/environment/foreground/sources/campus-colors.svg",
-      "sha256": "d1c41d350ee099d3a565ac90b2b85f61d443ae5d81ee4026215935c09e05b722",
-      "bytes": 2155
+      "sha256": "aeee4d63b0aba8321b3bd2cbce39acdefed19448485d1ca97bb4f37c886ce22b",
+      "bytes": 2190
     },
     {
       "path": "data/environment/foreground/sources/campus-span.svg",
-      "sha256": "3bfe8985d36a487352e54083558fff2d2cffbc021e7a4ef8bdade8d272516f5e",
-      "bytes": 1712
+      "sha256": "6d5974cf6757f631a2dec6826968c46f1909b9e534373f473ce78414043a8c6c",
+      "bytes": 1716
     },
     {
       "path": "data/environment/foreground/sources/campus-wayfinding.svg",
-      "sha256": "a30f646b28f42fcd49dc13dab44aec96e9943c5326d3f8f70df084c04e16d06a",
-      "bytes": 4480
+      "sha256": "18132528a6ab78a50adc85c8df503f4cf67b65e01093facd912ad8e1299c9b94",
+      "bytes": 4489
     },
     {
       "path": "data/environment/foreground/sources/legacy-atlas.svg",
@@ -127,7 +132,7 @@
   "atlas": {
     "width": 2048,
     "height": 1472,
-    "sha256": "b6b317560f4ed262064ae579c9ce00db7487c148e9fedec0fe58c7ad3da1dc4c",
+    "sha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
     "rgbaBytes": 12058624,
     "sprites": 31,
     "legacyPngSha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467"
@@ -186,76 +191,170 @@
       }
     ]
   },
+  "mounts": [
+    {
+      "profile": "campus-checkpoint",
+      "layer": 0,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 1,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 2,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 3,
+      "asset": "campus-span",
+      "anchors": [
+        1,
+        615
+      ],
+      "margin": 16,
+      "worstTop": -34.080000000000055
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 4,
+      "asset": "campus-beacon",
+      "anchors": [
+        53,
+        66,
+        78
+      ],
+      "margin": 16,
+      "worstTop": -29.625500000000013
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 5,
+      "asset": "campus-beacon",
+      "anchors": [
+        53,
+        66,
+        78
+      ],
+      "margin": 16,
+      "worstTop": -29.625500000000013
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 6,
+      "asset": "campus-wayfinding",
+      "anchors": [
+        38,
+        180
+      ],
+      "margin": 16,
+      "worstTop": -30.612880000000022
+    },
+    {
+      "profile": "campus-checkpoint",
+      "layer": 7,
+      "asset": "campus-colors",
+      "anchors": [
+        10,
+        16,
+        91,
+        95
+      ],
+      "margin": 16,
+      "worstTop": -44.76079999999999
+    }
+  ],
   "assets": [
     {
       "id": "campus-beacon",
       "source": "data/environment/foreground/sources/campus-beacon.svg",
-      "sourceSha256": "36f7db87f134bc78956242f94471bf929b07d5edd812be2b27f9ec42135a6691",
+      "sourceSha256": "a5940e3b9d76175054a7541e311e97f9f6f9c9792eb5c4f0e438c0c1acdba3d0",
       "viewBox": [
         0,
-        0,
+        -128,
         144,
-        197
+        325
       ],
-      "pixelsPerUnit": 1.625,
-      "pixelWidth": 234,
-      "pixelHeight": 321,
-      "pixelSha256": "dab121c80a59e9713bd38a96754cf1183868d2d5cc077028352ba839155372fa",
-      "pngSha256": "f5d59d4db1d92b1cac78daff975a5d9edff262936a81f374b65dc0589649a7ae",
+      "pixelsPerUnit": 1.35,
+      "pixelWidth": 195,
+      "pixelHeight": 439,
+      "pixelSha256": "2f84603f8da08dd9002abe0555ae83bf73540271b2d1f4efe9a80aac5ffd7ef7",
+      "pngSha256": "4a4d69210e9f01d1cc348634c749cb301ca16242d800b96f4c05b33b4f1fcadf",
       "canonical": "campus-beacon",
       "semantics": "optional-decoration"
     },
     {
       "id": "campus-colors",
       "source": "data/environment/foreground/sources/campus-colors.svg",
-      "sourceSha256": "d1c41d350ee099d3a565ac90b2b85f61d443ae5d81ee4026215935c09e05b722",
+      "sourceSha256": "aeee4d63b0aba8321b3bd2cbce39acdefed19448485d1ca97bb4f37c886ce22b",
       "viewBox": [
         0,
-        0,
+        -104,
         108,
-        216
+        320
       ],
-      "pixelsPerUnit": 2,
-      "pixelWidth": 216,
-      "pixelHeight": 432,
-      "pixelSha256": "40c6725d230dc4304347386b860a74120a37593fbed156bec440f55a0255b138",
-      "pngSha256": "79759ec499caf601c709052089e447da9d0252c4be770af21b109080cd5567ad",
+      "pixelsPerUnit": 1.36,
+      "pixelWidth": 147,
+      "pixelHeight": 436,
+      "pixelSha256": "62026d93cff70106e0e5c800e3b883cda40351d74c7cd943ef9d5bdfb25f67c4",
+      "pngSha256": "9eb481b21360d3712eb4472e99b16aef1b7fb40be3fd1f166bfc874a5913b687",
       "canonical": "campus-colors",
       "semantics": "optional-decoration"
     },
     {
       "id": "campus-span",
       "source": "data/environment/foreground/sources/campus-span.svg",
-      "sourceSha256": "3bfe8985d36a487352e54083558fff2d2cffbc021e7a4ef8bdade8d272516f5e",
+      "sourceSha256": "6d5974cf6757f631a2dec6826968c46f1909b9e534373f473ce78414043a8c6c",
       "viewBox": [
         0,
-        -60,
+        -110,
         616,
-        192
+        242
       ],
-      "pixelsPerUnit": 1.625,
-      "pixelWidth": 1001,
-      "pixelHeight": 312,
-      "pixelSha256": "4bbb18006a8dd22640ea70ecf883d42335f2a3cd0c518e58611817d3f5d3b48c",
-      "pngSha256": "21f562f68b4eee3de856ce7de9978910b183b2c0060d3bd601f484b077d77f1c",
+      "pixelsPerUnit": 1.6,
+      "pixelWidth": 986,
+      "pixelHeight": 388,
+      "pixelSha256": "4ef483e1834f19744a24e915a0b3fd70a7a64dbb77ce376318dac5683c2cfcac",
+      "pngSha256": "26e5e200ec1aef0f5243fa73029ad2d17b8f9e29bc47e52681e7647eec124e78",
       "canonical": "campus-span",
       "semantics": "optional-decoration"
     },
     {
       "id": "campus-wayfinding",
       "source": "data/environment/foreground/sources/campus-wayfinding.svg",
-      "sourceSha256": "a30f646b28f42fcd49dc13dab44aec96e9943c5326d3f8f70df084c04e16d06a",
+      "sourceSha256": "18132528a6ab78a50adc85c8df503f4cf67b65e01093facd912ad8e1299c9b94",
       "viewBox": [
         0,
-        0,
+        -120,
         230,
-        182
+        302
       ],
-      "pixelsPerUnit": 2,
-      "pixelWidth": 460,
-      "pixelHeight": 364,
-      "pixelSha256": "9ccfa705eab043d9359438ee5efffc3f94e52a266fe843da9f2bafe701053448",
-      "pngSha256": "152a8fd7d0d0e3d6dfc0bd818b5cef606e6410ee1c9c6ad871be7a05c817939c",
+      "pixelsPerUnit": 1.45,
+      "pixelWidth": 334,
+      "pixelHeight": 438,
+      "pixelSha256": "5e6c6bbd2eb2f013158cb68f013838ce5c87195453b47ba86904e98807325e36",
+      "pngSha256": "d62c50170967850de362a63919aafe8a11b6b690f395480713ebcad74cfbd63c",
       "canonical": "campus-wayfinding",
       "semantics": "optional-decoration"
     },
@@ -540,18 +639,18 @@
   "outputs": [
     {
       "path": "atlas.json",
-      "sha256": "05b03ff85f358c2764f12cbe58cff3ebe93e50c4baaf65f9b9aef34f72eb2e25",
-      "bytes": 8751
+      "sha256": "d2164264448e32945d6cd094902a7ec3c604a75d13def434ac8c448af18bd5ea",
+      "bytes": 11937
     },
     {
       "path": "atlas.png",
-      "sha256": "b6b317560f4ed262064ae579c9ce00db7487c148e9fedec0fe58c7ad3da1dc4c",
-      "bytes": 519068
+      "sha256": "d32808a62d6364b9239d70c728130c6bacd31362b9a7dc48ad86da8031742290",
+      "bytes": 505740
     },
     {
       "path": "catalog.json",
-      "sha256": "0587c56ba44a9734ccc5aa7e465ef4ec7de529925a67701c70be24b473753417",
-      "bytes": 2817
+      "sha256": "b208fc502c8e814a0516e130b3f09689a2649dcca5bf1646b7db05f2f78891af",
+      "bytes": 2873
     },
     {
       "path": "prepared/cf6-chandelier.png",

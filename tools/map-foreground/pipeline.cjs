@@ -75,13 +75,19 @@ function readJson(root, rel, inputs) {
   try { return JSON.parse(readInput(root, rel, inputs).toString('utf8').replace(/^\uFEFF/, '')); }
   catch (error) { if (error instanceof ForegroundError) throw error; bad('INVALID_JSON', `${rel}: ${error.message}`); }
 }
-function svgInfo(bytes, at) {
+// The historical lift frame has an embedded texture. Only these exact canonical
+// source bytes are admitted for offline comparison, never for a drawable sprite.
+const RETAINED_MIXED_SHA = 'e8d1bf6e602512d16363afd15da0a2007d0607aa5ceb101c02b527e791826ae9';
+function svgInfo(bytes, at, retained = false) {
   const text = bytes.toString('utf8');
-  if (/<!DOCTYPE|<!ENTITY|<\s*(?:script|foreignObject)\b|\bon\w+\s*=|@import/i.test(text)) bad('UNSUPPORTED_SVG', `${at}: active/external content`);
+  const mixed = retained && hash(bytes) === RETAINED_MIXED_SHA;
+  if (/<!DOCTYPE|<!ENTITY|<\s*(?:[^\s<>:]+:)?(?:script|foreignObject)\b|\bon\w+\s*=|@import/i.test(text)) bad('UNSUPPORTED_SVG', `${at}: active/external content`);
   for (const m of text.matchAll(/(?:\b(?:xlink:)?href\s*=\s*["'])([^"']*)["']/gi)) {
-    if (!m[1].startsWith('#') && !/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=\s]+$/.test(m[1])) bad('UNSUPPORTED_SVG', `${at}: external href`);
+    if (!m[1].startsWith('#') && (!mixed || !/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=\s]+$/.test(m[1]))) bad('UNSUPPORTED_SVG', `${at}: external href`);
   }
   for (const m of text.matchAll(/url\(\s*([^)]+)\)/gi)) if (!/^['"]?#[A-Za-z0-9_.:-]+['"]?$/.test(m[1])) bad('UNSUPPORTED_SVG', `${at}: external url`);
+  if (!mixed && /<\s*(?:[^\s<>:]+:)?(?:image|feImage)\b|data\s*:\s*image\s*\/|<\?xml-stylesheet\b/i.test(text))
+    bad('UNSUPPORTED_SVG', `${at}: author vector paths, not embedded or linked pictures`);
   const tag = text.match(/<svg\b[^>]*>/i);
   if (!tag) bad('INVALID_SVG', at);
   const vb = tag[0].match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
@@ -106,12 +112,18 @@ function validateSource(source) {
   arr(source.assets, 0, 512, 'assets');
   for (const [i, a] of source.assets.entries()) {
     const at = `assets[${i}]`;
-    obj(a, ['id', 'source', 'pixelsPerUnit', 'semantics'], ['reason', 'contentSha256'], at);
+    obj(a, ['id', 'source', 'pixelsPerUnit', 'semantics'], ['reason', 'contentSha256', 'topAnchors', 'columns'], at);
     id(a.id, `${at}.id`); relative(a.source, `${at}.source`);
     if (!a.source.toLowerCase().endsWith('.svg')) bad('LOCAL_EXPORT_REQUIRED', `${a.source}: this build consumes SVG only; keep the native editor source and establish a separately verified local export chain. No general XFL/FLA/SWF exporter is implemented in this batch`);
     number(a.pixelsPerUnit, 0.25, 8, `${at}.pixelsPerUnit`);
     if (!['optional-decoration', 'retained-flash'].includes(a.semantics)) bad('UNSUPPORTED_SEMANTICS', `${at}.semantics`);
+    if (a.columns !== undefined) number(a.columns, 1, 32, `${at}.columns`, true);
+    if (a.topAnchors !== undefined) {
+      arr(a.topAnchors, 1, 32, `${at}.topAnchors`);
+      unique(a.topAnchors, x => x, `${at}.topAnchors`);
+    }
     if (a.semantics === 'retained-flash') {
+      if (a.columns !== undefined || a.topAnchors !== undefined) bad('UNSUPPORTED_SEMANTICS', at);
       if (typeof a.contentSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(a.contentSha256)) bad('INVALID_CONTENT_DIGEST', at);
     } else if (a.contentSha256 !== undefined) bad('UNKNOWN_FIELD', `${at}.contentSha256`);
     if (a.reason !== undefined) string(a.reason, 2048, `${at}.reason`);
@@ -281,6 +293,33 @@ function slices(rgba, stride, box, columns) {
   }
   return result;
 }
+// Anchor positions are offsets from the SVG viewBox left, in source units.
+// Check the actual rasterized strands. Transparent padding cannot fix a short wire.
+function checkMountPixels(asset, viewBox, rgba, width, height) {
+  const density = width / viewBox[2];
+  for (const x of asset.topAnchors) {
+    number(x, 0, viewBox[2], `${asset.id}.topAnchors`);
+    const center = Math.round(x * density), radius = Math.max(1, Math.ceil(1.5 * density));
+    let left = Math.max(0, center - radius), right = Math.min(width - 1, center + radius);
+    for (let row = 0; row < Math.min(height, Math.ceil(asset.pixelsPerUnit * 16)); row++) {
+      let first = width, last = -1;
+      for (let i = left; i <= right; i++) {
+        if (rgba[(row * width + i) * 4 + 3] < 64) continue;
+        first = Math.min(first, i); last = i;
+      }
+      if (last < 0) bad('OPEN_MOUNT', `${asset.id}: no continuous strand at x=${x}, row=${row}`);
+      left = Math.max(0, first - 1); right = Math.min(width - 1, last + 1);
+    }
+  }
+}
+function checkMountPosition(item, y, height, margin) {
+  // MapForegroundItem.Project is affine in zoom and cameraY. HorizontalScroller
+  // clamps ordinary map cameraY <= 0. Its maximum and both zoom limits suffice.
+  const top = zoom => 288 + (y * zoom - 288) * item.parallaxY - height * zoom / 2;
+  const worst = Math.max(top(.2), top(5));
+  if (worst > -margin) bad('EXPOSED_MOUNT', `${item.asset} layer ${item.layer}: upper edge ${worst.toFixed(2)}, expected <= -${margin} stage units`);
+  return worst;
+}
 function validateLayout(layout, width, height) {
   obj(layout, ['version', 'pixelsPerUnit', 'width', 'height', 'sprites'], [], 'legacyLayout');
   if (layout.version !== 1) bad('UNSUPPORTED_VERSION', 'legacyLayout.version');
@@ -303,6 +342,10 @@ async function build({ root, manifest = 'data/environment/foreground/source.json
   const inputs = new Map();
   const source = validateSource(readJson(root, manifest, inputs));
   const roomConsumers = verifyRooms(root, source, inputs);
+  const mounts = [];
+  const margin = source.assets.some(a => a.topAnchors)
+    ? number(readJson(root, 'data/combat_visuals/screen_shake.v1.json', inputs).maxTotalOffsetStagePx, 0, 64, 'shake') + 2
+    : 0;
   const { width, height } = source.atlas;
   const legacyBytes = readInput(root, source.atlas.legacySvg, inputs); svgInfo(legacyBytes, source.atlas.legacySvg);
   const layout = readJson(root, source.atlas.legacyLayout, inputs); validateLayout(layout, width, height);
@@ -319,12 +362,14 @@ async function build({ root, manifest = 'data/environment/foreground/source.json
   let shelfX = 3, shelfY = layout.height + 3, rowHeight = 0;
   for (const asset of [...source.assets].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
     if (geometry.has(asset.id)) bad('DUPLICATE_ID', `asset shadows legacy sprite: ${asset.id}`);
-    const bytes = readInput(root, asset.source, inputs), info = svgInfo(bytes, asset.source);
+    const bytes = readInput(root, asset.source, inputs), info = svgInfo(bytes, asset.source, asset.semantics === 'retained-flash');
     const pixelWidth = Math.ceil(info.viewBox[2] * asset.pixelsPerUnit), pixelHeight = Math.ceil(info.viewBox[3] * asset.pixelsPerUnit);
     if (pixelWidth > 8192 || pixelHeight > 8192 || pixelWidth * pixelHeight > 16 * 1024 * 1024) bad('ASSET_BUDGET', asset.id);
     const png = await sharp(bytes).resize(pixelWidth, pixelHeight, { fit: 'fill' }).png({ compressionLevel: 9 }).toBuffer();
     const rgba = await sharp(png).ensureAlpha().raw().toBuffer();
     if (!rgba.some((n, i) => i % 4 === 3 && n)) bad('EMPTY_SPRITE', asset.id);
+    if (asset.columns > pixelWidth) bad('INVALID_NUMBER', `${asset.id}.columns exceeds raster width`);
+    if (asset.topAnchors) checkMountPixels(asset, info.viewBox, rgba, pixelWidth, pixelHeight);
     const pixelSha256 = hash(Buffer.concat([Buffer.from(`${pixelWidth},${pixelHeight}:`), rgba]));
     // Semantics is part of the dedup key: a retained layer must never become active via an alias.
     const key = `${asset.semantics}:${pixelSha256}`;
@@ -341,9 +386,11 @@ async function build({ root, manifest = 'data/environment/foreground/source.json
       } else { canonical.output = `prepared/${asset.id}.png`; outputs.set(canonical.output, png); }
     }
     if (asset.semantics === 'optional-decoration') {
-      sprites[asset.id] = { box: canonical.box, slices: [[0, 0, pixelWidth, pixelHeight]] };
+      const cuts = asset.columns ? slices(rgba, pixelWidth, [0, 0, pixelWidth, pixelHeight], asset.columns)
+        : [[0, 0, pixelWidth, pixelHeight]];
+      sprites[asset.id] = { box: canonical.box, slices: cuts };
     } else output = canonical.output;
-    geometry.set(asset.id, { width: info.viewBox[2], height: info.viewBox[3], semantics: asset.semantics });
+    geometry.set(asset.id, { width: info.viewBox[2], height: info.viewBox[3], semantics: asset.semantics, anchors: asset.topAnchors });
     assets.push({ id: asset.id, source: asset.source, sourceSha256: hash(bytes), ...(asset.contentSha256 ? { contentSha256: asset.contentSha256 } : {}), viewBox: info.viewBox, pixelsPerUnit: asset.pixelsPerUnit, pixelWidth, pixelHeight, pixelSha256, pngSha256: hash(png), canonical: canonical.id, semantics: asset.semantics, ...(output ? { output } : {}) });
   }
   let atlasPng;
@@ -374,6 +421,10 @@ async function build({ root, manifest = 'data/environment/foreground/source.json
       const width = g.width * item.scale, height = g.height * item.scale, x = item.x + width / 2, y = item.y + height / 2;
       number(width, 0.001, 1600, `${profile.id}.width`); number(height, 0.001, 1600, `${profile.id}.height`);
       number(x, -1000000, 1000000, `${profile.id}.x`); number(y, -1000000, 1000000, `${profile.id}.y`);
+      if (g.anchors) {
+        const worstTop = checkMountPosition(item, y, height, margin);
+        mounts.push({ profile: profile.id, layer: item.layer, asset: item.asset, anchors: g.anchors, margin, worstTop });
+      }
       quads += sprites[item.asset].slices.length;
       return { sprite: item.asset, x, y, width, height, parallaxX: item.parallaxX, parallaxY: item.parallaxY, layer: item.layer };
     });
@@ -419,7 +470,7 @@ async function build({ root, manifest = 'data/environment/foreground/source.json
     generator: { textEol: 'LF', sharp: sharp.versions.sharp, libvips: sharp.versions.vips, librsvg: sharp.versions.rsvg, sources: ['tools/map-foreground/build.cjs', 'tools/map-foreground/pipeline.cjs', 'tools/fontctl/lib/xml.js'].map(file => ({ path: file, sha256: hash(canonicalBytes(path.resolve(__dirname, '../..', file))) })) },
     inputs: [...inputs.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0),
     atlas: { width, height, sha256: atlasSha256, rgbaBytes: width * height * 4, sprites: Object.keys(sprites).length, legacyPngSha256: hash(legacyPng) },
-    roomConsumers, assets, retained, swfs: [...swfs.values()], swfContentGroups: [...sourceGroups].map(([contentSha256, paths]) => ({ contentSha256, paths })),
+    roomConsumers, mounts, assets, retained, swfs: [...swfs.values()], swfContentGroups: [...sourceGroups].map(([contentSha256, paths]) => ({ contentSha256, paths })),
     allowed: { semantics: ['optional-decoration'], templates: [...TEMPLATES], exactFrameRequired: true, maxQuads: 512, maxAtlasDimension: MAX_ATLAS },
     excluded: retained.map(r => ({ id: r.id, semantics: r.semantics, reason: r.reason, decision: r.decision })),
     unverified: ['Windows WGC exact-frame presentation', 'CS6/native Flash pixel equivalence', 'Occlusion against retained Flash pixels', 'Source-frame CPU and foreground GPU performance'],
