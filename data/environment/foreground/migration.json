@@ -25,8 +25,28 @@
   "inputs": [
     {
       "path": "data/environment/foreground/source.json",
-      "sha256": "c94cb0c833b6f36c2aaa5439697c67846bec907143c63b2df36acaa6035c56f1",
-      "bytes": 4896
+      "sha256": "524605e6a48892ebbbf1e8ac98ced5e89913c0f35c4a93ea5cd9e18facfa4b54",
+      "bytes": 7301
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-beacon.svg",
+      "sha256": "36f7db87f134bc78956242f94471bf929b07d5edd812be2b27f9ec42135a6691",
+      "bytes": 2118
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-colors.svg",
+      "sha256": "d1c41d350ee099d3a565ac90b2b85f61d443ae5d81ee4026215935c09e05b722",
+      "bytes": 2155
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-span.svg",
+      "sha256": "3bfe8985d36a487352e54083558fff2d2cffbc021e7a4ef8bdade8d272516f5e",
+      "bytes": 1712
+    },
+    {
+      "path": "data/environment/foreground/sources/campus-wayfinding.svg",
+      "sha256": "a30f646b28f42fcd49dc13dab44aec96e9943c5326d3f8f70df084c04e16d06a",
+      "bytes": 4480
     },
     {
       "path": "data/environment/foreground/sources/legacy-atlas.svg",
@@ -57,6 +77,11 @@
       "path": "data/stages/地下2层/深入禁区.xml",
       "sha256": "7b35dcac739248f7dba7cf9057c56cdd0f4ae780392c45ddb80a0a221dbb929f",
       "bytes": 39612
+    },
+    {
+      "path": "data/stages/基地车库/大学城周边.xml",
+      "sha256": "9c127d014167853f5b2f54fea56bf5a5f5ef92ad854875a47f7f1dbe26f1380e",
+      "bytes": 51926
     },
     {
       "path": "data/stages/基地车库/摇滚公园.xml",
@@ -101,10 +126,10 @@
   ],
   "atlas": {
     "width": 2048,
-    "height": 1024,
-    "sha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467",
-    "rgbaBytes": 8388608,
-    "sprites": 27,
+    "height": 1472,
+    "sha256": "b6b317560f4ed262064ae579c9ce00db7487c148e9fedec0fe58c7ad3da1dc4c",
+    "rgbaBytes": 12058624,
+    "sprites": 31,
     "legacyPngSha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467"
   },
   "roomConsumers": {
@@ -118,6 +143,11 @@
         "stage": "深入禁区",
         "path": "data/stages/地下2层/深入禁区.xml",
         "subStages": 7
+      },
+      {
+        "stage": "大学城周边",
+        "path": "data/stages/基地车库/大学城周边.xml",
+        "subStages": 4
       },
       {
         "stage": "摇滚公园",
@@ -141,6 +171,13 @@
         "source": "data/stages/地下2层/深入禁区.xml"
       },
       {
+        "stage": "大学城周边",
+        "room": 0,
+        "url": "flashswf/backgrounds/gk12_1_BG.swf",
+        "profile": "campus-checkpoint",
+        "source": "data/stages/基地车库/大学城周边.xml"
+      },
+      {
         "stage": "摇滚公园",
         "room": 4,
         "url": "flashswf/backgrounds/gk15_5_BG.swf",
@@ -150,6 +187,78 @@
     ]
   },
   "assets": [
+    {
+      "id": "campus-beacon",
+      "source": "data/environment/foreground/sources/campus-beacon.svg",
+      "sourceSha256": "36f7db87f134bc78956242f94471bf929b07d5edd812be2b27f9ec42135a6691",
+      "viewBox": [
+        0,
+        0,
+        144,
+        197
+      ],
+      "pixelsPerUnit": 1.625,
+      "pixelWidth": 234,
+      "pixelHeight": 321,
+      "pixelSha256": "dab121c80a59e9713bd38a96754cf1183868d2d5cc077028352ba839155372fa",
+      "pngSha256": "f5d59d4db1d92b1cac78daff975a5d9edff262936a81f374b65dc0589649a7ae",
+      "canonical": "campus-beacon",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-colors",
+      "source": "data/environment/foreground/sources/campus-colors.svg",
+      "sourceSha256": "d1c41d350ee099d3a565ac90b2b85f61d443ae5d81ee4026215935c09e05b722",
+      "viewBox": [
+        0,
+        0,
+        108,
+        216
+      ],
+      "pixelsPerUnit": 2,
+      "pixelWidth": 216,
+      "pixelHeight": 432,
+      "pixelSha256": "40c6725d230dc4304347386b860a74120a37593fbed156bec440f55a0255b138",
+      "pngSha256": "79759ec499caf601c709052089e447da9d0252c4be770af21b109080cd5567ad",
+      "canonical": "campus-colors",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-span",
+      "source": "data/environment/foreground/sources/campus-span.svg",
+      "sourceSha256": "3bfe8985d36a487352e54083558fff2d2cffbc021e7a4ef8bdade8d272516f5e",
+      "viewBox": [
+        0,
+        -60,
+        616,
+        192
+      ],
+      "pixelsPerUnit": 1.625,
+      "pixelWidth": 1001,
+      "pixelHeight": 312,
+      "pixelSha256": "4bbb18006a8dd22640ea70ecf883d42335f2a3cd0c518e58611817d3f5d3b48c",
+      "pngSha256": "21f562f68b4eee3de856ce7de9978910b183b2c0060d3bd601f484b077d77f1c",
+      "canonical": "campus-span",
+      "semantics": "optional-decoration"
+    },
+    {
+      "id": "campus-wayfinding",
+      "source": "data/environment/foreground/sources/campus-wayfinding.svg",
+      "sourceSha256": "a30f646b28f42fcd49dc13dab44aec96e9943c5326d3f8f70df084c04e16d06a",
+      "viewBox": [
+        0,
+        0,
+        230,
+        182
+      ],
+      "pixelsPerUnit": 2,
+      "pixelWidth": 460,
+      "pixelHeight": 364,
+      "pixelSha256": "9ccfa705eab043d9359438ee5efffc3f94e52a266fe843da9f2bafe701053448",
+      "pngSha256": "152a8fd7d0d0e3d6dfc0bd818b5cef606e6410ee1c9c6ad871be7a05c817939c",
+      "canonical": "campus-wayfinding",
+      "semantics": "optional-decoration"
+    },
     {
       "id": "cf6-chandelier",
       "source": "flashswf/arts/new/Codex素材源稿/CF6地图/A03-R1/cf6-stage3-redraw-r1/parts/foreground-1727.svg",
@@ -431,18 +540,18 @@
   "outputs": [
     {
       "path": "atlas.json",
-      "sha256": "12f0a4c0dbdeeddf875d35d7f22eece9dcd19a1b47f87bb7ff2b348ae286af0c",
-      "bytes": 7920
+      "sha256": "05b03ff85f358c2764f12cbe58cff3ebe93e50c4baaf65f9b9aef34f72eb2e25",
+      "bytes": 8751
     },
     {
       "path": "atlas.png",
-      "sha256": "19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467",
-      "bytes": 311261
+      "sha256": "b6b317560f4ed262064ae579c9ce00db7487c148e9fedec0fe58c7ad3da1dc4c",
+      "bytes": 519068
     },
     {
       "path": "catalog.json",
-      "sha256": "64468fd6a041740ae082bda8bca9875c7c6800bff38549337b1e6a8428c24b81",
-      "bytes": 763
+      "sha256": "0587c56ba44a9734ccc5aa7e465ef4ec7de529925a67701c70be24b473753417",
+      "bytes": 2817
     },
     {
       "path": "prepared/cf6-chandelier.png",

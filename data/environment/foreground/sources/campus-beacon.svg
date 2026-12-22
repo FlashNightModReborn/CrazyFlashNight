@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 197">
+  <title>隔离线 · 琥珀色防护灯</title>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffe798" stop-opacity=".78"/><stop offset=".3" stop-color="#ffb02c" stop-opacity=".28"/>
+      <stop offset=".62" stop-color="#fb9124" stop-opacity=".09"/><stop offset="1" stop-color="#e3761d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cap" x2="1" y2=".1">
+      <stop stop-color="#19191a"/><stop offset=".25" stop-color="#655d45"/><stop offset=".48" stop-color="#3d3730"/><stop offset="1" stop-color="#171619"/>
+    </linearGradient>
+    <linearGradient id="bulb" x2="1" y2="0">
+      <stop stop-color="#cc5322"/><stop offset=".28" stop-color="#ffbb37"/><stop offset=".45" stop-color="#fffaca"/><stop offset=".65" stop-color="#ffcf5a"/><stop offset="1" stop-color="#ae3918"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="#100f12">
+    <path d="M66 -2 Q76 25 70 51T73 98" stroke-width="5"/>
+    <path d="M77 -4 Q62 17 83 47T88 83L73 97M54 -3 Q49 15 65 40T63 75L70 98" stroke-width="2.3"/>
+    <path d="M67 8Q72 35 69 49T71 95" stroke-width="1" stroke="#787269"/>
+  </g>
+  <path d="M64 71 76 69 76 76 65 77Z" fill="#96712b" stroke="#0d0d10" stroke-width="2"/>
+  <g transform="rotate(-6 72 101)">
+    <path d="M61 112Q60 148 66 151H78Q84 147 83 112" fill="url(#bulb)" stroke="#2c2118" stroke-width="3"/>
+    <path d="M69 121H73V143H69Z" fill="#fffbd9"/>
+    <g fill="url(#cap)" stroke="#100f13" stroke-linejoin="round" stroke-width="2.2">
+      <path d="M68 97V90H76V97L82 99V106H62V99Z"/>
+      <path d="M49 116 61 104H83L95 116 94 120H50Z"/>
+      <path d="M61 149H83L80 155H65Z"/>
+    </g>
+    <path d="M55 115 62 108 78 107M61 150H81M65 99H78" fill="none" stroke="#ac9867" stroke-width="1.25"/>
+    <path d="M51 119H93" stroke="#ffc758" stroke-width="1.8"/>
+    <path d="M56 120Q55 147 63 151M64 120Q63 144 68 149M80 120Q82 140 76 149M88 120Q89 147 81 151M56 136Q70 140 88 136" stroke="#1c1615" fill="none" stroke-width="2.1"/>
+  </g>
+  <ellipse cx="75" cy="131" rx="69" ry="66" fill="url(#halo)"/>
+</svg>
