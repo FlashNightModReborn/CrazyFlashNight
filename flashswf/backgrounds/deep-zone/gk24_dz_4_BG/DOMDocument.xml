@@ -1,0 +1,16 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1730" height="680" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media>
+<DOMBitmapItem name="street.png" itemID="af7b12e4-00000001" sourceExternalFilepath="./LIBRARY/street.png" externalFileSize="249261" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="street.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="37760" frameBottom="8760"/>
+<DOMBitmapItem name="approach.png" itemID="af7b12e4-00000002" sourceExternalFilepath="./LIBRARY/approach.png" externalFileSize="325575" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="approach.png" bitmapDataHRef="M 2 1797200000.dat" frameRight="37760" frameBottom="7220"/>
+<DOMBitmapItem name="04-toe-shadow.png" itemID="af7b12e4-00000003" sourceExternalFilepath="./LIBRARY/04-toe-shadow.png" externalFileSize="9045" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="04-toe-shadow.png" bitmapDataHRef="M 3 1797200000.dat" frameRight="6680" frameBottom="600"/>
+<DOMBitmapItem name="04-tigr-column.png" itemID="af7b12e4-00000004" sourceExternalFilepath="./LIBRARY/04-tigr-column.png" externalFileSize="458802" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="04-tigr-column.png" bitmapDataHRef="M 4 1797200000.dat" frameRight="28840" frameBottom="5940"/>
+</media>
+<symbols><Include href="CityPlate.xml" itemIcon="1" loadImmediate="false" itemID="af7b12e4-00000010"/></symbols>
+<timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+_root.贴背景图();]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="战损" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="04-tigr-column.png"><matrix><Matrix tx="-732.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="墙脚阴影" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="04-toe-shadow.png"><matrix><Matrix tx="-443.7" ty="38.9"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="沿途地标" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="approach.png"><matrix><Matrix tx="-1001.7" ty="-245.1"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="原景路面" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="CityPlate"><matrix><Matrix tx="-1001.7" ty="56.9"/></matrix><color><Color redMultiplier="0.69" greenMultiplier="0.7" blueMultiplier="0.73" redOffset="17" greenOffset="22" blueOffset="27"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

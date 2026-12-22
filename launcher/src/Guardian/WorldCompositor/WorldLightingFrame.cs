@@ -19,6 +19,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal float WeatherGroundMin=360, WeatherGroundMax=520;
         internal AtmosphereFrame Atmosphere=AtmosphereFrame.None;
         internal SceneLightSnapshot SceneLights;
+        internal MapCue Foreground;
         internal static bool TryParse(JObject value, out WorldLightingFrame frame)
         {
             frame = null;
@@ -68,6 +69,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 }
             }
             if (!AtmosphereFrame.TryParse(value["atmosphere"],out frame.Atmosphere)) return false;
+            frame.Foreground = MapCue.Read(value["foreground"]);
             if (!SceneLightSnapshot.TryParse(value["sceneLights"],out frame.SceneLights, LogManager.Log))
                 LogManager.Log("event=scene_light_snapshot_ignored scene="+frame.Scene);
             return true;

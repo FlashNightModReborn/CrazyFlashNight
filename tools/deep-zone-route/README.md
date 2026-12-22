@@ -1,6 +1,6 @@
 # 深入禁区 · 沿途战损 A03
 
-《深入禁区》前五个 SubStage 从 `flashswf/backgrounds/deep-zone/` 加载同名独立场景。StageManager 用文件名查询环境，SceneTransitionService 保留完整目录。前四间沿用原地形、钻头和出口。关卡 XML 只在本关覆盖天空。92 式装甲副本仍引用上级目录的旧图。第五间可在清场后撤离。沿断口前进会进入第六间 [Sector 24](../deep-zone-sector24/README.md)，随后从 24 号门到第七间 [B03b](../deep-zone-s06/README.md)。
+《深入禁区》前五个 SubStage 从 `flashswf/backgrounds/deep-zone/` 加载 `gk24_dz_1_BG.swf` 至 `gk24_dz_5_BG.swf`。StageManager 按新版文件名查独立环境条目，SceneTransitionService 保留完整目录。装配器仍从上级目录读取 `gk24_1_BG.swf` 至 `gk24_5_BG.swf` 校验原片。92 式装甲副本沿用其中的第二、三张和原环境。前四间沿用原地形、钻头和出口，关卡 XML 只在本关覆盖天空。第五间可在清场后撤离。沿断口前进会进入第六间 [Sector 24](../deep-zone-sector24/README.md)，随后从 24 号门到第七间 [B03b](../deep-zone-s06/README.md)。
 
 ## 沿途空间
 

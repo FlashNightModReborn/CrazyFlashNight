@@ -720,6 +720,24 @@ class org.flashNight.neur.Server.AgentHarnessService {
             if (typeof cmds["openBookshelfForAgent"] == "function") {
                 ok = cmds["openBookshelfForAgent"]() === true;
             }
+        } else if (panel == "npc-dungeon") {
+            // A background harness has no pointer for the native NPC menu. Resolve
+            // its task from the live NPC just as NativeMenuBridge does. This only
+            // opens the panel. Admission, payment and stage start stay in Tasks.
+            var targetName:String = String(params.target || "");
+            var world:Object = _root.gameworld;
+            if (isActive() && _boundSlot.indexOf("cf7_agent_") == 0 && _root.savePath === _boundSlot
+                    && params.expectedSlot === _boundSlot && _root.当前为战斗地图 !== true
+                    && _root.暂停 !== true && targetName != "" && world != null
+                    && typeof cmds["openWebDungeon"] == "function") {
+                var npc:MovieClip = world[targetName];
+                if (typeof npc == "movieclip" && npc._parent === world && npc._name === targetName
+                        && npc._visible === true && npc.NPC初始化完毕 === true
+                        && npc.NPC任务_任务_关卡路径 && params.expectedStage === npc.NPC任务_任务_关卡路径) {
+                    var taskData:Object = _root.getTaskData(npc.NPC任务_任务_关卡路径);
+                    if (taskData.id != null) ok = cmds["openWebDungeon"]({taskId:taskData.id}) === true;
+                }
+            }
         } else if (panel == "npcshop") {
             if (typeof cmds["openNpcShop"] == "function") {
                 if (params.shopId != undefined && String(params.shopId) != "") {
