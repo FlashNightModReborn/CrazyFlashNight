@@ -28,17 +28,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[function 攻击时移动(慢速度, 快速度)
-{
-   if(_parent.方向 == "右")
-   {
-      _parent.移动("右",慢速度);
-   }
-   else if(_parent.方向 == "左")
-   {
-      _parent.移动("左",慢速度);
-   }
-}
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.beginEnemyAction(this);
 gotoAndPlay(_parent.近战招式);
 ]]></script>
               </Actionscript>
@@ -49,7 +39,8 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="49" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -69,7 +60,8 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="92" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -79,7 +71,8 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="184" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_parent.动画完毕();
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.endEnemyAction(this,enemyMotionOwner);
+_parent.动画完毕();
 ]]></script>
               </Actionscript>
               <elements/>
@@ -1479,6 +1472,10 @@ onClipEvent(unload){
               <elements/>
             </DOMFrame>
             <DOMFrame index="7" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,8);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="129.35" centerPoint3DY="42.15">
                   <matrix>
@@ -1487,24 +1484,6 @@ onClipEvent(unload){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
@@ -1518,6 +1497,10 @@ onClipEvent(load){
               <elements/>
             </DOMFrame>
             <DOMFrame index="14" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,15);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="129.35" centerPoint3DY="42.15">
                   <matrix>
@@ -1526,24 +1509,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
@@ -1557,6 +1522,10 @@ onClipEvent(load){
               <elements/>
             </DOMFrame>
             <DOMFrame index="24" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,25);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="129.35" centerPoint3DY="42.15">
                   <matrix>
@@ -1565,24 +1534,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
@@ -1596,6 +1547,10 @@ onClipEvent(load){
               <elements/>
             </DOMFrame>
             <DOMFrame index="33" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_global.org.flashNight.arki.spatial.move.GroundTargetMotion.followEnemyAxes(this,160,enemyMotionOwner,34);
+]]></script>
+              </Actionscript>
               <elements>
                 <DOMSymbolInstance libraryItemName="Symbol 23" centerPoint3DX="129.35" centerPoint3DY="42.15">
                   <matrix>
@@ -1604,24 +1559,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-}
-onClipEvent(load){
-   _parent._parent.Z轴坐标 = _parent._parent._y = _root.gameworld[_parent._parent.攻击目标].Z轴坐标;
-   _parent._parent.swapDepths(_parent._parent.Z轴坐标);
-   if(_parent._parent.方向 == "右")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   else if(_parent._parent.方向 == "左")
-   {
-      移动距离 = Math.abs(_parent._parent._x - _root.gameworld[_parent._parent.攻击目标]._x) - 160;
-   }
-   _parent.攻击时移动(移动距离,移动距离);
-}
-]]></script>
-                  </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
