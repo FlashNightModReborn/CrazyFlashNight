@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-"""Supplement executable suites with retirement, asset and publication closure checks."""
+"""Current engineering relationships plus self-contained historical bookkeeping.
+
+The #462 receipt is an immutable observation, not today's publication recipe.
+Current source relationships use #541's manifest/catalog/assembly. No current
+gameplay value, author matrix or compiled artifact hash is compared with #462.
+The full live consumer scan runs once in #541/source-closure.py, not here and in
+every inexpensive negative control.
+"""
 import json
+import math
 from pathlib import Path, PurePosixPath
 import re
 import runpy
@@ -11,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSEMBLY_PATH = 'tools/sam4-weapons-assets/assembly.json'
 BULLET_CASES_PATH = 'data/items/bullets_cases.xml'
 RETIRED_SOUND = 'sounds/cfx/charge.swf'
+ASSET_MAP_PATH = 'data/items/asset_source_map.xml'
 MODULE_PUBLISHER = 'scripts/publish-asloader-modules.ps1'
 count = 0
 
@@ -29,12 +38,15 @@ def read(relative):
 history = json.loads(read('docs/issue-462/evidence/history.json'))
 decisions = json.loads(read('docs/issue-462/behavior-decisions.json'))
 catalog = json.loads(read('tools/asloader-modules.json'))
-closure = json.loads(read('docs/issue-462/publication-closure.json'))
+closure = json.loads(read('docs/issue-541/publication-closure.json'))
 assembly = json.loads(read(ASSEMBLY_PATH))
-check(history['baseline'] == decisions['baseline'] == closure['baseline'], 'one frozen baseline')
+path_helpers = runpy.run_path(str(ROOT / 'tools/issue541/asset_paths.py'))
+relative_name = path_helpers['relative_name']
+published_output = path_helpers['published_output']
+check(history['baseline'] == decisions['baseline'], 'one historical decision baseline')
 check(closure['atomicAcceptance'] is True, 'publication accepts one atomic candidate set')
-check(sum(len(c['methods']) for c in history['inventory']) == decisions['methodCount'] == 175,
-      'all historical methods are inventoried')
+historical_methods = sum(len(c['methods']) for c in history['inventory'])
+check(historical_methods == decisions['methodCount'], 'historical method inventory is self-consistent')
 for old in history['inventory']:
     mapped = [method for group in decisions['groups'] if group['legacyClass'] == old['name']
               for method in group['methods']]
@@ -60,16 +72,22 @@ for owner in sorted(canonical_modules):
     check(not folder.exists() or not [p for p in folder.glob('*.as') if p.stem in retired_names],
           'no dead compile-path mirrors: ' + owner)
     row = next(x for x in closure['modules'] if x['name'] == owner)
-    check(row['xfl'] == catalog[owner]['xfl'] and row['output'] == catalog[owner]['swf']
-          and row['entry'] == MODULE_PUBLISHER,
+    check(relative_name(row['xfl']) == relative_name(catalog[owner]['xfl'])
+          and relative_name(row['output']) == relative_name(catalog[owner]['swf'])
+          and relative_name(row['entry']) == MODULE_PUBLISHER,
           'publication matches canonical module catalog: ' + owner)
 
 case_root = ET.fromstring(read(BULLET_CASES_PATH))
 by_name = {row.findtext('name'): row for row in case_root.iter() if row.find('name') is not None}
-check(by_name['次级穿刺子弹'].findtext('displayname') == '常规穿甲弹', 'retain latest main displayname work')
 ray = by_name['XL2死亡激光射线'].find('.//rayConfig')
-check(ray is not None and int(ray.findtext('primaryColor'), 0) != 0 and float(ray.findtext('thickness')) > 0.1,
-      'XL2 fallback is visible without custom renderer')
+check(ray is not None, 'XL2 has a formal ray fallback configuration')
+width = float(ray.findtext('thickness'))
+duration = float(ray.findtext('visualDuration'))
+color_text = ray.findtext('primaryColor').strip()
+color = int(color_text, 16 if color_text.lower().startswith('0x') else 10)
+check(math.isfinite(width) and width > 0 and math.isfinite(duration) and duration > 0
+      and 0 <= color <= 0xffffff,
+      'XL2 fallback has drawable width, lifetime and RGB color')
 
 class_root = 'scripts/类定义/org/flashNight/'
 sources = [class_root + 'arki/render/Sam4DeathRayVisual.as', class_root + 'arki/render/Sam4ProjectileTrail.as',
@@ -120,45 +138,56 @@ for name, folder in [('Sam4WeaponsTest', 'unit/UnitComponent/Dressup/EquipmentUt
           'native focused timeline executes and requires fresh trace: ' + name)
 
 tracked = {p.decode() for p in subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).split(b'\0') if p}
-# Derive the current art publication from its existing owner/namespace/linkage
-# recipe and CS6 profile, rather than maintaining another list of output paths.
-owner = PurePosixPath(assembly['owner'])
+# Derive today's art publication from its actual recipe/profile. Historical
+# output paths are not constraints on future consistent source/owner changes.
+owner = PurePosixPath(relative_name(assembly['owner']))
 linkage = assembly['bullets']['cannonball']['linkage']
 profile = ET.fromstring(read(str(owner / 'PublishSettings.xml')))
 swf_name = profile.findtext('.//PublishFormatProperties/flashFileName')
-check(bool(swf_name) and PurePosixPath(swf_name).name == swf_name and swf_name.endswith('.swf'),
+check(bool(swf_name) and swf_name.endswith('.swf'),
       'art profile supplies the existing sibling SWF filename')
 expected_art = {
     'xfl': str(owner / (owner.name + '.xfl')),
-    'output': str(owner.parent / swf_name),
+    'output': published_output(owner, swf_name),
     'generator': str(PurePosixPath(ASSEMBLY_PATH).with_name('build.py')),
     'manifest': ASSEMBLY_PATH,
     'changedSymbol': str(owner / 'LIBRARY' / assembly['namespace'] / (linkage + '.xml')),
     'linkage': linkage,
 }
-check(len(closure['art']) == 1 and all(closure['art'][0].get(key) == value
-                                      for key, value in expected_art.items()),
+art_rows = [row for row in closure['art'] if relative_name(row['owner']) == str(owner)]
+check(len(art_rows) == 1 and all(relative_name(art_rows[0].get(key, 'missing')) == expected_art[key]
+                               for key in ('xfl', 'output'))
+      and expected_art['generator'] in [relative_name(p) for p in art_rows[0].get('sourceTools', [])],
       'complete unique Antigravity art publication matches the canonical assembly/profile')
+art_owners = [relative_name(row['owner']) for row in closure['art']]
+art_outputs = [relative_name(row['output']) for row in closure['art']]
+check(len(art_owners) == len(set(art_owners)) and len(art_outputs) == len(set(art_outputs)),
+      'art owner and output identities are unique')
+for row in closure['art']:
+    art_owner = PurePosixPath(relative_name(row['owner']))
+    art_profile = ET.fromstring(read(str(art_owner / 'PublishSettings.xml')))
+    check(relative_name(row['xfl']) == str(art_owner / (art_owner.name + '.xfl'))
+          and relative_name(row['output']) == published_output(art_owner, art_profile.findtext('.//PublishFormatProperties/flashFileName')),
+          'art output follows its current editable owner/profile: ' + str(art_owner))
 for key in ('xfl', 'output', 'changedSymbol', 'generator', 'manifest'):
     check(expected_art[key] in tracked, 'existing canonical art publication path: ' + key)
 symbol = ET.fromstring(read(expected_art['changedSymbol']))
 check(symbol.get('linkageIdentifier') == linkage, 'published symbol retains its actual linkage')
-check(closure['data'] == [BULLET_CASES_PATH] and BULLET_CASES_PATH in tracked,
-      'publication contains the unique changed ray data source')
-check(closure['retired'] == [RETIRED_SOUND], 'publication contains the unique retired sound dependency')
-consumer_paths = [item['path'] for item in closure['unchangedConsumers']]
+data_paths = closure['data']
+check(ASSET_MAP_PATH in data_paths and len(data_paths) == len(set(data_paths))
+      and all(path in tracked for path in data_paths),
+      'publication contains unique real current asset-map data sources')
+check(isinstance(closure.get('legacyAudio'), dict) and closure['legacyAudio'].get('path') == RETIRED_SOUND,
+      'publication identifies the retired sound dependency')
+consumer_paths = closure['unchangedReviewed']
 check(len(consumer_paths) == len(set(consumer_paths)), 'unchanged consumer identities are unique')
-for item in closure['unchangedConsumers']:
-    relative = item['path']
+for relative in consumer_paths:
     exists = any(path.startswith(relative) for path in tracked) if relative.endswith('/') else relative in tracked
     check(bool(relative) and exists, 'unchanged consumer has real tracked files: ' + relative)
-check(closure['nativeExecuted'] is False and closure['state'] == 'source_candidate_native_pending',
+check(closure['nativeStatus'] == 'NOT_RUN' and closure['releaseAllowed'] is False,
       'source delivery never masquerades as native publication')
-# #541 keeps exact retired carrier bytes until real audio acceptance (D8).
-# Source retirement is stronger than filename absence: no consumer, local PCM
-# replacement, explicit native block. Historical #462 receipt stays unchanged.
-quarantine = runpy.run_path(str(ROOT / 'tools/issue541/source-closure.py'), run_name='cfn541_source_closure')
-quarantine['check_audio_quarantine']()
-check(True, 'legacy audio unreachable; exact native-pending quarantine')
-print(json.dumps({'passed': True, 'checks': count, 'legacyMethods': 175, 'decisionGroups': len(decisions['groups']),
-                  'soundLinkages': sorted(audio), 'nativeExecuted': False}, ensure_ascii=False))
+print(json.dumps({'passed': True, 'checks': count, 'historicalMethods': historical_methods,
+                  'historicalDecisionGroups': len(decisions['groups']), 'soundLinkages': sorted(audio),
+                  'currentAuthority': 'catalog + current assembly/profile + issue541 source manifest',
+                  'consumerScan': 'tools/issue541/source-closure.py (once per complete run)',
+                  'nativeExecuted': False}, ensure_ascii=False))
