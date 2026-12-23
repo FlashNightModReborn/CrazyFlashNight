@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$EvidenceRoot,
     [Parameter(Mandatory = $true)][string]$BrowserPath,
-    [Parameter(Mandatory = $true)][string]$CorpusCache
+    [Parameter(Mandatory = $true)][string]$CorpusCache,
+    [string]$NodePath
 )
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..')).TrimEnd('\')
@@ -13,7 +14,8 @@ if ($out.Equals($repo, [StringComparison]::OrdinalIgnoreCase) -or
     $out.StartsWith($repo + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Evidence must be outside the checkout.' }
 if (Test-Path -LiteralPath $out) { throw 'Use a fresh evidence directory; do not overwrite prior receipts.' }
 if (-not (Test-Path -LiteralPath $BrowserPath -PathType Leaf)) { throw 'A real Edge/Chromium executable is required.' }
-$node = (Get-Command node.exe -ErrorAction Stop).Source
+. (Join-Path $PSScriptRoot 'resolve-node.ps1')
+$node = Resolve-CfnQualificationNode -NodePath $NodePath
 $ps = (Get-Command powershell.exe -ErrorAction Stop).Source
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 $results = New-Object 'System.Collections.Generic.List[object]'
@@ -33,7 +35,7 @@ function Run-Step([string]$Name, [string]$Executable, [string[]]$Arguments, [str
         $results.Add([pscustomobject]@{Name=$Name; ExitCode=$code; Status=$status})
     } finally { Pop-Location }
 }
-$environmentNames = @('CFN_BROWSER_EXECUTABLE','CFN_PLAYWRIGHT_MODULE','CFN_STAGE_SOFTWARE_GL',
+$environmentNames = @('PATH','CFN_BROWSER_EXECUTABLE','CFN_PLAYWRIGHT_MODULE','CFN_STAGE_SOFTWARE_GL',
     'CFN_STAGE_TEST_TIMEOUT_MS','CFN_STAGE_RUNTIME_DIR')
 $previousEnvironment = @{}
 foreach ($name in $environmentNames) { $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -44,6 +46,7 @@ Remove-Item Env:CFN_STAGE_SOFTWARE_GL -ErrorAction SilentlyContinue
 Remove-Item Env:CFN_STAGE_TEST_TIMEOUT_MS -ErrorAction SilentlyContinue
 Remove-Item Env:CFN_STAGE_RUNTIME_DIR -ErrorAction SilentlyContinue
 try {
+    $env:PATH = (Split-Path -Parent $node) + ';' + $env:PATH
     Run-Step 'stage-assets' $node @('tools/stage-motion/verify.mjs')
     Run-Step 'bookshelf-assets' $node @('tools/bookshelf-original-runtime/verify.mjs')
     Run-Step 'bookshelf-contract' $node @('tools/test-bookshelf-original.js')
@@ -64,6 +67,7 @@ try {
     foreach ($name in $environmentNames) { [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process') }
     [ordered]@{
         Schema = 'cf7.swf2es.native-qualification.v1'; AutomaticResults = @($results.ToArray())
+        NodeVersion = (& $node --version)
         ProductionAuthorized = $false; Promoted = $false
         RemainingManualGates = @('real WebView2/Host input and audio','11 legal chapter variants',
             'native FP reference','storage crash/restart','ten open/close cycles with private-memory control')

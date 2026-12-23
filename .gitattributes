@@ -476,7 +476,27 @@ launcher/app.manifest text eol=lf
 /flashswf/arts/new/cowboy_utils/long_gun_author_guides.manifest.json text eol=lf
 
 # Stage motion ships immutable local playback files. Preserve bundled upstream license text.
+# CFN-526. Both consumer manifests bind raw checkout bytes on Windows.
+/tools/stage-motion/package.json text eol=lf
+/tools/stage-motion/package-lock.json text eol=lf
+/tools/stage-motion/build.mjs text eol=lf
+/tools/stage-motion/catalog.mjs text eol=lf
+/tools/stage-motion/runner.js text eol=lf
 /tools/stage-motion/runner.html text eol=lf
+/tools/stage-motion/verify.mjs text eol=lf
+/launcher/web/modules/stage-swf.js text eol=lf
+/launcher/web/modules/cutscene-test.js text eol=lf
+/tools/bookshelf-original-runtime/package.json text eol=lf
+/tools/bookshelf-original-runtime/package-lock.json text eol=lf
+/tools/bookshelf-original-runtime/build.mjs text eol=lf
+/tools/bookshelf-original-runtime/backend.js text eol=lf
+/tools/bookshelf-original-runtime/audio-owner.js text eol=lf
+/launcher/web/modules/bookshelf/original/storage.js text eol=lf
+/launcher/web/modules/bookshelf/original/swf2es/manifest.json text eol=lf
+/launcher/web/modules/bookshelf/original/swf2es/backend.js text eol=lf
+/launcher/web/modules/bookshelf/original/swf2es/cf1-cn.mjs text eol=lf
+/launcher/web/modules/bookshelf/original/swf2es/LICENSES.txt text eol=lf
+/launcher/web/modules/bookshelf/original/swf2es/codegen.wasm binary
 /flashswf/_swf2es/runner.html text eol=lf
 /flashswf/_swf2es/runner.js text eol=lf whitespace=-blank-at-eol
 # The avmplus heading in the upstream license uses exactly seven equals signs.

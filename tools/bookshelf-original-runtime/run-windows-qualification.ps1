@@ -3,11 +3,14 @@ param(
     [Parameter(Mandatory=$true)][string]$EvidenceRoot,
     [string]$BrowserPath,
     [string]$CollectionRoot,
+    [string]$NodePath,
     [switch]$AcknowledgeLocalLicense
 )
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'This entry requires the actual Windows/WebView2 machine.' }
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+. (Join-Path $repo 'tools\swf2es-host-qualification\resolve-node.ps1')
+$node = Resolve-CfnQualificationNode -NodePath $NodePath
 $evidence = [IO.Path]::GetFullPath($EvidenceRoot)
 if (-not [IO.Path]::IsPathRooted($EvidenceRoot) -or $evidence.TrimEnd('\') -eq $repo.TrimEnd('\') -or
     $evidence.StartsWith($repo.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
@@ -47,12 +50,13 @@ if (-not $BrowserPath) {
 }
 if (-not $BrowserPath -or -not (Test-Path -LiteralPath $BrowserPath -PathType Leaf)) { throw 'Pass the real installed Edge/Chromium -BrowserPath.' }
 $BrowserPath = [IO.Path]::GetFullPath($BrowserPath)
-$environmentNames = @('CF7_TEST_BOOKSHELF_WEBVIEW','CF7_TEST_BOOKSHELF_ROOT','CF7_TEST_BOOKSHELF_CHAPTER','CF7_TEST_BOOKSHELF_LANGUAGE','CF7_TEST_BOOKSHELF_BACKEND','CF7_TEST_BOOKSHELF_REPORT')
+$environmentNames = @('PATH','CF7_TEST_BOOKSHELF_WEBVIEW','CF7_TEST_BOOKSHELF_ROOT','CF7_TEST_BOOKSHELF_CHAPTER','CF7_TEST_BOOKSHELF_LANGUAGE','CF7_TEST_BOOKSHELF_BACKEND','CF7_TEST_BOOKSHELF_REPORT')
 $savedEnvironment = @{}
 foreach ($name in $environmentNames) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 $rows = @()
 Push-Location $PSScriptRoot
 try {
+    $env:PATH = (Split-Path -Parent $node) + ';' + $env:PATH
     if (-not (Test-Path 'node_modules\@swf2es\player\package.json')) {
         Invoke-Checked 'npm.cmd' @('ci','--ignore-scripts','--no-audit','--no-fund')
     }
@@ -86,6 +90,7 @@ try {
     }
 } finally {
     [ordered]@{schema='cfn526.bookshelf-windows.v1';scope='isolated production native resource handler with fixture panel admission; no standard Steam-entry or full-player certification';
+        nodeVersion=(& $node --version);
         status='REVIEW_INDIVIDUAL_ROWS_AND_COMMAND_LOG';rows=$rows;commercialOutputsPrivate=$true;uploadCommercialDerivatives=$false;
         realHostJourney='NOT_RUN: execute docs/bookshelf-series-integration.md CFN-526 local production journey'} |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence 'windows-matrix.json') -Encoding UTF8
