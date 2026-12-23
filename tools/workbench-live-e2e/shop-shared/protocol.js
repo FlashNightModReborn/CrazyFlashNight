@@ -423,7 +423,8 @@ function assertWindowMetadata(snapshot, containerId, accessibleCapacity, phase) 
   }
 }
 
-function assertInventorySnapshotSurface(pairs, phase) {
+function assertInventorySnapshotSurface(pairs, phase,
+  eventTime = event => Date.parse(event && event.observedAt)) {
   if (!Array.isArray(pairs) || pairs.length < 1 || pairs.length > 3) {
     fail("inventory_surface_pair_set_invalid", phase,
       "Inventory phase requires one exact ordered probe/supplement pair-set");
@@ -461,8 +462,8 @@ function assertInventorySnapshotSurface(pairs, phase) {
     const response = responseEntry && responseEntry.message;
     const payload = request && request.payload;
     assertInventoryResponseEnvelope(response, phase);
-    const requestAt = Date.parse(requestEntry && requestEntry.event && requestEntry.event.observedAt);
-    const responseAt = Date.parse(responseEntry && responseEntry.event && responseEntry.event.observedAt);
+    const requestAt = eventTime(requestEntry && requestEntry.event);
+    const responseAt = eventTime(responseEntry && responseEntry.event);
     if (!hasExactKeys(payload, ["v", "requests"]) || payload.v !== 1
         || canonicalJson(payload.requests) !== canonicalJson(expectedBatches[pairOrdinal])
         || response.snapshots.length !== expectedBatches[pairOrdinal].length

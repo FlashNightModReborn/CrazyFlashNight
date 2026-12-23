@@ -175,7 +175,7 @@ function loadMaterializedRuntimeModules(preparation, closure, candidateRoot) {
   const producerBinding = Production.captureMaterializedSharedProducers(
     preparation.resourcesRoot, closure);
   const passivePath = path.join(preparation.resourcesRoot, "tools", "workbench-live-e2e",
-    "npc", "passive-recorder.js");
+    "shop-shared", "passive-recorder.js");
   const lifecyclePath = path.join(preparation.resourcesRoot, "tools", "workbench-live-e2e",
     "material-shop", "candidate-lifecycle.js");
   const NpcPassive = require(passivePath);

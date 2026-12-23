@@ -741,6 +741,10 @@ node tools/cf7-agent/live-e2e-journey.js --mode isolated_candidate
 node tools/cf7-agent/live-e2e-journey.js --mode formal_runtime
 ```
 
+### NPC shop regression
+
+Run `node tools/cf7-agent/npcshop --check` for offline checks. See the [isolated shop journey](npcshop/README.md) for explicit runtime selection, seed requirements, real WebView2 mouse input, protected saves and fresh-process readback. The offline command never starts a game.
+
 ### Gym scope regression
 
 See [Gym scope and M134 regression](gym-scope/README.md) for the isolated

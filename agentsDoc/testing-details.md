@@ -438,7 +438,7 @@ Host/SWF 必须由同一 immutable candidate 绑定同一 build identity/payload
 - `node tools/validate-item-sets.js`（文本冻结 66 套 / 327 件，待核；中心表 ID/名称/排序唯一、成员引用闭包、零成员/单成员拒绝）。
 - `node tools/validate-npc-shops.js`（文本冻结 35 NPC / 835 商品，待核）。
 - `node tools/test-item-filter.js`（含 `branchTree` 保留套装 order）。
-- `node tools/run-npcshop-harness.js`（全量包含真实鼠标输入、`PG-MATERIAL-NAVIGATION` 与 reduced SecondaryPage，计数以当次输出为准）。
+- `node tools/cf7-agent/npcshop --check` 与 `node tools/run-npcshop-harness.js`（全量包含真实鼠标输入、`PG-MATERIAL-NAVIGATION` 与 reduced SecondaryPage，计数以当次输出为准）。
 - `node tools/run-kshop-harness.js`（文本现役 153/153 或 155/155，待核，以 runner 当前输出为准）。
 - `node tools/run-item-grid-visual-matrix.js`。
 - `launcher/tests/run_tests.ps1`（C# 直接消费同一 `panel-contracts.v2.json` 的 NPC/Crafting/KShop 边界向量）。
@@ -787,12 +787,11 @@ Crafting 商品图审阅必须在同段依次执行 `node tools/test-crafting-pr
 固定数据口径为 105 mods / 19 presentation aliases / 13 icon-key divergence / 3 all-distinct / 13 legacy internal-icon misses（待核：阈值来源为历史文本，未找到当前机器真源）；shared 只冻结 `name/itemName` 规则身份、`displayName` 玩家文案、`icon` 资产键及安全叶节点，旧缺字段兼容仅允许在 AS2 authority projection，Host/Web 不猜 alias；字段字节相等合法，但角色仍分离。
 每个写域继续独立证明 exact owner/request/selector、sanitize、任意新 preview 尝试的旧 token 策略、single-use commit 与 accepted postcondition。聚合门通过仍不等于整树 Launcher、candidate、游戏 E2E、promotion 或部署。
 
-**A3 关闭条件（现役口径）**：按 2026-08-05 本地单机、单操作者比例裁决，A3 关闭要求 current-tree shared + Equipment + KShop + Crafting + NPC 完整 canonical Gate、专用 clone 恢复，以及当前 isolated candidate 的一条 Equipment `snapshot→三名分离候选 preview→commit→fresh snapshot→安全保存→不重新播种重启读回` 生产旅程；候选替换与旧 token 拒绝继续由自动门证明，不再要求 KShop/Crafting/NPC 重复 live mutation。
-优先使用 Launcher Agent Runtime computer-use；能力不可达时可回退 Codex computer-use，本机 WebView2 子窗口无法被 Windows 自动化直接命中时允许使用候选页面输入通道，并如实记录 `isTrusted`/pixels 边界；该边界属于 A5 交互验收，不阻断 A3 authority/data 与存档读回。
-NPC 新 live receipt 必须在 bootstrap 命令中显式携带整数 `--expected-buy-rate-permille 0..1000`，并由 v5 bundle/receipt 同时绑定 initial 与 fresh-restart 权威快照；页面成功但倍率场景未命中不得算定价覆盖。历史自动基线现为 Superseded / Reopened（见归档）；
-A3 四消费面离线证据只允许从 `node tools/workbench-live-e2e/equipment/bootstrap.js --check`、`node tools/workbench-live-e2e/kshop/bootstrap.js --check`、`node tools/workbench-live-e2e/crafting/bootstrap.js --check`、`node tools/workbench-live-e2e/npc/bootstrap.js --check` 进入，直接 runner/verifier 必须 `NOT_ADMITTED`，
-并追加 `node tools/workbench-live-e2e/lib/self-test.js`。
-任一领域在最终 Gate 后发生生产字节变化，只重跑 shared 与该直接受影响领域；五门、Equipment live receipt 与一次独立终审 GO 前保持 `NOT_DEPLOYED`，不得批准 A4。
+**A3 历史与当前入口**：2026-08-05 的单机裁决与 A3 完成条件见双栏工作台 ADR §16.5，历史结论按当时版本解释。共享实现或直接消费者变化仅重跑 shared 与受影响领域，保留专用槽恢复、身份分离、单次令牌、真实写后状态和新进程读回边界。
+Equipment、KShop、Crafting 各自的离线证据仍从 `tools/workbench-live-e2e/<领域>/bootstrap.js --check` 进入，并追加 `node tools/workbench-live-e2e/lib/self-test.js`。不得绕过各自 bootstrap 直接调用 runner 或 verifier。
+
+**NPC 商店（#557）**：`node tools/cf7-agent/npcshop --check` 已接入物品身份聚合门的 NPC 段。日常加跑 [商店专项](#suite-kshop-npc) 的浏览器及协议门。触及交易交互、权威或写入恢复时按 [隔离实机说明](../tools/cf7-agent/npcshop/README.md) 使用专用模板和明确选定的 Core。首开、重开与重启都须命中预期购买倍率。普通行与全售分开，整叠售价按 AS2 整行取整。检查完整库存、单次令牌、取消与拒绝零提交、新进程读回及 JSON/SOL 回收。未知写不重放，失败保留克隆。历史 NPC A3 入口退役，不签发旧 v5 回执。
+材料商店的共享协议、取证与资源依赖从 `shop-shared` 加载。NPC 的 Playwright 实机回归不能代签材料商店 A5 专项、物理输入或维护者人验。
 
 ### B4–B6 fixed post-close、Materials exact handoff 与 Intelligence exact admission
 

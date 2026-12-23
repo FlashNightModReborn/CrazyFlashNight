@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const CraftingSource = require("../crafting/source-contract");
 const RuntimeProducer = require("../crafting/runtime-producer");
-const NpcClosure = require("../npc/production-closure");
+const NpcClosure = require("../shop-shared/production-closure");
 const Evidence = require("../lib/evidence-artifact");
 const Common = require("./common");
 const WorktreePathBudget = require("./worktree-path-budget");
@@ -152,7 +152,7 @@ const SHARED_PRODUCER_ENTRYPOINTS = Object.freeze([
   { role: "material_shop_materialized_lifecycle_entrypoint",
     relativePath: "tools/workbench-live-e2e/material-shop/candidate-lifecycle.js" },
   { role: "npc_passive_evidence_producer",
-    relativePath: "tools/workbench-live-e2e/npc/passive-recorder.js" },
+    relativePath: "tools/workbench-live-e2e/shop-shared/passive-recorder.js" },
   { role: "material_shop_external_toolchain_contract",
     relativePath: "tools/workbench-live-e2e/lib/playwright-websocket-toolchain.js" },
 ]);
@@ -522,7 +522,7 @@ function captureCurrentTreeScope(rootValue, capturedAt) {
     head: gitHead(root),
     composition: {
       craftingProvider: "tools/workbench-live-e2e/crafting/source-contract.js#descriptors",
-      npcProvider: "tools/workbench-live-e2e/npc/production-closure.js#productionFiles",
+      npcProvider: "tools/workbench-live-e2e/shop-shared/production-closure.js#productionFiles",
       runtimeProducerProvider: "tools/workbench-live-e2e/crafting/runtime-producer.js#currentProducerInputs",
       extensionPolicy: "material_shop_route_data_portraits_v1",
       originCounts,

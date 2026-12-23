@@ -4,7 +4,7 @@
   "private": true,
   "description": "Dependency-free CF7 Agent Runtime v1 client, JSONL CLI, and MCP stdio adapter",
   "scripts": {
-    "test": "node --test tests"
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"

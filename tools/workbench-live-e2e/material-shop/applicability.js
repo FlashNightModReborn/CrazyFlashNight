@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const Evidence = require("../lib/evidence-artifact");
 const CloneGuard = require("../lib/clone-save-guard");
-const NpcProduction = require("../npc/production-closure");
+const NpcProduction = require("../shop-shared/production-closure");
 const Common = require("./common");
 
 const APPLICABILITY_SCHEMA = "workbench-live-e2e.material-shop.current-data-applicability.v1";

@@ -61,10 +61,10 @@ const CONTINUATION_PROGRAM_FILES = Object.freeze([
   "tools/workbench-live-e2e/material-shop/scope-manifest.js",
   "tools/workbench-live-e2e/material-shop/trusted-runner-jsonl.js",
   "tools/workbench-live-e2e/material-shop/verify-run.js",
-  "tools/workbench-live-e2e/npc/common.js",
-  "tools/workbench-live-e2e/npc/production-closure.js",
-  "tools/workbench-live-e2e/npc/protocol.js",
-  "tools/workbench-live-e2e/npc/shared-adapter.js",
+  "tools/workbench-live-e2e/shop-shared/common.js",
+  "tools/workbench-live-e2e/shop-shared/production-closure.js",
+  "tools/workbench-live-e2e/shop-shared/protocol.js",
+  "tools/workbench-live-e2e/shop-shared/shared-adapter.js",
 ]);
 const FINALIZATION_BLOCKER_SCHEMA =
   "workbench-live-e2e.material-shop.release-finalization-blocker.v1";
