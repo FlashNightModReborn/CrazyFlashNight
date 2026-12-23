@@ -372,6 +372,46 @@ class org.flashNight.arki.merc.ArenaPanelAuthorityTest {
 
         _root._saveExt = oldExt;
         _root.竞技场血槽计入 = oldFlag;
+
+        var omittedEligibility:Object = makeQuote("standard", 5, 10, 2, 1, 5, 10000, 5000);
+        var omittedResult:Object = ArenaPanelService.buildAuthorityQuote(omittedEligibility);
+        check(omittedResult != null && omittedResult.bloodEligible === false,
+            "omitted bloodEligible fails closed to false");
+
+        var stdEligible:Object = makeQuote("standard", 5, 10, 2, 1, 5, 10000, 5000);
+        stdEligible.bloodEligible = true;
+        var hiddenEligible:Object = makeQuote("hidden", 5, 10, 2, 1.5, 5, 15000, 7500);
+        hiddenEligible.bloodEligible = true;
+        var stdRes:Object = ArenaPanelService.buildAuthorityQuote(stdEligible);
+        var hidRes:Object = ArenaPanelService.buildAuthorityQuote(hiddenEligible);
+        check(stdRes != null && stdRes.bloodEligible === true
+            && hidRes != null && hidRes.bloodEligible === true,
+            "standard and hidden quotes preserve explicit bloodEligible true");
+
+        var stdIneligible:Object = makeQuote("standard", 5, 10, 2, 1, 5, 10000, 5000);
+        stdIneligible.bloodEligible = false;
+        var hiddenIneligible:Object = makeQuote("hidden", 5, 10, 2, 1.5, 5, 15000, 7500);
+        hiddenIneligible.bloodEligible = false;
+        var stdIneligRes:Object = ArenaPanelService.buildAuthorityQuote(stdIneligible);
+        var hidIneligRes:Object = ArenaPanelService.buildAuthorityQuote(hiddenIneligible);
+        check(stdIneligRes != null && stdIneligRes.bloodEligible === false
+            && hidIneligRes != null && hidIneligRes.bloodEligible === false,
+            "standard and hidden quotes preserve explicit bloodEligible false");
+
+        var nonBooleanEligible:Object = makeQuote("standard", 5, 10, 2, 1, 5, 10000, 5000);
+        nonBooleanEligible.bloodEligible = "true";
+        checkRejected(nonBooleanEligible, "non-boolean bloodEligible is rejected");
+
+        var fallenEligible:Object = makeQuote("fallen", 44, 59, 5, 1, 59, 236000, 94000);
+        fallenEligible.bloodEligible = true;
+        var escalationEligible:Object = makeQuote("escalation", 44, 59, 5, 1, 59, 147500, 148000);
+        escalationEligible.bloodEligible = true;
+        var customEligible:Object = makeQuote("custom_pve", 1, 1, 1, 1, 1, 0, 0);
+        customEligible.bloodEligible = true;
+        check(ArenaPanelService.buildAuthorityQuote(fallenEligible) == null
+            && ArenaPanelService.buildAuthorityQuote(escalationEligible) == null
+            && ArenaPanelService.buildAuthorityQuote(customEligible) == null,
+            "non-standard modes reject bloodEligible true");
     }
 
     private static function check(value:Boolean, label:String):Void {

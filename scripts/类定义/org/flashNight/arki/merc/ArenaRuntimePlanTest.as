@@ -31,7 +31,7 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
             "生成随机人格", "主角函数", "技能缓存", "duplicateOf", "加载游戏世界人物",
             "isEasyMode", "isChallengeMode", "基础身价值",
             "角斗场roster阵容", "角斗场roster状态", "角斗场对手类型", "角斗场对手禁收益",
-            "角斗场爬升", "角斗场敌方站位", "敌人同伴数", "敌人同伴数据", "当前通关的关卡",
+            "角斗场爬升", "角斗场敌方站位", "竞技场血槽计入", "敌人同伴数", "敌人同伴数据", "当前通关的关卡",
             "当前关卡名", "场景进入位置名", "关卡类型", "关卡路径", "押金", "角斗场奖金",
             "当前关卡难度", "难度等级", "场景转换函数", "帧计时器"];
         var previous:Object = {};
@@ -49,6 +49,7 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
             checkCapacity(32);
             checkSpawnFailureBoundary();
             checkAdmissionLifecycle();
+            checkBloodEligibilityLifecycle();
         } catch (error) {
             check(false, "fixture exception: " + error);
         } finally {
@@ -581,6 +582,63 @@ class org.flashNight.arki.merc.ArenaRuntimePlanTest {
         loaded({});
         check(lastResponse().success == true && _root.金钱 == 999500 && scope.fades == 1,
             "a new confirmed request can re-enter after known loader failure and charges once");
+    }
+
+    private static function checkBloodEligibilityLifecycle():Void {
+        reset();
+        var eligible:Object = quote("standard", 1);
+        eligible.roster = roster(1);
+        eligible.bloodEligible = true;
+        ArenaPanelService.handleEnter(eligible);
+        loaded({});
+        var armedFlag:Boolean = (_root.竞技场血槽计入 === true);
+        ArenaPanelService.recordBloodVictory();
+        check(lastResponse().success == true && armedFlag
+            && ArenaPanelService.getBloodWins() == 1 && _root.竞技场血槽计入 === false,
+            "eligible standard victory arms flag, increments blood wins once, and clears flag");
+
+        reset();
+        var ineligible:Object = quote("standard", 1);
+        ineligible.roster = roster(1);
+        ineligible.bloodEligible = false;
+        ArenaPanelService.handleEnter(ineligible);
+        loaded({});
+        var disarmedFlag:Boolean = (_root.竞技场血槽计入 === false);
+        ArenaPanelService.recordBloodVictory();
+        check(lastResponse().success == true && disarmedFlag
+            && ArenaPanelService.getBloodWins() == 0,
+            "low-tier standard victory leaves blood flag false and does not increment wins");
+
+        reset();
+        var omitted:Object = quote("standard", 1);
+        omitted.roster = roster(1);
+        ArenaPanelService.handleEnter(omitted);
+        loaded({});
+        var omittedFlag:Boolean = (_root.竞技场血槽计入 === false);
+        ArenaPanelService.recordBloodVictory();
+        check(lastResponse().success == true && omittedFlag
+            && ArenaPanelService.getBloodWins() == 0,
+            "omitted bloodEligible fails closed and does not increment wins");
+
+        reset();
+        var drifted:Object = quote("standard", 1);
+        drifted.roster = roster(1);
+        drifted.bloodEligible = true;
+        ArenaPanelService.handleEnter(drifted);
+        drifted.bloodEligible = false;
+        loaded({});
+        check(lastResponse().error == "authority_changed" && noWrite()
+            && _root.竞技场血槽计入 === false,
+            "preload final gate rejects bloodEligible drift with no partial commit");
+
+        reset();
+        var staleWins:Object = quote("standard", 1);
+        staleWins.roster = roster(1);
+        staleWins.bloodEligible = true;
+        _root._saveExt.arenaBloodWins = 2;
+        ArenaPanelService.handleEnter(staleWins);
+        check(lastResponse().error == "stale_arena_session" && scope.loads == 0 && noWrite(),
+            "blood wins drift after snapshot retires old native arena session");
     }
 
     private static function check(ok:Boolean, label:String):Void {

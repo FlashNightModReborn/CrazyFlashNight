@@ -108,7 +108,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root._arenaLineupCache = [];
         _previewEpoch++;
         _arenaSession = {id:"arena.native." + _previewEpoch,
-            savePath:String(_root.savePath || ""), saveExt:_root._saveExt};
+            savePath:String(_root.savePath || ""), saveExt:_root._saveExt,
+            bloodWins:getBloodWins()};
         sendResponse({
             task: "arena_response",
             callId: callId,
@@ -253,7 +254,8 @@ class org.flashNight.arki.merc.ArenaPanelService {
         return _arenaSession != undefined && typeof params.arenaSessionId == "string"
             && params.arenaSessionId === _arenaSession.id
             && _arenaSession.savePath === String(_root.savePath || "")
-            && _arenaSession.saveExt === _root._saveExt;
+            && _arenaSession.saveExt === _root._saveExt
+            && _arenaSession.bloodWins === getBloodWins();
     }
 
     private static function matchesPreview(params:Object, cached:Object):Boolean {
@@ -683,6 +685,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         var planGeneration = params.generation;
         var authorityMode:String = String(params.authorityMode);
         var enterMode:String = String(params.mode || "");
+        var bloodEligible:Boolean = (authority.bloodEligible === true);
         var formationSignature:String = _json.stringifySafe(params.formation);
         var previewEpoch:Number = _previewEpoch;
         var savePath:String = String(_root.savePath || "");
@@ -730,6 +733,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                         || String(fresh.expr) != expr
                         || Number(fresh.deposit) != deposit
                         || Number(fresh.reward) != reward
+                        || fresh.bloodEligible !== bloodEligible
                         || String(params.difficulty || "") != difficulty) {
                     failOnce("authority_changed");
                     return;
@@ -772,7 +776,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     if (typeof commit != "function" || commit() !== true) {
                         throw new Error("arena commit produced no transition");
                     }
-                    _root.竞技场血槽计入 = (authority.mode == "standard" || authority.mode == "hidden");
+                    _root.竞技场血槽计入 = (authority.bloodEligible === true);
                 } catch (commitError) {
                     trace("[ArenaPanelService.handleEnter] deferred commit failed: " + commitError);
                     restoreArenaCommitState(commitSnapshot);
@@ -904,7 +908,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         var fields:Array = [
             "关卡类型", "关卡路径", "押金", "角斗场奖金", "当前关卡难度", "难度等级",
             "角斗场入场中", "角斗场对手禁收益", "角斗场对手类型", "角斗场roster状态",
-            "角斗场roster阵容", "角斗场爬升", "角斗场敌方站位", "当前通关的关卡", "当前关卡名",
+            "角斗场roster阵容", "角斗场爬升", "角斗场敌方站位", "竞技场血槽计入", "当前通关的关卡", "当前关卡名",
             "场景进入位置名", "敌人同伴数", "敌人同伴数据", "当前佣兵重用数",
             "竞技场佣兵重用基数", "可雇佣兵", "隐藏的可雇佣兵"
         ];
@@ -992,11 +996,19 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 || typeof params.reward != "number" || Number(params.reward) != expectedReward) {
             return null;
         }
+        if (params.bloodEligible != undefined && typeof params.bloodEligible != "boolean") {
+            return null;
+        }
+        var bloodEligible:Boolean = (params.bloodEligible === true);
+        if (bloodEligible && mode != "standard" && mode != "hidden") {
+            return null;
+        }
         return {
             mode:mode,
             expr:expectedExpr,
             deposit:expectedDeposit,
-            reward:expectedReward
+            reward:expectedReward,
+            bloodEligible:bloodEligible
         };
     }
 

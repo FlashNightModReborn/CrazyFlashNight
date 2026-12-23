@@ -377,11 +377,25 @@
             }
             return AUTHORITY_TIERS.length - 1;
         }
-        function buildAuthorityFixture(playerLevel, knownEnemies, calibratedEnabled) {
+        function buildAuthorityFixture(playerLevel, knownEnemies, calibratedEnabled, bloodWins) {
+            var bloodTiers = [
+                { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
+                { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
+                { index: 5, requiredWins: 20 }
+            ];
+            var normalizedWins = Math.max(0, Math.floor(Number(bloodWins) || 0));
+            var highestUnlockedTier = 1;
+            for (var bt = 0; bt < bloodTiers.length; bt++) {
+                if (normalizedWins >= bloodTiers[bt].requiredWins) highestUnlockedTier = bloodTiers[bt].index;
+            }
             var cards = [];
             for (var i = 0; i < AUTHORITY_TIERS.length; i++) {
-                cards.push(authorityStandardCard('arena-' + (i + 1), 'standard', i + 1,
-                    AUTHORITY_TIERS[i], AUTHORITY_TIERS[i][3], 1, ''));
+                var stdCard = authorityStandardCard('arena-' + (i + 1), 'standard', i + 1,
+                    AUTHORITY_TIERS[i], AUTHORITY_TIERS[i][3], 1, '');
+                stdCard.progressTier = Math.floor((stdCard.index + 1) / 2);
+                stdCard.grantsBloodWin = (normalizedWins >= bloodTiers[stdCard.progressTier - 1].requiredWins)
+                    && (stdCard.progressTier >= highestUnlockedTier);
+                cards.push(stdCard);
             }
             var tier = authorityPlayerTier(playerLevel);
             var hiddenMeta = [
@@ -389,10 +403,15 @@
                 ['arena-hidden-2', 2, 4, 2.0, '死线警报 II']
             ];
             for (var h = 0; h < hiddenMeta.length; h++) {
-                var target = AUTHORITY_TIERS[Math.min(tier + hiddenMeta[h][1], AUTHORITY_TIERS.length - 1)];
+                var targetIdx = Math.min(tier + hiddenMeta[h][1], AUTHORITY_TIERS.length - 1);
+                var target = AUTHORITY_TIERS[targetIdx];
                 var count = hiddenMeta[h][2];
-                cards.push(authorityStandardCard(hiddenMeta[h][0], 'hidden', cards.length + 1,
-                    target, count, hiddenMeta[h][3], hiddenMeta[h][4]));
+                var hiddenCard = authorityStandardCard(hiddenMeta[h][0], 'hidden', cards.length + 1,
+                    target, count, hiddenMeta[h][3], hiddenMeta[h][4]);
+                hiddenCard.progressTier = Math.floor((targetIdx + 2) / 2);
+                hiddenCard.grantsBloodWin = (normalizedWins >= bloodTiers[2].requiredWins)
+                    && (hiddenCard.progressTier >= highestUnlockedTier);
+                cards.push(hiddenCard);
             }
             var known = {};
             for (var k = 0; k < knownEnemies.length; k++) known[String(knownEnemies[k])] = true;
@@ -501,12 +520,9 @@
                 sourceDigest: 'HARNESS',
                 cards: cards,
                 calibratedRosters: calibratedRosters,
-                bloodTiers: [
-                    { index: 1, requiredWins: 0 }, { index: 2, requiredWins: 2 },
-                    { index: 3, requiredWins: 5 }, { index: 4, requiredWins: 10 },
-                    { index: 5, requiredWins: 20 }
-                ],
-                bloodHiddenUnlockTier: 3
+                bloodTiers: bloodTiers,
+                bloodHiddenUnlockTier: 3,
+                bloodHighestUnlockedTier: highestUnlockedTier
             };
         }
         // ── Host 对象 ──
@@ -578,7 +594,7 @@
             getSnapshot: function() {
                 var f = FIXTURES[this._fixture] || FIXTURES.normal;
                 var knownEnemies = this._knownEnemies ? this._knownEnemies.slice() : defaultKnownEnemies();
-                var authority = buildAuthorityFixture(f.playerLevel, knownEnemies, this._calibratedEnabled);
+                var authority = buildAuthorityFixture(f.playerLevel, knownEnemies, this._calibratedEnabled, this._bloodWins);
                 this._calibratedFixtures = authority.calibratedRosters;
                 delete authority.calibratedRosters;
                 this._authorityById = {};
