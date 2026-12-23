@@ -215,6 +215,69 @@ async function probeReducedSecondaryPages(page, origin, contractQuantity) {
   await page.emulateMedia({reducedMotion:'no-preference'});
   return results;
 }
+// Exercise the browser's own click counts, targeting and event ordering.
+async function probeTradeGestures(page,origin,quantity){
+  await page.goto(origin+'/modules/npcshop/dev/harness.html?visual=keeper&contractQuantity='+quantity);
+  await page.waitForFunction(()=>window.__visualReady);
+  await page.locator('.item-grid-mode-toggle [data-layout-mode="full"]').click();
+  const bag=i=>page.locator('.npcshop-bag-view [data-physical-slot="'+i+'"].inventory-slot-card');
+  const buy=page.locator('.npcshop-catalog-card[data-catalog-index="1"]');
+  const commit=page.locator('[data-live-commit]');
+  const results=[];
+  const check=(name,ok,detail)=>results.push({name,ok:!!ok,detail:ok?'':JSON.stringify(detail)});
+  async function snapshot(){
+    return page.evaluate(()=>{
+      const s=NpcShop.debugState();
+      return {buy:s.purchaseCount,sale:s.saleCount,focus:s.focusedIntent,
+        label:document.querySelector('[data-live-commit]').textContent,
+        qty:document.querySelector('[data-live-qty-input]').value,
+        events:__sent.filter(m=>/^trade/.test(m.cmd)).map(m=>m.cmd),
+        last:__sent.filter(m=>m.cmd==='tradePreview').map(m=>m.payload.sales).pop()};
+    });
+  }
+  await buy.dblclick();
+  let state=await snapshot();
+  check('native protected purchase double-click leaves the draft empty',!state.buy&&!state.focus&&!state.events.length,state);
+  if(state.buy)await page.locator('[data-live-clear]').click();
+  await bag(0).hover();
+  await bag(0).locator('.npcshop-same-name-btn').click();
+  await bag(3).dblclick();
+  state=await snapshot();
+  check('native protected double-click cannot append the drug stack to same-name sale',
+    state.sale===1&&state.focus.key==='bag:0'&&!state.events.length,state);
+  await commit.click();
+  await page.waitForFunction(()=>__sent.some(m=>m.cmd==='tradeCommit')||
+    document.querySelector('[data-live-commit]').textContent==='确认出售');
+  state=await snapshot();
+  check('only the bulk seed reaches preview after the blocked gesture',
+    state.last.length===1&&state.last[0].scope==='same_name'&&state.last[0].source.slot===0,state);
+  await page.waitForFunction(()=>!NpcShop.debugState().busy&&NpcShop.debugState().inventory.ready);
+  if(state.label==='确认出售')await page.locator('[data-live-clear]').click();
+  await bag(0).hover();
+  await bag(0).locator('.npcshop-same-name-btn').click();
+  await bag(3).click();
+  await page.locator('[data-live-qty-minus]').click();
+  const before=await snapshot();
+  await commit.click();
+  await page.waitForFunction(n=>__sent.filter(m=>/^trade/.test(m.cmd)).length>n+1||
+    document.querySelector('[data-live-commit]').textContent==='确认出售',before.events.length);
+  state=await snapshot();
+  check('intentional mixed sale must confirm the unknown-price exact line',
+    state.label==='确认出售'&&state.events.length===before.events.length+1&&state.last.length===2
+    &&state.last.some(x=>x.scope==='slot'&&x.quantity===4),state);
+  if(state.label==='确认出售'){
+    // The OS double-click preference is not a fixed JS timer.
+    await bag(0).dblclick({delay:360});
+    await bag(3).dblclick();
+    await buy.dblclick();
+    await buy.click({button:'right'});
+    await bag(3).click({button:'right'});
+    const after=await snapshot();
+    check('native protected gestures preserve focus, quantity and confirmation',JSON.stringify(after)===JSON.stringify(state),after);
+  }
+  return results;
+}
+
 async function run(){
   audit();
   const contractQuantity=contractQuantityProbe();
@@ -246,6 +309,12 @@ async function run(){
       sent:(window.__sent||[]).slice(-12),toasts:(window.__toasts||[]).slice(-8)}));
     if(result.error)throw new Error(result.error+'\npartial='+JSON.stringify({result:result.result,
       debug:result.debug,sent:result.sent,toasts:result.toasts}));
+    if(!MATERIAL_NAVIGATION_ONLY&&result.result){
+      const gestures=await probeTradeGestures(page,origin,contractQuantity);
+      result.result.checks.push(...gestures);
+      result.result.total+=gestures.length;
+      result.result.passed+=gestures.filter(c=>c.ok).length;
+    }
     if(!result.result||result.result.passed!==result.result.total){
       const bad=result.result?result.result.checks.filter(c=>!c.ok):[];
       throw new Error('harness failed: '+JSON.stringify(bad));

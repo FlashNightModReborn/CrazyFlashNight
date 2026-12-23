@@ -380,11 +380,44 @@ test('purchase line total matches AS2 permille rounding and drift guard detects 
         {}, {'bag:3':{item:{name:'药剂'}, quantity:1}}, null, {}
     );
     const quotedSale = {buyTotal:0, sellTotal:25, purchaseLines:[],
-        saleLines:[{sourceIdentity:'bag:3', scope:'slot', quantity:1, total:25}]};
+        saleLines:[{sourceIdentity:'bag:3', itemName:'药剂', scope:'slot', quantity:1, total:25}]};
     assert(Pages.describeQuoteDrift(unknownSale, quotedSale).includes('出售价格已核定'));
     assert.strictEqual(Pages.describeQuoteDrift(unknownSale, quotedSale, {allowUnknownSalePrice:true}), '');
     unknownSale.saleLines['bag:3'].knownTotal = 20;
     assert(Pages.describeQuoteDrift(unknownSale, quotedSale, {allowUnknownSalePrice:true}).includes('出售报价已变化'));
+});
+
+test('same-name expansion exempts only its own quantity, never another slot or material', () => {
+    const payload = {sales:[
+        {source:{containerId:'背包', slot:0}, scope:'same_name', policy:'plain_only'},
+        {source:{containerId:'背包', slot:3}, scope:'slot', quantity:5},
+        {source:{viewId:'material', key:'石'}, scope:'slot', quantity:2}
+    ]};
+    const intents = {'bag:0':{item:{name:'枪'}}, 'bag:3':{item:{name:'药剂', sellPrice:50}},
+        'material:石':{item:{name:'石', sellPrice:10}}};
+    const bulk = {sourceIdentity:'bag:0', scope:'same_name', itemName:'枪', quantity:2, total:500};
+    const slot = {sourceIdentity:'bag:3', scope:'slot', itemName:'药剂', quantity:5, total:250};
+    const material = {sourceIdentity:'material:石', scope:'slot', itemName:'石', quantity:2, total:20};
+    const drift = (lines, quick=false, total=lines.reduce((sum,x)=>sum+x.total,0)) => Pages.describeQuoteDrift(
+        Pages.captureDirectQuote(payload, {}, intents), {saleLines:lines,sellTotal:total},
+        {allowUnknownSalePrice:quick});
+    const valid = [material,bulk,slot];
+    assert.strictEqual(drift(valid), '');
+    for (const quick of [false,true]) {
+        assert(drift([bulk,{...slot,total:175},material],quick).includes('出售报价已变化'));
+        for (const change of [{sourceIdentity:'bag:9'},{scope:'same_name'},{quantity:1},{itemName:'其他'}]) {
+            assert(drift([bulk,material,{...slot,...change}],quick),JSON.stringify(change));
+        }
+        assert(drift([bulk,slot],quick));
+        assert(drift([bulk,slot,slot],quick));
+        assert(drift([bulk,material,slot,{...slot,sourceIdentity:'bag:8'}],quick));
+        assert(drift([{...bulk,sourceIdentity:'bag:1'},slot,material],quick));
+        assert(drift(valid,quick,771));
+    }
+    delete intents['bag:3'].item.sellPrice;
+    assert(drift(valid).includes('出售价格已核定'));
+    assert.strictEqual(drift(valid,true), '');
+    assert(drift([bulk,slot,{...material,total:10}],true).includes('出售报价已变化'));
 });
 
 test('live trade bar focuses selected item with slider, removes adjust-draft and detail buttons, and computes slider max', () => {

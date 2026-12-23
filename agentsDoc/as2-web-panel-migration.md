@@ -570,8 +570,8 @@ Web stale/采用和 client timeout/send failure；当前只证明并封闭非法
 |---------|-----------|-------------|-------------------|---------------|------------|--------|
 | `snapshot` | `npcShopSnapshot` | `NPC商店WebView.executeSnapshot` | `npcshop_response` | `panel_resp domain=npcshop cmd=snapshot` | `NpcShopRequestMux` callback | 读 |
 | `tooltip` | `npcShopTooltip` | `executeTooltip` | `npcshop_response` | `panel_resp domain=npcshop cmd=tooltip` | tooltip callback | 读 |
-| `tradePreview` | `npcShopTradePreview` | `executeTradePreview` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradePreview` | 二级结算页 callback | 读；铸造单次 trade token |
-| `tradeCommit` | `npcShopTradeCommit` | `executeTradeCommit` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradeCommit` | 二级结算页 callback | 背包/材料 + 实际买入容器 + 金钱原子写 |
+| `tradePreview` | `npcShopTradePreview` | `executeTradePreview` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradePreview` | 主界面直结 callback | 读；铸造单次 trade token |
+| `tradeCommit` | `npcShopTradeCommit` | `executeTradeCommit` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradeCommit` | 主界面直结 callback | 背包/材料 + 实际买入容器 + 金钱原子写 |
 
 NPC 目录对象的 `purchaseLimit` 仅在策划显式配置时生效，合法域为 `1..999999`；未配置的装备以当前背包技术容量为上限，普通堆叠物品使用 `999999` 技术护栏，情报再取实时剩余容量。snapshot、trade preview、commit 与 legacy buy
 必须复用同一上限解析；Web 对 `maxQuantity=0` 必须呈现“已达持有上限”并禁止创建购买意图。金额、收集栏容量任一不足均须在写前失败，禁止先扣全额再让 collection clamp 丢弃超额部分。
@@ -838,22 +838,29 @@ KShop `bulkQuery.catalog[]` 与 NPC shop `snapshot.catalog[]` 的自动分类投
 Web 只据此建立 `大类 → use → 武器子类` 的互斥浏览树，不读取 XML 文件名、不复制物品定义。KShop 另保留 JSON entry 的 `type` 作为策划专柜名；NPC 人工 `layout.sections` 作为同等的策划专柜来源。两者都以“类别 / 专柜”两个一级入口并存，
 专柜不得覆盖或伪装成自动物品大类。NPC 未配置 sections 时只呈现自动类别；未知自动字段只能进入“其他”，不得过滤掉商品。以上展示投影不参与价格、购买落点、可售性或提交复核。
 
-NPC 商店主页面只维护待购/待售意图，不直接改存档；二级结算页把 `{catalogIndex,quantity}` 与 lease-bound sale source 交给 `tradePreview`。精确出售使用 `scope=slot + quantity`；同名批售只允许背包 seed lease
+NPC 商店只在主界面维护待购/待售意图。鼠标首次单击先显示候选选择，独立操作消费该选择后才修改草稿。双击丢弃候选，保护开启时保留原清单、聚焦和未变更的确认报价。键盘激活直接生效。
+
+购买保护开启时先确认品名与数量。购买和出售保护独立保存，分别阻止本侧右键与双击快捷交易。快捷交易每次只处理一件，改价时单独确认，不占用清单的确认按钮。
+
+主界面把 `{catalogIndex,quantity}` 与 lease-bound sale source 交给 `tradePreview`。精确出售使用 `scope=slot + quantity`；同名批售只允许背包 seed lease
 + `scope=same_name,policy=plain_only`，物品名、匹配范围、合格实例与强化/进阶/带插件保护数量由 AS2 扫描，Web/Host 不接受客户端 itemName 或价格。AS2 必须在批售展开后再按真实 `entry.identity` 全局去重，
 禁止同名批售与逐格出售重复结算同一槽；多个售出装备返还的同名插件必须先聚合数量再交给 `ItemUtil.acquire`。不可堆叠装备复数采购在 AS2 计划中展开为多个 `{name,value:1}` 独立实例，禁止把数量塞进单件装备的强化值；预览逐行返回
 `purchaseLimit/maxAffordable/maxByCapacity/maxPurchasable`，整单返回 `requiredSlots/availableSlots/missingSlots`。价格、口才折扣、情报门槛、可售性、买入真实落点、容量与最终金钱变化全部由 AS2 重算。
+
+同名全售按起始格返回一行汇总，不能用起始格的单件投影比较展开数量和小计。普通行仍须按来源、范围、物品、数量和可比小计逐行核对。开启出售保护时，普通行未知售价须在主界面确认；关闭后允许按核价直接成交。改价仍须确认。修改清单、新核价尝试（含失败的快捷操作）或刷新会作废旧报价。
+
 预览返回 opaque `tradeToken`、权威明细、买卖总额、预计余额与阻塞原因；`tradeCommit` 在同一次事务中复核余额、商品、引用、普通装备保护条件、槽位、数量和价格，允许所选售款抵扣购买，也允许售出腾出的背包格被同笔购买使用。令牌单次消费，提交失败不得留下部分出售；内部
 inventory/ref 不得进入 wire。旧 `buy/batchPreview/batchSell` 只保留 Flash 兼容入口，其中 legacy `buy` 装备仍限单次 1 件；新 Web 不调用。ordinary `sell` 已在 A3 从 contract、Web allowlist、
 
 Host resolver 与 AS2 registration 完整退役，普通精确出售只走 `tradePreview→tradeCommit`，不得恢复同名写面。`NpcShopTask` 与 Web 均采用 `idle/write_pending/needs_reconcile`：超时、断线、发送失败、
 未知结果或畸形写回包后只准新发结构完整的 snapshot 对账，绝不自动重放 `tradeCommit`。Host 将畸形回包规范化为 `error=malformed_response, requiresReconcile=true`，旧 snapshot 回包不得解除仍在途的写门。
 
-`inventory_full` 时结算页可进入嵌入式“背包—战备箱”整理子路由，但不得给 `npcshop` 新造库存写协议：它必须复用 `domain=inventory` 的 `InventoryCoordinator`、slot lease、`autoTransfer(mergeThenEmpty)`
+`inventory_full` 时可从商店顶栏进入嵌入式“背包—战备箱”整理子路由，但不得给 `npcshop` 新造库存写协议：它必须复用 `domain=inventory` 的 `InventoryCoordinator`、slot lease、`autoTransfer(mergeThenEmpty)`
 与战备箱剧情可访问容量。NPC 每次打开、fresh owner/rebind/restart 与成功提交后的刷新都必须由同一 coordinator 实际调用共享 `readPhysicalInventorySurface`：首批固定请求背包 `offset=0/limit=50/filterKey=all`
  与战备箱 `offset=0/limit=100/filterKey=all`，再按 `A∈{0,40,…,240}` 补 `100/100`、`200/(A-200)`；每个 Host response 只允许
 `{success,v,sessionNonce,snapshots,type,domain,cmd,callId,panel,panelInstanceId}` 十键且同阶段 owner、nonce、metadata、epoch、version、facets 一致。UI 可只投影背包 50 格和战备箱前
-40 格，但完整 raw windows 与 gapless merged `50+A` receipt 必须保留给后置写后/重启取证，不得用当前筛选页替代全物理面。返回结算前分别刷新 NPC collection 状态与 inventory 背包窗口，再以 inventory 背包 + NPC
-material 组合视图按真实槽位/名称重绑仍存在的待售意图并重新 `tradePreview`；已移动且无法安全重绑的精确待售项必须移除并提示。采购意图以稳定 `catalogIndex` 保留。首轮不支持直接购买到战备箱。
+40 格，但完整 raw windows 与 gapless merged `50+A` receipt 必须保留给后置写后/重启取证，不得用当前筛选页替代全物理面。返回商店前分别刷新 NPC collection 状态与 inventory 背包窗口，再以 inventory 背包 + NPC
+material 组合视图按真实槽位/名称重绑仍存在的待售意图，下次点击“完成交易”时重新 `tradePreview`；已移动且无法安全重绑的精确待售项必须移除并提示。采购意图以稳定 `catalogIndex` 保留。首轮不支持直接购买到战备箱。
 
 `_root.UI系统` 是跨帧共享服务命名空间。任何后置 UI 初始化都必须使用 `_root.UI系统 = _root.UI系统 || {}` 或只补具体成员，禁止 `_root.UI系统 = {}` 整对象重置；否则会静默抹除早期注册的 Panel 服务，表现为 Host/Web 面板已打开但
 snapshot 永不回包。迁移新增早期服务时，TestLoader 必须按实际 include/帧顺序加入“后置初始化后引用仍相同”的回归断言。

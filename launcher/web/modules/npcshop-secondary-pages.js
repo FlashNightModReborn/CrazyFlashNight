@@ -349,7 +349,7 @@
         return Object.keys(intents).map(function(identity) {
             var intent = intents[identity], item = intent.item || {};
             return {catalogIndex:intent.catalogIndex, sourceIdentity:identity, scope:intent.scope,
-                itemName:item.name || item.itemName, displayName:item.displayName || item.name || item.itemName,
+                itemName:item.name || item.itemName, displayName:item.displayName || item.title || '物品',
                 icon:item.icon, itemKind:item.itemKind, quantity:intent.quantity};
         });
     }
@@ -681,8 +681,8 @@
             + '<div class="npcshop-help-grid">'
             + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数。对应保护关闭时，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
             + helpCard('02','调数与交易保护','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','购买保护开启时会先确认物品；出售保护关闭时可一步售出。报价变化仍需确认，可在底栏分别开关保护。','滑块 / 输入调数','完成交易')
-            + helpCard('03','同名全售','背包中的基础装备可直接点击“同名全售”，或在结算页切换。','只出售未强化且无插件的同名装备；强化、进阶和带插件装备自动保护。','同名匹配','保护特殊装备')
-            + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后订单会自动重算；商品不会直接购买到战备箱。','整理背包','返回重算')
+            + helpCard('03','同名全售','点击背包基础装备上的“同名全售”即可加入待售。点该组的“×”可取消全售。','只出售未强化且无插件的同名装备；强化、进阶和带插件装备自动保护。','同名匹配','保护特殊装备')
+            + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后请核对清单，点击“完成交易”重新核价。商品不会直接购买到战备箱。','整理背包','返回重算')
             + '</div><footer class="npcshop-help-rules"><b>记住三件事</b><span>选择 ≠ 交易</span><span>最大数量会动态变化</span><span>移动后的待售项可能被安全移除</span>'
             + '<small>关键提示只自动出现一次；本页可随时从标题栏“？”重新打开。</small></footer>';
         this.backButton = this.root.querySelector('[data-help-back]');
@@ -919,7 +919,7 @@
         this.root = this._document.createElement('section');
         this.root.className = 'npcshop-space-page';
         this.root.innerHTML = '<header class="npcshop-space-header"><div class="workbench-secondary-actions">'
-            + '<button type="button" data-space-back data-audio-cue="back">← 返回结算</button></div>'
+            + '<button type="button" data-space-back data-audio-cue="back">← 返回商店</button></div>'
             + '<div><h2>整理购买空间</h2><p>点击物品即可在背包与战备箱之间快速转移；返回后交易会重新核算。</p></div>'
             + '<span data-space-status>同步中</span>'
             + '<button type="button" data-space-close data-audio-cue="back" aria-label="关闭 NPC 商店">×</button></header>'
@@ -966,7 +966,7 @@
         this.secondary.mount(options.host);
     }
     SpaceOrganizerPresenter.prototype.open = function(backLabel) {
-        if (this._backButton) this._backButton.textContent = backLabel || '← 返回结算';
+        if (this._backButton) this._backButton.textContent = backLabel || '← 返回商店';
         return this.secondary.open();
     };
     SpaceOrganizerPresenter.prototype.close = function(reason) { return this.secondary.close(reason || 'return'); };
@@ -1249,6 +1249,7 @@
     LiveTradeBar.prototype._renderFocus = function(focused, purchases, sales, balance, rate, disabled) {
         if (!focused) {
             this._focusState = null;
+            this._qtyInput.value = '';
             this._hint.hidden = false;
             this._focusBody.hidden = true;
             return;
@@ -1264,7 +1265,7 @@
         }
         var buying = kind === 'purchase';
         var item = line.item || {};
-        var name = item.displayName || item.title || item.name || '物品';
+        var name = item.displayName || item.title || '物品';
         var quantity = Math.max(1, Math.floor(Number(line.quantity) || 1));
         var cap = runtime.tradeQuantityLimit(kind, line, 'live');
         var editable = runtime.canEditLiveQuantity(kind, line);
@@ -1280,6 +1281,7 @@
         this._focusName.title = name;
 
         if (!editable) {
+            this._qtyInput.value = '';
             this._qtyBox.hidden = true;
             this._qtyFixed.hidden = false;
             this._qtyFixed.textContent = (!buying && line.scope === 'same_name') ? '同名全售' : ('×' + quantity);
@@ -1359,27 +1361,27 @@
             }
             var qty = Math.max(1, Math.floor(Number(req.quantity) || 1));
             var total = computePurchaseLineTotal(item, qty, rate);
-            buyLines[key] = {quantity:qty, total:total};
+            buyLines[key] = {quantity:qty, total:total, itemName:item && item.itemName};
             buyTotal += total;
         }
-        var hasBulkSale = false, saleLines = {}, sellTotal = 0, hasUnknownSellPrice = false;
+        var saleLines = {}, hasUnknownSellPrice = false;
         for (var j = 0; j < sales.length; j++) {
             var sReq = sales[j] || {};
-            if (sReq.scope === 'same_name') hasBulkSale = true;
             var src = sReq.source || {};
             var sId = src.containerId === '背包' ? ('bag:' + Number(src.slot)) : ('material:' + String(src.key || ''));
             var sIntent = (shortcutIntent && shortcutIntent.kind === 'sale' && String(shortcutIntent.key) === sId)
                 ? shortcutIntent.intent : (saleIntents && saleIntents[sId]);
             var sItem = sIntent && sIntent.item;
-            var sQty = Math.max(1, Math.floor(Number(sReq.quantity) || 1));
+            // AS2 returns one row per seed. Its expanded quantity and proceeds are authoritative.
+            var bulk = sReq.scope === 'same_name';
             var unitSell = projectedSaleUnitPrice(sItem);
-            var knownTotal = unitSell == null ? null : Math.floor(unitSell * sQty);
-            if (knownTotal == null) hasUnknownSellPrice = true; else sellTotal += knownTotal;
-            saleLines[sId] = {scope:String(sReq.scope || 'slot'), quantity:sQty, knownTotal:knownTotal};
+            if (!bulk && unitSell == null) hasUnknownSellPrice = true;
+            saleLines[sId] = {scope:sReq.scope || 'slot', itemName:sItem && sItem.name,
+                quantity:bulk ? null : sReq.quantity,
+                knownTotal:bulk || unitSell == null ? null : Math.floor(unitSell * sReq.quantity)};
         }
         return {purchaseCount:purchases.length, buyLines:buyLines, buyTotal:buyTotal,
-            saleCount:sales.length, saleLines:saleLines, sellTotal:sellTotal,
-            hasBulkSale:hasBulkSale, hasUnknownSellPrice:hasUnknownSellPrice};
+            saleCount:sales.length, saleLines:saleLines, hasUnknownSellPrice:hasUnknownSellPrice};
     }
 
     function describeQuoteDrift(expected, preview, options) {
@@ -1387,9 +1389,12 @@
         var pLines = Array.isArray(preview.purchaseLines) ? preview.purchaseLines : [];
         var sLines = Array.isArray(preview.saleLines) ? preview.saleLines : [];
         if (pLines.length !== expected.purchaseCount) return '待购清单项数与当前核价不一致，请核对后再确认交易。';
+        var seenPurchases = new Set();
         for (var i = 0; i < pLines.length; i++) {
-            var line = pLines[i], exp = expected.buyLines[String(line.catalogIndex)];
-            if (!exp || Number(line.quantity) !== exp.quantity) return '待购数量已变化，请核对最新报价后再确认交易。';
+            var line = pLines[i], key = String(line.catalogIndex), exp = expected.buyLines[key];
+            if (!exp || seenPurchases.has(key) || (exp.itemName && line.itemName !== exp.itemName)
+                    || Number(line.quantity) !== exp.quantity) return '待购条目已变化，请核对最新报价后再确认交易。';
+            seenPurchases.add(key);
             if (Number(line.total) !== exp.total) {
                 return '商品报价已变化（原显示 $' + expected.buyTotal.toLocaleString()
                     + ' → 最新 $' + Number(preview.buyTotal || 0).toLocaleString() + '），请核对后再确认交易。';
@@ -1399,25 +1404,25 @@
             return '商品报价已变化（原显示 $' + expected.buyTotal.toLocaleString()
                 + ' → 最新 $' + Number(preview.buyTotal || 0).toLocaleString() + '），请核对后再确认交易。';
         }
-        if (!expected.hasBulkSale) {
-            if (sLines.length !== expected.saleCount) return '待售清单与当前核价不一致，请核对后再确认交易。';
-            if (expected.saleCount > 0 && expected.hasUnknownSellPrice && !(options && options.allowUnknownSalePrice)) {
-                return '出售价格已核定（$' + Number(preview.sellTotal || 0).toLocaleString() + '），请确认后再交易。';
+        if (sLines.length !== expected.saleCount) return '待售清单与当前核价不一致，请核对后再确认交易。';
+        var seenSales = new Set(), sellTotal = 0;
+        for (var s = 0; s < sLines.length; s++) {
+            var row = sLines[s], id = row.sourceIdentity, sale = expected.saleLines[id];
+            if (!sale || seenSales.has(id) || row.scope !== sale.scope
+                    || (sale.itemName && row.itemName !== sale.itemName)
+                    || (sale.scope === 'slot' && Number(row.quantity) !== sale.quantity)) {
+                return '待售条目已变化，请核对最新报价后再确认交易。';
             }
-            for (var s = 0; s < sLines.length; s++) {
-                var sLine = sLines[s], sExp = expected.saleLines && expected.saleLines[String(sLine.sourceIdentity || '')];
-                if (!sExp || String(sLine.scope || 'slot') !== sExp.scope || Number(sLine.quantity) !== sExp.quantity) {
-                    return '待售条目已变化，请核对最新报价后再确认交易。';
-                }
-                if (sExp.knownTotal != null && Number(sLine.total) !== sExp.knownTotal) {
-                    return '出售报价已变化（原显示 $' + expected.sellTotal.toLocaleString()
-                        + ' → 最新 $' + Number(preview.sellTotal || 0).toLocaleString() + '），请核对后再确认交易。';
-                }
+            seenSales.add(id);
+            sellTotal += Number(row.total);
+            if (sale.knownTotal != null && Number(row.total) !== sale.knownTotal) {
+                return '出售报价已变化（该项 $' + sale.knownTotal.toLocaleString()
+                    + ' → $' + Number(row.total).toLocaleString() + '），请核对后再确认交易。';
             }
-            if (expected.saleCount > 0 && !expected.hasUnknownSellPrice && Number(preview.sellTotal || 0) !== expected.sellTotal) {
-                return '出售报价已变化（原显示 $' + expected.sellTotal.toLocaleString()
-                    + ' → 最新 $' + Number(preview.sellTotal || 0).toLocaleString() + '），请核对后再确认交易。';
-            }
+        }
+        if (sellTotal !== Number(preview.sellTotal || 0)) return '出售总额与明细不一致，请重新核价。';
+        if (expected.hasUnknownSellPrice && !(options && options.allowUnknownSalePrice)) {
+            return '出售价格已核定（$' + sellTotal.toLocaleString() + '），请确认后再交易。';
         }
         return '';
     }
@@ -1426,6 +1431,7 @@
         state = state || {};
         var purchaseProtection = state.purchaseProtection !== false;
         var saleProtection = state.saleProtection !== false;
+        this._purchaseProtectionBtn.disabled = this._saleProtectionBtn.disabled = !!state.disabled;
         this._purchaseProtectionBtn.textContent = '购买保护：' + (purchaseProtection ? '开' : '关');
         this._purchaseProtectionBtn.setAttribute('aria-pressed', String(purchaseProtection));
         this._purchaseProtectionBtn.title = purchaseProtection
@@ -1472,6 +1478,13 @@
         }
         var insufficientFunds = totalLines > 0 && hasBalance && effectiveNet != null && effectiveNet < 0 && (-effectiveNet) > balanceVal;
         this._renderFocus(state.focused || null, purchases, sales, state.balance, state.buyRatePermille, blocked);
+        if (authTrade) {
+            buyTotal = Number(authTrade.buyTotal);
+            sellTotal = Number(authTrade.sellTotal);
+            if (Array.isArray(authTrade.saleLines)) {
+                sellCount = authTrade.saleLines.reduce(function(sum, line) { return sum + Number(line.quantity); }, 0);
+            }
+        }
         if (!totalLines) {
             this._summary.hidden = true;
             this._summary.innerHTML = '';
@@ -1479,7 +1492,7 @@
             var parts = [];
             if (buyLines.length) parts.push('<span class="npcshop-live-buy">购 ' + buyCount + ' 件 (-$' + buyTotal.toLocaleString() + ')</span>');
             if (sellLines.length) parts.push('<span class="npcshop-live-sell">售 ' + sellCount + ' 件'
-                + (hasBulk ? ' · 含全售' : hasUnknownSellPrice ? '（核价）' : ' (+$' + sellTotal.toLocaleString() + ')') + '</span>');
+                + (hasBulk ? ' · 含全售' : '') + (!authTrade && (hasBulk || hasUnknownSellPrice) ? '（核价）' : ' (+$' + sellTotal.toLocaleString() + ')') + '</span>');
             if (effectiveNet != null && (authTrade || (!buyLines.length ? sellTotal > 0 : true))) {
                 var netSign = effectiveNet >= 0 ? '+' : '−';
                 var netCls = 'npcshop-live-net ' + (effectiveNet < 0 ? 'negative' : 'positive') + (insufficientFunds ? ' over-budget' : '');
