@@ -1,0 +1,575 @@
+{
+  "suite": "issue541-r7-sbc-collision-comparison",
+  "status": "PASS",
+  "assertions": 1111,
+  "areaCases": [
+    {
+      "variant": "area40",
+      "scenario": "centered flight",
+      "effectiveArea": 36,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "center",
+          "geometryContacts": 2,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area136",
+      "scenario": "centered flight",
+      "effectiveArea": 122.4,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "center",
+          "geometryContacts": 6,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area40",
+      "scenario": "grazing flight",
+      "effectiveArea": 36,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "graze",
+          "geometryContacts": 0,
+          "actualHits": 0,
+          "damage": 0,
+          "frames": []
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area136",
+      "scenario": "grazing flight",
+      "effectiveArea": 122.4,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "graze",
+          "geometryContacts": 6,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area40",
+      "scenario": "ground rolling repeat contact",
+      "effectiveArea": 36,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "roll",
+          "geometryContacts": 2,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              23,
+              1
+            ],
+            [
+              24,
+              1
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area136",
+      "scenario": "ground rolling repeat contact",
+      "effectiveArea": 122.4,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "roll",
+          "geometryContacts": 7,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              21,
+              1
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              24,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area40",
+      "scenario": "multiple targets",
+      "effectiveArea": 36,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "center",
+          "geometryContacts": 2,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "label": "graze",
+          "geometryContacts": 0,
+          "actualHits": 0,
+          "damage": 0,
+          "frames": []
+        },
+        {
+          "label": "roll",
+          "geometryContacts": 2,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              23,
+              1
+            ],
+            [
+              24,
+              1
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    },
+    {
+      "variant": "area136",
+      "scenario": "multiple targets",
+      "effectiveArea": 122.4,
+      "physicalRadius": 19.79949188232422,
+      "frames": 53,
+      "trajectorySha256": "f87b5afc0ae08c1f6e898869c00551e609bd649c07ba47812eadd6d4b20efbfd",
+      "targets": [
+        {
+          "label": "center",
+          "geometryContacts": 6,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        },
+        {
+          "label": "graze",
+          "geometryContacts": 5,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              11,
+              0
+            ]
+          ]
+        },
+        {
+          "label": "roll",
+          "geometryContacts": 7,
+          "actualHits": 1,
+          "damage": 1800,
+          "frames": [
+            [
+              21,
+              1
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              24,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ]
+          ]
+        }
+      ],
+      "blast": {
+        "kind": "高压爆炸",
+        "power": 2400,
+        "zRange": 240,
+        "x": 900,
+        "y": 80.20050811767578,
+        "z": 100,
+        "lock": true
+      },
+      "getRectCalls": 1
+    }
+  ],
+  "explosionCases": [
+    {
+      "variant": "area40",
+      "areaSize": 40,
+      "range": 240,
+      "hits": [
+        {
+          "distance": 0,
+          "damage": 1200
+        },
+        {
+          "distance": 119.999,
+          "damage": 1200
+        },
+        {
+          "distance": 120,
+          "damage": 1200
+        },
+        {
+          "distance": 120.001,
+          "damage": 1200
+        },
+        {
+          "distance": 239.999,
+          "damage": 1200
+        }
+      ],
+      "boundary": "actual BQP Z fragment plus fixed diagnostic planar AABB; native blast artwork NOT_RUN"
+    },
+    {
+      "variant": "area40-blast-z120",
+      "areaSize": 40,
+      "range": 120,
+      "hits": [
+        {
+          "distance": 0,
+          "damage": 1200
+        },
+        {
+          "distance": 119.999,
+          "damage": 1200
+        }
+      ],
+      "boundary": "actual BQP Z fragment plus fixed diagnostic planar AABB; native blast artwork NOT_RUN"
+    },
+    {
+      "variant": "area40-blast-z360",
+      "areaSize": 40,
+      "range": 360,
+      "hits": [
+        {
+          "distance": 0,
+          "damage": 1200
+        },
+        {
+          "distance": 119.999,
+          "damage": 1200
+        },
+        {
+          "distance": 120,
+          "damage": 1200
+        },
+        {
+          "distance": 120.001,
+          "damage": 1200
+        },
+        {
+          "distance": 239.999,
+          "damage": 1200
+        },
+        {
+          "distance": 240,
+          "damage": 1200
+        },
+        {
+          "distance": 240.001,
+          "damage": 1200
+        },
+        {
+          "distance": 359.999,
+          "damage": 1200
+        }
+      ],
+      "boundary": "actual BQP Z fragment plus fixed diagnostic planar AABB; native blast artwork NOT_RUN"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "inclusive AABB edge silently added",
+      "status": "REJECTED",
+      "failure": "exact edge contact is excluded by actual AABB strict boundary"
+    },
+    {
+      "name": "same-target ledger bypassed",
+      "status": "REJECTED",
+      "failure": "actual BQP settlements match independent fixed target geometry\n+ actual - expected\n\n  [\n+   2\n-   1\n  ]\n"
+    },
+    {
+      "name": "inclusive blast Z boundary silently added",
+      "status": "REJECTED",
+      "failure": "actual strict Z-admission uses current disappearance payload\n+ actual - expected\n\n  [\n    '0',\n    '119.999',\n+   '120'\n  ]\n"
+    }
+  ],
+  "native": "NOT_RUN",
+  "decision": "UNDECIDED: neither area is authorized by this comparison",
+  "scope": "real movement/AABB/settlement and actual XFL frames; explicit display/audio ports and isolated queue Z fragment",
+  "untested": [
+    "native getRect/twip rounding",
+    "MovieClip construction/order",
+    "full queue target-cache and polygon routing",
+    "native blast artwork envelope",
+    "visual feel and 30fps cost"
+  ],
+  "productionWrites": 0,
+  "swfWrites": 0,
+  "generation": {
+    "symbols": 363,
+    "areaOnlyChanges": [
+      "cannonball area matrix"
+    ],
+    "blastOnlyChanges": [
+      "cannonball disappearance Z range"
+    ],
+    "materializedXfl": true
+  },
+  "manifest": "/workspace/scratch/1cac154316c5/source/tmp/issue541-r7-collision/manifest.json",
+  "elapsedSeconds": 7.136,
+  "nativeSourceIdempotence": {
+    "status": "PASS",
+    "files": 4528,
+    "nativeExecuted": false,
+    "swfFiles": 0,
+    "rerunSeconds": 7.594
+  }
+}

@@ -574,7 +574,7 @@ def ammo_icon(symbols, cannonball, center):
 
 def explosion_script(reference, kind, power, z):
     changes = {
-        '子弹种类 = "普通爆炸";': f'子弹种类 = "{kind}";',
+        '子弹种类 = "普通爆炸";': '子弹种类 = ' + json.dumps(kind, ensure_ascii=False) + ';',
         'if(!子弹威力)\n{\n   子弹威力 = 1000;\n}': f'子弹威力 = {power};',
         'Z轴攻击范围 = 150;': f'Z轴攻击范围 = {z};',
     }
@@ -746,10 +746,20 @@ def bullets(symbols, art):
     contour = CONFIG['sources'][cannonball['source']]['contour']
     radius = (contour[3] - contour[1]) * cannonball['scale'] / 2
     cannon_start = CANNONBALL_START.replace('__BALL_RADIUS__', str(radius))
+    explosion = cannonball['explosion']
+    if not isinstance(explosion['kind'], str) or not explosion['kind'].strip():
+        raise ValueError('cannonball.explosion.kind must name the authored explosion')
+    for key in ('powerMultiplier', 'fallbackPower', 'zRange'):
+        value = explosion[key]
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise ValueError(f'cannonball.explosion.{key} must be finite and nonnegative')
+    base_power = '子弹威力 || ' + base.fmt(explosion['fallbackPower'])
+    power = ('Math.round(' + base_power + ')' if explosion['powerMultiplier'] == 1 else
+             'Math.round((' + base_power + ') * ' + base.fmt(explosion['powerMultiplier']) + ')')
     bullet(symbols, cannonball['linkage'], cannonball['hitbox'], [
         flight_layer('滚动球体', [place(ball, movie=True, named='球体')], 1),
         flight_layer('蓄力烈焰', [place(flames, movie=True, named='烈焰层')], 1),
-    ], explosion_script(rockets_vanish, '高压爆炸', 'Math.round(子弹威力 || 10000)', 240),
+    ], explosion_script(rockets_vanish, explosion['kind'], power, base.fmt(explosion['zRange'])),
         start=cannon_start)
 
 

@@ -1,0 +1,412 @@
+{
+  "schema": "cfn541-r7-author-validation.v1",
+  "status": "PASS_SOURCE_ONLY",
+  "recordedAt": "2026-12-23T05:24:53.611898+00:00",
+  "basisHead": "b6e2f195c77d3f74a68f9cc009b5897a3aeb950e",
+  "uncommittedWorkingTree": true,
+  "runs": [
+    {
+      "name": "author-content-full",
+      "command": [
+        "node",
+        "tools/issue541/test-r7-author-content.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 5.112,
+      "log": "tmp/issue541-r7-author-validation/author-content-full.log",
+      "logSha256": "029d69421bfb68190ca0989e0989e98ef408fc666638d284763ce7f607e7d05c",
+      "suite": "issue541-r7-author-content",
+      "status": "PASS",
+      "assertions": 392,
+      "native": "NOT_RUN",
+      "a24NestedAssertions": 386,
+      "a24Variants": 30
+    },
+    {
+      "name": "author-content-candidate",
+      "command": [
+        "node",
+        "tools/issue541/test-r7-author-content.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 4.098,
+      "log": "tmp/issue541-r7-author-validation/author-content-candidate.log",
+      "logSha256": "5655e8a2bf3526fa1e10c09bba6bb7cb8516b0da752a8c6f11df6b98acc9ab39",
+      "suite": "issue541-r7-author-content",
+      "status": "PASS",
+      "assertions": 388,
+      "native": "NOT_RUN",
+      "a24NestedAssertions": 386,
+      "a24Variants": 30
+    },
+    {
+      "name": "author-assets-full",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/issue541/test-r7-author-assets.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.797,
+      "log": "tmp/issue541-r7-author-validation/author-assets-full.log",
+      "logSha256": "8e963913026a521595be2ec0fda27d5bdfac61c4129726e051893d3cbf3e2abe",
+      "suite": "issue541-r7-author-assets",
+      "status": "PASS",
+      "assertions": 29,
+      "native": "NOT_RUN",
+      "interfaceChecks": [
+        168,
+        168
+      ],
+      "currentDefaultByteDifferences": [],
+      "rejectingObservations": 18
+    },
+    {
+      "name": "author-assets-candidate",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/issue541/test-r7-author-assets.py",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.787,
+      "log": "tmp/issue541-r7-author-validation/author-assets-candidate.log",
+      "logSha256": "aa85425839fba70ceb750c1b7f135ef17c29b034b79ac86155230a889ff0ea3d",
+      "suite": "issue541-r7-author-assets",
+      "status": "PASS",
+      "assertions": 28,
+      "native": "NOT_RUN",
+      "interfaceChecks": [
+        168,
+        168
+      ],
+      "currentDefaultByteDifferences": [],
+      "rejectingObservations": 17
+    },
+    {
+      "name": "interfaces",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/issue541/check-assets-and-fixtures.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.115,
+      "log": "tmp/issue541-r7-author-validation/interfaces.log",
+      "logSha256": "93e2f85e67f85cc596f39bce47b71f6b19053bc91cf1fd4c45ae09e03f9b0ebe",
+      "status": "PASS",
+      "checks": 219,
+      "native": "NOT_RUN"
+    },
+    {
+      "name": "asset-history-full",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/issue462/audit-sbc-assets.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 2.375,
+      "log": "tmp/issue541-r7-author-validation/asset-history-full.log",
+      "logSha256": "19ffcba0192cb42f324361b84770247c93aad3d68816e0c9259d89e759c1e1c4",
+      "suite": "issue462-sbc-assets",
+      "nativeExecuted": false,
+      "baseline": {
+        "ref": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+        "changed": 2,
+        "differences": [
+          "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21.xml",
+          "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/萨姆地狱火箭弹.xml"
+        ],
+        "inputFiles": 1140,
+        "inputsSha256": "74e0419137ff9eac742e4c81ac111a5684f997900ceee383909bb8c0f9b7f5a0",
+        "generatorSha256": "4a0984dc96374bb5a6a6a8d3e5722dffa12dc5e7fdc4fb64bcb4d22dc0fb9633",
+        "manifestSha256": "10d14015136b2bbf4a8302849743754e35309a9d10247994b4392a4f18e8c9bd",
+        "materializeSeconds": 0.223,
+        "replaySeconds": 0.936,
+        "explanation": "Frozen build and every source/helper/reference/library input replayed at the same version; two pre-existing author edits remain historical evidence."
+      }
+    },
+    {
+      "name": "asset-history-candidate",
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/issue462/audit-sbc-assets.py",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 1.169,
+      "log": "tmp/issue541-r7-author-validation/asset-history-candidate.log",
+      "logSha256": "acee1b98fe172882be3ca131f104dc9046fba71b90d3e5851c517e21b6bc48dc",
+      "suite": "issue462-sbc-assets",
+      "nativeExecuted": false,
+      "baseline": {
+        "status": "SKIPPED_HISTORY",
+        "reason": "explicit current-only audit"
+      }
+    },
+    {
+      "name": "sbc-candidate",
+      "command": [
+        "node",
+        "tools/issue541/test-sbc.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 2.081,
+      "log": "tmp/issue541-r7-author-validation/sbc-candidate.log",
+      "logSha256": "b06a62abf34a81c02ae41636045687c317c7d7f39369d45dcbbf7dfedb3508d0",
+      "suite": "issue541-sbc",
+      "assertions": 86,
+      "mode": "candidate-only",
+      "native": {
+        "cs6": "NOT_RUN",
+        "avm1": "NOT_RUN",
+        "audioLinkage": "NOT_RUN",
+        "audioListening": "NOT_RUN",
+        "posePixels": "NOT_RUN",
+        "frameTiming": "NOT_RUN"
+      }
+    },
+    {
+      "name": "sbc-inherited-full",
+      "command": [
+        "node",
+        "tools/tests/issue462-sbc.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 4.653,
+      "log": "tmp/issue541-r7-author-validation/sbc-inherited-full.log",
+      "assertions": 151,
+      "logSha256": "1974aba28779538f6709e6828f0f8f0d584355ef2962252d30673f76899b0e00",
+      "suite": "issue462-sbc",
+      "candidateOnly": false
+    },
+    {
+      "name": "sbc-full",
+      "command": [
+        "node",
+        "tools/issue541/test-sbc.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 7.92,
+      "log": "tmp/issue541-r7-author-validation/sbc-full.log",
+      "assertions": 101,
+      "logSha256": "acc4adf8850de34a8d4114b0995fdf96117863643024d789f298add6c0eb2303",
+      "suite": "issue541-sbc",
+      "mode": "full-history",
+      "native": {
+        "cs6": "NOT_RUN",
+        "avm1": "NOT_RUN",
+        "audioLinkage": "NOT_RUN",
+        "audioListening": "NOT_RUN",
+        "posePixels": "NOT_RUN",
+        "frameTiming": "NOT_RUN"
+      }
+    },
+    {
+      "name": "xl2-full",
+      "command": [
+        "node",
+        "tools/tests/issue462-xl2.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 10.903,
+      "log": "tmp/issue541-r7-author-validation/xl2-full.log",
+      "assertions": 310,
+      "logSha256": "445c7669635e66f8ad5fea70003c1d4270abdb39c77d69489f7780349fef8dc6",
+      "suite": "issue462-xl2",
+      "nativeSourcePort": {
+        "test": "Sam4Xl2Test source-port inspection",
+        "portableAssertionsPassed": 75,
+        "unmodeledNativeAssertions": 2,
+        "trace": "--- Sam4Xl2Test: 75/77 passed, 2 failed ---",
+        "nativeSuiteRun": false,
+        "explanation": "Actual AS2 test bodies run; the object port intentionally does not emulate AVM1 same-path MovieClip rebinding. No native pass is claimed."
+      }
+    },
+    {
+      "name": "sbc-inherited-candidate",
+      "command": [
+        "node",
+        "tools/tests/issue462-sbc.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 2.981,
+      "log": "tmp/issue541-r7-author-validation/sbc-inherited-candidate.log",
+      "logSha256": "750d7375d603d2254821c668a0c48b9ea379897e545af2d844720a8a9fc6a076",
+      "suite": "issue462-sbc",
+      "assertions": 148,
+      "candidateOnly": true
+    },
+    {
+      "name": "xl2-candidate",
+      "command": [
+        "node",
+        "tools/tests/issue462-xl2.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 8.216,
+      "log": "tmp/issue541-r7-author-validation/xl2-candidate.log",
+      "logSha256": "3a3a360434fbac6daff53a8eee2331354c0344010e9a3d8d387092a29ac257a8",
+      "suite": "issue462-xl2",
+      "assertions": 292
+    }
+  ],
+  "sbcCollision": {
+    "status": "PASS",
+    "assertions": 1111,
+    "negativeControls": [
+      {
+        "name": "inclusive AABB edge silently added",
+        "status": "REJECTED",
+        "failure": "exact edge contact is excluded by actual AABB strict boundary"
+      },
+      {
+        "name": "same-target ledger bypassed",
+        "status": "REJECTED",
+        "failure": "actual BQP settlements match independent fixed target geometry\n+ actual - expected\n\n  [\n+   2\n-   1\n  ]\n"
+      },
+      {
+        "name": "inclusive blast Z boundary silently added",
+        "status": "REJECTED",
+        "failure": "actual strict Z-admission uses current disappearance payload\n+ actual - expected\n\n  [\n    '0',\n    '119.999',\n+   '120'\n  ]\n"
+      }
+    ],
+    "nativeSourceIdempotence": {
+      "status": "PASS",
+      "files": 4528,
+      "nativeExecuted": false,
+      "swfFiles": 0,
+      "rerunSeconds": 7.594
+    },
+    "native": "NOT_RUN"
+  },
+  "native": "NOT_RUN",
+  "releaseAllowed": false,
+  "productionSwfWrites": 0,
+  "nativeBoundary": "No CS6/AVM1, exact cross-library sound playback, MovieClip alias, pixel feel or native frame-time execution; XL2 source port intentionally leaves two native-only identity assertions unmodeled.",
+  "historyBoundary": "Full asset replay uses 1140 exact version-bound Git blobs in a fresh process. Old A24/SBC/matrix author-lock reproductions use the exact old assertions with current dependencies and are labelled separately. Full gameplay history suites executed with GIT_NO_LAZY_FETCH=1 after explicit object preparation.",
+  "inputs": [
+    {
+      "path": "data/items/武器_长枪_发射器.xml",
+      "bytes": 54529,
+      "sha256": "eaf0219e9b1ebd252172a88ac4743317aee0793ef99f552cf49950c0facb7d97"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+      "bytes": 6411,
+      "sha256": "325b705ac566be330d00d9b209257d761489d7079f7703a7456e24e209511db9"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+      "bytes": 17557,
+      "sha256": "7bac98b6c10422504d9283c8dc9bab77f89b4f8a7b9ef0270a6f25a91b433c76"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+      "bytes": 40568,
+      "sha256": "ba3c2baca8d5aa7c2117e08fa8ff422c7567e1a5dcd42b9e7e60a23552d8746d"
+    },
+    {
+      "path": "tools/tests/issue462-xpml-a24.cjs",
+      "bytes": 26475,
+      "sha256": "5c6105678f3abb216c5998ef1fe60ca851dde78cb0c030754f8ae84037e7c97f"
+    },
+    {
+      "path": "tools/tests/issue462-sbc.cjs",
+      "bytes": 33365,
+      "sha256": "c10c85e96fdd3be064426c128a3926eb61bc102be9f55b507c49e8e665eec2c0"
+    },
+    {
+      "path": "tools/tests/issue462-xl2.cjs",
+      "bytes": 47497,
+      "sha256": "1fa77456af67010ed30c7050b36a4e4e5652686981f781bf61c5f3ccf3019476"
+    },
+    {
+      "path": "tools/issue541/test-sbc.cjs",
+      "bytes": 20197,
+      "sha256": "090c33c28061edc723a70bedaa1d653a31bf0878c8b4dc6b94b78963bf25c77e"
+    },
+    {
+      "path": "tools/issue541/check-assets-and-fixtures.py",
+      "bytes": 8521,
+      "sha256": "a88d5dc3731ff4e353570d3d30dac982f64cccc00719da8c291571cf1a27b23b"
+    },
+    {
+      "path": "tools/issue462/audit-sbc-assets.py",
+      "bytes": 6184,
+      "sha256": "06c8f0b6ed437b568cfbd0e3eeb71ace5a96d5681b89a48b4801efd3cf22466d"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/assembly.json",
+      "bytes": 5519,
+      "sha256": "5f48f51838f5bc992472e4749e2435ea86c842e0a42a412f6cc8e190802a4c14"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/build.py",
+      "bytes": 46512,
+      "sha256": "3aa9048db4eaabda2aa0f72efabb67939d212a79193b98b348801b0d56775bcd"
+    },
+    {
+      "path": "tools/issue541/test-r7-author-content.cjs",
+      "bytes": 16035,
+      "sha256": "308f72fb6345e602bc0ec5442739e939e09740dd5b7e5ceb028599de18e2cbc1"
+    },
+    {
+      "path": "tools/issue541/test-r7-author-assets.py",
+      "bytes": 10249,
+      "sha256": "69efae28f45f0cdaf76d8e2be198edb97d73cdd7a3e32e76efb0d4e988c9335b"
+    },
+    {
+      "path": "tools/issue541/sbc-collision-compare.py",
+      "bytes": 8890,
+      "sha256": "ad19e59efea21781e9f36de16b1eb99d0a4e0c0c2d7a673f6a17b705bb6e9cf7"
+    },
+    {
+      "path": "tools/issue541/test-sbc-collision-compare.cjs",
+      "bytes": 14120,
+      "sha256": "025e4c0c8c0ec5f7200394766b6944d01b2ae0de7a6ed4ae176d84a5ae3b3b80"
+    }
+  ],
+  "ownedPaths": [
+    "data/items/武器_长枪_发射器.xml",
+    "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+    "tools/tests/issue462-xpml-a24.cjs",
+    "tools/tests/issue462-sbc.cjs",
+    "tools/tests/issue462-xl2.cjs",
+    "tools/issue541/test-sbc.cjs",
+    "tools/issue541/check-assets-and-fixtures.py",
+    "tools/issue462/audit-sbc-assets.py",
+    "tools/sam4-weapons-assets/assembly.json",
+    "tools/sam4-weapons-assets/build.py",
+    "tools/issue541/test-r7-author-content.cjs",
+    "tools/issue541/test-r7-author-assets.py",
+    "tools/issue541/sbc-collision-compare.py",
+    "tools/issue541/test-sbc-collision-compare.cjs",
+    "docs/issue-541/R7-author-content.md",
+    "docs/issue-541/sbc.md",
+    "docs/issue-541/evidence/r7-author-content.json",
+    "docs/issue-541/evidence/r7-author-assets.json",
+    "docs/issue-541/evidence/r7-asset-history.json",
+    "docs/issue-541/evidence/r7-sbc-collision.json",
+    "docs/issue-541/evidence/r7-author-validation.json"
+  ]
+}

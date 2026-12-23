@@ -1,0 +1,132 @@
+{
+  "suite": "issue541-r7-author-assets",
+  "status": "PASS",
+  "assertions": 29,
+  "observations": [
+    {
+      "name": "nondefault four placements / 136 area / independent explosion recipe",
+      "status": "PASS",
+      "interfaceChecks": [
+        168,
+        168
+      ],
+      "currentDefaultByteDifferences": []
+    },
+    {
+      "name": "stale historical muzzle after author edit",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21/枪口位置/tx follows current recipe"
+    },
+    {
+      "name": "duplicate weapon interface 枪口位置",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21/枪口位置 exists exactly once"
+    },
+    {
+      "name": "duplicate weapon interface 动画",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21/动画 exists exactly once"
+    },
+    {
+      "name": "wrong emitted area matrix",
+      "status": "REJECTED",
+      "reason": "SBC/area/a follows current recipe"
+    },
+    {
+      "name": "duplicate collider interface",
+      "status": "REJECTED",
+      "reason": "one authored SBC area interface"
+    },
+    {
+      "name": "missing animation dependency",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21/动画 reachable"
+    },
+    {
+      "name": "wrong public wrapper linkage",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21 declared linkage is exported"
+    },
+    {
+      "name": "wrong emitted blast multiplier",
+      "status": "REJECTED",
+      "reason": "explosion damage multiplier follows current recipe"
+    },
+    {
+      "name": "wrong emitted blast fallback",
+      "status": "REJECTED",
+      "reason": "explosion invalid/zero-power fallback follows current recipe"
+    },
+    {
+      "name": "singular author transform",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21 nonsingular animation basis"
+    },
+    {
+      "name": "invalid explosion input powerMultiplier",
+      "status": "REJECTED",
+      "reason": "cannonball.explosion.powerMultiplier must be finite and nonnegative"
+    },
+    {
+      "name": "invalid explosion input fallbackPower",
+      "status": "REJECTED",
+      "reason": "cannonball.explosion.fallbackPower must be finite and nonnegative"
+    },
+    {
+      "name": "invalid explosion input zRange",
+      "status": "REJECTED",
+      "reason": "cannonball.explosion.zRange must be finite and nonnegative"
+    },
+    {
+      "name": "missing alternate sound source",
+      "status": "REJECTED",
+      "reason": "[Errno 2] No such file or directory: '/tmp/cfn541-audio-author-9zzncl5q/fixtures/audio/missing.wav'"
+    },
+    {
+      "name": "duplicate current sound linkage",
+      "status": "REJECTED",
+      "reason": "unique current audio linkage pair"
+    },
+    {
+      "name": "unsupported PCM (2, 44100)",
+      "status": "REJECTED",
+      "reason": "supported PCM16 mono/44100 source: fixtures/audio/charge-other.wav"
+    },
+    {
+      "name": "unsupported PCM (1, 22050)",
+      "status": "REJECTED",
+      "reason": "supported PCM16 mono/44100 source: fixtures/audio/charge-other.wav"
+    },
+    {
+      "name": "alternate editable waveforms and paths",
+      "status": "PASS",
+      "sounds": [
+        {
+          "path": "fixtures/audio/charge-other.wav",
+          "linkage": "Sam4CannonChargeFull",
+          "samples": 2567,
+          "seconds": 0.05820861678004535,
+          "pcmSha256": "79b3b60531b09dff5613901d8757a35328fb97ef739bd2d8b66fa05b4a7d620f"
+        },
+        {
+          "path": "fixtures/audio/roll-other.wav",
+          "linkage": "Sam4CannonRollLoop",
+          "samples": 6009,
+          "seconds": 0.13625850340136053,
+          "pcmSha256": "f4100de80f1e98b6cd21aa8967f8f2adfa837aa1cb194685b00d4772806d6224"
+        }
+      ]
+    },
+    {
+      "name": "original candidate rejects a legal changed author matrix",
+      "status": "REJECTED",
+      "reason": "枪-长枪-Antigravity-XPML21/枪口位置/tx",
+      "ref": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+      "scope": "historical matrix assertion reproduction with current source inputs; not a full historical replay"
+    }
+  ],
+  "native": "NOT_RUN",
+  "currentGeneratedSymbols": 363,
+  "productionWrites": 0,
+  "swfWrites": 0
+}

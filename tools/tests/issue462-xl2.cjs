@@ -11,13 +11,24 @@ const {createDisplayPort,adaptMovieClipType}=require('../issue462/flash-display-
 const BASE='2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95';
 const P='scripts/类定义/org/flashNight/';
 const DIR='arki/unit/UnitComponent/Dressup/EquipmentUtil/';
+// Fixed visual diagnostic input for exact trajectory/damage/history cases.
+// The current XML and nondefault author inputs are exercised separately below.
+const FIXED_RAY_INPUT={rayLength:'900',rayMode:'pierce',vfxStyle:'prism',vfxPreset:'ra2_prism',
+ primaryColor:'0x39FF14',secondaryColor:'0xD8FFD8',thickness:'5',visualDuration:'8',fadeOutDuration:'3',
+ flickerEnabled:'true',flickerMin:'86',flickerMax:'100',damageFalloff:'0.95'};
+function rayInputFromXml(sourceRef){
+ const xml=sourceRef?cp.execFileSync('git',['show',sourceRef+':data/items/bullets_cases.xml'],{cwd:ROOT,encoding:'utf8'}):fs.readFileSync(path.join(ROOT,'data/items/bullets_cases.xml'),'utf8');
+ const block=xml.match(/<name>XL2死亡激光射线<\/name>[\s\S]*?<rayConfig>([\s\S]*?)<\/rayConfig>/)[1],input={};
+ for(const match of block.matchAll(/<([A-Za-z]+)>([^<]+)<\/\1>/g))input[match[1]]=match[2];
+ return input;
+}
 let assertions=0;
 const observations=[],sourceEvidence=new Map();
 function check(value,label){assert.ok(value,label);assertions++;}
 function equal(actual,expected,label){assert.deepEqual(actual,expected,label);assertions++;}
 function near(actual,expected,label){check(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-7,label+': '+actual+' vs '+expected);}
 function test(name,fn){fn();observations.push({test:name,status:'pass'});console.log('PASS '+name);}
-function fixture({sourceRef,native=true,legacyReuseGuard=false}={}){
+function fixture({sourceRef,native=true,legacyReuseGuard=false,rayInput}={}){
   const rt=createRuntime({sourceRef,transformSource:(source,relative)=>{
     source=adaptMovieClipType(source).replace(/new AABB\(/g,'new org.flashNight.sara.util.AABB(');
     if(legacyReuseGuard&&relative.endsWith('/Sam4DeathRayVisual.as')){
@@ -76,9 +87,7 @@ function fixture({sourceRef,native=true,legacyReuseGuard=false}={}){
       configLimit:1024,channelVersion:1,lightingVersion:1,native:true,digest:'source-port'});
     c.RayVisualBridge.configure(caps);
   }
-  const xml=sourceRef?cp.execFileSync('git',['show',sourceRef+':data/items/bullets_cases.xml'],{cwd:ROOT,encoding:'utf8'}):fs.readFileSync(path.join(ROOT,'data/items/bullets_cases.xml'),'utf8');
-  const block=xml.match(/<name>XL2死亡激光射线<\/name>[\s\S]*?<rayConfig>([\s\S]*?)<\/rayConfig>/)[1];
-  const input={};for(const match of block.matchAll(/<([A-Za-z]+)>([^<]+)<\/\1>/g))input[match[1]]=match[2];
+  const input=rayInput||(sourceRef?rayInputFromXml(sourceRef):{...FIXED_RAY_INPUT});
   const config=c.TeslaRayConfig.fromXML(rt.plain(input));
   c.CooldownWheel.I=c.CooldownWheel.createDriven;
   const bus=c.EventBus.getInstance(),wheel=c.EnhancedCooldownWheel.I();
@@ -176,6 +185,22 @@ function installRayPipeline(f){
   return {target,targets,bullets,step,record,damageRolls:()=>damageRolls,effects:()=>effects};
 }
 function run({candidateOnly=false}={}){
+ test('XL2 current, thinner and black author inputs retain a nondegenerate standard fallback',()=>{
+   const current=rayInputFromXml(),variants=[current,{...current,rayLength:'1300',primaryColor:'0xFF8844',secondaryColor:'0xFFF0CC',thickness:'1.25',visualDuration:'5'},{...current,primaryColor:'0',secondaryColor:'0'}];
+   function usable(config){return Number.isFinite(config.thickness)&&config.thickness>0&&Number.isFinite(config.visualDuration)&&config.visualDuration>0
+     &&[config.primaryColor,config.secondaryColor].every(v=>Number.isInteger(v)&&v>=0&&v<=0xFFFFFF);}
+   for(const input of variants){
+     const f=fixture({rayInput:input}),a=f.actor({ray:true});
+     for(const key of ['rayLength','primaryColor','secondaryColor','thickness','visualDuration'])near(f.config[key],Number(input[key]),'current author input reaches standard config '+key);
+     check(usable(f.config),'fallback retains legal RGB, positive width/lifetime; black is allowed, pixels remain native');
+     const b={子弹种类:'XL2死亡激光射线'};f.beam(a,Math.min(100,f.config.rayLength),0,b);
+     check(b.sam4RayNative===true&&f.c.RayVisualBridge.getStats().active===1,'ineligible local owner reaches the real standard ray bridge');
+   }
+   for(const input of [{...current,thickness:'0'},{...current,visualDuration:'0'}]){
+     const f=fixture({rayInput:input});check(!usable(f.config),'degenerate fallback geometry/lifetime is still rejected');
+   }
+   observations.push({currentRayInput:current,alternateRayInput:variants[1],nativePixels:'NOT_RUN'});
+ });
  test('XL2 standard shot transaction alternates/commits heat and never mutates authored muzzle/template',()=>{
    const f=fixture(),a=f.actor();check(f.fire(a),'first pulse accepted');equal(f.shots.length,1,'one projectile');
    equal(a.item.value.shot,1,'one normal round');check(!a.ref.nearUpperNext,'alternates only on commit');
@@ -295,7 +320,7 @@ function run({candidateOnly=false}={}){
    equal(1+visual.state.pool.reduce((sum,rec)=>sum+1+rec.mc.children.size,0),61,'at most 61 display clips including layer and flare/arc children');
    const b=f.actor({ray:true}),before=f.c.RayVisualBridge.getStats().active;const fallback=f.beam(b,700,-200);
    check(fallback.sam4RayNative===true,'full/cold-limited pool chooses native');check(f.c.RayVisualBridge.getStats().active>before,'real native bridge receives fallback');
-   check(f.config.primaryColor!==0&&f.config.thickness>=5,'real XML consumer provides visible fallback');
+   check(f.config.primaryColor!==0&&f.config.thickness>0,'fixed ray fixture provides visible fallback');
    const active=visual.getStats().active;f.tick(20);f.beam(b,800,-200,fallback);
    equal(visual.getStats().active,0,'frozen native route does not switch after resources become free');
    check(active>0,'test exercises active pool');
@@ -505,4 +530,4 @@ function run({candidateOnly=false}={}){
  console.log(JSON.stringify({suite:'issue462-xl2',assertions,observations,sources:Array.from(sourceEvidence.values())},null,2));
 }
 if(require.main===module)run({candidateOnly:process.argv.includes('--candidate-only')});
-module.exports={fixture,installRayPipeline,run};
+module.exports={fixture,installRayPipeline,rayInputFromXml,run};

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {runtime, P} = require('../tests/issue462-sbc.cjs');
+const {runtime, P, FIXED_STAGE_PARAMS} = require('../tests/issue462-sbc.cjs');
 const {ROOT} = require('../issue462/as2-runtime.cjs');
 const FORMAL = '93a94c570c62e90c83c56c76a77727ea154ef7c7';
 const RESTORE = '91138f409eb14ba09890f13b76e4c67297dc4345';
@@ -77,6 +77,7 @@ function contacts(sourceRef, installLegacy) {
     delayedBonus:installLegacy?Array.from(h.c.CfxSbcPatch.bonusQueue,x=>x.power):[]};
 }
 
+function run() {
 if (candidateOnly) {
   skipHistory('Historical #462, restoration and frozen source-method contact comparisons');
   test('Candidate production contact input settles once without a historical checkout',()=>{
@@ -102,8 +103,8 @@ if (candidateOnly) {
     scope:'actual arm/onHit/BQP/Calculator methods; rendering port only; not full native boot'});
 });
 
-test('Current full-charge auto fire and target-specific pierce evolution survive retirement',()=>{
-  const h=f(),t=gameplay(h),u=t.fixture(true,3,0,{});
+test('Recorded 21/45-frame fixture preserves auto fire and target-specific pierce evolution',()=>{
+  const h=f(),t=gameplay(h),u=t.fixture(true,3,0,FIXED_STAGE_PARAMS);
   t.press(u,false);t.ticks(u,44);
   eq([t.shots.length,t.shots[0].samChargeStage,u.长枪.value.shot],[1,3,1],'current frame 45 auto shot');
   t.ticks(u,45);eq([t.shots.length,u.长枪.value.shot],[2,2],'same held press recharges once');
@@ -339,3 +340,6 @@ console.log(JSON.stringify({suite:'issue541-sbc',mode,
   evidence:'production AS2 source bodies plus declared native API ports',
   native:{cs6:'NOT_RUN',avm1:'NOT_RUN',audioLinkage:'NOT_RUN',audioListening:'NOT_RUN',posePixels:'NOT_RUN',frameTiming:'NOT_RUN'},
   retainedEvolution:['7dec25f1acabc77ae7a2dad04075d83f9700a5bf','4fcea2e739deea510c0b1e81f1af8c3dae597ec5']},null,2));
+}
+if (require.main===module) run();
+module.exports={gameplay,localVoice,run};

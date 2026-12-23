@@ -60,6 +60,8 @@ class org.flashNight.arki.audio.Sam4SbcSoundVoice {
     public function isActive():Boolean { return active; }
     public function isPaused():Boolean { return paused; }
     public function getFailure():String { return failure; }
+    /** 当前挂载音源的真实毫秒数；供原生夹具/只读诊断使用，不固定作者音源时长。 */
+    public function getDuration():Number { return sound == null ? 0 : Number(sound.duration); }
 
     public function getPosition():Number {
         if (paused || !active || sound == null) return offset;

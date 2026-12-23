@@ -41,7 +41,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         }
         var driver:MovieClip = _root.createEmptyMovieClip("__sam4SbcAudioNativeProbe", _root.getNextHighestDepth());
         nativeAudioProbe = {first:first, second:second, driver:driver, frames:0, failures:0,
-            assertions:0, lease:null, heldPosition:0, done:false, finished:false, complete:complete};
+            assertions:0, lease:null, heldPosition:0, firstPosition:0, loopPosition:0,
+            firstProgress:false, loopProgress:false, resumedProgress:false,
+            loopDuration:second.getDuration(), done:false, finished:false, complete:complete};
         first.start(); second.start();
         driver.onEnterFrame = advanceNativeAudioProbe;
         driver.onUnload = abortNativeAudioProbe;
@@ -62,9 +64,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         var probe:Object = nativeAudioProbe;
         if (probe == null || probe.done) return;
         probe.frames++;
+        var firstPosition:Number = probe.first.getPosition();
+        var loopPosition:Number = probe.second.getPosition();
+        // 逐帧观察窗口，不能把第18帧恰好回到0当成声音停止。
+        // 很短的一次性charge也可能已自然完成；其完成回调与stop隔离分别验证。
+        if (probe.frames < 7) {
+            if (firstPosition != probe.firstPosition || !probe.first.isActive()) probe.firstProgress = true;
+            if (loopPosition != probe.loopPosition) probe.loopProgress = true;
+        } else if (probe.frames > 12 && loopPosition != probe.loopPosition) {
+            probe.resumedProgress = true;
+        }
+        probe.firstPosition = firstPosition;
+        probe.loopPosition = loopPosition;
         if (probe.frames == 6) {
-            nativeAudioCheck(probe.first.getPosition() > 0 && probe.second.getPosition() > 0,
-                "both real native voices advance");
+            nativeAudioCheck(probe.firstProgress && probe.loopProgress && probe.loopDuration > 0,
+                "native voices advance or one-shot completes across samples; duration comes from current source");
             probe.first.stop();
             nativeAudioCheck(!probe.first.isActive() && probe.second.isActive(),
                 "one owner stops without stopping its peer");
@@ -79,8 +93,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             nativeAudioCheck(!probe.second.isPaused(), "release resumes the owned loop");
         } else if (probe.frames == 18) {
             var position:Number = probe.second.getPosition();
-            nativeAudioCheck(position > 0 && position < 800,
-                "resume position uses seconds rather than millisecond-as-seconds");
+            // position允许0及原生循环累计值；源体变异测试独立核对start参数的毫秒→秒。
+            // 若短loop与采样完全同相，报告观测不足，复跑不同起始相位，不要求作者换音源。
+            if (!probe.resumedProgress) trace("[SBC541_NATIVE_AUDIO_INCONCLUSIVE] no phase change observed; repeat with another start phase");
+            nativeAudioCheck(isFinite(position) && position >= 0 && probe.resumedProgress,
+                "current-duration loop resumes across samples, including an exact zero loop boundary");
             probe.second.dispose();
             nativeAudioCheck(!probe.second.isActive(), "owner disposal stops the looping voice");
             trace("--- SBC541_NATIVE_AUDIO: " + (probe.assertions-probe.failures) + "/"

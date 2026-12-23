@@ -1,0 +1,449 @@
+{
+  "suite": "issue541-r7-author-content",
+  "status": "PASS",
+  "assertions": 392,
+  "observations": [
+    {
+      "name": "A24 XML author matrix and real execution thresholds",
+      "status": "PASS",
+      "nestedAssertions": 386,
+      "authorVariants": [
+        {
+          "xmlSlay": 0,
+          "slot": "长枪",
+          "plugin": false,
+          "weaponSlay": 0,
+          "projectedSlay": 2
+        },
+        {
+          "xmlSlay": 0,
+          "slot": "长枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 0,
+          "slot": "手枪",
+          "plugin": false,
+          "weaponSlay": 0,
+          "projectedSlay": 2
+        },
+        {
+          "xmlSlay": 0,
+          "slot": "手枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 0,
+          "slot": "手枪2",
+          "plugin": false,
+          "weaponSlay": 0,
+          "projectedSlay": 2
+        },
+        {
+          "xmlSlay": 0,
+          "slot": "手枪2",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "长枪",
+          "plugin": false,
+          "weaponSlay": 3,
+          "projectedSlay": 5
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "长枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "手枪",
+          "plugin": false,
+          "weaponSlay": 3,
+          "projectedSlay": 5
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "手枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "手枪2",
+          "plugin": false,
+          "weaponSlay": 3,
+          "projectedSlay": 5
+        },
+        {
+          "xmlSlay": 3,
+          "slot": "手枪2",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "长枪",
+          "plugin": false,
+          "weaponSlay": 5,
+          "projectedSlay": 7
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "长枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "手枪",
+          "plugin": false,
+          "weaponSlay": 5,
+          "projectedSlay": 7
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "手枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "手枪2",
+          "plugin": false,
+          "weaponSlay": 5,
+          "projectedSlay": 7
+        },
+        {
+          "xmlSlay": 5,
+          "slot": "手枪2",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "长枪",
+          "plugin": false,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "长枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "手枪",
+          "plugin": false,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "手枪",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "手枪2",
+          "plugin": false,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 8,
+          "slot": "手枪2",
+          "plugin": true,
+          "weaponSlay": 8,
+          "projectedSlay": 10
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "长枪",
+          "plugin": false,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "长枪",
+          "plugin": true,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "手枪",
+          "plugin": false,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "手枪",
+          "plugin": true,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "手枪2",
+          "plugin": false,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        },
+        {
+          "xmlSlay": 12,
+          "slot": "手枪2",
+          "plugin": true,
+          "weaponSlay": 12,
+          "projectedSlay": 14
+        }
+      ],
+      "currentXml": {
+        "slay": 8,
+        "kmSlay": 8
+      },
+      "oracle": "independent max(plugin,weapon) + nonweapon base; explicit override0; strict HP threshold and single shield consumption"
+    },
+    {
+      "name": "SBC item damage and target HP policy have independent sources",
+      "status": "PASS",
+      "policyInputs": {
+        "hpBase": 13500,
+        "elite": [
+          0,
+          1,
+          1.5,
+          3
+        ],
+        "normal": [
+          0,
+          1.8,
+          3,
+          6
+        ],
+        "giant": [
+          0,
+          0,
+          1.5,
+          3
+        ],
+        "bonus": 1.2
+      },
+      "currentXmlPower": 13500,
+      "variants": [
+        {
+          "power": 13500,
+          "stage": 1,
+          "damageBase": 13500
+        },
+        {
+          "power": 13500,
+          "stage": 2,
+          "damageBase": 27000
+        },
+        {
+          "power": 13500,
+          "stage": 3,
+          "damageBase": 40500
+        },
+        {
+          "power": 9000,
+          "stage": 1,
+          "damageBase": 9000
+        },
+        {
+          "power": 9000,
+          "stage": 2,
+          "damageBase": 18000
+        },
+        {
+          "power": 9000,
+          "stage": 3,
+          "damageBase": 27000
+        },
+        {
+          "power": 18000,
+          "stage": 1,
+          "damageBase": 18000
+        },
+        {
+          "power": 18000,
+          "stage": 2,
+          "damageBase": 36000
+        },
+        {
+          "power": 18000,
+          "stage": 3,
+          "damageBase": 54000
+        },
+        {
+          "power": 27000,
+          "stage": 1,
+          "damageBase": 27000
+        },
+        {
+          "power": 27000,
+          "stage": 2,
+          "damageBase": 54000
+        },
+        {
+          "power": 27000,
+          "stage": 3,
+          "damageBase": 81000
+        }
+      ]
+    },
+    {
+      "name": "SBC nondefault charge/cadence/muzzle/sound, held recharge and release semantics",
+      "status": "PASS",
+      "variants": [
+        {
+          "name": "current XML",
+          "stage2": 21,
+          "stage3": 45,
+          "interval": 800,
+          "frames": [
+            44,
+            89
+          ]
+        },
+        {
+          "name": "short charge / slow cadence",
+          "stage2": 2,
+          "stage3": 4,
+          "interval": 400,
+          "frames": [
+            3,
+            15
+          ]
+        },
+        {
+          "name": "fractional charge / nondefault cadence",
+          "stage2": 5,
+          "stage3": 10,
+          "interval": 113,
+          "frames": [
+            9,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SBC nondefault charge still aborts on pause and ownership replacement",
+      "status": "PASS",
+      "aborts": [
+        "pause",
+        "equipment",
+        "world"
+      ]
+    },
+    {
+      "name": "Current and nondefault local sound durations preserve pause/stop units",
+      "status": "PASS",
+      "current": {
+        "Sam4CannonChargeFull": 2150,
+        "Sam4CannonRollLoop": 800
+      },
+      "durations": [
+        2150,
+        800,
+        20,
+        53,
+        1250,
+        3500
+      ]
+    },
+    {
+      "name": "Native audio fixture accepts a zero final loop phase after observed progress",
+      "status": "PASS",
+      "native": "NOT_RUN",
+      "sourcePort": "PASS"
+    },
+    {
+      "name": "Independent source mutations fail author relation oracles",
+      "status": "PASS",
+      "mutants": [
+        {
+          "name": "KM addition instead of max",
+          "failure": "XML3/长枪/KMtrue independent max rule (not addition)\n\n11 !== 8\n"
+        },
+        {
+          "name": "explicit zero ignored",
+          "failure": "XML0/长枪/KMfalse explicit caller0 survives even with plugin\n\n2 !== 0\n"
+        },
+        {
+          "name": "HP threshold accidentally tied to damage fallback",
+          "failure": "independent HP fixture exact12600\n\nfalse !== true\n"
+        },
+        {
+          "name": "charge mutates shared template",
+          "failure": "template power is not multiplied in place\n\n24570 !== 9100\n"
+        },
+        {
+          "name": "audio milliseconds passed as seconds",
+          "failure": "resume normalizes loop phase then converts milliseconds to seconds: 19.875 / 0.019875"
+        }
+      ]
+    },
+    {
+      "name": "Original candidate rejects legal author values before reaching behavior checks",
+      "status": "PASS",
+      "ref": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+      "a24XmlSlay": 5,
+      "a24Failure": "authoritative data unchanged\n+ actual - expected\n\n  [\n+   5,\n-   8,\n    '毁灭者穿刺榴弹',\n    5\n  ]\n",
+      "sbcXmlPower": 9000,
+      "sbcFailure": "SBC item base power is 13500 for threshold authority\n\n9000 !== 13500\n",
+      "scope": "historical assertion reproduction only; current fixture dependencies, not full historical replay"
+    }
+  ],
+  "native": "NOT_RUN",
+  "boundary": "production AS2 source execution with declared Flash display/audio ports; no native claim",
+  "inputs": [
+    {
+      "path": "tools/issue541/test-r7-author-content.cjs",
+      "sha256": "308f72fb6345e602bc0ec5442739e939e09740dd5b7e5ceb028599de18e2cbc1"
+    },
+    {
+      "path": "tools/tests/issue462-xpml-a24.cjs",
+      "sha256": "5c6105678f3abb216c5998ef1fe60ca851dde78cb0c030754f8ae84037e7c97f"
+    },
+    {
+      "path": "tools/tests/issue462-sbc.cjs",
+      "sha256": "c10c85e96fdd3be064426c128a3926eb61bc102be9f55b507c49e8e665eec2c0"
+    },
+    {
+      "path": "data/items/武器_长枪_发射器.xml",
+      "sha256": "eaf0219e9b1ebd252172a88ac4743317aee0793ef99f552cf49950c0facb7d97"
+    },
+    {
+      "path": "data/items/武器_长枪_狙击步枪.xml",
+      "sha256": "6f7ab723981b13591abc88b04c89d74f8f2f25822baee6521f4ad8a71a14c97c"
+    },
+    {
+      "path": "tools/issue541/audio-sources.json",
+      "sha256": "abc89355bda2fc654bf0a7f240fc5e838a11d70c301ba91ba80fcac840e3f649"
+    }
+  ]
+}

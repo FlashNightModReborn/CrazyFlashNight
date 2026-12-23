@@ -7,8 +7,10 @@
     private static var PIERCE_POWER_MULTIPLIER:Number = 1.5;
     private static var MAX_PIERCE:Number = 6;
     private static var SBC_BULLET:String = "SBC穿刺铀制炮弹";
-    /** SBC 大炮武器 XML 的基础威力（不含蓄力倍率、升级与装备加成）。 */
-    private static var SBC_BASE_POWER:Number = 13500;
+    /** 独立的目标生命值门槛基准；历史取值来自当时物品威力，运行时不读取物品 XML。 */
+    private static var SBC_PIERCE_HP_BASE:Number = 13500;
+    /** 仅在弹体威力缺失/非法时兜底；正常伤害始终使用本发物品/蓄力投影。 */
+    private static var SBC_DAMAGE_FALLBACK:Number = 13500;
     private static var SBC_PIERCE_POWER_MULTIPLIER:Number = 1.2;
     /** 三档蓄力下精英/普通生命值阈值倍率；普通巨体一档为无条件不可穿透。 */
     private static var SBC_ELITE_LIMIT_MULT:Array = [0, 1.0, 1.5, 3.0];
@@ -76,7 +78,7 @@
             if (isDevastator) {
                 prop.sam4BasePower = basePower > 0 && isFinite(basePower) ? basePower : DEVASTATOR_BASE_POWER;
             } else {
-                prop.__sam4SbcBasePower = basePower > 0 && isFinite(basePower) ? basePower : SBC_BASE_POWER;
+                prop.__sam4SbcBasePower = basePower > 0 && isFinite(basePower) ? basePower : SBC_DAMAGE_FALLBACK;
             }
             prop.命中前伤害参数函数 = getPreHitCallback();
         }
@@ -93,7 +95,7 @@
             var sbcStage:Number = Number(bullet.samChargeStage);
             if (!isFinite(sbcStage) || sbcStage < 1 || sbcStage > 3) sbcStage = 1;
             var sbcPower:Number = Number(bullet.子弹威力);
-            if (!(sbcPower > 0) || !isFinite(sbcPower)) sbcPower = SBC_BASE_POWER * sbcStage;
+            if (!(sbcPower > 0) || !isFinite(sbcPower)) sbcPower = SBC_DAMAGE_FALLBACK * sbcStage;
             bullet.__sam4BasePower = sbcPower;
             if (typeof bullet.命中前伤害参数函数 != "function") bullet.命中前伤害参数函数 = getPreHitCallback();
             org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile.bind(bullet);
@@ -137,9 +139,8 @@
      * SBC 大炮分档穿透判定（不含剩余次数）：
      * 首领、挑战人形 Boss、武装JK、狙击女仆、医疗女仆不可穿透；
      * 角斗场佣兵一律可穿透（1× 伤害）；
-     * 精英基础生命值 > 13500×档位倍率（1/1.5/3）不可穿透；
-     * 普通巨体：一档无条件不可穿透，二/三档生命值 > 13500×(1.5/3) 不可穿透；
-     * 普通非巨体：基础生命值 > 13500×(1.8/3/6) 不可穿透。
+     * 精英/普通/巨体阈值分别由独立 HP 基准与三组档位倍率相乘；
+     * 普通巨体一档无条件不可穿透。物品威力、蓄力伤害与该阈值不自动联动。
      */
     public static function canSbcPierceTarget(target:Object, stage:Number):Boolean {
         if (target == null) return false;
@@ -164,16 +165,16 @@
         if (!isFinite(baseHp)) baseHp = 0;
 
         if (elite == 1) {
-            return !(baseHp > SBC_BASE_POWER * SBC_ELITE_LIMIT_MULT[s]);
+            return !(baseHp > SBC_PIERCE_HP_BASE * SBC_ELITE_LIMIT_MULT[s]);
         }
 
         var giant:Number = resist != null ? Number(resist.巨体) : NaN;
         if (giant > 0) {
             var giantMult:Number = SBC_GIANT_LIMIT_MULT[s];
             if (!(giantMult > 0)) return false;
-            return !(baseHp > SBC_BASE_POWER * giantMult);
+            return !(baseHp > SBC_PIERCE_HP_BASE * giantMult);
         }
-        return !(baseHp > SBC_BASE_POWER * SBC_NORMAL_LIMIT_MULT[s]);
+        return !(baseHp > SBC_PIERCE_HP_BASE * SBC_NORMAL_LIMIT_MULT[s]);
     }
 
     /**
@@ -221,7 +222,7 @@
         var isSbc:Boolean = bullet.子弹种类 == SBC_BULLET;
         var basePower:Number = Number(bullet.__sam4BasePower);
         if (!(basePower > 0) || !isFinite(basePower)) basePower = isSbc ? Number(bullet.__sam4SbcBasePower) : DEVASTATOR_BASE_POWER;
-        if (!(basePower > 0) || !isFinite(basePower)) basePower = isSbc ? SBC_BASE_POWER : DEVASTATOR_BASE_POWER;
+        if (!(basePower > 0) || !isFinite(basePower)) basePower = isSbc ? SBC_DAMAGE_FALLBACK : DEVASTATOR_BASE_POWER;
         var arenaMerc:Boolean = target != null && target.__mercArenaOpponent === true;
         var pierceable:Boolean = isSbc ? canSbcPierceTarget(target, bullet.samChargeStage) : canPierceTarget(target);
         var multiplier:Number = isSbc ? SBC_PIERCE_POWER_MULTIPLIER : PIERCE_POWER_MULTIPLIER;
