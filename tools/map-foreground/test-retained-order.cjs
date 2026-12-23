@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { currentRooms, roomsIn: readRooms, assertRoomProjection, assertRequiredRooms } = require('./room-contract.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PATHS = {
@@ -81,23 +82,7 @@ function alphaCounterexample(value) {
     flash: rgba8(flash), nativePost: rgba8(nativePost), maxChannelError: Math.max(...flash.map((n, i) => Math.abs(n - nativePost[i]))) };
 }
 
-const optionalRooms = [
-  { stage: '堕落城的骚动', room: 0, url: 'flashswf/backgrounds/gk15_5_BG.swf', profile: 'riot', file: 'data/stages/副本任务/堕落城的骚动.xml' },
-  { stage: '深入禁区', room: 3, url: 'flashswf/backgrounds/deep-zone/gk24_dz_4_BG.swf', profile: 'overpass', file: 'data/stages/地下2层/深入禁区.xml' },
-  { stage: '大学城周边', room: 0, url: 'flashswf/backgrounds/gk12_1_BG.swf', profile: 'campus-checkpoint', file: 'data/stages/基地车库/大学城周边.xml' },
-  { stage: '摇滚公园', room: 4, url: 'flashswf/backgrounds/gk15_5_BG.swf', profile: 'concert', file: 'data/stages/基地车库/摇滚公园.xml' }
-];
-function roomsIn(file) {
-  const xml = read(file).replace(/<!--[\s\S]*?-->/g, '');
-  return [...xml.matchAll(/<SubStage\b[^>]*>([\s\S]*?)<\/SubStage>/g)].map((r, room) => {
-    const basic = one(r[1], /<BasicInformation>([\s\S]*?)<\/BasicInformation>/, `${file} room ${room}`)[1];
-    const urls = [...basic.matchAll(/<Background>([^<]+)<\/Background>/g)];
-    const foreground = [...basic.matchAll(/<Foreground>([^<]+)<\/Foreground>/g)];
-    assert.equal(urls.length, 1); assert.ok(foreground.length <= 1);
-    return { room, url: urls[0][1].trim(), profile: foreground[0]?.[1].trim() };
-  });
-}
-
+const roomsIn = file => readRooms(ROOT, file);
 test('source: warlord fixed Foreground is below the pinned Flash effect parent', t => {
   const evidence = sourceEvidence();
   assert.ok(evidence.foregroundBand[1] < evidence.effectDepth);
@@ -139,26 +124,30 @@ for (const value of cases) test(`alpha: ${value.id} changes pixels after order r
   t.diagnostic(JSON.stringify({ ...result, measuredOnGpu: false, originalSceneScreenshot: false }));
 });
 
-test('protected: four optional bindings remain exact and separate from retained ownership', () => {
+test('protected: all current optional bindings project exactly; required bindings and retained ownership remain protected', () => {
   const catalog = json(PATHS.catalog);
-  assert.deepEqual(catalog.rooms, optionalRooms.map(({ file, ...room }) => room));
-  for (const row of optionalRooms) assert.deepEqual(roomsIn(row.file)[row.room], { room: row.room, url: row.url, profile: row.profile });
+  assertRoomProjection(ROOT, catalog);
+  assertRequiredRooms(catalog);
   const source = json('data/environment/foreground/source.json');
   const retained = new Set(source.assets.filter(a => a.semantics === 'retained-flash').map(a => a.id));
   for (const profile of source.profiles) for (const item of profile.items || []) assert.ok(!retained.has(item.asset), profile.id);
 });
 
-test('protected: original 92 and an unconfigured stage have no optional foreground bindings', () => {
+test('protected: original 92 and currently unconfigured rooms have no implicit optional binding', () => {
   const original92 = roomsIn('data/stages/副本任务/92式装甲副本.xml');
   assert.deepEqual(original92.map(r => r.url), ['gk24_2_BG.swf', 'gk24_3_BG.swf', '禁区大钻头入口_BG.swf', '92副本内部.swf'].map(s => 'flashswf/backgrounds/' + s));
-  const noForeground = roomsIn('data/stages/基地门口/新手练习场.xml');
-  assert.equal(noForeground.length, 4);
-  assert.ok([...original92, ...noForeground].every(r => r.profile === undefined));
-  assert.ok(json(PATHS.catalog).rooms.every(r => !['92式装甲副本', '新手练习场'].includes(r.stage)));
+  assert.ok(original92.every(r => r.profile === undefined));
+  const catalog = json(PATHS.catalog);
+  assert.ok(catalog.rooms.every(r => r.stage !== '92式装甲副本'));
+  // Authors may add rooms or explicitly configure one. Only absent declarations
+  // mean absence from the catalog; the bridge suite also has an isolated no-cue case.
+  for (const row of roomsIn('data/stages/基地门口/新手练习场.xml').filter(r => r.profile === undefined)) {
+    assert.ok(!catalog.rooms.some(r => r.stage === '新手练习场' && r.room === row.room), `新手练习场/${row.room}: unexpected optional binding`);
+  }
 });
 
 test('candidate: default-off scope admits no optional room, 92 map, unconfigured map or WorldY sandbag', () => {
-  const config = json(PATHS.candidate);
+  const config = json(PATHS.candidate), optionalRooms = currentRooms(ROOT);
   assert.equal(config.schema, 'cfn-retained-cache.v1');
   assert.equal(config.defaultEnabled, false); assert.equal(config.mode, 'same-layer-cache');
   const cf6 = config.consumers.filter(c => c.scope === 'cf6-layer');
@@ -184,11 +173,11 @@ test('selector: production Object oracle rejects the protected real background U
   const config = json(PATHS.candidate), positive = config.consumers.find(c => c.scope === 'cf6-layer');
   assert.ok(positive, 'positive CF6 control is required');
   const protectedRows = [
-    ...optionalRooms,
+    ...currentRooms(ROOT),
     ...roomsIn('data/stages/副本任务/92式装甲副本.xml').map(r => ({ stage: '92式装甲副本', ...r })),
-    ...roomsIn('data/stages/基地门口/新手练习场.xml').map(r => ({ stage: '新手练习场', ...r }))
+    ...roomsIn('data/stages/基地门口/新手练习场.xml').filter(r => r.profile === undefined).map(r => ({ stage: '新手练习场', ...r }))
   ];
-  assert.equal(protectedRows.length, 12);
+  assert.ok(protectedRows.length > 0, 'real protected identity controls must be present');
   for (const row of protectedRows) {
     const env = loadProductionClass(ROOT), f = cf6Fixture(env, positive);
     // Deliberately keep all other CF6 fields eligible: only the real protected
@@ -204,7 +193,7 @@ test('selector: production Object oracle rejects the protected real background U
   control.api.setEnabled(true); control.requests[0].ok(JSON.parse(JSON.stringify(config)));
   assert.equal(f.art.cacheAsBitmap, true, 'reject-all is not an acceptable oracle');
   control.api.setEnabled(false); assert.equal(f.art.cacheAsBitmap, false);
-  t.diagnostic('12 real protected identity tuples checked in production-class Object oracle; no AVM1/game entry claim');
+  t.diagnostic(`${protectedRows.length} real protected identity tuples checked in production-class Object oracle; no AVM1/game entry claim`);
 });
 
 test('selector: production Object oracle rejects both actual WorldY sandbag declarations', () => {

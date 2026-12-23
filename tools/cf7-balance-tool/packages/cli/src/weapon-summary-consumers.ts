@@ -26,7 +26,7 @@ export function runWeaponSummaryConsumers(args: string[]): boolean {
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, JSON.stringify(corpus, null, 2) + "\n");
   }
-  const result = checkWeaponSummaryConsumers(repo, corpus);
+  const result = checkWeaponSummaryConsumers(repo, corpus, output);
   process.stdout.write(JSON.stringify(result) + "\n");
   return result.passed;
 }

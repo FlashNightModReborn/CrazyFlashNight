@@ -2,6 +2,7 @@
 // The environment is a deterministic point-hitTest stub. This is NOT native runtime evidence.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {loadClass,closing,eraseTypes,compileAssignment}=require('./as2-source');
+const {loadScenes,withGeometry,courtSamples}=require('./scene-inputs');
 // Adapter's own negative controls: member/local collision and method receiver identity.
 const Probe=loadClass('class Probe {public var y:Number=9;public var name:String="member"; public function Probe(){} public function f():Number{var x:Number=1,y:Number=2;return this.y;} public function g(name:String):String{return name;} public function same():Object{return this;} public function callSame():Object{return same();}}');
 const probe=new Probe();assert.equal(probe.f(),9);assert.equal(probe.g('local'),'local');assert.equal(probe.callSame(),probe);
@@ -42,14 +43,14 @@ org.flashNight.arki.unit.UnitAI={core:{AIEnvironment}};
 Mover.isPointValid=method(moveSource,'isPointValid',true);
 Mover.isReachableToPoint=method(moveSource,'isReachableToPoint',true);
 const result={layer:'production_method_bodies_with_point_collision_stub_NOT_AVM1',seed:516,scenarios:[],sources};
-function fixture({rects=[],start=[30,90],goals=[[270,90]],w=300,h=180,n=1,enemy=false,bounds=[0,0,w,h],block=null}={}){
+function fixture({rects=[],start=[30,90],goals=[[270,90]],w=300,h=180,n=1,enemy=false,bounds=[0,0,w,h],block=null,observeMove=null}={}){
  seed=516;CollisionLayerRenderer.revision=1;
  const world={},stats={hits:0,moves:0,requests:0},units=[],history=[];
  global._root={gameworld:world,暂停:false,控制目标:'player',server:{gameFrame:0,currentFrame:0},帧计时器:{当前帧数:0},Xmin:bounds[0],Ymin:bounds[1],Xmax:bounds[2],Ymax:bounds[3],主角函数:{移动:move},敌人函数:{行走:enemyWalk,移动:enemyMove,状态改变:enemyState}};
  _root.collisionLayer={hitTest(x,z){stats.hits++;return (block&&block(x,z))||rects.some(([x0,z0,x1,z1])=>x>=x0&&x<=x1&&z>=z0&&z<=z1);}};
  for(let i=0;i<goals.length;i++){const [x,z]=goals[i];world['door'+i]={_parent:world,_x:x,_y:z,Z轴坐标:z,是否从门加载主角:true};}
  for(let i=0;i<n;i++){
-  const u={_name:'npc'+i,_parent:world,_x:start[0]+i%3,_y:start[1]+i%3,Z轴坐标:start[1]+i%3,hp:100,NPC:true,操控编号:-1,思考标签:true,待机:false,攻击模式:'空手',状态:'空手站立',方向:'右',左行:false,右行:false,上行:false,下行:false,动作A:false,动作B:false,强制奔跑:false,行走X速度:4,行走Y速度:2,跑X速度:8,跑Y速度:4,被动技能:{},man:{stop(){},play(){}},stop(){},play(){},gotoAndStop(){},移动:move,aabbCollider:{updateFromUnitArea(){stats.moves++;}},方向改变(d){this.方向=d;},状态改变(s){this.状态=s;},删除可雇用单位(){this.deleted=true;}};
+  const u={_name:'npc'+i,_parent:world,_x:start[0]+i%3,_y:start[1]+i%3,Z轴坐标:start[1]+i%3,hp:100,NPC:true,操控编号:-1,思考标签:true,待机:false,攻击模式:'空手',状态:'空手站立',方向:'右',左行:false,右行:false,上行:false,下行:false,动作A:false,动作B:false,强制奔跑:false,行走X速度:4,行走Y速度:2,跑X速度:8,跑Y速度:4,被动技能:{},man:{stop(){},play(){}},stop(){},play(){},gotoAndStop(){},移动:move,aabbCollider:{updateFromUnitArea(){stats.moves++;if(observeMove)observeMove(u);}},方向改变(d){this.方向=d;},状态改变(s){this.状态=s;},删除可雇用单位(){this.deleted=true;}};
   if(enemy){delete u.操控编号;u.移动=enemyMove;u.行走=enemyWalk;u.状态改变=enemyState;}
   const data={self:u,target:null,__navigationGeneration:0,__navigationRequest:null};
   const m=new Mecenary(data);u.unitAI={type:'Mecenary',self:u,data,stateMachine:m,_incoming:null};world[u._name]=u;m.activate();units.push(u);
@@ -110,34 +111,18 @@ test('actual Mover endpoint sampling counterexamples',()=>{
 });
 test('default nonhuman Mecenary full FSM arrives through enemy movement',()=>{const t=fixture({enemy:true,n:3});t.run();assert(t.units.every(u=>u.__navigationExitReason==='arrived'));return t.report();});
 test('missing collision layer withdraws navigation and cannot claim success',()=>{const t=fixture();for(let i=0;i<12;i++)t.tick();_root.collisionLayer=null;for(let i=0;i<16;i++)t.tick();assert(t.units.every(u=>!u.__groundNavigation && u.__navigationExitReason!=='arrived'));return t.report();});
-// Source XML geometry only; the fixture's spawn/door points are synthetic, not the recorded player scene.
-const envXML=read('data/environment/scene_environment.xml');
-const medical=envXML.match(/<Environment>\s*<BackgroundURL>医务室<\/BackgroundURL>[\s\S]*?<\/Environment>/)[0];
-const polygons=[...medical.matchAll(/<Collision>([\s\S]*?)<\/Collision>/g)].map(m=>[...m[1].matchAll(/<Point>([^<]+)<\/Point>/g)].map(p=>p[1].split(',').map(Number)));
-function inPolygon(x,z,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [ax,az]=poly[i],[bx,bz]=poly[j];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;}return inside;}
-test('medical XML polygons with three synthetic hire NPCs',()=>{const t=fixture({bounds:[300,310,850,544],start:[500,400],goals:[[740,500],[350,500]],n:3,block:(x,z)=>polygons.some(p=>inPolygon(x,z,p))});t.run();assert(t.units.every(u=>u.__navigationExitReason==='arrived'));return {...t.report(),geometry:'frozen scene_environment.xml',spawnsAndDoors:'SYNTHETIC'};});
-// Read the ship-source XFL rather than silently assuming the door lies inside the map.
+// Historical geometry is fixed test input, independent of current authoring choices.
+// Exact wall/corner expectations below continue to test the production method bodies.
+const historical=JSON.parse(read('tools/navigation-contract/historical-scenes.json'));
+const scenes=Object.fromEntries(Object.entries(historical.scenes).map(([id,scene])=>[id,withGeometry(scene)]));
+result.historicalGeometry={sourceCommit:historical.sourceCommit,scenes:Object.keys(scenes)};
+test('historical medical polygons with three synthetic hire NPCs',()=>{const scene=scenes['医务室'];const t=fixture({...scene,start:[500,400],goals:[[740,500],[350,500]],n:3});t.run();assert(t.units.every(u=>u.__navigationExitReason==='arrived'));return {...t.report(),geometry:'historical-scenes.json',spawnsAndDoors:'SYNTHETIC'};});
 const legalGatePoint=method(read(pre+'arki/merc/MercSpawner.as'),'legalGatePoint');
 const spawnSource=read('scripts/逻辑/关卡系统/关卡系统_lsy_非人形佣兵刷新系统.as');
 assert.match(spawnSource,/MercSpawner\.legalGatePoint\(X, Y\)/);
-const scenes={};
-for(const file of ['医务室','健身房','基地1层','基地地下1层','基地门口','武器库','佣兵酒吧','停机坪','车库']){
- const xml=read('flashswf/levels/基地场景合集/LIBRARY/地图/'+file+'.xml');
- const id=xml.match(/linkageIdentifier="基地场景-([^"]+)"/)[1];
- const env=envXML.split('<Environment>').find(s=>s.includes('<BackgroundURL>'+id+'</BackgroundURL>')).split('</Environment>')[0];
- const bounds=['Xmin','Ymin','Xmax','Ymax'].map(tag=>Number(env.match(new RegExp('<'+tag+'>([^<]+)'))[1]));
- const walls=[...env.matchAll(/<Collision>([\s\S]*?)<\/Collision>/g)].map(m=>[...m[1].matchAll(/<Point>([^<]+)<\/Point>/g)].map(p=>p[1].split(',').map(Number)));
- const block=(x,z)=>walls.some(poly=>inPolygon(x,z,poly));
- const doors={};
- for(const [s] of xml.matchAll(/<DOMSymbolInstance libraryItemName="sprite\/场景门"[^>]*>[\s\S]*?<\/DOMSymbolInstance>/g)){
-  if(!/是否从门加载主角\s*=\s*true/.test(s))continue;
-  const name=s.match(/\bname="([^"]+)"/)?.[1];if(!name||name==='出生地')continue;
-  const pt=s.match(/<Matrix [^>]*tx="([^"]+)" ty="([^"]+)"/);assert(pt,id+' '+name);
-  doors[name]=[Number(pt[1]),Number(pt[2])];
- }
- scenes[id]={block,bounds,doors};
-}
-// Use the actual narrow door corners. Exercise a single committed trip, so a successful
+const liveScenes=loadScenes(repo,read);
+result.liveScenes=Object.fromEntries(Object.entries(liveScenes).map(([id,s])=>[id,{source:s.source,bounds:s.bounds,doors:s.doors,spawnsMercenaries:s.spawnsMercenaries,externalDoorReferences:s.references.filter(r=>!liveScenes[r.targetScene])}]));
+// Use historical narrow door corners. Exercise a single committed trip, so a successful
 // retry cannot mask a six-frame wall stall or a second pass through the door area.
 for(const enemy of [false,true])for(const [id,name,start,speed,speedZ=speed/2] of [
  ['健身房','门1',[1081.45,232.75],5.6],['健身房','门1',[1040.55,333.4],5],
@@ -146,7 +131,7 @@ for(const enemy of [false,true])for(const [id,name,start,speed,speedZ=speed/2] o
  // Also exercise different horizontal speeds at the same vertical speed.
  ['健身房','门1',[1081.45,232.75],4.9,2.45],['基地房顶','门1',[1534.4,247.4],7.3,2.45]
 ]){
- test('continuous door approach '+id+' '+name+' '+start+' speed='+speed+','+speedZ+' enemy='+enemy,()=>{
+ test('historical continuous door approach '+id+' '+name+' '+start+' speed='+speed+','+speedZ+' enemy='+enemy,()=>{
   const scene=scenes[id],goal=scene.doors[name],t=fixture({...scene,start,goals:[goal],enemy});
   const u=t.units[0],ai=u.unitAI.stateMachine,f=ai._follower;
   let x=start[0],entered=-1,arrival=-1,points=0;
@@ -181,7 +166,7 @@ for(const enemy of [false,true])for(const [id,name,start,speed,speedZ=speed/2] o
   return {...t.report(),entered,arrival,points};
  });
 }
-test('gym stand writeback is consumed by the next AI update without another decision',()=>{
+test('historical gym stand writeback is consumed by the next AI update without another decision',()=>{
  const scene=scenes['健身房'],goal=scene.doors['门1'];
  const t=fixture({...scene,start:[goal[0],321],goals:[goal]});
  const u=t.units[0],ai=u.unitAI.stateMachine;
@@ -207,7 +192,7 @@ test('gym stand writeback is consumed by the next AI update without another deci
 });
 test('real gate jitter before spawn never enters a wall or leaves bounds',()=>{
  let checks=0,corrected=0,denied=0,doors=0,offmap=0;
- for(const scene of Object.values(scenes)){
+ for(const scene of Object.values(liveScenes)){
   const [l,t,r,b]=scene.bounds;fixture(scene);
   for(const [x,z] of Object.values(scene.doors)){
    doors++;if(x<l||x>r||z<t||z>b)offmap++;
@@ -219,14 +204,16 @@ test('real gate jitter before spawn never enters a wall or leaves bounds',()=>{
    }
   }
  }
- assert(doors===23&&offmap===6&&corrected>0&&denied<checks,JSON.stringify({doors,offmap,scenes}));
+ assert(checks>0&&denied<checks,JSON.stringify({doors,offmap,corrected,denied,checks}));
+ // Correction remains an invariant even if authors move every live door inside bounds.
+ fixture();assert.deepEqual(legalGatePoint(-30,90),{x:4,y:90});
  _root.collisionLayer={hitTest(){return true;}};assert.equal(legalGatePoint(55,100),null);
  _root.collisionLayer=null;assert.equal(legalGatePoint(55,100),null);
  return {checks,doors,offmap,corrected,denied};
 });
 for(const enemy of [false,true])for(const start of [[430,350],[755,356],[350,478],[748,495],[336,443]]){
  const scene=scenes['医务室'],goals=Object.values(scene.doors);assert.deepEqual(goals,[[463.5,512.1]]);
- test('medical XML and XFL exit '+start+' enemy='+enemy,()=>{
+ test('historical medical XML and XFL exit '+start+' enemy='+enemy,()=>{
   assert(!scene.block(...start));const t=fixture({...scene,goals,start,enemy,n:3});
   // (336,443) is the rounded live stall position beside the left wall. Exercise fractional movement.
   if(start[0]===336) for(const u of t.units){u.行走X速度=4.8;u.行走Y速度=2.4;}
@@ -239,13 +226,41 @@ for(const enemy of [false,true])for(const start of [[430,350],[755,356],[350,478
  });
 }
 for(const [id,name,start] of [['基地1层','门1',[720,405]],['基地1层','门7',[950,405]],['基地1层','门4',[180,400]],['地下室1层','门3',[590,385]],['基地车库','门2',[190,524]],['基地门口','门2',[740,420]]]){
- test('authored off-map door '+id+' '+name,()=>{
+ test('historical authored off-map door '+id+' '+name,()=>{
   const scene=scenes[id],goal=scene.doors[name],alt=id==='基地门口';
   const dest=alt?scene.doors['门1']:goal;
   const t=fixture({...scene,start,goals:alt?[goal,dest]:[goal]});t.run();const u=t.units[0];
   assert.equal(u.__navigationExitReason,'arrived',JSON.stringify(t.report()));
   assert(Math.abs(u._x-dest[0])<50&&Math.abs(u.Z轴坐标-dest[1])<25,'raw door region');
   return {...t.report(),goal,dest};
+ });
+}
+// The live check uses the current source identity/geometry, never a recorded door count.
+// Broad court samples reflect randomValidPosition's legal rectangle, not one near-door point.
+for(const scene of Object.values(liveScenes).filter(s=>s.spawnsMercenaries))for(const start of courtSamples(scene))for(const enemy of [false,true]) {
+ test('live authored exit '+scene.id+' '+start+' enemy='+enemy,()=>{
+  const goals=Object.values(scene.doors);let previous=start.slice();
+  const t=fixture({...scene,start,goals,enemy,observeMove(unit){
+   const [l,top,r,b]=scene.bounds,after=[unit._x,unit.Z轴坐标];
+   const steps=Math.max(1,Math.ceil(Math.hypot(after[0]-previous[0],after[1]-previous[1])));
+   for(let i=1;i<=steps;i++){
+    const x=previous[0]+(after[0]-previous[0])*i/steps,z=previous[1]+(after[1]-previous[1])*i/steps;
+    assert(x>=l&&x<=r&&z>=top&&z<=b&&!scene.block(x,z),
+     '[navigation] '+scene.source+': '+scene.id+' live movement crosses a wall/boundary at '+[x,z]);
+   }
+   previous=after;
+  }});
+  const u=t.units[0];
+  // Request departure deterministically, as in the historical doorway probes.
+  // Random loiter preferences remain covered above; they are not map connectivity.
+  const engine=LinearCongruentialEngine.instance,roll=engine.randomCheckHalf;
+  u.unitAI.stateMachine._bornFrame=-304;engine.randomCheckHalf=()=>false;
+  try{t.run();}finally{engine.randomCheckHalf=roll;}
+  assert.equal(u.__navigationExitReason,'arrived',
+   '[navigation] '+scene.source+': '+scene.id+' court '+start+' must reach a current exit; actual '+JSON.stringify({...t.report(),reasons:[...new Set(t.history.map(row=>row[3]))]})+'; rerun: node tools/navigation-contract/test-chain.js');
+  assert(goals.some(([x,z])=>Math.abs(u._x-x)<50&&Math.abs(u.Z轴坐标-z)<25),
+   '[navigation] '+scene.source+': arrival is outside every current door region');
+  return {...t.report(),source:scene.source,start,doorNames:Object.keys(scene.doors)};
  });
 }
 for(const count of [1,4,12,24,48])test('shared scheduler '+count+' consumers',()=>{const t=fixture({n:count});t.run();assert(t.units.every(u=>u.__navigationExitReason==='arrived'||u.__navigationExitReason==='lifetime-timeout'));assert(t.units.every(u=>!u.__groundNavigation));const arrived=t.units.filter(u=>u.__navigationExitReason==='arrived').length;assert.ok(arrived>=(count===48?47:count),'fixed seed open-scene liveness gate');return {...t.report(),arrived,total:count};});
