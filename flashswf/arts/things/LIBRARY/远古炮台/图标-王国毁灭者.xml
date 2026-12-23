@@ -1,0 +1,57 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="远古炮台/图标-王国毁灭者" itemID="6b541100-0000000d" linkageExportForAS="true" linkageIdentifier="图标-王国毁灭者" linkageExportInFirstFrame="true">
+     <timeline>
+          <DOMTimeline name="图标-王国毁灭者">
+               <layers>
+                    <DOMLayer name="Script Layer" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <Actionscript>
+                                        <script>stop();
+</script>
+                                   </Actionscript>
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 2" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements />
+                              </DOMFrame>
+                              <DOMFrame index="1" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="远古炮台/王国毁灭者-图标图像" symbolType="graphic" loop="loop">
+                                             <matrix>
+                                                  <Matrix tx="-90.5" ty="-45.25" a="0.5" d="0.5" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 3" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="远古炮台/王国毁灭者-图标图像" symbolType="graphic" loop="loop">
+                                             <matrix>
+                                                  <Matrix tx="-22.0" ty="6.05" a="0.0838165283203125" d="0.0838165283203125" b="-0.075469970703125" c="0.075469970703125" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                              <DOMFrame index="1" keyMode="9728">
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timeline>
+</DOMSymbolItem>

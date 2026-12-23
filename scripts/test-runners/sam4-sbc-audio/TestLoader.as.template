@@ -1,0 +1,6 @@
+﻿import org.flashNight.arki.audio.test.*;
+_root.sbc541AudioComplete = function():Void {
+    trace("FocusedTestRunId sam4-sbc-audio Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId sam4-sbc-audio Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.audio.test.Sam4SbcAudioNativeTest.runAllTests();

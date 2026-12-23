@@ -1,0 +1,37 @@
+{
+  "schema": "cfn541-audio-source.v1",
+  "sourceCommit": "97abd7f3f5e96d49eb0485c3469dc61ae9096ddb",
+  "sourceCarrier": "sounds/cfx/charge.swf",
+  "sourceCarrierSha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+  "method": "DefineSound PCM format3 exact sample extraction; RIFF writer only",
+  "owner": "flashswf/arts/new/Antigravity专用素材",
+  "sourceAssembly": "tools/issue541/assemble-audio.py",
+  "xflSoundData": "raw PCM layout independently observed in FFDec 21.1.1 CS6 XFL export",
+  "nativeStatus": "NOT_RUN",
+  "sounds": [
+    {
+      "path": "sounds/export/武器/Sam4_Cannon_Charge_Full.wav",
+      "linkage": "Sam4CannonChargeFull",
+      "characterId": 1001,
+      "samples": 94815,
+      "channels": 1,
+      "sampleBits": 16,
+      "rate": 44100,
+      "seconds": 2.15,
+      "wavSha256": "0ffd6ae8c045836059fd5a546da84d43b1fb55717bf68412e2ccf46f73fcd0c8",
+      "pcmSha256": "7c14340ef30988d15d73b74083b560be1c3323fa77e60d53e321c2695c080dae"
+    },
+    {
+      "path": "sounds/export/武器/Sam4_Cannon_Roll_Loop.wav",
+      "linkage": "Sam4CannonRollLoop",
+      "characterId": 1002,
+      "samples": 35280,
+      "channels": 1,
+      "sampleBits": 16,
+      "rate": 44100,
+      "seconds": 0.8,
+      "wavSha256": "d836aa00ee79f894e7a2df8b02b5bfe8996c6fc06641619f4e80ed8febdf09f6",
+      "pcmSha256": "974cf1dd9d5a3c0cb63e54acce6273af08ee65e1af311362b3c39f9da1e4403a"
+    }
+  ]
+}

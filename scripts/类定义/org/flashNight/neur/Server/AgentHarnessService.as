@@ -916,6 +916,19 @@ class org.flashNight.neur.Server.AgentHarnessService {
             shot.rolling = ball.phase == 1;
             shot.contacts = ball.hits;
             shot.age = ball.age;
+            shot.rollAge = ball.rollAge;
+            shot.ground = ball.ground;
+            shot.radius = ball.radius;
+            shot.ballScale = clip._yscale;
+            if (typeof clip.area == "movieclip") {
+                var areaRect:Object = clip.area.getBounds(clip._parent);
+                shot.worldWidth = areaRect.xMax - areaRect.xMin;
+                shot.areaCenterY = (areaRect.yMin + areaRect.yMax) / 2;
+            }
+            if (typeof clip.球体 == "movieclip") {
+                var ballRect:Object = clip.球体.getBounds(clip._parent);
+                shot.ballCenterY = (ballRect.yMax + ballRect.yMin) / 2;
+            }
         }
         shot.x = Math.round(clip._x);
         shot.y = Math.round(clip._y);
@@ -959,9 +972,38 @@ class org.flashNight.neur.Server.AgentHarnessService {
             shots.push(projectProjectile(clip));
             if (shots.length == 8) break;
         }
+        // 隔离快照仅观察现有租约，不申请图层、不改变普通游戏的弹体生命周期。
+        var overlayLease:Object = hero._parent.__sam4DisplayLease;
+        if (overlayLease != null && shots.length < 8) {
+            var overlay:MovieClip = overlayLease.layer;
+            if (overlay != null && overlay !== region && overlay._parent === hero._parent
+                    && overlay.__sam4DisplayLease === overlayLease) {
+                for (var overlayKey:String in overlay) {
+                    var overlayShot:MovieClip = overlay[overlayKey];
+                    if (typeof overlayShot != "movieclip" || overlayShot._parent !== overlay
+                            || overlayShot.发射者 !== hero._name) continue;
+                    var observed:Object = projectProjectile(overlayShot);
+                    observed.displayLayer = "Overlay";
+                    shots.push(observed);
+                    if (shots.length == 8) break;
+                }
+            }
+        }
         var gun:Object = hero.长枪;
         var longGun:Object = gun == null ? null : {name:gun.name, shot:gun.value.shot,
             capacity:hero.长枪弹匣容量, rayMode:gun.value.xl2DeathRayMode === true};
+        // 只读已提交的通道。快照丢帧时仍可对照累计次数和最后成功帧。
+        var lane:Object = hero._fireCadence_keepshooting;
+        if (longGun != null && lane != null && lane.weapon === gun && lane.clock === _root.server) {
+            longGun.cadence = {frame:lane.lastFrame, count:lane.count, interval:lane.phase.intervalMs, delay:lane.phase.plannedFrames};
+        }
+        if (longGun != null && hero.__sam4SbcBodyHeight > 0) longGun.bodyHeight = hero.__sam4SbcBodyHeight;
+        var turretRef:Object = hero.__ancientTurret.长枪;
+        if (turretRef != null && longGun != null && turretRef.ancientRegistry === hero.__ancientTurret) {
+            longGun.turret = {active:turretRef.turretOn === true, phase:turretRef.state,
+                recall:turretRef.controlToken.active === true, art:turretRef.art != null && turretRef.art._parent != undefined,
+                mode:turretRef.ancientMode, inflight:turretRef.shotBullets.length};
+        }
         var rays:Object = hero._parent.__sam4DeathRayVisual.__sam4RayState;
         var visibleBeams:Number = 0;
         if (rays != null) {

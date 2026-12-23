@@ -103,13 +103,20 @@ _root.shootReloadTimelineComplete=function():Void {
 org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest.runAllTests();
 };
 _root.dualGunReloadTimelineComplete=function():Void {
-org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest.runAllTests();
-org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest.runAllTests();
-org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest.runAllTests();
-org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest.runAllTests();
-org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest.runAllTests();
-org.flashNight.arki.unit.Action.Skill.ManualCooldownServiceTest.runAllTests();
-org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest.runAllTests();
+// These synchronous unit suites build in-memory inventories without Bootstrap.
+// Keep the real timeline and migration tests outside this legacy storage fixture.
+var admission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+try {
+    org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest.runAllTests();
+    org.flashNight.arki.unit.Action.Shoot.GunslingerDualCadenceTest.runAllTests();
+    org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest.runAllTests();
+    org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCoreTest.runAllTests();
+    org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest.runAllTests();
+    org.flashNight.arki.unit.Action.Skill.ManualCooldownServiceTest.runAllTests();
+    org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest.runAllTests();
+} finally {
+    org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(admission);
+}
 org.flashNight.arki.key.KeyManagerTest.runAllTests();
 _root.主角函数=_root.__prodHeroFunctions;
 org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest.runMovementAndAdmissionTests();

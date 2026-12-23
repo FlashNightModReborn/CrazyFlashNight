@@ -1,0 +1,51 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="影子武士手枪/枪-手枪-超级跟班" itemID="6b541200-00000016" linkageExportForAS="true" linkageIdentifier="枪-手枪-超级跟班" linkageExportInFirstFrame="true">
+     <timeline>
+          <DOMTimeline name="枪-手枪-超级跟班">
+               <layers>
+                    <DOMLayer name="Script Layer" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <Actionscript>
+                                        <script>stop();
+</script>
+                                   </Actionscript>
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 2" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="影子武士手枪/超级跟班-枪口" name="枪口位置" centerPoint3DX="116.9" centerPoint3DY="-39.25">
+                                             <matrix>
+                                                  <Matrix tx="116.9" ty="-39.25" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 3" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="影子武士手枪/超级跟班-动画" name="动画" centerPoint3DX="469.25" centerPoint3DY="321.9">
+                                             <matrix>
+                                                  <Matrix tx="-62.75" ty="-62.6" a="0.1691741943359375" d="0.1691741943359375" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timeline>
+</DOMSymbolItem>

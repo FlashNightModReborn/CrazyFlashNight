@@ -40,6 +40,11 @@
       "variants": [
         {
           "dressup": "枪-长枪-Antigravity-XPML21",
+          "restoredPlacement": {
+            "sourceCommit": "91138f409eb14ba09890f13b76e4c67297dc4345",
+            "muzzle": [309.6, -53.85],
+            "animationMatrix": [0.399993896484375, 0, 0, 0.399993896484375, -59.4, -112.2]
+          },
           "animationScale": 0.4,
           "icon": "图标-Antigravity-XPML21",
           "hide": ["upgrade"],
@@ -47,6 +52,11 @@
         },
         {
           "dressup": "枪-长枪-Antigravity-XPML21制导",
+          "restoredPlacement": {
+            "sourceCommit": "91138f409eb14ba09890f13b76e4c67297dc4345",
+            "muzzle": [309.6, -53.85],
+            "animationMatrix": [0.399993896484375, 0, 0, 0.399993896484375, -59.4, -112.2]
+          },
           "icon": "图标-Antigravity-XPML21制导",
           "hide": [],
           "iconCrop": {"center": [265, 107], "scale": 0.177, "degrees": -19}
@@ -62,6 +72,11 @@
       "variants": [
         {
           "dressup": "枪-长枪-Antigravity-A24毁灭者",
+          "restoredPlacement": {
+            "sourceCommit": "91138f409eb14ba09890f13b76e4c67297dc4345",
+            "muzzle": [233.3, -31],
+            "animationMatrix": [0.3284759521484375, 0, 0, 0.3284759521484375, -71, -99]
+          },
           "icon": "图标-Antigravity-A24毁灭者",
           "hide": [],
           "iconCrop": {"center": [456, 134], "scale": 0.126, "degrees": -17}
@@ -99,6 +114,11 @@
       "variants": [
         {
           "dressup": "枪-长枪-Antigravity-SBC大炮",
+          "restoredPlacement": {
+            "sourceCommit": "91138f409eb14ba09890f13b76e4c67297dc4345",
+            "muzzle": [201.75, -44.65],
+            "animationMatrix": [0.34637451171875, 0, 0, 0.34637451171875, -117.75, -126.75]
+          },
           "icon": "图标-Antigravity-SBC大炮",
           "hide": [],
           "iconCrop": {"center": [844, 225], "scale": 0.118, "degrees": -15}
@@ -122,10 +142,11 @@
     "cannonball": {
       "source": "CannonBall.svg",
       "center": [480, 225],
-      "scale": 0.1062774658203125,
-      "hitbox": [-20, -20, 20, 20],
+      "scale": 0.35990338164251207,
+      "hitbox": [-68, -68, 68, 68],
       "rollFrames": 12,
-      "linkage": "SBC穿刺铀制炮弹"
+      "linkage": "SBC穿刺铀制炮弹",
+      "explosion": {"kind": "高压爆炸", "powerMultiplier": 1, "fallbackPower": 10000, "zRange": 240}
     }
   }
 }

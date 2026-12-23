@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="550" height="400" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481">
+  <symbols>
+    <Include href="Import0.xml" itemID="6b541300-00000001" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="场景 1">
+      <layers>
+        <DOMLayer name="Antigravity RSL" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript><script><![CDATA[stop();
+#include "../TestLoader.as"
+]]></script></Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="Import0" name="source0">
+                  <matrix><Matrix tx="-5000" ty="-5000"/></matrix>
+                  <transformationPoint><Point/></transformationPoint>
+                  <color><Color alphaMultiplier="0"/></color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

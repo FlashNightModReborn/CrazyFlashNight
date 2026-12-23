@@ -231,7 +231,15 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                     TacticalAimController.finishScopeShot(owner,poseToken,firedWeapon,muzzlePosition,bulletProps,scopeProbe);
             }
         }
-        if (emissionReceipt != null) {
+        var emissionFault:Boolean = false;
+        var emissionError;
+        if (receipt != null) {
+            // Factory increments this receipt before muzzle/audio callbacks. A
+            // later fault cannot turn already created rounds into a free retry.
+            receipt.rounds = 0;
+            try { _root.子弹区域shoot传递(bulletProps, receipt); }
+            catch (error) { emissionFault = true; emissionError = error; }
+        } else if (emissionReceipt != null) {
             emissionReceipt.rounds = 0;
             _root.子弹区域shoot传递(bulletProps, emissionReceipt);
         } else _root.子弹区域shoot传递(bulletProps);
@@ -262,12 +270,18 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         if (receipt != null) {
             if (!(receipt.rounds > 0)) {
                 if (fixedActor) owner.cf6PendingShot = null;
+                if (emissionFault) rethrowAfterCadence(owner, cadence, false, emissionError);
                 ShootCore.finishCadence(owner, cadence, false);
                 return false;
             }
             var cost:Number = receipt.perRound ? receipt.rounds : (receipt.roundCost || 1);
-            for (var i:Number = 0; i < cost; i++) WeaponAmmoRuntime.consume(owner, weaponType, firedWeapon);
-            if (GunLifecycleBinding.isLive(shotBinding)) shotBinding.commitShot(shotBinding.ref, shot);
+            try {
+                for (var i:Number = 0; i < cost; i++) WeaponAmmoRuntime.consume(owner, weaponType, firedWeapon);
+                if (GunLifecycleBinding.isLive(shotBinding)) shotBinding.commitShot(shotBinding.ref, shot);
+            } catch (commitError) {
+                rethrowAfterCadence(owner, cadence, true, emissionFault ? emissionError : commitError);
+            }
+            if (emissionFault) rethrowAfterCadence(owner, cadence, true, emissionError);
         }
         ShootCore.finishCadence(owner,cadence,true);
         if (borrow != null) BorrowedLongGunShot.dispatched(owner, borrow);
@@ -279,6 +293,13 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         }
 
         return true;
+    }
+
+    /** Cold fault boundary: keep the original error even if cleanup reports another fault. */
+    private static function rethrowAfterCadence(owner:Object, cadence:Object, accepted:Boolean, error):Void {
+        try { ShootCore.finishCadence(owner, cadence, accepted); }
+        catch (cleanupError) { trace("[WeaponFireCore] cadence cleanup fault: " + cleanupError); }
+        throw error;
     }
     
     /**

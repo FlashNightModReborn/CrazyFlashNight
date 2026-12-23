@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.Action.Shoot.*;
+import org.flashNight.arki.audio.Sam4SbcSoundVoice;
+import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 import org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile;
@@ -20,6 +22,105 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private static var shots:Array;
     private static var serial:Number;
     private static var sounds:Array;
+    private static var nativeAudioProbe:Object;
+
+    /**
+     * Run only in an isolated native fixture after the actual Antigravity library is loaded.
+     * owner must be a normal world/unit clip: this exercises the production cross-library
+     * attachMovie -> Sound(anchor).attachSound path, not a replacement audio API.
+     * The asynchronous probe prints its own result; runAllTests does not claim to run it.
+     */
+    public static function beginNativeAudioProbe(owner:MovieClip, complete:Function):Boolean {
+        if (nativeAudioProbe != null || owner == null || _root.暂停) return false;
+        var first:Sam4SbcSoundVoice = new Sam4SbcSoundVoice(owner, "Sam4CannonChargeFull", false, 1);
+        var second:Sam4SbcSoundVoice = new Sam4SbcSoundVoice(owner, "Sam4CannonRollLoop", true, 0.62);
+        if (!first.isAvailable() || !second.isAvailable()) {
+            trace("[TEST_FAIL] SBC541_NATIVE_AUDIO linkage: " + first.getFailure() + "/" + second.getFailure());
+            first.dispose(); second.dispose();
+            return false;
+        }
+        var driver:MovieClip = _root.createEmptyMovieClip("__sam4SbcAudioNativeProbe", _root.getNextHighestDepth());
+        nativeAudioProbe = {first:first, second:second, driver:driver, frames:0, failures:0,
+            assertions:0, lease:null, heldPosition:0, firstPosition:0, loopPosition:0,
+            firstProgress:false, loopProgress:false, resumedProgress:false,
+            loopDuration:second.getDuration(), done:false, finished:false, complete:complete};
+        first.start(); second.start();
+        driver.onEnterFrame = advanceNativeAudioProbe;
+        driver.onUnload = abortNativeAudioProbe;
+        trace("[SBC541_NATIVE_AUDIO] started; real Sound/linkage API, listening remains a separate gate");
+        return true;
+    }
+
+    private static function nativeAudioCheck(value:Boolean, label:String):Void {
+        var probe:Object = nativeAudioProbe;
+        probe.assertions++;
+        if (!value) {
+            probe.failures++;
+            trace("[TEST_FAIL] SBC541_NATIVE_AUDIO " + label);
+        }
+    }
+
+    private static function advanceNativeAudioProbe():Void {
+        var probe:Object = nativeAudioProbe;
+        if (probe == null || probe.done) return;
+        probe.frames++;
+        var firstPosition:Number = probe.first.getPosition();
+        var loopPosition:Number = probe.second.getPosition();
+        // 逐帧观察窗口，不能把第18帧恰好回到0当成声音停止。
+        // 很短的一次性charge也可能已自然完成；其完成回调与stop隔离分别验证。
+        if (probe.frames < 7) {
+            if (firstPosition != probe.firstPosition || !probe.first.isActive()) probe.firstProgress = true;
+            if (loopPosition != probe.loopPosition) probe.loopProgress = true;
+        } else if (probe.frames > 12 && loopPosition != probe.loopPosition) {
+            probe.resumedProgress = true;
+        }
+        probe.firstPosition = firstPosition;
+        probe.loopPosition = loopPosition;
+        if (probe.frames == 6) {
+            nativeAudioCheck(probe.firstProgress && probe.loopProgress && probe.loopDuration > 0,
+                "native voices advance or one-shot completes across samples; duration comes from current source");
+            probe.first.stop();
+            nativeAudioCheck(!probe.first.isActive() && probe.second.isActive(),
+                "one owner stops without stopping its peer");
+            probe.lease = PauseManager.lease(true, "sbc541_native_audio");
+            probe.heldPosition = probe.second.getPosition();
+            nativeAudioCheck(probe.second.isPaused(), "pause event reaches voice without equipment tick");
+        } else if (probe.frames == 12) {
+            nativeAudioCheck(probe.second.getPosition() == probe.heldPosition,
+                "position is held while game time is paused");
+            PauseManager.releaseLease(probe.lease);
+            probe.lease = null;
+            nativeAudioCheck(!probe.second.isPaused(), "release resumes the owned loop");
+        } else if (probe.frames == 18) {
+            var position:Number = probe.second.getPosition();
+            // position允许0及原生循环累计值；源体变异测试独立核对start参数的毫秒→秒。
+            // 若短loop与采样完全同相，报告观测不足，复跑不同起始相位，不要求作者换音源。
+            if (!probe.resumedProgress) trace("[SBC541_NATIVE_AUDIO_INCONCLUSIVE] no phase change observed; repeat with another start phase");
+            nativeAudioCheck(isFinite(position) && position >= 0 && probe.resumedProgress,
+                "current-duration loop resumes across samples, including an exact zero loop boundary");
+            probe.second.dispose();
+            nativeAudioCheck(!probe.second.isActive(), "owner disposal stops the looping voice");
+            trace("--- SBC541_NATIVE_AUDIO: " + (probe.assertions-probe.failures) + "/"
+                + probe.assertions + " passed, " + probe.failures + " failed ---");
+            probe.finished = true;
+            abortNativeAudioProbe();
+        }
+    }
+
+    public static function cancelNativeAudioProbe():Void { abortNativeAudioProbe(); }
+
+    private static function abortNativeAudioProbe():Void {
+        var probe:Object = nativeAudioProbe;
+        if (probe == null || probe.done) return;
+        probe.done = true;
+        if (probe.lease != null) PauseManager.releaseLease(probe.lease);
+        probe.first.dispose(); probe.second.dispose();
+        delete probe.driver.onEnterFrame;
+        delete probe.driver.onUnload;
+        probe.driver.removeMovieClip();
+        nativeAudioProbe = null;
+        if (typeof probe.complete == "function") probe.complete(probe.finished && probe.failures == 0);
+    }
 
     public static function runAllTests():Void {
         passed = failed = serial = 0;
@@ -232,7 +333,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         var first:Number = sounds.length;
         press(unit, true);
         ticks(unit, 10);
-        check(sounds[first] == "Cannon_Charging_04_Start.wav", "charge uses finite start cue");
+        check(sounds.length == first, "charge uses an owned Sound rather than unstoppable short SFX");
         var cues:Number = sounds.length;
         unit.__sam4SbcCannon.tick();
         check(sounds.length == cues, "same effective frame does not replay charge cue");
@@ -329,6 +430,30 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         check(Math.abs(bullet._x-1500) < 0.001 && bullet.vanishes == 1, "stage3 complete finite arc and roll");
         check(!Sam4SbcProjectile.detonate(bullet), "duplicate map/range explosion denied");
         bullet.removeMovieClip();
+
+        // 同一命中同时覆盖不可穿透、削韧、一次爆炸、晚到回调。
+        bullet = makeProjectile(unit, 2, 8);
+        target = {dispatcher:{}, 韧性:100, hp:10000, 兵种:"敌人-武装JK"};
+        bullet.hitTarget = target;
+        check(Sam4SbcProjectile.handleHit(bullet) && target.韧性 == 60 && bullet.vanishes == 1
+            && bullet.__sam4HitsRemaining == 8, "terminal target takes one crush before detonation, no continuation debit");
+        check(!Sam4SbcProjectile.handleHit(bullet) && target.韧性 == 60 && bullet.vanishes == 1, "terminal cannot repeat crush");
+        bullet.removeMovieClip();
+        var ends:Array = [0,400,900,1500];
+        var frames:Array = [0,41,47,44];
+        for (var charge:Number = 1; charge <= 3; charge++) {
+            bullet = makeProjectile(unit, charge, 4);
+            var n:Number = 0;
+            while (!bullet.__sam4Sbc.done && n < 140) {
+                _root.server.gameFrame++; n++;
+                Sam4SbcProjectile.advance(bullet);
+                if (n == 15) check(Math.abs(bullet._y+bullet.__sam4Sbc.radius-bullet.__sam4Sbc.ground)<0.11,
+                    "physical floor row matches visible radius");
+            }
+            check(n == frames[charge] && Math.abs(bullet._x-ends[charge])<1.6 && bullet.vanishes == 1,
+                "horizontal stage "+charge+" author frame and distance "+n+"/"+bullet._x);
+            bullet.removeMovieClip();
+        }
 
         bullet = makeProjectile(unit, 2, 0);
         check(bullet.__sam4HitsRemaining == 8, "invalid zero budget falls back to actual stage config");

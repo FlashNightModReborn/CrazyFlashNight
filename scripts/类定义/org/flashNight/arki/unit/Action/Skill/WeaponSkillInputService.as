@@ -5,6 +5,7 @@ import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
 import org.flashNight.arki.unit.Action.Skill.ContextControlService;
 import org.flashNight.arki.skill.SkillResourceService;
+import org.flashNight.arki.scene.StageReturnFlow;
 
 /**
  * @class WeaponSkillInputService
@@ -104,16 +105,25 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         unit.__weaponSkillInputConsumed = true;
         var result:Object = releaseUnit(unit, inputFrame, skill, mode);
         if (result.startSharedCooldown) {
-            result.cooldownTime = getCooldownTimeFromPort(cooldownPort, result.skill);
+            // The descriptor duration was captured before this accepted release.
+            // An optional UI port may override it, but cannot erase it by throwing.
+            try { result.cooldownTime = getCooldownTimeFromPort(cooldownPort, result.skill, result.cooldownTime); }
+            catch (durationError) { trace("[WeaponSkillInput] accepted cooldown query failed: " + durationError); }
             if (result.cooldownTime > 0) {
-                var actions:Object = result.skill.战技函数;
-                var effect:Object = actions && actions.冷却效果 ? actions.冷却效果(unit) : null;
+                var actions:Object = result.actions;
+                var effect:Object = null;
+                if (isReleaseOwner(unit, result)) {
+                    try { effect = actions && actions.冷却效果 ? actions.冷却效果(unit) : null; }
+                    catch (effectError) { trace("[WeaponSkillInput] accepted cooldown effect failed: " + effectError); }
+                }
+                if (!isReleaseOwner(unit, result)) effect = null;
                 var onEnd:Function = effect != null ? effect.finish : null;
                 if (ManualCooldownService.startWithCompletion(
                         ManualCooldownService.WEAPON_SKILL_KEY, result.cooldownTime, onEnd)
-                        && effect != null) effect.activate();
+                        && effect != null && isReleaseOwner(unit, result)) effect.activate();
             }
         }
+        if (result.refreshMp && !result.isSubweaponControl && !isReleaseOwner(unit, result)) result.refreshMp = false;
         return result;
     }
 
@@ -194,27 +204,48 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
             return result;
         }
 
+        // Release attempts capture fields on the existing result object and
+        // reuse the formal world identity; no new per-frame allocation is added.
+        result.ownerVersion = unit.version;
+        result.ownerDispatcher = unit.dispatcher;
+        result.ownerInputIdentity = unit.__cf7InputIdentity;
+        result.ownerName = unit._name;
+        result.ownerWorld = StageReturnFlow.worldIdentity(_root.gameworld);
+        result.actions = skill.战技函数;
+        var descriptorCooldown:Number = Number(skill.冷却时间);
+        if (!isFinite(descriptorCooldown) || descriptorCooldown < 0) descriptorCooldown = 0;
         SkillResourceService.begin(unit, "weapon", 0);
+        var attempt:Object = unit.__skillResourceAttempt;
         var released:Boolean = false;
         try {
             released = unit.释放主动战技(skill, mode, intent);
         } finally {
             // 释放回调抛错仍结束本次资源反馈上下文；异常继续传播，不能伪造成功。
-            SkillResourceService.finish(unit);
+            // A nested release/successor owns its own attempt; never finish or restore that object.
+            if (unit.__skillResourceAttempt === attempt) {
+                if (isReleaseOwner(unit, result)) SkillResourceService.finish(unit);
+                else delete unit.__skillResourceAttempt;
+            }
         }
         if (!released) {
             return result;
         }
 
         result.released = true;
-        result.refreshMp = true;
+        result.refreshMp = isReleaseOwner(unit, result);
         // A held skill can reserve the shared slot and start its full CD on exit.
         // Other skills retain the normal release-time transaction.
-        result.startSharedCooldown = !isSubweapon && unit.__weaponSkillUntilExit == null;
-        if (!isSubweapon && skill.冷却时间 > 0) {
-            result.cooldownTime = skill.冷却时间;
-        }
+        // A successor's held skill cannot suppress the old paid transaction's global CD.
+        result.startSharedCooldown = !isSubweapon && (!result.refreshMp || unit.__weaponSkillUntilExit == null);
+        result.cooldownTime = descriptorCooldown;
         return result;
+    }
+
+    private static function isReleaseOwner(unit:Object, result:Object):Boolean {
+        return unit != null && unit._parent != undefined && unit.version === result.ownerVersion
+            && unit.dispatcher === result.ownerDispatcher && unit.__cf7InputIdentity === result.ownerInputIdentity
+            && StageReturnFlow.worldIdentity(_root.gameworld) === result.ownerWorld
+            && _root.gameworld[result.ownerName] === unit;
     }
 
     /**
@@ -251,15 +282,12 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
         if (cooldownPort && cooldownPort.bindRenderer) cooldownPort.bindRenderer();
     }
 
-    private static function getCooldownTimeFromPort(cooldownPort:Object, skill:Object):Number {
+    private static function getCooldownTimeFromPort(cooldownPort:Object, skill:Object, descriptorCooldown:Number):Number {
         if (cooldownPort && cooldownPort.getCooldownTime) {
             var portTime:Number = Number(cooldownPort.getCooldownTime(skill));
-            if (!isNaN(portTime) && portTime > 0) return portTime;
+            if (isFinite(portTime) && portTime > 0) return portTime;
         }
-        if (skill && Number(skill.冷却时间) > 0) {
-            return Number(skill.冷却时间);
-        }
-        return 0;
+        return descriptorCooldown;
     }
 
     private static function resolveInputFrame(inputFrame:Number):Number {

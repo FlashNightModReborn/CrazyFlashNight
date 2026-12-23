@@ -380,6 +380,9 @@
   <asset name="org.flashNight.gesh.property.PropertyAccessor"/>
   <asset name="org.flashNight.arki.component.Buff.StateInfo"/>
   <asset name="org.flashNight.arki.component.Damage.CritResolver"/>
+  <asset name="org.flashNight.arki.render.Sam4DisplayLayer"/>
+  <asset name="org.flashNight.arki.render.Sam4SbcFlameVisual"/>
+  <asset name="org.flashNight.arki.audio.Sam4SbcSoundVoice"/>
   <asset name="org.flashNight.arki.component.Buff.Component.IBuffComponent"/>
   <asset name="org.flashNight.arki.component.Buff.Component.TickComponent"/>
   <asset name="org.flashNight.arki.component.Buff.MetaBuff"/>
@@ -849,13 +852,5 @@
   <asset name="org.flashNight.arki.unit.MagamiFixedStats"/>
   <asset name="CfxAncientBoot"/>
   <asset name="CfxAncientTurretPatch"/>
-  <asset name="CfxA24Patch"/>
-  <asset name="CfxBeamLightningPatch"/>
-  <asset name="CfxBoot"/>
-  <asset name="CfxRocketTrailPatch"/>
-  <asset name="CfxSalvoPatch"/>
-  <asset name="CfxSbcDiag"/>
-  <asset name="CfxSbcPatch"/>
-  <asset name="CfxXl2Patch"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"/>
 </excludeAssets>

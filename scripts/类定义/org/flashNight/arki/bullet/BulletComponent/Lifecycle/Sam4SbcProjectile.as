@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.scene.StageReturnFlow;
 import org.flashNight.arki.component.Damage.Sam4SbcDamageManager;
+import org.flashNight.arki.audio.Sam4SbcSoundVoice;
+import org.flashNight.arki.render.Sam4SbcFlameVisual;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.naki.DataStructures.Dictionary;
@@ -36,19 +38,26 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
         var elevation:Number = speed > 0 ? -vy / speed : 0;
         var flyScale:Number = Math.max(0.55, Math.min(1.60, 1 + 0.70 * elevation));
         var ground:Number = groundRow(bullet, shooter);
-        // 当前 SVG 414px 轮廓 × 0.106277... 的半径约22px，不沿用旧149px猜测。
-        var radius:Number = Number(bullet.sam4BallRadius);
-        if (!(radius > 0) || !isFinite(radius)) radius = 22;
+        // B 版：装配的 136 区域与直径 149 的球体共用一次根缩放。不能拿含尾焰的 bbox 算球心。
+        // 首帧脚本可能晚于工厂。根尺寸只在创建时决定，不随抬枪、换姿和火衣预算波动。
+        var localRadius:Number = Number(bullet.sam4BallRadius);
+        if (!(localRadius > 0) || !isFinite(localRadius)) localRadius = 74.5;
+        Sam4SbcFlameVisual.rememberBodyHeight(shooter);
+        var height:Number = shooter == null ? 0 : Number(shooter.__sam4SbcBodyHeight);
         var scale:Number = Math.abs(Number(bullet._yscale)) / 100;
         if (!(scale > 0) || !isFinite(scale)) scale = 1;
-        radius *= scale;
+        if (height > 20 && height < 2000) {
+            scale = Math.max(0.5, Math.min(2.05, height * 1.4 / (localRadius * 2)));
+        }
+        bullet._xscale = bullet._yscale = scale * 100;
+        var radius:Number = localRadius * scale;
         var state:Object = {world:StageReturnFlow.worldIdentity(_root.gameworld),
             shooter:shooter.dispatcher, phase:0, age:0, lastFrame:-1, lastPrecheck:-1,
             startX:bullet._x, startY:bullet._y, ground:ground, restY:ground-radius,
-            radius:radius, distance:FLY[stage] * flyScale * (vx < 0 ? -1 : 1),
+            radius:radius, localRadius:localRadius, shellScale:scale, distance:FLY[stage] * flyScale * (vx < 0 ? -1 : 1),
             airFrames:Math.max(5, Math.round(15 * flyScale)),
             arc:Math.max(6, Math.min(64, 16 * (1 + 2.6 * elevation))),
-            rollDistance:ROLL[stage], rollFrames:0, rollAge:0, landX:0, rollSoundFrames:0,
+            rollDistance:ROLL[stage], rollLeft:ROLL[stage], rollSpeed:0, brake:0, rollAge:0, rollVoice:null, audioHeld:false,
             seen:{}, hits:0, done:false, visualReady:false, dust:0, dustCount:0,
             precheck:bullet.onEnterFrame, remove:bullet.removeMovieClip};
         bullet.__sam4Sbc = state;
@@ -88,6 +97,7 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
             // 普通对象token阻断同路径MovieClip重建后旧闭包进入新弹/新世界。
             if (this.__sam4Sbc !== state || state.done) return false;
             if (!Sam4SbcProjectile.isCurrent(this, state)) { this.removeMovieClip(); return false; }
+            Sam4SbcProjectile.syncAudioHold(state);
             if (_root.暂停 || _root.gameworld.__stageIntroExecutionHeld === true
                     || _root.server.gameFrameAdvanced !== true) return false;
             var frame:Number = EnhancedCooldownWheel.nowGameFrame();
@@ -125,13 +135,13 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
     public static function handleHit(bullet:Object):Boolean {
         var target:Object = bullet.hitTarget;
         if (!acceptsContact(bullet, target)) return false;
-        // 分档穿透判定：目标不可穿透时立即引爆（命中即止），不消耗后续穿透预算。
-        if (!Sam4PierceDetonate.canSbcPierceTarget(target, bullet.samChargeStage)) return detonate(bullet);
         var state:Object = bullet.__sam4Sbc;
         state.seen[Dictionary.getStaticUID(target.dispatcher)] = true;
         state.hits++;
         var toughness:Number = Number(target.韧性);
         if (toughness > 0 && isFinite(toughness)) target.韧性 = Math.max(0, toughness - 40);
+        // 直击一次就削韧。不能穿透时原地引爆，不消耗后续穿透次数。
+        if (!Sam4PierceDetonate.canSbcPierceTarget(target, bullet.samChargeStage)) return detonate(bullet);
         if (bullet.__sam4HitsRemaining > 0) {
             bullet.__sam4HitsRemaining--;
             if (bullet.__sam4HitsRemaining == 0) return detonate(bullet);
@@ -141,22 +151,30 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
 
     private static function syncVisual(bullet:Object, state:Object):Void {
         if (state.visualReady || bullet.球体 == null || bullet.烈焰层 == null) return;
+        bullet._xscale = bullet._yscale = state.shellScale * 100;
         bullet.球体.gotoAndStop(1);
         bullet.烈焰层.gotoAndStop(bullet.samChargeStage || 1);
-        // 球体旋转跟随实走距离，火焰保持作者三档静态图，不增加兄弟MC/向量重绘驱动。
+        // 球体旋转跟随实走距离；局部火衣沿用作者层级和三档回退，无独立帧驱动。
         bullet._rotation = state.distance < 0 ? 180 : 0;
         state.visualReady = true;
+        Sam4SbcFlameVisual.bind(bullet, state);
     }
 
     public static function advance(bullet:Object):Void {
         var state:Object = bullet.__sam4Sbc;
-        if (state == null || state.done || _root.暂停 || _root.gameworld.__stageIntroExecutionHeld === true
+        if (state == null || state.done) return;
+        syncAudioHold(state);
+        if (_root.暂停 || _root.gameworld.__stageIntroExecutionHeld === true
                 || _root.server.gameFrameAdvanced !== true) return;
         if (!isCurrent(bullet, state)) { bullet.removeMovieClip(); return; }
         var frame:Number = EnhancedCooldownWheel.nowGameFrame();
         if (state.lastFrame === frame) return;
         state.lastFrame = frame;
         syncVisual(bullet, state);
+        if (state.age < 3 && state.phase == 0) {
+            // 引擎在创建帧可能回写根缩放。只在装配窗口内复位，不逐帧重采样身高。
+            bullet._xscale = bullet._yscale = state.shellScale * 100;
+        }
         var previousX:Number = bullet._x;
         var previousY:Number = bullet._y;
         var ratio:Number;
@@ -167,35 +185,35 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
             bullet._y = state.startY + (state.restY-state.startY)*ratio - 4*state.arc*ratio*(1-ratio);
             if (state.age == state.airFrames) {
                 state.phase = 1;
-                state.landX = bullet._x;
-                // 归一化匀减速积分：单调、精确终点，无旧补丁低速尾步瞬移。
-                state.rollFrames = Math.min(120, Math.max(1,
-                    Math.ceil(2 * state.rollDistance / (Math.abs(state.distance) / state.airFrames))));
+                // 沿用作者的离散制动：先走本帧，再减速。最后一步以剩余路程为上限。
+                state.rollSpeed = Math.abs(state.distance) / state.airFrames;
+                state.brake = state.rollSpeed * state.rollSpeed / (2 * state.rollLeft);
                 playSound("Cannon_Projectile_Impact_1.wav");
-                playSound("ProjectileFly06_mono.wav");
-                var fps:Number = _root.帧计时器.帧率;
-                if (!(fps > 0) || !isFinite(fps)) fps = 30;
-                state.rollSoundFrames = Math.ceil(0.989 * fps);
+                state.rollVoice = new Sam4SbcSoundVoice(MovieClip(bullet), "Sam4CannonRollLoop", true, 0.62);
+                if (!state.rollVoice.start()) state.audioFailure = state.rollVoice.getFailure();
                 dust(bullet, state, 100);
             }
         } else {
             state.rollAge++;
-            ratio = Math.min(1, state.rollAge / state.rollFrames);
-            bullet._x = state.landX + state.rollDistance * (2*ratio-ratio*ratio) * (state.distance < 0 ? -1 : 1);
+            var step:Number = Math.min(state.rollSpeed, state.rollLeft);
+            if (!(step >= 0.5)) step = state.rollLeft;
+            state.rollLeft -= step;
+            state.rollSpeed = Math.max(0, step - state.brake);
+            var travelled:Number = state.rollDistance - state.rollLeft;
+            bullet._x = state.startX + state.distance + (state.distance < 0 ? -travelled : travelled);
             bullet._y = state.restY;
         }
         bullet.xmov = bullet._x - previousX;
         bullet.ymov = bullet._y - previousY;
-        if (state.visualReady) bullet.球体._rotation += bullet.xmov / state.radius * (180 / Math.PI);
+        if (state.visualReady) bullet.球体._rotation += bullet.xmov / (state.visualRadius || state.radius) * (180 / Math.PI);
+        Sam4SbcFlameVisual.update(bullet, state);
         if (state.phase == 1 && state.rollAge > 0) {
-            if (state.rollAge < state.rollFrames && state.rollAge % state.rollSoundFrames == 0)
-                playSound("ProjectileFly06_mono.wav");
             state.dust += Math.abs(bullet.xmov);
             if (state.dust >= 34 && state.dustCount < 24) {
                 state.dust %= 34;
                 dust(bullet, state, 62);
             }
-            if (state.rollAge >= state.rollFrames) detonate(bullet);
+            if (state.rollLeft <= 0 || state.rollAge >= 120) detonate(bullet);
         }
     }
 
@@ -211,10 +229,24 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
     }
 
     private static function release(state:Object):Void {
+        Sam4SbcFlameVisual.dispose(state);
+        if (state.rollVoice != null) {
+            state.rollVoice.dispose();
+            state.rollVoice = null;
+        }
         state.done = true;
         state.seen = null;
         state.shooter = null;
         state.world = null;
+    }
+
+    private static function syncAudioHold(state:Object):Void {
+        if (state.rollVoice == null) return;
+        var held:Boolean = _root.暂停 || _root.gameworld.__stageIntroExecutionHeld === true;
+        if (held !== state.audioHeld) {
+            state.audioHeld = held;
+            state.rollVoice.setPaused(held);
+        }
     }
 
     public static function detonate(bullet:Object):Boolean {

@@ -1,0 +1,47 @@
+{
+  "scope": "final staged whitespace hygiene; not semantic changes; pre-format evidence remains honest with these exact identities",
+  "changes": [
+    {
+      "path": "docs/issue-541/R0-independent.md",
+      "beforeSha256": "24013324d23915ddac4408adc6d5866673f240947716e9ef402fdec3b473db01",
+      "afterSha256": "e9fa5ab3b2a2f7113de0dd6ad90b0772603c519b1e3e78b52c7d05a2541fceed",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "docs/issue-541/sbc.md",
+      "beforeSha256": "b7ce395a618cf9e64d8432ff5fc87da633202f42c807a08c5dc64c4d9bc4a8e9",
+      "afterSha256": "4e2b84269506c3222ad83b470417f0a877d572dde9297b6d58dc03312e3cbf7f",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "scripts/run-sam4-sbc-audio-tests.ps1",
+      "beforeSha256": "ad1147f32d263bacd96c5e4fb6e47235b00c57d0bb5db5bf62916df5dda89b26",
+      "afterSha256": "158c831277deb59d7bdf02f197b1ea13d636f942203c79dd14f34631262b6067",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "scripts/test-runners/sam4-sbc-audio/TestLoader.as.template",
+      "beforeSha256": "157d7171969c24a97902a0ee75addcc68dc75d9bba6f3f30b2fe134b48e7bd50",
+      "afterSha256": "cb842566cbec52ce957ced5f6a9d01627520e5c03e875c6a422d2efc7e057730",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+      "beforeSha256": "d351f68175c119cc66964d8ebc9417c3eba9e914ebb4bc2f8a7bcdedf7c172e3",
+      "afterSha256": "8bd92fa6d63debbbceebae9bc530c427398423f8e2b9001df8020e68b5e72f5c",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/test/Sam4SbcAudioNativeTest.as",
+      "beforeSha256": "dd63009dea26cd97cf6e1e077541c9c39242a550fc676dc2b2669c4af3426eef",
+      "afterSha256": "feee6eb00b13c57e1e2e379fbfd20975ad04d2455c3b13e237ee24b052d49526",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    },
+    {
+      "path": "tools/issue541/test-sbc.cjs",
+      "beforeSha256": "c0b5f62cb14cf9d34214bcb89653e1949c497da03f5958813e6156589b037433",
+      "afterSha256": "ffeb28b0b9d85afa06675527ed0dc4746bf0b8d4148cba8ac46aea99337c45ab",
+      "onlyChange": "remove trailing blank line at EOF; preserve all other bytes incl BOM"
+    }
+  ]
+}

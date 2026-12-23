@@ -1,0 +1,437 @@
+{
+  "schema": "cfn462-cloud-checks.v1",
+  "historicalBaseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "checkoutHead": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "checkoutTree": "4dce0df9b2f36ca5355e6ea0d7c62342269c5a84",
+  "inputIdentity": "exact checkout commit/tree plus recorded changed and untracked input overlay",
+  "candidateOnly": true,
+  "nativeExecuted": false,
+  "scope": "configuration, XFL source graph and original AS2 source execution through explicit host ports",
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "boot-assembly",
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.13,
+      "log": "boot-assembly.log",
+      "logSha256": "147edaeefa1ec3c8d0a1fb7cdf4f992c0a4e5be0fb1b86540113bf002fd5bbde"
+    },
+    {
+      "name": "module-projects",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.724,
+      "log": "module-projects.log",
+      "logSha256": "d566a4484da2697f67a46d101e136907e815980af5f116b17eac5ef7f1afda8b"
+    },
+    {
+      "name": "module-api",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/test_asloader_module_api.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0612,
+      "log": "module-api.log",
+      "logSha256": "f5335eb75cbad97d9d641fd216779ee9f24617d7a679dec9b32629395d571a71"
+    },
+    {
+      "name": "bom-module",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--module-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1065,
+      "log": "bom-module.log",
+      "logSha256": "c2ca75fac539c76dc2f064194ef04efcd8c607e90bbdaa42cb8db37311ee5f5d"
+    },
+    {
+      "name": "bom-compile",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--compile-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1044,
+      "log": "bom-compile.log",
+      "logSha256": "c2ca75fac539c76dc2f064194ef04efcd8c607e90bbdaa42cb8db37311ee5f5d"
+    },
+    {
+      "name": "bom-negative-controls",
+      "command": [
+        "node",
+        "tools/test-check-bom.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.4845,
+      "log": "bom-negative-controls.log",
+      "logSha256": "f568249c08e543f39bc90e29c135d963d1ad4632abdedfb3c384a4bb95e345d5"
+    },
+    {
+      "name": "equipment-boot-coverage",
+      "command": [
+        "node",
+        "tools/validate-equip-fn-coverage.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0579,
+      "log": "equipment-boot-coverage.log",
+      "logSha256": "7b6c9d77a538f238ae14dd3390a8ede53c1fe2656ecc568a5a570e36f600d9dc"
+    },
+    {
+      "name": "sam4-art-source",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/sam4-weapons-assets/build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.9994,
+      "log": "sam4-art-source.log",
+      "logSha256": "4f7725b89959cbe19078499b4102a63aa861b521bed0b6b75d8f5bd28a482b07"
+    },
+    {
+      "name": "sam4-art-history",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/audit-sbc-assets.py",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.128,
+      "log": "sam4-art-history.log",
+      "logSha256": "f75b03727a52679089ae0b1882b6a582246723614d34a212d70fabc057bd2645"
+    },
+    {
+      "name": "antigravity-xfl",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "scripts/tools/xfl/audit.py",
+        "flashswf/arts/new/Antigravity专用素材"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1699,
+      "log": "antigravity-xfl.log",
+      "logSha256": "5494433e014396c29b05de21a94ff0edf212984839b78b7a505bdf53ffb799d2"
+    },
+    {
+      "name": "source-adapter",
+      "command": [
+        "node",
+        "tools/tests/issue462-as2-runtime.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1547,
+      "log": "source-adapter.log",
+      "logSha256": "169e6fa66ba09be8ff50f124c2bc8056ce01f354e2597be64e6f4ccbe3267dc9"
+    },
+    {
+      "name": "retirement-publication-closure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/check-closure.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.7473,
+      "log": "retirement-publication-closure.log",
+      "logSha256": "7b0510c3970c590b237f13029d9068df8ea828674bd72041be2163bd6f8ab1fe"
+    },
+    {
+      "name": "publication-closure-negative-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/test-closure.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 43.1078,
+      "log": "publication-closure-negative-controls.log",
+      "logSha256": "ac4860c062a77ced8ea3ab909338b80e24a07a558e88bb6a1ec35542d43e650b"
+    },
+    {
+      "name": "production-entry",
+      "command": [
+        "node",
+        "tools/tests/issue462-production-entry.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.0364,
+      "log": "production-entry.log",
+      "logSha256": "bcdafe574a7b7eab022701085fa2719bae3d658d01f5f1d3ecc9850c8bc5cfc4"
+    },
+    {
+      "name": "xpml-a24",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.1039,
+      "log": "xpml-a24.log",
+      "logSha256": "657e0e6a004b83d6b067cc52489201dc3966d47ade4439dab6f323a152633699"
+    },
+    {
+      "name": "projectile-trail",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24-trail.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.1255,
+      "log": "projectile-trail.log",
+      "logSha256": "3c795f7c940d0054470a2ed5b52eae07d32bd919c8738d6d7afc3c3af1954d82"
+    },
+    {
+      "name": "xl2",
+      "command": [
+        "node",
+        "tools/tests/issue462-xl2.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 5.5475,
+      "log": "xl2.log",
+      "logSha256": "39f415786c1a1a8dc8ffeff91a1772812b7816e16a5ad85a21f7f1dab2b2e930"
+    },
+    {
+      "name": "sbc",
+      "command": [
+        "node",
+        "tools/tests/issue462-sbc.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.7929,
+      "log": "sbc.log",
+      "logSha256": "710a6e00840ae77c7aca495853167c48d3c8e6338fa5699432cbde8c188ebf8d"
+    },
+    {
+      "name": "game-frame-pause",
+      "command": [
+        "node",
+        "tools/test-game-frame-pause.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.6214,
+      "log": "game-frame-pause.log",
+      "logSha256": "a62140474bdfb3296bc2e97dc9462e05e8ddbe3989b36c909a071ba900c712bd"
+    },
+    {
+      "name": "existing-cadence-timer",
+      "command": [
+        "node",
+        "tools/fire-cadence/timer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 13.0575,
+      "log": "existing-cadence-timer.log",
+      "logSha256": "b3a54b039f30f758879ee59922b34e23bec6b86d2250f3bcfb78eca96a585f90"
+    },
+    {
+      "name": "existing-cadence-consumers",
+      "command": [
+        "node",
+        "tools/fire-cadence/consumer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.2547,
+      "log": "existing-cadence-consumers.log",
+      "logSha256": "68e4dfaf404d1151c4514e262b10f0265dca09c158278ac8d1383f749708133e"
+    },
+    {
+      "name": "existing-combo-focused",
+      "command": [
+        "node",
+        "tools/cfn-396/test-focused-source.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1972,
+      "log": "existing-combo-focused.log",
+      "logSha256": "7739ddd48ca817e4b1e08b59ffc827d1b61de9bb1eabd1bd9807990ff05bc952"
+    },
+    {
+      "name": "existing-combo",
+      "command": [
+        "node",
+        "tools/cfn-396/test-combo.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 15.9044,
+      "log": "existing-combo.log",
+      "logSha256": "81ab175383568c6302a11c11ea9a85eacf28f7c8d1581433616ca92d1285391a"
+    },
+    {
+      "name": "existing-eligibility",
+      "command": [
+        "node",
+        "tools/cfn-396/test-eligibility.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1768,
+      "log": "existing-eligibility.log",
+      "logSha256": "6b2326ce8d600f7c105fb3c569cdb27b0be0ea51bc7792f9780ebf50e14ce022"
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "show",
+        "--format=",
+        "--check",
+        "--first-parent",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0064,
+      "log": "whitespace.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "changedInputSha256": {
+    ".github/workflows/sam4-source-contract.yml": "7f985b9a3b57f84518ee3ca2904de0aa740cc14cf7ff08361e97a2fa94430e36",
+    "data/items/asset_source_map.xml": "3e4fb65bb370ebf21e1429ab71e0363e5aba0e23b45b34a06dbec32a8d5a7d83",
+    "flashswf/arts/new/Antigravity专用素材/DOMDocument.xml": "c248d336df7977aa7351d6aeb126d966fa9d65cee5555bc06c7fab56f72fba03",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/Sam4音频/Sam4SbcAudioAnchor.xml": "7ef8e6b5e70fbe6b80428c5fd1f656854ae95d59c88ee6c9f95bd7068466e5a2",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/Sam4音频/Sam4_Cannon_Charge_Full.wav": "0ffd6ae8c045836059fd5a546da84d43b1fb55717bf68412e2ccf46f73fcd0c8",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/Sam4音频/Sam4_Cannon_Roll_Loop.wav": "d836aa00ee79f894e7a2df8b02b5bfe8996c6fc06641619f4e80ed8febdf09f6",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-A24毁灭者.xml": "e4433dd16245cfdb16720e2c044554b0f8661a4f89187e7bcdd9a1e04b455eb0",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-SBC大炮.xml": "107824fe6b43a4b3ce9c30f5cbebcd9070f72e70539c68c652f305eb51a8cc72",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21.xml": "804f814d86d6359cc57f8ce3f72cd41c2a2797bd8078a0a2274efcd59a0d4744",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21制导.xml": "efd3ac39bb41869840cf6d98c3d1fd71b183b80fbb95b4a80e9efd889591db82",
+    "flashswf/arts/new/Antigravity专用素材/bin/Sam4CannonChargeFull.dat": "7c14340ef30988d15d73b74083b560be1c3323fa77e60d53e321c2695c080dae",
+    "flashswf/arts/new/Antigravity专用素材/bin/Sam4CannonRollLoop.dat": "974cf1dd9d5a3c0cb63e54acce6273af08ee65e1af311362b3c39f9da1e4403a",
+    "flashswf/arts/things/DOMDocument.xml": "cdff882b13c57088e2a98745ca0b3674733252832fd5bdf77f25f6c164b08f84",
+    "flashswf/arts/things/LIBRARY/远古炮台/图标-混沌使者.xml": "2422b4cd71c5423b0993d40aebb9f381303a897e778e477ef1a790f4742248ab",
+    "flashswf/arts/things/LIBRARY/远古炮台/图标-王国毁灭者.xml": "cfeb743c118cf75450352545e34f3bbbd652424b8eb24e7af0c58a18a9c16b43",
+    "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-混沌使者.xml": "d2d2af04b2c64642525842f649a8f3049d4ace40c7932c7d51cf8bd0fdd02826",
+    "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-王国毁灭者.xml": "9066c57bb57d213d3bdc90ac3b30e1a811b4d0bf19e1f11f94dfd2c7c93f99cb",
+    "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-动画.xml": "34c39ed9abe8336a28be21de685ca3c7b30bf0235313b96980942384230afe30",
+    "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-图标.png": "d603f6250c32c9a26d7d81da1f706ff45b7809d4623d980787aca90a318e361c",
+    "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-图标图像.xml": "9d0d5cbaef6d7e9863d1b85b9e4f22701a8c03d7eaff82e2579a1703c1323b5e",
+    "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-枪口.xml": "10b1131c0ab963f258baee24a5733bb1332a6177036cd890057a3741557e26bb",
+    "flashswf/arts/things/LIBRARY/远古炮台/混沌使者-矢量总装.xml": "ec9583eb3a7e2ec9ea8544ba403fa99069d0b7bde057eed5cc575c6a2a0f1884",
+    "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-动画.xml": "878138419d8f35e20eb1ba458da096e61ae3306ae14f3ca48835b9d21f7fc71d",
+    "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-图标.png": "79e47d2ea17f0625f59c919ff60a6adbdaee5106113b36d250ccc35e110d95fe",
+    "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-图标图像.xml": "24098df6836241a68b7370208436edbcd9bb3095779f9cd4d1c16a756fb90d89",
+    "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-枪口.xml": "a937c5aaa4595c65faa7e0b211bb7e9152f0224f3017b681aa308bc743bbb9ca",
+    "flashswf/arts/things/LIBRARY/远古炮台/王国毁灭者-矢量总装.xml": "ca886f241d0b40e3a70f21b10ccd2da4354baf4b6295c5345daf83d2c9c078a4",
+    "flashswf/arts/things/bin/sam4-混沌使者-图标.dat": "aa9d86d2b4588aae9aba74f37989d3a15f9e743d486d15d49ffa41eee46b4e80",
+    "flashswf/arts/things/bin/sam4-王国毁灭者-图标.dat": "e19bd7d5dba9378db0d256dfebc1322680617369e05edc42fe95cd326b7cd366",
+    "scripts/asLoader/asLoader_exclude.xml": "5d31e0dcbe256e992c16747b7918f2593da964b9c662e031f3fec66980f0736b",
+    "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml": "37546e150b532b39fdab780ec48ca06a20c2b160b4e84421ecea701907b8aeb8",
+    "scripts/asLoaderModuleRoots/boot.as": "52a5d7c780adf74b829fe78282b277e75ad779e8ecc0d2696081a86fbea0f2a6",
+    "scripts/asLoaderModuleRoots/shared.as": "f61741ca67d01dc60da7e256e3b062b49ce90255cc8277edff254c0baeac31b1",
+    "scripts/asLoaderShared/asLoaderShared_exclude.xml": "45a45d0e6e411c6e27618de25d32c0725210d9eee31685fd54c5978cc26dc382",
+    "scripts/run-sam4-sbc-audio-tests.ps1": "ad1147f32d263bacd96c5e4fb6e47235b00c57d0bb5db5bf62916df5dda89b26",
+    "scripts/run-sam4-weapons-tests.ps1": "6f356b115df9a0dbef1f4374702c5a4e9fb19427251fee0990c6a94d3a78f3be",
+    "scripts/test-runners/run-focused-testloader.ps1": "cffcd658ae47af7408d104ec3abbdcaf956630103adc491715fc43ad51501f76",
+    "scripts/test-runners/sam4-sbc-audio/TestLoader.as.template": "157d7171969c24a97902a0ee75addcc68dc75d9bba6f3f30b2fe134b48e7bd50",
+    "scripts/test-runners/sam4-weapons/TestLoader.as.template": "d5a35bbf707d56c1b5007fe9aa2fdd06d8e289aff4f93b95d5c6fcaaa3f37aef",
+    "scripts/类定义/CfxA24Patch.as": null,
+    "scripts/类定义/CfxAncientBoot.as": "a6b80ebd39959a3659df82d40afccad3af5fe4a66fef8f15d6863393a147a9b1",
+    "scripts/类定义/CfxAncientTurretPatch.as": "246579cf825ef74e028669ef968441d02ea2279ac7a1b35ae409443bdefff33c",
+    "scripts/类定义/CfxBeamLightningPatch.as": null,
+    "scripts/类定义/CfxBoot.as": null,
+    "scripts/类定义/CfxRocketTrailPatch.as": null,
+    "scripts/类定义/CfxSalvoPatch.as": null,
+    "scripts/类定义/CfxSbcDiag.as": null,
+    "scripts/类定义/CfxSbcPatch.as": null,
+    "scripts/类定义/CfxXl2Patch.as": null,
+    "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as": "d351f68175c119cc66964d8ebc9417c3eba9e914ebb4bc2f8a7bcdedf7c172e3",
+    "scripts/类定义/org/flashNight/arki/audio/test/Sam4SbcAudioNativeTest.as": "dd63009dea26cd97cf6e1e077541c9c39242a550fc676dc2b2669c4af3426eef",
+    "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as": "ffdd3aac90ea2a9ef6c3c5d3b480db9a90e5139e59c250d1c0df96c3e04f58b3",
+    "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as": "93b870b257eec221a0b42d6dd84986487d1c5803b945f04343d4ee0a2c626310",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as": "58ef0b99e0e5578e6ac7659bddab3e1a3ed1bce09401e872c90dbac2194d1d09",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DisplayLayer.as": "60cac1e5c68efb44a944db3105946f1a69fb997a403c7cb0a30b665f7101bbb6",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DisplayLayerTest.as": "5e44946d734574f66f8fbf4c7de7315fe8a1617a416f20c87e162f780381a50c",
+    "scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as": "65c7c0720acae955f9a42bcaaf4e0f71bf4c7ebaeaf32a015d9201ef2ad00163",
+    "scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as": "b4d87c6957470ba1b80faa5a39aead83b716dae2457cb40d9bc41ac87776f10f",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as": "6a975a24010c63e78755f3a55920df31ea21af1d0e90a52a7dc9ade15a65440b",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as": "e70c542e7fad35575d4a0d6ec86da8d25f8455ba23dbb1d5162e1bc8e56f7a9f",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as": "6a0409779cd0986f56b7eb18d124a23442172e3747ddf9bff6eccdcf50faf8c9",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as": "afcf4ba3aeeefab86547eee4f77d68d293fda45bc5f8f877680cb184d624bbd5",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as": "c60a88e216871aee043d49f120b8fb04e4f531baf36df64edaab80fa4e492652",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": "f5d3530ce5f09aae340aa5769a1c298af7eab9b4388a43a6f8a0b121fae57698",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Test.as": "a212d089393de7929a1226e72a15a5d2f880d13bedc9f64801f86e8ce99f4d37",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "63b49bbaed3b0ae0bebc9f4b4bcfd624390c3be626668d0fe3159db747cce299",
+    "scripts/类定义/org/flashNight/gesh/depth/DepthManager.md": "34209e26477cdedb1e51100fb6c379227fad1bfe1b3fd3db7f8d29e96f72cc91",
+    "scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as": "9eecf3a917303f8c5b9c0d85e519b5f9eb6d8b6431ef5e3085b64a644457eb46",
+    "sounds/export/武器/Sam4_Cannon_Charge_Full.wav": "0ffd6ae8c045836059fd5a546da84d43b1fb55717bf68412e2ccf46f73fcd0c8",
+    "sounds/export/武器/Sam4_Cannon_Roll_Loop.wav": "d836aa00ee79f894e7a2df8b02b5bfe8996c6fc06641619f4e80ed8febdf09f6",
+    "tools/asloader-modules.json": "cde19095833765c6beae0921653fe26d5bcefb56e6882258fa2297ab94f36e56",
+    "tools/context-control-lifecycle/README.md": "cf277e2454a18e173b9cfa50f6bc362c736c7a5e7767936389317d6cad1dd976",
+    "tools/issue462/audit-history.cjs": "cf4da6aa141a95397ee34d876b833474326cfd456c27df9fb5b69884eb7f4fa3",
+    "tools/issue462/check-closure.py": "a7b9b9dd41295d9f809729bf84f79885c0aab213e5a927bc065ebe2669f36b1c",
+    "tools/issue541/README.md": "cae62b8e8eeeecebffc925afc807251b775368f37f3528f713ac501d4cf9901e",
+    "tools/issue541/assemble-audio.py": "09af30ca986de1ac18cda395fc75980d55a6b44f22ea41549e700ca18c25bcd4",
+    "tools/issue541/audio-provenance.json": "cfc30d088d2650c725d16f15abfa3dd226a7edebdd13f6ca400166e18c6ebe69",
+    "tools/issue541/audit-startup.cjs": "05126ef88beffdf1f0c2623301fad3ea51a4f1708d1ca5f129659e1741581628",
+    "tools/issue541/audit.py": "a252cb9a39cd157cc5ea5f03facd08418e27f338c091ad9b47c485364dc1af08",
+    "tools/issue541/check-assets-and-fixtures.py": "5ec7e8d73dbb3ac87607210bfa1671bad1c052b3fcea098b4b2702c45134811f",
+    "tools/issue541/check-native-artifacts.py": "651af0363035cee06644f911e38de2de6d616f2fc11f5b59b75994a15aa1a6ec",
+    "tools/issue541/record-decisions.py": "499449fb2acaee25f9f567a2d0e261f8ddb2af6cb5a9605b0d66be8102e76aef",
+    "tools/issue541/recover-audio.py": "84cc3849a31f814d2bd05fbc87324f271dc229267a66f2c660ad51821b278b36",
+    "tools/issue541/recover-turrets.py": "5049c69e5cc6323dba7c53d9a50a9a8101fa9b7655cb6d4ff8ce09e9a24c333e",
+    "tools/issue541/run-cloud-checks.py": "48690376aabeccc887cdab860b10924715629228c7f0129dd894feae2c87624f",
+    "tools/issue541/source-closure.py": "89e104d9f14c2d8bec13dbee5e53bff37df91dbae63fc341a411a3bd38243266",
+    "tools/issue541/test-publication.py": "d98fbdb647182e07f01e2810817f5704dd3510ea9e3eabc946955abd9d6cc921",
+    "tools/issue541/test-rendering.cjs": "7dece55df96a6cf1681c50e329dc2904bfc028d233567507306de9c5359c5fe9",
+    "tools/issue541/test-sbc.cjs": "c0b5f62cb14cf9d34214bcb89653e1949c497da03f5958813e6156589b037433",
+    "tools/issue541/test-transactions.cjs": "b1709efafd36eab661258c4bc006e8ff42dac957724300ff87e04855d6a1bd62",
+    "tools/issue541/turret-source-provenance.json": "40b4f1c2859fce317490aa7274c6067c5c2d4f29b6a99994fd547a464fbc1a2b",
+    "tools/sam4-weapons-assets/assembly.json": "70422205b759b0b503d75b151d5e31104f668522b315f31fa013baa38bab094c",
+    "tools/sam4-weapons-assets/build.py": "1fe859574d8f79f7b4f5da92c4bbc9af84a4b1f7268f54bcdec5bbe9ad6765db",
+    "tools/test-context-control-lifecycle.js": "05a3571315841a893c85891a3bdda7688608e871263be1ab68066a8aa5054da2",
+    "tools/tests/issue462-production-entry.cjs": "1526c0bb0800d0a9cbbe168569de5c7795207e83c55f6925b9fb8912d6ddd387",
+    "tools/tests/issue462-sbc.cjs": "0fbed39ac5236fd1bfdb9e1d4c3125d928cebf784d2e560375f2368b3fcc974f",
+    "tools/tests/issue462-xl2.cjs": "d33d07b368a4d790d07e5b16dfb621cb6e2109effb5bceaacfbecd77263cc617",
+    "tools/tests/issue462-xpml-a24-trail.cjs": "5776291eefd2a8975a01ceed1dd851769da4357a10d8f488940ac6c006eb7a02",
+    "tools/tests/issue462-xpml-a24.cjs": "8fb5e6f7664097a6f0367f1d8177d6028e2af5f7ba5428d911b844d30caf780e"
+  },
+  "nativePending": [
+    "standard CS6 three modules and Antigravity publish",
+    "AVM1/FP20 focused suites",
+    "standard game paths, rendering, audio, native frame timing",
+    "fresh SWF artifact ownership gates"
+  ]
+}

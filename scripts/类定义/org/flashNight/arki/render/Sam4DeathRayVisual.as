@@ -4,9 +4,11 @@ import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.gesh.depth.WorldDepthSpace;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
+import org.flashNight.arki.component.Effect.EffectSystem;
 
 /** XL2 的有限表现消费者。RayVfxManager 的命中端点是唯一几何输入；无伤害/射击权限。
- * 静态光束/电弧沿用作者几何，Ground 正式层让枪管与世界单位覆盖光束。
+ * 静态光束/电弧沿用作者几何，Overlay 正式预约保留恢复提交的前景可读性。
+ * 枪口动画走现役 EffectSystem；每次真实攻击一次，穿刺后续段不重播。
  * 只有成功持有显示资源才消费该发，失败由可见原生 prism 配置呈现。
  */
 class org.flashNight.arki.render.Sam4DeathRayVisual {
@@ -25,6 +27,8 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
     private static var accepted:Number = 0;
     private static var fallbacks:Number = 0;
     private static var merges:Number = 0;
+    private static var muzzleRequests:Number = 0;
+    private static var muzzleFallbacks:Number = 0;
 
     private static function rnd():Number {
         rngState = (rngState * 16807) % 2147483647;
@@ -39,7 +43,7 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         var manager:DepthManager = DepthManager.instance;
         if (space == null || !space.isOpen() || manager == null || manager.addressSpace() !== space) return false;
         var owner:Object = space.newOwner();
-        var depth:Number = space.reserve("Ground", owner);
+        var depth:Number = space.reserve("Overlay", owner);
         if (depth === undefined) return false;
         var layer:MovieClip = _root.gameworld.createEmptyMovieClip("__sam4DeathRayVisual", depth);
         if (!space.claim(layer, depth, owner)) {
@@ -48,7 +52,7 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             space.release(depth, owner);
             return false;
         }
-        owner.policy = "Ground";
+        owner.policy = "Overlay";
         state = {space:space, manager:manager, owner:owner, layer:layer, pool:[], active:0,
             bus:EventBus.getInstance(), watching:false, lastFrame:-1, buildFrame:-1, builds:0};
         // Keep a stable callback per world. Static methods have no AS2 receiver.
@@ -172,10 +176,27 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         shot.visualState = state;
         shot.visualGeneration = rec.generation;
         rec.frame = frame;
-        rec.mc._alpha = 100;
         rec.mc._visible = true;
-        showVariant(rec, (frame >> 1) % 3);
+        applyBrightness(rec, frame, 0);
         accepted++;
+        // A shot may reacquire a record after TTL. Publish all local ownership before
+        // entering the standard effect boundary; a fault must not escape into BQP.
+        if (shot.muzzleShown !== true) {
+            shot.muzzleShown = true;
+            muzzleRequests++;
+            var displayState:Object = state;
+            try {
+                var muzzle:MovieClip = null;
+                if (_root.gameworld.effectPools != null) muzzle = EffectSystem.Effect("铁枪能量弹枪火",
+                    sx - ox - ux * 9, sy - oy - uy * 9, source.actor._xscale);
+                if (muzzle == null) muzzleFallbacks++; // cached static flare remains visible
+                else if (state === displayState && displayState.space === _root.gameworld.__worldDepthSpace
+                        && displayState.space.isOpen() && rec.used && rec.source === source
+                        && rec.generation === shot.visualGeneration) muzzle._rotation = 0;
+            } catch (error) {
+                muzzleFallbacks++;
+            }
+        }
         return true;
     }
 
@@ -202,7 +223,7 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         mc._visible = false;
         return {mc:mc, flareM:flareM, flareE:flareE, arcs:arcs, used:false, shown:-1,
             source:null, epoch:null, generation:null, latestShot:null, lastAttackFrame:-1,
-            frame:0, lengthFrame:0, sx:0, sy:0, ux:1, uy:0, len:0};
+            frame:0, lengthFrame:0, brightnessFrame:-1, sx:0, sy:0, ux:1, uy:0, len:0};
     }
 
     private static function applyGeometry(rec:Object, sx:Number, sy:Number, ex:Number, ey:Number):Void {
@@ -229,6 +250,18 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         rec.shown = variant;
     }
 
+    /** Preserve authored 0.86..1 flicker at arc changes, not per piercing endpoint. */
+    private static function applyBrightness(rec:Object, frame:Number, age:Number):Void {
+        var variant:Number = (frame >> 1) % 3;
+        if (rec.shown != variant || age > LIFE_FRAMES - FADE_FRAMES
+                || rec.brightnessFrame < rec.frame - 1) {
+            showVariant(rec, variant);
+            var fade:Number = age > LIFE_FRAMES - FADE_FRAMES ? (LIFE_FRAMES - age) / FADE_FRAMES : 1;
+            rec.mc._alpha = 100 * fade * (0.86 + 0.14 * rnd());
+            rec.brightnessFrame = frame;
+        }
+    }
+
     private static function tick(scope:Object):Void {
         if (state == null || scope !== state) return;
         if (state.space !== _root.gameworld.__worldDepthSpace || !state.space.isOpen()
@@ -244,8 +277,7 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             var age:Number = frame - rec.frame;
             if (age > LIFE_FRAMES - 1 || !GunLifecycleBinding.isLive(rec.source)) retire(rec);
             else {
-                showVariant(rec, (frame >> 1) % 3);
-                if (age > LIFE_FRAMES - FADE_FRAMES) rec.mc._alpha = 100 * (LIFE_FRAMES - age) / FADE_FRAMES;
+                applyBrightness(rec, frame, age);
             }
         }
         if (state.active == 0) unwatch();
@@ -282,7 +314,8 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
     public static function getStats():Object {
         return {active:state == null ? 0 : state.active, pooled:state == null ? 0 : state.pool.length,
             subscriptions:state != null && state.watching ? 1 : 0, drivers:0, accepted:accepted,
-            fallbacks:fallbacks, merged:merges, maxBeams:MAX_BEAMS, maxBuildsPerFrame:MAX_BUILDS_PER_FRAME};
+            fallbacks:fallbacks, merged:merges, muzzleRequests:muzzleRequests, muzzleFallbacks:muzzleFallbacks,
+            maxBeams:MAX_BEAMS, maxBuildsPerFrame:MAX_BUILDS_PER_FRAME};
     }
 
     private static function drawBar(mc:Object, len:Number, halfW:Number, color:Number,

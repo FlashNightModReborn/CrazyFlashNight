@@ -20,6 +20,7 @@ import org.flashNight.arki.bullet.Factory.*;
 import org.flashNight.arki.bullet.BulletComponent.Movement.Util.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
 import org.flashNight.arki.render.Sam4ProjectileTrail;
+import org.flashNight.arki.render.Sam4DisplayLayer;
 
 class org.flashNight.arki.bullet.Factory.BulletFactory {
 
@@ -261,7 +262,12 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         } else {
             // 实例路径只用序号。小数角度的点号会使 area.getRect 的目标路径失效，
             // 产生 NaN 碰撞框，继而被队列拒收并跳过运动/清理；角度仅保留在变换中。
-            bulletInstance = gameWorld.子弹区域.attachMovie(
+            // 可选层资格由现役弹型数据投影；新增弹型不扩写公共热路径的名字链。
+            var attachHost:MovieClip = gameWorld.子弹区域;
+            if (Obj.displayOverlay === true) {
+                attachHost = Sam4DisplayLayer.projectileHost(gameWorld);
+            }
+            bulletInstance = attachHost.attachMovie(
                 Obj.baseAsset,
                 "b" + count,
                 count++,

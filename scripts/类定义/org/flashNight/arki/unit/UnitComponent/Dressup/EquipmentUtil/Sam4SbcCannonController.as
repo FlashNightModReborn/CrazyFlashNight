@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.scene.StageReturnFlow;
+import org.flashNight.arki.audio.Sam4SbcSoundVoice;
+import org.flashNight.arki.render.Sam4SbcFlameVisual;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.Action.Shoot.ReloadManager;
 import org.flashNight.arki.unit.Action.Shoot.ShootCore;
@@ -38,7 +40,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private var pendingShot:Object;
     private var committing:Boolean;
     private var forwardingReload:Boolean;
-    private var chargeSoundFrames:Number;
+    private var chargeVoice:Sam4SbcSoundVoice;
+    private var holsterSkin:MovieClip;
+    private var holsterIdentity:Object;
+    private var holsterBase:Object;
+    private var holsterState:String;
     // 满蓄自动开火后仍按住按键：同一按压续蓄的新手势在松键时静默取消，避免再打出一发一档弹。
     private var autoChain:Boolean;
     private var autoChainPress:Number;
@@ -209,8 +215,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         charging = true;
         chargeFrames = chargeStage = 1;
         lastChargeFrame = EnhancedCooldownWheel.nowGameFrame();
-        chargeSoundFrames = soundFrames(500);
-        playChargeSound("Cannon_Charging_04_Start.wav");
+        startChargeSound();
         syncVisual();
     }
 
@@ -239,6 +244,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
 
     public function tick():Void {
         if (!ownsEquipment()) { dispose(); return; }
+        Sam4SbcFlameVisual.rememberBodyHeight(unit);
+        syncHolster();
         if (!ref.是否为主角) return;
         observeStart();
         if (!_root.暂停 && !unit.动作A) { waitForRelease = false; autoChain = false; autoChainPress = -1; }
@@ -282,15 +289,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
                 if (_root.server.gameFrameAdvanced === true && frame !== lastChargeFrame) {
                     lastChargeFrame = frame;
                     chargeFrames++;
-                    var previousStage:Number = chargeStage;
                     chargeStage = chargeFrames < stage2Frames ? 1 : (chargeFrames < stage3Frames ? 2 : 3);
-                    if (chargeStage == 3 && previousStage != 3) {
-                        playChargeSound("Cannon_Charging_04_Peak.wav");
-                        chargeSoundFrames = soundFrames(505);
-                    } else if (--chargeSoundFrames <= 0) {
-                        playChargeSound("Cannon_Charging_04_Loop.wav");
-                        chargeSoundFrames = soundFrames(320);
-                    }
                 }
                 if (chargeStage == 3 && chargeFrames >= stage3Frames) {
                     autoFire();
@@ -441,20 +440,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         return fired;
     }
 
-    private static function soundFrames(milliseconds:Number):Number {
-        var fps:Number = _root.帧计时器.帧率;
-        if (!(fps > 0) || !isFinite(fps)) fps = 30;
-        return Math.ceil(milliseconds * fps / 1000);
-    }
-
-    private static function playChargeSound(id:String):Void {
-        if (_root.soundEffectManager != null) _root.soundEffectManager.playSound(id, "SBC");
+    private function startChargeSound():Void {
+        if (chargeVoice == null || !chargeVoice.isAvailable()) {
+            if (chargeVoice != null) chargeVoice.dispose();
+            // Unit survives normal upper-body/skin placement changes.
+            chargeVoice = new Sam4SbcSoundVoice(unit, "Sam4CannonChargeFull", false, 1);
+        }
+        if (!chargeVoice.start()) ref.sbcAudioFailure = chargeVoice.getFailure();
+        else delete ref.sbcAudioFailure;
     }
 
     private function onPlacement():Void {
         if (!ownsEquipment()) return;
         observeStart();
         syncVisual();
+        syncHolster();
     }
 
     private function syncVisual():Void {
@@ -480,10 +480,100 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         visualIdentity = null;
     }
 
+    /** Back placement is a pose-edge projection, never a second skeletal/frame driver. */
+    private function syncHolster():Void {
+        var skin:MovieClip = unit.长枪_引用;
+        var placement:Object = unit.dressupRegistry["长枪_引用@装扮"].identity;
+        var state:String = unit.状态;
+        if (unit.长枪.value.dressup != "枪-长枪-Antigravity-SBC大炮"
+                || placement == null || skin.__dressupPlacementIdentity !== placement || skin._parent == null) {
+            resetHolster();
+            return;
+        }
+        if (holsterIdentity === placement && holsterSkin === skin && holsterState === state) return;
+        resetHolster();
+        // Held placement stays under the authored rig. The historical correction is back-only.
+        if (state == null || state.indexOf("长枪") > -1) return;
+        var pose:Object = solveHolster(unit, skin);
+        if (pose == null) return;
+        holsterSkin = skin;
+        holsterIdentity = placement;
+        holsterState = state;
+        holsterBase = {x:skin._x, y:skin._y, rotation:skin._rotation, sx:skin._xscale, sy:skin._yscale};
+        skin.__sam4SbcHolsterOwner = this;
+        skin._x = pose.x;
+        skin._y = pose.y;
+        skin._rotation = pose.rotation;
+        skin._xscale = pose.sx;
+        skin._yscale = pose.sy;
+    }
+
+    /** Author measurements, solved in unit space; three probes only on placement/pose edges. */
+    private static function solveHolster(actor:Object, skin:Object):Object {
+        var height:Number = Number(actor.man._height);
+        if (!(height > 20)) height = Number(actor._height);
+        if (!(height > 20) || !isFinite(height)) return null;
+        var art:Number = 336.5;
+        var width:Number = Number(skin._width);
+        var scale:Number = Number(skin._xscale) / 100;
+        if (width > 20 && scale > 0.01 && isFinite(width) && isFinite(scale)) art = width / scale;
+        var k:Number = 0.4855 * height / art;
+        if (!(k > 0.02) || !(k < 4)) return null;
+        var parent:Object = skin._parent;
+        if (parent == null || typeof parent.localToGlobal != "function"
+                || typeof actor.globalToLocal != "function") return null;
+        var p:Object = {x:0, y:0};
+        var px:Object = {x:100, y:0};
+        var py:Object = {x:0, y:100};
+        parent.localToGlobal(p); actor.globalToLocal(p);
+        parent.localToGlobal(px); actor.globalToLocal(px);
+        parent.localToGlobal(py); actor.globalToLocal(py);
+        var a:Number = (px.x-p.x)/100;
+        var b:Number = (px.y-p.y)/100;
+        var c:Number = (py.x-p.x)/100;
+        var d:Number = (py.y-p.y)/100;
+        var det:Number = a*d-b*c;
+        if (!isFinite(det) || Math.abs(det) < 0.000001) return null;
+        var angle:Number = -91.1 * Math.PI / 180;
+        var cs:Number = Math.cos(angle);
+        var sn:Number = Math.sin(angle);
+        var ta:Number = k*cs;
+        var tb:Number = k*sn;
+        var tc:Number = k*sn;
+        var td:Number = -k*cs;
+        var la:Number = (d*ta-c*tb)/det;
+        var lb:Number = (a*tb-b*ta)/det;
+        var lc:Number = (d*tc-c*td)/det;
+        var ld:Number = (a*td-b*tc)/det;
+        var areaScale:Number = Math.sqrt(Math.abs(la*ld-lb*lc));
+        if (!isFinite(areaScale) || !(areaScale > 0.05) || !(areaScale < 6)) return null;
+        var sx:Number = Math.sqrt(la*la+lb*lb);
+        var sy:Number = (la*ld-lb*lc)/sx;
+        var tx:Number = (-0.0609-0.07)*height-p.x;
+        var ty:Number = -0.5394*height-p.y;
+        return {x:(d*tx-c*ty)/det, y:(a*ty-b*tx)/det,
+            rotation:Math.atan2(lb,la)*180/Math.PI, sx:sx*100, sy:sy*100};
+    }
+
+    private function resetHolster():Void {
+        if (holsterIdentity != null && holsterSkin.__dressupPlacementIdentity === holsterIdentity
+                && holsterSkin.__sam4SbcHolsterOwner === this && holsterSkin._parent != null) {
+            holsterSkin._x = holsterBase.x;
+            holsterSkin._y = holsterBase.y;
+            holsterSkin._rotation = holsterBase.rotation;
+            holsterSkin._xscale = holsterBase.sx;
+            holsterSkin._yscale = holsterBase.sy;
+            delete holsterSkin.__sam4SbcHolsterOwner;
+        }
+        holsterSkin = null;
+        holsterIdentity = holsterBase = null;
+        holsterState = null;
+    }
+
     private function clearChargeVisual():Void {
         charging = false;
         chargeFrames = chargeStage = 0;
-        chargeSoundFrames = 0;
+        if (chargeVoice != null) chargeVoice.stop();
         resetVisual();
     }
 
@@ -512,6 +602,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         autoChain = false;
         autoChainPress = -1;
         clearChargeVisual();
+        if (chargeVoice != null) {
+            chargeVoice.dispose();
+            chargeVoice = null;
+        }
+        resetHolster();
         releaseStart();
         if (wrappedAttack != null && unit.攻击 === wrappedAttack) unit.攻击 = oldAttack;
         if (wrappedFire != null && unit.长枪射击 === wrappedFire) unit.长枪射击 = oldFire;

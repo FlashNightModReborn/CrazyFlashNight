@@ -1966,13 +1966,15 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
     if (!战技函数.释放许可判定 || !战技函数.释放)
         return false;
     var 已选释放函数:Function = 战技函数.释放;
+    // 回调可以改写共用 descriptor；本次付款/结果合同取选中时的同一模式。
+    var 原子战技:Boolean = 战技函数.原子释放 === true;
 
     if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
     // SP 消耗：目前唯一吃 SP 的战技/技能入口。原子释放战技自行预检与提交，框架不代扣。
     var 消耗sp:Number = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
     var 技能点数余额:Number = _root.技能点数;
 
-    if (战技函数.原子释放 !== true) {
+    if (!原子战技) {
         if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
                 || !org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(当前战技.消耗hp))
             return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_cost_invalid");
@@ -1990,7 +1992,7 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
                 || !org.flashNight.arki.unit.Action.Skill.ContextControlService.isCurrent(this, 当前战技, 当前攻击模式)) return false;
         if (已消费请求 != null && !org.flashNight.arki.unit.Action.Input.UnitActionIntentService.canCommitWeaponSkill(this, 已消费请求)) return false;
         // 许可回调可能修改余额/费用；实际扣款前再验证最终值，任何一项坏值都不写。
-        if(战技函数.原子释放 !== true) {
+        if(!原子战技) {
             if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
                     || !org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(当前战技.消耗hp))
                 return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_payment_invalid");
@@ -2016,7 +2018,7 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
         } else {
             this.temp_y = 0;
         }
-        if (战技函数.原子释放 !== true) {
+        if (!原子战技) {
             this.hp -= 当前战技.消耗hp;
             this.mp -= 当前战技.消耗mp;
             if (消耗sp > 0) {
@@ -2024,9 +2026,22 @@ _root.主角函数.释放主动战技 = function(已选战技:Object, 已选模�
             }
         }
         // 动态资源战技自行完成预检与一次提交；拒绝不能消耗共享冷却。
+        // MovieClip 可以在同步回调中同路径重绑；普通对象/标量快照只属于此次释放者。
+        var 释放者版本 = this.version;
+        var 释放者派发器:Object = this.dispatcher;
+        var 释放者输入身份:Object = this.__cf7InputIdentity;
+        var 释放者名字:String = this._name;
+        var 释放世界身份:Object = org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld);
         var 释放结果 = 已选释放函数.call(战技函数, this);
-        if (战技函数.原子释放 === true && 释放结果 === false) return false;
-        this.dispatcher.publish("WeaponSkill", 当前攻击模式);
+        if (原子战技 && 释放结果 === false) return false;
+        if (this._parent != undefined && this.version === 释放者版本 && this.dispatcher === 释放者派发器
+                && this.__cf7InputIdentity === 释放者输入身份
+                && org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld) === 释放世界身份
+                && _root.gameworld[释放者名字] === this) {
+            // 已接受后的通知只尝试一次；监听器异常要可诊断，但不能丢掉共享冷却。
+            try { 释放者派发器.publish("WeaponSkill", 当前攻击模式); }
+            catch (战技通知错误) { trace("[WeaponSkill] accepted notification failed: " + 战技通知错误); }
+        }
         return true;
     }
     return false;

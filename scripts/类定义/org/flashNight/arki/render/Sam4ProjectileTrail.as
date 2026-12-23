@@ -100,7 +100,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         if (flame == null) return false;
         var record:Object = {bullet:bullet, flame:flame, cfg:cfg, layers:[], age:0,
             phase:VisualRandom.nextFloat() * TAU, index:rockets.length,
-            point:{x:0,y:0}, lastX:0, lastY:0};
+            point:{x:0,y:0}, axis:{x:0,y:0}, dirX:1, dirY:0, lastX:0, lastY:0};
         bullet.__sam4TrailOwner = record;
         flame.__sam4TrailOwner = record;
         rockets.push(record);
@@ -135,7 +135,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         if (last !== record) { rockets[index] = last; last.index = index; }
         if (record.bullet.__sam4TrailOwner === record) delete record.bullet.__sam4TrailOwner;
         if (record.flame.__sam4TrailOwner === record) record.flame.removeMovieClip();
-        record.bullet = record.flame = record.layers = record.cfg = record.point = null;
+        record.bullet = record.flame = record.layers = record.cfg = record.point = record.axis = null;
         record.index = -1;
     }
 
@@ -196,8 +196,15 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
     private static function tailPosition(record:Object):Void {
         var p:Object = record.point;
         p.x = record.cfg.tailX; p.y = record.cfg.nozzleY;
+        var axis:Object = record.axis;
+        axis.x = p.x + 1; axis.y = p.y;
         record.bullet.localToGlobal(p);
         smoke.globalToLocal(p);
+        record.bullet.localToGlobal(axis);
+        smoke.globalToLocal(axis);
+        var dx:Number = axis.x - p.x, dy:Number = axis.y - p.y;
+        var length:Number = Math.sqrt(dx * dx + dy * dy);
+        if (length > 0.0001) { record.dirX = dx / length; record.dirY = dy / length; }
     }
 
     private static function emitAll():Void {
@@ -235,9 +242,9 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
             x = record.lastX + (x - record.lastX) * fraction;
             y = record.lastY + (y - record.lastY) * fraction;
         }
-        // Rotation follows the projectile; parent scale is included in nozzle projection.
-        var angle:Number = bullet._rotation * RAD;
-        var cs:Number = Math.cos(angle), sn:Number = Math.sin(angle);
+        // Reuse the nozzle basis in the actual smoke plane. Parent rotation/mirroring
+        // is included once per bullet, rather than two trig calls per emitted puff.
+        var cs:Number = record.dirX, sn:Number = record.dirY;
         var back:Number = VisualRandom.nextFloat() * c.trailBack;
         var side:Number = (VisualRandom.nextFloat() - 0.5) * c.sideSpread;
         clip._x = x - cs * back - sn * side + (VisualRandom.nextFloat() - 0.5) * c.jitterX;

@@ -92,8 +92,14 @@
           <DOMFolderItem name="Antigravity/原序D12棱堡/分件/unfold_v2_delta_06" itemID="6b200000-07043327"/>
           <DOMFolderItem name="Antigravity/原序D12棱堡/分件/unfold_v2_delta_07" itemID="6b200000-0033527b"/>
           <DOMFolderItem name="Antigravity/原序D12棱堡/组件" itemID="6b200000-03d606bd"/>
+          <DOMFolderItem name="Antigravity/Sam4音频" itemID="6b541000-00000004"/>
      </folders>
+     <media>
+          <DOMSoundItem name="Antigravity/Sam4音频/Sam4_Cannon_Charge_Full.wav" itemID="6b541000-00000001" sourceLastImported="0" externalFileSize="189674" href="Antigravity/Sam4音频/Sam4_Cannon_Charge_Full.wav" soundDataHRef="Sam4CannonChargeFull.dat" format="44kHz 16bit Mono" exportFormat="14" exportBits="0" sampleCount="94815" linkageIdentifier="Sam4CannonChargeFull" linkageExportForAS="true" linkageExportInFirstFrame="true"/>
+          <DOMSoundItem name="Antigravity/Sam4音频/Sam4_Cannon_Roll_Loop.wav" itemID="6b541000-00000002" sourceLastImported="0" externalFileSize="70604" href="Antigravity/Sam4音频/Sam4_Cannon_Roll_Loop.wav" soundDataHRef="Sam4CannonRollLoop.dat" format="44kHz 16bit Mono" exportFormat="14" exportBits="0" sampleCount="35280" linkageIdentifier="Sam4CannonRollLoop" linkageExportForAS="true" linkageExportInFirstFrame="true"/>
+     </media>
      <symbols>
+          <Include href="Antigravity/Sam4音频/Sam4SbcAudioAnchor.xml" itemID="6b541000-00000003" loadImmediate="true"/>
           <Include href="Antigravity/1619-脚靴.xml" itemIcon="1" loadImmediate="false" itemID="6af00000-7fffffff" lastModified="1795528927"/>
           <Include href="Antigravity/1619-脚靴-遮罩0.xml" itemIcon="1" loadImmediate="false" itemID="6b05989e-00003138" lastModified="1795528931"/>
           <Include href="Antigravity/1619-脚靴-遮罩1.xml" itemIcon="1" loadImmediate="false" itemID="6b05989e-00003139" lastModified="1795528923"/>

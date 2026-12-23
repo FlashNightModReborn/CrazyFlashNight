@@ -6,6 +6,9 @@ import org.flashNight.neur.Event.EventDispatcher;
 import org.flashNight.neur.ScheduleTimer.CooldownWheel;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
+import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
+import org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService;
+import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.*;
 
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest {
@@ -22,6 +25,20 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
     private static var shotFrames:Array;
     private static var testWheel:EnhancedCooldownWheel;
     private static var testBus:EventBus;
+    private static var suppliedPlayerRelease:Function;
+
+    /** Run only in an isolated local debug game with the actual player script loaded. */
+    public static function runAcceptanceWithPlayerRelease():Boolean {
+        var release:Function = _root.主角函数.释放主动战技;
+        if (typeof release != "function") {
+            trace("[R7_NATIVE_ACCEPTANCE] NOT_RUN: actual _root.主角函数.释放主动战技 is absent");
+            return false;
+        }
+        var previous:Function = suppliedPlayerRelease;
+        suppliedPlayerRelease = release;
+        try { runAllTests(); return failed == 0; }
+        finally { suppliedPlayerRelease = previous; }
+    }
 
     public static function runAllTests():Void {
         passed = failed = sequence = 0;
@@ -30,7 +47,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         enemies = [];
         shotFrames = [];
         var keys:Array = ["gameworld", "暂停", "控制目标", "存档系统", "帧计时器", "GameInput", "武器变形键",
-            "按键输入检测", "对象浅拷贝", "子弹区域shoot传递", "主动战技函数", "server"];
+            "按键输入检测", "对象浅拷贝", "子弹区域shoot传递", "主动战技函数", "server", "技能点数"];
         var saved:Object = {};
         for (var i:Number = 0; i < keys.length; i++) saved[keys[i]] = _root[keys[i]];
         // Isolated real scheduler / event bus; never advance the live game's tasks.
@@ -54,6 +71,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             _root.暂停 = false;
             _root.控制目标 = "test-hero";
             _root.存档系统 = {dirtyMark:false};
+            _root.技能点数 = 10;
             _root.server = {gameFrame:0, gameFrameAdvanced:false};
             testWheel = EnhancedCooldownWheel.I();
             _root.帧计时器 = {帧率:30, 当前帧数:1,
@@ -66,9 +84,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
                 for (var key:String in source) copy[key] = source[key];
                 return copy;
             };
-            _root.子弹区域shoot传递 = function(prop:Object):Object {
+            _root.子弹区域shoot传递 = function(prop:Object, receipt:Object):Object {
                 Sam4WeaponsTest.projectiles.push(prop);
                 Sam4WeaponsTest.shotFrames.push(_root.server.gameFrame);
+                if (receipt != null) receipt.rounds++;
                 return prop;
             };
             _root.主动战技函数 = {长枪:{existing:{}}};
@@ -90,6 +109,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             testSalvoAmmo();
             testSalvoTargets();
             testSalvoClockAndOwnership();
+            testSalvoInstallation();
+            testSalvoEmissionReceipt();
+            testSalvoActorReplacement();
+            testAcceptedCooldownBoundary();
+            testSharedCooldownWheelBoundary();
         } catch (error) {
             check(false, "unexpected exception: " + error);
         } finally {
@@ -105,7 +129,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             for (i = 0; i < keys.length; i++) _root[keys[i]] = saved[keys[i]];
             world.removeMovieClip();
         }
-        trace("--- Sam4WeaponsTest: " + passed + "/" + (passed + failed) + " passed, " + failed + " failed ---");
+        var suiteName:String = suppliedPlayerRelease == null ? "Sam4WeaponsTest" : "Sam4PlayerAcceptanceTest";
+        trace("--- " + suiteName + ": " + passed + "/" + (passed + failed) + " passed, " + failed + " failed ---");
     }
 
     private static function check(ok:Boolean, label:String):Void {
@@ -319,22 +344,34 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         var unit:MovieClip = actor(5, 5, "毁灭者穿刺榴弹");
         var ref:Object = reflector(unit);
         projectiles = [];
+        ref.标签名 = "sam4A24Fixture";
+        GunLifecycleBinding.begin(ref);
+        var fire:Function = unit.长枪射击;
         Sam4PierceDetonate.initDevastator(ref, {pierceLimit:"3"});
-        check(unit.长枪射击(unit.长枪_引用.枪口位置, unit.man.子弹属性)
+        var binding:Object = ref.gunBinding;
+        var shot:Object = binding.prepareShot(ref, unit.长枪_引用.枪口位置, unit.man.子弹属性);
+        // The fixture supplies creation/ammo as a port; prepare/commit are the
+        // real production methods. The cloud suite also drives WeaponFireCore.
+        var fired:Boolean = unit.长枪射击(unit.长枪_引用.枪口位置, shot.props);
+        if (fired) binding.commitShot(ref, shot);
+        check(fired && unit.长枪射击 === fire
             && projectiles[0].pierceLimit == 3 && typeof projectiles[0].击中时触发函数 == "function"
             && typeof projectiles[0].命中前伤害参数函数 == "function"
             && projectiles[0].sam4BasePower == 100,
-            "Devastator installs the shared impact behavior on a real fire call");
+            "Devastator uses the formal shot binding without replacing the fire function");
         check(unit.man.子弹属性.击中时触发函数 === undefined && unit.长枪_引用.动画._currentframe == 2,
             "Devastator keeps the template clean and kicks on an accepted shot");
-        _root.帧计时器.当前帧数 += 2;
+        _root.server.gameFrame += 2;
         Sam4PierceDetonate.tickDevastator(ref);
         check(unit.长枪_引用.动画._currentframe == 1, "Devastator returns to idle after two frames");
         Sam4PierceDetonate.disposeDevastator(ref);
-        check(unit.长枪射击 === ref.originalFire, "Devastator releases its fire override");
+        check(unit.长枪射击 === fire && !GunLifecycleBinding.isLive(binding)
+            && unit.__gunShotBindings.长枪 === undefined, "Devastator retires its binding without a fire override");
 
         var defaultUnit:MovieClip = actor(5, 5, "毁灭者穿刺榴弹");
         var defaultRef:Object = reflector(defaultUnit);
+        defaultRef.标签名 = "sam4A24DefaultFixture";
+        GunLifecycleBinding.begin(defaultRef);
         Sam4PierceDetonate.initDevastator(defaultRef, {});
         check(defaultRef.pierceLimit == 6, "Devastator defaults to six pierces when initParam omits the budget");
         Sam4PierceDetonate.disposeDevastator(defaultRef);
@@ -529,6 +566,330 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         check(!ref.salvoInProgress && testWheel.getActiveTaskCount() == 0,
             "original death dispatcher retires pending task");
         Sam4Xpml21Controller.dispose(ref);
+    }
+
+    /** #541: real native MovieClips, actual wheel; no live game state is touched. */
+    private static function testSalvoInstallation():Void {
+        enemies = [];
+        packs = 0;
+        var unit:MovieClip = launcher(5, 5, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        projectiles = [];
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "installation fixture starts an accepted cast");
+        var oldCast:Object = ref.salvo;
+        var oldCancel:Function = oldCast.cancel;
+        var oldCleanup:Object = ref.生命周期函数列表[ref.生命周期函数列表.length - 1];
+        var count:Number = ref.生命周期函数列表.length;
+        Sam4Xpml21Controller.init(ref, {guidedUpgrade:true});
+        check(ref.salvo === oldCast && testWheel.getActiveTaskCount() == 1
+            && ref.生命周期函数列表.length == count,
+            "same binding initialization preserves cast, task and cleanup identity");
+        check(!Sam4Xpml21Controller.tryFireSalvo(unit), "duplicate initialization cannot reset the active cast lock");
+
+        ref.标签名 = "sam4XpmlInstallation";
+        GunLifecycleBinding.begin(ref);
+        // Empty lookup map is also compatible with the offline source port.
+        ref.gunBinding.shotBindings = {};
+        Sam4Xpml21Controller.init(ref, {guidedUpgrade:true});
+        check(testWheel.getActiveTaskCount() == 0 && oldCast.receipt.terminal,
+            "replacement installation retires the previous cast before publishing");
+        unit.长枪.value.shot = 0;
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "successor installation can start independently");
+        var current:Object = ref.salvo;
+        oldCleanup.动作(oldCleanup.额外参数);
+        oldCancel();
+        check(ref.salvo === current && ref.salvoInProgress,
+            "old installation cleanup/cancel cannot retire a successor using the same reflector");
+        flushSalvo();
+        check(projectiles.length == 6 && ref.lastSalvoReceipt.resourceCommitted
+            && ref.lastSalvoReceipt.plannedRounds == 5 && ref.lastSalvoReceipt.emittedRounds == 5
+            && ref.lastSalvoReceipt.terminal && ref.lastSalvoReceipt.reason == "completed",
+            "emission receipt counts successor shots independently from one resource commit");
+        Sam4Xpml21Controller.dispose(ref);
+        GunLifecycleBinding.retire(ref.gunBinding);
+    }
+
+    /** Creation rejection is not a successful emission or a second cost transaction. */
+    private static function testSalvoEmissionReceipt():Void {
+        enemies = [];
+        packs = 0;
+        var unit:MovieClip = launcher(5, 5, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        var send:Function = _root.子弹区域shoot传递;
+        _root.子弹区域shoot传递 = function(prop:Object):Object { return null; };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit),
+            "atomic skill accepts its already committed resource transaction");
+        var receipt:Object = ref.lastSalvoReceipt;
+        check(receipt.resourceCommitted && receipt.plannedRounds == 5 && receipt.emittedRounds == 0
+            && receipt.terminal && receipt.reason == "emission_rejected",
+            "null factory result records zero emitted rounds separately from payment");
+        check(unit.mp == 43 && unit.长枪.value.shot == 5 && testWheel.getActiveTaskCount() == 0,
+            "first-shot failure clears pending work without refund or repeated payment");
+        _root.子弹区域shoot传递 = send;
+        Sam4Xpml21Controller.dispose(ref);
+
+        unit = launcher(5, 5, true, true);
+        ref = unit.__sam4Xpml21;
+        _root.子弹区域shoot传递 = function(prop:Object, shotReceipt:Object):Object {
+            send(prop, shotReceipt);
+            throw "after actual creation";
+            return null; // CS6 requires an explicit return even in a throwing stub.
+        };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "post-create fault retains paid transaction");
+        check(ref.lastSalvoReceipt.emittedRounds == 1 && ref.lastSalvoReceipt.reason == "exception"
+            && testWheel.getActiveTaskCount() == 0,
+            "factory receipt counts creation before later presentation failure exactly once");
+        _root.子弹区域shoot传递 = send;
+        Sam4Xpml21Controller.dispose(ref);
+    }
+
+    /** Native same-path replacement is intentionally exercised on an isolated MovieClip. */
+    private static function testSalvoActorReplacement():Void {
+        enemies = [];
+        packs = 1;
+        var unit:MovieClip = launcher(5, 1, true, true);
+        var ref:Object = unit.__sam4Xpml21;
+        var name:String = unit._name;
+        var submit:Function = ItemUtil.singleSubmit;
+        ItemUtil.singleSubmit = function(ammo:String, amount:Number, context:Object):Boolean {
+            Sam4WeaponsTest.packs--;
+            unit.removeMovieClip();
+            var next:MovieClip = _root.gameworld.createEmptyMovieClip(name, _root.gameworld.getNextHighestDepth());
+            next.version = 88;
+            next.dispatcher = new EventDispatcher();
+            next.mp = 91;
+            next.hp = 100;
+            return true;
+        };
+        check(Sam4Xpml21Controller.tryFireSalvo(unit), "old inventory transaction is accepted once");
+        check(_root.gameworld[name].mp == 91 && ref.lastSalvoReceipt.resourceCommitted
+            && !ref.lastSalvoReceipt.mpCommitted && ref.lastSalvoReceipt.actorRetiredAfterResource,
+            "old stack cannot debit a same-path successor's MP");
+        check(ref.lastSalvoReceipt.emittedRounds == 0 && testWheel.getActiveTaskCount() == 0,
+            "replaced actor emits no pending attack");
+        ItemUtil.singleSubmit = submit;
+        Sam4Xpml21Controller.dispose(ref);
+    }
+
+    /** R7: native MC + real input/XPML/CD source; timer delivery is an explicit test queue. */
+    private static function testAcceptedCooldownBoundary():Void {
+        var fullPlayer:Boolean = suppliedPlayerRelease != null;
+        trace("[R7_NATIVE_ACCEPTANCE] scope=" + (fullPlayer
+            ? "actual player release -> XPML -> input -> shared CD"
+            : "XPML -> input -> shared CD; argument bridge only; player notification wrapper NOT_RUN"));
+        // Preserve the live authority objects, renderer bindings and scheduler.
+        // All test generations use detached maps and a synthetic actor/world.
+        var cooldownType:Object = ManualCooldownService;
+        var savedStates:Object = cooldownType.states;
+        var savedRenderers:Object = cooldownType.renderers;
+        var savedScheduler:Function = cooldownType.schedulerForTests;
+        var savedGeneration:Number = cooldownType.nextGeneration;
+        var savedHudRevision:Number = cooldownType.hudRevision;
+        var oldFindHero:Function = TargetCacheManager.findHero;
+        var oldTotal:Function = ItemUtil.getTotal;
+        var oldSubmit:Function = ItemUtil.singleSubmit;
+        var phases:Array = ["normal", "pose", "refresh", "stock", "effect", "projection-start", "projection-advance", "reject", "unknown"];
+        if (fullPlayer) { phases.push("notification"); phases.push("unknown-atomic"); }
+        try {
+            TargetCacheManager.findHero = function():MovieClip { return _root.gameworld[_root.控制目标]; };
+            for (var i:Number = 0; i < phases.length; i++) {
+                var phase:String = phases[i];
+                var unknown:Boolean = phase == "unknown" || phase == "unknown-atomic";
+                var fault:String = "R7_NATIVE_" + phase;
+                var tasks:Array = [];
+                ManualCooldownService.resetForTests();
+                ManualCooldownService.setSchedulerForTests(function(callback:Function):Void { tasks.push(callback); });
+                enemies = [];
+                packs = unknown ? 1 : 0;
+                var unit:MovieClip = launcher(5, unknown ? 1 : 5, true, true);
+                var ref:Object = unit.__sam4Xpml21;
+                projectiles = [];
+                shotFrames = [];
+                unit.主动战技.长枪.消耗mp = 0;
+                unit.主动战技.长枪.消耗hp = 0;
+                unit.主动战技.长枪.消耗sp = 0;
+                unit.主动战技.长枪.冷却时间 = 3000;
+                unit.__cf7InputIdentity = {};
+                unit.__attackModeSwitchSerial = 0;
+                unit.手枪 = {};
+                unit.手枪2 = {};
+                unit.释放主动战技 = fullPlayer ? suppliedPlayerRelease : function():Boolean {
+                    var action:Object = this.主动战技.长枪.战技函数;
+                    return action.释放许可判定(this) && action.释放(this);
+                };
+                var notifications:Number = 0;
+                var finished:Number = 0;
+                var activated:Number = 0;
+                var injected:Boolean = false;
+                var escaped:Boolean = false;
+                var advanceFaults:Number = 0;
+                unit.dispatcher.subscribe("WeaponSkill", function():Void {
+                    notifications++;
+                    if (phase == "notification") { injected = true; throw fault; }
+                });
+                unit.man.使用弹匣名称 = "火箭弹弹药";
+                unit.man.刷新弹匣数显示 = function():Void {
+                    if (phase == "refresh") { injected = true; throw fault; }
+                };
+                ItemUtil.getTotal = function(name:String):Number {
+                    if (phase == "stock") { injected = true; throw fault; }
+                    return 0;
+                };
+                ItemUtil.singleSubmit = oldSubmit;
+                if (unknown) ItemUtil.singleSubmit = function(name:String, amount:Number, context:Object):Boolean {
+                    Sam4WeaponsTest.packs--;
+                    if (phase == "unknown-atomic") unit.主动战技.长枪.战技函数.原子释放 = false;
+                    injected = true;
+                    throw fault;
+                    return false; // Unreachable. The injected exception is the observation.
+                };
+                if (phase == "pose") unit.长枪_引用.动画.gotoAndStop = function(frame:Number):Void {
+                    injected = true;
+                    throw fault;
+                };
+                unit.主动战技.长枪.战技函数.冷却效果 = function():Object {
+                    if (phase == "effect") { injected = true; throw fault; }
+                    return {activate:function():Void { activated++; }, finish:function():Void { finished++; }};
+                };
+                if (phase == "reject") unit.enableShoot = false;
+                ManualCooldownService.bindRenderer(ManualCooldownService.WEAPON_SKILL_KEY, {
+                    应用冷却投影:function(ready:Boolean, total:Number, current:Number):Void {
+                        if (!ready && !injected && ((phase == "projection-start" && current == 0)
+                                || (phase == "projection-advance" && current == 1))) {
+                            injected = true;
+                            throw fault;
+                        }
+                    }
+                });
+                var result:Object;
+                try { result = WeaponSkillInputService.updateUnit(unit, true, true, null, _root.帧计时器.当前帧数); }
+                catch (unexpected) { escaped = true; }
+                var accepted:Boolean = phase != "reject" && !unknown;
+                var before:Object = ManualCooldownService.getSnapshot(ManualCooldownService.WEAPON_SKILL_KEY);
+                check(!escaped && result.released == accepted && before.ready == !accepted
+                    && tasks.length == (accepted ? 1 : 0), "R7 " + phase + " actual acceptance/shared-CD state");
+                flushSalvo();
+                check(projectiles.length == (accepted ? 5 : 0) && unit.mp == 50
+                    && unit.长枪.value.shot == (unknown ? 4 : (accepted ? 5 : 0)),
+                    "R7 " + phase + " resource and emitted counts");
+                check(notifications == (fullPlayer && accepted ? 1 : 0), "R7 " + phase + " notification attempts match declared native scope");
+                var ticks:Number = 0;
+                while (tasks.length > 0 && ticks < 200) {
+                    var callback:Function = tasks[0];
+                    tasks.shift();
+                    ticks++;
+                    try { callback(); }
+                    catch (advanceError) {
+                        advanceFaults++;
+                        check(false, "R7 unexpected advance exception " + advanceError);
+                    }
+                }
+                check(ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY)
+                    && tasks.length == 0 && ticks == (accepted ? Math.ceil(3000 / ManualCooldownService.FRAME_MS) : 0)
+                    && advanceFaults == 0,
+                    "R7 " + phase + " actual advance reaches ready despite optional projection fault");
+                check(activated == (accepted && phase != "effect" ? 1 : 0) && finished == activated
+                    && (phase == "normal" || phase == "reject" || injected),
+                    "R7 " + phase + " injection reached and effect completion runs once");
+                if (unknown) check(ref.lastSalvoReceipt.resourceOutcome == "unknown"
+                    && !ref.lastSalvoReceipt.resourceCommitted && packs == 0,
+                    "R7 unknown write-then-throw is not refunded or fabricated accepted");
+                Sam4Xpml21Controller.dispose(ref);
+            }
+        } finally {
+            cooldownType.states = savedStates;
+            cooldownType.renderers = savedRenderers;
+            cooldownType.schedulerForTests = savedScheduler;
+            cooldownType.nextGeneration = savedGeneration;
+            cooldownType.hudRevision = savedHudRevision;
+            TargetCacheManager.findHero = oldFindHero;
+            ItemUtil.getTotal = oldTotal;
+            ItemUtil.singleSubmit = oldSubmit;
+        }
+    }
+
+    /** Actual isolated wheel delivery; catch surrounds a whole tick, never each callback. */
+    private static function testSharedCooldownWheelBoundary():Void {
+        trace("[R7_NATIVE_WHEEL] scope=real CooldownWheel.tick/tickAt + ManualCooldown; manually driven, not wall-clock timing");
+        var cooldownType:Object = ManualCooldownService;
+        var savedStates:Object = cooldownType.states;
+        var savedRenderers:Object = cooldownType.renderers;
+        var savedScheduler:Function = cooldownType.schedulerForTests;
+        var savedGeneration:Number = cooldownType.nextGeneration;
+        var savedHudRevision:Number = cooldownType.hudRevision;
+        var timer:Object = _root.帧计时器;
+        var savedWheel:Object = timer.cooldownWheel;
+        var savedAdd:Function = timer.添加冷却任务;
+        var key:String = ManualCooldownService.WEAPON_SKILL_KEY;
+        var phases:Array = ["projection", "fallback", "complete", "onEnd", "rebind", "noRenderer"];
+        try {
+            timer.添加冷却任务 = function(delay:Number, callback:Function):Void { this.cooldownWheel.add(delay, callback); };
+            for (var driver:Number = 0; driver < 2; driver++) {
+                for (var i:Number = 0; i < phases.length; i++) {
+                    var phase:String = phases[i];
+                    var fault:String = "R7_NATIVE_SHARED_WHEEL_" + phase;
+                    var wheel:CooldownWheel = CooldownWheel.createDriven();
+                    var wheelFields:Object = wheel;
+                    timer.cooldownWheel = wheel;
+                    ManualCooldownService.resetForTests();
+                    var sentinels:Number = 0;
+                    var finished:Number = 0;
+                    var errors:Number = 0;
+                    var injected:Boolean = false;
+                    var armed:Boolean = false;
+                    var replacementCalls:Number = 0;
+                    var replacement:Object = {应用冷却投影:function():Void { replacementCalls++; }};
+                    var renderer:Object = {};
+                    var project:Function = function():Void {
+                        if (!armed || injected || phase == "onEnd" || phase == "noRenderer") return;
+                        var wanted:Boolean = phase == "complete" ? renderer.冷却
+                            : !renderer.冷却 && renderer.当前进度 == 1;
+                        if (!wanted) return;
+                        injected = true;
+                        if (phase == "rebind") ManualCooldownService.bindRenderer(key, replacement);
+                        throw fault;
+                    };
+                    if (phase == "fallback") renderer.动画 = {gotoAndStop:project};
+                    else renderer.应用冷却投影 = project;
+                    if (phase != "noRenderer") ManualCooldownService.bindRenderer(key, renderer);
+                    // Peers are inserted first. The real LIFO wheel invokes the
+                    // Manual callback before each sentinel in the same slot.
+                    wheel.add(1, function():Void { sentinels++; });
+                    wheel.add(2, function():Void { sentinels++; });
+                    armed = true;
+                    check(ManualCooldownService.startWithCompletion(key, 66, function():Void {
+                        finished++;
+                        if (phase == "onEnd") { injected = true; throw fault; }
+                    }), "R7 wheel " + phase + " starts once");
+                    for (var frame:Number = 0; frame < 129; frame++) {
+                        try {
+                            if (driver == 0) wheel.tick();
+                            else wheel.tickAt(frame);
+                        } catch (wheelError) { errors++; }
+                        if (frame < 2) check(sentinels == frame + 1
+                            && wheelFields.slots[frame].length == 0,
+                            "R7 wheel " + phase + " same-slot peer executes and slot clears at " + frame);
+                    }
+                    check(errors == 0 && sentinels == 2 && finished == 1
+                        && ManualCooldownService.isReady(key) && (phase == "noRenderer" || injected),
+                        "R7 wheel " + phase + " no shared starvation, replay or failed completion retry through wrap");
+                    check(phase == "noRenderer" ? cooldownType.renderers[key] == undefined
+                        : cooldownType.renderers[key] === (phase == "rebind" ? replacement : renderer),
+                        "R7 wheel " + phase + " binding ownership unchanged by old failure");
+                    if (phase == "rebind") check(replacementCalls >= 2,
+                        "R7 wheel reentrant replacement receives subsequent projection");
+                    wheel.reset();
+                }
+            }
+        } finally {
+            cooldownType.states = savedStates;
+            cooldownType.renderers = savedRenderers;
+            cooldownType.schedulerForTests = savedScheduler;
+            cooldownType.nextGeneration = savedGeneration;
+            cooldownType.hudRevision = savedHudRevision;
+            timer.cooldownWheel = savedWheel;
+            timer.添加冷却任务 = savedAdd;
+        }
     }
 
 }

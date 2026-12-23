@@ -1,0 +1,36 @@
+{
+  "schema": "cfn541-r7-native-preparation.v1",
+  "playerSource": {
+    "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+    "sha256": "8ca3ed0d0ea36ed8b37d626119b7bec5e797a0db1cb3122a4ac12d30b2577602"
+  },
+  "method": {
+    "name": "释放主动战技",
+    "sha256": "288d35f0c56b9984be298f02765908e5418d1278bb500659b0b46641870ab391",
+    "bytes": 7389
+  },
+  "originalTemplate": {
+    "path": "scripts/test-runners/sam4-weapons/TestLoader.as.template",
+    "sha256": "d5a35bbf707d56c1b5007fe9aa2fdd06d8e289aff4f93b95d5c6fcaaa3f37aef"
+  },
+  "generatedTemplate": {
+    "path": "TestLoader.as.template",
+    "sha256": "f0e3561e8483bf55e9cd07b82536aa2007cd1c4ace3ba721d35c127d08d4d797"
+  },
+  "bareClassImports": [
+    "org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService"
+  ],
+  "focusedInputs": {
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as": "3bf4f13c05194bb34c9b3f658a1bcad8b56834b9b5f0921069c0666b7010aa53",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": "4f356dd5eebe512a351d5843ae80b2aee23cd965b311542ee921a3fb6e0204b7",
+    "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "scripts/macros/WHEEL_SIZE_MACRO.as": "0e330f6a2d8c1cdf9aab95dbc6b2c3e5d1ab471ac355f69c2752b7a48e1145b9",
+    "scripts/macros/WHEEL_MASK_MACRO.as": "bf020c71a5fccbc3d380025d63fbd149cabc4c1428d6e3041f1879eba72184f6"
+  },
+  "focusedInputScope": "changed fixture/service plus real wheel and its macros; not the complete native publication closure",
+  "scope": "one isolated TestLoader class graph; exact player method + synthetic actor/input/XPML/real shared cooldown; isolated real CooldownWheel tick/tickAt; explicit inventory/creation and other timer ports",
+  "nativeCompile": "NOT_RUN",
+  "nativeBehavior": "NOT_RUN",
+  "nativePerformance": "NOT_RUN",
+  "productionSwfChanged": false
+}

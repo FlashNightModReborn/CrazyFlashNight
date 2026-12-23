@@ -1,0 +1,336 @@
+{
+  "schema": "cfn462-cloud-checks.v1",
+  "historicalBaseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "checkoutHead": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "checkoutTree": "4dce0df9b2f36ca5355e6ea0d7c62342269c5a84",
+  "inputIdentity": "exact checkout commit/tree plus recorded changed and untracked input overlay",
+  "candidateOnly": true,
+  "nativeExecuted": false,
+  "scope": "configuration, XFL source graph and original AS2 source execution through explicit host ports",
+  "passed": 22,
+  "failed": 3,
+  "results": [
+    {
+      "name": "boot-assembly",
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1886,
+      "log": "boot-assembly.log",
+      "logSha256": "147edaeefa1ec3c8d0a1fb7cdf4f992c0a4e5be0fb1b86540113bf002fd5bbde"
+    },
+    {
+      "name": "module-projects",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.6827,
+      "log": "module-projects.log",
+      "logSha256": "426aacf67325c8eabb8c78fd6c61b3caea7311f6ce0f1defd2798843f970d9be"
+    },
+    {
+      "name": "module-api",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/test_asloader_module_api.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0701,
+      "log": "module-api.log",
+      "logSha256": "f5335eb75cbad97d9d641fd216779ee9f24617d7a679dec9b32629395d571a71"
+    },
+    {
+      "name": "bom-module",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--module-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1091,
+      "log": "bom-module.log",
+      "logSha256": "66d858fcf49addcf3ad8b86727752fd3657159e77464b6f9249fb678a5f54408"
+    },
+    {
+      "name": "bom-compile",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--compile-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1167,
+      "log": "bom-compile.log",
+      "logSha256": "66d858fcf49addcf3ad8b86727752fd3657159e77464b6f9249fb678a5f54408"
+    },
+    {
+      "name": "bom-negative-controls",
+      "command": [
+        "node",
+        "tools/test-check-bom.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.7659,
+      "log": "bom-negative-controls.log",
+      "logSha256": "f568249c08e543f39bc90e29c135d963d1ad4632abdedfb3c384a4bb95e345d5"
+    },
+    {
+      "name": "equipment-boot-coverage",
+      "command": [
+        "node",
+        "tools/validate-equip-fn-coverage.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.102,
+      "log": "equipment-boot-coverage.log",
+      "logSha256": "7b6c9d77a538f238ae14dd3390a8ede53c1fe2656ecc568a5a570e36f600d9dc"
+    },
+    {
+      "name": "sam4-art-source",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/sam4-weapons-assets/build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.3669,
+      "log": "sam4-art-source.log",
+      "logSha256": "889dc41afd87c46a4fda4f4213c38aa096b918e1618184f839424d7b6b746cb1"
+    },
+    {
+      "name": "sam4-art-history",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/audit-sbc-assets.py",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.1789,
+      "log": "sam4-art-history.log",
+      "logSha256": "a9bce9d6e3b46953aafa437ab07ba21d97330e6fed970813fb917c8e2a86ed66"
+    },
+    {
+      "name": "antigravity-xfl",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "scripts/tools/xfl/audit.py",
+        "flashswf/arts/new/Antigravity专用素材"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1825,
+      "log": "antigravity-xfl.log",
+      "logSha256": "d8a0a419a203150959c67aefe38a3eb638d652011351bd80e47dd4e4dc71f772"
+    },
+    {
+      "name": "source-adapter",
+      "command": [
+        "node",
+        "tools/tests/issue462-as2-runtime.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1339,
+      "log": "source-adapter.log",
+      "logSha256": "169e6fa66ba09be8ff50f124c2bc8056ce01f354e2597be64e6f4ccbe3267dc9"
+    },
+    {
+      "name": "retirement-publication-closure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/check-closure.py"
+      ],
+      "exitCode": 1,
+      "status": "fail",
+      "seconds": 0.0584,
+      "log": "retirement-publication-closure.log",
+      "logSha256": "d335e3ddc230b104899fe42fe903837c6e41345607dfbc7ac4e2d30b2cfb39ad"
+    },
+    {
+      "name": "publication-closure-negative-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/test-closure.py"
+      ],
+      "exitCode": 1,
+      "status": "fail",
+      "seconds": 0.0975,
+      "log": "publication-closure-negative-controls.log",
+      "logSha256": "dd151c27910bd6770e4eff261974e535ac3294b02318164f947e9dfcbe41c19e"
+    },
+    {
+      "name": "production-entry",
+      "command": [
+        "node",
+        "tools/tests/issue462-production-entry.cjs"
+      ],
+      "exitCode": 1,
+      "status": "fail",
+      "seconds": 0.0938,
+      "log": "production-entry.log",
+      "logSha256": "bc805192c0e01f4a52a59f33b219b5d419905a0c18b69e793b7c1df96a2bab33"
+    },
+    {
+      "name": "xpml-a24",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.0399,
+      "log": "xpml-a24.log",
+      "logSha256": "cc146c9c4002a91d21dbee8de0871581ec344e97858399a64ff091385c462025"
+    },
+    {
+      "name": "projectile-trail",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24-trail.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.908,
+      "log": "projectile-trail.log",
+      "logSha256": "071b76dbc446e56520c71150318c5614ece3e154f5a9ad9552df76ae572fdb53"
+    },
+    {
+      "name": "xl2",
+      "command": [
+        "node",
+        "tools/tests/issue462-xl2.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 5.3378,
+      "log": "xl2.log",
+      "logSha256": "59c453675ef7a311301cf3af1067f02205a459d108b22313c184272ad2bf09d9"
+    },
+    {
+      "name": "sbc",
+      "command": [
+        "node",
+        "tools/tests/issue462-sbc.cjs",
+        "--candidate-only"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.588,
+      "log": "sbc.log",
+      "logSha256": "eb742066b01e0e9903366aeedeaacdf2c75d4cf0a9c4bb9df92340eb43eb9d13"
+    },
+    {
+      "name": "game-frame-pause",
+      "command": [
+        "node",
+        "tools/test-game-frame-pause.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.6015,
+      "log": "game-frame-pause.log",
+      "logSha256": "a62140474bdfb3296bc2e97dc9462e05e8ddbe3989b36c909a071ba900c712bd"
+    },
+    {
+      "name": "existing-cadence-timer",
+      "command": [
+        "node",
+        "tools/fire-cadence/timer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 12.9976,
+      "log": "existing-cadence-timer.log",
+      "logSha256": "b3a54b039f30f758879ee59922b34e23bec6b86d2250f3bcfb78eca96a585f90"
+    },
+    {
+      "name": "existing-cadence-consumers",
+      "command": [
+        "node",
+        "tools/fire-cadence/consumer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.2681,
+      "log": "existing-cadence-consumers.log",
+      "logSha256": "68e4dfaf404d1151c4514e262b10f0265dca09c158278ac8d1383f749708133e"
+    },
+    {
+      "name": "existing-combo-focused",
+      "command": [
+        "node",
+        "tools/cfn-396/test-focused-source.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1886,
+      "log": "existing-combo-focused.log",
+      "logSha256": "7739ddd48ca817e4b1e08b59ffc827d1b61de9bb1eabd1bd9807990ff05bc952"
+    },
+    {
+      "name": "existing-combo",
+      "command": [
+        "node",
+        "tools/cfn-396/test-combo.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 16.3352,
+      "log": "existing-combo.log",
+      "logSha256": "81ab175383568c6302a11c11ea9a85eacf28f7c8d1581433616ca92d1285391a"
+    },
+    {
+      "name": "existing-eligibility",
+      "command": [
+        "node",
+        "tools/cfn-396/test-eligibility.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1305,
+      "log": "existing-eligibility.log",
+      "logSha256": "6b2326ce8d600f7c105fb3c569cdb27b0be0ea51bc7792f9780ebf50e14ce022"
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "show",
+        "--format=",
+        "--check",
+        "--first-parent",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 7.8604,
+      "log": "whitespace.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "changedInputSha256": {},
+  "nativePending": [
+    "standard CS6 three modules and Antigravity publish",
+    "AVM1/FP20 focused suites",
+    "standard game paths, rendering, audio, native frame timing",
+    "fresh SWF artifact ownership gates"
+  ]
+}

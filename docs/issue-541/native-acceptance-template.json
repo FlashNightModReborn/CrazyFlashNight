@@ -1,0 +1,182 @@
+{
+  "schema": "cfn541-native-acceptance.v2",
+  "templateOnly": true,
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "candidateCommit": null,
+  "candidateTree": null,
+  "runId": null,
+  "machine": null,
+  "flashPlayerExactVersion": null,
+  "cs6ExactVersion": null,
+  "artifacts": {},
+  "nativeGates": {
+    "CS6ThreeModules": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "CS6Antigravity": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "CS6Things": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "freshArtifactOwnership": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "focusedAVM1": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "localSoundVoices": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "eightWeaponsGameplay": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "eightWeaponsVisualAudio": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "SbcCollisionContract": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "OverlayForeground": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "performanceABBA": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    }
+  },
+  "audio": {
+    "nativeAttach": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "nativeStop": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "nativePauseResume": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "audition": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    },
+    "nativeArtifactRetirement": {
+      "status": "NOT_RUN",
+      "evidence": [],
+      "reviewer": null
+    }
+  },
+  "weapons": [
+    {
+      "itemId": "A-24 毁灭者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XL2 激光枪",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XL2 死亡激光枪",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XPML21 火箭发射器",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "XPML21 制导火箭发射器",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "SBC 大炮",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "王国毁灭者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "itemId": "混沌使者",
+      "gameplay": "NOT_RUN",
+      "visualAudio": "NOT_RUN",
+      "evidence": []
+    }
+  ],
+  "decisions": {
+    "SbcCollisionContract": {
+      "status": "NOT_RUN",
+      "candidateArea": null,
+      "restoredArea": [
+        136,
+        136
+      ],
+      "signedContract": null
+    },
+    "SbcFlameApproximation": {
+      "status": "NOT_RUN",
+      "accepted": null
+    },
+    "OverlayForeground": {
+      "status": "NOT_RUN",
+      "accepted": null
+    }
+  },
+  "performance": {
+    "status": "NOT_RUN",
+    "abbaRuns": [],
+    "aaNoise": null,
+    "thresholdsFrozenBeforeB": null
+  },
+  "releaseAllowed": false,
+  "notes": "Migration-only template, never a daily author-edit protocol. Capture a new run context after the complete build; keep prior receipts unchanged. Each PASS references a SHA256-bound cfn541-native-observation.v1 JSON containing gate (native:<name> or audio:<name>), bindingSha256, status, observation and nonempty files [{path,sha256}] to fresh compiler/trace/video/audio/metrics. Source checks cannot fill PASS. Tool validates identity/file links, not recording authenticity.",
+  "scope": "CFN-541-migration-acceptance",
+  "nativeStatus": "NOT_RUN",
+  "sourceInputs": {},
+  "bindingSha256": null,
+  "legacyAudio": {
+    "path": "sounds/cfx/charge.swf",
+    "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+    "state": "NOT_RUN"
+  }
+}

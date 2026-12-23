@@ -1,0 +1,51 @@
+== XFL audit: flashswf/arts/things ==
+  symbols indexed: 2336
+  A-class (linkageExportForAS): 1389
+
+[1] A-class still named "Symbol NNN": 15
+    废弃NPC套装/Symbol 3563   linkageId=图标-pig装墨绿军用下装
+    废弃NPC套装/Symbol 3564   linkageId=图标-pig装墨绿军用鞋
+    废弃NPC套装/Symbol 3569   linkageId=图标-pig装牛皮手套
+    废弃NPC套装/Symbol 3573   linkageId=女变装-pig装上装身体
+    废弃NPC套装/Symbol 3575   linkageId=女变装-pig装上装上臂
+    废弃NPC套装/Symbol 3577   linkageId=女变装-pig装上装右下臂
+    废弃NPC套装/Symbol 3579   linkageId=女变装-pig装上装左下臂
+    废弃NPC套装/Symbol 3581   linkageId=女变装-pig装头
+    废弃NPC套装/Symbol 3582   linkageId=女变装-pig装墨绿军用脚
+    废弃NPC套装/Symbol 3584   linkageId=女变装-pig装墨绿军用屁股
+    废弃NPC套装/Symbol 3586   linkageId=女变装-pig装墨绿军用小腿
+    废弃NPC套装/Symbol 3587   linkageId=女变装-pig装墨绿军用右大腿
+    废弃NPC套装/Symbol 3588   linkageId=女变装-pig装墨绿军用左大腿
+    废弃NPC套装/Symbol 3590   linkageId=女变装-oldpig装右手
+    废弃NPC套装/Symbol 3591   linkageId=女变装-oldpig装左手
+
+[2] Duplicate symbol names: 0
+
+[3] Duplicate linkageIdentifier (AS attachMovie ambiguity): 0
+
+[4] DOMDocument Includes (total=2321) with missing file: 0
+
+[5] DOMDocument Include href out-of-sync with itemID: 0
+
+[6] libraryItemName references: 6771 occurrences, 2213 unique, broken=0
+
+[7] LIBRARY files not in DOMDocument.xml (orphans, not packed): 15
+    废弃NPC套装/Symbol 3564.xml
+    废弃NPC套装/Symbol 3591.xml
+    废弃NPC套装/Symbol 3573.xml
+    废弃NPC套装/Symbol 3563.xml
+    废弃NPC套装/Symbol 3575.xml
+    废弃NPC套装/Symbol 3590.xml
+    废弃NPC套装/Symbol 3587.xml
+    废弃NPC套装/Symbol 3588.xml
+    废弃NPC套装/Symbol 3584.xml
+    废弃NPC套装/Symbol 3586.xml
+    废弃NPC套装/Symbol 3569.xml
+    废弃NPC套装/Symbol 3577.xml
+    废弃NPC套装/Symbol 3581.xml
+    废弃NPC套装/Symbol 3582.xml
+    废弃NPC套装/Symbol 3579.xml
+
+[8] 同名 FLA 与 XFL 并存（来源提醒）: 0
+
+=== 1 issue category(s) ===

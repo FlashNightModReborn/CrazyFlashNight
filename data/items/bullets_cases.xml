@@ -1349,6 +1349,8 @@
     <bullet>
         <name>毁灭者穿刺榴弹</name>
         <attribute>
+            <!-- 可选世界显示层；不支持的父空间保持原区域并计数回退。 -->
+            <displayLayer>Overlay</displayLayer>
             <pierceLimit>6</pierceLimit>
             <hitMark>弹坑</hitMark>
         </attribute>
@@ -1356,6 +1358,7 @@
     <bullet>
         <name>XL2慢光脉冲弹</name>
         <attribute>
+            <displayLayer>Overlay</displayLayer>
             <hitMark>灼烧弹坑</hitMark>
         </attribute>
     </bullet>
@@ -1384,6 +1387,7 @@
     <bullet>
         <name>SBC穿刺铀制炮弹</name>
         <attribute>
+            <displayLayer>Overlay</displayLayer>
             <pierceLimit>3</pierceLimit>
             <hitMark>弹坑</hitMark>
         </attribute>

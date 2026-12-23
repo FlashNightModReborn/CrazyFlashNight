@@ -25,8 +25,8 @@ function flashClip(parent,name){
   for(const m of ['beginFill','moveTo','lineTo','endFill','clear'])clip[m]=function(){this.drawCalls=(this.drawCalls||0)+1;};
   return clip;
 }
-function fixture(sourceRef){
-  const rt=createRuntime({sourceRef}),c=rt.context,r=c._root;
+function fixture(sourceRef,transformSource){
+  const rt=createRuntime({sourceRef,transformSource}),c=rt.context,r=c._root;
   Object.assign(r,flashClip(null,'_root'));
   r.暂停=false;r.存档系统={dirtyMark:false};r.服务器={};r.主动战技函数={长枪:{existing:{}}};r.帧计时器.帧率=30;
   r.gameworld=flashClip(r,'gameworld');r.GameInput={};
@@ -44,7 +44,7 @@ function fixture(sourceRef){
   const shots=[],targets=[],rawTasks=[];
   c.ItemUtil={singleContain:()=>packs>0?{}:null,singleSubmit:(n,q,context)=>{submissions++;equal([n,q,context.source,context.reason],['火箭弹弹药',1,'weapon_cost','sam4_xpml21_salvo'],'inventory authority arguments');if(!submitAllowed||packs<1)return false;packs--;r.存档系统.dirtyMark=true;return true;}};
   r.对象浅拷贝=o=>Object.assign({},o);
-  r.子弹区域shoot传递=prop=>{shots.push({frame:r.server.gameFrame,raw:r.帧计时器.当前帧数,prop});return prop;};
+  r.子弹区域shoot传递=(prop,receipt)=>{shots.push({frame:r.server.gameFrame,raw:r.帧计时器.当前帧数,prop});if(receipt)receipt.rounds++;return prop;};
   r.帧计时器.获取敌人缓存=()=>targets;
   const wheel=c.EnhancedCooldownWheel.I(),bus=c.EventBus.getInstance();
   r.帧计时器.添加单次任务=function(fn,ms,...args){rawTasks.push({due:r.帧计时器.当前帧数+Math.ceil(ms/wheel.每帧毫秒),fn,args});return rawTasks.length;};
@@ -107,7 +107,14 @@ function runXpml(){
   const f=fixture(),a=f.actor(),b=f.actor(5,5,{hero:false});check(f.fire(a.u)&&f.fire(b.u),'two units coexist');equal(f.wheel.getActiveTaskCount(),2,'one task per equipment');f.r.server.gameFrame=132;f.r.server.gameFrameAdvanced=true;f.bus.publish0('frameUpdate');equal(f.shots.length,4,'each cast emits at most one after jump');f.bus.publish0('frameUpdate');equal(f.shots.length,4,'same frame idempotent');f.tick(20);equal(f.shots.length,10,'both finish without catchup burst');
  });
  test('Sam4Weapons native TestLoader suite source replay (not native execution)',()=>{
-  const f=fixture();for(const p of ['arki/bullet/BulletComponent/Movement/Util/SearchForTargetCallbacks','arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks','arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate','arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest'])f.load(p);
+  const f=fixture();
+  // Explicit HUD lookup port; the input, intent, cooldown and skill methods are real source.
+  f.c.TargetCacheManager={findHero:()=>f.r.gameworld[f.r.控制目标]};
+  for(const p of ['arki/unit/Action/Huofeng/HuofengRules','arki/unit/Action/Huofeng/HuofengInput',
+    'arki/unit/Action/Input/UnitActionIntentService','arki/unit/Action/Skill/ContextControlService',
+    'arki/unit/Action/Skill/ManualCooldownService','arki/unit/Action/Skill/WeaponSkillInputService',
+    'arki/bullet/BulletComponent/Movement/Util/SearchForTargetCallbacks','arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks',
+    'arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate','arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest'])f.load(p);
   f.c.Sam4WeaponsTest.runAllTests();assertNativeSourceReplay(f,'Sam4WeaponsTest');
  });
 }
@@ -132,37 +139,81 @@ function oldPatchCounterexamples(){
   c.Sam4PierceDetonate.bindFlight(a);c.Sam4PierceDetonate.bindFlight(sbc);equal([a.斩杀,sbc.斩杀],[8,5],'old floor overrides explicit0 yet leaves SBC5');
  });
 }
-function itemData(relative,name){
- const text=fs.readFileSync(path.join(ROOT,relative),'utf8');
+function itemData(relative,name,xml){
+ const text=xml===undefined?fs.readFileSync(path.join(ROOT,relative),'utf8'):xml;
  const item=[...text.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(m=>m.includes('<name>'+name+'</name>'));
  assert.ok(item,'real XML item '+name);const data=/<data>([\s\S]*?)<\/data>/.exec(item)[1],out={};
  for(const m of data.matchAll(/<([A-Za-z_][\w-]*)>([^<>]*)<\/\1>/g))out[m[1]]=/^-?\d+(?:\.\d+)?$/.test(m[2].trim())?Number(m[2]):m[2];
  return out;
 }
-function runA24(){
- test('A24 real XML -> dressup -> slot projection -> bullet inheritance, plugin merge once',()=>{
-  const f=fixture(),{c,load}=f;
+function runA24(transformSource){
+ test('A24 current XML and 30 authored variants -> three slots -> once-only inheritance and execute',()=>{
+  const f=fixture(undefined,transformSource),{c,load}=f;
   load('arki/component/Damage/CritResolver');load('arki/unit/UnitComponent/Aggro/SilenceStrategyFactory');
   load('arki/unit/UnitComponent/Initializer/DressupInitializer');load('arki/bullet/BulletComponent/Init/BulletInitializer');load('arki/item/equipment/PropertyOperators');
-  const a24=itemData('data/items/武器_长枪_狙击步枪.xml','A-24 毁灭者');
+  for(const x of ['BaseDamageHandle','DamageResult','ExecuteDamageHandle'])load('arki/component/Damage/'+x);
+  const a24Path='data/items/武器_长枪_狙击步枪.xml',a24Xml=fs.readFileSync(path.join(ROOT,a24Path),'utf8');
+  const a24=itemData(a24Path,'A-24 毁灭者',a24Xml);
   const sbc=itemData('data/items/武器_长枪_发射器.xml','SBC 大炮');
-  equal([a24.slay,a24.bullet,sbc.slay],[8,'毁灭者穿刺榴弹',5],'authoritative data unchanged');
+  check(Number.isFinite(a24.slay)&&a24.slay>=0,'current authored A24 slay is a nonnegative input, not a historical 8 lock');
   const mods=fs.readFileSync(path.join(ROOT,'data/items/equipment_mods/高等材料_枪械专用.xml'),'utf8');
   const km=[...mods.matchAll(/<mod>[\s\S]*?<\/mod>/g)].map(m=>m[0]).find(m=>m.includes('<name>KM型消声器</name>'));
   const slay=Number(/<merge>[\s\S]*?<slay>(\d+)<\/slay>/.exec(km)[1]);
-  const calculated={...a24};c.PropertyOperators.merge(calculated,{slay});
-  equal(calculated.slay,8,'real plugin merge is max(8,8), never additive 16');
-  const actor={基础斩杀:2,斩杀:99};
-  for(const slot of ['长枪','手枪','手枪2']){
-   c.DressupInitializer.updateProperty(actor,slot,calculated);const bullet={子弹威力:2800};
-   c.ShootInitCore.projectWeaponTraits(bullet,actor,slot,calculated,{},true);c.BulletInitializer.inheritShooterAttributes(bullet,actor);c.BulletInitializer.inheritShooterAttributes(bullet,actor);
-   equal(bullet.斩杀,10,'slot '+slot+' base+weapon exactly once, generic99 ignored');
+  check(Number.isFinite(slay)&&slay>=0,'KM merge input comes from current mod XML');
+  const handler=c.ExecuteDamageHandle.getInstance(),rows=[];
+  function settle(bullet,remaining){
+   const shield={capacity:50,calls:0,getStrength(){return 0;},getCapacity(){return this.capacity;},consumeCapacity(n){this.calls++;this.capacity-=n;return n;}};
+   const target={hp:remaining+20,hp满血值:1000,损伤值:20,shield},result=new c.DamageResult();
+   handler.handleBulletDamage(bullet,null,target,null,result);
+   return {target,result,shield};
   }
-  c.DressupInitializer.updateProperty(actor,'手枪2',sbc);const secondary={};c.ShootInitCore.projectWeaponTraits(secondary,actor,'手枪2',sbc,{},true);c.BulletInitializer.inheritShooterAttributes(secondary,actor);equal(secondary.斩杀,7,'different offhand retains SBC5 plus base2');
-  const explicit={};c.ShootInitCore.projectWeaponTraits(explicit,actor,'长枪',calculated,{斩杀:0},true);c.BulletInitializer.inheritShooterAttributes(explicit,actor);equal(explicit.斩杀,0,'explicit caller override0 not refloored');
-  const borrowed={};c.ShootInitCore.projectWeaponTraits(borrowed,actor,'长枪',calculated,{},false);c.BulletInitializer.inheritShooterAttributes(borrowed,{斩杀:0});equal(borrowed.斩杀,10,'legacy borrowed actual gun-slot path');
-  const ordinary={};c.DressupInitializer.updateProperty(actor,'手枪',{slay:0});c.ShootInitCore.projectWeaponTraits(ordinary,actor,'手枪',{}, {},true);c.BulletInitializer.inheritShooterAttributes(ordinary,actor);equal(ordinary.斩杀,2,'ordinary weapon inherits only real base, never A24 floor');
-  equal(a24.slay,8,'data source unmodified');
+  function verify(data,slot,plugin,label){
+   const original=JSON.stringify(data),calculated={...data};
+   if(plugin)c.PropertyOperators.merge(calculated,{slay});
+   const weaponSlay=plugin?Math.max(data.slay,slay):data.slay;
+   equal(calculated.slay,weaponSlay,label+' independent max rule (not addition)');
+   const actor={基础斩杀:2,斩杀:99};
+   for(const other of ['长枪','手枪','手枪2'])c.DressupInitializer.updateProperty(actor,other,{slay:31});
+   c.DressupInitializer.updateProperty(actor,slot,calculated);
+   const bullet={子弹种类:data.bullet,子弹威力:100};
+   c.ShootInitCore.projectWeaponTraits(bullet,actor,slot,calculated,{},true);
+   c.BulletInitializer.inheritShooterAttributes(bullet,actor);c.BulletInitializer.inheritShooterAttributes(bullet,actor);
+   const expected=2+weaponSlay;
+   equal([actor[slot+'斩杀'],bullet.斩杀],[weaponSlay,expected],label+' exact source slot + base once; generic99/other31 ignored');
+   const explicit={子弹威力:100};c.ShootInitCore.projectWeaponTraits(explicit,actor,slot,calculated,{斩杀:0},true);c.BulletInitializer.inheritShooterAttributes(explicit,actor);
+   equal(explicit.斩杀,0,label+' explicit caller0 survives even with plugin');
+   equal(settle(explicit,1).target.hp,21,label+' explicit0 never executes');
+   const edge=1000*expected/100;
+   equal(settle(bullet,edge).target.hp,edge+20,label+' exact threshold does not execute');
+   equal(settle(bullet,edge+1).target.hp,edge+21,label+' above threshold does not execute');
+   const below=settle(bullet,edge-1);
+   equal([below.target.hp,below.target.损伤值,below.shield.capacity,below.shield.calls],[0,edge+69,0,1],label+' below threshold spends shield once');
+   const damage=below.target.损伤值;handler.handleBulletDamage(bullet,null,below.target,null,below.result);
+   equal([below.target.损伤值,below.shield.calls],[damage,1],label+' repeated execute handler does not repay capacity or remaining HP');
+   const borrowed={};c.ShootInitCore.projectWeaponTraits(borrowed,actor,slot,calculated,{},false);c.BulletInitializer.inheritShooterAttributes(borrowed,{斩杀:0});
+   equal(borrowed.斩杀,expected,label+' borrowed slot projection uses the same authored input');
+   equal(JSON.stringify(data),original,label+' authored source is immutable');
+   rows.push({xmlSlay:data.slay,slot,plugin,weaponSlay,projectedSlay:bullet.斩杀});
+  }
+  const item=[...a24Xml.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(m=>m.includes('<name>A-24 毁灭者</name>'));
+  equal((item.match(/<slay>[^<]*<\/slay>/g)||[]).length,1,'one authored slay input in this item');
+  for(const value of [0,3,5,8,12]){
+   const variant=a24Xml.replace(item,item.replace(/<slay>[^<]*<\/slay>/,'<slay>'+value+'</slay>'));
+   const data=itemData(a24Path,'A-24 毁灭者',variant);
+   equal(data.slay,value,'XML variant parses the supplied author value');
+   for(const slot of ['长枪','手枪','手枪2'])for(const plugin of [false,true])verify(data,slot,plugin,'XML'+value+'/'+slot+'/KM'+plugin);
+  }
+  equal(rows.length,30,'all 5 x 3 x 2 variants executed');
+  const variants=rows.slice();
+  for(const slot of ['长枪','手枪','手枪2'])for(const plugin of [false,true])verify(a24,slot,plugin,'current XML/'+slot+'/KM'+plugin);
+  const actor={基础斩杀:2,斩杀:99};
+  for(const [slot,data] of [['手枪2',sbc],['手枪',{slay:0}]]){
+   c.DressupInitializer.updateProperty(actor,slot,data);const other={};c.ShootInitCore.projectWeaponTraits(other,actor,slot,data,{},true);c.BulletInitializer.inheritShooterAttributes(other,actor);
+   equal(other.斩杀,2+(Number(data.slay)||0),'non-target '+slot+' keeps its own source; no A24 floor');
+  }
+  const zero={基础斩杀:0,斩杀:99};c.DressupInitializer.updateProperty(zero,'长枪',{slay:0});const shot={};c.ShootInitCore.projectWeaponTraits(shot,zero,'长枪',{slay:0},{},true);c.BulletInitializer.inheritShooterAttributes(shot,zero);
+  equal(shot.斩杀,0,'authored XML0 with zero base stays0 without plugin');
+  observations.push({authorVariants:variants,currentXml:{slay:a24.slay,kmSlay:slay},oracle:'independent max(plugin,weapon) + nonweapon base; explicit override0; strict HP threshold and single shield consumption'});
  });
  test('A24 execute strict threshold, shield power, MISS and chain-hit authority',()=>{
   const f=fixture(),{c,load}=f;for(const x of ['BaseDamageHandle','DamageResult','CritResolver','ExecuteDamageHandle'])load('arki/component/Damage/'+x);
@@ -186,4 +237,4 @@ function runA24(){
 }
 function run(){runXpml();runA24();if(!process.argv.includes('--candidate-only')){baselineCounterexamples();oldPatchCounterexamples();}console.log(JSON.stringify({suite:'issue462-xpml-a24',assertions,observations},null,2));}
 if(require.main===module)run();
-module.exports={fixture,flashClip,check,equal,test,assertNativeSourceReplay,observations,BASE,P,runXpml,runA24,baselineCounterexamples,getAssertions:()=>assertions};
+module.exports={fixture,flashClip,itemData,check,equal,test,assertNativeSourceReplay,observations,BASE,P,runXpml,runA24,baselineCounterexamples,getAssertions:()=>assertions};
