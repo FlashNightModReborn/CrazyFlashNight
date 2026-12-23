@@ -251,7 +251,6 @@ _root.__boot.f37_1 = function() {
     #include "../逻辑/装备函数/牙狼剑.as"
 };
 _root.__boot.f37_2 = function() {
-    #include "../逻辑/装备函数/公社打桩矛.as"
     #include "../逻辑/装备函数/公社爆燃钻矛.as"
 
     #include "../逻辑/装备函数/RPG.as"

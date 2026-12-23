@@ -400,22 +400,6 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
         var legacyOverload:Array = view.snapshotFor(deadHandUnit);
         check(legacyOverload.length == 8 && legacyOverload[7].icon === undefined,
             "virtual deadhand overload row omits icon when visuals disabled");
-        var drillItem:Object = {name:"公社爆燃钻矛"};
-        var drillUnit:Object = {刀:drillItem, version:3};
-        var heat:Object = {自机:drillUnit, heatItem:drillItem, heatVersion:3, magicBuffActive:true,
-            magicBuffEndFrame:110, magicBuffFrames:120};
-        drillUnit.__communeHeatOwner = heat;
-        var noArt:Array = view.snapshotFor(drillUnit);
-        check(noArt.length == 8 && noArt[7].icon === undefined && noArt[7].remaining == 60, "heat timer without visuals");
-        view.setVisualsEnabled(true);
-        var heated:Array = view.snapshotFor(drillUnit);
-        check(heated.length == 8 && heated[7].icon == "buff_weapon_commune_heat" && heated[7].info.name == "灼热运转"
-            && heated[7].total == 120 && heated[7].timed && heated[7].info.polarity == "benefit", "heat row");
-        drillUnit.刀 = sword;
-        check(view.snapshotFor(drillUnit).length == 7, "stale spear hidden after weapon swap");
-        drillUnit.刀 = drillItem;
-        _root.帧计时器.当前帧数 = 111;
-        check(view.snapshotFor(drillUnit).length == 7 && heated[7].remaining == 60, "heat expires without mutating snapshots");
         delete _root.帧计时器.当前帧数;
 
         view.deinitialize();

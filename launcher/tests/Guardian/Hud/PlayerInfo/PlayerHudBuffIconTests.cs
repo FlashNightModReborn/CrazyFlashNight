@@ -26,8 +26,7 @@ public sealed class PlayerHudBuffIconTests
         var dir = BuffIconsDir(repoRoot);
         var manifest = JObject.Parse(File.ReadAllText(Path.Combine(dir, "manifest.json")));
         var keys = manifest.Properties().Where(p => p.Name != "_meta").Select(p => p.Name).ToArray();
-        Assert.Equal(48, keys.Length);
-        Assert.Contains("buff_weapon_commune_heat", keys);
+        Assert.Equal(47, keys.Length);
 
         using var cache = PlayerHudIconCache.TryCreate(dir);
         Assert.NotNull(cache);

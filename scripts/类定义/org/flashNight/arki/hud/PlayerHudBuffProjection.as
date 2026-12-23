@@ -304,19 +304,7 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
     private var overloadEnergy:Number;
 
     public function snapshotFor(unit:Object):Array {
-        var rows:Array = snapshotWithOverload(unit);
-        var ref:Object = unit.__communeHeatOwner;
-        if (ref == null || ref.heatDisposed || !ref.magicBuffActive || ref.heatItem !== unit.刀
-            || ref.heatVersion !== unit.version || ref.自机 !== unit || rows.length >= 256) return rows;
-        var total:Number = Number(ref.magicBuffFrames);
-        var left:Number = Number(ref.magicBuffEndFrame) - Number(_root.帧计时器.当前帧数);
-        if (!isFinite(total) || total <= 0 || !isFinite(left) || left < 0) return rows;
-        // 仅投影装备热窗。旧周期在 now > end 时清除，最后一帧仍然生效。
-        var hot:Object = {id:"公社爆燃钻矛", timed:true, total:total, remaining:Math.min(total, Math.max(1, left)),
-            info:{name:"灼热运转", description:"公社爆燃钻矛正在散热，兵器攻击转为魔法·热。",
-                polarity:"benefit", stacks:0}};
-        if (visualsEnabled) hot.icon = "buff_weapon_commune_heat";
-        return rows.concat([hot]);
+        return snapshotWithOverload(unit);
     }
     private function snapshotWithOverload(unit:Object):Array {
         var base:Array = snapshot();

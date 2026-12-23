@@ -42,20 +42,22 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="旋转厚箍与钻头" color="#669999" autoNamed="false"><frames>
-<DOMFrame index="0" keyMode="9728">
-<elements>
-<DOMSymbolInstance libraryItemName="公社打桩矛/打桩矛旋转钻头" name="钻头"><matrix><Matrix a="0" b="1" c="-1" d="0"/></matrix><transformationPoint><Point/></transformationPoint></DOMSymbolInstance>
-</elements>
-</DOMFrame>
-</frames></DOMLayer>
-<DOMLayer name="机构" color="#669999" autoNamed="false"><frames>
-<DOMFrame index="0" keyMode="9728">
-<elements>
-<DOMSymbolInstance libraryItemName="公社打桩矛/公社打桩矛图像" name="机构"><matrix><Matrix a="0" b="1" c="-1" d="0"/></matrix><transformationPoint><Point/></transformationPoint></DOMSymbolInstance>
-</elements>
-</DOMFrame>
-</frames></DOMLayer>
+        <DOMLayer name="图层 1" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="公社打桩矛/公社打桩矛图像" selected="true" centerPoint3DX="-76.6" centerPoint3DY="-367.45">
+                  <matrix>
+                    <Matrix a="-1.52587890625e-005" b="0.430404663085938" c="-0.430404663085938" d="-1.52587890625e-005" tx="11.1" ty="-179.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="308.55" y="-3.25"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
       </layers>
     </DOMTimeline>
   </timeline>
