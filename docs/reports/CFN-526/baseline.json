@@ -1,0 +1,111 @@
+{
+  "schema": "cf7.swf2es.consumer-baseline.v1",
+  "asOf": "2026-12-23",
+  "timezone": "Asia/Shanghai",
+  "sourceCommit": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+  "sourceTree": "ca729865c9f7dca905b95cae95a2f61c7da23d4f",
+  "sourceRef": "main",
+  "workOrder": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/526#issuecomment-7979601737",
+  "claimComment": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/526#issuecomment-7979672030",
+  "releaseMetadata": {
+    "sourceCommitOid": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+    "buildIdentityHash": "105966FDD8B38085A3C6C062D8543CA56A2A5C1C8340E69287FFA835822AB7BD",
+    "payloadClosureHash": "5E78EBA112B34C7102489EA7F952D1339281DB0ADD63E74DC460480912F731FF",
+    "promotedAtUtc": "2026-12-22T16:10:43.0455286Z"
+  },
+  "releaseMetadataEvidence": "tracked metadata only; installed Windows runtime not inspected",
+  "historicalStageDeployment": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/43",
+  "stageDependency": {
+    "name": "cf7-stage-motion",
+    "private": true,
+    "scripts": {
+      "build": "node build.mjs && node verify.mjs --write"
+    },
+    "dependencies": {
+      "@swf2es/player": "0.1.63",
+      "@swf2es/codegen": "0.1.63",
+      "@swf2es/format": "0.1.63"
+    },
+    "devDependencies": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "files": [
+    {
+      "path": "tools/stage-motion/package.json",
+      "bytes": 291,
+      "sha256": "9a85498d1c7f74c9d422afdcd2e0d8c85c776a9a9204fc8caf632906d6dc6c7e"
+    },
+    {
+      "path": "tools/stage-motion/package-lock.json",
+      "bytes": 16479,
+      "sha256": "01055d45ae15ea6f4aabe2b59c85a4c522d4e9ba878f7931fcb88f556c1d79f3"
+    },
+    {
+      "path": "tools/stage-motion/runtime-manifest.json",
+      "bytes": 838,
+      "sha256": "7772501a3d968952ec6b8009285edcfa635044e726f412c8127f9adc406ef7d8"
+    },
+    {
+      "path": "tools/stage-motion/runner.js",
+      "bytes": 10112,
+      "sha256": "97a0d02a175004306afa8a0f6ce24fc9af3bc3ee35f97b538f760a940d3f9c47"
+    },
+    {
+      "path": "flashswf/_swf2es/runner.js",
+      "bytes": 3112491,
+      "sha256": "9af3564b5bb6dbe6e95ca9cdb0ba9e7c6b669a69f1ca2531e48033789b13c688"
+    },
+    {
+      "path": "flashswf/_swf2es/runner.html",
+      "bytes": 495,
+      "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+    },
+    {
+      "path": "flashswf/_swf2es/codegen.wasm",
+      "bytes": 607035,
+      "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+    },
+    {
+      "path": "flashswf/_swf2es/LICENSES.txt",
+      "bytes": 91173,
+      "sha256": "c6c4e5248d68be2e2792223f4052f00d46f46574df1b9255a34041388f911d99"
+    },
+    {
+      "path": "launcher/web/modules/bookshelf-original.js",
+      "bytes": 7288,
+      "sha256": "4f4a81a5d46084267ac890ad66ca3ef1f7dde65f95f645aa1a0031b59a290124"
+    },
+    {
+      "path": "launcher/web/modules/bookshelf/original/player.js",
+      "bytes": 2977,
+      "sha256": "cc81f024fd33ae2ac56abb9fe8721c45313e8a5d5858f6ffd50e10d059e19b4f"
+    },
+    {
+      "path": "launcher/src/Tasks/BookshelfOriginalContent.cs",
+      "bytes": 16091,
+      "sha256": "20cd6a33b5bbf29c3ae5f2527d8d925c9eb96427712b04b35f95aa77afd275c1"
+    },
+    {
+      "path": "launcher/src/Guardian/BookshelfOriginalWebResources.cs",
+      "bytes": 2705,
+      "sha256": "c54546982b04d43eb8c40e77f6c06e4f53ee11d00390944fa1e21f1dffc3dcff"
+    },
+    {
+      "path": "config/build/runtime-release-consensus.json",
+      "bytes": 110783,
+      "sha256": "17f71bb0a30fe07ff3f73ef16253f546e03fd1dd60e24be66b679cbb4c030725"
+    },
+    {
+      "path": "config/build/runtime-inputs.v2.json",
+      "bytes": 51804,
+      "sha256": "6260fc20eebb14f0665b62029d776baa29e1a3c7d848b4340f78232f0a6cf0fe"
+    }
+  ],
+  "cloudEnvironment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "node": "v24.24.0"
+  },
+  "r0Order": "R0-independent.md was written before reading work-order heterogeneous priors; do not overwrite with hindsight"
+}
