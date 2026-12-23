@@ -1,0 +1,74 @@
+{
+  "schema": "cfn541-publication-closure.v2",
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "state": "DAILY_SOURCE_CONTRACT",
+  "nativeStatus": "NOT_RUN",
+  "atomicAcceptance": true,
+  "releaseAllowed": false,
+  "modules": [
+    {
+      "name": "resident",
+      "xfl": "scripts/asLoaderBootstrap/asLoaderBootstrap.xfl",
+      "output": "scripts/asLoader.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    },
+    {
+      "name": "shared",
+      "xfl": "scripts/asLoaderShared/asLoaderShared.xfl",
+      "output": "scripts/asLoaderShared.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    },
+    {
+      "name": "boot",
+      "xfl": "scripts/asLoader/asLoader.xfl",
+      "output": "scripts/asLoaderLogic.swf",
+      "entry": "scripts/publish-asloader-modules.ps1"
+    }
+  ],
+  "art": [
+    {
+      "owner": "flashswf/arts/new/Antigravity专用素材",
+      "xfl": "flashswf/arts/new/Antigravity专用素材/Antigravity专用素材.xfl",
+      "output": "flashswf/arts/new/Antigravity专用素材.swf",
+      "sourceTools": [
+        "tools/sam4-weapons-assets/build.py",
+        "tools/issue541/assemble-audio.py"
+      ],
+      "reason": "four XPML/A24/SBC wrapper placements, exact PCM media+anchor; source-owned SBC shell"
+    },
+    {
+      "owner": "flashswf/arts/things",
+      "xfl": "flashswf/arts/things/things.xfl",
+      "output": "flashswf/arts/things.swf",
+      "sourceTools": [
+        "tools/issue541/recover-turrets.py"
+      ],
+      "reason": "four missing turret exports and closed editable dependency graph"
+    }
+  ],
+  "legacyAudio": {
+    "path": "sounds/cfx/charge.swf",
+    "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+    "state": "QUARANTINED_UNREACHABLE_NATIVE_PENDING",
+    "sourceAssembly": "tools/issue541/assemble-audio.py",
+    "sourceManifest": "tools/issue541/audio-sources.json",
+    "voiceClass": "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+    "anchorSource": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/Sam4音频/Sam4SbcAudioAnchor.xml",
+    "deleteAfter": "One explicit CFN-541 migration acceptance binds the fresh five artifacts, eleven native gates and five audio observations to captured files. Archive its immutable receipt reference here when deleting the exact carrier. Later author edits/rebuilds pass daily source checks independently; an explicit new version acceptance needs its own receipt, never edits this history.",
+    "historicalManifest": "tools/issue541/audio-provenance.json",
+    "retirementAcceptance": null
+  },
+  "data": [
+    "data/items/asset_source_map.xml"
+  ],
+  "unchangedReviewed": [
+    "flashswf/arts/things0.swf",
+    "flashswf/arts/things-new.fla",
+    "flashswf/arts/things-new.swf",
+    "CRAZYFLASHER7MercenaryEmpire.swf",
+    "launcher/"
+  ],
+  "rollback": "Revert the candidate commits together and restore exact frozen complete module/art/data set. Never combine new modules with restoration binaries.",
+  "nativeAcceptanceTemplate": "docs/issue-541/native-acceptance-template.json",
+  "acceptanceScope": "CFN-541 migration only. Daily source checks do not sign current artifacts or require this migration matrix for each author edit."
+}

@@ -1,0 +1,256 @@
+{
+  "schema": "cfn462-production-entry.v1",
+  "scope": "real XML, boot wiring and lifecycle/controller source; native timeline and compiler excluded",
+  "assertions": 145,
+  "rows": [
+    {
+      "item": "XPML21 火箭发射器",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 火箭发射器",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 火箭发射器",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 火箭发射器",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 制导火箭发射器",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 制导火箭发射器",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 制导火箭发射器",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "XPML21 制导火箭发射器",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "xpml",
+      "result": "pass"
+    },
+    {
+      "item": "SBC 大炮",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "sbc",
+      "result": "pass"
+    },
+    {
+      "item": "SBC 大炮",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "sbc",
+      "result": "pass"
+    },
+    {
+      "item": "SBC 大炮",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "sbc",
+      "result": "pass"
+    },
+    {
+      "item": "SBC 大炮",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "sbc",
+      "result": "pass"
+    },
+    {
+      "item": "A-24 毁灭者",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "a24",
+      "result": "pass"
+    },
+    {
+      "item": "A-24 毁灭者",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "a24",
+      "result": "pass"
+    },
+    {
+      "item": "A-24 毁灭者",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "a24",
+      "result": "pass"
+    },
+    {
+      "item": "A-24 毁灭者",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "a24",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 激光枪",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 激光枪",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 激光枪",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 激光枪",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 死亡激光枪",
+      "slot": "长枪",
+      "actor": "player",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 死亡激光枪",
+      "slot": "长枪",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 死亡激光枪",
+      "slot": "手枪",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "XL2 死亡激光枪",
+      "slot": "手枪2",
+      "actor": "mercenary",
+      "controller": "xl2",
+      "result": "pass"
+    },
+    {
+      "item": "王国毁灭者",
+      "entry": "CfxAncientBoot.main -> poll -> registerAll",
+      "result": "pass",
+      "nativeExecuted": false
+    },
+    {
+      "item": "混沌使者",
+      "entry": "CfxAncientBoot.main -> poll -> registerAll",
+      "result": "pass",
+      "nativeExecuted": false
+    }
+  ],
+  "negativeControls": [
+    "omit Sam4 installer",
+    "omit SBC installer"
+  ],
+  "inputs": {
+    "data/items/武器_长枪_压制机枪.xml": "6d1da8a7575edf990f27aef61cbb981702b5a8c508ef7c06f645a672154f1fc2",
+    "data/items/武器_长枪_发射器.xml": "a1553c3aa16ef74a4bf0df1ff79f1d9da8c27cdac98e14902a4a63861768389b",
+    "data/items/武器_长枪_狙击步枪.xml": "6f7ab723981b13591abc88b04c89d74f8f2f25822baee6521f4ad8a71a14c97c",
+    "data/items/武器_长枪_突击步枪.xml": "8d07983b433b3fef3c067920f4713e89bda853ba11ec0af6f606829621be09a4",
+    "scripts/asLoader/LIBRARY/asLoader.xml": "d9bdf83c6743d81dfb69123cc2982574df1a376888af99aafdda707ef4732eca",
+    "scripts/asLoaderManifest/_collapsed_frame.as": "aebdc86e60fd6157e213079933814b4eeda4c0b4e50ba454706a18b9654c0ff1",
+    "scripts/asLoaderManifest/_definition_frame00.as": "3c86a84992a09c2c9f37e3928cde2cf5856c692027278ad63000231ff10183f7",
+    "scripts/asLoaderManifest/_definition_frame01.as": "55d4a129cdb823411b1fc968b724f5eb4ad884ee57a6e0be34dcf70aec12998e",
+    "scripts/asLoaderManifest/_definition_frame02.as": "f6bf1606aa238f8cad593e585f3067ffa3c38b675d7d1f04af51eafc0e2a6399",
+    "scripts/asLoaderManifest/_definition_frame03.as": "e0332d6ac7eb6bb37c4b8f859d72c032c37cb7ddbb9027eac14de2374a8fd9a2",
+    "scripts/asLoaderManifest/_definition_frame04.as": "2e4001928e4b32f3c29b5e9f37aeb331b9475c604d96e4150428082f8488c43d",
+    "scripts/asLoaderManifest/_definition_frame05.as": "dc92effad1cc63acdab79e1be171d1e0391d99a60e26fdc5a4b105db56e8e925",
+    "scripts/asLoaderManifest/_definition_frame06.as": "4f0c247e2d887e9c00e0e2875f874b3ca0c28526e1504c5ef23d6169e5654c25",
+    "scripts/asLoaderManifest/_definition_frame07.as": "73b5622a7c13d9c08be8a44bc6a98525395f851a9b0e0b87ee87d8872f2a258a",
+    "scripts/asLoaderManifest/_definition_frame08.as": "8ca8e0391a9953fa50df9fae9e272afe3f14bd744f0f533bb7d55a2f01bd433f",
+    "scripts/asLoaderManifest/_definition_frame09.as": "04126201493cd53ef4e3d5d863d4a516762788c6817ea7e2853b7de66f17e092",
+    "scripts/asLoaderManifest/_definition_frame10.as": "f77c7fb938a6ebd63d8cb7510b295a289a2ab962138b37b073d97c6a70b4c5cd",
+    "scripts/asLoaderManifest/frame37.as": "7816184c38eedbed07dcdd317091db32f8cf42a563088df14c62c93ef6d2b21e",
+    "scripts/类定义/CfxAncientBoot.as": "a6b80ebd39959a3659df82d40afccad3af5fe4a66fef8f15d6863393a147a9b1",
+    "scripts/类定义/CfxAncientTurretPatch.as": "246579cf825ef74e028669ef968441d02ea2279ac7a1b35ae409443bdefff33c",
+    "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as": "d351f68175c119cc66964d8ebc9417c3eba9e914ebb4bc2f8a7bcdedf7c172e3",
+    "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+    "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+    "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+    "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+    "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+    "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+    "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+    "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+    "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+    "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+    "scripts/类定义/org/flashNight/arki/pause/PauseManager.as": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as": "58ef0b99e0e5578e6ac7659bddab3e1a3ed1bce09401e872c90dbac2194d1d09",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DisplayLayer.as": "60cac1e5c68efb44a944db3105946f1a69fb997a403c7cb0a30b665f7101bbb6",
+    "scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as": "b4d87c6957470ba1b80faa5a39aead83b716dae2457cb40d9bc41ac87776f10f",
+    "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+    "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupSubscriber.as": "150147efd83b05ec8069cfaa45c4981c3d64304af0a87a37bda4b2b7169e099c",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentTick.as": "718ed1789fa435ef963f6c82a70434e4e94947257f0524a784734dc63a3413e5",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/KeyEdgeTrigger.as": "644caca34e4ce22019ef73078c262da21d6e586748885edcae345042005982f0",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/MuzzleWorldShoot.as": "c45942462ccd9d8fdbcf3d0769a877ef2deb78f6cc804a19c09434bd85d5da75",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as": "e70c542e7fad35575d4a0d6ec86da8d25f8455ba23dbb1d5162e1bc8e56f7a9f",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as": "6a0409779cd0986f56b7eb18d124a23442172e3747ddf9bff6eccdcf50faf8c9",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": "f5d3530ce5f09aae340aa5769a1c298af7eab9b4388a43a6f8a0b121fae57698",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "63b49bbaed3b0ae0bebc9f4b4bcfd624390c3be626668d0fe3159db747cce299",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/VisualSync.as": "21c76f0c31e86400c0e6046c23486ae99b6c957c27519766e4823e177f17cdbe",
+    "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+    "scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+    "scripts/类定义/org/flashNight/neur/Event/EventBus.as": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+    "scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+    "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+    "scripts/逻辑/单位函数/单位函数_fs_装备生命周期配置.as": "9a2966d0cbe9a76fb6a83b4be9b528c351f17b79a1298de796d91567db88ecda",
+    "scripts/逻辑/装备函数/SBC大炮.as": "911a3e190ff49c33b6d76cd31b7e980e7e16c831add41d8d02104316cd75776e",
+    "scripts/逻辑/装备函数/萨姆武器组.as": "f31272ef623c2667749f5e60ae02d2101bf5782b23b052acc066f62efd0d8947",
+    "tools/asloader-modules.json": "cde19095833765c6beae0921653fe26d5bcefb56e6882258fa2297ab94f36e56"
+  }
+}

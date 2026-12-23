@@ -1,0 +1,6169 @@
+{
+  "schema": "cfn541-r7-transactions.v1",
+  "mode": "full-differential",
+  "prior": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+  "integrated": "aa68c9e4764379352f8b111c78094ba16caed4da",
+  "assertions": 704,
+  "groups": 25,
+  "rows": [
+    {
+      "name": "prior PR: actual input and cooldown reproduce all four postaccept faults",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "normal",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "refresh",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "stock",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "pose",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "event",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        }
+      ]
+    },
+    {
+      "name": "prior PR: adjacent accepted transaction failures and owner alias",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "effect",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "duration",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "renderer-start",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 1,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "renderer-advance",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 1,
+            "progressPercent": 1,
+            "animationFrame": 2
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-held",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-attempt",
+          "source": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        }
+      ]
+    },
+    {
+      "name": "prior PR: mutable atomic flag disguises unknown inventory result as ordinary acceptance",
+      "status": "PASS",
+      "details": {
+        "kind": "inventory-unknown-atomic",
+        "parameters": {
+          "role": "actual XML",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "mp": 50,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "emitted": 0,
+        "events": 1,
+        "starts": 1,
+        "startCalls": 1,
+        "ready": false,
+        "released": true,
+        "escaped": false,
+        "injected": true,
+        "unexpectedError": null,
+        "receipt": {
+          "resourceCommitted": false,
+          "resourceOutcome": "unknown",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": false,
+          "plannedRounds": 0,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "exception"
+        },
+        "attemptCleared": true,
+        "logs": [
+          "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-atomic"
+        ]
+      }
+    },
+    {
+      "name": "main-integrated candidate before R7: actual input and cooldown reproduce all four postaccept faults",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "normal",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "refresh",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "stock",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "pose",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 0,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "event",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "schedulerCalls": 0,
+          "ready": true,
+          "totalSteps": 0,
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        }
+      ]
+    },
+    {
+      "name": "main-integrated candidate before R7: adjacent accepted transaction failures and owner alias",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "effect",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "duration",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "renderer-start",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 1,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": false,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "renderer-advance",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 1,
+            "progressPercent": 1,
+            "animationFrame": 2
+          },
+          "injected": true,
+          "escaped": true,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-held",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "scheduled": 0,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": true,
+            "totalSteps": 0,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-attempt",
+          "source": "aa68c9e4764379352f8b111c78094ba16caed4da",
+          "parameters": {
+            "role": "actual XML",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 1,
+          "successorEffects": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        }
+      ]
+    },
+    {
+      "name": "main-integrated candidate before R7: mutable atomic flag disguises unknown inventory result as ordinary acceptance",
+      "status": "PASS",
+      "details": {
+        "kind": "inventory-unknown-atomic",
+        "parameters": {
+          "role": "actual XML",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "mp": 50,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "emitted": 0,
+        "events": 1,
+        "starts": 1,
+        "startCalls": 1,
+        "ready": false,
+        "released": true,
+        "escaped": false,
+        "injected": true,
+        "unexpectedError": null,
+        "receipt": {
+          "resourceCommitted": false,
+          "resourceOutcome": "unknown",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": false,
+          "plannedRounds": 0,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "exception"
+        },
+        "attemptCleared": true,
+        "logs": [
+          "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-atomic"
+        ]
+      }
+    },
+    {
+      "name": "candidate: current authored XML reaches actual skill loader/input with a relational resource/CD oracle",
+      "status": "PASS",
+      "details": {
+        "parameters": {
+          "role": "actual XML",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "expectedRounds": 5,
+        "emitted": 5,
+        "mpDelta": 0,
+        "cooldown": {
+          "key": "weapon:shared",
+          "ready": false,
+          "totalSteps": 91,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "nativeExecuted": false
+      }
+    },
+    {
+      "name": "candidate: four postaccept faults retain one resource, notification attempt and actual cooldown",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "normal",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": [],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "refresh",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[Sam4Xpml21] committed presentation failed: Error: R7_POST_ACCEPT_refresh"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "stock",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[Sam4Xpml21] committed presentation failed: Error: R7_POST_ACCEPT_stock"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "pose",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[Sam4Xpml21] committed presentation failed: Error: R7_POST_ACCEPT_pose"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "event",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mpDelta": 0,
+          "emitted": 5,
+          "events": 1,
+          "listenerDeliveries": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "schedulerCalls": 1,
+          "ready": false,
+          "totalSteps": 91,
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[WeaponSkill] accepted notification failed: Error: R7_POST_ACCEPT_event"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate: accepted optional duration/effect/projection faults are diagnosed and shared cooldown still advances",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "effect",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[WeaponSkillInput] accepted cooldown effect failed: Error: R7_ADJACENT_effect"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "duration",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[WeaponSkillInput] accepted cooldown query failed: Error: R7_ADJACENT_duration"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "renderer-start",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-start"
+          ],
+          "progressed": {
+            "ticks": 91,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        },
+        {
+          "kind": "renderer-advance",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "mp": 50,
+          "emitted": 5,
+          "events": 1,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 1,
+            "progressPercent": 1,
+            "animationFrame": 2
+          },
+          "injected": true,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": true,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-advance"
+          ],
+          "progressed": {
+            "ticks": 90,
+            "errors": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate: committed actor replacement cannot notify/debit/refresh successor or borrow its held-CD state",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "incarnation",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-held",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": false,
+          "successorAttemptPreserved": false,
+          "resourceOutcome": "committed",
+          "logs": []
+        },
+        {
+          "kind": "incarnation-attempt",
+          "source": "candidate",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "mp": 91,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorEffects": 0,
+          "starts": 1,
+          "startCalls": 1,
+          "scheduled": 1,
+          "snapshot": {
+            "key": "weapon:shared",
+            "ready": false,
+            "totalSteps": 91,
+            "currentStep": 0,
+            "progressPercent": 0,
+            "animationFrame": 1
+          },
+          "injected": false,
+          "escaped": false,
+          "unexpectedError": null,
+          "resultReleased": true,
+          "refreshMp": false,
+          "successorAttemptPreserved": true,
+          "resourceOutcome": "committed",
+          "logs": []
+        }
+      ]
+    },
+    {
+      "name": "candidate: preaccept rejection, registration failure and unknown inventory never become fake accepted cooldowns",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "permission-reject",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 0,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": false,
+          "unexpectedError": null,
+          "receipt": null,
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "permission-throw",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 0,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": true,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": null,
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "registration-reject",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 0,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": false,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "not_attempted",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "registration_rejected"
+          },
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "registration-throw",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 0,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "not_attempted",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_registration-throw"
+          ]
+        },
+        {
+          "kind": "mp-reject",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 0,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": false,
+          "unexpectedError": null,
+          "receipt": null,
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "inventory-reject",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "mp": 50,
+          "stock": {
+            "packs": 1,
+            "submissions": 1
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": false,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "rejected",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "resource_rejected"
+          },
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "inventory-unknown-before",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "mp": 50,
+          "stock": {
+            "packs": 1,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "unknown",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-before"
+          ]
+        },
+        {
+          "kind": "inventory-unknown-after",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "unknown",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-after"
+          ]
+        },
+        {
+          "kind": "inventory-unknown-atomic",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 4,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 1
+          },
+          "emitted": 0,
+          "events": 0,
+          "starts": 0,
+          "startCalls": 0,
+          "ready": true,
+          "released": false,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": false,
+            "resourceOutcome": "unknown",
+            "mpCommitted": false,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 0,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-atomic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "candidate: accepted first-creation rejection or throw keeps exactly one paid cooldown and honest emission receipt",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "create-reject",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "ready": false,
+          "released": true,
+          "escaped": false,
+          "injected": false,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "emission_rejected"
+          },
+          "attemptCleared": true,
+          "logs": []
+        },
+        {
+          "kind": "create-throw-before",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 0,
+          "events": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "ready": false,
+          "released": true,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 0,
+            "rounds": 0,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=true Error: R7_RESOURCE_create-throw-before"
+          ]
+        },
+        {
+          "kind": "create-throw-after",
+          "parameters": {
+            "role": "fixed fault fixture",
+            "capacity": 5,
+            "mpCost": 0,
+            "cooldownMs": 3000
+          },
+          "ammo": 5,
+          "mp": 50,
+          "stock": {
+            "packs": 0,
+            "submissions": 0
+          },
+          "emitted": 1,
+          "events": 1,
+          "starts": 1,
+          "startCalls": 1,
+          "ready": false,
+          "released": true,
+          "escaped": false,
+          "injected": true,
+          "unexpectedError": null,
+          "receipt": {
+            "resourceCommitted": true,
+            "resourceOutcome": "committed",
+            "mpCommitted": true,
+            "actorRetiredAfterResource": false,
+            "plannedRounds": 5,
+            "emittedRounds": 1,
+            "rounds": 1,
+            "terminal": true,
+            "reason": "exception"
+          },
+          "attemptCleared": true,
+          "logs": [
+            "[Sam4Xpml21] cast aborted after fault; committed=true Error: R7_RESOURCE_create-throw-after"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "candidate: callback reentry uses held latch; own finally cannot erase a nested resource attempt",
+      "status": "PASS",
+      "details": [
+        {
+          "phase": "stock",
+          "reentries": 1,
+          "events": 1,
+          "cooldowns": 1
+        },
+        {
+          "phase": "refresh",
+          "reentries": 1,
+          "events": 1,
+          "cooldowns": 1
+        },
+        {
+          "phase": "notification",
+          "reentries": 1,
+          "events": 1,
+          "cooldowns": 1
+        },
+        {
+          "phase": "effect",
+          "reentries": 1,
+          "events": 1,
+          "cooldowns": 1
+        }
+      ]
+    },
+    {
+      "name": "candidate: preaccept actor/input changes reject, while postcommit switch/world changes preserve global CD",
+      "status": "PASS",
+      "details": [
+        {
+          "phase": "permission-identity",
+          "accepted": false,
+          "cooldowns": 0,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "permission-world",
+          "accepted": false,
+          "cooldowns": 0,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "inventory-mode",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 0,
+          "events": 1,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 1
+        },
+        {
+          "phase": "inventory-world",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 0,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "stock-identity",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 1,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "refresh-identity",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 1,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "pose-identity",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 1,
+          "events": 0,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "notification-identity",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 1,
+          "events": 1,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 0
+        },
+        {
+          "phase": "effect-identity",
+          "accepted": true,
+          "cooldowns": 1,
+          "emitted": 1,
+          "events": 1,
+          "successorEvents": 0,
+          "successorRefreshes": 0,
+          "successorEffects": 1
+        }
+      ]
+    },
+    {
+      "name": "candidate: pause stops salvo but raw shared cooldown retains its existing progression contract",
+      "status": "PASS",
+      "details": {
+        "ticks": 91,
+        "errors": 0,
+        "ready": true,
+        "currentStep": 0
+      }
+    },
+    {
+      "name": "candidate: renderer method/fallback exceptions cannot strand active cooldown; completion runs exactly once",
+      "status": "PASS",
+      "details": [
+        {
+          "rendererKind": "method",
+          "phase": "start",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        },
+        {
+          "rendererKind": "method",
+          "phase": "advance",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        },
+        {
+          "rendererKind": "method",
+          "phase": "complete",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        },
+        {
+          "rendererKind": "gotoAndStop",
+          "phase": "start",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        },
+        {
+          "rendererKind": "gotoAndStop",
+          "phase": "advance",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        },
+        {
+          "rendererKind": "gotoAndStop",
+          "phase": "complete",
+          "ticks": 2,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "finished": 1
+        }
+      ]
+    },
+    {
+      "name": "candidate: completion exception/reentrant restart preserves each generation and exact completion",
+      "status": "PASS",
+      "details": [
+        {
+          "phase": "start-projection",
+          "ticks": 3,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "oldDone": 1,
+          "newDone": 1
+        },
+        {
+          "phase": "advance-projection",
+          "ticks": 4,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "oldDone": 1,
+          "newDone": 1
+        },
+        {
+          "phase": "completion",
+          "ticks": 5,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "oldDone": 1,
+          "newDone": 1
+        },
+        {
+          "phase": "completion-throw",
+          "ticks": 3,
+          "errors": 0,
+          "ready": true,
+          "currentStep": 0,
+          "oldDone": 1,
+          "newDone": 0
+        }
+      ]
+    },
+    {
+      "name": "candidate: accepted duration fallback is captured descriptor data, bounded finite and independent of a later mutation",
+      "status": "PASS",
+      "details": [
+        {
+          "descriptor": "0",
+          "duration": 0,
+          "starts": 0
+        },
+        {
+          "descriptor": "1",
+          "duration": 1,
+          "starts": 1
+        },
+        {
+          "descriptor": "66",
+          "duration": 66,
+          "starts": 1
+        },
+        {
+          "descriptor": "1234",
+          "duration": 1234,
+          "starts": 1
+        },
+        {
+          "descriptor": "NaN",
+          "duration": 0,
+          "starts": 0
+        },
+        {
+          "descriptor": "Infinity",
+          "duration": 0,
+          "starts": 0
+        },
+        {
+          "descriptor": "-1",
+          "duration": 0,
+          "starts": 0
+        },
+        {
+          "descriptor": "undefined",
+          "duration": 0,
+          "starts": 0
+        }
+      ]
+    },
+    {
+      "name": "candidate: actual CooldownWheel tick/tickAt and production timer bridge isolate optional faults from same-slot peers",
+      "status": "PASS",
+      "details": [
+        {
+          "phase": "no-renderer",
+          "driver": "tick",
+          "started": true,
+          "injected": 0,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": []
+        },
+        {
+          "phase": "normal",
+          "driver": "tick",
+          "started": true,
+          "injected": 0,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": []
+        },
+        {
+          "phase": "projection-method",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-method"
+          ]
+        },
+        {
+          "phase": "projection-fallback",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-fallback"
+          ]
+        },
+        {
+          "phase": "projection-repeat",
+          "driver": "tick",
+          "started": true,
+          "injected": 2,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-repeat",
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-repeat"
+          ]
+        },
+        {
+          "phase": "completion-projection",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_completion-projection"
+          ]
+        },
+        {
+          "phase": "projection-rebind",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 2,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-rebind"
+          ]
+        },
+        {
+          "phase": "projection-restart",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 2,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 0
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-restart"
+          ]
+        },
+        {
+          "phase": "completion",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_completion"
+          ]
+        },
+        {
+          "phase": "taurus-completion",
+          "driver": "tick",
+          "started": true,
+          "injected": 1,
+          "completed": 0,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 1,
+          "taurusActive": null,
+          "taurusDropRate": 2,
+          "logs": [
+            "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_taurus-completion"
+          ]
+        },
+        {
+          "phase": "no-renderer",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 0,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": []
+        },
+        {
+          "phase": "normal",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 0,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": []
+        },
+        {
+          "phase": "projection-method",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-method"
+          ]
+        },
+        {
+          "phase": "projection-fallback",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-fallback"
+          ]
+        },
+        {
+          "phase": "projection-repeat",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 2,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-repeat",
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-repeat"
+          ]
+        },
+        {
+          "phase": "completion-projection",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_completion-projection"
+          ]
+        },
+        {
+          "phase": "projection-rebind",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 2,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-rebind"
+          ]
+        },
+        {
+          "phase": "projection-restart",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 2,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 0
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-restart"
+          ]
+        },
+        {
+          "phase": "completion",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 1,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": false,
+              "currentStep": 1
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 0,
+          "logs": [
+            "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_completion"
+          ]
+        },
+        {
+          "phase": "taurus-completion",
+          "driver": "tickAt",
+          "started": true,
+          "injected": 1,
+          "completed": 0,
+          "errors": [],
+          "frames": [
+            {
+              "frame": 0,
+              "sentinels": [
+                0
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 1,
+              "sentinels": [
+                0,
+                1
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 2,
+              "sentinels": [
+                0,
+                1,
+                2
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 3,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 4,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 5,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            },
+            {
+              "frame": 128,
+              "sentinels": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "slotLength": 0,
+              "ready": true,
+              "currentStep": 0
+            }
+          ],
+          "sentinels": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "slotsRemaining": 0,
+          "ready": true,
+          "bindingPreserved": true,
+          "replacementCalls": 0,
+          "unbindAttempts": 1,
+          "taurusActive": null,
+          "taurusDropRate": 2,
+          "logs": [
+            "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_taurus-completion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "candidate: synchronous reset preserves its completion-error contract outside the shared wheel",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "name": "candidate: ordinary skill success/reject/throw, held skills and context actions retain their distinct contracts",
+      "status": "PASS",
+      "details": [
+        {
+          "kind": "ordinary",
+          "accepted": true,
+          "cooldowns": 1,
+          "calls": 1,
+          "events": 1,
+          "activation": 1,
+          "finishes": 1
+        },
+        {
+          "kind": "ordinary-false",
+          "accepted": true,
+          "cooldowns": 1,
+          "calls": 1,
+          "events": 1,
+          "activation": 1,
+          "finishes": 1
+        },
+        {
+          "kind": "ordinary-undefined",
+          "accepted": true,
+          "cooldowns": 1,
+          "calls": 1,
+          "events": 1,
+          "activation": 1,
+          "finishes": 1
+        },
+        {
+          "kind": "atomic-reject",
+          "accepted": false,
+          "cooldowns": 0,
+          "calls": 1,
+          "events": 0,
+          "activation": 0,
+          "finishes": 0
+        },
+        {
+          "kind": "callback-throw",
+          "accepted": false,
+          "cooldowns": 0,
+          "calls": 1,
+          "events": 0,
+          "activation": 0,
+          "finishes": 0
+        },
+        {
+          "kind": "held",
+          "accepted": true,
+          "cooldowns": 0,
+          "calls": 1,
+          "events": 1,
+          "activation": 0,
+          "finishes": 0
+        },
+        {
+          "kind": "context",
+          "accepted": true,
+          "cooldowns": 0,
+          "calls": 1,
+          "events": 0,
+          "activation": 0,
+          "finishes": 0
+        }
+      ]
+    },
+    {
+      "name": "candidate: ordinary long gun, dual-pistol lanes and borrowed long-gun context keep true ShootCore/WeaponFireCore authority",
+      "status": "PASS",
+      "details": [
+        {
+          "slot": "长枪",
+          "shots": 2,
+          "ammo": 2
+        },
+        {
+          "slot": "手枪",
+          "shots": 2,
+          "ammo": 2
+        },
+        {
+          "slot": "手枪2",
+          "shots": 2,
+          "ammo": 2
+        }
+      ]
+    },
+    {
+      "name": "candidate: existing native fixture source replays standalone and actual-player entry with explicit scope, without native claims",
+      "status": "PASS",
+      "details": [
+        {
+          "fullPlayer": false,
+          "summary": "--- Sam4WeaponsTest: 253/253 passed, 0 failed ---",
+          "nativeExecuted": false
+        },
+        {
+          "fullPlayer": true,
+          "summary": "--- Sam4PlayerAcceptanceTest: 264/264 passed, 0 failed ---",
+          "nativeExecuted": false
+        }
+      ]
+    },
+    {
+      "name": "candidate: native preparation preserves exact typed player method and six-suite host entry; stale generated input is rejected",
+      "status": "PASS",
+      "details": {
+        "schema": "cfn541-r7-native-preparation.v1",
+        "playerSource": {
+          "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "sha256": "8ca3ed0d0ea36ed8b37d626119b7bec5e797a0db1cb3122a4ac12d30b2577602"
+        },
+        "method": {
+          "name": "释放主动战技",
+          "sha256": "288d35f0c56b9984be298f02765908e5418d1278bb500659b0b46641870ab391",
+          "bytes": 7389
+        },
+        "originalTemplate": {
+          "path": "scripts/test-runners/sam4-weapons/TestLoader.as.template",
+          "sha256": "d5a35bbf707d56c1b5007fe9aa2fdd06d8e289aff4f93b95d5c6fcaaa3f37aef"
+        },
+        "generatedTemplate": {
+          "path": "TestLoader.as.template",
+          "sha256": "f0e3561e8483bf55e9cd07b82536aa2007cd1c4ace3ba721d35c127d08d4d797"
+        },
+        "bareClassImports": [
+          "org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService"
+        ],
+        "focusedInputs": {
+          "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as": "3bf4f13c05194bb34c9b3f658a1bcad8b56834b9b5f0921069c0666b7010aa53",
+          "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": "4f356dd5eebe512a351d5843ae80b2aee23cd965b311542ee921a3fb6e0204b7",
+          "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+          "scripts/macros/WHEEL_SIZE_MACRO.as": "0e330f6a2d8c1cdf9aab95dbc6b2c3e5d1ab471ac355f69c2752b7a48e1145b9",
+          "scripts/macros/WHEEL_MASK_MACRO.as": "bf020c71a5fccbc3d380025d63fbd149cabc4c1428d6e3041f1879eba72184f6"
+        },
+        "focusedInputScope": "changed fixture/service plus real wheel and its macros; not the complete native publication closure",
+        "scope": "one isolated TestLoader class graph; exact player method + synthetic actor/input/XPML/real shared cooldown; isolated real CooldownWheel tick/tickAt; explicit inventory/creation and other timer ports",
+        "nativeCompile": "NOT_RUN",
+        "nativeBehavior": "NOT_RUN",
+        "nativePerformance": "NOT_RUN",
+        "productionSwfChanged": false,
+        "staleGeneratedInputRejected": true
+      }
+    },
+    {
+      "name": "candidate: in-process negative controls independently reject missing acceptance/identity/CD guards",
+      "status": "PASS",
+      "details": [
+        {
+          "id": "rethrow-accepted-XPML-presentation",
+          "file": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as",
+          "sourceBefore": "07013a65cf945773b132b20b7e47d338bc017b1d8aa6a5be5a9d44b4bb3fc171",
+          "sourceAfter": "fdb87a8d4a90f87b2ffe70fddb6a1404e81a1212b63339b5f3fec6dce3e6dc5c",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "refresh",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 5,
+            "mpDelta": 0,
+            "emitted": 5,
+            "events": 0,
+            "listenerDeliveries": 0,
+            "starts": 0,
+            "startCalls": 0,
+            "schedulerCalls": 0,
+            "ready": true,
+            "totalSteps": 0,
+            "injected": true,
+            "escaped": true,
+            "unexpectedError": null,
+            "resultReleased": false,
+            "resourceOutcome": "committed",
+            "logs": [
+              "[Sam4Xpml21] committed presentation failed: Error: R7_POST_ACCEPT_refresh"
+            ]
+          }
+        },
+        {
+          "id": "rethrow-accepted-notification",
+          "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+          "sourceAfter": "b89ce2f91d2fe28d56231f8a968544ab2cc1716dcd53a9a5a888b0d03426e133",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "event",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 5,
+            "mpDelta": 0,
+            "emitted": 5,
+            "events": 1,
+            "listenerDeliveries": 0,
+            "starts": 0,
+            "startCalls": 0,
+            "schedulerCalls": 0,
+            "ready": true,
+            "totalSteps": 0,
+            "injected": true,
+            "escaped": true,
+            "unexpectedError": null,
+            "resultReleased": false,
+            "resourceOutcome": "committed",
+            "logs": [
+              "[WeaponSkill] accepted notification failed: Error: R7_POST_ACCEPT_event"
+            ]
+          }
+        },
+        {
+          "id": "rethrow-accepted-effect-preparation",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+          "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+          "sourceAfter": "1b990b17968ae7a1bf02939d49a6df0cb9e9f69a12d5dd1f48d6a1d6573376c4",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "effect",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 5,
+            "stock": {
+              "packs": 0,
+              "submissions": 0
+            },
+            "mp": 50,
+            "emitted": 5,
+            "events": 1,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 0,
+            "startCalls": 0,
+            "scheduled": 0,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": true,
+              "totalSteps": 0,
+              "currentStep": 0,
+              "progressPercent": 0,
+              "animationFrame": 1
+            },
+            "injected": true,
+            "escaped": true,
+            "unexpectedError": null,
+            "resultReleased": false,
+            "refreshMp": false,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": [
+              "[WeaponSkillInput] accepted cooldown effect failed: Error: R7_ADJACENT_effect"
+            ]
+          }
+        },
+        {
+          "id": "inventory-unknown-is-not-accepted",
+          "file": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as",
+          "sourceBefore": "07013a65cf945773b132b20b7e47d338bc017b1d8aa6a5be5a9d44b4bb3fc171",
+          "sourceAfter": "1a63f31160ece906c3204216ac9642a91589feac7f4991671e7de423b5879309",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "inventory-unknown-after",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "mp": 50,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "emitted": 0,
+            "events": 1,
+            "starts": 1,
+            "startCalls": 1,
+            "ready": false,
+            "released": true,
+            "escaped": false,
+            "injected": true,
+            "unexpectedError": null,
+            "receipt": {
+              "resourceCommitted": false,
+              "resourceOutcome": "unknown",
+              "mpCommitted": false,
+              "actorRetiredAfterResource": false,
+              "plannedRounds": 0,
+              "emittedRounds": 0,
+              "rounds": 0,
+              "terminal": true,
+              "reason": "exception"
+            },
+            "attemptCleared": true,
+            "logs": [
+              "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-after"
+            ]
+          }
+        },
+        {
+          "id": "atomic-contract-cannot-be-changed-after-callback",
+          "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+          "sourceAfter": "0ab293cbfe2f5bdc39dad95ee2f44bed337aa89a529ec832a2766623e043cf34",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "inventory-unknown-atomic",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "mp": 50,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "emitted": 0,
+            "events": 1,
+            "starts": 1,
+            "startCalls": 1,
+            "ready": false,
+            "released": true,
+            "escaped": false,
+            "injected": true,
+            "unexpectedError": null,
+            "receipt": {
+              "resourceCommitted": false,
+              "resourceOutcome": "unknown",
+              "mpCommitted": false,
+              "actorRetiredAfterResource": false,
+              "plannedRounds": 0,
+              "emittedRounds": 0,
+              "rounds": 0,
+              "terminal": true,
+              "reason": "exception"
+            },
+            "attemptCleared": true,
+            "logs": [
+              "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-atomic"
+            ]
+          }
+        },
+        {
+          "id": "unconditional-finally-cooldown-is-rejected",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+          "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+          "sourceAfter": "1f4e3ec1c02de0b3efafe7733a7faffc0f9d4e0ab89b41daf9e45ac22b29d693",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "inventory-unknown-after",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "mp": 50,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "emitted": 0,
+            "events": 0,
+            "starts": 1,
+            "startCalls": 1,
+            "ready": false,
+            "released": false,
+            "escaped": false,
+            "injected": true,
+            "unexpectedError": null,
+            "receipt": {
+              "resourceCommitted": false,
+              "resourceOutcome": "unknown",
+              "mpCommitted": false,
+              "actorRetiredAfterResource": false,
+              "plannedRounds": 0,
+              "emittedRounds": 0,
+              "rounds": 0,
+              "terminal": true,
+              "reason": "exception"
+            },
+            "attemptCleared": true,
+            "logs": [
+              "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-after"
+            ]
+          }
+        },
+        {
+          "id": "successor-attempt-cleanup-is-rejected",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+          "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+          "sourceAfter": "2f7bac181cf1e2eee4efc8addd10e6fecd74c792fcfe8e78ed8ce55d4ebf78b9",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "incarnation-attempt",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "mp": 91,
+            "emitted": 0,
+            "events": 0,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 1,
+            "startCalls": 1,
+            "scheduled": 1,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": false,
+              "totalSteps": 91,
+              "currentStep": 0,
+              "progressPercent": 0,
+              "animationFrame": 1
+            },
+            "injected": false,
+            "escaped": false,
+            "unexpectedError": null,
+            "resultReleased": true,
+            "refreshMp": false,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": []
+          }
+        },
+        {
+          "id": "successor-owner-is-not-old-release",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+          "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+          "sourceAfter": "738361537bc2f164df5c61a7fbe7f5350476a91bdf94d66aea0d03b87a55e3a1",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "incarnation-held",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "mp": 91,
+            "emitted": 0,
+            "events": 0,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 0,
+            "startCalls": 0,
+            "scheduled": 0,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": true,
+              "totalSteps": 0,
+              "currentStep": 0,
+              "progressPercent": 0,
+              "animationFrame": 1
+            },
+            "injected": false,
+            "escaped": false,
+            "unexpectedError": null,
+            "resultReleased": true,
+            "refreshMp": true,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": []
+          }
+        },
+        {
+          "id": "successor-notification-is-rejected",
+          "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+          "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+          "sourceAfter": "0a7a490e9fd7c3c83481549396ecfd1a77bddbe40aa14608b46b7b54e9a8011d",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "incarnation",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 4,
+            "stock": {
+              "packs": 0,
+              "submissions": 1
+            },
+            "mp": 91,
+            "emitted": 0,
+            "events": 1,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 1,
+            "startCalls": 1,
+            "scheduled": 1,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": false,
+              "totalSteps": 91,
+              "currentStep": 0,
+              "progressPercent": 0,
+              "animationFrame": 1
+            },
+            "injected": false,
+            "escaped": false,
+            "unexpectedError": null,
+            "resultReleased": true,
+            "refreshMp": false,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": []
+          }
+        },
+        {
+          "id": "start-callback-registration-is-required",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+          "sourceAfter": "c0a538b31b3865483166aced4ccb7c55c296102e63220859454b23c72d9aad78",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "renderer-start",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 5,
+            "stock": {
+              "packs": 0,
+              "submissions": 0
+            },
+            "mp": 50,
+            "emitted": 5,
+            "events": 1,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 1,
+            "startCalls": 1,
+            "scheduled": 0,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": false,
+              "totalSteps": 91,
+              "currentStep": 0,
+              "progressPercent": 0,
+              "animationFrame": 1
+            },
+            "injected": true,
+            "escaped": false,
+            "unexpectedError": null,
+            "resultReleased": true,
+            "refreshMp": true,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": [
+              "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-start"
+            ]
+          }
+        },
+        {
+          "id": "advance-callback-registration-is-required",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+          "sourceAfter": "61ff2caa56fbfc41047d6ff648553bccb0409950860458b1dc56b769de926d8b",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "kind": "renderer-advance",
+            "source": "candidate",
+            "parameters": {
+              "role": "fixed fault fixture",
+              "capacity": 5,
+              "mpCost": 0,
+              "cooldownMs": 3000
+            },
+            "ammo": 5,
+            "stock": {
+              "packs": 0,
+              "submissions": 0
+            },
+            "mp": 50,
+            "emitted": 5,
+            "events": 1,
+            "successorEvents": 0,
+            "successorEffects": 0,
+            "starts": 1,
+            "startCalls": 1,
+            "scheduled": 0,
+            "snapshot": {
+              "key": "weapon:shared",
+              "ready": false,
+              "totalSteps": 91,
+              "currentStep": 1,
+              "progressPercent": 1,
+              "animationFrame": 2
+            },
+            "injected": true,
+            "escaped": false,
+            "unexpectedError": null,
+            "resultReleased": true,
+            "refreshMp": true,
+            "successorAttemptPreserved": false,
+            "resourceOutcome": "committed",
+            "logs": [
+              "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-advance"
+            ]
+          }
+        },
+        {
+          "id": "projection-escape-starves-real-shared-wheel",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+          "sourceAfter": "7259e35a940c11541a16cff707ef1b8f108117e300e9da2141a5cffb0fba2e00",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "phase": "projection-method",
+            "driver": "tick",
+            "started": true,
+            "injected": 1,
+            "completed": 1,
+            "errors": [
+              0
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "sentinels": [],
+                "slotLength": 2,
+                "ready": false,
+                "currentStep": 1
+              },
+              {
+                "frame": 1,
+                "sentinels": [
+                  1
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 2,
+                "sentinels": [
+                  1,
+                  2
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 3,
+                "sentinels": [
+                  1,
+                  2,
+                  3
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 4,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 5,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 128,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  0
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              }
+            ],
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ],
+            "slotsRemaining": 0,
+            "ready": true,
+            "bindingPreserved": true,
+            "replacementCalls": 0,
+            "unbindAttempts": 0,
+            "logs": [
+              "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-method"
+            ]
+          }
+        },
+        {
+          "id": "completion-escape-starves-real-shared-wheel",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+          "sourceAfter": "92b36ca829b5b11ebbb73b9c80c6f9a476d24e1b12b111e9cdaf23636a530215",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "phase": "taurus-completion",
+            "driver": "tickAt",
+            "started": true,
+            "injected": 1,
+            "completed": 0,
+            "errors": [
+              0
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "sentinels": [],
+                "slotLength": 2,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 1,
+                "sentinels": [
+                  1
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 2,
+                "sentinels": [
+                  1,
+                  2
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 3,
+                "sentinels": [
+                  1,
+                  2,
+                  3
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 4,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 5,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              },
+              {
+                "frame": 128,
+                "sentinels": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  0
+                ],
+                "slotLength": 0,
+                "ready": true,
+                "currentStep": 0
+              }
+            ],
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ],
+            "slotsRemaining": 0,
+            "ready": true,
+            "bindingPreserved": true,
+            "replacementCalls": 0,
+            "unbindAttempts": 1,
+            "taurusActive": null,
+            "taurusDropRate": 2,
+            "logs": [
+              "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_taurus-completion"
+            ]
+          }
+        },
+        {
+          "id": "completion-not-cleared-is-rejected",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+          "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+          "sourceAfter": "e6a349473fe2c5bd481fd3919e5f6f4182b4a010ce6f7e3f1f7a6bf42471022d",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "completionCalls": 2,
+            "ready": true
+          }
+        },
+        {
+          "id": "live-mutated-descriptor-is-not-fallback",
+          "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+          "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+          "sourceAfter": "7b5ac486179bbdea0c68fb8fc50a18ad2b97df80a51e01331134deeb5d6f0f06",
+          "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+          "detected": true,
+          "observed": {
+            "originalDuration": 3000,
+            "duration": 99999,
+            "starts": 1
+          }
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:data/items/武器_长枪_发射器.xml": "a1553c3aa16ef74a4bf0df1ff79f1d9da8c27cdac98e14902a4a63861768389b",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": "6a56a8977494acb52fa127c7e731141df463e653f14842b232a4bdde3decb2de",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/neur/Event/EventBus.as": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/pause/PauseManager.as": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/MuzzleWorldShoot.as": "c45942462ccd9d8fdbcf3d0769a877ef2deb78f6cc804a19c09434bd85d5da75",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "63b49bbaed3b0ae0bebc9f4b4bcfd624390c3be626668d0fe3159db747cce299",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as": "670e20f1a4bad499300a5008cbdf3508d33090072bd82056d95154b488b9ae07",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengInput.as": "db34017ae10d4dc5dd174d0208ec19202f396e1692dff30c8b68afc76c9012c2",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Input/UnitActionIntentService.as": "58982e18b9c482ad1e12fe0133c0c6b35acd50454a2c6be222a7d5066768f781",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": "6e9ce1b0c55d82fa808523915e651a274ce131f8709aeee1eed35aab20783fa9",
+    "2a1f5239c930559e7883c95ef30dea3ab518cbc0:scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as": "0a9483767e6418094074804b7e8c8111a4f326bfe033d353c403c104689da2b6",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:data/items/武器_长枪_发射器.xml": "a1553c3aa16ef74a4bf0df1ff79f1d9da8c27cdac98e14902a4a63861768389b",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": "6a56a8977494acb52fa127c7e731141df463e653f14842b232a4bdde3decb2de",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/neur/Event/EventBus.as": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/pause/PauseManager.as": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/MuzzleWorldShoot.as": "c45942462ccd9d8fdbcf3d0769a877ef2deb78f6cc804a19c09434bd85d5da75",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "63b49bbaed3b0ae0bebc9f4b4bcfd624390c3be626668d0fe3159db747cce299",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as": "670e20f1a4bad499300a5008cbdf3508d33090072bd82056d95154b488b9ae07",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengInput.as": "db34017ae10d4dc5dd174d0208ec19202f396e1692dff30c8b68afc76c9012c2",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Input/UnitActionIntentService.as": "58982e18b9c482ad1e12fe0133c0c6b35acd50454a2c6be222a7d5066768f781",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": "6e9ce1b0c55d82fa808523915e651a274ce131f8709aeee1eed35aab20783fa9",
+    "aa68c9e4764379352f8b111c78094ba16caed4da:scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as": "0a9483767e6418094074804b7e8c8111a4f326bfe033d353c403c104689da2b6",
+    "candidate:data/items/武器_长枪_发射器.xml": "eaf0219e9b1ebd252172a88ac4743317aee0793ef99f552cf49950c0facb7d97",
+    "candidate:scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as": "8ca3ed0d0ea36ed8b37d626119b7bec5e797a0db1cb3122a4ac12d30b2577602",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+    "candidate:scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+    "candidate:scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+    "candidate:scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+    "candidate:scripts/类定义/org/flashNight/neur/Event/EventBus.as": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+    "candidate:scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+    "candidate:scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+    "candidate:scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+    "candidate:scripts/类定义/org/flashNight/arki/pause/PauseManager.as": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+    "candidate:scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as": "170d923f6cba37e377eb8a9183535c6210ee7b127eade0a7b369d108349bf5c5",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319",
+    "candidate:scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as": "f42869f1379e6554c2d33cbbb0266877140b988a35bbf00bbd882bc61503b441",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/MuzzleWorldShoot.as": "c45942462ccd9d8fdbcf3d0769a877ef2deb78f6cc804a19c09434bd85d5da75",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "cada8b4a7d63a3e582f96eb1087e2c42956f8f49fb8708a79a773479c6235a70",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as": "670e20f1a4bad499300a5008cbdf3508d33090072bd82056d95154b488b9ae07",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengInput.as": "db34017ae10d4dc5dd174d0208ec19202f396e1692dff30c8b68afc76c9012c2",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Input/UnitActionIntentService.as": "58982e18b9c482ad1e12fe0133c0c6b35acd50454a2c6be222a7d5066768f781",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as": "c79fea7cb4aafc5ec4129e79f72f043c42c3acabe0aee8d71e65e9ecc0f4369c",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as": "4f356dd5eebe512a351d5843ae80b2aee23cd965b311542ee921a3fb6e0204b7",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as": "ffffbd0df9152ce518f8daf8fbcf2318cf81803606d6ec5bddfff8036c398197",
+    "candidate:scripts/通信/通信_fs_帧计时器.as": "e7a30e913b4f585324a867faeebdb02e2aa46367765ea5ac7fd2fe8d22676fb6",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Skill/TaurusBattleSkillEffect.as": "c44d2bb6584a399a17bd619d170f17c911d80aa1c4f9ae1f6f20898110020418",
+    "candidate:scripts/类定义/org/flashNight/arki/input/IsolatedInputPolicy.as": "35bbfb43e0a0b7ff801ab3f2e755a9e776910dc34fd1b6dcb0742a4bc6dae11c",
+    "candidate:scripts/类定义/org/flashNight/sara/util/Vector.as": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+    "candidate:scripts/类定义/org/flashNight/gesh/depth/WorldDepthSpace.as": "9eecf3a917303f8c5b9c0d85e519b5f9eb6d8b6431ef5e3085b64a644457eb46",
+    "candidate:scripts/类定义/org/flashNight/gesh/depth/DepthManager.as": "cd2e1c89340331e7d8eeb5d3ace730839563155891a021bdefd8e5bdd024c5f8",
+    "candidate:scripts/类定义/org/flashNight/arki/spatial/transform/SceneCoordinateManager.as": "700dc01ea69cc8e3faf05dc6ca7daa694f8ba2655b4b7fc6a686b18b9a443cb8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponSpreadRuntime.as": "965bfb25cc577d620bc19d5be902b6eda3b28f9a9e397a958e123cc2b2a2d81d",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/KeyEdgeTrigger.as": "644caca34e4ce22019ef73078c262da21d6e586748885edcae345042005982f0",
+    "candidate:scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+    "candidate:scripts/类定义/org/flashNight/naki/RandomNumberEngine/SeededLinearCongruentialEngine.as": "e14fda4ff9f970c9a81247702399bdf0d5535fcaa5307f3673bed28aa294300c",
+    "candidate:scripts/类定义/org/flashNight/arki/render/VisualRandom.as": "956fe4cc2ab145d6d52797ed80138ac6f1e0e90d42215e0c5a59bffd47c72fe7",
+    "candidate:scripts/类定义/org/flashNight/arki/render/VfxPresets.as": "286c236c584cbc7469032a39066abaee9220aded0b6b0a4890ef4e417b311bd6",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Config/TeslaRayConfig.as": "01a30e7a5a743b06b7b1733e9cbf5b189ff5880ed47199621037c2a2409356a0",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/TeslaRenderer.as": "39b75d1313372e861612a5829cf3bcbc240e8deb76b9ed7872144d3ce4dbf171",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PrismRenderer.as": "2bc07b0d5729f5199efe8790d6951f94783ed6231c41f5557668e61901d77a8e",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/RadianceRenderer.as": "d058ae51da3c70b9c0932d65fc450e70b713d96697ad06149e1841405425e9a9",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/SpectrumRenderer.as": "dbbbecd3ada3c59b94f17ce8a2e2f3eb96fc59dd90fb4b0d5e5ce010ac62d76c",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/WaveRenderer.as": "6b11e612e5c31b1745b474d32846f6fbef62a1250b1993e1f88207c97152ce15",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PhaseResonanceRenderer.as": "751038c58b5164dff7e63191796c19815ff57441d8b98c87ca322d26dd4868da",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/ThermalRenderer.as": "c7ea1ffd648c2d874b9b840af4551f8101d05d18010c25ffbe793e0a7ab738d4",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/VortexRenderer.as": "3522572332b66abd3a386c05238c8b124ac5cd7c6d45981393c24c4a5167aa0b",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/PlasmaRenderer.as": "ca64d1ce21d3b35d3a67b526d67e59b9106d39a3d987144f635ee56e91d42046",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/ConvergenceRenderer.as": "18220429cda276c8753531053444062272982008542fb5372e9539c05d824f1a",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/BaguaRodRenderer.as": "8867d72ec5b5c40783d9c30cd6208cff014464eda7fdbcb1afc3c761416f0e6a",
+    "candidate:scripts/类定义/org/flashNight/arki/render/renderer/FlameStreamRenderer.as": "2f69aabee75657831e96b832eaed62e644a506b8542a6593e519d9c72905b4ff",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayStyleRegistry.as": "a1c833797951f19b6afc01347c9533ee8c157ffd7b663cf94dc3a045153c56c3",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayVisualBridge.as": "605865db493944529d695b07b0869cce393f73e0b67b3525b7b0f0c8c4b18637",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as": "6a975a24010c63e78755f3a55920df31ea21af1d0e90a52a7dc9ade15a65440b",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9",
+    "candidate:scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as": "58ef0b99e0e5578e6ac7659bddab3e1a3ed1bce09401e872c90dbac2194d1d09",
+    "candidate:scripts/类定义/org/flashNight/arki/render/RayVfxManager.as": "21c9e1147b5ef2ab8fe1cd7ce37563d9dae17ec4fb44d6be5635e93a5a770998",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": "f5d3530ce5f09aae340aa5769a1c298af7eab9b4388a43a6f8a0b121fae57698",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/Util/SearchForTargetCallbacks.as": "df7ee6117e36cfdcc65c999f610f6e96bda4d8a73d9fa403765105cb4d5e8658",
+    "candidate:scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks.as": "1ae6de2351f378b9a711d5d52955d9acee031e67f26a7e70b9a961f095a52eb5",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as": "7bac98b6c10422504d9283c8dc9bab77f89b4f8a7b9ef0270a6f25a91b433c76",
+    "candidate:scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as": "3bf4f13c05194bb34c9b3f658a1bcad8b56834b9b5f0921069c0666b7010aa53",
+    "candidate:tools/issue541/prepare-r7-native.cjs": "218fd522883e9ab99527d40814cc11d3f15dc039d4d5a8adf5862c8bad835c12",
+    "candidate:scripts/test-runners/sam4-weapons/TestLoader.as.template": "d5a35bbf707d56c1b5007fe9aa2fdd06d8e289aff4f93b95d5c6fcaaa3f37aef"
+  },
+  "fixtureRoles": {
+    "currentContent": "current XML capacity, loaded MP and CD; relational oracle",
+    "faultMatrix": "explicit 5-round, 0-MP, 3000-ms sample; not an author-value constraint",
+    "historical": "actual XML and source at each pinned Git ref"
+  },
+  "runner": {
+    "path": "tools/issue541/test-r7-transactions.cjs",
+    "sha256": "b1d455ee2dffc6617390f228d27f398534eb4ecb29783defe23f526dd3d2427d"
+  },
+  "mutations": [
+    {
+      "id": "rethrow-accepted-XPML-presentation",
+      "file": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as",
+      "sourceBefore": "07013a65cf945773b132b20b7e47d338bc017b1d8aa6a5be5a9d44b4bb3fc171",
+      "sourceAfter": "fdb87a8d4a90f87b2ffe70fddb6a1404e81a1212b63339b5f3fec6dce3e6dc5c",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "refresh",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 5,
+        "mpDelta": 0,
+        "emitted": 5,
+        "events": 0,
+        "listenerDeliveries": 0,
+        "starts": 0,
+        "startCalls": 0,
+        "schedulerCalls": 0,
+        "ready": true,
+        "totalSteps": 0,
+        "injected": true,
+        "escaped": true,
+        "unexpectedError": null,
+        "resultReleased": false,
+        "resourceOutcome": "committed",
+        "logs": [
+          "[Sam4Xpml21] committed presentation failed: Error: R7_POST_ACCEPT_refresh"
+        ]
+      }
+    },
+    {
+      "id": "rethrow-accepted-notification",
+      "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+      "sourceAfter": "b89ce2f91d2fe28d56231f8a968544ab2cc1716dcd53a9a5a888b0d03426e133",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "event",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 5,
+        "mpDelta": 0,
+        "emitted": 5,
+        "events": 1,
+        "listenerDeliveries": 0,
+        "starts": 0,
+        "startCalls": 0,
+        "schedulerCalls": 0,
+        "ready": true,
+        "totalSteps": 0,
+        "injected": true,
+        "escaped": true,
+        "unexpectedError": null,
+        "resultReleased": false,
+        "resourceOutcome": "committed",
+        "logs": [
+          "[WeaponSkill] accepted notification failed: Error: R7_POST_ACCEPT_event"
+        ]
+      }
+    },
+    {
+      "id": "rethrow-accepted-effect-preparation",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+      "sourceAfter": "1b990b17968ae7a1bf02939d49a6df0cb9e9f69a12d5dd1f48d6a1d6573376c4",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "effect",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 5,
+        "stock": {
+          "packs": 0,
+          "submissions": 0
+        },
+        "mp": 50,
+        "emitted": 5,
+        "events": 1,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 0,
+        "startCalls": 0,
+        "scheduled": 0,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": true,
+          "totalSteps": 0,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "injected": true,
+        "escaped": true,
+        "unexpectedError": null,
+        "resultReleased": false,
+        "refreshMp": false,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": [
+          "[WeaponSkillInput] accepted cooldown effect failed: Error: R7_ADJACENT_effect"
+        ]
+      }
+    },
+    {
+      "id": "inventory-unknown-is-not-accepted",
+      "file": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as",
+      "sourceBefore": "07013a65cf945773b132b20b7e47d338bc017b1d8aa6a5be5a9d44b4bb3fc171",
+      "sourceAfter": "1a63f31160ece906c3204216ac9642a91589feac7f4991671e7de423b5879309",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "inventory-unknown-after",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "mp": 50,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "emitted": 0,
+        "events": 1,
+        "starts": 1,
+        "startCalls": 1,
+        "ready": false,
+        "released": true,
+        "escaped": false,
+        "injected": true,
+        "unexpectedError": null,
+        "receipt": {
+          "resourceCommitted": false,
+          "resourceOutcome": "unknown",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": false,
+          "plannedRounds": 0,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "exception"
+        },
+        "attemptCleared": true,
+        "logs": [
+          "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-after"
+        ]
+      }
+    },
+    {
+      "id": "atomic-contract-cannot-be-changed-after-callback",
+      "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+      "sourceAfter": "0ab293cbfe2f5bdc39dad95ee2f44bed337aa89a529ec832a2766623e043cf34",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "inventory-unknown-atomic",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "mp": 50,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "emitted": 0,
+        "events": 1,
+        "starts": 1,
+        "startCalls": 1,
+        "ready": false,
+        "released": true,
+        "escaped": false,
+        "injected": true,
+        "unexpectedError": null,
+        "receipt": {
+          "resourceCommitted": false,
+          "resourceOutcome": "unknown",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": false,
+          "plannedRounds": 0,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "exception"
+        },
+        "attemptCleared": true,
+        "logs": [
+          "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-atomic"
+        ]
+      }
+    },
+    {
+      "id": "unconditional-finally-cooldown-is-rejected",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+      "sourceAfter": "1f4e3ec1c02de0b3efafe7733a7faffc0f9d4e0ab89b41daf9e45ac22b29d693",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "inventory-unknown-after",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "mp": 50,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "emitted": 0,
+        "events": 0,
+        "starts": 1,
+        "startCalls": 1,
+        "ready": false,
+        "released": false,
+        "escaped": false,
+        "injected": true,
+        "unexpectedError": null,
+        "receipt": {
+          "resourceCommitted": false,
+          "resourceOutcome": "unknown",
+          "mpCommitted": false,
+          "actorRetiredAfterResource": false,
+          "plannedRounds": 0,
+          "emittedRounds": 0,
+          "rounds": 0,
+          "terminal": true,
+          "reason": "exception"
+        },
+        "attemptCleared": true,
+        "logs": [
+          "[Sam4Xpml21] cast aborted after fault; committed=false Error: R7_RESOURCE_inventory-unknown-after"
+        ]
+      }
+    },
+    {
+      "id": "successor-attempt-cleanup-is-rejected",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+      "sourceAfter": "2f7bac181cf1e2eee4efc8addd10e6fecd74c792fcfe8e78ed8ce55d4ebf78b9",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "incarnation-attempt",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "mp": 91,
+        "emitted": 0,
+        "events": 0,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 1,
+        "startCalls": 1,
+        "scheduled": 1,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": false,
+          "totalSteps": 91,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "injected": false,
+        "escaped": false,
+        "unexpectedError": null,
+        "resultReleased": true,
+        "refreshMp": false,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": []
+      }
+    },
+    {
+      "id": "successor-owner-is-not-old-release",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+      "sourceAfter": "738361537bc2f164df5c61a7fbe7f5350476a91bdf94d66aea0d03b87a55e3a1",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "incarnation-held",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "mp": 91,
+        "emitted": 0,
+        "events": 0,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 0,
+        "startCalls": 0,
+        "scheduled": 0,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": true,
+          "totalSteps": 0,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "injected": false,
+        "escaped": false,
+        "unexpectedError": null,
+        "resultReleased": true,
+        "refreshMp": true,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": []
+      }
+    },
+    {
+      "id": "successor-notification-is-rejected",
+      "file": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "sourceBefore": "8966999923bc9618092bca0344c983d83603a63fbb503507fc1bb1cc543bdf14",
+      "sourceAfter": "0a7a490e9fd7c3c83481549396ecfd1a77bddbe40aa14608b46b7b54e9a8011d",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "incarnation",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 4,
+        "stock": {
+          "packs": 0,
+          "submissions": 1
+        },
+        "mp": 91,
+        "emitted": 0,
+        "events": 1,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 1,
+        "startCalls": 1,
+        "scheduled": 1,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": false,
+          "totalSteps": 91,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "injected": false,
+        "escaped": false,
+        "unexpectedError": null,
+        "resultReleased": true,
+        "refreshMp": false,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": []
+      }
+    },
+    {
+      "id": "start-callback-registration-is-required",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+      "sourceAfter": "c0a538b31b3865483166aced4ccb7c55c296102e63220859454b23c72d9aad78",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "renderer-start",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 5,
+        "stock": {
+          "packs": 0,
+          "submissions": 0
+        },
+        "mp": 50,
+        "emitted": 5,
+        "events": 1,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 1,
+        "startCalls": 1,
+        "scheduled": 0,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": false,
+          "totalSteps": 91,
+          "currentStep": 0,
+          "progressPercent": 0,
+          "animationFrame": 1
+        },
+        "injected": true,
+        "escaped": false,
+        "unexpectedError": null,
+        "resultReleased": true,
+        "refreshMp": true,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": [
+          "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-start"
+        ]
+      }
+    },
+    {
+      "id": "advance-callback-registration-is-required",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+      "sourceAfter": "61ff2caa56fbfc41047d6ff648553bccb0409950860458b1dc56b769de926d8b",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "kind": "renderer-advance",
+        "source": "candidate",
+        "parameters": {
+          "role": "fixed fault fixture",
+          "capacity": 5,
+          "mpCost": 0,
+          "cooldownMs": 3000
+        },
+        "ammo": 5,
+        "stock": {
+          "packs": 0,
+          "submissions": 0
+        },
+        "mp": 50,
+        "emitted": 5,
+        "events": 1,
+        "successorEvents": 0,
+        "successorEffects": 0,
+        "starts": 1,
+        "startCalls": 1,
+        "scheduled": 0,
+        "snapshot": {
+          "key": "weapon:shared",
+          "ready": false,
+          "totalSteps": 91,
+          "currentStep": 1,
+          "progressPercent": 1,
+          "animationFrame": 2
+        },
+        "injected": true,
+        "escaped": false,
+        "unexpectedError": null,
+        "resultReleased": true,
+        "refreshMp": true,
+        "successorAttemptPreserved": false,
+        "resourceOutcome": "committed",
+        "logs": [
+          "[ManualCooldownService] optional projection failed: Error: R7_ADJACENT_renderer-advance"
+        ]
+      }
+    },
+    {
+      "id": "projection-escape-starves-real-shared-wheel",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+      "sourceAfter": "7259e35a940c11541a16cff707ef1b8f108117e300e9da2141a5cffb0fba2e00",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "phase": "projection-method",
+        "driver": "tick",
+        "started": true,
+        "injected": 1,
+        "completed": 1,
+        "errors": [
+          0
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "sentinels": [],
+            "slotLength": 2,
+            "ready": false,
+            "currentStep": 1
+          },
+          {
+            "frame": 1,
+            "sentinels": [
+              1
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 2,
+            "sentinels": [
+              1,
+              2
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 3,
+            "sentinels": [
+              1,
+              2,
+              3
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 4,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 5,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 128,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        ],
+        "sentinels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        "slotsRemaining": 0,
+        "ready": true,
+        "bindingPreserved": true,
+        "replacementCalls": 0,
+        "unbindAttempts": 0,
+        "logs": [
+          "[ManualCooldownService] optional projection failed: Error: R7_SHARED_WHEEL_projection-method"
+        ]
+      }
+    },
+    {
+      "id": "completion-escape-starves-real-shared-wheel",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+      "sourceAfter": "92b36ca829b5b11ebbb73b9c80c6f9a476d24e1b12b111e9cdaf23636a530215",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "phase": "taurus-completion",
+        "driver": "tickAt",
+        "started": true,
+        "injected": 1,
+        "completed": 0,
+        "errors": [
+          0
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "sentinels": [],
+            "slotLength": 2,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 1,
+            "sentinels": [
+              1
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 2,
+            "sentinels": [
+              1,
+              2
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 3,
+            "sentinels": [
+              1,
+              2,
+              3
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 4,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 5,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          },
+          {
+            "frame": 128,
+            "sentinels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              0
+            ],
+            "slotLength": 0,
+            "ready": true,
+            "currentStep": 0
+          }
+        ],
+        "sentinels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        "slotsRemaining": 0,
+        "ready": true,
+        "bindingPreserved": true,
+        "replacementCalls": 0,
+        "unbindAttempts": 1,
+        "taurusActive": null,
+        "taurusDropRate": 2,
+        "logs": [
+          "[ManualCooldownService] completion callback failed: Error: R7_SHARED_WHEEL_taurus-completion"
+        ]
+      }
+    },
+    {
+      "id": "completion-not-cleared-is-rejected",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "sourceBefore": "290597ca9245036aa187c16f81850170582ba77f7cc9726f288e49f3f09aa527",
+      "sourceAfter": "e6a349473fe2c5bd481fd3919e5f6f4182b4a010ce6f7e3f1f7a6bf42471022d",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "completionCalls": 2,
+        "ready": true
+      }
+    },
+    {
+      "id": "live-mutated-descriptor-is-not-fallback",
+      "file": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as",
+      "sourceBefore": "51cfa1481f0d77c404a498fb658a92df6a247658968d80726617298d60cd21e8",
+      "sourceAfter": "7b5ac486179bbdea0c68fb8fc50a18ad2b97df80a51e01331134deeb5d6f0f06",
+      "classification": "INTENTIONAL_MUTATION_EXPECTED_REJECTION",
+      "detected": true,
+      "observed": {
+        "originalDuration": 3000,
+        "duration": 99999,
+        "starts": 1
+      }
+    }
+  ],
+  "evidence": "actual AS2 methods; real CooldownWheel tick/tickAt and production timer bridge with whole-turn delivery; explicit MovieClip/inventory/projectile and other timer ports",
+  "nativeExecuted": false
+}

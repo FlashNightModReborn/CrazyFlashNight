@@ -58,7 +58,17 @@ export function buildWeaponSummaryConsumerCorpus(repositoryRoot: string) {
     counts: { ledgerProfiles: ledger.records.length, production: production.length,
       fractionalContract: fractionalContract.length },
     parity: { projectionMismatchCount: parity.summary.projectionMismatchCount,
-      balanceCheckMismatchCount: parity.summary.balanceCheckMismatchCount },
+      balanceCheckMismatchCount: parity.summary.balanceCheckMismatchCount,
+      // Keep source occurrence order, including duplicate names and data_* forms.
+      // These are the producer's independently compared rows, not a new oracle.
+      differences: parity.rows.filter(row => !row.equal || !row.balanceCheckEqual).map(row => ({
+        itemName: row.itemName, profileKey: row.profileKey, sourceFile: row.sourceFile,
+        itemOrdinal: row.itemOrdinal, occurrence: row.occurrence, auditRef: row.auditRef,
+        categories: [...(!row.equal ? ["as2-tool-projection"] : []),
+          ...(!row.balanceCheckEqual ? ["as2-balance-check"] : [])],
+        expected: row.as2Model, actual: { tool: row.tool, balanceCheck: row.balanceCheck },
+        ledger: DEFAULT_WEAPON_BALANCE_AUDIT_LEDGER
+      })) },
     production, fractionalContract,
     limitations: ["Contract-only confirmed summaries do not promote unresolved ledger records.",
       "The AS2 source model is not execution of AVM1 or a deployed SWF."]
@@ -68,7 +78,8 @@ export function buildWeaponSummaryConsumerCorpus(repositoryRoot: string) {
 export type WeaponSummaryConsumerCorpus = ReturnType<typeof buildWeaponSummaryConsumerCorpus>;
 
 /** Load production public consumers, not validator reimplementations. */
-export function checkWeaponSummaryConsumers(repositoryRoot: string, corpus: WeaponSummaryConsumerCorpus) {
+export function checkWeaponSummaryConsumers(repositoryRoot: string, corpus: WeaponSummaryConsumerCorpus,
+  corpusOutput?: string) {
   const require = createRequire(import.meta.url);
   const testEntry = fileURLToPath(new URL("../../../../../tools/test-balance-summary-consumers.js", import.meta.url));
   const { createConsumerProbes, assertSample, runContractChecks } = require(testEntry);
@@ -82,7 +93,13 @@ export function checkWeaponSummaryConsumers(repositoryRoot: string, corpus: Weap
   try { boundaries = runContractChecks(probes); }
   catch (error) { failures.push(error instanceof Error ? error.message : String(error)); }
   if (corpus.parity.projectionMismatchCount || corpus.parity.balanceCheckMismatchCount) {
-    failures.push(`producer parity mismatch: ${JSON.stringify(corpus.parity)}`);
+    const first = corpus.parity.differences?.[0];
+    const evidence = corpusOutput ? `${path.resolve(corpusOutput)}#/parity/differences/0`
+      : "in-memory corpus.parity.differences[0] (use --corpus-output to save evidence)";
+    failures.push(`producer parity mismatch: projection=${corpus.parity.projectionMismatchCount}, `
+      + `balanceCheck=${corpus.parity.balanceCheckMismatchCount}; `
+      + (first ? `first=${JSON.stringify(first)}; ` : "first=UNKNOWN (missing producer row); ")
+      + `evidence=${evidence}; rerun: node tools/run-balance-summary-compatibility.js`);
   }
   return { schema: "cf7.weapon-summary-consumers.v1", evidenceKind: corpus.evidenceKind,
     ...corpus.counts, consumers: probes.map((probe: {name: string}) => probe.name),

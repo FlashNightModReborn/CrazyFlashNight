@@ -1,0 +1,163 @@
+{
+  "suite": "issue541-sbc",
+  "mode": "candidate-only",
+  "history": {
+    "status": "SKIPPED_HISTORY",
+    "reason": "explicit shallow-checkout mode; historical comparisons require full-history run"
+  },
+  "assertions": 86,
+  "observations": [
+    {
+      "name": "Historical #462, restoration and frozen source-method contact comparisons",
+      "status": "SKIPPED_HISTORY",
+      "reason": "--candidate-only does not require historical Git objects"
+    },
+    {
+      "candidateContact": {
+        "label": "candidate",
+        "commit": "working-tree",
+        "first": 1800,
+        "second": 0,
+        "hits": 1,
+        "formalLedger": 1,
+        "legacyLedger": null,
+        "delayedBonus": []
+      },
+      "history": "SKIPPED_HISTORY"
+    },
+    {
+      "name": "Candidate production contact input settles once without a historical checkout",
+      "status": "PASS"
+    },
+    {
+      "name": "Current full-charge auto fire and target-specific pierce evolution survive retirement",
+      "status": "PASS"
+    },
+    {
+      "name": "One owner can stop without silencing another; pause resumes milliseconds as seconds",
+      "status": "PASS"
+    },
+    {
+      "name": "Old completion/unload, same-name replacement and missing linkage are fail-closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Controller cancellation, refused/throwing shot and pose rebuild keep one audio owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Landing loop pauses on stage hold and terminates before map/lifetime removal",
+      "status": "PASS"
+    },
+    {
+      "nativeFixtureSourceReplay": "PASS",
+      "actualAVM1Execution": "NOT_RUN"
+    },
+    {
+      "name": "Asynchronous native audio fixture executes against the declared Sound port",
+      "status": "PASS"
+    },
+    {
+      "name": "Native library runner loads the named artifact and closes both owner cases",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy solveHolster/applyMatrix source-method oracle",
+      "status": "SKIPPED_HISTORY",
+      "reason": "--candidate-only does not require historical Git objects"
+    },
+    {
+      "name": "Known author back-matrix fixture writes only at placement/pose edges",
+      "status": "PASS"
+    },
+    {
+      "name": "Independent negative controls kill missing stop, wrong time unit, late callback and ledger mutations",
+      "status": "PASS"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/Sam4SbcSoundVoice.as",
+      "bytes": 6198,
+      "sha256": "d351f68175c119cc66964d8ebc9417c3eba9e914ebb4bc2f8a7bcdedf7c172e3"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as",
+      "bytes": 28702,
+      "sha256": "6a0409779cd0986f56b7eb18d124a23442172e3747ddf9bff6eccdcf50faf8c9"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as",
+      "bytes": 12453,
+      "sha256": "ffdd3aac90ea2a9ef6c3c5d3b480db9a90e5139e59c250d1c0df96c3e04f58b3"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as",
+      "bytes": 2432,
+      "sha256": "a05fb64bf8d70128c8ebcb7d6127bcf933dde7d306788c0ba26da9ebbc6247dc"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+      "bytes": 39158,
+      "sha256": "afcf4ba3aeeefab86547eee4f77d68d293fda45bc5f8f877680cb184d624bbd5"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/audio/test/Sam4SbcAudioNativeTest.as",
+      "bytes": 4837,
+      "sha256": "dd63009dea26cd97cf6e1e077541c9c39242a550fc676dc2b2669c4af3426eef"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as",
+      "bytes": 14605,
+      "sha256": "b4d87c6957470ba1b80faa5a39aead83b716dae2457cb40d9bc41ac87776f10f"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+      "bytes": 17402,
+      "sha256": "e70c542e7fad35575d4a0d6ec86da8d25f8455ba23dbb1d5162e1bc8e56f7a9f"
+    },
+    {
+      "path": "scripts/run-sam4-sbc-audio-tests.ps1",
+      "bytes": 2294,
+      "sha256": "ad1147f32d263bacd96c5e4fb6e47235b00c57d0bb5db5bf62916df5dda89b26"
+    },
+    {
+      "path": "scripts/test-runners/sam4-sbc-audio/TestLoader.as.template",
+      "bytes": 306,
+      "sha256": "157d7171969c24a97902a0ee75addcc68dc75d9bba6f3f30b2fe134b48e7bd50"
+    },
+    {
+      "path": "tools/issue541/test-sbc.cjs",
+      "bytes": 20067,
+      "sha256": "c0b5f62cb14cf9d34214bcb89653e1949c497da03f5958813e6156589b037433"
+    },
+    {
+      "path": "tools/tests/issue462-sbc.cjs",
+      "bytes": 32245,
+      "sha256": "0fbed39ac5236fd1bfdb9e1d4c3125d928cebf784d2e560375f2368b3fcc974f"
+    },
+    {
+      "path": "tools/issue462/as2-runtime.cjs",
+      "bytes": 2724,
+      "sha256": "774b27ba3624352d77d420b6f9d0c4de9770d5a685b7632b801914309f88ddd0"
+    },
+    {
+      "path": "data/items/武器_长枪_发射器.xml",
+      "bytes": 54388,
+      "sha256": "a1553c3aa16ef74a4bf0df1ff79f1d9da8c27cdac98e14902a4a63861768389b"
+    }
+  ],
+  "evidence": "production AS2 source bodies plus declared native API ports",
+  "native": {
+    "cs6": "NOT_RUN",
+    "avm1": "NOT_RUN",
+    "audioLinkage": "NOT_RUN",
+    "audioListening": "NOT_RUN",
+    "posePixels": "NOT_RUN",
+    "frameTiming": "NOT_RUN"
+  },
+  "retainedEvolution": [
+    "7dec25f1acabc77ae7a2dad04075d83f9700a5bf",
+    "4fcea2e739deea510c0b1e81f1af8c3dae597ec5"
+  ]
+}

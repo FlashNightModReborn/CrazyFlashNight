@@ -365,3 +365,6 @@ org.flashNight.arki.component.Buff.PropertyContainer;
 org.flashNight.gesh.property.PropertyAccessor;
 org.flashNight.arki.component.Buff.StateInfo;
 org.flashNight.arki.component.Damage.CritResolver;
+org.flashNight.arki.render.Sam4DisplayLayer;
+org.flashNight.arki.render.Sam4SbcFlameVisual;
+org.flashNight.arki.audio.Sam4SbcSoundVoice;

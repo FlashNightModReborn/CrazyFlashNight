@@ -699,9 +699,13 @@ const firingOnly = pulse("full", tiny, 0);
 assert(firingOnly.every(r => r[5] === true), "same-line target fire remains visible with no incoming bullets");
 assert(firingOnly.every(r => r[2] === false), "target fire alone does not request an emergency dodge");
 const defs = install(flagsSrc, ["definitionKey", "copyForUnit"], { length: (s) => s.length });
+const storyRoot = { 主角函数: {}, 技能缓存: {}, gameworld: {}, 控制目标: "player" };
+const story = install(read(unit + "behavior/StoryHumanoidBehavior"),
+  ["isStoryEnemy", "usesProbability", "presetKey", "chance", "retreatExpired"], { _root: storyRoot });
 const live = vm.createContext({
-  _root: { 主角函数: {}, 技能缓存: {} },
-  org: { flashNight: { arki: { merc: { ArenaSkillCache: defs } } } },
+  _root: storyRoot,
+  org: { flashNight: { arki: { merc: { ArenaSkillCache: defs },
+    unit: { UnitAI: { behavior: { StoryHumanoidBehavior: story } } } } } },
 });
 for (const [a, b] of [
   ["var 技能点数查找表:Array", "//用于实现可控的伪随机生成"],
@@ -724,6 +728,187 @@ assert(u1.length > 0 && u1[0] !== u2[0] && Number.isNaN(u2[0].上次使用时间
 spawn({ 刀: true }, 0.12);
 spawn({ 手枪: true }, 0.11);
 assert.equal(Object.keys(live._root.技能缓存).length, 3);
+// 旧帧脚本和七人概率分支共享同一次用包判定。对照旧式有效血量与宿主的 HP 消耗接口。
+{
+  const rolls = [], uses = [], messages = [];
+  let win = true, safe = false;
+  const foe = { hp: 50, 防御力: 300 };
+  const api = {
+    resolveUnit: name => name === "player" ? foe : null, isAreaSafe: () => safe,
+    useHealPack: name => uses.push(name), toast: text => messages.push(text),
+    getFrame: () => 999,
+  };
+  const pack = install(read(unit + "combat/HealExecutor"), ["consume", "tryLegacyHeal", "evaluateHealNeed"], {
+    _root: { 成功率(n) { rolls.push(n); return win; } }, AIEnvironment: api, p: { healEagerness: 0.5 },
+    DamageResistanceHandler: { defenseDamageRatio: fn(cost, "defenseDamageRatio") },
+  });
+  const u = { _name: "wen", 名字: "文天", 血包数量: 3, 血包使用间隔: 240, 上次使用血包时间: 100,
+    血包恢复比例: 33, hp: 50, hp满血值: 100, 防御力: 0, 攻击目标: "player" };
+  pack.tryLegacyHeal(u, 340);
+  assert.equal(rolls.length, 0);
+  win = false;
+  pack.tryLegacyHeal(u, 341);
+  assert(Math.abs(rolls[0] - 63.78) < 1e-6);
+  assert.equal(u.上次使用血包时间, 100);
+  u.攻击目标 = "无";
+  pack.tryLegacyHeal(u, 350);
+  assert(Math.abs(rolls[1] - 5.658) < 1e-6);
+  win = true;
+  pack.tryLegacyHeal(u, 351);
+  pack.tryLegacyHeal(u, 352);
+  assert.deepEqual(uses, ["wen"]);
+  assert.equal(u.血包数量, 2);
+  assert.equal(u.上次使用血包时间, 351);
+  assert.equal(messages[0], "文天[50/100] 紧急治疗后还剩[2]个治疗包");
+  // 原有人格分支仍按技能锁与原来的治疗评分决定。
+  u.状态 = "技能";
+  pack.evaluateHealNeed({ self: u });
+  u.状态 = "兵器站立";
+  pack.evaluateHealNeed({ self: u });
+  assert.equal(uses.length, 1);
+  u.hp = 19;
+  pack.evaluateHealNeed({ self: u });
+  assert.equal(uses.length, 2);
+  assert.equal(u.血包数量, 1);
+  assert.equal(u.上次使用血包时间, 999);
+  console.log("PASS: legacy medkit chance, defense, cooldown, single consumption and independent Hero policy");
+}
+// 枚举真实目录及所有受保护的入口，独立于同名和素材。
+const registry = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../data/units/units.json"), "utf8"));
+const storyUnits = registry.filter(u => u.spritename.startsWith("主角-"));
+const sceneActor = row => ({ 单位键: row.key, 单位编号: row.id, 名字: row.name, _stageHumanoidKey: row.key,
+  _parent: storyRoot.gameworld, _name: "stageEnemy", 是否为敌人: true, 操控编号: -1, 等级: 30, hp: 12, 刀: row.data.melee });
+assert.deepEqual(storyUnits.map(sceneActor).filter(story.usesProbability).map(u => u.单位编号), [271,295,303,305,306,307,349]);
+// Story enemies only. Exercise the actual think/select methods with fixed timing and decision branches.
+{
+  function simulate(dx, dz, pick) {
+    const hero = { _name: "opponent", _x: dx, Z轴坐标: dz, hp: 100, 是否为敌人: false, _parent: storyRoot.gameworld };
+    const u = { ...sceneActor(registry.find(a => a.id === 307)), 思考标签: true, 状态: "兵器跑", 攻击模式: "兵器",
+      hp满血值: 100, 方向改变() {}, dispatcher: { publish(e, self, target) { self.攻击目标 = target ? target._name : "无"; } } };
+    const checks = [], choices = [], searches = [];
+    let frame, paused = false;
+    const data = { self: u, updateSelf() {}, updateTarget() { this.absdiff_x = this.diff_x = hero._x; this.absdiff_z = this.diff_z = hero.Z轴坐标; } };
+    const cpu = install(read(unit + "behavior/StoryHumanoidBehavior"),
+      ["isStoryEnemy", "usesProbability", "selectTarget", "chance", "think", "sleep_enter"], {
+        data, _root: storyRoot, MovieClip: x => x, nextAttack: -1, nextChase: -1, chaseReview: false, reconsider: true, resumeDecision: false,
+        AIEnvironment: { getFrame: () => frame, isAreaSafe: () => false, isPaused: () => paused },
+        TargetCacheManager: { findValidEnemyForAI() { searches.push(frame); return hero.hp > 0 ? hero : null; } },
+        MovementResolver: { clearInput(x) { x.动作A = x.动作B = false; }, applyBoundaryAwareMovement() {} },
+        rng: { randomInteger: (a, b) => b === 4 ? pick(frame) : b, successRate: () => false },
+        chooseWeapon() { choices.push(frame); }, HealExecutor: { tryLegacyHeal() { checks.push(frame); } }
+      });
+    return { u, hero, checks, choices, searches, cpu, data, step(f) { frame = f; cpu.think(); },
+      sleep(pause) { paused = pause; u.思考标签 = pause ? true : null; cpu.sleep_enter(); paused = false; u.思考标签 = true; } };
+  }
+  for (const [dx, dz] of [[320, 0], [100, 55]]) {
+    const chase = simulate(dx, dz, () => 0);
+    for (let f = 0; f <= 400; f += 4) chase.step(f);
+    assert.deepEqual(chase.checks, Array.from({ length: 41 }, (_, i) => Math.ceil(i * 10 / 4) * 4));
+    assert.deepEqual(chase.choices, chase.checks);
+    assert.deepEqual(chase.searches, chase.checks);
+    chase.hero._x = 70; chase.hero.Z轴坐标 = 0;
+    chase.step(404); assert(chase.u.动作A);
+    const quiet = simulate(dx, dz, () => 4);
+    for (let f = 0; f <= 400; f += 4) quiet.step(f);
+    assert.deepEqual(quiet.checks, [0]);
+    quiet.step(900); assert.equal(quiet.cpu.nextChase, 906);
+  }
+  const x = simulate(100, 0, f => f === 0 ? 0 : 4);
+  x.step(0); x.u.状态 = "兵器攻击";
+  for (let f = 4; f <= 244; f += 4) x.step(f);
+  assert(x.cpu.reconsider); assert.deepEqual(x.searches, [0]);
+  x.u.状态 = "兵器站立"; x.step(248); x.step(252);
+  x.sleep(true); x.step(256);
+  assert.deepEqual(x.checks, [0, 248]);
+  x.sleep(false); x.step(264); x.step(268);
+  x.hero.hp = 0; x.step(272); assert.equal(x.data.target, null);
+  x.hero.hp = 100; x.step(276); x.step(280);
+  x.u.状态 = "技能"; x.step(284); x.hero.hp = 0;
+  x.u.状态 = "兵器站立"; x.step(288);
+  x.hero.hp = 100; x.step(292); x.step(296);
+  assert.deepEqual(x.checks, [0, 248, 264, 276, 292]);
+  assert.deepEqual(x.checks, x.choices);
+  console.log("PASS: story pursuit X/Z, attack entry, combo, wake, pause and recontact coalescing");
+}
+const missingCannonData = fn(read(unit + "behavior/StoryHumanoidBehavior"), "missingCannonData");
+const cannonActor = row => ({ ...sceneActor(row), 长枪: row.data.primary });
+const wen = cannonActor(registry.find(u => u.id === 295));
+assert.deepEqual(storyUnits.map(cannonActor).filter(missingCannonData).map(u => u.单位编号), [295]);
+const magazine = { ...wen, 长枪属性数组: { 14: [99] }, 长枪射击次数: { [wen.长枪]: 0 } };
+assert(!missingCannonData(magazine));
+assert(missingCannonData({ ...magazine, 长枪射击次数: 0 }));
+assert(missingCannonData({ ...magazine, 长枪属性数组: [] }));
+assert(!missingCannonData({ ...wen, 刀: null }));
+assert(!missingCannonData({ ...wen, _stageHumanoidKey: undefined }));
+assert(!missingCannonData({ ...wen, 单位键: "彩蛋.文天.密林友军" }));
+// 从旧控制块入口执行到行走调用，防止文天的连招在第 1 帧被复位。
+const walkSource = fs.readFileSync(path.join(__dirname, "../scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as"), "utf8");
+const walkStart = walkSource.indexOf("function()", walkSource.indexOf("_root.主角函数.拳刀行走状态机 ="));
+const walkEnd = walkSource.indexOf("self.行走();", walkStart);
+assert(walkStart > 0 && walkEnd > walkStart);
+const walkTick = vm.runInContext("(" + walkSource.slice(walkStart, walkEnd).replace(":MovieClip", "") + "self.行走(); })", live);
+function countsWalk(overrides) {
+  let count = 0;
+  walkTick.call({ _parent: { ...wen, man: {}, 状态: "兵器攻击", 行走() { count++; }, ...overrides } });
+  return count;
+}
+assert.equal(countsWalk({}), 0);
+for (const other of [{ 状态: "兵器站立" }, { 状态: "兵器跑" }, { 操控编号: 0 }, { 是否为敌人: false },
+  { 单位键: "彩蛋.文天.密林友军" }, { _stageHumanoidKey: undefined }, { _arenaContext: {} }, sceneActor(registry.find(u => u.id === 305))]) {
+  assert.equal(countsWalk(other), 1);
+}
+// 运行真实拳刀入口到新普攻分派前。忙时连段不走这个入口，收招空档须等四帧时间轮。
+{
+  const hookEnd = walkSource.indexOf("if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.profileActive(self))", walkStart);
+  assert(hookEnd > walkEnd);
+  const route = vm.runInContext("(" + walkSource.slice(walkStart,hookEnd).replace(":MovieClip","") + "return true; } return false; })", live);
+  const actor = sceneActor(registry.find(u => u.id === 307));
+  let walks = 0;
+  const latch = install(read(unit+"behavior/StoryHumanoidBehavior"), ["holdBladeRestart"],
+    {data:{self:actor},resumeDecision:true,AIEnvironment:{getFrame:()=>1277}});
+  const step = patch => route.call({_parent:{...actor,兵种:"主角-男",状态:"兵器站立",攻击模式:"兵器",
+    动作A:true,man:{},按键控制攻击模式(){},行走(){walks++;},unitAI:{stateMachine:latch},...patch}});
+  for(const row of registry.filter(r => [305,306,307].includes(r.id))) assert.equal(step(sceneActor(row)),undefined);
+  assert.equal(walks,3);
+  for(const exempt of [{操控编号:0},{是否为敌人:false},{_arenaContext:{}},{NPC:true},{兵种:"主角-文天"},
+      {状态:"兵器攻击"},{状态:"空手站立"},{单位编号:308},{_stageHumanoidKey:undefined}]) assert.equal(step(exempt),true);
+  actor.__storyHealProbe={};
+  assert.equal(step({}),undefined);
+  assert.equal(actor.__storyHealProbe.heldSince,1277);
+  latch.resumeDecision=false;
+  assert.equal(step({}),true);
+  console.log("PASS: old blade input waits for action review only at story sword movement entry");
+}
+const example = sceneActor(registry.find(u => u.id === 271));
+for (const blocked of [{ 是否为敌人: false }, { _stageHumanoidKey: undefined }, { _stageHumanoidKey: "other" },
+  { 单位编号: 391 }, { NPC: true }, { 操控编号: 0 }, { _name: "player" }, { unitAIType: "None" },
+  { unitAIType: "Hero" }, { 是否为佣兵: true }, { 佣兵数据: {} }, { __mercArenaOpponent: true },
+  { _arenaRound: {} }, { _arenaCalibrationUnit: true }, { _arenaContext: {} }, { _parent: {} }]) {
+  const u = { ...example, ...blocked };
+  assert(!story.usesProbability(u) && story.presetKey(u) == null);
+}
+assert(!story.usesProbability({ ...example, _stageHumanoidKey: "", 单位键: undefined }));
+assert.equal(story.presetKey({ ...example, 等级: 50 }), null);
+assert.equal(story.chance(30, 50, true), 100);
+assert.equal(story.chance(30, 100, true), 60);
+assert.equal(story.chance(30, 100, false), 20);
+assert(!story.retreatExpired(example, 120, 119) && story.retreatExpired(example, 120, 120));
+assert(!story.retreatExpired({ ...example, 是否为佣兵: true }, 120, 2000));
+const presetLines = srcActor.split("\n").filter(l => l.startsWith('_root.技能缓存["尾上世莉架_'));
+assert.equal(presetLines.length, 18);
+vm.runInContext(presetLines.join("\n"), live);
+for (const level of [30, 40]) {
+  const first = spawn({ ...example, 等级: level }, 0);
+  assert.equal(first.length, 8);
+  assert.equal(first[7].技能名, "拔刀术");
+  first[0].上次使用时间 = 200;
+  const next = spawn({ ...example, 等级: level }, 0);
+  assert(Number.isNaN(next[0].上次使用时间) && next[0] !== first[0]);
+  assert.notDeepEqual(spawn({ ...example, 等级: level, 是否为敌人: false }, 0).map(s => s.技能名),
+    first.map(s => s.技能名));
+}
+console.log("PASS: story identity routing across " + storyUnits.length + " humanoids, two preset levels, independent cooldowns");
+
 console.log(
   "PASS: unmarked Hero, four pressure arms, cover fire, stale/unknown/control vetoes, cooldown isolation"
 );

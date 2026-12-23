@@ -19,6 +19,36 @@ node tools/test-firearm-lifecycle.js
 node tools/test-tooltip-input-projection.js
 ```
 
+After #541, the current candidate uses the formal unwrapped skill entry. A shallow
+checkout can run `--stage candidate` without any historical Git objects. The
+retirement assertion requires the old `CfxSalvoPatch.as` source to be absent and
+`CfxAncientBoot` to retain the independent turret entry. No candidate scenario
+loads a legacy wrapper by default.
+
+To reproduce the former compatibility experiment explicitly, add the frozen
+restoration checkpoint (never a local production copy):
+
+```bash
+node tools/test-context-control-lifecycle.js --stage candidate \
+  --historical-salvo-ref 18750bf6eb399d6aa5d4b982e82d984c2e31c8ec \
+  --out /tmp/cfn541-historical-context-comparator
+```
+
+These rows are labeled `candidate-with-historical-wrapper`; the receipt records
+the historical source hash and `historicalSalvoRef`. They compare compatibility
+and do not claim the wrapper is reachable in the candidate. The independent
+#541 q=1 / pose / resource differential and intentional mutations are in
+`tools/issue541/test-transactions.cjs`.
+
+The actual current XPML controller now requires the formal Factory shot receipt.
+Reinjecting the frozen wrapper swallows that receipt, so the real XPML five-shot
+assertion is deliberately **EXPECTED_FAIL**, tagged `historical-wrapper-negative`.
+The current default has 148 PASS + the three existing mutation EXPECTED_FAIL;
+the opt-in reinjection has 147 PASS + four EXPECTED_FAIL, with no unexpected
+failures. This extra negative case demonstrates an invalid reinjection into the
+current architecture; it is not a claim that the historical real version fired
+only one rocket. Its own frozen q=1 comparator still records five rockets.
+
 The entry also accepts `--repo /absolute/checkout`; it does not depend on the
 invocation working directory. `--stage baseline`, `minimal`, and `candidate`
 isolate the three routes. An unknown stage is an error. Node.js and a checkout
@@ -70,7 +100,8 @@ The chosen composition keeps capability lifetime in B and action lifetime in C.
   non-fallthrough, base-slot identity and read-only queries.
 - **E2:** real input service, intent mailbox and direct-release body; hold/rearm,
   pinned selection and release function, TTL/epoch/cancellation/mode/equipment
-  invalidation, global admission, higher-priority intent, and real CfxSalvo wrapper.
+  invalidation, global admission and higher-priority intent. The real historical
+  CfxSalvo wrapper is an explicitly requested comparator only.
 - **E3:** ordinary atomic/non-atomic resource and dirty-mark contracts; context
   isolation; both turret exits; D12 deferred cooldown and subweapon reload intent;
   dedicated gauntlet/chest/shoe/UnifiedType61 event consumers. The actual
@@ -91,9 +122,12 @@ The chosen composition keeps capability lifetime in B and action lifetime in C.
   four-entry bound, stable selection and registry identity, and reference cuts.
   Counts describe source-level plain-object operations, not AVM1 timings.
 
-The candidate also runs the real salvo wrapper over ordinary skills and both
+The candidate runs the formal unwrapped entry over ordinary skills and both
 turrets, a copied guided descriptor with the XPML21 controller, and synchronous
-exceptions including sender replacement. It uses the existing
+exceptions including a callback's own sender replacement. It asserts that the
+entry never installs a Sam4 sender wrapper. The optional historical comparator
+runs the same scenarios with the frozen wrapper and checks its former ownership
+rules explicitly. Both routes use the existing
 `tools/tests/issue462-xpml-a24.cjs` fixture for the five-shot schedule.
 Permission callbacks invalidate one input identity or admission condition at a time.
 An expired selection must fail before payment, events, and cooldown. After

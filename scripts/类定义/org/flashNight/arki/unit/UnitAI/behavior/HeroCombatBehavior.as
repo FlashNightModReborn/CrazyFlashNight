@@ -4,6 +4,7 @@ import org.flashNight.naki.RandomNumberEngine.*;
 import org.flashNight.arki.unit.UnitAI.core.BaseUnitBehavior;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule;
+import org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
 import org.flashNight.arki.unit.UnitAI.combat.ActionArbiter;
 import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
@@ -125,6 +126,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
             if (rt == null || !(rt.hp > 0) || rt._x == undefined) return true;
 
             var pp:Object = data.personality;
+            // 剧情敌人可能没有治疗来源。高压与低紧迫度均须有确定上限。
+            if (StoryHumanoidBehavior.retreatExpired(data.self, pp.retreatMaxDuration,
+                AIEnvironment.getFrame() - behavior._retreatMovement.getStartFrame())) return true;
             var exitUrg:Number = pp.retreatExitMinUrgency;
             if (isNaN(exitUrg)) exitUrg = 0.2;
 
@@ -388,6 +392,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
         // S6: 再入冷却
         var cooldown:Number = data.personality.retreatReentryCooldown;
         if (isNaN(cooldown) || cooldown <= 0) cooldown = 60;
+        if (StoryHumanoidBehavior.isStoryEnemy(data.self)) cooldown = Math.max(60, cooldown);
         data._retreatCooldownUntil = frame + cooldown;
 
         // 撤退刚结束时短暂禁止重进攻，避免脱身后一拍就瞬步斩/震地扑回去
@@ -397,6 +402,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
                 && data.arbiter.getRetreatUrgency() < 0.55) {
             reengageHold = Math.min(reengageHold, 8);
         }
+        if (StoryHumanoidBehavior.isStoryEnemy(data.self)) reengageHold = Math.min(reengageHold, 8);
         data._retreatReengageHoldUntil = frame + reengageHold;
 
         // S9: 撤退效果评估（结果导向：不管退出原因，看是否拉开了有效距离）

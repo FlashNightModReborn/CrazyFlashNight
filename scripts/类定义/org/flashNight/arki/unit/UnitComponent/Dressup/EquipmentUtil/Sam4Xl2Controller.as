@@ -20,12 +20,23 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
 
     public static function init(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
+        var binding:Object = ref.gunBinding;
+        if (ref.xl2Installed === true && ref.xl2Binding === binding && !ref.xl2Disposed) return;
+        if (ref.xl2Installed === true) dispose(ref);
+        ref.xl2Installed = true;
+        ref.xl2Binding = binding;
         ref.xl2Slot = ref.装备类型 || "长枪";
         ref.item = ref.inputItem;
         ref.xl2World = _root.gameworld.__worldDepthSpace;
         ref.xl2Clock = _root.server;
         ref.xl2Disposed = false;
         ref.hasDeathRay = param.hasDeathRay === true || param.hasDeathRay === "true";
+        if (ref.hasDeathRay) {
+            // 100 ms 脉冲对应 50 ms 光束，保留实际武器的射速增益与减速。
+            var factor:Number = Number(param.rayIntervalScale);
+            ref.rayIntervalScale = factor > 0 && isFinite(factor) ? factor : 0.5;
+            binding.intervalForShot = intervalForShot;
+        }
         ref.wasTransformKeyDown = ref.hasDeathRay && _root.按键输入检测(unit, _root.武器变形键);
         ref.rayHot = false;
         ref.raySoundAt = -1000;
@@ -37,18 +48,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         resetPulse(ref);
         GunLifecycleBinding.configureShot(ref, prepareShot, commitShot);
         ref.gunBinding.sam4RayVisualEpoch = {active:true};
-        var retirement:Function = retirementHandler(ref);
+        var retirement:Function = retirementHandler(ref, binding);
         GunLifecycleBinding.subscribe(ref, "death", retirement, ref);
         GunLifecycleBinding.subscribe(ref, "unload", retirement, ref);
-        ref.生命周期函数列表.push({动作:dispose, 额外参数:ref});
+        ref.生命周期函数列表.push({动作:retirement, 额外参数:ref});
     }
 
-    private static function retirementHandler(ref:Object):Function {
-        return function():Void { Sam4Xl2Controller.dispose(ref); };
+    private static function retirementHandler(ref:Object, binding:Object):Function {
+        return function():Void {
+            if (ref.xl2Binding === binding) Sam4Xl2Controller.dispose(ref);
+        };
     }
 
     public static function owns(ref:Object):Boolean {
-        return ref != null && !ref.xl2Disposed && GunLifecycleBinding.isLive(ref.gunBinding)
+        return ref != null && !ref.xl2Disposed && ref.xl2Binding === ref.gunBinding
+            && GunLifecycleBinding.isLive(ref.xl2Binding)
             && ref.xl2Clock === _root.server && ref.xl2World != null
             && ref.xl2World === _root.gameworld.__worldDepthSpace && ref.xl2World.isOpen();
     }
@@ -61,6 +75,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
 
     private static function deathRayActive(ref:Object):Boolean {
         return ref.hasDeathRay && ref.item.value.xl2DeathRayMode === true;
+    }
+
+    private static function intervalForShot(ref:Object, props:Object, interval:Number):Number {
+        if (props == null || props.子弹种类 !== PULSE || !owns(ref) || !deathRayActive(ref) || !active(ref)) return interval;
+        return interval * ref.rayIntervalScale;
     }
 
     private static function sampleKey(ref:Object, canSwitch:Boolean):Void {
@@ -155,11 +174,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
             var remaining:Number = WeaponAmmoRuntime.capacity(ref.自机, ref.xl2Slot) - Number(ref.item.value.shot);
             cost = Math.max(1, Math.min(2, remaining));
         } else shot.子弹威力 *= 1 + 0.35 * ref.heat;
-        return {props:shot, muzzle:endpoint, ray:ray, roundCost:cost};
+        return {props:shot, muzzle:endpoint, ray:ray, roundCost:cost, binding:ref.xl2Binding, committed:false};
     }
 
     public static function commitShot(ref:Object, shot:Object):Void {
-        if (!owns(ref)) return;
+        if (!owns(ref) || shot == null || shot.binding !== ref.xl2Binding || shot.committed === true) return;
+        shot.committed = true;
         var frame:Number = EnhancedCooldownWheel.nowGameFrame();
         if (shot.ray) {
             // The attempted dispatch gains local presentation authority only after creation.
@@ -256,10 +276,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         if (ref == null || ref.xl2Disposed) return;
         var live:Boolean = owns(ref);
         ref.xl2Disposed = true;
-        GunLifecycleBinding.retire(ref.gunBinding);
+        GunLifecycleBinding.retire(ref.xl2Binding);
         endRay(ref, false);
         releaseMuzzle(ref);
-        Sam4DeathRayVisual.retireSource(ref.gunBinding);
+        Sam4DeathRayVisual.retireSource(ref.xl2Binding);
         if (live) pose(ref, 1);
         resetPulse(ref);
     }

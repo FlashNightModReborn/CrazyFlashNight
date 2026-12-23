@@ -27,6 +27,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
 
     public static function init(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
+        // The same installed binding is idempotent. A replacement binding may
+        // reuse the reflector; retire its previous cast before publishing new fields.
+        if (ref.xpmlInstalled === true && ref.xpmlBinding === ref.gunBinding) return;
+        if (ref.xpmlInstalled === true) dispose(ref);
+        ref.xpmlInstalled = true;
+        ref.xpmlBinding = ref.gunBinding;
+        ref.xpmlInstallation = {};
         ref.xpmlSlot = ref.装备类型 || "长枪";
         if (ref.xpmlSlot == "长枪" && unit.__sam4Xpml21 != null && unit.__sam4Xpml21 !== ref) {
             dispose(unit.__sam4Xpml21);
@@ -38,17 +45,19 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         ref.xpmlDispatcher = unit.dispatcher;
         ref.salvo = null;
         ref.salvoPending = 0;
-        ref.salvoSeq = 0;
+        ref.salvoSeq = Number(ref.salvoSeq || 0) + 1;
         ref.salvoInProgress = false;
         if (ref.xpmlSlot == "长枪") unit.__sam4Xpml21 = ref;
-        ref.生命周期函数列表.push({动作:dispose, 额外参数:ref});
+        ref.生命周期函数列表.push({动作:disposeInstallation,
+            额外参数:{ref:ref, installation:ref.xpmlInstallation}});
         tick(ref);
     }
 
     private static function owns(ref:Object):Boolean {
         if (ref == null) return false;
         var unit:MovieClip = ref.自机;
-        return unit._parent != undefined && unit.__sam4Xpml21 === ref
+        return ref.xpmlInstalled === true && ref.xpmlBinding === ref.gunBinding
+            && unit._parent != undefined && unit.__sam4Xpml21 === ref
             && unit.长枪 === ref.item && unit.version === ref.版本号
             && unit.dispatcher === ref.xpmlDispatcher
             && (ref.gunBinding == null || GunLifecycleBinding.isLive(ref.gunBinding));
@@ -61,7 +70,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
             dispose(ref);
             return;
         }
-        if (ref.salvo != null && !validSalvo(ref, ref.salvo)) abortSalvo(ref);
+        if (ref.salvo != null && !validSalvo(ref, ref.salvo)) abortSalvo(ref, ref.salvo, "owner_lost");
         var cap:Number = WeaponAmmoRuntime.capacity(unit, slot);
         var reloading:Boolean = EquipmentFireIntent.isHeld(unit, slot) && !!unit.man.换弹标签;
         var animation:MovieClip = unit[slot + "_引用"].动画;
@@ -69,9 +78,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         if (animation && animation._currentframe != frame) animation.gotoAndStop(frame);
     }
 
+    private static function disposeInstallation(owner:Object):Void {
+        if (owner.ref.xpmlInstallation === owner.installation) dispose(owner.ref);
+    }
+
     public static function dispose(ref:Object):Void {
         if (ref == null) return;
-        abortSalvo(ref);
+        ref.xpmlInstalled = false;
+        abortSalvo(ref, ref.salvo, "disposed");
         if (ref.自机.__sam4Xpml21 === ref) delete ref.自机.__sam4Xpml21;
     }
 
@@ -117,8 +131,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         }
         var cast:Object = {world:StageReturnFlow.worldIdentity(_root.gameworld),
             template:_root.对象浅拷贝(template), targets:snapshots, index:0,
+            actorName:unit._name, actorVersion:unit.version,
+            actorDispatcher:unit.dispatcher, actorRegistry:unit.__gunLifecycleBindings,
             intervalFrames:SHOT_INTERVAL_MS / frameMs, wheel:wheel, task:null, seq:seq,
-            dispatcher:ref.xpmlDispatcher, cancel:createCancel(ref, seq)};
+            dispatcher:ref.xpmlDispatcher, cancel:createCancel(ref, seq),
+            receipt:{resourceCommitted:false, resourceOutcome:"not_attempted", mpCommitted:false,
+                actorRetiredAfterResource:false, plannedRounds:0, emittedRounds:0, rounds:0,
+                terminal:false, reason:"pending"}};
+        ref.lastSalvoReceipt = cast.receipt;
         ref.salvoSeq = seq;
         ref.salvo = cast;
         ref.salvoInProgress = true;
@@ -128,48 +148,93 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         try {
             var bus:EventBus = EventBus.getInstance();
             cast.bus = bus;
-            if (!bus.subscribe("SceneChanged", cast.cancel, cast)) { abortSalvo(ref); return false; }
+            if (!bus.subscribe("SceneChanged", cast.cancel, cast)) { abortSalvo(ref, cast, "registration_rejected"); return false; }
             if (!cast.dispatcher.subscribe("death", cast.cancel, cast)
-                    || !cast.dispatcher.subscribe("unload", cast.cancel, cast)) { abortSalvo(ref); return false; }
+                    || !cast.dispatcher.subscribe("unload", cast.cancel, cast)) { abortSalvo(ref, cast, "registration_rejected"); return false; }
             cast.task = wheel.addGameFrameTask(fireScheduledShot, nextDelay(cast), [ref, seq]);
-            if (cast.task == null) { abortSalvo(ref); return false; }
+            if (cast.task == null) { abortSalvo(ref, cast, "registration_rejected"); return false; }
+            // An inventory listener may throw after a real write. Until the API
+            // returns, its outcome is unknown; never label that as refunded.
+            cast.receipt.resourceOutcome = "unknown";
             var salvoCount:Number = commitAmmo(unit);
             if (!(salvoCount > 0)) {
-                abortSalvo(ref);
+                cast.receipt.resourceOutcome = "rejected";
+                abortSalvo(ref, cast, "resource_rejected");
+                if (!sameActor(ref, cast)) { cast.receipt.actorRetiredAfterResource = true; return false; }
                 return SkillResourceService.reject(unit, "item");
             }
             committed = true;
-            if (mpCost > 0) unit.mp -= mpCost;
-            cast.count = salvoCount;
-            ref.salvoPending = salvoCount;
-            if (!validSalvo(ref, cast) || !fireShot(ref, cast)) {
-                abortSalvo(ref);
+            cast.receipt.resourceCommitted = true;
+            cast.receipt.resourceOutcome = "committed";
+            cast.receipt.plannedRounds = salvoCount;
+            if (sameActor(ref, cast)) {
+                // Reentry can consume MP without changing the actor. Do not make
+                // that balance negative or borrow payment from a successor MC.
+                if (mpCost === 0 || (ResourceNumber.canPayMp(unit, mpCost) && unit.mp >= mpCost)) {
+                    if (mpCost > 0) unit.mp -= mpCost;
+                    cast.receipt.mpCommitted = true;
+                }
+            } else cast.receipt.actorRetiredAfterResource = true;
+            if (!validSalvo(ref, cast)) {
+                abortSalvo(ref, cast, "owner_lost");
+            } else if (!cast.receipt.mpCommitted) {
+                abortSalvo(ref, cast, "mp_changed_after_resource");
             } else {
-                completeShot(ref, cast);
+                // Inventory submission can synchronously replace this binding.
+                // Only this cast may publish the pending count on its reflector.
+                cast.count = salvoCount;
+                ref.salvoPending = salvoCount;
+                if (!fireShot(ref, cast)) abortSalvo(ref, cast, "emission_rejected");
+                else completeShot(ref, cast);
             }
         } catch (error) {
-            abortSalvo(ref);
+            if (!sameActor(ref, cast)) cast.receipt.actorRetiredAfterResource = true;
+            abortSalvo(ref, cast, "exception");
             trace("[Sam4Xpml21] cast aborted after fault; committed=" + committed + " " + error);
         }
-        if (committed && owns(ref)) {
-            tick(ref);
-            if (_root.控制目标 === unit._name && unit.攻击模式 == "长枪") {
-                var man:MovieClip = unit.man;
-                if (typeof man.刷新弹匣数显示 == "function") {
-                    man.剩余弹匣数 = ShootInitCore.resolveMagazineStock(unit, man.使用弹匣名称);
-                    man.刷新弹匣数显示();
+        if (committed && sameActor(ref, cast) && owns(ref)) {
+            // Acceptance is already final. Optional pose/HUD callbacks cannot
+            // turn a paid salvo into a false failure at the shared-CD caller.
+            try {
+                tick(ref);
+                if (sameActor(ref, cast) && owns(ref)
+                        && _root.控制目标 === unit._name && unit.攻击模式 == "长枪") {
+                    var man:MovieClip = unit.man;
+                    if (typeof man.刷新弹匣数显示 == "function") {
+                        var stock:Number = ShootInitCore.resolveMagazineStock(unit, man.使用弹匣名称);
+                        if (sameActor(ref, cast) && owns(ref)) {
+                            man.剩余弹匣数 = stock;
+                            man.刷新弹匣数显示();
+                        }
+                    }
+                    if (sameActor(ref, cast) && owns(ref)) {
+                        var remaining:Number = Math.max(0, WeaponAmmoRuntime.capacity(unit, "长枪") - Number(ref.item.value.shot));
+                        EquipmentFireIntent.publishMainLongGunUpdateBullet(unit.dispatcher, unit, "主手射击中", remaining);
+                    }
                 }
-                var remaining:Number = Math.max(0, WeaponAmmoRuntime.capacity(unit, "长枪") - Number(ref.item.value.shot));
-                EquipmentFireIntent.publishMainLongGunUpdateBullet(unit.dispatcher, unit, "主手射击中", remaining);
+            } catch (presentationError) {
+                cast.receipt.presentationError = String(presentationError);
+                trace("[Sam4Xpml21] committed presentation failed: " + presentationError);
             }
         }
+        // The atomic skill caller uses this Boolean for resource/CD acceptance.
+        // Actual emission is recorded separately; committed cancellation is not refunded.
         return committed;
     }
 
     private static function createCancel(ref:Object, seq:Number):Function {
         return function():Void {
-            if (ref.salvoSeq === seq) Sam4Xpml21Controller.abortSalvo(ref);
+            if (ref.salvoSeq === seq) Sam4Xpml21Controller.abortSalvo(ref, ref.salvo, "cancelled");
         };
+    }
+
+    /** Ordinary identities survive MC path aliases and same-ref installation changes. */
+    private static function sameActor(ref:Object, cast:Object):Boolean {
+        var unit:MovieClip = ref.自机;
+        return unit._parent != undefined && unit.version === cast.actorVersion
+            && unit.dispatcher === cast.actorDispatcher && unit.__gunLifecycleBindings === cast.actorRegistry
+            && cast.world === _root.gameworld.__stageReturnWorldIdentity
+            && _root.gameworld[cast.actorName] === unit;
     }
 
     private static function validSalvo(ref:Object, cast:Object):Boolean {
@@ -191,17 +256,19 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     private static function fireScheduledShot(ref:Object, seq:Number):Number {
         if (ref == null || Number(ref.salvoSeq) !== seq) return 0;
         var cast:Object = ref.salvo;
-        if (cast == null || !validSalvo(ref, cast)) { abortSalvo(ref); return 0; }
+        if (cast == null || !validSalvo(ref, cast)) { abortSalvo(ref, cast, "owner_lost"); return 0; }
+        // Synchronous resource listeners can dispatch frames before commit returns.
+        if (!(cast.count > 0)) return 1;
         // A pause acquired during this frame's event dispatch must also block
         // emission; the effective frame wheel itself stays frozen afterwards.
         if (_root.暂停 === true) return 1;
         try {
             if (!fireShot(ref, cast)) {
-                abortSalvo(ref); return 0;
+                abortSalvo(ref, cast, "emission_rejected"); return 0;
             }
             completeShot(ref, cast);
         } catch (error) {
-            abortSalvo(ref);
+            abortSalvo(ref, cast, "exception");
             trace("[Sam4Xpml21] scheduled shot aborted: " + error);
             return 0;
         }
@@ -212,18 +279,27 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         if (ref.salvo !== cast) return;
         cast.index++;
         ref.salvoPending = cast.count - cast.index;
-        if (!(ref.salvoPending > 0)) abortSalvo(ref);
+        if (!(ref.salvoPending > 0)) abortSalvo(ref, cast, "completed");
     }
 
     /** Exact task/dispatcher retirement. Captured objects cannot bind to a new scene. */
-    private static function abortSalvo(ref:Object):Void {
+    private static function abortSalvo(ref:Object, expected:Object, reason:String):Void {
         if (ref == null) return;
+        // Reentrant inventory/pose/sender code may already have installed a successor.
+        // Finishing the old stack never clears that successor's task or active lock.
+        if (expected != null && ref.salvo !== expected) {
+            expected.receipt.terminal = true;
+            expected.receipt.reason = reason || "cancelled";
+            return;
+        }
         var cast:Object = ref.salvo;
         ref.salvo = null;
         ref.salvoSeq = Number(ref.salvoSeq || 0) + 1;
         ref.salvoPending = 0;
         ref.salvoInProgress = false;
         if (cast == null) return;
+        cast.receipt.terminal = true;
+        cast.receipt.reason = reason || "cancelled";
         if (cast.task != null) cast.wheel.removeTask(cast.task);
         if (cast.bus != null) cast.bus.unsubscribe("SceneChanged", cast.cancel, cast);
         if (cast.dispatcher != null) {
@@ -336,6 +412,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         } else {
             prop.sam4BoundTarget = null;
         }
-        return _root.子弹区域shoot传递(prop) != null;
+        var receipt:Object = cast.receipt;
+        receipt.rounds = 0;
+        try { _root.子弹区域shoot传递(prop, receipt); }
+        finally {
+            // Factory increments before muzzle/audio. Keep already-created rounds
+            // even when those later callbacks throw; no return-value guess/double count.
+            if (receipt.rounds > 0) receipt.emittedRounds += receipt.rounds;
+        }
+        return receipt.rounds > 0;
     }
 }

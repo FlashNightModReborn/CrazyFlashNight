@@ -1,0 +1,66 @@
+{
+  "schema": "cfn541-r7-freeze.v1",
+  "workorder": "CFN-541-SAM4-PRO-R7",
+  "workorderUrl": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7979608693",
+  "claimUrl": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7979792680",
+  "main": {
+    "sha": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+    "tree": "ca729865c9f7dca905b95cae95a2f61c7da23d4f"
+  },
+  "pr550": {
+    "sha": "2a1f5239c930559e7883c95ef30dea3ab518cbc0",
+    "tree": "c8bd8eb1d77339fa380903a39987aece52794b65",
+    "branch": "codex/cfn-541-sam4-behavior-20261223"
+  },
+  "commonR0Baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "overlapAtPickup": {
+    "mainPathCount": 162,
+    "candidatePathCount": 148,
+    "paths": []
+  },
+  "integration": {
+    "commit": "aa68c9e4764379352f8b111c78094ba16caed4da",
+    "tree": "74b3e27a5b6edccae0db92f33b9d6177771da5b5",
+    "result": "clean non-replacing merge; parents original PR and current main"
+  },
+  "adjacentFixtureRepair": {
+    "commit": "54b45347606b585e9a7cf4094f73035e134c4e81",
+    "path": "tools/cfn-396/test-focused-source.js",
+    "change": "load actual HuofengRules dependency; no gameplay modification"
+  },
+  "ownership": {
+    "localRoot": "/workspace/scratch/1cac154316c5/source",
+    "additionalWorktrees": 0,
+    "otherCiOwner": "#552",
+    "noWrites": [
+      "shared AS2 executor",
+      "global contribution guidance",
+      "other workflows",
+      "turret architecture",
+      "production SWF"
+    ]
+  },
+  "recoveredR0Evidence": [
+    {
+      "file": "CFN-541-Cloud-Evidence-20261223.zip",
+      "bytes": 26795499,
+      "sha256": "239e955a85f0a3fba8b7f1d80b49a90983311eb3bdeaa9f2e2a36447a9247816"
+    },
+    {
+      "file": "CFN-541-Delivery-Receipt-20261223.json",
+      "bytes": 21368,
+      "sha256": "2e66a7d5b2fad6d5e047262124cf1e512be7b2d24341156062eadf5b0b778f25"
+    }
+  ],
+  "native": "NOT_RUN",
+  "lateMainIntegration": {
+    "main": "54d39a1547b590f166e3ea0f9e5d521064959379",
+    "tree": "86eb89a49e9bbfdcf4b9fe4ab1acbe8e09b539ee",
+    "changedSincePickup": [
+      "data/shops/npcs/Lady.json"
+    ],
+    "overlap": [],
+    "commit": "b6e2f195c77d3f74a68f9cc009b5897a3aeb950e",
+    "candidateTreeBeforeR7Edits": "079706c661311d707a5b35515760fec80cbfdf7d"
+  }
+}

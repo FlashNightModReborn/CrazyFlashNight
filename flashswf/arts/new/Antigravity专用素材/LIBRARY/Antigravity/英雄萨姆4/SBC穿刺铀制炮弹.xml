@@ -22,7 +22,7 @@ this.球体.gotoAndStop(1);
 var chargeStage:Number = this.samChargeStage;
 if (chargeStage != 2 && chargeStage != 3) chargeStage = 1;
 this.烈焰层.gotoAndStop(chargeStage);
-this.sam4BallRadius = 21.999435424804688;
+this.sam4BallRadius = 74.5;
 ]]></script>
               </Actionscript>
               <elements/>
@@ -95,7 +95,7 @@ Z轴攻击范围 = 240;
               <elements>
                 <DOMSymbolInstance libraryItemName="Antigravity/英雄萨姆4/组件/子弹碰撞框" name="area">
                   <matrix>
-                    <Matrix a="40" d="40"/>
+                    <Matrix a="136" d="136"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

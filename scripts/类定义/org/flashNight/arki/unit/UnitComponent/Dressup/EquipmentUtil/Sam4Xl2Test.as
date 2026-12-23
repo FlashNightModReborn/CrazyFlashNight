@@ -123,19 +123,46 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         creationAllowed=true;check(fire(a)&&a.item.value.shot==3,"same-frame failed candidate can retry once");
         Sam4Xl2Controller.dispose(a.ref);
     }
+    private static function testEmissionFaults():Void {
+        for (var created:Number=0; created<2; created++) {
+            var a:Object=actor("长枪","长枪",false);
+            var sender:Function=_root.子弹区域shoot传递;
+            var fault:Object={test:"sender", created:created};
+            var before:Number=shots.length;
+            _root.子弹区域shoot传递=function(props:Object, receipt:Object):Void {
+                if (created == 1) Sam4Xl2Test.capture(props, receipt);
+                throw fault;
+            };
+            var caught:Object=null;
+            try { fire(a); } catch (error) { caught=error; }
+            check(caught === fault, "sender preserves original exception identity");
+            check(a.item.value.shot == created && shots.length == before + created,
+                "zero/created exception pays exactly the observed creation");
+            _root.子弹区域shoot传递=sender;
+            if (created == 1) {
+                check(!fire(a), "created fault retains committed cadence");
+                tick(3);
+            }
+            check(fire(a) && a.item.value.shot == created + 1,
+                "zero failure retries or next committed cadence recovers without double payment");
+            Sam4Xl2Controller.dispose(a.ref);
+        }
+    }
     private static function testRayCadenceAndVoice():Void {
         var a:Object=actor("长枪","长枪",true);shots=[];sounds=[];
         var start:Number=_root.server.gameFrame;
         for(var i:Number=0;i<=30;i++){fire(a);if(i<30)tick(1);}
-        check(shots.length==11&&a.item.value.shot==22,"100ms standard rate and max-two-round cost");
-        for(i=0;i<shots.length;i++)check(shots[i].frame==start+i*3,"Never-Early death ray frame "+i);
+        check(shots.length==21&&a.item.value.shot==42,"50ms ray: 20 intervals, 21 commits including both endpoints");
+        check(shots[0].prop.发射间隔毫秒==50 && shots[0].prop.发射计划帧数==2 && shots[1].prop.发射计划帧数==1,
+            "fractional timer commits 2 then 1, no extra same-frame ray");
+        for(i=0;i<shots.length;i++)check(shots[i].frame==start+Math.ceil(i*1.5),"Never-Early death ray frame "+i);
         check(shots[0].prop.子弹威力==400&&shots[0].prop.子弹散射度==0&&shots[0].prop.霰弹值==1,"ray payload preserves established power and single ray");
         check(sounds.length==3&&sounds[0]=="Laser_DeathRay_Start.wav"&&sounds[1]=="Laser_DeathRay_Loop.wav","start and loop are successful-commit effects");
         trace("[XL2 pose] current="+a.man._currentframe+" total="+a.man._totalframes+" requested="+a.man.testStoppedAt
             +" slot="+a.ref.xl2Slot+" moving="+a.u.standardShotMoving+" state="+a.u.状态+" reload="+a.man.换弹标签);
         check(a.ref.poseMan===a.man&&a.man.testPlaying===false,"standing body pose owned while firing");
         check(a.man._totalframes==2 && a.man._currentframe==2 && a.man.testStoppedAt==2,
-            "eleventh standing pulse reaches the second authored frame");
+            "twenty-first standing ray reaches the second authored frame");
         tick(5);check(sounds.length==4&&sounds[3]=="Laser_Cooldown.wav"&&a.man.testPlaying,"one tail releases current body");
         tick(10);check(sounds.length==4,"tail cannot repeat while idle");
         a.item.value.shot=999;check(fire(a)&&a.item.value.shot==1000,"last single round cannot overdraw");
@@ -178,7 +205,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         draw(a,100,b);draw(a,600,b);draw(a,300,b);
         var visual:Object=Sam4DeathRayVisual;var state:Object=visual.state;var rec:Object=state.pool[0];
         check(Sam4DeathRayVisual.getStats().active==1&&near(rec.len,600),"multi-target segments merge by exact attack identity");
-        check(state.layer.getDepth()>=1024&&state.layer.getDepth()<4095,"formal Ground lease owns gun occlusion layer");
+        check(state.layer.getDepth()>=1048200&&state.layer.getDepth()<=1048299,"formal Overlay lease owns restored foreground readability layer");
         var c:Object=actor("长枪","长枪",true);draw(c,500);
         var d:Object=actor("长枪","长枪",true);var blocked:Object=ray(d);
         check(!Sam4DeathRayVisual.trySpawn(blocked,0,0,500,0)&&blocked.sam4RayNative===true,"cold-frame build budget falls back explicitly");
@@ -262,7 +289,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
             DepthManager.instance=new DepthManager(world,undefined,undefined,undefined,space);
             config=new TeslaRayConfig();config.vfxStyle="prism";config.primaryColor=0x39FF14;
             config.secondaryColor=0xD8FFD8;config.thickness=5;config.visualDuration=8;config.fadeOutDuration=3;
-            testTransaction();testRayCadenceAndVoice();testDirectionsAndPause();testVisualBudgetAndIdentity();testPersistentVisualOwnership();testSameNameActorAndStaleDisposer();
+            testTransaction();testEmissionFaults();testRayCadenceAndVoice();testDirectionsAndPause();testVisualBudgetAndIdentity();testPersistentVisualOwnership();testSameNameActorAndStaleDisposer();
         } catch(error) { check(false,"unexpected native exception: "+error); }
         finally {
             for(i=0;i<refs.length;i++)Sam4Xl2Controller.dispose(refs[i]);

@@ -186,7 +186,14 @@ var StageSelectFocus = (function() {
             content.appendChild(enemies);
             data.enemies.forEach(function(enemy){
                 var node=iconToken(enemy.name,'enemy');enemies.appendChild(node);
-                EnemyPortraits.mount(node,node.querySelector('img'),{portraitRef:enemy.portraitRef,consumer:'stage-select'});
+                var img=node.querySelector('img');
+                if (enemy.actor) {
+                    node.setAttribute('data-unit-key',enemy.unitKey);
+                    node.setAttribute('data-portrait-ref',enemy.portraitRef);
+                    MercPortraits.mount(node,img,enemy.actor,{unitSprite:enemy.portraitRef,variant:'card',size:112});
+                } else {
+                    EnemyPortraits.mount(node,img,{portraitRef:enemy.portraitRef,consumer:'stage-select'});
+                }
             });
             if(!data.enemies.length)enemies.textContent='暂无可公开的常规敌人资料。';
             var note=document.createElement('p'); note.className='stage-focus-muted'; note.textContent='不同难度与关内事件可能带来变化。'; content.appendChild(note);

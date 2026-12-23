@@ -1,0 +1,76 @@
+{
+  "schema": "cfn541-freeze.v1",
+  "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
+  "tree": "4dce0df9b2f36ca5355e6ea0d7c62342269c5a84",
+  "branch": "codex/cfn-541-sam4-behavior-20261223",
+  "versions": {
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "node": "v24.24.0",
+    "git": "git version 2.56.1",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "native": "NOT_RUN",
+  "inputs": {
+    "tools/asloader-modules.json": {
+      "blob": "35ff8a1225c85ac0b85a41b358c6336008ed7e85",
+      "sha256": "18b991bbd0ed792175293466e1a19f430992ceef71586a0c5f943c626c54ef96"
+    },
+    "scripts/asLoaderModuleRoots/boot.as": {
+      "blob": "185381409f696ae5f8c6027b8cc2d6b594e79496",
+      "sha256": "23bd2563354442ec31f700f0f4ac785947f853b09088e0c6b70b7a3c4875341c"
+    },
+    "docs/issue-462/behavior-decisions.json": {
+      "blob": "9f7806ed9b8c15c85077659aad12020e90592dbe",
+      "sha256": "f7c8d146e647012ddbc64b6031b632a042635e6d781bdebbe4b52981e707530f"
+    },
+    "docs/issue-462/publication-closure.json": {
+      "blob": "0feae5944ac376bdf8ddd441561b25715cba151d",
+      "sha256": "1f2aea2dbf28210954b771363c0b3a6198c15aa73ca6226d7600374f2894924f"
+    },
+    "data/items/bullets_cases.xml": {
+      "blob": "595b0a339aa90357527f0aa6e9d33bf3c34f738a",
+      "sha256": "7c976b8f253f7f4effb8373f813aa1aa10242b8573006ef8974ef00a2354eb01"
+    },
+    "scripts/类定义/CfxBoot.as": {
+      "blob": "7309baf7d8f814fe5a6dd7288570d75b546c65cb",
+      "sha256": "c2dcc77fa1eff954af2e7ef65ed87ae670f54f7fff28253c8737a9f966aae564"
+    },
+    "scripts/类定义/CfxAncientBoot.as": {
+      "blob": "544b84a1ca4bb933cf89cdad9fdf448d650bfc92",
+      "sha256": "636b63ace757bba6d257f9192e935025e0524d433427e0bdbd7829af9cdc9ab2"
+    },
+    "scripts/类定义/CfxSbcPatch.as": {
+      "blob": "559516eaa6b8c6aa3d1302f3b78477fa52ca716a",
+      "sha256": "6f4b38150fb50b8b53c4ffe47cb9f7310eace41349eb6f54deab445ae2c732e6"
+    },
+    "scripts/类定义/CfxBeamLightningPatch.as": {
+      "blob": "28be8eec6eea98742be9ccadb37663f989c70bcd",
+      "sha256": "63502ae363e220f45aeabd7105c77a6046ac8fe87fa2dcb300e4cffa0bb08e43"
+    },
+    "scripts/类定义/CfxSbcDiag.as": {
+      "blob": "6cdd9c06d1b757f9608d1631976bef27018cf694",
+      "sha256": "c7c5571fb5b9ed8237b8a76cd778862b36b4f3ce408a23c69a3939aacd6b77b1"
+    },
+    "scripts/类定义/CfxAncientTurretPatch.as": {
+      "blob": "7884597d53687bd1240e39440a52080ebbb5e3a1",
+      "sha256": "60cfdbaaa1b908e0e650f3c443bcd63cc2db510200a0fb9eb976e8f7a59e887b"
+    },
+    "scripts/类定义/CfxRocketTrailPatch.as": {
+      "blob": "28d63892530aed616d8000ef18c524a316f2c09c",
+      "sha256": "00b948d293a9535e07b1a6513605258695491cf5e4d20cf2eefbbc4873027a04"
+    },
+    "scripts/类定义/CfxA24Patch.as": {
+      "blob": "873e7a4cbbb98dc5d84ea11ff29e418c6ead07d0",
+      "sha256": "14db5d5340d790af6ea2f658d08644faf7cf994036450628aa09948c427ec402"
+    },
+    "scripts/类定义/CfxSalvoPatch.as": {
+      "blob": "7a20590022c9e80e16c5432304e1d7ffe0862056",
+      "sha256": "4542aa7436c24933bc8778b180a2cf83f27a30c56c00bc08eef428190aeab048"
+    },
+    "scripts/类定义/CfxXl2Patch.as": {
+      "blob": "9630af5fe6c162914b6c3a96cec1cdf0c9ae3f52",
+      "sha256": "7e4208440361df5156bee24df3f03d25fcf2d991c665ea30aaf9f0992be65694"
+    }
+  },
+  "priorExposure": "Root full-workorder fetch expanded details before root preregistration; separate no-context agent preregistered independently before code/priors. See R0-independent.md; no claim of root blinding."
+}

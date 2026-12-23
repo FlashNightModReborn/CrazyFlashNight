@@ -283,6 +283,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var cadence:Object = ShootCore.getCadence(core, params);
         if (!ShootCore.prepareCadence(core, cadence, attackMode, shootSpeed, effectiveInterval)) return false;
+        try {
 
         var controlTarget:Object = root.控制目标;
 
@@ -417,6 +418,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         // 移除现有射击任务
         ShootCore.removeStoredTask(core, config.taskName);
         return reportAccepted === true && fired;
+        } catch (error) {
+            // Also cover pose/pre-fire callbacks after the lane was claimed.
+            // A fire core that already committed creation made this lane idle;
+            // finishCadence cannot discard that accepted phase a second time.
+            try { ShootCore.finishCadence(core, cadence, false); }
+            catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
+            throw error;
+        }
     }
 
     public static function continuousShootAs(core:Object, context:Object, effectiveInterval:Number, reportAccepted:Boolean):Boolean {
@@ -447,6 +456,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var cadence:Object = ShootCore.getCadence(core, params);
         if (!ShootCore.prepareCadence(core, cadence, weaponType, interval, effectiveInterval)) return false;
+        try {
         ShootCore.setLaneRecoil(core, config.taskName, false);
 
         var offset:Number = 0;
@@ -543,6 +553,11 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         ShootCore.removeStoredTask(core, config.taskName);
         if (context.recoilPolicy == "aggregate") ShootCore.updateAggregateRecoil(core);
         return reportAccepted === true && fired;
+        } catch (error) {
+            try { ShootCore.finishCadence(core, cadence, false); }
+            catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
+            throw error;
+        }
     }
 
     /**
@@ -914,6 +929,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var count:Number = sameWeapon ? lane.count + 1 : 1;
         if (provider != null) value = provider.evaluate(core, weaponType, base, now, count);
+        // 同一通道可以切槽。仅当前槽位的绑定能调整本次标准发射，借用动作保留自身节拍。
+        // 先报价，再统一处理增益、分数帧和失败回滚，不安装另一个计时器。
+        var slots:Object = core.__gunShotBindings;
+        var binding:Object = slots == null ? null : slots[weaponType];
+        if (binding != null && binding.intervalForShot != null && binding.item === weapon
+                && binding.active && lane.context == null && core.man != null) {
+            value = binding.intervalForShot(binding.ref, core.man[lane.params.shootBulletAttrKey], value);
+        }
         if (typeof value != "number" || (value-value) != 0 || !(value > 0) || !(base > 0)) return false;
         var stamp:Number = effective > 0 ? value * (effective / base) : value;
         var tap:Number = stamp;

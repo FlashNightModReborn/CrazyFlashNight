@@ -1,0 +1,51 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="远古炮台/枪-长枪-王国毁灭者" itemID="6b541100-0000000b" linkageExportForAS="true" linkageIdentifier="枪-长枪-王国毁灭者" linkageExportInFirstFrame="true">
+     <timeline>
+          <DOMTimeline name="枪-长枪-王国毁灭者">
+               <layers>
+                    <DOMLayer name="Script Layer" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <Actionscript>
+                                        <script>stop();
+</script>
+                                   </Actionscript>
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 2" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="远古炮台/王国毁灭者-枪口" name="枪口位置" centerPoint3DX="189.6" centerPoint3DY="-72.95">
+                                             <matrix>
+                                                  <Matrix tx="189.6" ty="-72.95" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 3" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="远古炮台/王国毁灭者-动画" name="动画" centerPoint3DX="395.85" centerPoint3DY="169.55">
+                                             <matrix>
+                                                  <Matrix tx="-347.15" ty="-205.95" a="0.3633880615234375" d="0.3633880615234375" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timeline>
+</DOMSymbolItem>

@@ -11,6 +11,13 @@
 
     var browserWindow = typeof window !== 'undefined' ? window : {};
     var MANIFEST_URL = browserWindow.CF7_DRESSUP_MANIFEST_URL || 'assets/dressup/manifest.json';
+    // 仅处理明确传入兵种素材的头像。主控和同名佣兵继续使用实际穿戴。
+    var PROFILE_ROOT = browserWindow.CF7_PROFILE_ROOT || 'assets/settlement-portraits/';
+    function standingProfile(sprite) {
+        if (sprite === '主角-尾上世莉架') return PROFILE_ROOT + 'serika.png';
+        if (sprite === '主角-文天') return PROFILE_ROOT + 'wentian.png';
+        return '';
+    }
     var BODY_FIT_FIELDS = [
         '身体', '上臂', '左下臂', '右下臂', '左手', '右手',
         '屁股', '左大腿', '右大腿', '小腿', '脚',
@@ -676,6 +683,24 @@
             return !wasConnected || connected;
         }
 
+        var profile = standingProfile(options.unitSprite);
+        if (profile) {
+            // 先离屏解码，避免宿主复用时旧请求回写。失败时保留角色占位符。
+            return new Promise(function(resolve) {
+                var asset = new Image();
+                asset.onload = function() {
+                    if (!isAlive()) { resolve(null); return; }
+                    markReady(container, img, profile);
+                    container.setAttribute('data-merc-portrait-source', 'profile');
+                    resolve({source: 'profile', key: options.unitSprite});
+                };
+                asset.onerror = function() {
+                    if (isAlive()) markFallback(container, img);
+                    resolve(null);
+                };
+                asset.src = profile;
+            });
+        }
         return loadManifest().then(function(manifest) {
             if (!isAlive()) return null;
             var equipment = equipmentFromMerc(merc);
@@ -814,6 +839,7 @@
         loadManifest: loadManifest,
         buildState: buildState,
         mount: mount,
+        standingProfile: standingProfile,
         create: create,
         renderDataUrl: renderDataUrl,
         renderStateDataUrl: renderStateDataUrl,

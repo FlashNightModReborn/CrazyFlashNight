@@ -1106,18 +1106,22 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         m.使用弹匣名称="测试弹匣";m.剩余弹匣数=10;
         m.gotoAndPlay=function(label:String):Void {this.lastLabel=label;};
         m.gotoAndStop=function(label:String):Void {this.lastLabel=label;};
-        if(ready){
-            var g:MovieClip=m.createEmptyMovieClip("枪",1);
-            g=g.createEmptyMovieClip("枪",1);
-            g=g.createEmptyMovieClip("装扮",1);
-            var muzzle:MovieClip=g.createEmptyMovieClip("枪口位置",1);
-            muzzle._x=7;muzzle._y=9;
-        }
+        if(ready) installDeferredMuzzle(m);
         return m;
     }
 
-    private static function deferredUnit():MovieClip {
+    private static function installDeferredMuzzle(m:MovieClip):Void {
+        var g:MovieClip=m.createEmptyMovieClip("枪",1);
+        g=g.createEmptyMovieClip("枪",1);
+        g=g.createEmptyMovieClip("装扮",1);
+        var muzzle:MovieClip=g.createEmptyMovieClip("枪口位置",1);
+        muzzle._x=7;muzzle._y=9;
+    }
+
+    private static function deferredUnit(persistent:Boolean):MovieClip {
         var u:MovieClip=unit(8,0);
+        // 由 goto 交付测试上身的用例不依赖宿主是否导入真实枪身。动态容器另走显式的挂载夹具。
+        u.__gunRigUnavailable=(persistent !== true);
         u.hp=1000;u.mp=500;u.移动射击=true;u.动作A=false;u.动作B=true;
         u.兵种="主角-男";u.状态="长枪跑";u.__stateGotoLabel="长枪跑";
         u.方向="右";u.Z轴坐标=0;u.enableShoot=true;u.__deferredShots=0;
@@ -1226,6 +1230,13 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         check(state.pendingFire===second && u.__deferredShots==0 && wheel.getActiveTaskCount()==1,
             "late old action cannot run or cancel the new action in the same state");
         deferredReadyMan(u,true);tickDeferred(2);
+        if(state.pendingFire!=undefined || u.__deferredShots!=1) {
+            trace("[AMMO_READY] pending="+state.pendingFire+" retries="+state.pendingFire.retries
+                +" tasks="+wheel.getActiveTaskCount()+" mode="+u.状态+" input="+u.动作B
+                +" frame="+_root.server.gameFrame+" man="+u.man+" ready="+u.man.射击许可标签
+                +" muzzle="+u.man.枪.枪.装扮.枪口位置+" token="+u.__persistentGunToken
+                +" clock="+ShootCore.getCadence(u,ShootCore.subweaponParams).manualDue);
+        }
         check(state.pendingFire==undefined && u.__deferredShots==1,
             "the current pending action commits once when its current muzzle becomes ready");
         assertNumber(2,LongGunSubWeaponCore.getLoadedCount(u),"successful deferred shot consumes one loaded round");
@@ -1341,7 +1352,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         ShootCore.cleanup(u);
 
         // 原生时间轴在 goto 时交付枪口。动态上身随后才 attach，两个交接点分别覆盖。
-        u=deferredUnit();u.__gunRigUnavailable=true;u.__deferredReadyOnGoto=true;
+        u=deferredUnit();u.__deferredReadyOnGoto=true;
         check(LongGunSubWeaponCore.requestShoot(u),"synchronously ready pose handoff remains accepted");
         check(u.状态=="长枪行走" && u.长枪副武器状态.pendingFire==undefined
             && u.__capturedDeferred==undefined && u.__deferredShots==1,
@@ -1349,9 +1360,9 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         ShootCore.cleanup(u);
 
         // goto 留下的旧 man 没有枪口。仅在新容器交付时提供一个起始即就绪的测试装扮。
-        u=deferredUnit();
+        u=deferredUnit(true);
         RoutingRuntime.setAttachMovieAdapterForTest({attachMovie:function(parent,linkage:String,name:String,depth:Number,init:Object):MovieClip {
-            var man:MovieClip=WeaponAmmoRuntimeTest.deferredReadyMan(parent,true);
+            var man:MovieClip=WeaponAmmoRuntimeTest.deferredReadyMan(parent,!parent.__deferredWaitForMuzzle);
             for (var key:String in init) man[key]=init[key];
             return man;
         }});
@@ -1361,6 +1372,23 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
                 && u.__persistentGunToken!=null && u.man.__gunPoseToken===u.__persistentGunToken
                 && u.长枪副武器状态.pendingFire==undefined && u.__capturedDeferred==undefined && u.__deferredShots==1,
                 "synchronous persistent handoff fires exactly once on the newly attached man with no pending action");
+            ShootCore.cleanup(u);
+
+            // 保留原来的上身与令牌，只让枪口迟到。触发和扣费仍经真实时间轮与副武器入口。
+            u=deferredUnit(true);u.__deferredWaitForMuzzle=true;
+            check(LongGunSubWeaponCore.requestShoot(u) && u.长枪副武器状态.pendingFire!=null
+                && u.__persistentGunToken!=null && u.__deferredShots==0,
+                "persistent pose waits for the missing muzzle without a speculative shot");
+            var waiting:MovieClip=u.man;
+            var delivery:Object=u.__capturedDeferred;
+            installDeferredMuzzle(waiting);tickDeferred(2);
+            check(u.man===waiting && waiting.__gunPoseToken===u.__persistentGunToken
+                && u.长枪副武器状态.pendingFire==undefined && u.__deferredShots==1
+                && LongGunSubWeaponCore.getLoadedCount(u)==2 && u.mp==483 && packs==9,
+                "the live persistent muzzle fires exactly once on delivery and pays all three costs");
+            deliverDeferred(delivery);
+            check(u.__deferredShots==1 && u.mp==483 && packs==9,
+                "persistent muzzle ignores a repeated callback after payment");
         } finally {
             RoutingRuntime.clearAttachMovieAdapterForTest();
             ShootCore.cleanup(u);

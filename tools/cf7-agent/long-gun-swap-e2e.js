@@ -9,8 +9,9 @@ const {setTimeout: delay} = require('node:timers/promises');
 const {assertAgentSlot} = require('./player-save-guard');
 const {createMcpServer} = require('./harness-mcp');
 
+const sbcBox = require('../sam4-weapons-assets/assembly.json').bullets.cannonball.hitbox;
 const guns = [
-  {name:'SBC 大炮', asset:'SBC穿刺铀制炮弹', width:40, height:40, hold:32},
+  {name:'SBC 大炮', asset:'SBC穿刺铀制炮弹', width:sbcBox[2]-sbcBox[0], height:sbcBox[3]-sbcBox[1], hold:32},
   {name:'A-24 毁灭者', asset:'毁灭者穿刺榴弹', width:32, height:9, hold:5}
 ];
 

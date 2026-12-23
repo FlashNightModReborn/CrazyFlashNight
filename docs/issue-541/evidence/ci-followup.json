@@ -1,0 +1,85 @@
+{
+  "schema": "cfn541-ci-followup.v1",
+  "initialRun": {
+    "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/51118573835",
+    "headSha": "92ebd8ca6091fb5eb54c51657d97d3fec911f8c4",
+    "checkoutMergeSha": "90aa0b501cbb49d9f71e55777329c65d590b2644",
+    "status": "failure",
+    "passed": 11,
+    "failed": 1,
+    "inheritedPassed": 24,
+    "inheritedFailed": 1,
+    "failedTest": "tools/issue462/test-closure.py",
+    "exitCode": 124,
+    "seconds": 180.0987,
+    "failureLog": "TIMEOUT: 180 seconds",
+    "newSourceClosureSeconds": 9.798,
+    "newPublicationNegativeControlsSeconds": 61.193,
+    "productionScan": {
+      "as": 1767,
+      "xflXml": 84561,
+      "config": 733
+    }
+  },
+  "cause": "The inherited closure gate ran the complete quarantine consumer scan before most cheap manifest assertions. Its twenty probes repeated the full-checkout scan until the 180-second child timeout.",
+  "change": {
+    "path": "tools/issue462/check-closure.py",
+    "description": "Move the identical six-line quarantine block after all inherited manifest/production assertions and before the final PASS output.",
+    "assertionsRemoved": 0,
+    "timeoutChanged": false,
+    "scanScopeChanged": false,
+    "resultCacheAdded": false
+  },
+  "localReplay": {
+    "scope": "local sparse checkout targeted replay; not a new GitHub CI result",
+    "results": [
+      {
+        "name": "issue462-check-closure",
+        "command": [
+          "python3",
+          "tools/issue462/check-closure.py"
+        ],
+        "exitCode": 0,
+        "seconds": 4.4501,
+        "checks": 79,
+        "accepted": 0,
+        "rejected": 0,
+        "log": "issue462-check-closure-followup.log",
+        "logSha256": "7b0510c3970c590b237f13029d9068df8ea828674bd72041be2163bd6f8ab1fe"
+      },
+      {
+        "name": "issue462-test-closure",
+        "command": [
+          "python3",
+          "tools/issue462/test-closure.py"
+        ],
+        "exitCode": 0,
+        "seconds": 4.5531,
+        "checks": 20,
+        "accepted": 1,
+        "rejected": 19,
+        "log": "issue462-test-closure-followup.log",
+        "logSha256": "8036a23adea5404c5f00da2844d471401930b7f07559bf869ae8aea1eea5cef4"
+      }
+    ],
+    "inputs": {
+      "tools/issue462/check-closure.py": "128eb18990942a5a800580eb5f7576c9ec442fb0dc94f1b78aec37399c2e2634",
+      "tools/issue462/test-closure.py": "4c7f742258a633525b1b26a79e857dfb6f97d73f67ae5019840b8adcca0cccf6",
+      "tools/issue541/source-closure.py": "89e104d9f14c2d8bec13dbee5e53bff37df91dbae63fc341a411a3bd38243266"
+    }
+  },
+  "archive": {
+    "directory": "delivery/validation outside the repository checkout",
+    "originalZip": "ci-51118573835-original.zip",
+    "artifactId": 17573872023,
+    "artifactBytes": 94777,
+    "artifactSha256": "5cfe3fef89f71bbfed76b92e8bd958dd44b575e398b4301b06992cf877fc8440",
+    "jobLog": "ci-51118573835-job.log",
+    "failureLog": "ci-51118573835-inherited-timeout.log",
+    "summary": "ci-51118573835-summary.json",
+    "inheritedSummary": "ci-51118573835-inherited-summary.json"
+  },
+  "newGitHubCiStatus": "NOT_RUN_BY_THIS_FOLLOWUP",
+  "native": "NOT_RUN",
+  "releaseAllowed": false
+}

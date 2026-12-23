@@ -305,6 +305,145 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal(before + 2, sent.Count);
         }
 
+        [Fact]
+        public void BloodProgression_OnlyHighestUnlockedTierGrantsBloodVictory()
+        {
+            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
+            int[] thresholds = { 0, 2, 5, 10, 20 };
+            for (int index = 0; index < thresholds.Length; index++)
+            {
+                int expectedTier = index + 1;
+                ArenaAuthoritySession session = catalog.CreateSession(
+                    28, Array.Empty<string>(), (minimum, maximum) => maximum, thresholds[index]);
+                Assert.Equal(expectedTier, session.HighestUnlockedBloodTier);
+                JObject snapshot = session.ToSnapshot();
+                Assert.Equal(expectedTier, snapshot.Value<int>("bloodHighestUnlockedTier"));
+
+                foreach (ArenaAuthorityCard card in session.Cards.Where(c => c.Mode == "standard"))
+                {
+                    int cardTier = (card.Index + 1) / 2;
+                    Assert.Equal(cardTier, card.ProgressTier);
+                    bool expectedGrant = cardTier == expectedTier;
+                    Assert.Equal(expectedGrant, session.GrantsBloodVictory(card));
+                    JObject cardSnapshot = snapshot["cards"].OfType<JObject>()
+                        .Single(item => item.Value<string>("id").EndsWith(":" + card.Id, StringComparison.Ordinal));
+                    Assert.Equal(cardTier, cardSnapshot.Value<int>("progressTier"));
+                    Assert.Equal(expectedGrant, cardSnapshot.Value<bool>("grantsBloodWin"));
+                }
+
+                foreach (ArenaAuthorityCard card in session.Cards.Where(c => c.Mode == "fallen" || c.Mode == "escalation"))
+                {
+                    Assert.False(session.GrantsBloodVictory(card));
+                }
+            }
+
+            // 5 wins => highest unlocked tier is 3. Low-level player's hidden cards (< tier 3) do not grant blood wins;
+            // mid-level player's hidden cards (>= tier 3) do grant blood wins.
+            ArenaAuthoritySession lowLevelAtFive = catalog.CreateSession(
+                1, Array.Empty<string>(), (minimum, maximum) => maximum, 5);
+            Assert.Equal(3, lowLevelAtFive.HighestUnlockedBloodTier);
+            Assert.All(lowLevelAtFive.Cards.Where(c => c.Mode == "hidden"), c =>
+            {
+                Assert.True(lowLevelAtFive.IsBloodCardUnlocked(c));
+                Assert.True(c.ProgressTier < 3);
+                Assert.False(lowLevelAtFive.GrantsBloodVictory(c));
+            });
+
+            ArenaAuthoritySession midLevelAtFive = catalog.CreateSession(
+                28, Array.Empty<string>(), (minimum, maximum) => maximum, 5);
+            Assert.Equal(3, midLevelAtFive.HighestUnlockedBloodTier);
+            Assert.All(midLevelAtFive.Cards.Where(c => c.Mode == "hidden"), c =>
+            {
+                Assert.True(midLevelAtFive.IsBloodCardUnlocked(c));
+                Assert.True(c.ProgressTier >= 3);
+                Assert.True(midLevelAtFive.GrantsBloodVictory(c));
+            });
+
+            // Wire check: enter carries authoritative bloodEligible and rejects client forgery.
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "blood.zero", Array.Empty<string>(), 0);
+            var zeroCards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>().ToArray();
+            foreach (int rank in new[] { 1, 2 })
+            {
+                JObject card = zeroCards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == rank);
+                JObject preview = ReadyPreview(task, sent, posted, card, 1);
+                task.HandleWebRequest("enter", Enter(card, preview, "zero-enter-" + rank));
+                JObject wire = ParseWire(sent[^1]);
+                Assert.True(wire.Value<bool>("bloodEligible"));
+                FinishEnter(task, wire);
+            }
+
+            EstablishSnapshot(task, sent, "blood.two", Array.Empty<string>(), 2);
+            var twoCards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>().ToArray();
+            foreach (int rank in new[] { 1, 2 })
+            {
+                JObject card = twoCards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == rank);
+                JObject preview = ReadyPreview(task, sent, posted, card, 1);
+                int before = sent.Count;
+                JObject forged = Enter(card, preview, "forged-blood-" + rank);
+                forged["bloodEligible"] = true;
+                task.HandleWebRequest("enter", forged);
+                Assert.Equal(before, sent.Count);
+                Assert.Equal("automatic_roster_override", posted[^1].Value<string>("error"));
+
+                task.HandleWebRequest("enter", Enter(card, preview, "two-low-" + rank));
+                JObject wire = ParseWire(sent[^1]);
+                Assert.False(wire.Value<bool>("bloodEligible"));
+                FinishEnter(task, wire);
+            }
+            foreach (int rank in new[] { 3, 4 })
+            {
+                JObject card = twoCards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == rank);
+                JObject preview = ReadyPreview(task, sent, posted, card, 1);
+                task.HandleWebRequest("enter", Enter(card, preview, "two-high-" + rank));
+                JObject wire = ParseWire(sent[^1]);
+                Assert.True(wire.Value<bool>("bloodEligible"));
+                FinishEnter(task, wire);
+            }
+
+            EstablishSnapshot(task, sent, "blood.ten", Array.Empty<string>(), 10);
+            var tenCards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>().ToArray();
+            JObject tenLow = tenCards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == 6);
+            JObject tenLowPreview = ReadyPreview(task, sent, posted, tenLow, 1);
+            task.HandleWebRequest("enter", Enter(tenLow, tenLowPreview, "ten-low-6"));
+            JObject tenLowWire = ParseWire(sent[^1]);
+            Assert.False(tenLowWire.Value<bool>("bloodEligible"));
+            FinishEnter(task, tenLowWire);
+
+            JObject tenHigh = tenCards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == 7);
+            JObject tenHighPreview = ReadyPreview(task, sent, posted, tenHigh, 1);
+            task.HandleWebRequest("enter", Enter(tenHigh, tenHighPreview, "ten-high-7"));
+            JObject tenHighWire = ParseWire(sent[^1]);
+            Assert.True(tenHighWire.Value<bool>("bloodEligible"));
+            FinishEnter(task, tenHighWire);
+
+            JObject fallen = tenCards.First(x => x.Value<string>("mode") == "fallen");
+            JObject fallenPreview = ReadyPreview(task, sent, posted, fallen, 1);
+            task.HandleWebRequest("enter", Enter(fallen, fallenPreview, "fallen-enter"));
+            JObject fallenWire = ParseWire(sent[^1]);
+            Assert.False(fallenWire.Value<bool>("bloodEligible"));
+            FinishEnter(task, fallenWire);
+
+            JObject escalation = tenCards.First(x => x.Value<string>("mode") == "escalation");
+            JObject escPreview = ReadyPreview(task, sent, posted, escalation, 1);
+            task.HandleWebRequest("enter", Enter(escalation, escPreview, "esc-enter"));
+            JObject escWire = ParseWire(sent[^1]);
+            Assert.False(escWire.Value<bool>("bloodEligible"));
+            FinishEnter(task, escWire);
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "custom-pve-blood",
+                ["mode"] = "custom_pve",
+                ["roster"] = new JArray(new JObject { ["type"] = "兵种3", ["level"] = 1 })
+            });
+            JObject customWire = ParseWire(sent[^1]);
+            Assert.False(customWire.Value<bool>("bloodEligible"));
+            FinishEnter(task, customWire);
+        }
+
         private static ArenaTask NewTask(List<string> sent, List<JObject> posted)
         { var task = new ArenaTask(() => true, sent.Add, ArenaAuthorityCatalog.Load(FindProjectRoot())); task.SetPostToWeb(json => posted.Add(JObject.Parse(json))); return task; }
         private static JObject Enter(JObject card, JObject preview, string callId) => new JObject { ["callId"] = callId,

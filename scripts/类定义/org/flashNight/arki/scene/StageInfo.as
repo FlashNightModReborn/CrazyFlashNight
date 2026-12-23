@@ -153,6 +153,11 @@ class org.flashNight.arki.scene.StageInfo {
         for (var i:Number = 0; i < enemyGroupData.length; i++){
             var enemyInfo = enemyGroupData[i];
             enemyInfo.Attribute = parseEnemyAttribute(enemyInfo);
+            // 只标记关卡解析出来的副本。斗兽、召唤、佣兵直接使用兵种库，不继承此来源。
+            var actor:Object = enemyInfo.Attribute;
+            if (String(actor.兵种名).indexOf("主角-") == 0) {
+                actor._stageHumanoidKey = actor.单位键 != null ? actor.单位键 : "";
+            }
             // 旧式参数串只在加载边界解析一次，容量满额重试不再 clone/split。
             if (typeof enemyInfo.Parameters === "string") {
                 var normalizedParameters:Object = {};

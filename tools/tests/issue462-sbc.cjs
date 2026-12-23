@@ -10,17 +10,46 @@ const {performance}=require('node:perf_hooks');
 const {eraseTypes}=require('../cf6-soldier-assets/offline/as2-source');
 const path=require('node:path');
 const {ROOT,createRuntime}=require('../issue462/as2-runtime.cjs');
-const {flashClip}=require('./issue462-xpml-a24.cjs');
+const {flashClip:baseFlashClip,itemData}=require('./issue462-xpml-a24.cjs');
+// Native attachment is an explicit port; it proves calls/ownership, not symbol resolution.
+function flashClip(parent,name){
+ const clip=baseFlashClip(parent,name);
+ clip.stop=function(){this.playing=false;};
+ clip.play=function(){this.playing=true;};
+ clip.createEmptyMovieClip=function(childName,depth){const child=flashClip(this,childName);child.depth=depth;return child;};
+ clip.attachMovie=function(linkage,childName,depth){
+  if(linkage!=='Sam4SbcAudioAnchor'||this.rejectAudioAnchor)return undefined;
+  return this.createEmptyMovieClip(childName,depth);
+ };
+ return clip;
+}
 const BASE='2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95';
 const P='scripts/类定义/org/flashNight/';
+// Independent diagnostic input, frozen from the recorded historical sample. Exact
+// damage/history comparisons use this fixture, never today's author XML values.
+const FIXED_STAGE_PARAMS=Object.freeze({stage2Frames:21,stage3Frames:45,
+ stage1PowerMult:1,stage2PowerMult:2,stage3PowerMult:3,
+ stage1Velocity:18,stage2Velocity:24,stage3Velocity:30,
+ stage1PierceLimit:4,stage2PierceLimit:8,stage3PierceLimit:15,
+ stage1TimeoutMs:900,stage2TimeoutMs:1350,stage3TimeoutMs:1800});
+function readSbcItem(xml){
+ const relative='data/items/武器_长枪_发射器.xml';
+ if(xml===undefined)xml=fs.readFileSync(path.join(ROOT,relative),'utf8');
+ const item=[...xml.matchAll(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>SBC 大炮</name>'));
+ assert.ok(item,'actual SBC item block');
+ const block=/<initParam>([\s\S]*?)<\/initParam>/.exec(item);assert.ok(block,'SBC lifecycle parameters');
+ const params={};for(const m of block[1].matchAll(/<(\w+)>([^<]+)<\/\1>/g))params[m[1]]=Number(m[2]);
+ return {data:itemData(relative,'SBC 大炮',xml),params,xml:item};
+}
 let assertions=0;
 const observations=[], sourceRows=new Map();
 function check(v,label){assert.ok(v,label);assertions++;}
 function equal(a,b,label){assert.deepEqual(a,b,label);assertions++;}
 function near(a,b,label){check(Math.abs(a-b)<1e-6,label+': '+a+' vs '+b);}
 function test(name,fn){fn();observations.push({test:name,status:'pass'});console.log('PASS '+name);}
-function runtime(sourceRef){
+function runtime(sourceRef,sourceTransform,options={}){
  const rt=createRuntime({sourceRef,transformSource(source,relative){
+  if(sourceTransform)source=sourceTransform(source,relative);
   // AVM1 permits a read through undefined; JS does not. This one read is an
   // existing legacy-ammunition path, not a replacement for its arithmetic.
   if(relative.endsWith('/WeaponAmmoRuntime.as'))return source.replace('unit[slot].value.ammoState.ghost','unit[slot].value.ammoState?.ghost');
@@ -30,7 +59,17 @@ function runtime(sourceRef){
  Object.assign(r,flashClip(null,'_root'));c.length=value=>value==null?0:String(value).length;
  r.gameworld=flashClip(r,'gameworld');r.暂停=false;r.帧计时器.帧率=30;
  r.GameInput={passiveActive:false};r.对象浅拷贝=o=>Object.assign({},o);
- const sounds=[],dust=[];
+ const sounds=[],dust=[],nativeSounds=[];
+ c.Sound=function(anchor){
+  this.anchor=anchor;this.position=0;this.duration=0;this.starts=[];this.stops=0;this.playing=false;
+  this.attachSound=function(id){this.linkage=id;this.duration=anchor.rejectSound?0:((options.soundDurations||{Sam4CannonChargeFull:2150,Sam4CannonRollLoop:800})[id]||0);};
+  this.start=function(seconds,loops){this.starts.push({seconds,loops});this.position=seconds*1000;this.playing=true;};
+  this.stop=function(){this.stops++;this.playing=false;};
+  this.setVolume=function(value){this.volume=value;};
+  nativeSounds.push(this);
+ };
+ r.watch=function(key,fn){let value=this[key];Object.defineProperty(this,key,{get(){return value;},set(next){value=fn(key,value,next);},configurable:true,enumerable:true});};
+ rt.setPackage('org.flashNight.arki.input.IsolatedInputPolicy',{forbidsLegacyDrivers:()=>false});
  r.soundEffectManager={playSound:(id,owner)=>sounds.push({id,owner,frame:r.帧计时器.当前帧数})};
  r.效果=(id,x,y,scale)=>dust.push({id,x,y,scale});r.受击变红=()=>{};
  const load=p=>rt.load(P+p+'.as');
@@ -57,16 +96,20 @@ function runtime(sourceRef){
  load('arki/bullet/BulletComponent/Queue/BulletQueueProcessor');
  c.HitNumberBatchProcessor={isHostEnabled:()=>false};
  c.DamageManagerFactory.init();
- if(!sourceRef){load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
+ if(!sourceRef){load('arki/pause/PauseManager');load('arki/audio/Sam4SbcSoundVoice');load('arki/render/Sam4SbcFlameVisual');load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate');
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController');
+  if(!sourceRef&&options.fixedPolicy!==false){
+   Object.assign(c.Sam4PierceDetonate,{SBC_PIERCE_HP_BASE:13500,SBC_DAMAGE_FALLBACK:13500,
+    SBC_ELITE_LIMIT_MULT:[0,1,1.5,3],SBC_NORMAL_LIMIT_MULT:[0,1.8,3,6],SBC_GIANT_LIMIT_MULT:[0,0,1.5,3],
+    SBC_PIERCE_POWER_MULTIPLIER:1.2,DEVASTATOR_BASE_POWER:2800,ELITE_POWER_MULTIPLIER:3.25,
+    NORMAL_BASE_HP_LIMIT:21000,PIERCE_POWER_MULTIPLIER:1.5});
+  }
  const shooter=flashClip(r.gameworld,'shooter');
  Object.assign(shooter,{hp:10000,hp满血值:10000,伤害加成:0,Z轴坐标:100,dispatcher:new c.EventDispatcher()});
  const layer=flashClip(r.gameworld,'子弹区域');let serial=0;
- const data=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_发射器.xml'),'utf8');
- const item=[...data.matchAll(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)].map(match=>match[0]).find(text=>text.includes('<name>SBC 大炮</name>'));
- assert.ok(item,'actual SBC item block');
- function param(stage,key){const m=new RegExp('<stage'+stage+key+'>([^<]+)</stage'+stage+key+'>').exec(item);assert.ok(m,'actual item stage param '+key);return +m[1];}
+  const stageParams=options.stageParams||FIXED_STAGE_PARAMS;
+  function param(stage,key){const value=stageParams['stage'+stage+key];assert.notEqual(value,undefined,'supplied stage param '+key);return Number(value);}
  function projectile(stage=1,overrides={}){
   const b=flashClip(layer,'shell'+(++serial));
   Object.assign(b,{_x:0,_y:30,_rotation:0,_xscale:90,_yscale:90,xmov:18,ymov:0,
@@ -108,15 +151,15 @@ function runtime(sourceRef){
  }
  function tick(b,n=1){for(let i=0;i<n;i++){r.帧计时器.当前帧数++;r.server.gameFrameAdvanced=!r.暂停;if(r.server.gameFrameAdvanced)r.server.gameFrame++;if(b.updateMovement)b.updateMovement(b);}}
  function record(){for(const s of rt.sources)sourceRows.set(s.path+'@'+(sourceRef||'candidate'),{...s,sourceRef:sourceRef||'candidate'});}
- return {rt,c,r,load,shooter,layer,sounds,dust,projectile,target,settle,tick,record,randomCalls:()=>randomCalls};
+  return {rt,c,r,load,shooter,layer,sounds,nativeSounds,dust,projectile,target,settle,tick,record,stageParams,randomCalls:()=>randomCalls};
 }
 
 function run(){
-test('SBC three item-authored stages enter real BQP + Calculator + Universal + Shield',()=>{
+test('SBC fixed three-stage fixture enters real BQP + Calculator + Universal + Shield',()=>{
  const f=runtime();
  for(const [stage,damage,limit] of [[1,600,4],[2,1800,8],[3,3000,15]]){
   const b=f.projectile(stage),t=f.target();const before=f.randomCalls();f.settle(b,t);
-  equal(100000-t.hp,damage,'actual item stage '+stage+' damage');
+  equal(100000-t.hp,damage,'fixed stage '+stage+' damage');
   equal([b.samChargeStage,b.__sam4HitsRemaining,t.hits,t.韧性],[stage,limit-1,1,60],'single stage ledger/impact');
   equal(f.randomCalls()-before,1,'no second variance roll');
   f.settle(b,t);equal([t.hp,t.hits,b.__sam4HitsRemaining],[100000-damage,1,limit-1],'repeat overlap is rejected before damage/event');
@@ -138,6 +181,23 @@ test('SBC MISS, invulnerability, element, dispatcher reincarnation and terminal 
  f.record();
 });
 
+test('SBC root, collision and rendered floor share one neutral shooter measurement',()=>{
+ for(const [height,expected] of [[40,.5],[149,1.4],[200,280/149],[400,2.05]]){
+  const f=runtime();f.shooter.man={_height:height};
+  const b=f.projectile(1,{sam4BallRadius:74.5}),s=b.__sam4Sbc;
+  near(b._yscale,expected*100,'scale follows body, clamped at both limits');
+  near(s.radius,74.5*expected,'collision radius follows scale');
+  f.shooter.man._height=666;f.shooter.上行=true;
+  f.c.Sam4SbcFlameVisual.rememberBodyHeight(f.shooter);
+  b._xscale=b._yscale=90; f.tick(b,15);
+  near(b._y+s.radius,s.ground,'floor reached without an invisible offset');
+  near(b._xscale,expected*100,'factory scale write repaired');
+  near(b._yscale,expected*100,'root stays round');
+  near(f.shooter.__sam4SbcBodyHeight,height,'aiming pose does not overwrite the neutral height');
+  const other=f.projectile(2,{sam4BallRadius:74.5});near(other._yscale,expected*100,'next aimed shot reuses neutral body');
+ }
+});
+
 test('SBC finite arc/roll, effective pause, exact range, map termination and owner cleanup',()=>{
  const f=runtime();
  for(const [stage,end] of [[1,400],[2,900],[3,1500]]){
@@ -146,6 +206,12 @@ test('SBC finite arc/roll, effective pause, exact range, map termination and own
   f.tick(b,150);near(b._x,end,'stage '+stage+' authored range');near(b._y,state.restY,'floor follows source radius');
   equal(b.vanishes,1,'one terminal animation');check(state.dustCount<=24,'bounded dust budget');
   check(!b.onEnterFrame,'terminal owns no per-frame callback');
+ }
+ for(const [stage,end,total] of [[1,400,41],[2,900,47],[3,1500,44]])for(const dir of [-1,1]){
+  const q=f.projectile(stage,{xmov:dir*18});f.tick(q,15);
+  near(q._y+q.__sam4Sbc.radius,q.__sam4Sbc.ground,'shell meets floor with matching radius');
+  f.tick(q,total-16);equal(q.vanishes,0,'not early at stage '+stage);f.tick(q);
+  equal(q.vanishes,1,'author brake duration at stage '+stage);near(q._x,end*dir,'exact signed coast endpoint');
  }
  const b=f.projectile(3);const oldFrame=b.onEnterFrame;f.c.Sam4PierceDetonate.bindFlight(b);equal(b.onEnterFrame,oldFrame,'bind idempotent');
  check(b.onEnterFrame(),'formal precheck delegated');f.r.暂停=true;check(!b.onEnterFrame(),'pause blocks queue');f.r.暂停=false;
@@ -215,9 +281,7 @@ test('SBC actual Universal resistance mapping, one shooter/plugin application an
 
 test('A24 versus SBC execute threshold uses real BQP, Calculator, Execute and Shield together',()=>{
  const f=runtime();
- const data=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_狙击步枪.xml'),'utf8');
- const item=[...data.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>A-24 毁灭者</name>'));
- const slay=Number(/<slay>([^<]+)<\/slay>/.exec(item)[1]);equal(slay,8,'A24 slay sourced from current data');
+ const slay=8; // Fixed comparison input; current XML and its variants have their own relation suite.
  const a=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),victim=f.target({hp:129,hp满血值:1000,兵种:'敌人-测试普通',hp_min:1000,__mercArenaOpponent:false});
  f.settle(a,victim);equal([victim.hp,victim.kills,a.vanishes],[0,1,0],'below 8 percent executes and A24 continues through killed pierceable target');
  const s=f.projectile(1,{子弹威力:100}),survivor=f.target({hp:129,hp满血值:1000});f.settle(s,survivor);
@@ -231,11 +295,8 @@ test('A24 versus SBC execute threshold uses real BQP, Calculator, Execute and Sh
  f.record();
 });
 
-test('SBC staged pierce thresholds and 1.2x pre-hit compensation follow the new rule',()=>{
+test('SBC fixed 13500 HP-policy fixture: staged thresholds and 1.2x pre-hit compensation',()=>{
  const f=runtime();
- const raw=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_发射器.xml'),'utf8');
- const sbcItem=[...raw.matchAll(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>SBC 大炮</name>'));
- const power=Number(/<power>([^<]+)<\/power>/.exec(sbcItem)[1]);equal(power,13500,'SBC item base power is 13500 for threshold authority');
  const can=(t,s)=>f.c.Sam4PierceDetonate.canSbcPierceTarget(t,s);
  const normal=(hp,extra)=>f.target(Object.assign({兵种:'敌人-测试普通',hp_min:hp,魔法抗性:{冲:0,基础:0},__mercArenaOpponent:false},extra||{}));
  const boss=normal(100,{魔法抗性:{首领:1}}),jk=normal(100,{兵种:'敌人-武装JK'}),sniper=normal(100,{兵种:'敌人-狙击女仆',魔法抗性:{精英:1}}),medic=normal(100,{兵种:'敌人-医疗女仆',魔法抗性:{精英:1}});
@@ -267,6 +328,12 @@ test('SBC staged pierce thresholds and 1.2x pre-hit compensation follow the new 
  near(pp(b3,normal(81000)),3600*1.2,'stage3 pierce power 1.2x');near(pp(b3,normal(81001)),3600,'stage3 blocked power 1x');
  for(const b of [b1,b2,b3])near(pp(b,merc),b.__sam4BasePower,'arena mercenary keeps 1x pre-hit power');
 
+ for(const spec of [{hp_min:50000},{兵种:'敌人-武装JK'},{魔法抗性:{首领:1,冲:0,基础:0}}]){
+  const shell=f.projectile(2), enemy=normal(50000,spec);
+  f.settle(shell,enemy,'躲闪');equal([enemy.韧性,enemy.hits,shell.vanishes],[100,0,0],'miss cannot claim terminal crush');
+  f.settle(shell,enemy);f.settle(shell,enemy);
+  equal([enemy.韧性,enemy.hits,shell.vanishes,shell.__sam4HitsRemaining],[60,1,1,8],'terminal direct crush once, no pierce debit');
+ }
  const ok=f.projectile(2),eliteEdge=normal(20250,{魔法抗性:{精英:1}});f.settle(ok,eliteEdge);
  equal([ok.vanishes,ok.__sam4HitsRemaining,ok.子弹威力,eliteEdge.hp<100000],[0,7,2880,true],'stage2 elite at exact threshold pierces with projected 1.2x power and spends one budget');
  const ok2=f.projectile(2),edge2=normal(20250,{魔法抗性:{精英:1}});f.settle(ok2,edge2);f.settle(ok2,normal(20250,{魔法抗性:{精英:1}}));
@@ -276,7 +343,7 @@ test('SBC staged pierce thresholds and 1.2x pre-hit compensation follow the new 
  f.record();
 });
 
-test('SBC real XFL initial/disappear frame scripts own one full-power locked blast',()=>{
+test('SBC current XFL initial/disappear scripts follow the author recipe and own one locked blast',()=>{
  const f=runtime(),relative='flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml';
  const xml=fs.readFileSync(path.join(ROOT,relative),'utf8'),scripts=[...xml.matchAll(/<script><!\[CDATA\[([\s\S]*?)\]\]><\/script>/g)].map(m=>m[1]);
  equal(scripts.length,2,'two authored action frames');
@@ -289,12 +356,14 @@ test('SBC real XFL initial/disappear frame scripts own one full-power locked bla
   vm.runInContext('(function(){with(this){'+eraseTypes(source)+'}}).call(__timeline);',f.c,{filename:relative+'#action'});
   delete f.c.__timeline;
  }
- const b=f.projectile(3,{斩杀:7,吸血:9,防御粉碎:2,百分比伤害:4});b.stop=()=>{};frame(b,scripts[0]);near(b.sam4BallRadius,21.999435424804688,'radius derived from actual SVG contour');
+ const recipe=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/sam4-weapons-assets/assembly.json'),'utf8'));
+ const ball=recipe.bullets.cannonball,contour=recipe.sources[ball.source].contour,blastRecipe=ball.explosion;
+ const b=f.projectile(3,{斩杀:7,吸血:9,防御粉碎:2,百分比伤害:4});b.stop=()=>{};frame(b,scripts[0]);near(b.sam4BallRadius,(contour[3]-contour[1])*ball.scale/2,'radius derives from current contour and scale, not the area dimensions');
  b.gotoAndPlay=function(label){this.vanishes++;this.lastAnimation=label;if(label==='消失')frame(this,scripts[1]);};
  const originalPower=b.子弹威力;check(f.c.Sam4SbcProjectile.detonate(b),'first terminal claim');
  check(!f.c.Sam4SbcProjectile.detonate(b),'repeat terminal denied');
  equal([blasts.length,b.vanishes,b.removals],[1,1,1],'one disappearance, payload and safe removal');
- const blast=blasts[0];equal([blast.子弹种类,blast.子弹威力,blast.Z轴攻击范围,blast.lockShooterAttributes],['高压爆炸',originalPower,240,true],'full stage power and per-SBC Z range in real XFL');
+ const blast=blasts[0];equal([blast.子弹种类,blast.子弹威力,blast.Z轴攻击范围,blast.lockShooterAttributes],[blastRecipe.kind,Math.round((originalPower||blastRecipe.fallbackPower)*blastRecipe.powerMultiplier),blastRecipe.zRange,true],'current authored power/type/Z and shot lock in real XFL');
  equal([blast.斩杀,blast.吸血,blast.防御粉碎,blast.百分比伤害],[7,9,2,4],'authored shot traits survive disappearance');
  check(!blast.__sam4Sbc&&!blast.damageManager&&!blast.sam4PierceLimit,'blast remains ordinary independent payload');
  equal(f.sounds.filter(s=>s.id==='ExplosionHuge01.wav').length,1,'one finite explosion sound');
@@ -310,7 +379,9 @@ test('SBC 128 concurrent source projectiles have bounded work and complete finit
  check(bullets.every(b=>b.vanishes===1&&b.__sam4Sbc.done&&b.__sam4Sbc.seen===null),'every projectile retired once with identity references released');
  check(bullets.every(b=>b.__sam4Sbc.dustCount<=24),'dust bounded per projectile');
  equal(f.sounds.filter(s=>s.id==='ExplosionHuge01.wav').length,128,'one boom per concurrent projectile');
- check(f.sounds.filter(s=>s.id==='ProjectileFly06_mono.wav').length<=4*128,'finite active-frame sound budget');
+ equal(f.sounds.filter(s=>s.id==='ProjectileFly06_mono.wav').length,0,'rolling no longer emits unstoppable short SFX');
+ equal(f.nativeSounds.filter(s=>s.linkage==='Sam4CannonRollLoop').length,128,'one local rolling voice per projectile');
+ check(f.nativeSounds.every(s=>!s.playing),'all rolling voices stop on terminal ownership release');
  observations.push({stress:{projectiles:128,renderSteps:150,maxDust:Math.max(...bullets.map(b=>b.__sam4Sbc.dustCount)),elapsedNodeMs:Math.round(performance.now()-start),note:'Node source execution timing only; not AVM1 frame-rate evidence'}});f.record();
 });
 
@@ -357,4 +428,4 @@ console.log(JSON.stringify({suite:'issue462-sbc',candidateOnly:process.argv.incl
 
 }
 if(require.main===module)run();
-module.exports={runtime,BASE,P,run};
+module.exports={runtime,readSbcItem,FIXED_STAGE_PARAMS,BASE,P,run};

@@ -18,18 +18,18 @@ function read(file) {
   return bytes.toString('utf8').replace(/^\uFEFF/,'');
 }
 function check(ok,label) { assert.ok(ok,label); ++assertions; }
-const itemFiles=['data/items/武器_长枪_发射器.xml','data/items/武器_长枪_狙击步枪.xml','data/items/武器_长枪_突击步枪.xml'];
+const itemFiles=['data/items/武器_长枪_发射器.xml','data/items/武器_长枪_狙击步枪.xml','data/items/武器_长枪_突击步枪.xml','data/items/武器_长枪_压制机枪.xml'];
 itemFiles.forEach(read);
 const items=JSON.parse(cp.execFileSync('python',['-c',String.raw`
 import json,sys,xml.etree.ElementTree as E
-names=['XPML21 火箭发射器','XPML21 制导火箭发射器','A-24 毁灭者','XL2 激光枪','XL2 死亡激光枪','SBC 大炮']
+names=['XPML21 火箭发射器','XPML21 制导火箭发射器','A-24 毁灭者','XL2 激光枪','XL2 死亡激光枪','SBC 大炮','混沌使者','王国毁灭者']
 def value(e):
     if len(e): return {c.tag:value(c) for c in e}
     text=(e.text or '').strip()
     try: return float(text) if '.' in text else int(text)
     except ValueError: return text
 found=[value(x) for f in sys.argv[1:] for x in E.parse(f).getroot().findall('item') if x.findtext('name') in names]
-assert len(found)==6
+assert len(found)==8
 print(json.dumps(found,ensure_ascii=False))
 `,...itemFiles],{cwd:ROOT,encoding:'utf8'}));
 const lifecycle='scripts/逻辑/单位函数/单位函数_fs_装备生命周期配置.as';
@@ -63,6 +63,11 @@ function install(f,omitted) {
   r.帧计时器.taskManager={addLifecycleTask:(actor,label,fn,delay,args)=>{tasks.push({actor,label,fn,args});return tasks.length;}};
   r.帧计时器.移除生命周期任务=()=>{};
   load('arki/unit/Action/Shoot/FireCadenceState');
+  // The thin source adapter does not execute AS2 imports. Load real newly-owned
+  // collaborators explicitly; do not replace audio/render business methods.
+  load('arki/render/Sam4DisplayLayer');
+  load('arki/audio/Sam4SbcSoundVoice');
+  load('arki/render/Sam4SbcFlameVisual');
   for(const name of ['Sam4PierceDetonate','Sam4Xl2Controller','Sam4SbcCannonController','KeyEdgeTrigger','VisualSync','EquipmentTick'])
     load('arki/unit/UnitComponent/Dressup/EquipmentUtil/'+name);
   load('arki/unit/UnitComponent/Dressup/DressupSubscriber');
@@ -113,11 +118,50 @@ function runItem(item,slot,hero,omitted) {
   for(const source of f.rt.sources) inputs.set(source.path,source.sha256);
   return true;
 }
-for(const item of items) for(const [slot,hero] of [['长枪',true],['长枪',false],['手枪',false],['手枪2',false]]) runItem(item,slot,hero);
+for(const item of items.filter(x=>!['混沌使者','王国毁灭者'].includes(x.name)))
+  for(const [slot,hero] of [['长枪',true],['长枪',false],['手枪',false],['手枪2',false]]) runItem(item,slot,hero);
 for(const file of installers) {
   const item=items.find(x=>file.endsWith('/SBC大炮.as')?x.name==='SBC 大炮':x.name==='XPML21 制导火箭发射器');
   check(!runItem(item,'长枪',false,file),'missing installer mutation is observed, despite class still existing');
 }
+function runIndependentTurretBoot() {
+  const f=fixture(),{r,c,rt}=f,loadedMovies=[];
+  c._global.org=c.org;
+  r.装备生命周期函数={existing:function(){}};
+  const existingLife=r.装备生命周期函数.existing,existingSkill=r.主动战技函数.长枪.制导火箭;
+  const create=r.createEmptyMovieClip;
+  r.createEmptyMovieClip=function(name,depth){
+    const clip=create.call(this,name,depth);
+    clip.loadMovie=url=>loadedMovies.push(String(url)); // native SWF/audio loader port
+    return clip;
+  };
+  let forwarded;
+  const receipt={rounds:0},bullet={fixture:true};
+  r.子弹区域shoot传递=function(prop,shotReceipt){forwarded=[prop,shotReceipt];return bullet;};
+  for(const name of ['CfxAncientTurretPatch','CfxAncientBoot'])rt.load('scripts/类定义/'+name+'.as');
+  c.CfxAncientBoot.main(r);
+  const poll=r.__cfxAncientPoll;
+  check(poll&&typeof poll.onEnterFrame==='function','independent boot installs the retained turret watchdog');
+  poll.onEnterFrame();
+  for(const item of items.filter(x=>['混沌使者','王国毁灭者'].includes(x.name))){
+    const life=item.lifecycle.attr_0;
+    check(typeof r.装备生命周期函数[life.init.initRoutines]==='function',item.name+' actual XML init is installed by independent main');
+    check(typeof r.装备生命周期函数[life.cycle.cycleRoutines]==='function',item.name+' actual XML cycle is installed by independent main');
+    const skill=r.主动战技函数.长枪[item.name+'炮塔'];
+    check(skill&&skill.原子释放===true&&typeof skill.释放==='function',item.name+' ordinary deploy descriptor survives Sam4 retirement');
+    rows.push({item:item.name,entry:'CfxAncientBoot.main -> poll -> registerAll',result:'pass',nativeExecuted:false});
+  }
+  const gate=r.子弹区域shoot传递;
+  c.CfxAncientBoot.main(r);poll.onEnterFrame();
+  check(r.__cfxAncientPoll===poll&&r.子弹区域shoot传递===gate,'repeated main does not duplicate independent poll or sender gate');
+  check(r.装备生命周期函数.existing===existingLife&&r.主动战技函数.长枪.制导火箭===existingSkill,'turret registration preserves existing Sam4 and unrelated registrations');
+  const prop={发射者:'ordinary-npc',子弹种类:'普通子弹'};
+  check(r.子弹区域shoot传递(prop,receipt)===bullet&&forwarded[0]===prop&&forwarded[1]===receipt,'retained turret gate forwards exact formal shotReceipt for non-target shot');
+  check(!c.CfxSalvoPatch&&!c.CfxSbcPatch&&!c.CfxBoot,'turret main executes with no Sam4 legacy class installed');
+  check(loadedMovies.length===2&&loadedMovies.every(x=>x.includes('chaos_fire.swf')),'only independent chaos carrier paths requested, no retired Sam4 carrier');
+  for(const source of rt.sources)inputs.set(source.path,source.sha256);
+}
+runIndependentTurretBoot();
 const report={schema:'cfn462-production-entry.v1',scope:'real XML, boot wiring and lifecycle/controller source; native timeline and compiler excluded',
   assertions,rows,negativeControls:['omit Sam4 installer','omit SBC installer'],inputs:Object.fromEntries([...inputs].sort())};
 console.log(JSON.stringify(report,null,2));

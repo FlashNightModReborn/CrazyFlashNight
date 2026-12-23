@@ -261,6 +261,9 @@
             if (Number(card.progressTier) > 0 && isFinite(Number(card.progressTier))) {
                 cardEl.dataset.bloodTier = String(Math.floor(Number(card.progressTier)));
             }
+            if (S._activeMode === 'standard') {
+                cardEl.dataset.bloodEligible = card.grantsBloodWin ? '1' : '0';
+            }
             // P2（P0 裁决 2）：卡片 = 纯选中语义。click 选中、方向键移动选择、
             // 已选中卡 Enter/Space 触发与右栏 CommitBar 同一 commit handler；卡面不再承载按钮。
             cardEl.setAttribute('tabindex', '0');
@@ -443,6 +446,9 @@
             } else if (!tier || progression.wins < tier.requiredWins) {
                 continue;
             }
+            card.grantsBloodWin = (typeof card.grantsBloodWin === 'boolean')
+                ? card.grantsBloodWin
+                : (card.progressTier >= progression.highestUnlockedTier);
             card.bloodSequence = i;
             cards.push(card);
         }
@@ -481,12 +487,23 @@
         wins = Math.floor(wins);
         var hiddenTier = Number(authority && authority.bloodHiddenUnlockTier) || 3;
         var hidden = bloodTierDefinition({ tiers: tiers }, hiddenTier) || tiers[Math.min(2, tiers.length - 1)];
+        var highestUnlockedTier = 1;
+        for (var h = 0; h < tiers.length; h++) {
+            if (wins >= tiers[h].requiredWins && tiers[h].index > highestUnlockedTier) {
+                highestUnlockedTier = tiers[h].index;
+            }
+        }
+        var rawHighest = Number(authority && authority.bloodHighestUnlockedTier);
+        if (isFinite(rawHighest) && rawHighest >= 1 && rawHighest <= tiers.length && Math.floor(rawHighest) === rawHighest) {
+            highestUnlockedTier = rawHighest;
+        }
         return {
             tiers: tiers,
             wins: wins,
             maxWins: maxWins,
             hiddenUnlockTier: hidden.index,
-            hiddenRequiredWins: hidden.requiredWins
+            hiddenRequiredWins: hidden.requiredWins,
+            highestUnlockedTier: highestUnlockedTier
         };
     }
 
@@ -535,10 +552,15 @@
         var separator = document.createElement('div');
         separator.className = 'arena-blood-tier-separator';
         separator.dataset.tier = String(index);
+        var isBloodActive = index >= progression.highestUnlockedTier;
         separator.dataset.hiddenGate = index === progression.hiddenUnlockTier ? '1' : '0';
+        separator.dataset.bloodActive = isBloodActive ? '1' : '0';
         separator.setAttribute('role', 'presentation');
         var firstRank = index * 2 - 1;
         var baseUnlockText = tier && tier.requiredWins > 0 ? (tier.requiredWins + ' 胜解锁') : '初始开放';
+        var bloodChipHtml = isBloodActive
+            ? '<span class="arena-blood-tier-charge-chip">积血槽</span>'
+            : '<span class="arena-blood-tier-done-chip">不计血槽</span>';
         var hiddenChipHtml = index === progression.hiddenUnlockTier
             ? '<span class="arena-blood-tier-hidden-chip">隐藏档开放</span>'
             : '';
@@ -551,6 +573,7 @@
             '<span class="arena-blood-tier-rule" aria-hidden="true"></span>' +
             '<b class="arena-blood-tier-unlock">' +
                 '<span>' + baseUnlockText + '</span>' +
+                bloodChipHtml +
                 hiddenChipHtml +
             '</b>';
         return separator;
@@ -594,6 +617,7 @@
         el.dataset.hiddenUnlocked = hiddenUnlocked ? '1' : '0';
         el.dataset.fillPercent = String(percent);
         el.title = '仅当前存档 · ' + progression.wins + ' / ' + progression.maxWins + ' 胜 · ' + status +
+            ' · 仅第 ' + progression.highestUnlockedTier + ' 档（及同档以上隐藏）胜场计入血槽' +
             (hiddenUnlocked ? '（隐藏档已开放）' : ('（' + progression.hiddenRequiredWins + ' 胜开放隐藏档）'));
         el.setAttribute('role', 'progressbar');
         el.setAttribute('aria-label', '当前存档竞技场血槽');
@@ -656,7 +680,7 @@
             } else if (mode === 'fallen') {
                 S._catalogHintEl.textContent = '按势力迎战固定编制小队（支持检索排序）';
             } else if (mode === 'standard') {
-                S._catalogHintEl.textContent = '标准与隐藏胜利积累当前存档血槽，逐档解锁合约';
+                S._catalogHintEl.textContent = '仅挑战当前最高档（含同档及以上隐藏）获胜可积血槽，逐档解锁合约';
             } else {
                 S._catalogHintEl.textContent = '左选悬赏合约，右栏核对阵容与押金后签字';
             }
@@ -893,7 +917,12 @@
 
         if (isMercPortraitOpponent(opp)) {
             figureEl.classList.add('arena-portrait-merc');
+            // 头像只有半身，按现有方形占位尺寸显示，不能拉到战斗站姿的高度。
+            if (MercPortraits.standingProfile(opponentPortraitRef(opp))) {
+                figureEl.classList.add('arena-stage-figure-portrait-fallback');
+            }
             return Promise.resolve(MercPortraits.mount(figureEl, imgEl, dressupActorForOpponent(opp) || opp, {
+                unitSprite: opponentPortraitRef(opp),
                 variant: 'fullBody',
                 size: resolveFullBodyRenderSize(),
                 alt: ''
@@ -1123,8 +1152,11 @@
             return;
         }
         var net = Number(card.reward) - Number(card.deposit);
+        var bloodSuffix = (S._activeMode === 'standard')
+            ? (card.grantsBloodWin === false ? ' · 不计血槽' : ' · 胜场+1血槽')
+            : '';
         S._commitBar.update({
-            status: '押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 奖金 ' + ArenaCore.formatMoney(card.reward) + (net > 0 ? (' · 净赚+' + ArenaCore.formatMoney(net)) : ''),
+            status: '押金 ' + ArenaCore.formatMoney(card.deposit) + ' · 奖金 ' + ArenaCore.formatMoney(card.reward) + (net > 0 ? (' · 净赚+' + ArenaCore.formatMoney(net)) : '') + bloodSuffix,
             canCommit: true, state: 'ready', busy: false
         });
     }
@@ -1339,6 +1371,7 @@
             host.classList.add('arena-portrait-merc');
             host.classList.remove('arena-portrait-enemy');
             return MercPortraits.mount(host, img, dressupActorForOpponent(opponent) || opponent, {
+                unitSprite: opponentPortraitRef(opponent),
                 variant: variant || 'arena-detail',
                 size: size || 112,
                 alt: ''

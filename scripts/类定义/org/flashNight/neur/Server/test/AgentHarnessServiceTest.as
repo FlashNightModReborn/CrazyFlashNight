@@ -184,6 +184,24 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
             var projection:Object=AgentHarnessService.projectCombatResources(fixture);
             check(projection.longGun.rayMode && projection.longGun.shot==3 && projection.longGun.capacity==100
                 && projection.visibleBeams==1,"only live visible ray records and observed long-gun state");
+            var sampleWorld:MovieClip = _root.createEmptyMovieClip("__s541Snapshot", _root.getNextHighestDepth());
+            var overlay:MovieClip = sampleWorld.createEmptyMovieClip("__sam4ProjectileDisplay", 1);
+            var overlayLease:Object = {layer:overlay};
+            sampleWorld.__sam4DisplayLease = overlayLease;
+            overlay.__sam4DisplayLease = overlayLease;
+            var shell:MovieClip = overlay.createEmptyMovieClip("testRound", 1);
+            shell.发射者 = "testActor";
+            shell.子弹种类 = "SBC穿刺铀制炮弹";
+            var other:MovieClip = overlay.createEmptyMovieClip("other", 2);
+            other.发射者 = "someoneElse";
+            var observer:Object = {_parent:sampleWorld, _name:"testActor"};
+            var observed:Array = AgentHarnessService.projectCombatResources(observer).projectiles;
+            check(observed.length == 1 && observed[0].displayLayer == "Overlay" && observed[0].id == "testRound",
+                "current overlay lease includes only the actor's direct shots");
+            overlay.__sam4DisplayLease = {};
+            check(AgentHarnessService.projectCombatResources(observer).projectiles.length == 0,
+                "stale overlay leases never enumerate successors");
+            sampleWorld.removeMovieClip();
             projection.longGun.shot = 0;
             check(fixture.长枪.value.shot==3 && fixture.长枪.value.ammoState==undefined,
                 "reading the long gun never migrates or aliases ammo");

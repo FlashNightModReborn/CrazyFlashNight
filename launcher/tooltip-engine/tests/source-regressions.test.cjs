@@ -1,7 +1,9 @@
 'use strict';
 // Expectations below predate this port. They are copied from AS2 test source at
 // db6d3d248b80b80651987c99557c4e83b56f9301, not captured from this implementation.
-// These are source-defined content regressions, not a fresh AVM1 parity corpus.
+// These are source-defined rendering regressions, not a fresh AVM1 parity corpus.
+// Exact values and legacy labels below are independent fixture inputs, not rules
+// for current authors. Current source/consumer relationships are checked at the end.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,14 +11,15 @@ const path = require('node:path');
 const { load, catalog, input, repo } = require('./helpers.cjs');
 const { catalogText } = require('../fixtures.cjs');
 const E = load();
-const production = JSON.parse(catalogText());
-function context(c = production, projection = {}) {
+const { regressionCatalog } = require('./source-fixtures.cjs');
+const regression = regressionCatalog();
+function context(c = regression, projection = {}) {
     return { input: { version: 1, kind: 'item' }, catalog: c, projection };
 }
 
 test('EquipmentIntervalCurveTest: standalone curve text and legacy compression', () => {
     // scripts/.../arki/item/equipment/EquipmentIntervalCurveTest.as:115-130
-    const ctx = context(production, { registeredModName: '磁稳贯穿弹' });
+    const ctx = context(regression, { registeredModName: '磁稳贯穿弹' });
     const html = E.ModStatBuilder.build(ctx, '磁稳贯穿弹').join('');
     assert.ok(html.includes('柔性增加，最多 +32毫秒'));
     assert.ok(!html.includes('saturatingAdd'));
@@ -25,12 +28,12 @@ test('EquipmentIntervalCurveTest: standalone curve text and legacy compression',
     assert.ok(lines.join('').includes('压缩等级 20'));
 });
 
-test('slug attachment advertises its 150 ms curve and 75% follow-up power', () => {
-    const slug = production.mods['独头弹'];
-    const html = E.ModStatBuilder.build(context(production, { registeredModName: slug.name }), slug.name).join('');
+test('independent slug example renders its 150 ms curve and authored follow-up description', () => {
+    const slug = regression.mods['独头弹'];
+    const html = E.ModStatBuilder.build(context(regression, { registeredModName: slug.name }), slug.name).join('');
     assert.ok(html.includes('柔性增加，最多 +150毫秒'));
     assert.ok(!html.includes('saturatingAdd'));
-    assert.ok(slug.description.includes('下一次命中的基础威力降为当前的75%'));
+    assert.ok(html.includes('下一次命中的基础威力降为当前的75%'));
 });
 
 test('WeaponAmmoDataTest: chamber, ghost and reward keep separate annotations', () => {
@@ -43,7 +46,7 @@ test('WeaponAmmoDataTest: chamber, ghost and reward keep separate annotations', 
     assert.ok(ttiText.includes("#FFCC70'>+2"));
     assert.ok(ttiText.includes("#9BE0E9'>+1"));
     const lines = [];
-    E.UseSwitchStatsBuilder.buildStatBlock(ctx, lines, production.mods['枪械内构强化套件'].stats, '');
+    E.UseSwitchStatsBuilder.buildStatBlock(ctx, lines, regression.mods['枪械内构强化套件'].stats, '');
     assert.ok(lines.join('').includes('幽灵装填上限 → 2发'));
     assert.ok(!lines.join('').includes('[object Object]'));
     const gm6 = { capacity: 5, overload: { chamber: 1, ghost: 0, ghostLimit: 2, reward: 1 } };
@@ -52,21 +55,21 @@ test('WeaponAmmoDataTest: chamber, ghost and reward keep separate annotations', 
     assert.ok(!gm6Text.includes('#FFCC70'));
 });
 
-test('EquipmentEmissiveAssetTest: flashlight, laser and all authored emissions', () => {
+test('EquipmentEmissiveAssetTest: independent flashlight, laser and emission examples', () => {
     // scripts/.../arki/render/EquipmentEmissiveAssetTest.as:70-103
     const ctx = context();
-    const torch = E.EquipmentLightingInfoBuilder.build(ctx, production.mods['战术手电'], null, true).join('');
+    const torch = E.EquipmentLightingInfoBuilder.build(ctx, regression.mods['战术手电'], null, true).join('');
     assert.ok(torch.includes('近身补光') && torch.includes('+20') && torch.includes('+25'));
-    const laser = E.EquipmentLightingInfoBuilder.build(ctx, production.mods['镭射瞄准具'], null, true).join('');
+    const laser = E.EquipmentLightingInfoBuilder.build(ctx, regression.mods['镭射瞄准具'], null, true).join('');
     assert.ok(laser.includes('狭窄束带') && !laser.includes('闪避'));
-    const headlamp = E.EquipmentLightingInfoBuilder.build(ctx, production.mods['便携头灯'], null, true).join('');
+    const headlamp = E.EquipmentLightingInfoBuilder.build(ctx, regression.mods['便携头灯'], null, true).join('');
     assert.ok(headlamp.includes('【照明效果】') && headlamp.includes('不受持用武器限制'));
     assert.ok(!headlamp.includes('持枪开灯') && !headlamp.includes('闪避'));
-    const headlampModText = E.ModStatBuilder.build(context(production, { registeredModName: '便携头灯' }), '便携头灯').join('');
+    const headlampModText = E.ModStatBuilder.build(context(regression, { registeredModName: '便携头灯' }), '便携头灯').join('');
     assert.ok(headlampModText.includes('头灯挂点') && headlampModText.includes('头部照明') && headlampModText.includes('不受持用武器限制'));
-    const authored = Object.values(production.items).filter(item =>
+    const authored = Object.values(regression.items).filter(item =>
         item.lifecycle?.attr_环境光?.init?.initRoutines === '装备自发光初始化');
-    assert.equal(authored.length, 31, 'existing AS2 source requires thirty-one authored independent emissions');
+    assert.deepEqual(authored.map(item => item.name), ['fixture-body', 'fixture-blade', 'fixture-gun']);
     for (const item of authored) {
         assert.ok(E.EquipmentLightingInfoBuilder.build(ctx, item, null, false).join('').includes('【照明效果】'), item.name);
     }
@@ -74,19 +77,19 @@ test('EquipmentEmissiveAssetTest: flashlight, laser and all authored emissions',
     const universalMods = ['骨芯颅印', '骨誓铭牌', '骨约晨星', '纳米执行单元'];
     const bladeGunMods = ['电击导能柄', '赤旌熔脊柄'];
     for (const name of bodyMods) {
-        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        const html = E.ModStatBuilder.build(context(regression, { registeredModName: name }), name).join('');
         assert.ok(html.includes('【照明效果】') && html.includes('穿戴时持续照亮自身周围'), name);
     }
     for (const name of universalMods) {
-        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        const html = E.ModStatBuilder.build(context(regression, { registeredModName: name }), name).join('');
         assert.ok(html.includes('【照明效果】') && html.includes('安装于防具时穿戴持续照亮自身周围；安装于武器时持用照亮近处，收起后熄灭。'), name);
     }
     for (const name of bladeGunMods) {
-        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        const html = E.ModStatBuilder.build(context(regression, { registeredModName: name }), name).join('');
         assert.ok(html.includes('【照明效果】') && html.includes('持用兵器或持枪时照亮近处，收起后熄灭。'), name);
     }
     for (const name of ['白色涂料', '异形龙骨碎片', '矢量偏转枪盾']) {
-        const html = E.EquipmentLightingInfoBuilder.build(ctx, production.mods[name], null, true).join('');
+        const html = E.EquipmentLightingInfoBuilder.build(ctx, regression.mods[name], null, true).join('');
         assert.equal(html, '', name + ' should remain non-emissive');
     }
     const installedGun = {
@@ -103,8 +106,8 @@ test('EquipmentEmissiveAssetTest: flashlight, laser and all authored emissions',
 
 test('SheriffArsenalTest: built-in flashlight describes the asserted 20-point bonus', () => {
     // scripts/.../arki/unit/UnitComponent/Dressup/EquipmentUtil/SheriffArsenalTest.as:74-82
-    const text = E.EquipmentLightingInfoBuilder.build(context(production, { electric: false }),
-        production.items['特勤霰弹枪'], [], false).join('');
+    const text = E.EquipmentLightingInfoBuilder.build(context(regression, { electric: false }),
+        regression.items['特勤霰弹枪'], [], false).join('');
     assert.ok(text.includes('20'));
     assert.ok(text.includes('闪避加成 +20'));
 });
@@ -117,7 +120,7 @@ test('LongGunSubWeaponCoreTest: normalized subweapon text keeps ammo, damage and
         capacity: 5, initialLoaded: 5, reserveName: '火焰喷射器燃料罐', bullet: '测试榴弹',
         sound: 'test.wav', split: 1, diffusion: 3, velocity: 30, range: 50, impact: 5,
         damageType: '破击', magicType: '生化', fireCost: 1, clipCostPerLoad: 1 };
-    const joined = E.TooltipTextBuilder.buildSubweaponInfo(context(production, { subweapon }), subweapon).join('');
+    const joined = E.TooltipTextBuilder.buildSubweaponInfo(context(regression, { subweapon }), subweapon).join('');
     assert.ok(joined.includes(E.TooltipConstants.LBL_SUBWEAPON));
     assert.ok(!joined.includes(E.TooltipConstants.LBL_ACTIVE_SKILL));
     assert.ok(joined.includes('火焰喷射器燃料罐'));
@@ -128,10 +131,10 @@ test('LongGunSubWeaponCoreTest: normalized subweapon text keeps ammo, damage and
 test('ArenaDropRuleCatalogTest: carrier scope determines concise acquisition wording', () => {
     // scripts/.../arki/merc/ArenaDropRuleCatalogTest.as:137-146
     const source = { kind: 'drop', dropType: 'arena', arenaId: 'death_match', arenaLabel: 'DEATH MATCH' };
-    const carrier = E.ObtainMethodsBuilder.build(context(production, {
+    const carrier = E.ObtainMethodsBuilder.build(context(regression, {
         obtainRecords: [{ ...source, carrierScope: 'carrier', probability: 100 }]
     }), '斩马刀').join('');
-    const specific = E.ObtainMethodsBuilder.build(context(production, {
+    const specific = E.ObtainMethodsBuilder.build(context(regression, {
         obtainRecords: [{ ...source, carrierScope: 'specific_carrier', probability: 14.285714,
             selectionWeight: 1, totalWeight: 7 }]
     }), '合金盔').join('');
@@ -157,12 +160,12 @@ test('CraftingPanelServiceTest: grouped discovery sources preserve legacy displa
     assert.ok(text.includes('测试四档'));
 });
 
-test('Web preview retains inline crit for current consumable grenades', () => {
+test('Web preview retains inline crit for synthetic consumable grenades', () => {
     // Original Web物品注释HTML rebuilds crit only under ItemUtil.isEquipment.
-    // These four current XML items have crit metadata but are consumables.
+    // These four independent fixture items have crit metadata but are consumables.
     for (const name of ['十字螺旋手里剑', '寒铁镖', '翼炎钉针', '鎏金雀翎']) {
-        const web = E.buildProjection(input(production, name, { presentation: 'web' }), production);
-        const native = E.buildProjection(input(production, name, { presentation: 'native' }), production);
+        const web = E.buildProjection(input(regression, name, { presentation: 'web' }), regression);
+        const native = E.buildProjection(input(regression, name, { presentation: 'native' }), regression);
         const text = section => section.runs.map(run => run.text).join('');
         assert.ok(web.document.sections.some(section => section.role === 'intro' && text(section).includes('暴击')), name);
         assert.ok(native.document.sections.some(section => section.role === 'sub' && text(section).includes('暴击')), name);
@@ -170,12 +173,12 @@ test('Web preview retains inline crit for current consumable grenades', () => {
     }
 });
 
-test('catalog item clone order preserves the current golden-snake blade skill list', () => {
+test('fixed reverse-insertion example preserves the blade skill display order', () => {
     // 武器_刀_直剑.xml children: 凶斩, 拔刀术, 瞬步斩, 龙斩.
     // ItemUtil.getItemData -> ObjectUtil.cloneFast reverses object insertion;
     // the two Builder for..in passes then produce the reverse authored order.
     // This is a source-derived order assertion, not a fresh AVM1 capture.
-    const item = production.items['金蛇剑'];
+    const item = regression.items['金蛇剑'];
     const html = E.TooltipTextBuilder.buildBladeSkillMultipliers(context(), item, null).join('');
     const expected = ['龙斩', '瞬步斩', '拔刀术', '凶斩'];
     let previous = -1;
@@ -187,7 +190,7 @@ test('catalog item clone order preserves the current golden-snake blade skill li
 });
 
 test('crit equipment mods render flat and merge criticalhit entries cleanly', () => {
-    const modHtml = (name) => E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+    const modHtml = (name) => E.ModStatBuilder.build(context(regression, { registeredModName: name }), name).join('');
 
     const lcd = modHtml('小型液晶屏');
     assert.ok(lcd.includes('数值暴击率 + 20%'), lcd);
@@ -216,7 +219,7 @@ test('crit equipment mods render flat and merge criticalhit entries cleanly', ()
 });
 
 test('single-target ray vulnerability and focusSingle/critShieldDrain render cleanly', () => {
-    const modHtml = (name) => E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+    const modHtml = (name) => E.ModStatBuilder.build(context(regression, { registeredModName: name }), name).join('');
 
     for (const rayName of ['磁暴射线弹', '谐振波射线弹', '热能射线弹']) {
         const html = modHtml(rayName);
@@ -249,8 +252,8 @@ test('single-target ray vulnerability and focusSingle/critShieldDrain render cle
 });
 
 test('Greatsword 316 protocol renders staged progress and unlocked archive across base and Black Claw tiers', () => {
-    const greatsword = production.items['大剑'];
-    assert.ok(greatsword, 'production catalog contains 大剑');
+    const greatsword = regression.items['大剑'];
+    assert.ok(greatsword, 'regression catalog contains 大剑');
 
     const buildSword = (value, calculatedOverride) => E.buildProjection({
         version: 1,
@@ -270,7 +273,7 @@ test('Greatsword 316 protocol renders staged progress and unlocked archive acros
             mods: {},
             obtainRecords: []
         }
-    }, production);
+    }, regression);
 
     const preview = buildSword({ level: 1 }, null);
     assert.ok(!preview.descHTML.includes('内部结构共振') && !preview.descHTML.includes('一诺成'), 'catalog preview preserves mystery');
@@ -297,7 +300,7 @@ test('Greatsword 316 protocol renders staged progress and unlocked archive acros
 
 test('Issue #471: mini14 and secondary-pierce consumers display 常规穿甲弹 without exposing 次级穿刺子弹', () => {
     for (const presentation of ['native', 'inventory', 'web']) {
-        const res = E.buildProjection(input(production, 'mini14', { presentation }), production);
+        const res = E.buildProjection(input(regression, 'mini14', { presentation }), regression);
         assert.equal(res.document.magazine.ammo, '常规穿甲弹', presentation);
         assert.ok(res.introHTML.includes('子弹类型：常规穿甲弹'), presentation);
         assert.ok(res.details.includes('常规穿甲弹'), presentation);
@@ -307,15 +310,41 @@ test('Issue #471: mini14 and secondary-pierce consumers display 常规穿甲弹 
         assert.ok(!JSON.stringify(res.document).includes('次级穿刺子弹'), presentation + ': document');
     }
 
-    const subMod = production.mods['下挂转轮霰弹枪'];
+    const subMod = regression.mods['下挂转轮霰弹枪'];
     const subHtml = E.ModStatBuilder.build(
-        context(production, { registeredModName: '下挂转轮霰弹枪', subweapon: subMod.subweapon }),
+        context(regression, { registeredModName: '下挂转轮霰弹枪', subweapon: subMod.subweapon }),
         '下挂转轮霰弹枪'
     ).join('');
     assert.ok(subHtml.includes('子弹常规穿甲弹'), subHtml);
     assert.ok(!subHtml.includes('次级穿刺子弹'), subHtml);
 
-    const scout = E.buildProjection(input(production, 'SteyrScout', { presentation: 'native' }), production);
+    const scout = E.buildProjection(input(regression, 'SteyrScout', { presentation: 'native' }), regression);
     assert.equal(scout.document.magazine.ammo, '常规穿甲弹');
     assert.ok(scout.introHTML.includes('子弹类型：常规穿甲弹'), scout.introHTML);
+});
+
+test('current authored lighting and bullet names reach consumers without fixed counts or labels', () => {
+    const current = JSON.parse(catalogText());
+    const ctx = context(current);
+    for (const [kind, rows] of [['item', current.items], ['mod', current.mods]]) for (const row of Object.values(rows)) {
+        const before = JSON.stringify(row);
+        const enabled = Object.values(row.lifecycle || {}).some(attr => {
+            const init = attr?.init, p = init?.initParam;
+            if (!p || (p.energy !== undefined && !(Number(p.energy) > 0))) return false;
+            return init.initRoutines === '装备自发光初始化' && ['body','blade','gun','auto'].includes(p.group);
+        });
+        if (enabled) {
+            const html = E.EquipmentLightingInfoBuilder.build(ctx, row, null, kind === 'mod').join('');
+            assert.ok(html.includes('【照明效果】'), kind + ' / ' + row.name + ': enabled authored emission missing from consumer');
+        }
+        assert.equal(JSON.stringify(row), before, kind + ' / ' + row.name + ': lighting polluted source');
+    }
+    for (const item of Object.values(current.items)) {
+        if (!item.data?.bullet || !['长枪','手枪'].includes(item.use)) continue;
+        const label = item.data.bulletrename || current.bulletDisplayNames[item.data.bullet] || item.data.bullet;
+        for (const presentation of ['native', 'inventory', 'web']) {
+            const result = E.buildProjection(input(current, item.name, { presentation }), current);
+            assert.equal(result.document.magazine.ammo, label, item.name + ' / ' + presentation + ': source bullet label');
+        }
+    }
 });

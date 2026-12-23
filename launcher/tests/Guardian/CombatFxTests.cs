@@ -17,9 +17,9 @@ namespace CF7Launcher.Tests.Guardian
         private static string Shell(int count=1)=>$"s,{Casing},100,200,100,100,300,{count},123,0";
         private static string Flash()=> $"m,{Muzzle},300,200,-100,100,15,123,0";
         private static string Hit()=> $"i,{Impact},350,220,100,100,0,123,0";
-        private static CombatFxFrame Frame(int seq,int tick,string events="",int epoch=1,bool paused=false)
+        private static CombatFxFrame Frame(int seq,int tick,string events="",int epoch=1,bool paused=false,CombatFxCatalog catalog=null)
         {
-            Assert.True(CombatFxFrame.TryParse($"{epoch}|{seq}|{tick}|{(paused?1:0)}"+(events.Length==0?"":";"+events),Catalog,out var f));
+            Assert.True(CombatFxFrame.TryParse($"{epoch}|{seq}|{tick}|{(paused?1:0)}"+(events.Length==0?"":";"+events),catalog??Catalog,out var f));
             return f;
         }
         private static string ProjectRoot()
@@ -58,7 +58,7 @@ namespace CF7Launcher.Tests.Guardian
                 var warnings=new System.Collections.Generic.List<string>();
                 var settings=WorldLightSettings.Load(root,warnings.Add);
                 var fx=CombatFxCatalog.Load(root,settings,warnings.Add);
-                Assert.Equal(1.4f,settings.EquipmentPeak); Assert.Equal(.78f,settings.MaximumResponse);
+                Assert.Equal(1.4f,settings.EquipmentPeak); Assert.Equal((float)data["maximumResponse"],settings.MaximumResponse);
                 Assert.Equal(1.4f,fx.Styles.Single(x=>x.Linkage=="枪火").Light.Energy);
                 Assert.Null(fx.Styles.Single(x=>x.Linkage=="突击步枪枪火").Light);
                 Assert.NotEmpty(warnings);
@@ -71,7 +71,7 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.True(CombatFxFrame.TryParse("1|1|1|0;l,1,0,200,180,0,0,155,0,1.2,1,.7,.4,0,0,0,0",fallback,out var packet));
                 var engine=new CombatFxEngine(fallback); Assert.True(engine.Apply(packet,1));
                 var composer=new WorldLightComposer(settings.MaximumResponse);composer.SetCombatFx(engine.BuildDraw());
-                var draw=composer.Compose(0,0,1);Assert.Equal(1,draw.LightCount);Assert.Equal(.78f,draw.MaximumLightResponse);
+                var draw=composer.Compose(0,0,1);Assert.Equal(1,draw.LightCount);Assert.Equal((float)data["maximumResponse"],draw.MaximumLightResponse);
             } finally { Directory.Delete(root,true); }
         }
         [Fact]
@@ -84,7 +84,7 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.True(style.IsCasing);Assert.Single(style.Frames);Assert.Single(style.Variants);
             }
             Assert.Equal(Catalog.Width*Catalog.Height*4,Catalog.PremultipliedBgra.Length);
-            Assert.Equal(3,Catalog.Styles.Single(s=>s.Linkage=="枪火").Variants.Length);
+            VisualAuthoringBoundaryTests.AssertDeclaredEffectVariants(ProjectRoot(), Catalog);
         }
 
         [Theory]
@@ -170,11 +170,16 @@ namespace CF7Launcher.Tests.Guardian
         [Fact]
         public void MuzzleUsesAuthoredFrameLifetimeAndLargeGapsDoNotReplayIt()
         {
-            var e=new CombatFxEngine(Catalog);e.Apply(Frame(1,1,Flash()),1);
-            Assert.Equal(1,e.BuildDraw().Count);
-            e.Apply(Frame(2,2),1);e.Apply(Frame(3,3),1);Assert.Equal(1,e.BuildDraw().Count);
-            e.Apply(Frame(4,4),1);Assert.Equal(0,e.BuildDraw().Count);
-            e.Apply(Frame(5,5,Flash()),1);e.Apply(Frame(6,100),1);Assert.Equal(0,e.BuildDraw().Count);
+            // Three ticks are a fixed regression input, not the live muzzle's required art length.
+            string root=VisualAuthoringBoundaryTests.EffectFixture(1,fixedTicks:3);
+            try {
+                var catalog=CombatFxCatalog.Load(root);var e=new CombatFxEngine(catalog);
+                const string flash="m,0,300,200,-100,100,15,123,0";
+                e.Apply(Frame(1,1,flash,catalog:catalog),1);Assert.Equal(1,e.BuildDraw().Count);
+                e.Apply(Frame(2,2,catalog:catalog),1);e.Apply(Frame(3,3,catalog:catalog),1);Assert.Equal(1,e.BuildDraw().Count);
+                e.Apply(Frame(4,4,catalog:catalog),1);Assert.Equal(0,e.BuildDraw().Count);
+                e.Apply(Frame(5,5,flash,catalog:catalog),1);e.Apply(Frame(6,100,catalog:catalog),1);Assert.Equal(0,e.BuildDraw().Count);
+            } finally { Directory.Delete(root,true); }
         }
 
         [Fact]
@@ -206,21 +211,23 @@ namespace CF7Launcher.Tests.Guardian
         [Fact]
         public void EmptyAuthoredMuzzleVariantStillEmitsLightAndPauseFreezesIt()
         {
-            int generic=Array.FindIndex(Catalog.Styles,s=>s.Linkage=="枪火");
-            var e=new CombatFxEngine(Catalog);
-            e.Apply(Frame(1,1,$"m,{generic},300,200,100,100,0,1,0"),1);
-            var draw=e.BuildDraw();Assert.Equal(1,draw.LightCount);
-            float energy=draw.Lights[3];
-            Assert.Equal(.5f,draw.Data[10]); // source a0 is a transparent 1-pixel frame at 2x.
-            e.Apply(Frame(2,200,paused:true),1);
-            Assert.Equal(energy,e.BuildDraw().Lights[3]);
-            e.Apply(Frame(3,201),1);
-            Assert.Equal(0,e.BuildDraw().Count);Assert.Equal(1,e.BuildDraw().LightCount);
-            Assert.Equal(energy,e.BuildDraw().Lights[3]);
-            e.Apply(Frame(4,202),1);Assert.InRange(e.BuildDraw().Lights[3],0,energy*.8f);
-            int remaining=Catalog.Styles[generic].Light.Ticks;
-            for(int n=3;n<=remaining;n++)e.Apply(Frame(n+2,200+n),1);
-            Assert.Equal(0,e.BuildDraw().LightCount);
+            string root=VisualAuthoringBoundaryTests.EffectFixture(1,transparent:true);
+            try {
+                var catalog=CombatFxCatalog.Load(root);var e=new CombatFxEngine(catalog);
+                Assert.All(catalog.PremultipliedBgra,value=>Assert.Equal((byte)0,value));
+                e.Apply(Frame(1,1,"m,0,300,200,100,100,0,1,0",catalog:catalog),1);
+                var draw=e.BuildDraw();Assert.Equal(1,draw.LightCount);
+                float energy=draw.Lights[3];
+                Assert.Equal(.5f,draw.Data[10]); // Fixed transparent 1-pixel input at 2x.
+                e.Apply(Frame(2,200,paused:true,catalog:catalog),1);
+                Assert.Equal(energy,e.BuildDraw().Lights[3]);
+                e.Apply(Frame(3,201,catalog:catalog),1);
+                Assert.Equal(0,e.BuildDraw().Count);Assert.Equal(1,e.BuildDraw().LightCount);
+                Assert.Equal(energy,e.BuildDraw().Lights[3]);
+                e.Apply(Frame(4,202,catalog:catalog),1);Assert.InRange(e.BuildDraw().Lights[3],0,energy*.8f);
+                for(int n=3;n<=4;n++)e.Apply(Frame(n+2,200+n,catalog:catalog),1);
+                Assert.Equal(0,e.BuildDraw().LightCount);
+            } finally { Directory.Delete(root,true); }
         }
 
         [Fact]
