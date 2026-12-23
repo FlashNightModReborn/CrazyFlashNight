@@ -193,15 +193,28 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
             trace("[Sam4Xpml21] cast aborted after fault; committed=" + committed + " " + error);
         }
         if (committed && sameActor(ref, cast) && owns(ref)) {
-            tick(ref);
-            if (_root.控制目标 === unit._name && unit.攻击模式 == "长枪") {
-                var man:MovieClip = unit.man;
-                if (typeof man.刷新弹匣数显示 == "function") {
-                    man.剩余弹匣数 = ShootInitCore.resolveMagazineStock(unit, man.使用弹匣名称);
-                    man.刷新弹匣数显示();
+            // Acceptance is already final. Optional pose/HUD callbacks cannot
+            // turn a paid salvo into a false failure at the shared-CD caller.
+            try {
+                tick(ref);
+                if (sameActor(ref, cast) && owns(ref)
+                        && _root.控制目标 === unit._name && unit.攻击模式 == "长枪") {
+                    var man:MovieClip = unit.man;
+                    if (typeof man.刷新弹匣数显示 == "function") {
+                        var stock:Number = ShootInitCore.resolveMagazineStock(unit, man.使用弹匣名称);
+                        if (sameActor(ref, cast) && owns(ref)) {
+                            man.剩余弹匣数 = stock;
+                            man.刷新弹匣数显示();
+                        }
+                    }
+                    if (sameActor(ref, cast) && owns(ref)) {
+                        var remaining:Number = Math.max(0, WeaponAmmoRuntime.capacity(unit, "长枪") - Number(ref.item.value.shot));
+                        EquipmentFireIntent.publishMainLongGunUpdateBullet(unit.dispatcher, unit, "主手射击中", remaining);
+                    }
                 }
-                var remaining:Number = Math.max(0, WeaponAmmoRuntime.capacity(unit, "长枪") - Number(ref.item.value.shot));
-                EquipmentFireIntent.publishMainLongGunUpdateBullet(unit.dispatcher, unit, "主手射击中", remaining);
+            } catch (presentationError) {
+                cast.receipt.presentationError = String(presentationError);
+                trace("[Sam4Xpml21] committed presentation failed: " + presentationError);
             }
         }
         // The atomic skill caller uses this Boolean for resource/CD acceptance.

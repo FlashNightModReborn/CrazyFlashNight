@@ -67,8 +67,9 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         state.currentStep = 0;
         state.generation = nextGeneration++;
         state.onEnd = onEnd;
-        syncRenderer(key, state);
+        // Register the committed generation before an optional renderer can throw/reenter.
         scheduleNext(key, state.generation);
+        syncRenderer(key, state);
         return true;
     }
 
@@ -251,13 +252,17 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         if (state.currentStep >= state.totalSteps) {
             state.ready = true;
             state.currentStep = 0;
-            runCompletion(state);
+            // CooldownWheel shares this slot with unrelated callbacks and does
+            // not catch. Consume onEnd once, then diagnose its failure locally.
+            // Synchronous reset keeps its existing completion-error contract.
+            try { runCompletion(state); }
+            catch (completionError) { trace("[ManualCooldownService] completion callback failed: " + completionError); }
             syncRenderer(key, state);
             return;
         }
 
-        syncRenderer(key, state);
         scheduleNext(key, generation);
+        syncRenderer(key, state);
     }
 
     private static function runCompletion(state:Object):Void {
@@ -270,27 +275,35 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
         var renderer:Object = renderers[key];
         if (!renderer) return;
 
-        var projectionSignature:String = String(state.ready) + ":" + state.totalSteps + ":"
-            + state.currentStep + ":" + state.generation;
-        if (renderer.__manualCooldownProjectionSignature == projectionSignature) return;
-        renderer.__manualCooldownProjectionSignature = projectionSignature;
+        // Only an actual optional projection enters this boundary. A UI fault
+        // must not abort the shared wheel's remaining callbacks/slot cleanup.
+        // Keep binding ownership unchanged: a later projection or explicit
+        // rebind may recover; an old catch must not detach a replacement clip.
+        try {
+            var projectionSignature:String = String(state.ready) + ":" + state.totalSteps + ":"
+                + state.currentStep + ":" + state.generation;
+            if (renderer.__manualCooldownProjectionSignature == projectionSignature) return;
+            renderer.__manualCooldownProjectionSignature = projectionSignature;
 
-        var progressPercent:Number = getProgressPercent(state);
-        var animationFrame:Number = getAnimationFrame(state);
-        renderer.冷却 = state.ready === true;
-        renderer.总步数 = state.totalSteps;
-        renderer.当前进度 = state.currentStep;
-        renderer.__manualCooldownProgressPercent = progressPercent;
+            var progressPercent:Number = getProgressPercent(state);
+            var animationFrame:Number = getAnimationFrame(state);
+            renderer.冷却 = state.ready === true;
+            renderer.总步数 = state.totalSteps;
+            renderer.当前进度 = state.currentStep;
+            renderer.__manualCooldownProgressPercent = progressPercent;
 
-        if (renderer.应用冷却投影) {
-            renderer.应用冷却投影(
-                state.ready === true,
-                state.totalSteps,
-                state.currentStep,
-                animationFrame
-            );
-        } else if (renderer.动画 && renderer.动画.gotoAndStop) {
-            renderer.动画.gotoAndStop(animationFrame);
+            if (renderer.应用冷却投影) {
+                renderer.应用冷却投影(
+                    state.ready === true,
+                    state.totalSteps,
+                    state.currentStep,
+                    animationFrame
+                );
+            } else if (renderer.动画 && renderer.动画.gotoAndStop) {
+                renderer.动画.gotoAndStop(animationFrame);
+            }
+        } catch (projectionError) {
+            trace("[ManualCooldownService] optional projection failed: " + projectionError);
         }
     }
 

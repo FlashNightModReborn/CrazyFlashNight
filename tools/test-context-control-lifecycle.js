@@ -200,6 +200,7 @@ function environment(revision, minimal=false) {
   nested(context.org,['flashNight','arki','unit','Action','Input','UnitActionIntentService'],context.UnitActionIntentService);
   if(context.ContextControlService)nested(context.org,['flashNight','arki','unit','Action','Skill','ContextControlService'],context.ContextControlService);
   nested(context.org,['flashNight','arki','skill','SkillResourceService'],context.SkillResourceService);
+  nested(context.org,['flashNight','arki','scene','StageReturnFlow'],context.StageReturnFlow);
   nested(context.org,['flashNight','arki','unit','Action','Huofeng','HuofengRules'],{profileActive(){return false;}});
   nested(context.org,['flashNight','arki','unit','Action','Huofeng','HuofengInput'],{locked(){return false;}});
   nested(context.org,['flashNight','arki','item','PlayerAssetTransaction'],{markDirtyRequired(){resources.dirty++;if(resources.dirtyFailure)throw new Error('injected dirty rejection');}});

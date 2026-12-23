@@ -314,6 +314,12 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
             @(
                 'scripts/逻辑/装备函数/萨姆武器组.as'
                 'scripts/逻辑/装备函数/SBC大炮.as'
+                'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'
+                'scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as'
+                'scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as'
+                'scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as'
+                'scripts/macros/WHEEL_SIZE_MACRO.as'
+                'scripts/macros/WHEEL_MASK_MACRO.as'
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as'
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as'
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as'

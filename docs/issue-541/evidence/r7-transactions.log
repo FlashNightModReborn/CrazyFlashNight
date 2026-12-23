@@ -1,0 +1,26 @@
+PASS prior PR: actual input and cooldown reproduce all four postaccept faults
+PASS prior PR: adjacent accepted transaction failures and owner alias
+PASS prior PR: mutable atomic flag disguises unknown inventory result as ordinary acceptance
+PASS main-integrated candidate before R7: actual input and cooldown reproduce all four postaccept faults
+PASS main-integrated candidate before R7: adjacent accepted transaction failures and owner alias
+PASS main-integrated candidate before R7: mutable atomic flag disguises unknown inventory result as ordinary acceptance
+PASS candidate: current authored XML reaches actual skill loader/input with a relational resource/CD oracle
+PASS candidate: four postaccept faults retain one resource, notification attempt and actual cooldown
+PASS candidate: accepted optional duration/effect/projection faults are diagnosed and shared cooldown still advances
+PASS candidate: committed actor replacement cannot notify/debit/refresh successor or borrow its held-CD state
+PASS candidate: preaccept rejection, registration failure and unknown inventory never become fake accepted cooldowns
+PASS candidate: accepted first-creation rejection or throw keeps exactly one paid cooldown and honest emission receipt
+PASS candidate: callback reentry uses held latch; own finally cannot erase a nested resource attempt
+PASS candidate: preaccept actor/input changes reject, while postcommit switch/world changes preserve global CD
+PASS candidate: pause stops salvo but raw shared cooldown retains its existing progression contract
+PASS candidate: renderer method/fallback exceptions cannot strand active cooldown; completion runs exactly once
+PASS candidate: completion exception/reentrant restart preserves each generation and exact completion
+PASS candidate: accepted duration fallback is captured descriptor data, bounded finite and independent of a later mutation
+PASS candidate: actual CooldownWheel tick/tickAt and production timer bridge isolate optional faults from same-slot peers
+PASS candidate: synchronous reset preserves its completion-error contract outside the shared wheel
+PASS candidate: ordinary skill success/reject/throw, held skills and context actions retain their distinct contracts
+PASS candidate: ordinary long gun, dual-pistol lanes and borrowed long-gun context keep true ShootCore/WeaponFireCore authority
+PASS candidate: existing native fixture source replays standalone and actual-player entry with explicit scope, without native claims
+PASS candidate: native preparation preserves exact typed player method and six-suite host entry; stale generated input is rejected
+PASS candidate: in-process negative controls independently reject missing acceptance/identity/CD guards
+{"assertions":704,"groups":25,"expectedMutationRejections":15,"output":"/workspace/scratch/1cac154316c5/source/tmp/issue541-r7-transactions-final/summary.json","nativeExecuted":false}
