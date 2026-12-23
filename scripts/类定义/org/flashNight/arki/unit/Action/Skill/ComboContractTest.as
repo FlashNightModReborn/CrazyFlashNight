@@ -430,6 +430,154 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         return Math.abs(actual - expected) < 0.000001;
     }
 
+    private static function followupStackRules():Void {
+        var execution:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        var eligibility:Object = org.flashNight.arki.unit.Action.Skill.ComboEligibility;
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var fist:Object = org.flashNight.arki.unit.Action.Skill.FistCombo;
+        var savedControl = _root.控制目标;
+        _root.控制目标 = "comboFollowupHero";
+        try {
+            // 空手：诛杀步/后撤步只在二段追击挂载时计层，复用截拳/破极拳平A不计层
+            check(eligibility.followupStyle("诛杀步") == "fist" && eligibility.followupStyle("后撤步") == "fist"
+                && eligibility.followupStyle("截拳5连招") == "" && eligibility.followupStyle("破极拳5连招") == "",
+                "fist follow-up eligibility only covers 诛杀步/后撤步, not reused 平A labels");
+            var u:Object = createUnit();
+            u._name = "comboFollowupHero";
+            u.兵种 = "主角-男";
+            u.攻击模式 = "空手";
+            u.man = {};
+            execution.recordFollowup(u, "诛杀步");
+            check(fist.getCurrent(u) != null && fist.getCurrent(u).count == 1,
+                "诛杀步 follow-up records first fist stack");
+            execution.recordFollowup(u, "诛杀步");
+            check(fist.getCurrent(u).count == 1, "same follow-up container records only once");
+            u.man = {};
+            execution.recordFollowup(u, "截拳5连招");
+            check(fist.getCurrent(u).count == 1, "reused 截拳平A container does not add stacks");
+            u.man = {};
+            execution.recordFollowup(u, "破极拳5连招");
+            check(fist.getCurrent(u).count == 1, "reused 破极拳平A container does not add stacks");
+            u.man = {};
+            execution.recordFollowup(u, "后撤步");
+            check(fist.getCurrent(u).count == 2, "different follow-up skill advances fist combo");
+            u.buffManager.destroy();
+
+            // 冷兵器：贯穿/见切挂载不计层，真实攻击/反击帧才记录
+            check(eligibility.attackPhaseOnly("贯穿突刺") && eligibility.attackPhaseOnly("见切后撤")
+                && eligibility.attackPhaseOnly("微风拂柳") && eligibility.attackPhaseOnly("重架")
+                && eligibility.attackPhaseOnly("交叠") && eligibility.attackPhaseOnly("疾影后撤")
+                && !eligibility.attackPhaseOnly("剑气释放")
+                && eligibility.commandStyle("贯穿突刺") == "blade",
+                "blade attack-phase-only actions keep native blade style but defer recording");
+            check(!execution.isAttackPhaseShot("见切后撤", {man:{_currentframe:1}})
+                && !execution.isAttackPhaseShot("见切后撤", {man:{_currentframe:12}})
+                && execution.isAttackPhaseShot("见切后撤", {man:{_currentframe:13}}),
+                "见切后撤 dodge/retreat frames do not record; 追斩 frame 13 does");
+            check(!execution.isAttackPhaseShot("微风拂柳", {man:{_currentframe:18}})
+                && execution.isAttackPhaseShot("微风拂柳", {man:{_currentframe:19}})
+                && !execution.isAttackPhaseShot("重架", {man:{_currentframe:18}})
+                && execution.isAttackPhaseShot("重架", {man:{_currentframe:25}})
+                && execution.isAttackPhaseShot("贯穿突刺", {man:{_currentframe:0}}),
+                "heavy-form counter frames and pierce attack frames are attack phase");
+
+            var b:Object = createUnit();
+            b._name = "comboFollowupHero";
+            b.兵种 = "主角-男";
+            b.攻击模式 = "兵器";
+            b.被动技能 = {刀剑攻击:{等级:20}};
+            b.man = {};
+            execution.recordPassive(b, "贯穿突刺", true);
+            check(blade.getCurrent(b) == null, "贯穿突刺 attach phase does not directly record stacks");
+            execution.recordFollowup(b, "贯穿突刺");
+            check(blade.getCurrent(b) != null && blade.getCurrent(b).count == 5,
+                "贯穿突刺 attack phase records initial stack at blade level 20");
+            b.man = {};
+            execution.recordFollowup(b, "见切后撤");
+            check(blade.getCurrent(b).count == 6, "见切 counter phase records stack");
+            b.man = {};
+            execution.recordFollowup(b, "截拳5连招");
+            check(blade.getCurrent(b).count == 6, "unrelated 平A label cannot record blade stacks");
+            b.buffManager.destroy();
+        } finally {
+            _root.控制目标 = savedControl;
+        }
+    }
+
+    /** 空坠强袭额外目标套用与次元斩一致的 10/15/20 层 → 20%/40%/60% 衰减；其余猎影保持 100%。 */
+    private static function airStrikeExtraTargetDecay():Void {
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var savedControl = _root.控制目标;
+        var savedShoot = _root.子弹区域shoot传递;
+        var savedWorld = _root.gameworld;
+        var world:Object = {};
+        _root.控制目标 = "airStrikeHero";
+        _root.gameworld = world;
+        var shots:Array = [];
+        _root.子弹区域shoot传递 = function(props:Object):Void { shots.push(props); };
+        try {
+            var tiers:Array = [10, 15, 20];
+            var expects:Array = [0.2, 0.4, 0.6];
+            for (var i:Number = 0; i < tiers.length; i++) {
+                var tier:Number = tiers[i];
+                var u:Object = createUnit();
+                u._name = "airStrikeHero";
+                u.兵种 = "主角-男";
+                u.攻击模式 = "兵器";
+                u.被动技能 = {刀剑攻击:{等级:tier}};
+                u.状态 = "兵器攻击";
+                u.兵器攻击名 = "空坠强袭";
+                blade.record(u, "A");
+                blade.getCurrent(u).count = tier;
+                var main:Object = {_x:0, _y:0, Z轴坐标:0, hp:100, _parent:world};
+                var e1:Object = {_x:10, _y:0, Z轴坐标:0, hp:100, _parent:world};
+                var e2:Object = {_x:20, _y:0, Z轴坐标:0, hp:100, _parent:world};
+                var e3:Object = {_x:30, _y:0, Z轴坐标:0, hp:100, _parent:world};
+                u.man = {追踪目标:main};
+                u.索敌目标列表 = [{敌人:main}, {敌人:e1}, {敌人:e2}, {敌人:e3}];
+                shots = [];
+                var obj:Object = {子弹威力:6000, 子弹种类:"近战子弹", 子弹速度:0};
+                blade.beforeShoot(obj, u);
+                var bonus:Number = i + 1;
+                check(shots.length == bonus, "空坠强袭 " + tier + " 层额外目标数量=" + bonus);
+                for (var j:Number = 0; j < shots.length; j++) {
+                    var clone:Object = shots[j];
+                    check(clone.子弹种类 == "强烈地爆" && clone.子弹速度 == 0 && clone.霰弹值 == 1
+                        && nearValue(clone.子弹威力, 6000 * expects[i]) && clone.__连携生成 === true,
+                        "空坠强袭 " + tier + " 层额外目标保持强烈地爆特性并按 " + expects[i] + " 衰减");
+                }
+                u.buffManager.destroy();
+            }
+
+            // 非空坠猎影不变：猎影十字 20 层额外目标仍为 100% 威力
+            var u2:Object = createUnit();
+            u2._name = "airStrikeHero";
+            u2.兵种 = "主角-男";
+            u2.攻击模式 = "兵器";
+            u2.被动技能 = {刀剑攻击:{等级:20}};
+            u2.状态 = "兵器攻击";
+            u2.兵器攻击名 = "猎影十字";
+            blade.record(u2, "A");
+            blade.getCurrent(u2).count = 20;
+            var main2:Object = {_x:0, _y:0, Z轴坐标:0, hp:100, _parent:world};
+            var x1:Object = {_x:10, _y:0, Z轴坐标:0, hp:100, _parent:world};
+            var x2:Object = {_x:20, _y:0, Z轴坐标:0, hp:100, _parent:world};
+            var x3:Object = {_x:30, _y:0, Z轴坐标:0, hp:100, _parent:world};
+            u2.man = {追踪目标:main2};
+            u2.索敌目标列表 = [{敌人:main2}, {敌人:x1}, {敌人:x2}, {敌人:x3}];
+            shots = [];
+            blade.beforeShoot({子弹威力:6000, 子弹种类:"近战子弹", 子弹速度:0}, u2);
+            check(shots.length == 3 && shots[0].子弹威力 == 6000 && shots[1].子弹威力 == 6000
+                && shots[2].子弹威力 == 6000 && shots[0].子弹种类 == "近战子弹",
+                "猎影十字 20 层额外目标维持 100% 威力不被空坠衰减改动影响");
+            u2.buffManager.destroy();
+        } finally {
+            _root.子弹区域shoot传递 = savedShoot;
+            _root.gameworld = savedWorld;
+            _root.控制目标 = savedControl;
+        }
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -444,6 +592,8 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         removalReentry();
         executionTransactions();
         chainCommandGuard();
+        followupStackRules();
+        airStrikeExtraTargetDecay();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }

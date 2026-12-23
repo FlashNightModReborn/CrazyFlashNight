@@ -1,9 +1,9 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="NPC/NPC-Lady/素材/0非战斗动画/待机动画" itemID="6c540001-00000001" symbolType="graphic" lastModified="1797926059" lastUniqueIdentifier="20">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="NPC/NPC-Lady/素材/0非战斗动画/待机动画" itemID="6c540001-00000001" symbolType="graphic" lastModified="1797957812" lastUniqueIdentifier="21">
   <timeline>
-    <DOMTimeline name="待机动画" currentFrame="7" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="h"&gt;-5&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="待机动画" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="h"&gt;-5&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="右手部分" color="#FF4FFF" autoNamed="false" layerType="folder"/>
-        <DOMLayer name="右臂下" color="#FF4FFF" parentLayerIndex="1" autoNamed="false">
+        <DOMLayer name="右臂下" color="#FF4FFF" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="8" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
@@ -164,7 +164,7 @@
           </frames>
         </DOMLayer>
         <DOMLayer name="身体躯干" color="#009999" autoNamed="false" layerType="folder"/>
-        <DOMLayer name="头部" color="#FF800A" parentLayerIndex="6" autoNamed="false">
+        <DOMLayer name="头部" color="#FF800A" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="8" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
@@ -325,7 +325,7 @@
           </frames>
         </DOMLayer>
         <DOMLayer name="右腿" color="#FF0000" autoNamed="false" layerType="folder"/>
-        <DOMLayer name="右小腿" color="#009999" parentLayerIndex="11" autoNamed="false">
+        <DOMLayer name="右小腿" color="#009999" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="8" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
@@ -446,7 +446,7 @@
           </frames>
         </DOMLayer>
         <DOMLayer name="左腿" color="#669900" autoNamed="false" layerType="folder"/>
-        <DOMLayer name="左小腿" color="#FF4FFF" parentLayerIndex="15" autoNamed="false">
+        <DOMLayer name="左小腿" color="#FF4FFF" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="8" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
@@ -607,7 +607,7 @@
           </frames>
         </DOMLayer>
         <DOMLayer name="左手部分" color="#FF4F4F" autoNamed="false" layerType="folder"/>
-        <DOMLayer name="左臂下" color="#FF4F4F" parentLayerIndex="20" autoNamed="false">
+        <DOMLayer name="左臂下" color="#FF4F4F" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="8" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
@@ -722,6 +722,25 @@
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="新地图素材/Symbol 3" centerPoint3DX="74.35" centerPoint3DY="81.65">
+                  <matrix>
+                    <Matrix a="1.03643798828125" d="0.421981811523438" tx="-12.3" ty="-5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>

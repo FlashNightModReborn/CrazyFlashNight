@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.component.Buff.*;
 import org.flashNight.arki.component.Buff.Component.TimeLimitComponent;
+import org.flashNight.arki.unit.Action.Skill.ComboEligibility;
+import org.flashNight.arki.unit.Action.Skill.ComboExecution;
 
 /**
  * #396 D1/D2：每个实例持有最长无重复后缀（最多五招），所有合法计层出招续 600 游戏帧。
@@ -633,6 +635,11 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
         var skill:String = rawSkill == undefined || rawSkill == null ? "" : String(rawSkill);
         var grp:String = skillGroup(skill);
         if (grp == "") return Obj;
+        // 见切/贯穿等：仅真实攻击/反击帧提交一次层数；后撤/闪避与纯位移阶段不计。
+        // 注意放在层级早退之前：普通层数下也应正常叠层。
+        if (ComboEligibility.attackPhaseOnly(skill) && ComboExecution.isAttackPhaseShot(skill, shooter)) {
+            ComboExecution.recordFollowup(shooter, skill);
+        }
         // 见切长武器（微风拂柳）与重武器（重架）变种的反击砸地：改为飞沙走石同款子弹。
         // 放在层数门槛之前，10/15/20 层的伤害倍率与斩杀仍由后续连携分支继续叠加。
         if (grp == "见切" && isJianqieSandSlam(skill, Obj, shooter)) {
@@ -697,7 +704,12 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
             if (skill == "追地祀") addCrumble(Obj, 0.05);
             spawnExtraTargetBullets(Obj, shooter, skill, bonus, extraTargetDamageMultiplier(tier));
         } else if (grp == "猎影") {
-            spawnExtraTargetBullets(Obj, shooter, skill, bonus, 1);
+            // 空坠强袭保持 5 发本体弹 + 额外目标转换强烈地爆的现特性，
+            // 但额外目标副本套用与次元斩同款的层级衰减：10/15/20层 → 20%/40%/60%。
+            // 其余猎影变体维持原 100% 额外目标倍率。
+            var extraTargetMultiplier:Number = skill == "空坠强袭"
+                ? extraTargetDamageMultiplier(tier) : 1;
+            spawnExtraTargetBullets(Obj, shooter, skill, bonus, extraTargetMultiplier);
         }
 
         // 每段额外剑气

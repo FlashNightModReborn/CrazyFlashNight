@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="地图-幸存者营地" itemID="65c7a0f5-0000109e" linkageExportForAS="true" linkageIdentifier="地图-幸存者营地" lastModified="1788958705" lastUniqueIdentifier="32">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="地图-幸存者营地" itemID="65c7a0f5-0000109e" linkageExportForAS="true" linkageIdentifier="地图-幸存者营地" lastModified="1797957774" lastUniqueIdentifier="33">
   <timeline>
     <DOMTimeline name="地图-幸存者营地">
       <layers>
@@ -295,11 +295,11 @@ onClipEvent (load) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="混沌王" color="#9933CC" parentLayerIndex="9" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="混沌王" color="#9933CC" parentLayerIndex="9" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="NPC/npc混沌王" selected="true" centerPoint3DX="2263.95" centerPoint3DY="853.35">
+                <DOMSymbolInstance libraryItemName="NPC/npc混沌王" centerPoint3DX="2263.95" centerPoint3DY="853.35">
                   <matrix>
                     <Matrix tx="2216.05" ty="776.25"/>
                   </matrix>
@@ -331,7 +331,7 @@ onClipEvent (load) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="JK" color="#D2FD7B" parentLayerIndex="9" locked="true" autoNamed="false">
+        <DOMLayer name="JK" color="#D2FD7B" parentLayerIndex="9" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -358,11 +358,11 @@ onClipEvent (load) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Lady" color="#FF800A" parentLayerIndex="9" autoNamed="false">
+        <DOMLayer name="Lady" color="#FF800A" parentLayerIndex="9" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="NPC/NPC-Lady/NPC-Lady" centerPoint3DX="1850" centerPoint3DY="280">
+                <DOMSymbolInstance libraryItemName="NPC/NPC-Lady/NPC-Lady" selected="true" centerPoint3DX="1850" centerPoint3DY="280">
                   <matrix>
                     <Matrix tx="1850" ty="280"/>
                   </matrix>

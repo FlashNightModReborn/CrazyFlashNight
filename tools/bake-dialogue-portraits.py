@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import html
 import io
@@ -181,6 +182,12 @@ def alias_candidates(key: str) -> list[str]:
 
 
 def run_command(args: list[str], cwd: Path, timeout_seconds: int) -> subprocess.CompletedProcess[str]:
+    if args and args[0].lower().endswith(".jar"):
+        java_home = os.environ.get("JAVA_HOME")
+        java = Path(java_home) / "bin" / "java.exe" if java_home else shutil.which("java")
+        if java is None:
+            raise RuntimeError("FFDec jar requires Java 8 or newer (JAVA_HOME or PATH).")
+        args = [str(java), "-jar", *args]
     result = subprocess.run(
         args,
         cwd=str(cwd),
@@ -870,54 +877,6 @@ def enforce_asset_closure(
     return referenced, pruned
 
 
-def bake_accepted_lady(
-    args: argparse.Namespace,
-    manifest: dict[str, Any],
-    report: dict[str, Any],
-    authority_decisions: dict[str, str],
-) -> None:
-    project_root = Path(args.project_root)
-    source_manifest_path = project_root / "launcher" / "web" / "assets" / "enemy-portraits" / "manifest.json"
-    catalog = json.loads(source_manifest_path.read_text(encoding="utf-8"))
-    ref = "敌人-Lady"
-    accepted = catalog["entries"][ref]
-    variant = accepted["variants"]["default"]
-    if (accepted.get("portraitRef") != ref or accepted.get("status") != "ready"
-            or accepted.get("defaultVariant") != "default" or variant.get("status") != "human_accepted"):
-        raise RuntimeError("Lady dialogue portrait requires the accepted default enemy portrait")
-    png = variant["subject"]["pngFallback"]
-    source_png = project_root / "launcher" / "web" / png["url"]
-    source_sha256 = hashlib.sha256(source_png.read_bytes()).hexdigest()
-    if source_sha256 != png["sha256"].lower() or source_png.stat().st_size != png["bytes"]:
-        raise RuntimeError("Lady accepted portrait identity mismatch")
-    entry = {
-        "key": "Lady",
-        "aliases": [alias for alias in alias_candidates("Lady") if alias != "Lady"],
-        "source": "accepted-enemy-portrait",
-        "sourcePath": "flashswf/arts/new/lady.swf",
-        "sourceKey": ref,
-        "acceptedSource": {
-            "manifest": source_manifest_path.relative_to(project_root).as_posix(),
-            "manifestSha256": hashlib.sha256(source_manifest_path.read_bytes()).hexdigest(),
-            "variant": "default",
-            "png": png["url"],
-            "pngSha256": source_sha256,
-        },
-        "defaultExpression": DEFAULT_EXPRESSION,
-        "expressions": {},
-    }
-    entry["expressions"][DEFAULT_EXPRESSION] = copy_asset(
-        source_png,
-        Path(args.output_dir),
-        "external/p_lady",
-        DEFAULT_EXPRESSION,
-        image_format=args.image_format,
-    )
-    append_entry(manifest, entry, authority_decisions, report)
-    report["externalEntries"] += 1
-    report["externalExpressions"] += 1
-
-
 def bake_external(
     args: argparse.Namespace,
     manifest: dict[str, Any],
@@ -1059,8 +1018,6 @@ def bake_external(
         append_entry(manifest, entry, authority_decisions, report)
         report["externalEntries"] += 1
         report["externalExpressions"] += len(entry["expressions"])
-    if (selected_keys is None and args.limit == 0) or (selected_keys is not None and "Lady" in selected_keys):
-        bake_accepted_lady(args, manifest, report, authority_decisions)
 
 
 def bake_internal(

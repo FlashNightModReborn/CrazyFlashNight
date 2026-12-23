@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dialogue-portraits-v2",
-  "generatedAt": "2026-12-22T23:38:31+0800",
+  "generatedAt": "2026-12-23T01:51:08+0800",
   "zoom": 2,
   "baseSize": {
     "width": 2048,
@@ -4264,31 +4264,23 @@
         "lady",
         "LADY"
       ],
-      "source": "accepted-enemy-portrait",
-      "sourcePath": "flashswf/arts/new/lady.swf",
-      "sourceKey": "敌人-Lady",
-      "acceptedSource": {
-        "manifest": "launcher/web/assets/enemy-portraits/manifest.json",
-        "manifestSha256": "8662fa6a7890af56dca6722e2973d94e3947fcb772b1e05d8405a7bc1a3d58ce",
-        "variant": "default",
-        "png": "assets/enemy-portraits/subjects/0efa57dca380152c4fdbc141.png",
-        "pngSha256": "0efa57dca380152c4fdbc141215b670025ab421f6896ee0222c77b5a2238ac7d"
-      },
+      "source": "external-swf",
+      "sourcePath": "flashswf/portraits/Lady.swf",
       "defaultExpression": "普通",
       "expressions": {
         "普通": {
-          "uri": "external/p_lady/e_7cda072d452b.webp",
-          "width": 512,
-          "height": 512,
-          "frame": null,
-          "sha256": "4406b43cb0c4d046f1f6c33429b74571c5ffb17b731342a33056bb4e797b9b5b",
-          "bytes": 92196,
+          "uri": "external/p_fc40dd4181e6/e_7cda072d452b.webp",
+          "width": 1100,
+          "height": 800,
+          "frame": 1,
+          "sha256": "2f900293016451e9941f3df6b22ee4b9c59ccde9e36e8610ca31e8bf39751a1c",
+          "bytes": 118286,
           "format": "webp",
           "bounds": {
-            "x": 0,
-            "y": 0,
-            "width": 464,
-            "height": 512
+            "x": 265,
+            "y": 233,
+            "width": 440,
+            "height": 567
           }
         }
       }
@@ -4400,7 +4392,7 @@
   "generatorInputs": [
     {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088"
+      "sha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2"
     },
     {
       "path": "tools/dialogue_svg_fallback.py",

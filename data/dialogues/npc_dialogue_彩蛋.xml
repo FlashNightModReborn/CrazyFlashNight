@@ -200,7 +200,7 @@
                 <Name>Lady</Name>
                 <Title>枪炮师</Title>
                 <Char>Lady</Char>
-                <Text>这地方能看到不少新奇的东西，好好看看吧。不用太较真。</Text>
+                <Text>这地方能看到不少新奇的东西，好好看看吧。合理性什么的就别太计较了——包括我本人。</Text>
             </SubDialogue>
         </Dialogue>
         <Dialogue id="1">
@@ -208,7 +208,7 @@
                 <Name>Lady</Name>
                 <Title>枪炮师</Title>
                 <Char>Lady</Char>
-                <Text>本来跨界彩蛋处，即是相逢也算缘。</Text>
+                <Text>本是跨界彩蛋处，即是相逢也算缘。</Text>
             </SubDialogue>
         </Dialogue>
         <Dialogue id="2">
@@ -216,7 +216,7 @@
                 <Name>Lady</Name>
                 <Title>枪炮师</Title>
                 <Char>Lady</Char>
-                <Text>我只是一名普普通通的枪炮师，只不过偷偷学了点漫游、弹药、机械的招式，用这么多技能操作起来确实有一点点苦恼呢。</Text>
+                <Text>我只是一名普普通通的枪炮师，只不过偷偷学了点漫游、弹药、机械的招式，用这么多技能操作起来确实有一点点苦恼呢~</Text>
             </SubDialogue>
         </Dialogue>
         <Dialogue id="3">
@@ -224,7 +224,7 @@
                 <Name>Lady</Name>
                 <Title>枪炮师</Title>
                 <Char>Lady</Char>
-                <Text>玩一玩来着不同世界的跨界武器也是好玩的事情，你也应该来试试。</Text>
+                <Text>玩一玩来自不同世界的跨界武器也是件好玩的事，你也应该来试试。我已经试过了，感觉还不错~</Text>
             </SubDialogue>
         </Dialogue>
         <Dialogue id="4">
@@ -240,8 +240,23 @@
                 <Name>Lady</Name>
                 <Title>枪炮师</Title>
                 <Char>Lady</Char>
-                <Text>武装 JK……是把女高中生制服和战术装备结合起来的形象。靠着水手服和枪械、战术装的反差感吸引人，成为了一个常见形象标签（tag），可是我眼前的这位“武装 JK”……强得可怕！哪怕是站着都能感应那种深藏不露的力量，真是难得一见的战斗奇才！无法用金钱衡量！我本想雇佣，但还是放弃了。</Text>
+                <Text>“武装JK”这一词，“武装JK”通俗说，就是穿着女子高中生制服、却拿着枪械等武器战斗的少女形象。形成一种又危险又好看的萌属性。也因此成为常见的形象标签（tag）。可眼前这位‘武装JK’……着实强得令人心惊。我即便只是站着，也能感知到她那深藏不露的力量——那是一种不张扬、却不容忽视的存在感。</Text>
             </SubDialogue>
+            <SubDialogue id="1">
+                <Name>Lady</Name>
+                <Title>枪炮师</Title>
+                <Char>Lady</Char>
+                <Text>不过她倒是挺有礼貌的，我本想雇佣她，只是这种东西终究无法用金钱衡量——想了想，还是放弃了。
+                </Text>
+            </SubDialogue>
+                  <Dialogue id="6">
+            <SubDialogue id="0">
+                <Name>Lady</Name>
+                <Title>枪炮师</Title>
+                <Char>Lady</Char>
+                <Text>我的武器弹药消耗？小事情就不用考虑那么多，这点零碎还是拿得出来的。</Text>
+            </SubDialogue>
+        </Dialogue>
         </Dialogue>
     </Dialogues>
     <Dialogues>

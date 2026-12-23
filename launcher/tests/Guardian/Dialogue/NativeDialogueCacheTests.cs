@@ -467,6 +467,55 @@ namespace CF7Launcher.Tests.Guardian
             return root;
         }
 
+        [Fact]
+        public void ExternalStagePortraitUsesAuthorRectInsteadOfDefaultFit()
+        {
+            string root = MakeRoot();
+            try
+            {
+                string dir = Path.Combine(root, "launcher", "web", "assets", "dialogue-portraits");
+                File.WriteAllText(Path.Combine(dir, "manifest.json"), new JObject
+                {
+                    ["zoom"] = 2,
+                    ["portraitWindow"] = new JObject
+                    {
+                        ["external-swf"] = new JObject { ["x"] = 60, ["y"] = 60, ["width"] = 1760, ["height"] = 750 }
+                    },
+                    ["entries"] = new JObject
+                    {
+                        ["Lady"] = new JObject
+                        {
+                            ["source"] = "external-swf",
+                            ["coordinateSpace"] = "stage",
+                            ["expressions"] = new JObject
+                            {
+                                ["普通"] = new JObject
+                                {
+                                    ["uri"] = "lady.png",
+                                    ["bounds"] = new JObject { ["x"] = 278, ["y"] = 324, ["width"] = 464, ["height"] = 512 }
+                                }
+                            }
+                        }
+                    }
+                }.ToString());
+                File.WriteAllBytes(Path.Combine(dir, "lady.png"), Png768());
+                using (var svc = new DialoguePortraitService(root, _ => true))
+                {
+                    var done = new ManualResetEventSlim();
+                    RectangleF? stageRect = null;
+                    svc.LoadPortrait(new NativeDialogueFrame
+                    {
+                        RequestId = "nd:1", SceneId = "sceneA", Revision = 1,
+                        Name = "Lady", Text = "t", PortraitKey = "Lady", Expression = "普通", IsDoll = false
+                    }, null, (bmp, rect) => { stageRect = rect; done.Set(); });
+                    Assert.True(done.Wait(5000), "external stage portrait callback not delivered");
+                    Assert.NotNull(stageRect);
+                    Assert.Equal(new RectangleF(139, 162, 232, 243), stageRect.Value);
+                }
+            }
+            finally { try { Directory.Delete(root, true); } catch { } }
+        }
+
         private static Bitmap PeekCached(DialoguePortraitService svc, string key)
         {
             var get = typeof(DialoguePortraitService).GetMethod("GetCached",

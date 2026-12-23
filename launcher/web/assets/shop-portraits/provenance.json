@@ -16,8 +16,8 @@
     },
     "dialogueBaker": {
       "path": "tools/bake-dialogue-portraits.py",
-      "sha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
-      "bytes": 57404
+      "sha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
+      "bytes": 55452
     },
     "python": "3.13.7",
     "pillow": "12.1.0",
@@ -319,8 +319,8 @@
   },
   "dialogueManifest": {
     "path": "launcher/web/assets/dialogue-portraits/manifest.json",
-    "sha256": "33f7d1c7d00d88c1009b0f5f5fa70474b02ae8a65b82403bacc621d017f79889",
-    "bytes": 124954
+    "sha256": "f5567992a4f48538bbd66937427212d53751a3bd5dabf95304bdcbdbd83a8fe9",
+    "bytes": 128942
   },
   "sourcePartition": {
     "externalDialogue": 36,
@@ -1527,12 +1527,12 @@
     "mode": "unconsumed-dialogue-metadata-only",
     "tool": {
       "path": "tools/refresh-shop-portrait-sources.py",
-      "sha256": "ad0a170e9f83b110b6c7c7a7ca35f705d1ff624ea2da4a9a3455773bd18bb3ca",
-      "bytes": 12386
+      "sha256": "84552948fbe6986dd0537556fdf732b624a546fd14e6582070f01f6590b68bea",
+      "bytes": 12131
     },
-    "previousManifestSha256": "d4cdfc69dc46d95c23aa895188acf701d41490039808498a7c16e58461270dad",
+    "previousManifestSha256": "33f7d1c7d00d88c1009b0f5f5fa70474b02ae8a65b82403bacc621d017f79889",
     "previousBakerSha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
-    "currentBakerSha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
+    "currentBakerSha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
     "consumedModuleAstSha256": "77d45629e928b65d4f9b09419183c7e19d57ccead69e4baf29cb876207023086",
     "unchangedShopDialogueHelpers": [
       "export_external_frames",

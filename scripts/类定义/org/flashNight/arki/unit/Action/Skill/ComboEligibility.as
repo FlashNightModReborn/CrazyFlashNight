@@ -43,6 +43,32 @@ class org.flashNight.arki.unit.Action.Skill.ComboEligibility {
     }
 
     /**
+     * 需要延后到真实攻击/反击帧才计层的动作：
+     * - 见切族：后撤/闪避阶段不计层，进入追斩反击帧后计一次；
+     * - 贯穿突刺族：位移/闪避段不计层，实际突刺攻击段计一次。
+     * 挂载瞬间的 recordPassive 不会为这些动作提交层数。
+     */
+    public static function attackPhaseOnly(skill:String):Boolean {
+        var name:String = canonicalName(skill);
+        return name == "见切" || name == "见切后撤" || name == "疾影后撤" || name == "微风拂柳"
+            || name == "重架" || name == "交叠"
+            || name == "贯穿突刺" || name == "飞跃砸击" || name == "疾影突进";
+    }
+
+    /**
+     * 延后计层动作的流派身份：
+     * 空手二段追击（诛杀步→破极拳5连招、后撤步→截拳5连招）记空手连携；
+     * 见切反击段与贯穿突刺攻击段记冷兵器连携。
+     * 截拳/破极拳平A本身不在此表内，复用其动画不会额外计层。
+     */
+    public static function followupStyle(skill:String):String {
+        var name:String = canonicalName(skill);
+        if (name == "诛杀步" || name == "后撤步") return "fist";
+        if (attackPhaseOnly(name)) return "blade";
+        return "";
+    }
+
+    /**
      * 显式快捷栏普通技能白名单。
      * 地震：武术-内力，真实多段普通输出；没有搓招指令。
      * 升龙拳：快捷栏技能容器与 J+K 被动“上勾拳”是两个动作；前者没有搓招入口。

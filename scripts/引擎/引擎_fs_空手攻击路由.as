@@ -48,6 +48,7 @@ _root.空手攻击路由.__job_跨容器跳转 = function(u:MovieClip):Void {
     var job:Object = u.__stateTransitionJob;
     var containerActionName:String = job.arg_containerName;
     var targetLabel:String = job.arg_targetLabel;
+    var followupSkill:String = job.arg_followupSkill != undefined ? String(job.arg_followupSkill) : "";
 
     var initObj:Object = _root.空手攻击路由.构建空手攻击容器初始化对象(u.container);
     var attachResult = ContainerAttachAction.attach(u, ContainerSpec.KIND_UNARMED, containerActionName, initObj);
@@ -67,6 +68,11 @@ _root.空手攻击路由.__job_跨容器跳转 = function(u:MovieClip):Void {
     RoutingIntent.bindContainerEndState(man, u, RoutingIntent.SMALL_END_BAREHAND);
 
     man.gotoAndPlay(targetLabel);
+    // 诛杀步/后撤步的二段追击复用破极拳/截拳5连招段：只在追击真正挂载时记一次层数，
+    // 平A容器自身的连段与变招不提交层数。
+    if (followupSkill != "") {
+        org.flashNight.arki.unit.Action.Skill.ComboExecution.recordFollowup(u, followupSkill);
+    }
 };
 
 /**
@@ -153,6 +159,7 @@ _root.空手攻击路由.空手攻击标签跳转 = function(unit:MovieClip, act
  * @param targetLabel:String 实际要跳转到的帧标签
  */
 _root.空手攻击路由.跨容器标签跳转 = function(unit:MovieClip, containerActionName:String, targetLabel:String):Void {
+    var sourceSkill:String = unit.空手攻击名;
     unit.空手攻击名 = targetLabel;
     RoutingIntent.markBarehandSameFrameJump(unit, _root.帧计时器.当前帧数);
 
@@ -167,6 +174,15 @@ _root.空手攻击路由.跨容器标签跳转 = function(unit:MovieClip, contai
     // 屏蔽旧容器卸载回调
     RoutingIntent.suppressOldManUnload(unit);
 
+    // 只有诛杀步/后撤步触发的二段追击才带入计层资格；同一容器只携带一次。
+    var followupSkill:String = "";
+    if (sourceSkill == "诛杀步" || sourceSkill == "后撤步") {
+        if (unit.man != undefined && unit.man.__comboFollowupTriggered !== true) {
+            unit.man.__comboFollowupTriggered = true;
+            followupSkill = sourceSkill;
+        }
+    }
+
     var job:Object = RoutingIntent.createStateTransitionJob(
         unit,
         RoutingIntent.LABEL_CONTAINER,
@@ -174,6 +190,7 @@ _root.空手攻击路由.跨容器标签跳转 = function(unit:MovieClip, contai
     );
     job.arg_containerName = containerActionName;
     job.arg_targetLabel = targetLabel;
+    job.arg_followupSkill = followupSkill;
     RoutingIntent.submitStateTransitionJob(
         unit,
         RoutingIntent.STATE_BAREHAND,
