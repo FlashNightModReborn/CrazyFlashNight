@@ -1,14 +1,14 @@
-# #541 萨姆武器二期：R0–R6 候选与 R7 返工
+# #541 萨姆武器二期
 
-工单：`CFN-541-SAM4-BEHAVIOR-CLOSURE-PRO-R0R6`，续单 `CFN-541-SAM4-PRO-R7`。关联 [原工作单](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7956924066)与 [R7 返工单](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7979608693)，继续原 Draft PR #550，不关闭主单。
+工单：`CFN-541-SAM4-BEHAVIOR-CLOSURE-PRO-R0R6`，续单 `CFN-541-SAM4-PRO-R7`。关联 [原工作单](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7956924066)与 [R7 返工单](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/541#issuecomment-7979608693)。实施记录见 [PR #550](https://github.com/FlashNightModReborn/CrazyFlashNight/pull/550)。
 
-## #550 本地试玩候选
+## 维护者试玩通过的版本
 
-本轮按维护者指定的 B 版和死亡激光 50 ms 目标施工。旧版执行证据见 [R7](R7.md)，下方 R0–R6 的数字与未运行项保留当时的口径。当前样本供试玩和回归使用，作者仍可调整配方、档位与节拍。
+2026-12-23，维护者确认 SBC B 版与 XL2 死亡激光 50 ms 的[隔离候选试玩通过](LOCAL_RESULTS.md)。旧版执行证据见 [R7](R7.md)，下方 R0–R6 的数字与未运行项保留当时的口径。下列数值供复现本次试玩，作者仍可调整配方、档位与节拍。
 
 - **SBC 大炮**　沿用作者 [4576278a](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/4576278a505d8992fdd4ef69c92ef6c310f753dc) 的落地和制动方式。局部直径 149，判定区域 136 × 136。发射时根据身高锁定根缩放，滚行时球心离地一个可见半径。平射三档在第 15 步落地，无阻挡时分别在第 41、47、44 步到达 400、900、1,500 像素。有效直击先扣 40 韧性，不能穿透则引爆。保留目标去重、穿透预算、单次爆炸、声音清理和火衣预算。
-- **XL2 死亡激光枪**　脉冲默认 100 ms，按 Q 切到死亡激光后，当前装备在标准射击通道上按基础间隔的 0.5 倍报价。可通过 `rayIntervalScale` 调整比例，仍应用射速增减益。30 Hz 下默认光束持续射击交替间隔 2、1 帧。切换不能提前解除前一发冷却，成功才扣弹，每束最多两发，余一发仍可射击。普通 XL2 不切换。
-- **证据范围**　对照同一站位的命中、落地、滚行、耗弹及换装，执行办法见 [本地验收](NATIVE_HANDOFF.md)。实际听感、连续画面与版本签收单列。旧 Cfx 入口保持退役。
+- **XL2 死亡激光枪**　脉冲默认 100 ms，按 Q 切到死亡激光后，当前装备在标准射击通道中将基础间隔乘以 0.5。可通过 `rayIntervalScale` 调整比例，仍应用射速增减益。30 Hz 下默认光束持续射击交替间隔 2、1 帧。切换不能提前解除前一发冷却，成功才扣弹，每束最多两发，余一发仍可射击。普通 XL2 不切换。
+- **证据范围**　对照同一站位的命中、落地、滚行、耗弹及换装，执行办法见 [本地验收](NATIVE_HANDOFF.md)。连续音画专项、性能与正式版本回执仍单独记录。旧 Cfx 入口保持退役。
 
 ## R0–R7 施工记录
 

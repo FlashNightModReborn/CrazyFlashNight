@@ -7,6 +7,7 @@ $run=@{
     SuiteRelativePaths=@('scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/AIDiagnosticsTest.as')
     SuiteFqns=@('org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest')
     AdditionalAsRelativePaths=@(
+        'scripts/类定义/org/flashNight/arki/unit/UnitAI/behavior/StoryHumanoidBehavior.as'
         'scripts/类定义/org/flashNight/arki/component/Damage/CritResolver.as'
         'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as'
         'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIContext.as'
@@ -37,6 +38,7 @@ $run=@{
         'scripts/类定义/org/flashNight/arki/unit/PlayerInfoProvider.as'
     )
     ExpectedTracePatterns=@(
+        '(?m)^Story humanoid: identity, probability, timing, lock and reentry\r?$'
         '(?m)^Hero opening: rifle reach and preparation windows\r?$'
         '(?m)^AI Fire contract: light, mixed, authority, cache and mirrored queries\r?$'
         '(?m)^AIDiagnosticsTest Tests Passed: [1-9][0-9]*\r?$'

@@ -379,6 +379,9 @@ _root.主角函数.初始化可用技能 = function() {
     var 缓存键:String = 标定技能隔离
         ? org.flashNight.arki.merc.ArenaSkillCache.makeKey(名字, 等级, 装备组合, 技术值)
         : org.flashNight.arki.merc.ArenaSkillCache.definitionKey(名字, 等级, 装备组合, 技术值);
+    // 手写定义只供白名单关卡敌人使用，不污染同名友军或标定缓存。
+    var 剧情预设:String = org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior.presetKey(this);
+    if (剧情预设 != null && 技能缓存[剧情预设] instanceof Array) 缓存键 = 剧情预设;
     if (技能缓存 && 技能缓存[缓存键] != undefined) {
         this.已学技能表 = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(技能缓存[缓存键]);
         if (标定技能隔离) {

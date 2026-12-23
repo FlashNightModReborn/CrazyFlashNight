@@ -25,7 +25,7 @@ namespace CF7Launcher.Tests.Tasks
         private static HashSet<string> Known(IEnumerable<string> values) => new HashSet<string>(values, StringComparer.Ordinal);
         private static ArenaAuthorityCard Standard(int count = 4, string role = "monster", int low = 60, int high = 100)
         {
-            var card = ArenaAuthorityCard.CreateStandard("arena-test", "standard", 1, 0, low, high, count, count, count, 1, "", false);
+            var card = ArenaAuthorityCard.CreateStandard("arena-test", "standard", 1, 0, low, high, count, count, count, 1, "", false, 1);
             card.StandardRole = role; return card;
         }
         private static ArenaRosterSelection Select(JObject meta, ArenaAuthorityCard card, IEnumerable<string> known, int seed = 520)
