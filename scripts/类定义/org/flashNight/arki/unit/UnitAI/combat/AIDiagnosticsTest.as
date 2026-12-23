@@ -4,6 +4,7 @@ import org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy;
 import org.flashNight.arki.merc.HumanoidTrial;
 import org.flashNight.arki.component.Damage.CritResolver;
 import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
+import org.flashNight.arki.unit.UnitAI.combat.HealExecutor;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.AIContext;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
@@ -513,6 +514,9 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
     }
 
     private static function testStoryHumanoids():Void {
+        var savedRoll:Function = _root.成功率;
+        var savedPack:Function = _root.佣兵使用血包;
+        var savedToast:Function = _root.发布消息;
         var w:MovieClip = _root.createEmptyMovieClip("__storyAIProof", _root.getNextHighestDepth());
         var u:MovieClip = w.createEmptyMovieClip("subject", 1);
         var t:MovieClip = w.createEmptyMovieClip("player", 2);
@@ -578,6 +582,26 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
                 && StoryHumanoidBehavior.chance(30, 150, true) == 60
                 && StoryHumanoidBehavior.chance(30, 150, false) == 20, "legacy chances");
             _root.帧计时器.当前帧数 = 100;
+            var calls:Number = 0;
+            var used:Number = 0;
+            var notices:Number = 0;
+            var pass:Boolean = true;
+            var lastChance:Number;
+            _root.成功率 = function(n:Number):Boolean { calls++; lastChance = n; return pass; };
+            _root.佣兵使用血包 = function(name:String):Void {
+                if (name == u._name) {
+                    used++;
+                    u.hp = Math.min(u.hp满血值, u.hp + u.hp满血值 * u.血包恢复比例 / 100);
+                }
+            };
+            _root.发布消息 = function(msg:String):Void { if (msg.indexOf("紧急治疗") >= 0) notices++; };
+            u.血包数量 = 3;
+            u.血包使用间隔 = 240;
+            u.上次使用血包时间 = -141;
+            u.血包恢复比例 = 33;
+            u.防御力 = t.防御力 = 0;
+            HealExecutor.tryLegacyHeal(u, 99);
+            check(calls == 0 && u.血包数量 == 3, "strict initial cooldown at 240 frames");
             var d:UnitAIData = new UnitAIData(u);
             behavior = new StoryHumanoidBehavior(d);
             behavior.activate();
@@ -585,6 +609,14 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
             behavior.onAction();
             check(behavior.getActiveStateName() == "StoryAttack" && d.target === t
                 && u.方向 == "左" && u.动作A && !u.动作B, "empty skill pool falls back to primary at x=0");
+            check(calls == 1 && Math.abs(lastChance - 97.89) < 0.001, "Serika rolls legacy effective health against the selected target");
+            check(used == 1 && notices == 1 && u.hp == 43 && u.血包数量 == 2 && u.上次使用血包时间 == 100, "one real decision consumes one pack and publishes once");
+            HealExecutor.tryLegacyHeal(u, 340);
+            check(calls == 1 && used == 1, "exact cooldown boundary still held after a pack");
+            pass = false;
+            HealExecutor.tryLegacyHeal(u, 341);
+            check(calls == 2 && used == 1 && u.上次使用血包时间 == 100 && u.血包数量 == 2, "missed roll leaves stock and time intact");
+            pass = true;
             var s:Object = {技能名:"日字冲拳", 技能等级:10, 冷却:5, 距离min:0, 距离max:100, 消耗:15, 上次使用时间:NaN};
             u.已学技能表 = [s];
             _root.帧计时器.当前帧数 = 104;
@@ -683,15 +715,41 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
             _root.帧计时器.当前帧数 = 244;
             behavior.onAction();
             check(u.动作A && !u.左行, "Wen initiates a blade attack in range");
+            u.上次使用血包时间 = 0;
+            u.状态 = "技能";
+            _root.帧计时器.当前帧数 = 248;
+            behavior.onAction();
+            check(used == 1 && u.血包数量 == 2, "healing never interrupts a skill");
             u.状态 = "兵器攻击";
             _root.帧计时器.当前帧数 = 256;
             behavior.onAction();
             check(!u.动作A && !u.动作B && !u.左行 && u.状态 == "兵器攻击", "Wen lets the blade timeline own the combo");
+            check(used == 1 && u.血包数量 == 2, "no pack while Wen's blade timeline owns the action");
+            u.状态 = "兵器站立";
+            u.hp = 99;
+            HealExecutor.tryLegacyHeal(u, 260);
+            check(used == 1 && u.血包数量 == 2, "old near-full threshold preserved");
+            pass = false;
+            w.允许通行 = true;
+            t.hp = 0;
+            _root.帧计时器.当前帧数 = 264;
+            behavior.onAction();
+            check(used == 2 && u.hp == 100 && u.血包数量 == 1 && u.上次使用血包时间 == 264, "Wen can recover in a clear area without a target");
+            u.hp = 30;
+            HealExecutor.tryLegacyHeal(u, 505);
+            HealExecutor.tryLegacyHeal(u, 746);
+            check(used == 3 && notices == 3 && u.hp == 63 && u.血包数量 == 0 && u.上次使用血包时间 == 505, "three packs exhausted, no fourth heal");
+            u.血包数量 = 1;
             u.hp = 0;
+            HealExecutor.tryLegacyHeal(u, 747);
+            check(used == 3 && u.血包数量 == 1 && u.hp == 0, "no post-mortem heal");
             behavior.onAction();
             check(!u.动作A && !u.动作B, "death releases input");
             trace("Story humanoid: identity, probability, timing, lock and reentry");
         } finally {
+            _root.成功率 = savedRoll;
+            _root.佣兵使用血包 = savedPack;
+            _root.发布消息 = savedToast;
             if (behavior != null) behavior.destroy();
             mover.isDirectionWalkable = probe;
             if (hadMinY) _root.Ymin = minY; else delete _root.Ymin;

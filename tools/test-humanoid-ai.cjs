@@ -728,6 +728,51 @@ assert(u1.length > 0 && u1[0] !== u2[0] && Number.isNaN(u2[0].上次使用时间
 spawn({ 刀: true }, 0.12);
 spawn({ 手枪: true }, 0.11);
 assert.equal(Object.keys(live._root.技能缓存).length, 3);
+// 旧帧脚本和七人概率分支共享同一次用包判定。对照旧式有效血量与宿主的 HP 消耗接口。
+{
+  const rolls = [], uses = [], messages = [];
+  let win = true, safe = false;
+  const foe = { hp: 50, 防御力: 300 };
+  const api = {
+    resolveUnit: name => name === "player" ? foe : null, isAreaSafe: () => safe,
+    useHealPack: name => uses.push(name), toast: text => messages.push(text),
+    getFrame: () => 999,
+  };
+  const pack = install(read(unit + "combat/HealExecutor"), ["consume", "tryLegacyHeal", "evaluateHealNeed"], {
+    _root: { 成功率(n) { rolls.push(n); return win; } }, AIEnvironment: api, p: { healEagerness: 0.5 },
+    DamageResistanceHandler: { defenseDamageRatio: fn(cost, "defenseDamageRatio") },
+  });
+  const u = { _name: "wen", 名字: "文天", 血包数量: 3, 血包使用间隔: 240, 上次使用血包时间: 100,
+    血包恢复比例: 33, hp: 50, hp满血值: 100, 防御力: 0, 攻击目标: "player" };
+  pack.tryLegacyHeal(u, 340);
+  assert.equal(rolls.length, 0);
+  win = false;
+  pack.tryLegacyHeal(u, 341);
+  assert(Math.abs(rolls[0] - 63.78) < 1e-6);
+  assert.equal(u.上次使用血包时间, 100);
+  u.攻击目标 = "无";
+  pack.tryLegacyHeal(u, 350);
+  assert(Math.abs(rolls[1] - 5.658) < 1e-6);
+  win = true;
+  pack.tryLegacyHeal(u, 351);
+  pack.tryLegacyHeal(u, 352);
+  assert.deepEqual(uses, ["wen"]);
+  assert.equal(u.血包数量, 2);
+  assert.equal(u.上次使用血包时间, 351);
+  assert.equal(messages[0], "文天[50/100] 紧急治疗后还剩[2]个治疗包");
+  // 原有人格分支仍按技能锁与原来的治疗评分决定。
+  u.状态 = "技能";
+  pack.evaluateHealNeed({ self: u });
+  u.状态 = "兵器站立";
+  pack.evaluateHealNeed({ self: u });
+  assert.equal(uses.length, 1);
+  u.hp = 19;
+  pack.evaluateHealNeed({ self: u });
+  assert.equal(uses.length, 2);
+  assert.equal(u.血包数量, 1);
+  assert.equal(u.上次使用血包时间, 999);
+  console.log("PASS: legacy medkit chance, defense, cooldown, single consumption and independent Hero policy");
+}
 // 枚举真实目录及所有受保护的入口，独立于同名和素材。
 const registry = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../data/units/units.json"), "utf8"));
 const storyUnits = registry.filter(u => u.spritename.startsWith("主角-"));

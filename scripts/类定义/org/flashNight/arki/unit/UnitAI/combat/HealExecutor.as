@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
+import org.flashNight.arki.component.StatHandler.DamageResistanceHandler;
 
 /**
  * HealExecutor — 血包使用评估与执行
@@ -19,6 +20,35 @@ class org.flashNight.arki.unit.UnitAI.combat.HealExecutor {
 
     public function HealExecutor(personality:Object) {
         this.p = personality;
+    }
+
+    // 旧帧脚本只在“思考”时评估一次。冷却从初始化或上一次实际用包起算。
+    public static function tryLegacyHeal(self:MovieClip, frame:Number):Void {
+        if (!(self.血包数量 > 0 && frame - self.上次使用血包时间 > self.血包使用间隔)
+            || !(self.hp > 0 && self.hp满血值 > 0 && self.血包恢复比例 > 0)) return;
+
+        var own:Number = self.hp / DamageResistanceHandler.defenseDamageRatio(self.防御力);
+        var enemy:MovieClip = AIEnvironment.resolveUnit(self.攻击目标);
+        var other:Number = (enemy && enemy.hp != undefined)
+            ? enemy.hp / DamageResistanceHandler.defenseDamageRatio(enemy.防御力) : NaN;
+        if (isNaN(other)) other = own / 5;
+        var pressure:Number = other / own;
+        var percent:Number = self.血包恢复比例;
+        var limit:Number = 100 + pressure * 2 - percent * (100 - percent) / 100;
+        var threshold:Number = self.hp满血值 * limit / 100;
+        var chance:Number = Math.min((threshold - self.hp) * 100 / self.hp满血值 * pressure, limit);
+        if ((_root.成功率(chance) && self.hp满血值 > self.hp * (100 + percent / 8) / 100)
+            || (AIEnvironment.isAreaSafe() && self.hp满血值 > self.hp)) {
+            consume(self, frame);
+        }
+    }
+
+    private static function consume(self:MovieClip, frame:Number):Void {
+        var hpBefore:Number = self.hp;
+        self.血包数量--;
+        AIEnvironment.useHealPack(self._name);
+        self.上次使用血包时间 = frame;
+        AIEnvironment.toast(self.名字 + "[" + hpBefore + "/" + self.hp满血值 + "] 紧急治疗后还剩[" + self.血包数量 + "]个治疗包");
     }
 
     // ═══════ 血包评估 ═══════
@@ -54,12 +84,6 @@ class org.flashNight.arki.unit.UnitAI.combat.HealExecutor {
             healScore += 0.6;
         }
 
-        if (healScore > 0.5) {
-            var hpBefore:Number = self.hp;
-            self.血包数量--;
-            AIEnvironment.useHealPack(self._name);
-            self.上次使用血包时间 = currentFrame;
-            AIEnvironment.toast(self.名字 + "[" + hpBefore + "/" + self.hp满血值 + "] 紧急治疗后还剩[" + self.血包数量 + "]个治疗包");
-        }
+        if (healScore > 0.5) consume(self, currentFrame);
     }
 }

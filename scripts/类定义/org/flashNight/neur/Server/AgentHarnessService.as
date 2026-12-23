@@ -388,6 +388,8 @@ class org.flashNight.neur.Server.AgentHarnessService {
                             bodyFrame:child._currentframe | 0,
                             shooting:child.射击中 == true || child.长枪射击ing == true,
                             gunSpent:child.长枪.value.shot | 0,
+                            packs:child.血包数量 | 0, packPercent:child.血包恢复比例 | 0,
+                            packInterval:child.血包使用间隔 | 0, packFrame:child.上次使用血包时间 | 0,
                             legacyCapacity:child.长枪属性数组[14][0] | 0,
                             legacyAmmoKey:!isNaN(child.长枪射击次数[child.长枪]),
                             primary:child.动作A === true, secondary:child.动作B === true

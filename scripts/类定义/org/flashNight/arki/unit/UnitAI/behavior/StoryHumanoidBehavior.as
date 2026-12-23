@@ -4,6 +4,7 @@ import org.flashNight.arki.unit.UnitAI.core.BaseUnitBehavior;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
+import org.flashNight.arki.unit.UnitAI.combat.HealExecutor;
 import org.flashNight.arki.unit.UnitAI.behavior.LegacyUnarmedSkillChance;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 
@@ -144,12 +145,18 @@ class org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior extends Bas
             MovementResolver.clearInput(u);
             return;
         }
-        if (!selectTarget(u)) {
+        var hasTarget:Boolean = selectTarget(u);
+        var frame:Number = AIEnvironment.getFrame();
+        // 只在旧时间轴重新思考时判定，避免按每次 AI 调度反复掷骰。清场后沿用安全区补血。
+        if (free && u.hp < u.hp满血值 && (hasTarget ? reconsider : AIEnvironment.isAreaSafe())
+            && usesProbability(u)) {
+            HealExecutor.tryLegacyHeal(u, frame);
+        }
+        if (!hasTarget) {
             MovementResolver.clearInput(u);
             return;
         }
         data.updateTarget();
-        var frame:Number = AIEnvironment.getFrame();
         if (reconsider && free) {
             chooseWeapon(u, frame);
             reconsider = false;

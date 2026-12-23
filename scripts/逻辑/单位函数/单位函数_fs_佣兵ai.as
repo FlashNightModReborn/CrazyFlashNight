@@ -63,38 +63,9 @@ _root.主角模板ai函数.思考 = function() {
             break;
     }
     
-    // ────────────── 3. 血包使用逻辑 ──────────────
-    // 当满足间隔和拥有血包条件时，计算是否需要使用血包
-    var 当前时间:Number = _root.帧计时器.当前帧数;
-    if (_parent.血包数量 > 0 && 当前时间 - _parent.上次使用血包时间 > _parent.血包使用间隔) {
-        // 计算己方肉度：考虑防御减伤比
-        var 自机肉度:Number = _parent.hp / DamageResistanceHandler.defenseDamageRatio(_parent.防御力);
-        // 安全计算敌方肉度，如目标不存在则取己方肉度的1/5作为参考
-        var enemy = 游戏世界[_parent.攻击目标];
-        var 敌机肉度:Number = (enemy && enemy.hp != undefined) ? enemy.hp / DamageResistanceHandler.defenseDamageRatio(enemy.防御力) : NaN;
-        if (isNaN(敌机肉度)) {
-            敌机肉度 = 自机肉度 / 5;
-        }
-        // 根据双方肉度确定强弱修正与恢复系数
-        var 强弱修正系数:Number = 敌机肉度 / 自机肉度;
-        var 喝血系数:Number = 100 + 强弱修正系数 * 2 - _parent.血包恢复比例 * (100 - _parent.血包恢复比例) / 100;
-        var 损血补正:Number = _parent.hp满血值 * 喝血系数 / 100;
-        // 计算使用血包的概率（取上限值）
-        var 使用血包概率:Number = Math.min((损血补正 - _parent.hp) * 100 / _parent.hp满血值 * 强弱修正系数, 喝血系数);
-        
-        // 若成功率检测通过且满足血量条件，或游戏世界允许通行且血量未满，则使用血包
-        if (
-            (_root.成功率(使用血包概率) && _parent.hp满血值 > _parent.hp * (100 + _parent.血包恢复比例 / 8) / 100) ||
-            (游戏世界.允许通行 && _parent.hp满血值 > _parent.hp)
-        ) {
-            _parent.血包数量--;
-            var 佣兵血量缓存:Number = _parent.hp;
-            _root.佣兵使用血包(_parent._name);
-            _parent.上次使用血包时间 = 当前时间;
-            _root.发布消息(_parent.名字 + "[" + 佣兵血量缓存 + "/" + _parent.hp满血值 + "] 紧急治疗后还剩[" + _parent.血包数量 + "]个治疗包");
-        }
-    }
-    
+    // 3. 帧脚本和剧情人形共用同一份旧版血包概率与冷却。
+    org.flashNight.arki.unit.UnitAI.combat.HealExecutor.tryLegacyHeal(_parent, _root.帧计时器.当前帧数);
+
     // ────────────── 4. 攻击目标选择与行为决策 ──────────────
     // 重置攻击目标后进行搜索
     _parent.dispatcher.publish("aggroClear", _parent);
