@@ -111,7 +111,7 @@ namespace CF7Launcher.Tests.Tasks
                 Text("launcher/web/assets/tablet/contacts.json", "[]");
                 Directory.CreateDirectory(Path.Combine(Root, "data/shops"));
             }
-            public string ShopPath(string id) => Path.Combine(Root, "data/shops", id + ".json");
+            public string ShopPath(string id) => Path.Combine(Root, "data", "shops", id + ".json");
             public void Write(params string[] ids)
             {
                 new XDocument(new XElement("root", ids.Select(id => new XElement("shops", id + ".json"))))
