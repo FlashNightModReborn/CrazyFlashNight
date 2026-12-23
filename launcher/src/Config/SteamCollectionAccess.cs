@@ -42,6 +42,19 @@ namespace CF7Launcher.Config
             if (export == IntPtr.Zero) throw new MissingMethodException();
             return Marshal.GetDelegateForFunctionPointer<T>(export);
         }
+        private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
+
+        // Some Steam clients include the terminating NUL in the reported byte count.
+        // Accept either convention only when the first terminator agrees with it.
+        internal static string DecodeInstallDirectory(byte[] buffer, uint length)
+        {
+            if (length == 0 || length >= buffer.Length) return null;
+            int end = Array.IndexOf(buffer, (byte)0, 0, (int)length + 1);
+            if (end <= 0 || (end != length && end + 1 != length)) return null;
+            try { return StrictUtf8.GetString(buffer, 0, end); }
+            catch (DecoderFallbackException) { return null; }
+        }
+
         internal static CollectionAccess Read(string root)
         {
             lock (SteamOwnershipCheck.ClientGate)
@@ -59,10 +72,8 @@ namespace CF7Launcher.Config
                         return new CollectionAccess { Error = "not_installed" };
                     var buffer = new byte[4096];
                     uint length = Bind<InstallDir>(module, "SteamAPI_ISteamApps_GetAppInstallDir")(apps, AppId, buffer, (uint)buffer.Length);
-                    if (length == 0 || length >= buffer.Length || buffer[length] != 0)
-                        return new CollectionAccess { Error = "not_installed" };
-                    string path = Encoding.UTF8.GetString(buffer, 0, (int)length);
-                    if (!Path.IsPathFullyQualified(path) || !Directory.Exists(path))
+                    string path = DecodeInstallDirectory(buffer, length);
+                    if (path == null || !Path.IsPathFullyQualified(path) || !Directory.Exists(path))
                         return new CollectionAccess { Error = "not_installed" };
                     ulong id = Bind<SteamId>(module, "SteamAPI_ISteamUser_GetSteamID")(user);
                     if (id == 0) return new CollectionAccess { Error = "steam_unavailable" };

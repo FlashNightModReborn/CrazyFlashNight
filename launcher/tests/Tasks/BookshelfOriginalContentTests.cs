@@ -15,6 +15,31 @@ namespace CF7Launcher.Tests.Tasks
     public sealed class BookshelfOriginalContentTests
     {
         private const string Instance = "bookshelf.panel.1", Token = "bookshelf.test.1";
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        public void SteamInstallDirectoryUsesUtf8BytesWithOrWithoutTerminator(int extra)
+        {
+            const string path = @"D:\游戏库\CrazyFlasherSeries";
+            byte[] bytes = Encoding.UTF8.GetBytes(path + "\0xx");
+            uint count = (uint)(Encoding.UTF8.GetByteCount(path) + extra);
+            Assert.Equal(path, SteamCollectionAccess.DecodeInstallDirectory(bytes, count));
+        }
+
+        [Fact]
+        public void SteamInstallDirectoryRejectsTruncatedInconsistentOrInvalidBytes()
+        {
+            var bytes = Encoding.UTF8.GetBytes("a\0b\0");
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 0));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 3));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 4));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, uint.MaxValue));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[8], 1));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[] { 1, 2, 3 }, 2));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[] { 0xff, 0, 0 }, 2));
+        }
+
         private static JObject Prepare(int chapter = 2, string language = "cn", string call = "original.1") => new JObject {
             ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf-original", ["cmd"] = "prepare",
             ["callId"] = call, ["panelInstanceId"] = Instance,
