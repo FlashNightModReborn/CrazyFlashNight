@@ -325,16 +325,23 @@ namespace CF7Launcher.AgentHarness
             if (string.IsNullOrEmpty(priorPanel))
                 return new JObject { ["success"] = true, ["alreadyClosed"] = true };
 
-            await RunOnUiAsync(() => { _form.EnsureNonActivatingBackgroundVisible(); return true; }, ct);
-
             long sinceSeq = _events.CurrentEventSeq;
-            await RunOnUiAsync(() =>
+            TaskCompletionSource<bool> directClose = null;
+            bool admitted = await RunOnUiAsync(() =>
             {
+                _form.EnsureNonActivatingBackgroundVisible();
+                // A delayed request must never target a replacement (including
+                // a second instance of the same panel).
+                if (_panelHost.ActivePanelName != priorPanel
+                    || _panelHost.ActivePanelInstanceId != priorInstance) return false;
                 if (!force && _panelHost.PostEscapeForHarness())
                     return true;
-                _panelHost.ClosePanel();
-                return true;
+                directClose = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                return _panelHost.TryCloseHostPanelExact(priorPanel, priorInstance,
+                    closed => directClose.TrySetResult(closed));
             }, ct);
+            if (!admitted)
+                return new JObject { ["success"] = false, ["error"] = "panel_close_rejected" };
 
             var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
             while (DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
@@ -342,7 +349,12 @@ namespace CF7Launcher.AgentHarness
                 bool panelCleared = string.IsNullOrEmpty(_panelHost?.ActivePanelName);
                 bool tuningCleared = _equipmentTuningTask == null || !_equipmentTuningTask.HasBoundPanel;
                 bool buildCleared = _characterBuildTask == null || !_characterBuildTask.HasBoundPanel;
-                if (panelCleared && tuningCleared && buildCleared)
+                // PanelChanged can arrive before the exact transaction completes.
+                // A missing panel alone cannot prove its cleanup succeeded.
+                bool closeCompleted = directClose == null || directClose.Task.IsCompleted;
+                if (closeCompleted && directClose != null && !directClose.Task.Result)
+                    return new JObject { ["success"] = false, ["error"] = "panel_close_failed" };
+                if (panelCleared && tuningCleared && buildCleared && closeCompleted)
                 {
                     return new JObject
                     {
@@ -362,8 +374,8 @@ namespace CF7Launcher.AgentHarness
 
             return new JObject
             {
-                ["success"] = string.IsNullOrEmpty(_panelHost?.ActivePanelName),
-                ["error"] = string.IsNullOrEmpty(_panelHost?.ActivePanelName) ? "" : "panel_close_timeout",
+                ["success"] = false,
+                ["error"] = "panel_close_timeout",
                 ["activePanel"] = _panelHost?.ActivePanelName ?? ""
             };
         }
