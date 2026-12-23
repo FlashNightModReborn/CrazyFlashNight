@@ -5,6 +5,7 @@
           <DOMFolderItem name="1.冷兵器/锐器/石中剑" itemID="69231b51-000071fa"/>
           <DOMFolderItem name="1.冷兵器/长柄" itemID="695e4ffd-00000d2e"/>
           <DOMFolderItem name="1.冷兵器/长柄/19.蛇矛一型" itemID="695e4ffd-00000d2f"/>
+          <DOMFolderItem name="CFN107" itemID="6cfd0107-00000002"/>
           <DOMFolderItem name="Codex" itemID="6aa415d2-00000bd2"/>
           <DOMFolderItem name="Codex/Ti61-血剑战技" itemID="6aa415d2-00000bd3"/>
           <DOMFolderItem name="Codex/Ti61-血剑战技/图标素材" itemID="6aa415d2-00000be0"/>
@@ -116,8 +117,7 @@
           <DOMFolderItem name="重复项目文件夹" itemID="66b9eabe-00000ca4"/>
           <DOMFolderItem name="主角动画层" itemID="66577cd4-00002e52"/>
           <DOMFolderItem name="主角肢体素材" itemID="68c8295d-0000091e"/>
-    <DOMFolderItem name="CFN107" itemID="6cfd0107-00000002"/>
-  </folders>
+     </folders>
      <media>
           <DOMSoundItem name="音效/armorfoley.wav" itemID="66abac42-00000443" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/armorfoley.wav" sourceLastImported="1722526777" href="音效/armorfoley.wav" soundDataHRef="M 96 1767715906.dat" format="44kHz 16bit Mono" sampleCount="22050" exportFormat="5" exportBits="17"/>
           <DOMSoundItem name="sound/BERSERKER ON.wav" itemID="67ee2896-00000722" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/steam/steamapps/common/CRAZYFLASHER7StandAloneStarter/重制版/github/CrazyFlashNight/flashswf/arts/things0/LIBRARY/sound/BERSERKER ON.wav" sourceLastImported="1743614072" externalFileSize="3231798" href="sound/BERSERKER ON.wav" soundDataHRef="M 106 1743661116.dat" format="44kHz 16bit Stereo" sampleCount="807930" exportFormat="5" exportBits="17"/>
@@ -178,6 +178,11 @@
      <symbols>
           <Include href="1.冷兵器/锐器/石中剑/石中剑.xml" loadImmediate="false" itemID="6565f5fa-00000027" lastModified="1767449222"/>
           <Include href="area40X40.xml" loadImmediate="false" itemID="6911c3eb-00001ee6" lastModified="1762772154"/>
+          <Include href="CFN107/ReloadSounds.xml" loadImmediate="false" itemID="6cfd0107-00000001"/>
+          <Include href="CFN107/持枪容器-手枪.xml" itemID="6cfd0107-7fffffff"/>
+          <Include href="CFN107/持枪容器-手枪2.xml" itemID="6cfd0107-1e8f8757"/>
+          <Include href="CFN107/持枪容器-双枪.xml" itemID="6cfd0107-66ecf92d"/>
+          <Include href="CFN107/持枪容器-长枪.xml" itemID="6cfd0107-39553825"/>
           <Include href="Codex/Ti61-血剑战技/特效-猩红天秤余波.xml" itemID="61b10000-3867b89d"/>
           <Include href="Codex/Ti61-血剑战技/图标-猩红天秤.xml" itemID="6aa415d4-00000c64"/>
           <Include href="Codex/Ti61-血剑战技/图标素材/1b94cf3729ac.xml" loadImmediate="false" itemID="61b10000-2062c5d9"/>
@@ -223,9 +228,9 @@
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/3a3bee8ef042.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-0dec8676" lastModified="1455454146"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/3cdf28a9954c.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-2badcb04" lastModified="1455454148"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/3e49f1b5b7c3.xml" itemIcon="1" loadImmediate="false" itemID="6aa415d4-00000c7f" lastModified="1690083265"/>
-          <Include href="Codex/Ti61-血剑战技/雾人血浪素材/4e4af321a69b.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-5d14e772" lastModified="1455454146"/>
-          <Include href="Codex/Ti61-血剑战技/雾人血浪素材/04a958137b13.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-7d1f41fa" lastModified="1690083265"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/4eeb65d68205.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-0d0307ea" lastModified="1455454146"/>
+          <Include href="Codex/Ti61-血剑战技/雾人血浪素材/04a958137b13.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-7d1f41fa" lastModified="1690083265"/>
+          <Include href="Codex/Ti61-血剑战技/雾人血浪素材/4e4af321a69b.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-5d14e772" lastModified="1455454146"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/5b7ddac6cad5.xml" itemIcon="1" loadImmediate="false" itemID="6aa415d4-00000ca4" lastModified="1455454148"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/5ce4a7a3eb0e.xml" itemIcon="1" loadImmediate="false" itemID="61b10000-464ae6f5" lastModified="1455454146"/>
           <Include href="Codex/Ti61-血剑战技/雾人血浪素材/5ebc0c9c10f5.xml" itemIcon="1" loadImmediate="false" itemID="6aa415d4-00000c78" lastModified="1698481640"/>
@@ -319,9 +324,9 @@
           <Include href="Codex/摇滚女皇/空挂点.xml" loadImmediate="false" itemID="6ad09edb-00000d15"/>
           <Include href="Codex/摇滚女皇/判定区域.xml" loadImmediate="false" itemID="71340000-7fffffff"/>
           <Include href="Codex/摇滚女皇/特效/0bc03fef1417a66d.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d24"/>
-          <Include href="Codex/摇滚女皇/特效/0d1985a7c860c0a6.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d36"/>
+          <Include href="Codex/摇滚女皇/特效/0d1985a7c860c0a6.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d36" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/0f4a0bfd22251447.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d17"/>
-          <Include href="Codex/摇滚女皇/特效/0f125fcabc961a64.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d37"/>
+          <Include href="Codex/摇滚女皇/特效/0f125fcabc961a64.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d37" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/1ac77f51f5eaa1ed.xml" itemIcon="1" loadImmediate="false" itemID="71340000-17d4c3da"/>
           <Include href="Codex/摇滚女皇/特效/1c2b49311db86692.xml" itemIcon="1" loadImmediate="false" itemID="71340000-1a8b27c7"/>
           <Include href="Codex/摇滚女皇/特效/1ca324c7771aad44.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d38"/>
@@ -330,7 +335,7 @@
           <Include href="Codex/摇滚女皇/特效/1fb86bcc2f002131.xml" itemIcon="1" loadImmediate="false" itemID="71340000-4d0b26a2"/>
           <Include href="Codex/摇滚女皇/特效/2c5cb8fe3505126c.xml" itemIcon="1" loadImmediate="false" itemID="71340000-1ecb7901"/>
           <Include href="Codex/摇滚女皇/特效/2c1775b87384715e.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d3b"/>
-          <Include href="Codex/摇滚女皇/特效/2c9286cb76316225.xml" itemIcon="1" loadImmediate="false" itemID="71340000-63e27228"/>
+          <Include href="Codex/摇滚女皇/特效/2c9286cb76316225.xml" itemIcon="1" loadImmediate="false" itemID="71340000-63e27228" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/2cabcbee978acf1e.xml" itemIcon="1" loadImmediate="false" itemID="71340000-63f09855"/>
           <Include href="Codex/摇滚女皇/特效/2cd245e6c84670a1.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d1e"/>
           <Include href="Codex/摇滚女皇/特效/2d35f8266cfab848.xml" itemIcon="1" loadImmediate="false" itemID="71340000-1de45a97"/>
@@ -340,7 +345,7 @@
           <Include href="Codex/摇滚女皇/特效/3b61366fdf79f03d.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d2b"/>
           <Include href="Codex/摇滚女皇/特效/3bb8d19a9e2552f0.xml" itemIcon="1" loadImmediate="false" itemID="71340000-79febe81"/>
           <Include href="Codex/摇滚女皇/特效/3f93cb09d37c3772.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d2f"/>
-          <Include href="Codex/摇滚女皇/特效/4f001d402ba06ae1.xml" itemIcon="1" loadImmediate="false" itemID="71340000-6543ddab"/>
+          <Include href="Codex/摇滚女皇/特效/4f001d402ba06ae1.xml" itemIcon="1" loadImmediate="false" itemID="71340000-6543ddab" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/5d5d449985301f37.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d35"/>
           <Include href="Codex/摇滚女皇/特效/6af869fc11716aa7.xml" itemIcon="1" loadImmediate="false" itemID="71340000-6a80ff5c"/>
           <Include href="Codex/摇滚女皇/特效/6e271cbc24cd4a98.xml" itemIcon="1" loadImmediate="false" itemID="71340000-08e175ff"/>
@@ -389,7 +394,7 @@
           <Include href="Codex/摇滚女皇/特效/a379419f7f965cee.xml" itemIcon="1" loadImmediate="false" itemID="71340000-32d4f712"/>
           <Include href="Codex/摇滚女皇/特效/af2cd604ed79b432.xml" itemIcon="1" loadImmediate="false" itemID="71340000-6fa0958e"/>
           <Include href="Codex/摇滚女皇/特效/af4d1dd17564fcc2.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d1f"/>
-          <Include href="Codex/摇滚女皇/特效/b8d02ba31678100a.xml" itemIcon="1" loadImmediate="false" itemID="71340000-2d12ec94"/>
+          <Include href="Codex/摇滚女皇/特效/b8d02ba31678100a.xml" itemIcon="1" loadImmediate="false" itemID="71340000-2d12ec94" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/bac62031169bd704.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d29"/>
           <Include href="Codex/摇滚女皇/特效/bb2444107f5d6240.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d40"/>
           <Include href="Codex/摇滚女皇/特效/c514d1c913ffb789.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d41"/>
@@ -399,14 +404,14 @@
           <Include href="Codex/摇滚女皇/特效/cf8e6661c63c15cb.xml" itemIcon="1" loadImmediate="false" itemID="71340000-16ca68be"/>
           <Include href="Codex/摇滚女皇/特效/d0d77303f8acff71.xml" itemIcon="1" loadImmediate="false" itemID="71340000-0049f1e9"/>
           <Include href="Codex/摇滚女皇/特效/d8b75e2d25f3ec81.xml" itemIcon="1" loadImmediate="false" itemID="71340000-130e926f"/>
-          <Include href="Codex/摇滚女皇/特效/d93588994b899c50.xml" itemIcon="1" loadImmediate="false" itemID="71340000-62868223"/>
+          <Include href="Codex/摇滚女皇/特效/d93588994b899c50.xml" itemIcon="1" loadImmediate="false" itemID="71340000-62868223" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/db3c7f221475b88e.xml" itemIcon="1" loadImmediate="false" itemID="71340000-42762d0c"/>
           <Include href="Codex/摇滚女皇/特效/db9fac897cf32325.xml" itemIcon="1" loadImmediate="false" itemID="71340000-575ce9a4"/>
           <Include href="Codex/摇滚女皇/特效/dbd033ecd7ea587e.xml" itemIcon="1" loadImmediate="false" itemID="71340000-47a34866"/>
           <Include href="Codex/摇滚女皇/特效/dcd5944e16cc1063.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d3a"/>
           <Include href="Codex/摇滚女皇/特效/dea8457a28475583.xml" itemIcon="1" loadImmediate="false" itemID="71340000-1bb0bcb4"/>
           <Include href="Codex/摇滚女皇/特效/dfaf495c28100e54.xml" itemIcon="1" loadImmediate="false" itemID="71340000-12932caa"/>
-          <Include href="Codex/摇滚女皇/特效/e1bf22a433602e4c.xml" itemIcon="1" loadImmediate="false" itemID="71340000-0432c199"/>
+          <Include href="Codex/摇滚女皇/特效/e1bf22a433602e4c.xml" itemIcon="1" loadImmediate="false" itemID="71340000-0432c199" lastModified="1798024727"/>
           <Include href="Codex/摇滚女皇/特效/e160fd8f07c99b84.xml" itemIcon="1" loadImmediate="false" itemID="71340000-634d9f4a"/>
           <Include href="Codex/摇滚女皇/特效/e7190c7c7a975cac.xml" itemIcon="1" loadImmediate="false" itemID="71340000-516f94d2"/>
           <Include href="Codex/摇滚女皇/特效/ed6153ba8a387753.xml" itemIcon="1" loadImmediate="false" itemID="6ad09edb-00000d16"/>
@@ -1267,7 +1272,7 @@
           <Include href="sprite/Symbol 991.xml" loadImmediate="false" itemID="6577b699-00000bff" lastModified="1702343951"/>
           <Include href="sprite/Symbol 995.xml" loadImmediate="false" itemID="6577b699-00000c00" lastModified="1702343951"/>
           <Include href="sprite/Symbol 997.xml" loadImmediate="false" itemID="6577b699-00000c02" lastModified="1769694922"/>
-          <Include href="sprite/Symbol 1000.xml" loadImmediate="false" itemID="6577b699-00000c05" lastModified="1797430630"/>
+          <Include href="sprite/Symbol 1000.xml" loadImmediate="false" itemID="6577b699-00000c05" lastModified="1798025791"/>
           <Include href="sprite/Symbol 1002.xml" loadImmediate="false" itemID="6577b699-00000c07" lastModified="1769694920"/>
           <Include href="sprite/Symbol 1003.xml" loadImmediate="false" itemID="6577b699-00000c08" lastModified="1769694920"/>
           <Include href="sprite/Symbol 1004.xml" loadImmediate="false" itemID="6577b699-00000c09" lastModified="1769694920"/>
@@ -1411,7 +1416,7 @@
           <Include href="sprite/Symbol 2017.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000080b" lastModified="1702098593"/>
           <Include href="sprite/Symbol 2019.xml" loadImmediate="false" itemID="6577efbc-0000080c" lastModified="1706255914"/>
           <Include href="sprite/被击飞击倒.xml" loadImmediate="false" itemID="690f5883-00001c3b" lastModified="1797436971"/>
-          <Include href="sprite/兵器待机.xml" loadImmediate="false" itemID="690df7b1-00000ba7" lastModified="1797437328"/>
+          <Include href="sprite/兵器待机.xml" loadImmediate="false" itemID="690df7b1-00000ba7" lastModified="1798027335"/>
           <Include href="sprite/兵器攻击标志.xml" loadImmediate="false" itemID="697b1094-00002018" lastModified="1719241660"/>
           <Include href="sprite/兵器跑.xml" loadImmediate="false" itemID="690ce8f2-00000725" lastModified="1779390244"/>
           <Include href="sprite/兵器跑攻.xml" loadImmediate="false" itemID="690cd8bb-0000117d" lastModified="1789824107"/>
@@ -1438,7 +1443,7 @@
           <Include href="sprite/觉醒霸体特效原先.xml" itemID="66c19f0e-000017fb" lastModified="1723965222"/>
           <Include href="sprite/近战子弹 副本.xml" loadImmediate="false" itemID="697b6503-00001ff1" lastModified="1711945124"/>
           <Include href="sprite/近战子弹 已obj化.xml" loadImmediate="false" itemID="68ac3fb5-00000753" lastModified="1769694701"/>
-          <Include href="sprite/空手待机.xml" loadImmediate="false" itemID="6693d4ba-00000af2" lastModified="1797435951"/>
+          <Include href="sprite/空手待机.xml" loadImmediate="false" itemID="6693d4ba-00000af2" lastModified="1798037215"/>
           <Include href="sprite/空手跑.xml" loadImmediate="false" itemID="6925bd91-0000345e" lastModified="1797436074"/>
           <Include href="sprite/空手跑攻.xml" loadImmediate="false" itemID="6919e2a5-00001141" lastModified="1797436347"/>
           <Include href="sprite/空手跳.xml" loadImmediate="false" itemID="6919df9d-00001065" lastModified="1797436136"/>
@@ -2849,12 +2854,7 @@
           <Include href="主角肢体素材/左手.xml" loadImmediate="false" itemID="697b650c-00002f19" lastModified="1770119895"/>
           <Include href="主角肢体素材/左手臂.xml" loadImmediate="false" itemID="697b650d-00002fa6" lastModified="1758557090"/>
           <Include href="主角肢体素材/左下臂.xml" loadImmediate="false" itemID="697b650d-00002f97" lastModified="1770119899"/>
-    <Include href="CFN107/持枪容器-长枪.xml" itemID="6cfd0107-39553825"/>
-    <Include href="CFN107/持枪容器-手枪.xml" itemID="6cfd0107-f855f348"/>
-    <Include href="CFN107/持枪容器-手枪2.xml" itemID="6cfd0107-1e8f8757"/>
-    <Include href="CFN107/持枪容器-双枪.xml" itemID="6cfd0107-66ecf92d"/>
-    <Include href="CFN107/ReloadSounds.xml" itemID="6cfd0107-00000001"/>
-  </symbols>
+     </symbols>
      <timelines>
           <DOMTimeline name="Scene 1" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;465&lt;/guideline&gt;&lt;guideline direction="v"&gt;338&lt;/guideline&gt;&lt;guideline direction="v"&gt;220&lt;/guideline&gt;&lt;/guidelines&gt;'>
                <layers>
@@ -2865,7 +2865,7 @@
                                         <script><![CDATA[stop();]]></script>
                                    </Actionscript>
                                    <elements>
-                                        <DOMSymbolInstance libraryItemName="加载MC库-00" centerPoint3DX="1277" centerPoint3DY="546.05">
+                                        <DOMSymbolInstance libraryItemName="加载MC库-00" selected="true" centerPoint3DX="1277" centerPoint3DY="546.05">
                                              <matrix>
                                                   <Matrix tx="356.3" ty="-65.75"/>
                                              </matrix>
@@ -3369,6 +3369,7 @@
      </persistentData>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="5374082" publishTime="1798037377"/>
           <PublishItem publishSize="5441663" publishTime="1797528550"/>
           <PublishItem publishSize="5441463" publishTime="1797521428"/>
           <PublishItem publishSize="5441776" publishTime="1797519848"/>
@@ -3388,6 +3389,5 @@
           <PublishItem publishSize="5052542" publishTime="1789892853"/>
           <PublishItem publishSize="5052551" publishTime="1789892353"/>
           <PublishItem publishSize="5010875" publishTime="1789833111"/>
-          <PublishItem publishSize="5010879" publishTime="1789832501"/>
      </publishHistory>
 </DOMDocument>
