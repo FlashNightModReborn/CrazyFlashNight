@@ -86,6 +86,15 @@ class org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior extends Bas
         return true;
     }
 
+    // 主角-文天的旧炮身在第 2 帧仍要读 [14] 的容量和按枪名索引的弹数。
+    private static function missingCannonData(u:MovieClip):Boolean {
+        return u.单位编号 == 295 && u._stageHumanoidKey === "彩蛋.文天.敌"
+            && u.单位键 === u._stageHumanoidKey && u.刀 && u.长枪
+            && (u.长枪属性数组 == null || u.长枪属性数组[14] == null
+                || !(u.长枪属性数组[14][0] > 0) || u.长枪射击次数 == null
+                || isNaN(u.长枪射击次数[u.长枪]));
+    }
+
     private function chooseWeapon(u:MovieClip, frame:Number):Void {
         if (data.shooting || data.reloadTag) return;
         var mode:String = u.攻击模式;
@@ -129,7 +138,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior extends Bas
         data.updateSelf();
         var mode:String = u.攻击模式;
         var free:Boolean = u.状态 == mode + "站立" || u.状态 == mode + "行走" || u.状态 == mode + "跑";
-        if (data.reloadTag || u.浮空 || (!free && u.状态 != mode + "攻击")) {
+        // 敌方文天的刀招由素材自行接段，起手后松开按键，让攻击播完。
+        if (data.reloadTag || u.浮空 || (!free && u.状态 != mode + "攻击")
+            || (u.状态 == "兵器攻击" && u.单位编号 == 295 && usesProbability(u))) {
             MovementResolver.clearInput(u);
             return;
         }
@@ -159,7 +170,8 @@ class org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior extends Bas
             if (!free) return;
             var mx:Number = dx > hold ? (data.diff_x > 0 ? 1 : -1) : 0;
             var mz:Number = dz > 12 ? (data.diff_z > 0 ? 1 : -1) : 0;
-            MovementResolver.applyBoundaryAwareMovement(data, u, mx, mz);
+            // 仅向存活的敌对目标追击时沿用 Hero 的贴边通行探测，避免在 80px 裕量处折返。
+            MovementResolver.applyBoundaryAwareMovement(data, u, mx, mz, undefined, undefined, true, false);
             if (!data.shooting && u.状态 != mode + "跑" && rng.randomInteger(0, 2) == 0) u.状态改变(mode + "跑");
             return;
         }
@@ -167,6 +179,13 @@ class org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior extends Bas
         if (data.diff_x != 0 && free) u.方向改变(data.diff_x > 0 ? "右" : "左");
         // 旧时间轴 4/5 回到攻击，1/5 重新思考。四帧调度保留余数，长时间受控不补发。
         if (frame < nextAttack) return;
+        // 已给过一次正常主攻机会，缺旧接口且仍空闲时才转用现有刀槽接敌。
+        if (free && mode == "长枪" && u.动作A && !data.shooting && !u.长枪射击ing && missingCannonData(u)) {
+            MovementResolver.clearInput(u);
+            u.上次思考时间 = frame;
+            u.攻击模式切换("兵器");
+            return;
+        }
         reconsider = rng.randomInteger(0, 4) == 0;
         nextAttack = (frame - nextAttack < 4 && nextAttack >= 0 ? nextAttack : frame) + (reconsider ? 10 : 6);
         var percent:Number = chance(u.等级, dx, u.单位编号 == 271);

@@ -385,6 +385,11 @@ class org.flashNight.neur.Server.AgentHarnessService {
                             weapon:String(child.攻击模式), target:String(child.攻击目标),
                             skillCount:child.已学技能表.length | 0, skill:String(child.技能名),
                             animation:child.man._currentframe | 0,
+                            bodyFrame:child._currentframe | 0,
+                            shooting:child.射击中 == true || child.长枪射击ing == true,
+                            gunSpent:child.长枪.value.shot | 0,
+                            legacyCapacity:child.长枪属性数组[14][0] | 0,
+                            legacyAmmoKey:!isNaN(child.长枪射击次数[child.长枪]),
                             primary:child.动作A === true, secondary:child.动作B === true
                         };
                     }

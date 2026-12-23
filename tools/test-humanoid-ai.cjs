@@ -734,6 +734,33 @@ const storyUnits = registry.filter(u => u.spritename.startsWith("主角-"));
 const sceneActor = row => ({ 单位键: row.key, 单位编号: row.id, 名字: row.name, _stageHumanoidKey: row.key,
   _parent: storyRoot.gameworld, _name: "stageEnemy", 是否为敌人: true, 操控编号: -1, 等级: 30, hp: 12, 刀: row.data.melee });
 assert.deepEqual(storyUnits.map(sceneActor).filter(story.usesProbability).map(u => u.单位编号), [271,295,303,305,306,307,349]);
+const missingCannonData = fn(read(unit + "behavior/StoryHumanoidBehavior"), "missingCannonData");
+const cannonActor = row => ({ ...sceneActor(row), 长枪: row.data.primary });
+const wen = cannonActor(registry.find(u => u.id === 295));
+assert.deepEqual(storyUnits.map(cannonActor).filter(missingCannonData).map(u => u.单位编号), [295]);
+const magazine = { ...wen, 长枪属性数组: { 14: [99] }, 长枪射击次数: { [wen.长枪]: 0 } };
+assert(!missingCannonData(magazine));
+assert(missingCannonData({ ...magazine, 长枪射击次数: 0 }));
+assert(missingCannonData({ ...magazine, 长枪属性数组: [] }));
+assert(!missingCannonData({ ...wen, 刀: null }));
+assert(!missingCannonData({ ...wen, _stageHumanoidKey: undefined }));
+assert(!missingCannonData({ ...wen, 单位键: "彩蛋.文天.密林友军" }));
+// 从旧控制块入口执行到行走调用，防止文天的连招在第 1 帧被复位。
+const walkSource = fs.readFileSync(path.join(__dirname, "../scripts/逻辑/单位函数/单位函数_lsy_主角行走状态机.as"), "utf8");
+const walkStart = walkSource.indexOf("function()", walkSource.indexOf("_root.主角函数.拳刀行走状态机 ="));
+const walkEnd = walkSource.indexOf("self.行走();", walkStart);
+assert(walkStart > 0 && walkEnd > walkStart);
+const walkTick = vm.runInContext("(" + walkSource.slice(walkStart, walkEnd).replace(":MovieClip", "") + "self.行走(); })", live);
+function countsWalk(overrides) {
+  let count = 0;
+  walkTick.call({ _parent: { ...wen, man: {}, 状态: "兵器攻击", 行走() { count++; }, ...overrides } });
+  return count;
+}
+assert.equal(countsWalk({}), 0);
+for (const other of [{ 状态: "兵器站立" }, { 状态: "兵器跑" }, { 操控编号: 0 }, { 是否为敌人: false },
+  { 单位键: "彩蛋.文天.密林友军" }, { _stageHumanoidKey: undefined }, { _arenaContext: {} }, sceneActor(registry.find(u => u.id === 305))]) {
+  assert.equal(countsWalk(other), 1);
+}
 const example = sceneActor(registry.find(u => u.id === 271));
 for (const blocked of [{ 是否为敌人: false }, { _stageHumanoidKey: undefined }, { _stageHumanoidKey: "other" },
   { 单位编号: 391 }, { NPC: true }, { 操控编号: 0 }, { _name: "player" }, { unitAIType: "None" },

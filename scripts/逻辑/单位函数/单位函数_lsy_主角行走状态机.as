@@ -242,6 +242,9 @@ _root.主角函数.拳刀行走状态机 = function(){
 	if (_root.gameworld.__combatAdmitted === false) return;
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
 	if ((_root.暂停 === true || self.man.__walkPauseState != undefined) && _root.主角函数.行走暂停门(self)) return;
+	// 文天的旧控制块会跨进兵器攻击帧。此时行走会切回站立，使刀招每帧重播起手。
+	if (self.状态 === "兵器攻击" && self.单位编号 == 295
+		&& org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior.usesProbability(self)) return;
 	self.行走();
 	/*
 	_root.服务器.发布服务器消息("拳刀行走状态机 " + "行走冷却帧:" + 行走冷却帧 +
