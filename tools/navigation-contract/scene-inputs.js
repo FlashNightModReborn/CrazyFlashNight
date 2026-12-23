@@ -112,8 +112,24 @@ function courtSamples(scene) {
     const point = [left + (right - left) * xPart, top + (bottom - top) * zPart];
     if (!scene.block(...point)) samples.push(point);
   }
-  assert(samples.length, `[navigation] ${scene.source}: ${scene.id} has no free court sample; inspect collision geometry`);
-  return samples;
+  if (samples.length) return samples;
+  // A central authored obstacle can cover all nine probes while leaving a
+  // usable perimeter corridor. Probe intervals defined by the current geometry
+  // instead of treating that finite grid as proof that no floor exists.
+  const intervals = (axis, low, high) => {
+    const cuts = [...new Set([low, high, ...scene.walls.flatMap(poly => poly.map(point => point[axis]))])]
+      .filter(value => value >= low && value <= high).sort((a, b) => a - b);
+    return cuts.slice(1).map((value, index) => (cuts[index] + value) / 2);
+  };
+  const candidates = [];
+  for (const z of intervals(1, top, bottom)) for (const x of intervals(0, left, right))
+    if (!scene.block(x, z)) candidates.push([x, z]);
+  assert(candidates.length, `[navigation] ${scene.source}: ${scene.id} court probe coverage unavailable; ` +
+    'no sample was found, which does not establish that the authored floor is empty');
+  // Keep the existing bounded replay cost and spread probes across the geometry,
+  // rather than keeping only the first (possibly near-door) free interval.
+  return candidates.length <= 9 ? candidates
+    : Array.from({length:9}, (_, index) => candidates[Math.round(index * (candidates.length - 1) / 8)]);
 }
 
 module.exports = {mapDirectory, environmentPath, documentPath, inPolygon, withGeometry, loadScenes, courtSamples};

@@ -15,12 +15,16 @@ function syntheticInputs(mutation) {
   if (mutation === 'disable') { room.doors = []; peer.doors[0].door = ''; }
   if (mutation === 'reference') peer.doors[0].door = '不存在的门';
   if (mutation === 'duplicate') room.doors.push({...room.doors[0]});
+  if (mutation === 'courtyard') { room.doors[0].x = 95; room.doors[0].z = 50; }
   const inputs = {}, environments = [];
   for (const scene of [room, peer]) {
     const wall = mutation === 'wall' && scene === room
-      ? '<Collision><Point>130,0</Point><Point>170,0</Point><Point>170,180</Point><Point>130,180</Point></Collision>' : '';
+      ? '<Collision><Point>130,0</Point><Point>170,0</Point><Point>170,180</Point><Point>130,180</Point></Collision>'
+      : mutation === 'courtyard' && scene === room
+        ? '<Collision><Point>10,10</Point><Point>90,10</Point><Point>90,90</Point><Point>10,90</Point></Collision>' : '';
+    const [width, height] = mutation === 'courtyard' && scene === room ? [100,100] : [300,180];
     const refresh = mutation === 'disable' && scene === room ? '<Initial>0</Initial><Entrance>0</Entrance>' : '<Initial>1</Initial>';
-    environments.push(`<Environment><BackgroundURL>${scene.id}</BackgroundURL><Xmin>0</Xmin><Ymin>0</Ymin><Xmax>300</Xmax><Ymax>180</Ymax>${wall}<MercenaryRefresh>${refresh}</MercenaryRefresh></Environment>`);
+    environments.push(`<Environment><BackgroundURL>${scene.id}</BackgroundURL><Xmin>0</Xmin><Ymin>0</Ymin><Xmax>${width}</Xmax><Ymax>${height}</Ymax>${wall}<MercenaryRefresh>${refresh}</MercenaryRefresh></Environment>`);
     inputs[mapDir + '/' + scene.file] = `<DOMSymbolItem linkageIdentifier="基地场景-${scene.id}"><DOMTimeline><DOMLayer><DOMFrame index="0"><elements>` +
       scene.doors.map(d => `<DOMSymbolInstance libraryItemName="sprite/场景门" name="${d.name}"><Matrix tx="${d.x}" ty="${d.z}"/><Actionscript><script><![CDATA[是否从门加载主角 = true; 切换场景("${d.door}","${d.to}","",0);]]></script></Actionscript></DOMSymbolInstance>`).join('') +
       '</elements></DOMFrame></DOMLayer></DOMTimeline></DOMSymbolItem>';
@@ -86,7 +90,7 @@ function run() {
   }
   const chain = path.join(__dirname, 'test-chain.js');
   for (const [mutation, accepted, error] of [
-    ['move',true], ['add',true], ['rename',true], ['disable',true],
+    ['move',true], ['add',true], ['rename',true], ['disable',true], ['courtyard',true],
     ['remove',false,/no enabled exit door|references missing door/], ['reference',false,/references missing door/],
     ['duplicate',false,/duplicate enabled door/], ['missing-source',false,/registered map source missing/],
     ['wall',false,/must reach a current exit.*lifetime-timeout/]
