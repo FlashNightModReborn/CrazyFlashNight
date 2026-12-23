@@ -757,6 +757,47 @@ namespace CF7Launcher.Tests.Guardian
             widget.OnMouseEvent(args, MouseEventKind.Click);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void StashedTransitionFailureShowsOnlyTheAuthoritativeRetry(bool canRetry) => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            var intents = new List<string>();
+            hub.IntentRequested += (intent, _, _) => intents.Add(intent);
+            hub.ApplyState(ParseOutcome(outcome: "victory", revision: 10));
+            hub.Tick(700);
+            Action stale = hub.CaptureKeyboardAction(13);
+            hub.ApplyState(ParseOutcome(outcome: "victory", settlement: "stashed", canReturnBase: false, revision: 11));
+            Assert.False(hub.Visible);
+            Assert.Null(hub.CaptureKeyboardAction(13));
+            hub.ApplyState(ParseOutcome(outcome: "victory", settlement: "stashed", canReturnBase: canRetry,
+                returnFailure: "transition_failed", revision: 12));
+            Assert.Equal(new[] { "重试返回" }, hub.StageActionLabelsForTest);
+            Assert.Equal(canRetry, hub.StageActionEnabledForTest(0));
+            hub.Tick(700);
+            stale();
+            Assert.Empty(intents);
+            Action retry = hub.CaptureKeyboardAction(13);
+            if (canRetry)
+            {
+                Assert.NotNull(retry);
+                Assert.Equal("retry_return", hub.PrimaryHotkeyActionIdForTest);
+                retry(); retry();
+                Assert.Equal(new[] { "return_base" }, intents);
+            }
+            else
+            {
+                Assert.Null(retry);
+                Rectangle bounds = hub.StageActionBoundsForTest(0);
+                ClickAt(hub, new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2));
+                Assert.Empty(intents);
+            }
+        });
+
         private sealed class RecordingNotchSink : INotchSink
         {
             public readonly List<string> StatusCalls = new List<string>();

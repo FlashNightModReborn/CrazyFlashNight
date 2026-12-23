@@ -373,6 +373,65 @@ namespace CF7Launcher.Tests.Tasks
             }
         }
 
+        [Theory]
+        [InlineData(2, true)]
+        [InlineData(3, true)]
+        [InlineData(4, true)]
+        [InlineData(5, true)]
+        [InlineData(2, false)]
+        [InlineData(3, false)]
+        [InlineData(4, false)]
+        [InlineData(5, false)]
+        public void DurableStashThenFadeFailure_ReachesPresenterWithoutSendingAnotherTransaction(int version, bool canRetry)
+        {
+            var sent = new List<string>();
+            var overlay = new FakePresenter();
+            JObject message = Message();
+            JObject payload = (JObject)message["payload"];
+            payload["v"] = version;
+            payload["life"] = "alive";
+            payload["reviveAllowed"] = false;
+            payload["returnFailure"] = "";
+            if (version >= 3) payload["canSelectReturn"] = false;
+            if (version >= 4) payload["returnOptions"] = new JObject {
+                ["status"] = "none", ["token"] = "", ["choices"] = new JArray()
+            };
+            if (version >= 5) payload["enterHotkeyBlocked"] = false;
+            using var task = new StageOutcomeTask(wire => { sent.Add(wire); return true; }, overlay);
+            task.Handle(message);
+            payload["revision"] = 5;
+            payload["settlement"] = "stashed";
+            payload["canReturnBase"] = false;
+            task.Handle(message);
+            payload["revision"] = 6;
+            payload["returnFailure"] = "transition_failed";
+            payload["canReturnBase"] = canRetry;
+            task.Handle(message);
+
+            Assert.Equal(3, overlay.States.Count);
+            Assert.All(overlay.States, state => Assert.Equal("run.task.1", state.RunId));
+            Assert.Equal(new[] { 4, 5, 6 }, overlay.States.ConvertAll(state => state.Revision));
+            Assert.True(overlay.States[0].ShouldDisplay);
+            Assert.False(overlay.States[1].ShouldDisplay);
+            Assert.True(overlay.States[2].ShouldDisplay);
+            Assert.Equal("stashed", overlay.States[2].Settlement);
+            Assert.Equal(canRetry, overlay.States[2].CanReturnBase);
+            Assert.Empty(sent);
+
+            // 非法新版本不能替换最后接收的可恢复投影，更不能触发自动返回或奖励写。
+            payload["revision"] = 7;
+            payload["remainingRewards"] = 1;
+            task.Handle(message);
+            Assert.Equal(3, overlay.States.Count);
+            Assert.Empty(sent);
+            payload["remainingRewards"] = 0;
+            payload["returnFailure"] = "";
+            task.Handle(message);
+            Assert.Equal(4, overlay.States.Count);
+            Assert.False(overlay.States[3].ShouldDisplay);
+            Assert.Empty(sent);
+        }
+
         [Fact]
         public void ConnectionNegotiatesLegacyThenUpgradesAndReconcileIsReadOnly()
         {

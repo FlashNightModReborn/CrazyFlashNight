@@ -130,8 +130,17 @@ namespace CF7Launcher.Guardian
                     || (returnFailure != "" && returnFailure != "settlement_prepare_failed"
                         && returnFailure != "save_failed" && returnFailure != "transition_failed"
                         && returnFailure != "return_base_failed"))) return false;
+            // 奖励落盘后，淡出/书架仍可能失败；保存未知经显式 resolve 后也可能
+            // 保留 save_failed。只接收这些已结束关卡的零剩余 stashed 投影，
+            // 不放行其他奖励终态/准备失败。显式 resolve 后尚未返回时，生产端
+            // 仍可能短暂投影 save_failed + reviving；这不授予新的复活权限。
+            bool stashedReturnFailure = settlement == "stashed" && remainingRewards == 0
+                && outcome != "active" && (life == "alive" || life == "dead"
+                    || (life == "reviving" && returnFailure == "save_failed"))
+                && (returnFailure == "transition_failed" || returnFailure == "return_base_failed"
+                    || returnFailure == "save_failed");
             if (returnFailure != "" && (reviveAllowed
-                    || (settlement != "none" && settlement != "prepared"))) return false;
+                    || (settlement != "none" && settlement != "prepared" && !stashedReturnFailure))) return false;
 
             if (reviveAllowed && (life != "dead" || reviveCoins < 1
                     || !string.IsNullOrEmpty(blocked)))

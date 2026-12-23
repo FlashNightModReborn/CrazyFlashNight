@@ -210,6 +210,33 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void StashedTransitionFailurePreservesTheOnlyRetryInCompatibilityPresenter(bool canRetry)
+        {
+            using var widget = MakeWidget(out var capture);
+            widget.SetReady();
+            var intents = new List<string>();
+            widget.IntentRequested += (intent, run, revision) => intents.Add(intent + ":" + revision);
+            widget.ApplyState(StageState("victory", "alive", "none", revision: 10));
+            widget.SetStageActionDownForTest(0);
+            widget.ApplyState(StageState("victory", "alive", "stashed", canReturnBase: false, revision: 11));
+            Assert.False(widget.RequestsStageDecision);
+            widget.ApplyState(StageState("victory", "alive", "stashed", canReturnBase: canRetry,
+                revision: 12, returnFailure: "transition_failed"));
+            Assert.True(widget.RequestsStageDecision);
+            Assert.Equal(new[] { "重试返回" }, widget.StageActionLabelsForTest);
+            Assert.Equal("返回未完成", widget.StageDecisionTextForTest);
+            Assert.Equal(canRetry, widget.StageActionEnabledForTest(0));
+            widget.ClickStageActionGestureForTest(0);
+            Assert.Empty(intents); // 胜利时的按下不能成为失败后的重试。
+            widget.SetStageActionDownForTest(0);
+            widget.ClickStageActionGestureForTest(0);
+            if (canRetry) Assert.Equal(new[] { "return_base:12" }, intents);
+            else Assert.Empty(intents);
+        }
+
+        [Theory]
         [InlineData("1", true)]
         [InlineData("2", true)]
         [InlineData("0", false)]
