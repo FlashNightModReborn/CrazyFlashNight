@@ -38,11 +38,80 @@ public sealed class PlayerHudBuffIconTests
                 Assert.NotNull(bitmap);
                 Assert.Equal(size, bitmap!.Width);
                 Assert.Equal(size, bitmap.Height);
-                var center = bitmap.GetPixel(size / 2, size / 2);
-                Assert.True(center.A > 0, $"Buff icon '{key}' at {size}px has transparent center");
+                // Authored stencil cutouts may include the center. A declared
+                // icon must contribute some visible pixels at each HUD size.
+                Assert.True(HasVisiblePixel(bitmap), $"Buff icon '{key}' at {size}px has no visible pixels");
             }
         }
         Assert.Null(cache!.TryGet("nonexistent_buff_icon_key", 32));
+    }
+
+    private static bool HasVisiblePixel(Bitmap bitmap)
+    {
+        for (int y = 0; y < bitmap.Height; y++)
+            for (int x = 0; x < bitmap.Width; x++)
+                if (bitmap.GetPixel(x, y).A > 0) return true;
+        return false;
+    }
+
+    [Fact]
+    public void HollowAuthoredIconPassesRealCacheButEmptyOrBrokenArtFails()
+    {
+        var dir = Directory.CreateTempSubdirectory("cfn-buff-hollow-").FullName;
+        try
+        {
+            const string key = "ci_hollow", imageName = "hollow.png";
+            var imagePath = Path.Combine(dir, imageName);
+            File.WriteAllText(Path.Combine(dir, "manifest.json"), new JObject
+            {
+                ["_meta"] = new JObject { ["count"] = 1 },
+                [key] = new JObject { ["f1"] = imageName }
+            }.ToString());
+            // Independent hand-drawn stencil, not an expected image generated
+            // by the cache. The central cutout is deliberate authored content.
+            using (var image = new Bitmap(128, 128, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(image))
+                {
+                    g.Clear(Color.Transparent);
+                    using var shape = new GraphicsPath(FillMode.Alternate);
+                    shape.AddPolygon(new[] { new Point(64, 14), new Point(102, 36), new Point(102, 80),
+                        new Point(64, 102), new Point(26, 80), new Point(26, 36) });
+                    shape.AddPolygon(new[] { new Point(64, 34), new Point(84, 46), new Point(84, 70),
+                        new Point(64, 82), new Point(44, 70), new Point(44, 46) });
+                    using var ink = new SolidBrush(Color.FromArgb(255, 61, 213, 255));
+                    g.FillPath(ink, shape);
+                }
+                image.Save(imagePath, ImageFormat.Png);
+            }
+            using (var cache = PlayerHudIconCache.TryCreate(dir))
+            {
+                Assert.NotNull(cache);
+                foreach (var size in new[] { 24, 45, 64 })
+                {
+                    var bitmap = cache!.TryGet(key, size);
+                    Assert.NotNull(bitmap);
+                    Assert.Equal((byte)0, bitmap!.GetPixel(size / 2, size / 2).A);
+                    // Frozen #552 counterexample: replay the former center gate
+                    // only on this explicit fixture, never on live artwork.
+                    Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                        Assert.True(bitmap.GetPixel(size / 2, size / 2).A > 0,
+                            $"Buff icon '{key}' at {size}px has transparent center"));
+                }
+            }
+            AssertIconsDecode(dir);
+
+            using (var empty = new Bitmap(128, 128, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(empty)) g.Clear(Color.Transparent);
+                empty.Save(imagePath, ImageFormat.Png);
+            }
+            var blank = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertIconsDecode(dir));
+            Assert.Contains("no visible pixels", blank.Message);
+            File.WriteAllBytes(imagePath, new byte[] { 0 });
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => AssertIconsDecode(dir));
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [Fact]
