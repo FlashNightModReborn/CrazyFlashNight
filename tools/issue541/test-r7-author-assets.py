@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R7 author recipe/audio positive cases and actual rejecting source-gate mutations."""
 from pathlib import Path
-import argparse, copy, hashlib, io, json, runpy, struct, subprocess, tempfile, wave
+import argparse, copy, hashlib, io, json, runpy, struct, subprocess, sys, tempfile, wave
 import xml.etree.ElementTree as ET
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
@@ -142,7 +142,12 @@ def run(candidate_only=False):
             reject('original candidate rejects a legal changed author matrix',
                    lambda:exec(compile(source,relative+'@'+OLD,'exec'),{'__file__':str(ROOT/relative),'__name__':'old_asset_gate'}))
         rows[-1].update(ref=OLD,scope='historical matrix assertion reproduction with current source inputs; not a full historical replay')
+    output_check=subprocess.run([sys.executable,'-B','-X','utf8',str(ROOT/'tools/issue541/test-sbc-output-paths.py')],
+                                cwd=ROOT,capture_output=True,text=True,encoding='utf-8',timeout=30)
+    check(output_check.returncode==0,'SBC temporary native output guard regression: '+output_check.stdout+output_check.stderr)
+    output_proof=json.loads(output_check.stdout)
     result={'suite':'issue541-r7-author-assets','status':'PASS','assertions':checks,'observations':rows,
+            'outputPathRegression':output_proof,
             'native':'NOT_RUN','currentGeneratedSymbols':report['symbols'],'productionWrites':0,'swfWrites':0}
     return result
 

@@ -52,7 +52,7 @@ python -B -X utf8 tools/issue541/sbc-collision-compare.py --output tmp/issue541-
 python -B -X utf8 tools/issue541/sbc-collision-compare.py --output tmp/issue541-r7-collision --materialize-xfl
 ```
 
-工具从同一当前 recipe/build/SVG 生成 4 个受管临时版本；不会修改 production XML 或 SWF，不调用 CS6。可选物化复制当前 Antigravity XFL，给每份设独立发布文件名和指回当前 AS2 库的正确相对 PackagePaths。每份保存 recipe、XML hash、manifest 和比较回执；重新物化时若目录已有 SWF 或无关文件会停止，避免混入旧产物。
+工具从同一当前 recipe/build/SVG 生成 4 个受管临时版本；不会修改 production XML 或 SWF，不调用 CS6。可选物化复制当前 Antigravity XFL，给每份设独立发布目标和指回当前 AS2 库的正确相对 PackagePaths。发布目标用现役 `asset_paths.published_output` 解析，位于各变体的 `native-xfl` 父目录，例如 `area40/CFN541-SBC-comparison.swf`；manifest 记录同一个实际目标。每份保存 recipe、XML hash、manifest 和比较回执；重新物化时若该发布目标已存在、XFL 内有旧 SWF 或无关文件会停止，避免混入旧产物。
 
 第一组只改炮弹 area 矩阵，**其余 362 个生成 symbol、该弹的外观层、动作脚本、物理半径和爆炸参数逐字节一致**。第二组保持 area40，只改消失帧爆炸 Z 范围为 120/360，与当前 240 样本比较。四个爆炸参数已放入原有 `bullets.cannonball.explosion`；默认生成的全部 363 个 XML 与改前当前源逐字节一致。
 
@@ -101,3 +101,5 @@ node tools/issue541/test-sbc.cjs --candidate-only
 2. 确认当前满蓄自动发射、按住续蓄、松手取消续蓄的操作语义及音画/背负体验；若希望另一种手感，明确新内容目标。
 
 其余路径规范、来源更新、接口完整性、幂等生成、一次结算、暂停/退役、缺链接阻断和发布身份核验，由工程门直接检查。作者修改合法 XML、配方或声音无需逐项请主程序员审批；修改后重新生成、回归并按相关原生门签收即可。
+
+临时产物路径回归已纳入 `author-assets` 日常门，可独立运行 `python -B -X utf8 tools/issue541/test-sbc-output-paths.py`。它在受管临时 XFL 中模拟真实目标与旧错误目录的文件存在性，并撤销真实输出 guard 作负控；不写 SWF。该12断言不以临时路径字面值约束作者的正式发布 owner。

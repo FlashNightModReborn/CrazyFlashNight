@@ -13,6 +13,8 @@ from xml.sax.saxutils import escape
 ROOT=Path(__file__).resolve().parents[2]
 N={'x':'http://ns.adobe.com/xfl/2008/'}
 BUILD='tools/sam4-weapons-assets/build.py'
+PATHS=runpy.run_path(str(Path(__file__).with_name('asset_paths.py')))
+NATIVE_SWF='CFN541-SBC-comparison.swf'
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
@@ -31,7 +33,9 @@ def without_area_matrix(root):
 def materialize(owner,destination,cannon_name,xml):
     # The destination is private to this tool. Never consume an existing SWF as
     # an input or leave a prior published SWF next to a new source identity.
-    assert not list(destination.rglob('*.swf')),'remove/archive previous native outputs before rematerializing'
+    publish_target=destination.parent/PATHS['published_output'](destination.name,NATIVE_SWF)
+    assert not publish_target.exists() and not list(destination.rglob('*.swf')),\
+        'remove/archive previous native outputs before rematerializing: '+str(publish_target)
     source_files={p.relative_to(owner):p for p in owner.rglob('*')
                   if p.is_file() and p.suffix.lower() not in ('.swf','.fla')}
     existing={p.relative_to(destination) for p in destination.rglob('*') if p.is_file()}
@@ -42,10 +46,10 @@ def materialize(owner,destination,cannon_name,xml):
     (destination/'LIBRARY'/(cannon_name+'.xml')).write_bytes(xml)
     profile=destination/'PublishSettings.xml'
     raw=profile.read_text(encoding='utf-8-sig')
-    # Relative publish target is inside this isolated XFL folder, never the
-    # production flashswf directory. The tool itself creates no such SWF.
+    # CS6 resolves the profile beside the XFL owner, inside this isolated
+    # variant directory. The tool itself creates no such SWF.
     raw,n=re.subn(r'<flashFileName>.*?</flashFileName>',
-                 '<flashFileName>CFN541-SBC-comparison.swf</flashFileName>',raw,flags=re.S)
+                 '<flashFileName>'+NATIVE_SWF+'</flashFileName>',raw,flags=re.S)
     assert n==1,'one native publish target'
     package_path=Path(os.path.relpath(ROOT/'scripts/类定义',destination)).as_posix()+';'
     raw,n=re.subn(r'<PackagePaths>.*?</PackagePaths>',
@@ -53,7 +57,7 @@ def materialize(owner,destination,cannon_name,xml):
     assert n==1,'isolated native XFL must resolve the current production AS2 library'
     profile.write_text(raw,encoding='utf-8')
     return {'directory':str(destination),'sourceFiles':len(source_files),
-            'publishTarget':str(destination/'CFN541-SBC-comparison.swf'),
+            'publishTarget':str(publish_target),
             'packagePaths':package_path,'native':'NOT_RUN'}
 
 def run(output,with_xfl=False):

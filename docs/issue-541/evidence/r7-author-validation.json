@@ -293,9 +293,42 @@
       "files": 4528,
       "nativeExecuted": false,
       "swfFiles": 0,
-      "rerunSeconds": 7.594
+      "rerunSeconds": 7.65,
+      "manifestByteIdentical": true,
+      "publishTargetChecks": 4,
+      "publishTargets": [
+        "tmp/issue541-r7-collision/area40/CFN541-SBC-comparison.swf",
+        "tmp/issue541-r7-collision/area136/CFN541-SBC-comparison.swf",
+        "tmp/issue541-r7-collision/area40-blast-z120/CFN541-SBC-comparison.swf",
+        "tmp/issue541-r7-collision/area40-blast-z360/CFN541-SBC-comparison.swf"
+      ]
     },
-    "native": "NOT_RUN"
+    "native": "NOT_RUN",
+    "outputPathValidation": {
+      "suite": "issue541-sbc-comparison-output-paths",
+      "status": "PASS",
+      "assertions": 12,
+      "negativeControls": [
+        {
+          "name": "existing actual parent-directory output",
+          "status": "REJECTED",
+          "reason": "remove/archive previous native outputs before rematerializing: /workspace/scratch/1cac154316c5/source/tmp/sbc-output-path-mgot_21j/area40/CFN541-SBC-comparison.swf"
+        },
+        {
+          "name": "legacy misplaced output inside XFL",
+          "status": "REJECTED",
+          "reason": "remove/archive previous native outputs before rematerializing: /workspace/scratch/1cac154316c5/source/tmp/sbc-output-path-mgot_21j/area40/CFN541-SBC-comparison.swf"
+        },
+        {
+          "name": "removed actual-target guard",
+          "status": "REJECTED",
+          "reason": "old output was accepted: removed actual-target guard"
+        }
+      ],
+      "swfWrites": 0,
+      "native": "NOT_RUN",
+      "elapsedSeconds": 0.02
+    }
   },
   "native": "NOT_RUN",
   "releaseAllowed": false,
@@ -375,8 +408,8 @@
     },
     {
       "path": "tools/issue541/sbc-collision-compare.py",
-      "bytes": 8890,
-      "sha256": "ad19e59efea21781e9f36de16b1eb99d0a4e0c0c2d7a673f6a17b705bb6e9cf7"
+      "bytes": 9106,
+      "sha256": "f6f54ab60aa0a5684b8ee84045d24adcc5a488b45a3eecae2cc2d637664daee1"
     },
     {
       "path": "tools/issue541/test-sbc-collision-compare.cjs",
@@ -408,5 +441,122 @@
     "docs/issue-541/evidence/r7-asset-history.json",
     "docs/issue-541/evidence/r7-sbc-collision.json",
     "docs/issue-541/evidence/r7-author-validation.json"
+  ],
+  "followups": [
+    {
+      "name": "comparison-native-output-path",
+      "recordedAt": "2026-12-23T05:32:29.774675+00:00",
+      "basisHead": "4dee8bc1d0b8f2733f936958acf1ce8a5721262f",
+      "uncommittedWorkingTree": true,
+      "runs": [
+        {
+          "name": "native-output-paths",
+          "command": [
+            "python",
+            "-B",
+            "-X",
+            "utf8",
+            "tmp/issue541-r7-author-validation/check-native-output-paths.py"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.125,
+          "log": "tmp/issue541-r7-author-validation/native-output-paths.log",
+          "logSha256": "589ef51dcfbe9ad6dac2fcaab4e589c3514e5479d92ad898b653c9156217b603"
+        },
+        {
+          "name": "collision-output-fix-first",
+          "command": [
+            "python",
+            "-B",
+            "-X",
+            "utf8",
+            "tools/issue541/sbc-collision-compare.py",
+            "--output",
+            "tmp/issue541-r7-collision",
+            "--materialize-xfl"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 7.846,
+          "log": "tmp/issue541-r7-author-validation/collision-output-fix-first.log",
+          "logSha256": "6280039103209a84907bcb7d61950f1cb964989c6454be9d0a336ba0d21295d1"
+        },
+        {
+          "name": "collision-output-fix-rerun",
+          "command": [
+            "python",
+            "-B",
+            "-X",
+            "utf8",
+            "tools/issue541/sbc-collision-compare.py",
+            "--output",
+            "tmp/issue541-r7-collision",
+            "--materialize-xfl"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 7.791,
+          "log": "tmp/issue541-r7-author-validation/collision-output-fix-rerun.log",
+          "logSha256": "313d8d34362ac5f223eb0d5aefde720e75945cde7faf9f41a67c080c480d9c84"
+        }
+      ],
+      "outputPathValidation": {
+        "suite": "issue541-sbc-comparison-output-paths",
+        "status": "PASS",
+        "assertions": 12,
+        "negativeControls": [
+          {
+            "name": "existing actual parent-directory output",
+            "status": "REJECTED",
+            "reason": "remove/archive previous native outputs before rematerializing: /workspace/scratch/1cac154316c5/source/tmp/sbc-output-path-mgot_21j/area40/CFN541-SBC-comparison.swf"
+          },
+          {
+            "name": "legacy misplaced output inside XFL",
+            "status": "REJECTED",
+            "reason": "remove/archive previous native outputs before rematerializing: /workspace/scratch/1cac154316c5/source/tmp/sbc-output-path-mgot_21j/area40/CFN541-SBC-comparison.swf"
+          },
+          {
+            "name": "removed actual-target guard",
+            "status": "REJECTED",
+            "reason": "old output was accepted: removed actual-target guard"
+          }
+        ],
+        "swfWrites": 0,
+        "native": "NOT_RUN",
+        "elapsedSeconds": 0.02
+      },
+      "nativeSourceIdempotence": {
+        "status": "PASS",
+        "files": 4528,
+        "nativeExecuted": false,
+        "swfFiles": 0,
+        "rerunSeconds": 7.65,
+        "manifestByteIdentical": true,
+        "publishTargetChecks": 4,
+        "publishTargets": [
+          "tmp/issue541-r7-collision/area40/CFN541-SBC-comparison.swf",
+          "tmp/issue541-r7-collision/area136/CFN541-SBC-comparison.swf",
+          "tmp/issue541-r7-collision/area40-blast-z120/CFN541-SBC-comparison.swf",
+          "tmp/issue541-r7-collision/area40-blast-z360/CFN541-SBC-comparison.swf"
+        ]
+      },
+      "inputs": [
+        {
+          "path": "tools/issue541/sbc-collision-compare.py",
+          "bytes": 9106,
+          "sha256": "f6f54ab60aa0a5684b8ee84045d24adcc5a488b45a3eecae2cc2d637664daee1"
+        },
+        {
+          "path": "tools/issue541/asset_paths.py",
+          "bytes": 1414,
+          "sha256": "a2767b5ec1c30f65cfb2abb2f9d6e5ad01acc4e86db08fe4ced0d683acf8139c"
+        },
+        {
+          "path": "tmp/issue541-r7-author-validation/check-native-output-paths.py",
+          "bytes": 4426,
+          "sha256": "0d320bd6dded1a4fda341c7578de5bf2f140685101b9d5370602d5003f1d7441"
+        }
+      ],
+      "native": "NOT_RUN",
+      "productionSwfWrites": 0
+    }
   ]
 }
