@@ -9,6 +9,7 @@ const { spawnSync } = require('node:child_process');
 const sharp = require('sharp');
 const { build, compareOutputs, writeOutputs, swfContentDigest, svgInfo, validateSource, hash } = require('./pipeline.cjs');
 const { options } = require('./build.cjs');
+const { roomsIn, assertRoomProjection, assertRequiredRooms } = require('./room-contract.cjs');
 const PROJECT = path.resolve(__dirname, '../..');
 function write(root, name, value) { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), typeof value === 'object' && !Buffer.isBuffer(value) ? JSON.stringify(value, null, 2) + '\n' : value); }
 function fixture() {
@@ -58,12 +59,28 @@ function retained(f) {
   source.retained.push({ id: 'retain', asset: 'retained', consumers: [{ route: 'route', map: 'A03', url: 'layer.swf', x: 10, y: 20, scale: 2, parent: 'gameworld.效果' }], reason: 'Cannot preserve retained Flash ordering.', semantics: 'fixed-occlusion' });
 }
 
-test('known legacy SVG reproduces the accepted atlas byte for byte', async () => {
-  const svg = fs.readFileSync(path.join(PROJECT, 'data/environment/foreground/sources/legacy-atlas.svg'));
-  const png = await sharp(svg).png({ compressionLevel: 9 }).toBuffer();
-  // Golden digest is the accepted 26bf872d48-era source atlas, unchanged at frozen bb9f4978.
-  assert.equal(hash(png), '19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467');
-  assert.equal(png.length, 311261);
+async function assertLegacyRaster(root, result) {
+  const source = result.source;
+  const svg = fs.readFileSync(path.join(root, source.atlas.legacySvg));
+  const layout = JSON.parse(fs.readFileSync(path.join(root, source.atlas.legacyLayout), 'utf8'));
+  const png = await sharp(svg).resize(layout.width, layout.height, { fit: 'fill' }).png({ compressionLevel: 9 }).toBuffer();
+  // Historical golden applies only to those exact source bytes, not future art.
+  const historical = hash(Buffer.from(svg.toString('utf8').replace(/\r\n/g, '\n'))) === 'c87fc8b1faa75a1bac17278b85dea5569dd43cf3318b16d981dfad90819d97a4';
+  if (historical && layout.width === 2048 && layout.height === 1024) {
+    assert.equal(hash(png), '19f61cc62aec7395021f3e3c0973b946c8e93f21f15d4801d718f07616d94467');
+    assert.equal(png.length, 311261);
+  }
+  // Independent raster of the current editable SVG is the oracle for the legacy
+  // region. Never use the candidate atlas as its own expected pixel source.
+  const expectedPixels = await sharp(png).ensureAlpha().raw().toBuffer();
+  const actualPixels = await sharp(result.outputs.get('atlas.png')).extract({ left: 0, top: 0, width: layout.width, height: layout.height }).ensureAlpha().raw().toBuffer();
+  assert.ok(actualPixels.equals(expectedPixels), 'generated atlas legacy region differs from its current SVG source');
+  return historical;
+}
+test('current legacy art projects exactly; unchanged historical input retains its golden', async t => {
+  const result = await build({ root: PROJECT });
+  const historical = await assertLegacyRaster(PROJECT, result);
+  t.diagnostic(historical ? 'historical SVG fingerprint matched; exact PNG golden verified' : 'authored SVG changed; historical golden not applicable, current source pixels verified');
 });
 test('ordinary static profile resolves source crop and scale exactly once; rooms share profiles', withFixture(async f => {
   f.rooms.push({ stage: 'other-room', room: 2, url: 'flashswf/backgrounds/fixture.swf', profile: 'plain' }); f.save();
@@ -401,3 +418,86 @@ test('the accepted overhead profile keeps its mounts and has no cable seam acros
     }
   }
 });
+
+
+// Copy only the foreground source closure and stage XML, never a repository or
+// live output directory. Mutations cannot touch production content or binaries.
+function projectFixture() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'foreground-authoring-'));
+  const sourceFile = 'data/environment/foreground/source.json';
+  const source = JSON.parse(fs.readFileSync(path.join(PROJECT, sourceFile), 'utf8'));
+  const files = new Set([sourceFile, source.atlas.legacySvg, source.atlas.legacyLayout,
+    'data/combat_visuals/screen_shake.v1.json', ...source.assets.map(a => a.source),
+    ...(source.consumerSources || []), ...source.retained.flatMap(r => r.consumers.map(c => c.url))]);
+  for (const file of fs.readdirSync(path.join(PROJECT, 'data/stages'), { recursive: true }))
+    if (/\.xml$/i.test(file)) files.add('data/stages/' + file.split(path.sep).join('/'));
+  try { for (const file of files) write(root, file, fs.readFileSync(path.join(PROJECT, file))); }
+  catch (error) { fs.rmSync(root, { recursive: true, force: true }); throw error; }
+  return { root, source, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
+function withProjectFixture(fn) { return async () => { const f = projectFixture(); try { await fn(f); } finally { f.cleanup(); } }; }
+function configureAdditionalRoom(f, tag = '<Foreground>overpass</Foreground>') {
+  const file = 'data/stages/地下2层/深入禁区.xml';
+  const rooms = roomsIn(f.root, file);
+  // Prefer the original issue's room 4, but never require it to stay unconfigured.
+  // Future content may configure it, remove later rooms, or configure every room.
+  const available = rooms.find(r => r.room === 4 && r.profile === undefined) || rooms.find(r => r.profile === undefined);
+  const target = available || { room: rooms.length, url: rooms.find(r => r.profile === 'overpass').url };
+  const original = fs.readFileSync(path.join(f.root, file), 'utf8');
+  let index = 0;
+  const changed = available
+    ? original.replace(/<SubStage\b[^>]*>[\s\S]*?<\/SubStage>/g, text =>
+      index++ === target.room ? text.replace('</BasicInformation>', tag + '</BasicInformation>') : text)
+    : original.replace('</GameStage>', `<SubStage><BasicInformation><Background>${target.url}</Background>${tag}</BasicInformation></SubStage></GameStage>`);
+  assert.notEqual(changed, original, 'additional-room authoring fixture did not change its XML');
+  write(f.root, file, changed);
+  return { stage: '深入禁区', room: target.room, url: target.url, profile: 'overpass' };
+}
+test('authoring: an additional room reuses overpass through XML, generation and the current room gate', withProjectFixture(async f => {
+  const sourceRow = configureAdditionalRoom(f);
+  const added = r => r.stage === sourceRow.stage && r.room === sourceRow.room;
+  const result = await build({ root: f.root });
+  assertRoomProjection(f.root, result.catalog); assertRequiredRooms(result.catalog);
+  assert.deepEqual(result.catalog.rooms.find(added), sourceRow);
+  const out = path.join(f.root, 'derived');
+  writeOutputs(result, out, compareOutputs(result, out));
+  assert.deepEqual(compareOutputs(await build({ root: f.root }), out), []);
+  for (const mutate of [
+    c => c.rooms.splice(c.rooms.findIndex(added), 1),
+    c => c.rooms.push({ ...sourceRow }),
+    c => { c.rooms.find(added).profile = 'riot'; },
+    c => { c.rooms.find(added).url = 'flashswf/backgrounds/wrong.swf'; }
+  ]) {
+    const broken = structuredClone(result.catalog); mutate(broken);
+    assert.throws(() => assertRoomProjection(f.root, broken), /duplicate|differs|missing/);
+  }
+  const missingRequired = structuredClone(result.catalog);
+  missingRequired.rooms = missingRequired.rooms.filter(r => !(r.stage === '深入禁区' && r.room === 3));
+  assert.throws(() => assertRequiredRooms(missingRequired), /historical required binding/);
+}));
+test('authoring: additional-room missing and duplicate profile tags remain rejected', withProjectFixture(async f => {
+  const file = 'data/stages/地下2层/深入禁区.xml';
+  const original = fs.readFileSync(path.join(f.root, file));
+  configureAdditionalRoom(f, '<Foreground>missing-profile</Foreground>');
+  await assert.rejects(build({ root: f.root }), expected('MISSING_PROFILE'));
+  write(f.root, file, original);
+  configureAdditionalRoom(f, '<Foreground>overpass</Foreground><Foreground>overpass</Foreground>');
+  await assert.rejects(build({ root: f.root }), expected('INVALID_STAGE_XML'));
+}));
+test('authoring: editable legacy colors may evolve while stale or corrupted atlas pixels fail', withProjectFixture(async f => {
+  const before = await build({ root: f.root }), out = path.join(f.root, 'derived');
+  writeOutputs(before, out, compareOutputs(before, out));
+  const file = f.source.atlas.legacySvg, original = fs.readFileSync(path.join(f.root, file), 'utf8');
+  const edited = original.replace(/#[0-9a-fA-F]{6}/, color => color.toLowerCase() === '#215f93' ? '#931521' : '#215f93');
+  assert.notEqual(edited, original, 'color authoring fixture must change real SVG input'); write(f.root, file, edited);
+  const after = await build({ root: f.root });
+  assert.equal(await assertLegacyRaster(f.root, after), false, 'changed art must not be treated as the historical sample');
+  assert.ok(compareOutputs(after, out).some(c => c.path === 'atlas.png' && c.action === 'update'));
+  writeOutputs(after, out, compareOutputs(after, out)); assert.deepEqual(compareOutputs(await build({ root: f.root }), out), []);
+  const { data, info } = await sharp(after.outputs.get('atlas.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const opaque = data.findIndex((n, i) => i % 4 === 3 && n > 0);
+  assert.ok(opaque >= 3, 'raster negative control needs a visible source pixel'); data[opaque - 3] ^= 255;
+  const broken = { ...after, outputs: new Map(after.outputs) };
+  broken.outputs.set('atlas.png', await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer());
+  await assert.rejects(assertLegacyRaster(f.root, broken), /differs from its current SVG source/);
+}));
