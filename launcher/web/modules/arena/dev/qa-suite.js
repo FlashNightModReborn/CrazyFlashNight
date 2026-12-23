@@ -917,11 +917,11 @@ var ArenaHarnessQA = (function() {
 
     function caseBloodProgression(api, host) {
         var thresholds = [
-            { wins: 0, cards: 2, public: 2, separators: 1, fillPercent: 0 },
-            { wins: 2, cards: 4, public: 4, separators: 2, fillPercent: 25 },
-            { wins: 5, cards: 8, public: 6, separators: 4, fillPercent: 50 },
-            { wins: 10, cards: 10, public: 8, separators: 4, fillPercent: 75 },
-            { wins: 20, cards: 12, public: 10, separators: 5, fillPercent: 100 }
+            { wins: 0, cards: 2, public: 2, separators: 1, fillPercent: 0, highestTier: 1 },
+            { wins: 2, cards: 4, public: 4, separators: 2, fillPercent: 25, highestTier: 2 },
+            { wins: 5, cards: 8, public: 6, separators: 4, fillPercent: 50, highestTier: 3 },
+            { wins: 10, cards: 10, public: 8, separators: 4, fillPercent: 75, highestTier: 4 },
+            { wins: 20, cards: 12, public: 10, separators: 5, fillPercent: 100, highestTier: 5 }
         ];
         var sequence = Promise.resolve();
         thresholds.forEach(function(expected) {
@@ -979,6 +979,27 @@ var ArenaHarnessQA = (function() {
                     '血槽应贯穿目录可用高度而非顶部横条');
                 var separators = document.querySelectorAll('#arena-grid .arena-blood-tier-separator');
                 api.assertEqual(separators.length, expected.separators, expected.wins + ' 胜档次分割线数量');
+                for (var s = 0; s < separators.length; s++) {
+                    var sepTier = Number(separators[s].dataset.tier);
+                    var expectedActive = sepTier >= expected.highestTier ? '1' : '0';
+                    api.assertEqual(separators[s].dataset.bloodActive, expectedActive,
+                        expected.wins + ' 胜第 ' + sepTier + ' 档分割线 bloodActive 标记');
+                    if (expectedActive === '1') {
+                        api.assert(separators[s].textContent.indexOf('积血槽') >= 0,
+                            expected.wins + ' 胜第 ' + sepTier + ' 档分割线应标示积血槽');
+                    } else {
+                        api.assert(separators[s].textContent.indexOf('不计血槽') >= 0,
+                            expected.wins + ' 胜第 ' + sepTier + ' 档分割线应标示不计血槽');
+                    }
+                }
+                var cardEls = document.querySelectorAll('#arena-grid .arena-card[data-index]');
+                for (var ce = 0; ce < cardEls.length; ce++) {
+                    var ceIdx = Number(cardEls[ce].dataset.index);
+                    var ceCard = cards[ceIdx];
+                    var expectedEligible = ceCard.progressTier >= expected.highestTier ? '1' : '0';
+                    api.assertEqual(cardEls[ce].dataset.bloodEligible, expectedEligible,
+                        expected.wins + ' 胜卡片 ' + ceIdx + ' data-blood-eligible');
+                }
                 var lastPublicByTier = {};
                 for (var i = 0; i < cards.length; i++) {
                     if (cards[i].mode === 'standard') lastPublicByTier[cards[i].progressTier] = i;
@@ -989,6 +1010,24 @@ var ArenaHarnessQA = (function() {
                     }
                 }
                 api.assert(grid.scrollWidth <= grid.clientWidth + 1, '分档卡片与分割线不得造成横向溢出');
+                if (expected.wins === 2) {
+                    clickCard(0);
+                    return api.waitFor(function() {
+                        return window.ArenaPanel.getState().selectedCardIdx === 0;
+                    }, 2000, '2 胜选中低档卡 0').then(function() {
+                        var lowStatus = commitStatusText();
+                        api.assert(lowStatus.indexOf('不计血槽') >= 0,
+                            '2 胜选中低档卡 CommitBar 应提示不计血槽（实际=' + lowStatus + '）');
+                        clickCard(2);
+                        return api.waitFor(function() {
+                            return window.ArenaPanel.getState().selectedCardIdx === 2;
+                        }, 2000, '2 胜选中最高档卡 2');
+                    }).then(function() {
+                        var highStatus = commitStatusText();
+                        api.assert(highStatus.indexOf('胜场+1血槽') >= 0,
+                            '2 胜选中最高档卡 CommitBar 应提示胜场+1血槽（实际=' + highStatus + '）');
+                    });
+                }
                 if (expected.wins === 5) {
                     api.assertEqual(cards[5].index, 6, '5 胜应开放到公开段位 6');
                     api.assert(cards[6].isHiddenChallenge && cards[6].progressTier === 3,

@@ -135,7 +135,8 @@ namespace CF7Launcher.Tasks
                     count,
                     1m,
                     string.Empty,
-                    false));
+                    false,
+                    (tier.Index + 1) / 2));
             }
 
             int playerTier = FindPlayerTier(Math.Max(1, playerLevel));
@@ -157,7 +158,8 @@ namespace CF7Launcher.Tasks
                     count,
                     hidden.EconomyMultiplier,
                     hidden.Label,
-                    hidden.RequiresMixedRoster));
+                    hidden.RequiresMixedRoster,
+                    (tier.Index + 1) / 2));
             }
 
             foreach (KeyValuePair<string, FactionDefinition> pair in _factions.OrderBy(p => p.Key, StringComparer.Ordinal))
@@ -1014,7 +1016,8 @@ namespace CF7Launcher.Tasks
                     ["index"] = tier.Index,
                     ["requiredWins"] = tier.RequiredWins
                 })),
-                ["bloodHiddenUnlockTier"] = _hiddenUnlockTier
+                ["bloodHiddenUnlockTier"] = _hiddenUnlockTier,
+                ["bloodHighestUnlockedTier"] = HighestUnlockedBloodTier
             };
         }
 
@@ -1022,6 +1025,10 @@ namespace CF7Launcher.Tasks
         {
             JObject snapshot = card.ToSnapshot();
             snapshot["id"] = ScopeCardId(card.Id);
+            if (card.Mode == "standard" || card.Mode == "hidden")
+            {
+                snapshot["grantsBloodWin"] = GrantsBloodVictory(card);
+            }
             return snapshot;
         }
 
@@ -1036,6 +1043,22 @@ namespace CF7Launcher.Tasks
             return !string.IsNullOrWhiteSpace(cardId) && _cards.TryGetValue(cardId, out card);
         }
 
+        internal int HighestUnlockedBloodTier
+        {
+            get
+            {
+                int highest = 1;
+                foreach (ArenaAuthorityCatalog.ProgressionTierDefinition tier in _progression)
+                {
+                    if (_bloodWins >= tier.RequiredWins && tier.Index > highest)
+                    {
+                        highest = tier.Index;
+                    }
+                }
+                return highest;
+            }
+        }
+
         internal bool IsBloodCardUnlocked(ArenaAuthorityCard card)
         {
             if (card == null || (card.Mode != "standard" && card.Mode != "hidden")) return true;
@@ -1044,6 +1067,13 @@ namespace CF7Launcher.Tasks
             int tier = (card.Index + 1) / 2;
             return tier >= 1 && tier <= _progression.Count
                 && _bloodWins >= _progression[tier - 1].RequiredWins;
+        }
+
+        internal bool GrantsBloodVictory(ArenaAuthorityCard card)
+        {
+            if (card == null || (card.Mode != "standard" && card.Mode != "hidden")) return false;
+            if (!IsBloodCardUnlocked(card)) return false;
+            return card.ProgressTier >= HighestUnlockedBloodTier;
         }
 
         internal bool TryCreatePlan(ArenaAuthorityCard card, int generation, out ArenaFrozenPlan plan, out string error)
@@ -1134,6 +1164,7 @@ namespace CF7Launcher.Tasks
         internal string StandardRole { get; set; }
         internal int Index { get; private set; }
         internal int PreviewIndex { get; private set; }
+        internal int ProgressTier { get; private set; }
         internal int LevelMin { get; private set; }
         internal int LevelMax { get; private set; }
         internal int CountMin { get; private set; }
@@ -1166,7 +1197,8 @@ namespace CF7Launcher.Tasks
             int opponentCount,
             decimal multiplier,
             string hiddenLabel,
-            bool requiresMixedRoster)
+            bool requiresMixedRoster,
+            int progressTier)
         {
             long baseReward = RoundTo((decimal)opponentCount * levelMin * (levelMin >= 40 ? 1250 : 1000), 1000);
             long reward = RoundTo(baseReward * multiplier, 1000);
@@ -1176,6 +1208,7 @@ namespace CF7Launcher.Tasks
                 Mode = mode,
                 Index = index,
                 PreviewIndex = previewIndex,
+                ProgressTier = progressTier,
                 LevelMin = levelMin,
                 LevelMax = levelMax,
                 CountMin = countMin,
@@ -1264,6 +1297,7 @@ namespace CF7Launcher.Tasks
             };
             if (Mode == "standard") result["standardRole"] = StandardRole;
             if (Index > 0) result["index"] = Index;
+            if (ProgressTier > 0) result["progressTier"] = ProgressTier;
             if (Mode == "standard" || Mode == "hidden") result["previewIndex"] = PreviewIndex;
             if (Mode == "hidden")
             {

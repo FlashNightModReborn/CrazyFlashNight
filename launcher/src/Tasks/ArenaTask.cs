@@ -241,7 +241,7 @@ namespace CF7Launcher.Tasks
             // Never log canonical rosters, hidden opponents, inventory or whole request payloads.
             var diagnostic = new JObject();
             foreach (string key in new[] { "action", "callId", "authorityId", "authorityMode", "authoritySourceDigest",
-                "deposit", "reward", "calibratedRosterId", "generation" })
+                "deposit", "reward", "calibratedRosterId", "generation", "bloodEligible" })
                 if (flashMsg[key] != null) diagnostic[key] = flashMsg[key].DeepClone();
             if (flashMsg.Value<string>("authorityMode") != "hidden")
             {
@@ -372,6 +372,7 @@ namespace CF7Launcher.Tasks
                     ["expr"] = "#0@1-1%1",
                     ["deposit"] = 0,
                     ["reward"] = 0,
+                    ["bloodEligible"] = false,
                     ["roster"] = customRoster,
                     ["difficulty"] = ReadDifficulty(parsed)
                 };
@@ -381,7 +382,8 @@ namespace CF7Launcher.Tasks
             if (!TryResolveCard(parsed, out ArenaAuthorityCard card, out error)) return false;
             // The automatic wire carries a reference, never an alternative roster or quotation.
             string[] forbidden = { "roster", "expr", "deposit", "reward", "pool", "Parameters", "parameters",
-                "faction", "baseCount", "baseLevelMin", "baseLevelMax", "maxWaves", "opponentCount", "economyMultiplier" };
+                "faction", "baseCount", "baseLevelMin", "baseLevelMax", "maxWaves", "opponentCount", "economyMultiplier",
+                "bloodEligible" };
             if (forbidden.Any(key => parsed[key] != null && parsed[key].Type != JTokenType.Null))
             { error = "automatic_roster_override"; return false; }
             if (parsed["calibratedRosterId"]?.Type != JTokenType.String
@@ -409,6 +411,7 @@ namespace CF7Launcher.Tasks
             fields["arenaSessionId"] = _nativeSessionId;
             fields["calibratedRosterId"] = plan.Id;
             fields["generation"] = plan.Generation;
+            fields["bloodEligible"] = _authoritySession.GrantsBloodVictory(card);
             if (roster != null) fields["roster"] = roster.DeepClone();
             if (formation != null)
             {
