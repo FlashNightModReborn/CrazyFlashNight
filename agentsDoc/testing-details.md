@@ -169,11 +169,11 @@ AS2 必须证明目标只扫描一次、来源/目标各一次 revision 与 inde
 
 - `ArrayInventoryIndexTest` 31/31（All/Shared，机器钉死；同步通知、可变视图隔离、callback 快照与 rollback）。
 - `EquipmentInventoryTest` 28/28（机器钉死）。
-- `InventoryPanelServiceTest` 194/194（机器钉死；取代文本中 131/138/142/144/147/170 等旧计数，旧值见归档）。
-- `CraftingPanelServiceTest` 185/185 + `SynthesisIndexTest` 18/18（机器钉死；此处按 commit `e582cf62da63b8e1b6057df88aa0caf4eadf85b9` 加 2026-10-21 Issue 152 工作树核对现役 runner）。
-- `NpcShopPanelServiceTest` 108/108（机器钉死）。
+- `InventoryPanelServiceTest` 198/198。
+- `CraftingPanelServiceTest` 235/235 + `SynthesisIndexTest` 18/18。
+- `NpcShopPanelServiceTest` 163/163。独立 Npc 和 All 入口没有 Bootstrap 协商，测试模板仅在夹具期间启用 `LegacySettingsAdmissionFixture` 并在 `finally` 还原。游戏实机使用真实设置准入。
 
-胶囊实际发射/扣除与临时店级资格改动另运行 `scripts/run-npc-capsule-shop-tests.ps1`；该 runner 使用真实 MovieClip、生产 `DressupInitializer` 装配和权威装备栏，执行胶囊服务与 NPC suite，现役阈值为胶囊 66/66、NPC 108/108。它覆盖正式 `BaseItem` 同一引用、字符串/同名副本拒绝、一次性消耗、同路径重绑、迟到及投递未知。弹体与落地由夹具驱动，没有执行完整生产手雷时间轴或胶囊资源，相关源链另行核对，不能代签正常游戏投掷/购买。发布目标按实际改动归属选择：手雷时间轴、胶囊资源及逻辑分别归 things0、things-new 与 asLoader；仅改逻辑类时只发布 asLoader，不重复编译未改资源。
+胶囊实际发射/扣除与临时店级资格改动另运行 `scripts/run-npc-capsule-shop-tests.ps1`；该 runner 使用真实 MovieClip、生产 `DressupInitializer` 装配和权威装备栏，执行胶囊服务与 NPC suite，现役阈值为胶囊 66/66、NPC 163/163。它覆盖正式 `BaseItem` 同一引用、字符串/同名副本拒绝、一次性消耗、同路径重绑、迟到及投递未知。弹体与落地由夹具驱动，没有执行完整生产手雷时间轴或胶囊资源，相关源链另行核对，不能代签正常游戏投掷/购买。发布目标按实际改动归属选择：手雷时间轴、胶囊资源及逻辑分别归 things0、things-new 与 asLoader；仅改逻辑类时只发布 asLoader，不重复编译未改资源。
 
 物品格协议施工须看到 `InventoryPanelServiceTest` 的现役机器钉值、合成/材料来源与用途施工须看到 `CraftingPanelServiceTest` + `SynthesisIndexTest` 的新鲜 Output Panel/trace 证据，不能只凭 publish marker。`-SkipCompile` 只证明静态合同。
 
@@ -438,7 +438,7 @@ Host/SWF 必须由同一 immutable candidate 绑定同一 build identity/payload
 - `node tools/validate-item-sets.js`（文本冻结 66 套 / 327 件，待核；中心表 ID/名称/排序唯一、成员引用闭包、零成员/单成员拒绝）。
 - `node tools/validate-npc-shops.js`（文本冻结 35 NPC / 835 商品，待核）。
 - `node tools/test-item-filter.js`（含 `branchTree` 保留套装 order）。
-- `node tools/run-npcshop-harness.js`（现役输出 109/109 + `PG-MATERIAL-NAVIGATION` 24/24 + reduced SecondaryPage 1/1）。
+- `node tools/run-npcshop-harness.js`（全量包含真实鼠标输入、`PG-MATERIAL-NAVIGATION` 与 reduced SecondaryPage，计数以当次输出为准）。
 - `node tools/run-kshop-harness.js`（文本现役 153/153 或 155/155，待核，以 runner 当前输出为准）。
 - `node tools/run-item-grid-visual-matrix.js`。
 - `launcher/tests/run_tests.ps1`（C# 直接消费同一 `panel-contracts.v2.json` 的 NPC/Crafting/KShop 边界向量）。
@@ -453,6 +453,8 @@ NPC 的 UI 仍只投影背包 50 格与战备箱前 40 格；取证 receipt 必�
 真机覆盖 Pig 等单 use 多 subtype 目录、配置人工 section 的类别/套装/专柜切换、目录与背包 drilldown 返回、数字输入/range/可用混合买卖结算、帮助页/结算页无漏层、交易与断线对账；agent 克隆槽进档须等待本轮新鲜 `[BootstrapAS] event=handoff` 后再调用 `agentEnterResolvedSave()`。
 
 **NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。#536 直结出售固定覆盖未知售价和报价漂移：主界面保留权威报价与“确认出售”，仅草稿 epoch/revision 未变时允许用对应 `tradeToken` 提交；增删物品或修改数量作废旧报价并重新核价，禁止只刷新快照却不给提交出口。普通单卖、双击快卖、混合买卖、购买/取消/焦点切换、异常恢复及零重放均须覆盖。#537 交易保护固定覆盖购买/出售独立本机偏好默认开启与重开保留：购买保护禁止右键/双击请求并在完成交易前列出物品和数量，取消零请求、确认仅提交一次；出售保护禁止单件快捷出售，关闭后右键/双击未知售价单卖及多件清单均一步成交，但真实报价漂移仍须确认，底栏调量时开关不得横向溢出。
+用真实浏览器 `locator.dblclick()` 或完整两轮按下、抬起、单击加双击重放。断言保护拦截前后清单、数量、焦点、待确认报价及请求数不变，无选中与拒绝双重反馈。
+同名全售后受保护双击整叠药剂再结算，预览只能带全售起始格。主动加入普通药剂则仍须核对未知售价、身份、数量及可比行改价。新核价失败也不得重用先前令牌，双击“完成交易”不能接受刚出现的确认报价。
 Host 定向门使用用户态 SDK 执行 `dotnet test launcher/tests/Launcher.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~NpcShopTaskTests|FullyQualifiedName~AuthorityLogFormatterTests"`，至少证明合法非空材料/情报 snapshot 可采用、非法小数被拒绝且所有日志不泄漏名称/原值。
 AS2 必须运行 `powershell -ExecutionPolicy Bypass -File scripts/run-item-panel-tests.ps1 -Suite Npc -TimeoutSeconds 240` 并取得 fresh `NpcShopPanelServiceTest` 现役钉值 + `Compiler 0/0 + 32K retry=0`；`-SkipCompile` 仍只属静态门。
 发布逻辑注入层时另跑 `scripts/compile_test.ps1 -Target publish -VerifySwf scripts/asLoader.swf`，确认 fresh compiler output、SWF 刷新与 function-size 门。上述自动证据只覆盖污染夹具、协议相关性和隔离策略；测试机物理隔离且原存档已丢失时，不得宣称原事故唯一归因或真实存档 E2E（另见 [诊断与现场观测](#diagnostics)）。
