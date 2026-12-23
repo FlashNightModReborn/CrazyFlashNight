@@ -728,7 +728,14 @@ _root.主动战技函数.兵器.突刺 = {初始化: null,
             return !自机.倒地;
         },
         释放: function(自机) {
-            _root.战技路由.战技标签跳转_旧(自机, "突刺");
+            // 只在本次突刺的动作实例上记录发动装备，避免把改质带入收势和后续普攻。
+            var blade:Object = 自机.刀;
+            var versionAtCast:Number = 自机.version;
+            var action:MovieClip = _root.战技路由.战技标签跳转_旧(自机, "突刺");
+            if (action != null && action === 自机.man && blade.name === "公社打桩矛"
+                    && 自机.刀 === blade && 自机.version === versionAtCast) {
+                action.__pileThrust = {item:blade, version:versionAtCast};
+            }
         }}
 
 _root.主动战技函数.兵器.神杀枪 = {初始化: null,

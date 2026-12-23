@@ -3,11 +3,11 @@
     "schema": "cf7-buff-icons.v1",
     "generator": "tools/import-buff-icons.py",
     "sourcePack": "CF7_Buff_Icons_Pack_v1",
-    "count": 47,
+    "count": 48,
     "format": "webp-lossless",
     "width": 128,
     "height": 128,
-    "totalBytes": 707824
+    "totalBytes": 711288
   },
   "buff_atk_damage": {
     "f1": "buff_atk_damage.webp",
@@ -478,5 +478,15 @@
     "name": "冻结 / 极寒迟缓",
     "category": "特殊形态与机制类",
     "polarity": "harm"
+  },
+  "buff_weapon_commune_heat": {
+    "f1": "buff_weapon_commune_heat.webp",
+    "w": 128,
+    "h": 128,
+    "bytes": 3464,
+    "sha256": "95AB7669CA0AF77B8DA538660DD0E8B39A8A9045EFBEF950E5433D1BD3873FC8",
+    "name": "灼热运转",
+    "category": "火力与输出类",
+    "polarity": "benefit"
   }
 }

@@ -20,7 +20,9 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ASSET_DIR = REPO_ROOT / "launcher" / "web" / "assets" / "buff-icons"
 MANIFEST_PATH = ASSET_DIR / "manifest.json"
-EXPECTED_COUNT = 47
+PACK_COUNT = 47
+LOCAL_HEAT_KEY = "buff_weapon_commune_heat"
+EXPECTED_COUNT = PACK_COUNT + 1
 EXPECTED_SIZE = 128
 MAX_TOTAL_BYTES = 1048576  # 1 MiB
 KEY_PATTERN = re.compile(r"^[a-z0-9_]{1,64}$")
@@ -43,13 +45,19 @@ def import_pack(source_dir: Path) -> int:
         raise FileNotFoundError(f"Source manifest not found: {source_manifest_path}")
 
     pack = json.loads(source_manifest_path.read_text(encoding="utf-8"))
-    if pack.get("total") != EXPECTED_COUNT:
-        raise ValueError(f"Expected pack total={EXPECTED_COUNT}, got {pack.get('total')!r}")
+    if pack.get("total") != PACK_COUNT:
+        raise ValueError(f"Expected pack total={PACK_COUNT}, got {pack.get('total')!r}")
     icons = pack.get("icons")
-    if not isinstance(icons, list) or len(icons) != EXPECTED_COUNT:
-        raise ValueError(f"Expected {EXPECTED_COUNT} icon entries in source manifest")
+    if not isinstance(icons, list) or len(icons) != PACK_COUNT:
+        raise ValueError(f"Expected {PACK_COUNT} icon entries in source manifest")
 
     icons_sorted = sorted(icons, key=lambda item: int(item["index"]))
+    # Reimporting the upstream pack must retain the project-authored spear icon.
+    if any(icon.get("icon_key") == LOCAL_HEAT_KEY for icon in icons_sorted):
+        raise ValueError("Duplicate local heat icon in upstream pack")
+    icons_sorted.append({"icon_key": LOCAL_HEAT_KEY, "buff_name_zh": "灼热运转",
+                         "category": "火力与输出类", "polarity": "benefit",
+                         "files": {"icon_128": LOCAL_HEAT_KEY + ".png"}})
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
 
     manifest: dict[str, object] = {}
@@ -65,8 +73,9 @@ def import_pack(source_dir: Path) -> int:
         rel_png = item.get("files", {}).get("icon_128")
         if not isinstance(rel_png, str) or not rel_png:
             raise ValueError(f"Missing files.icon_128 for {key}")
-        png_path = (source_dir / rel_png).resolve()
-        if not str(png_path).startswith(str(source_dir.resolve())) or not png_path.is_file():
+        folder = REPO_ROOT / "tools" / "buff-icons" if key == LOCAL_HEAT_KEY else source_dir
+        png_path = (folder / rel_png).resolve()
+        if not str(png_path).startswith(str(folder.resolve())) or not png_path.is_file():
             raise FileNotFoundError(f"Source PNG missing for {key}: {png_path}")
 
         with Image.open(png_path) as img:
@@ -161,6 +170,10 @@ def check_assets() -> int:
     entries = {k: v for k, v in manifest.items() if k != "_meta"}
     if len(entries) != EXPECTED_COUNT:
         print(f"FAIL: Expected {EXPECTED_COUNT} entries, got {len(entries)}", file=sys.stderr)
+        return 1
+
+    if LOCAL_HEAT_KEY not in entries:
+        print(f"FAIL: Missing local icon {LOCAL_HEAT_KEY}", file=sys.stderr)
         return 1
 
     expected_files: set[str] = set()

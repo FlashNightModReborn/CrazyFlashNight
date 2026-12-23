@@ -104,12 +104,14 @@
       <price>149760</price>
       <skill>
         <skillname>突刺</skillname>
-        <description>手持该武器时可以使用突刺。</description>
+        <description>手持该武器时可以使用突刺。
+        发动突刺时，借助单向棘轮带动钻头高速旋转，使本次突刺获得巨体属性破击效果。</description>
         <cd>5000</cd>
         <mp>40</mp>
       </skill>
-      <description>由一根硬木长矛改装而成：原矛头被拆去，换上用多根螺纹钢筋缠绕锻打而成的螺旋钻头。
-      钻头用喉箍和铁丝勒进木杆，杆端被撑裂后又用胶带缠死——与其说是刺穿敌人的武器，不如说是用蛮力将其钻进躯体的工具。
+      <description>由一根硬木长矛改装而成，原矛头被拆去，换上用多根螺纹钢筋缠绕锻打而成的螺旋钻头。
+      钻头下方的单向棘轮座用喉箍和铁丝勒紧，杆端被撑裂后又用胶带缠死。
+      公社的幸存者为了应对巨型僵尸的袭击，逐渐摸索出了一套独特的长矛使用技巧，打桩矛便是为此专门改造的武器。
       对公社的幸存者而言，美观毫无意义。
       只有能高效解决威胁的，才是好工具。</description>
       <data>
@@ -122,6 +124,17 @@
         <defence>0</defence>
         <bladeCount>4</bladeCount>
       </data>
+      <lifecycle>
+        <attr_0>
+          <skillInteraction>independent</skillInteraction>
+          <init>
+            <initRoutines>公社打桩矛初始化</initRoutines>
+          </init>
+          <cycle>
+            <cycleRoutines>公社打桩矛周期</cycleRoutines>
+          </cycle>
+        </attr_0>
+      </lifecycle>
       <balance>
         <formulaFamily>melee</formulaFamily>
         <schemaVersion>1</schemaVersion>

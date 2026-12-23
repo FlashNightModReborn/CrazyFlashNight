@@ -42,48 +42,27 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
-          <frames>
-            <DOMFrame index="0" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="公社打桩矛/爆燃钻矛金属件" name="金属件" blendMode="multiply" centerPoint3DX="-14.2" centerPoint3DY="75.15" isVisible="false">
-                  <matrix>
-                    <Matrix a="-1" tx="-14.2" ty="75.15"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <color>
-                    <Color redOffset="255"/>
-                  </color>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
-        <DOMLayer name="图层 3" color="#FF800A">
-          <frames>
-            <DOMFrame index="0" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="公社打桩矛/公社爆燃钻矛图像" symbolType="graphic" loop="loop">
-                  <matrix>
-                    <Matrix a="-1" tx="-14.15" ty="73.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
-        <DOMLayer name="图层 1" color="#4FFF4F">
-          <frames>
-            <DOMFrame index="0" keyMode="9728">
-              <elements/>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
+<DOMLayer name="热窗" color="#669999" autoNamed="false"><frames>
+<DOMFrame index="0" keyMode="9728">
+<elements>
+<DOMSymbolInstance libraryItemName="公社打桩矛/爆燃钻矛金属件" name="金属件" isVisible="false"><matrix><Matrix a="0" b="1" c="-1" d="0"/></matrix><transformationPoint><Point/></transformationPoint></DOMSymbolInstance>
+</elements>
+</DOMFrame>
+</frames></DOMLayer>
+<DOMLayer name="机构" color="#669999" autoNamed="false"><frames>
+<DOMFrame index="0" keyMode="9728">
+<elements>
+<DOMSymbolInstance libraryItemName="公社打桩矛/公社爆燃钻矛图像" name="机构"><matrix><Matrix a="0" b="1" c="-1" d="0"/></matrix><transformationPoint><Point/></transformationPoint></DOMSymbolInstance>
+</elements>
+</DOMFrame>
+</frames></DOMLayer>
+<DOMLayer name="同轴转子" color="#669999" autoNamed="false"><frames>
+<DOMFrame index="0" keyMode="9728">
+<elements>
+<DOMSymbolInstance libraryItemName="公社打桩矛/爆燃钻矛转子" name="旋组"><matrix><Matrix a="0" b="1" c="-1" d="0"/></matrix><transformationPoint><Point/></transformationPoint></DOMSymbolInstance>
+</elements>
+</DOMFrame>
+</frames></DOMLayer>
       </layers>
     </DOMTimeline>
   </timeline>

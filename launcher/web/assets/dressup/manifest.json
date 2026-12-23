@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-21T00:04:18+0800",
+  "generatedAt": "2026-12-23T09:41:00+0800",
   "genders": [
     "男",
     "女"
@@ -25137,25 +25137,42 @@
       "sourceFiles": [
         "武器_刀_长枪.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/fs配置素材.swf",
+        "sourceSha256": "85c0c2d87488744077dc8e80ad1bc55af975eea6d12f0115a7ccb32a2504e4f6",
+        "rootId": 1007,
+        "linkage": "刀-公社打桩矛",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "872f24b4a882d8d1bacaa0a8a5e6dd3b05bc72ce638a8c006a30607511a86c7d",
+        "placements": [],
+        "images": {
+          "skins/0fe271a1_1__b428b9c6913244d2e4ae.png": {
+            "fileSha256": "b428b9c6913244d2e4ae3e1157ff69c352533c8709db6962a387557667877d58",
+            "rgbaSha256": "7db92985c57f7bb5606819d9679ffa311cb6668f6dce6de144065c65609c40a8"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/0fe271a1_1.png",
-        "width": 129,
-        "height": 1518,
+        "uri": "skins/0fe271a1_1__b428b9c6913244d2e4ae.png",
+        "width": 123,
+        "height": 1519,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/0fe271a1_1.png",
+          "uri": "skins/0fe271a1_1__b428b9c6913244d2e4ae.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 129,
-          "height": 1518,
-          "originX": 71.7,
+          "width": 123,
+          "height": 1519,
+          "originX": 65.5,
           "originY": 359.9
         }
       ]
@@ -25177,26 +25194,43 @@
       "sourceFiles": [
         "武器_刀_长枪.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/fs配置素材.swf",
+        "sourceSha256": "85c0c2d87488744077dc8e80ad1bc55af975eea6d12f0115a7ccb32a2504e4f6",
+        "rootId": 733,
+        "linkage": "刀-公社爆燃钻矛",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "872f24b4a882d8d1bacaa0a8a5e6dd3b05bc72ce638a8c006a30607511a86c7d",
+        "placements": [],
+        "images": {
+          "skins/d8d9f529_1__3a5597370432b042ab5f.png": {
+            "fileSha256": "3a5597370432b042ab5faf5641a1617bf75631758b7af604438da57f3e98fe00",
+            "rgbaSha256": "6bcc4afbf61fd2d8ea97af72e8c3bd8b95d3d41c77a7c9fad4a407d8d9c63142"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/d8d9f529_1.png",
-        "width": 395,
-        "height": 1821,
+        "uri": "skins/d8d9f529_1__3a5597370432b042ab5f.png",
+        "width": 416,
+        "height": 1820,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/d8d9f529_1.png",
+          "uri": "skins/d8d9f529_1__3a5597370432b042ab5f.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 395,
-          "height": 1821,
-          "originX": 228,
-          "originY": 762.9
+          "width": 416,
+          "height": 1820,
+          "originX": 247.6,
+          "originY": 760.9
         }
       ]
     },

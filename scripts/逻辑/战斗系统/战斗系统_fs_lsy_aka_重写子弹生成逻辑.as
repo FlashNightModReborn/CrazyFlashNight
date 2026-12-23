@@ -103,6 +103,9 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
         Obj = org.flashNight.arki.unit.Action.Skill.BladeCombo.beforeShoot(Obj, shooter);
         if (Obj == null) return;
     }
+    if (Obj.子弹种类 === "近战子弹" && shooter.man.__pileThrust != null) {
+        _root.装备生命周期函数.公社打桩矛突刺破击(shooter, Obj);
+    }
     if (shooter.__dogForm == "zombie")
         org.flashNight.arki.unit.UnitAI.Custom.DogBehavior.decorateBullet(shooter,Obj);
     if(shooter.__cf6ExternalRecord != null)
