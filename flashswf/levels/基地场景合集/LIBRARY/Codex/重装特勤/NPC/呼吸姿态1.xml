@@ -1,14 +1,14 @@
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/重装特勤/NPC/呼吸姿态1" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/重装特勤/NPC/呼吸姿态1" itemID="6b2c0a1d-000005c5" symbolType="graphic">
   <timeline>
     <DOMTimeline name="呼吸姿态1">
       <layers>
-        <DOMLayer name="原层 2" color="#4FFF4F">
+        <DOMLayer name="原层 2" color="#4FFF4F" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/NPC头部" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000000000" b="0.000000000" c="0.000000000" d="1.000000000" tx="-56.200000000" ty="-262.200000000"/>
+                    <Matrix tx="-56.2" ty="-262.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -20,11 +20,11 @@
         </DOMLayer>
         <DOMLayer name="原层 3" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/持物头盔" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="-0.760000000" b="0.000000000" c="0.000000000" d="0.760000000" tx="-61.000000000" ty="-167.000000000"/>
+                    <Matrix a="-0.759994506835938" d="0.759994506835938" tx="-61" ty="-167"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36,11 +36,11 @@
         </DOMLayer>
         <DOMLayer name="原层 5" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/右下臂" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.500084300" b="-0.865879300" c="0.866057000" d="0.499974300" tx="-162.194590000" ty="-95.189435700"/>
+                    <Matrix a="0.500076293945313" b="-0.865875244140625" c="0.866043090820313" d="0.499969482421875" tx="-162.15" ty="-95.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -52,11 +52,11 @@
         </DOMLayer>
         <DOMLayer name="原层 6" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/上臂" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.665786600" b="0.743837900" c="-0.743830800" d="0.666017000" tx="-157.239682800" ty="-153.743523400"/>
+                    <Matrix a="0.665771484375" b="0.74383544921875" c="-0.743820190429688" d="0.666015625" tx="-157.2" ty="-153.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -68,11 +68,11 @@
         </DOMLayer>
         <DOMLayer name="原层 7" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/左下臂" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.299618200" b="-0.952850200" c="0.953761100" d="0.300122100" tx="55.743799000" ty="-84.728596800"/>
+                    <Matrix a="0.299606323242188" b="-0.952835083007813" c="0.953750610351563" d="0.30010986328125" tx="55.7" ty="-84.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -84,11 +84,11 @@
         </DOMLayer>
         <DOMLayer name="原层 8" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/左手" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000122200" b="0.000000000" c="-0.000139700" d="1.000000000" tx="138.497945700" ty="-57.400000000"/>
+                    <Matrix a="1.0001220703125" c="-0.0001373291015625" tx="138.5" ty="-57.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -100,11 +100,11 @@
         </DOMLayer>
         <DOMLayer name="原层 9" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/原霰弹枪" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.000000000" b="-1.000000000" c="1.000000000" d="0.000000000" tx="117.475000000" ty="265.250000000"/>
+                    <Matrix a="0" b="-1" c="1" d="0" tx="117.45" ty="265.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -116,11 +116,11 @@
         </DOMLayer>
         <DOMLayer name="原层 10" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/右手" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000000000" b="0.000000000" c="0.000000000" d="1.000000000" tx="-83.900000000" ty="-47.350000000"/>
+                    <Matrix tx="-83.9" ty="-47.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -132,11 +132,11 @@
         </DOMLayer>
         <DOMLayer name="原层 11" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/身体" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000003100" b="-0.000013900" c="-0.000012100" d="1.000015900" tx="-71.248624400" ty="-155.700190500"/>
+                    <Matrix d="1.00001525878906" tx="-71.25" ty="-155.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -148,11 +148,11 @@
         </DOMLayer>
         <DOMLayer name="原层 12" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/NPC警棍" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="-0.750000000" b="0.000000000" c="0.000000000" d="0.750000000" tx="-103.000000000" ty="-102.000000000"/>
+                    <Matrix a="-0.75" d="0.75" tx="-103" ty="-102"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -164,11 +164,11 @@
         </DOMLayer>
         <DOMLayer name="原层 13" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/小腿" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.999994800" b="0.000002600" c="-0.000009300" d="1.000004700" tx="-110.150534800" ty="168.300267400"/>
+                    <Matrix a="0.999984741210938" tx="-110.15" ty="168.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -180,11 +180,11 @@
         </DOMLayer>
         <DOMLayer name="原层 14" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/脚" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000000000" b="0.000000000" c="0.000000000" d="1.000000000" tx="-91.550000000" ty="263.150000000"/>
+                    <Matrix tx="-91.55" ty="263.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -196,11 +196,11 @@
         </DOMLayer>
         <DOMLayer name="原层 16" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/小腿" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.999995100" b="0.000002400" c="-0.000009100" d="1.000004500" tx="13.199473100" ty="158.300263500"/>
+                    <Matrix a="0.999984741210938" tx="13.2" ty="158.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -212,11 +212,11 @@
         </DOMLayer>
         <DOMLayer name="原层 17" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/脚" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000000000" b="0.000000000" c="0.000000000" d="1.000000000" tx="31.300000000" ty="245.150000000"/>
+                    <Matrix tx="31.3" ty="245.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -228,8 +228,9 @@
         </DOMLayer>
         <DOMLayer name="原层 19" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
-              <elements><DOMShape isFloating="true">
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
                   <fills>
                     <FillStyle index="1">
                       <RadialGradient>
@@ -242,7 +243,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle1="1" edges=" !1167 6056[469 6339 -519 6339!-519 6339[-1507 6339 -2205 6056!-2205 6056[-2902 5772 -2902 5369!-2902 5369[-2902 4966 -2205 4682!-2205 4682[-1507 4398 -519 4399!-519 4399[469 4398 1167 4682!1167 4682[1865 4966 1865 5369!1865 5369[1865  5772 1167 6056"/>
+                    <Edge fillStyle1="1" edges="!1167 6056[469 6339 -519 6339!-519 6339[-1507 6339 -2205 6056!-2205 6056[-2902 5772 -2902 5369!-2902 5369[-2902 4966 -2205 4682!-2205 4682[-1507 4398 -519 4399!-519 4399[469 4398 1167 4682!1167 4682[1865 4966 1865 5369!1865 5369[1865
+ 5772 1167 6056"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -251,8 +253,9 @@
         </DOMLayer>
         <DOMLayer name="原层 20" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
-              <elements><DOMShape isFloating="true">
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
                   <fills>
                     <FillStyle index="1">
                       <RadialGradient>
@@ -265,7 +268,9 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle1="1" edges=" !1910 5142[1910 4924 2288 4770!2288 4770[2667 4616 3202 4616!3202 4616[3737 4616 4115 4770!4115 4770[4493 4924 4493 5142!4493 5142[4493 5360 4115 5514!4115 5514[3737 5668 3202 5668!3202 5668[2667 5668 2288 5514!2288 5514[1910 5360 1910  5142"/>
+                    <Edge fillStyle1="1" edges="
+!1910 5142[1910 4924 2288 4770!2288 4770[2667 4616 3202 4616!3202 4616[3737 4616 4115 4770!4115 4770[4493 4924 4493 5142!4493 5142[4493 5360 4115 5514!4115 5514[3737 5668 3202 5668!3202 5668[2667 5668 2288 5514!2288 5514[1910 5360 1910
+ 5142"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -274,11 +279,11 @@
         </DOMLayer>
         <DOMLayer name="原层 21" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/右大腿" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.995970400" b="0.087845300" c="-0.087897200" d="0.995808700" tx="-104.994458000" ty="41.556344700"/>
+                    <Matrix a="0.995956420898438" b="0.0878448486328125" c="-0.087890625" d="0.995803833007813" tx="-104.95" ty="41.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -290,11 +295,11 @@
         </DOMLayer>
         <DOMLayer name="原层 22" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/屁股" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="1.000000000" b="0.000000000" c="0.000000000" d="1.000000000" tx="-71.500000000" ty="-15.800000000"/>
+                    <Matrix tx="-71.5" ty="-15.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -306,11 +311,11 @@
         </DOMLayer>
         <DOMLayer name="原层 23" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/左大腿" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.925464800" b="-0.375340000" c="0.375375500" d="0.925651000" tx="-16.495117300" ty="33.960025000"/>
+                    <Matrix a="0.925460815429688" b="-0.375335693359375" c="0.3753662109375" d="0.925643920898438" tx="-16.5" ty="33.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -322,11 +327,11 @@
         </DOMLayer>
         <DOMLayer name="深色特勤沙鹰" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/沙鹰原生/Symbol 3799" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.000000000" b="1.000000000" c="-1.000000000" d="0.000000000" tx="-32.400000000" ty="-54.400000000"/>
+                    <Matrix a="0" b="1" c="-1" d="0" tx="-32.4" ty="-54.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -338,11 +343,11 @@
         </DOMLayer>
         <DOMLayer name="原层 26" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="Codex/重装特勤/部件/上臂" symbolType="graphic" loop="loop">
                   <matrix>
-                    <Matrix a="0.943233600" b="-0.325593800" c="0.325564900" d="0.943373400" tx="-9.840490300" ty="-142.792816700"/>
+                    <Matrix a="0.943222045898438" b="-0.325592041015625" c="0.3255615234375" d="0.943359375" tx="-9.8" ty="-142.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

@@ -519,11 +519,11 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="学生妹" color="#52BEE6" parentLayerIndex="14" autoNamed="false">
+        <DOMLayer name="学生妹" color="#52BEE6" parentLayerIndex="14" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 2711" centerPoint3DX="368.4" centerPoint3DY="408.5">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 2711" selected="true" centerPoint3DX="368.4" centerPoint3DY="408.5">
                   <matrix>
                     <Matrix tx="312.4" ty="303.3"/>
                   </matrix>
@@ -547,11 +547,11 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="幸存老兵" color="#0AE4C8" parentLayerIndex="14" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="幸存老兵" color="#0AE4C8" parentLayerIndex="14" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 2664" selected="true" centerPoint3DX="823.3" centerPoint3DY="611.35">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 2664" centerPoint3DX="823.3" centerPoint3DY="611.35">
                   <matrix>
                     <Matrix tx="740.25" ty="505.4"/>
                   </matrix>

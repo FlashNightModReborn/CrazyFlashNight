@@ -15,11 +15,13 @@
         <DOMLayer name="Script Layer" color="#9060F6" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
-              <Actionscript><script><![CDATA[if (!this.__worldDepthDeclaration) {
+              <Actionscript>
+                <script><![CDATA[if (!this.__worldDepthDeclaration) {
     this.__worldDepthDeclaration = {policy:"WorldY",offset:0,priority:1};
     _root.地图元件.登记深度(this, "WorldY", 0, 1);
 }
-]]></script></Actionscript>
+]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728">
@@ -133,7 +135,7 @@ on(rollOut){
           <frames>
             <DOMFrame index="0" duration="20" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 2662" selected="true" centerPoint3DX="83.05" centerPoint3DY="21.95">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 2662" centerPoint3DX="83.05" centerPoint3DY="21.95">
                   <matrix>
                     <Matrix a="-1" ty="-67"/>
                   </matrix>

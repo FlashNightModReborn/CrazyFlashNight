@@ -1,10 +1,10 @@
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/重装特勤/部件/NPC警棍" symbolType="graphic">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/重装特勤/部件/NPC警棍" itemID="6b2c0a20-0000063f" symbolType="graphic">
   <timeline>
     <DOMTimeline name="NPC警棍">
       <layers>
-        <DOMLayer name="R26 原生矢量" color="#4FFF4F">
+        <DOMLayer name="R26 原生矢量" color="#4FFF4F" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
@@ -14,7 +14,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.65" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.65">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -22,13 +22,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!636 1820|546 1820|534 2540|538 3860|546 4980|562 5520|570 6067|660 6040|652 5520|636 4980|628 3860|624 2540|636 1820" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!546 1820|534 2540!534 2540|538 3860!538 3860|546 4980!546 4980|562 5520!562 5520|570 6067!570 6067|660 6040!660 6040|652 5520!652 5520|636 4980!636 4980|628 3860!628 3860|624 2540!624 2540|636 1820!636 1820|546 1820"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.55" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.55">
                         <fill>
                           <SolidColor color="#4B5B60"/>
                         </fill>
@@ -36,7 +36,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!561 2620|565 3840|573 4960|598 5500" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!561 2620|565 3840!565 3840|573 4960!573 4960|598 5500"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -47,7 +47,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.284604989" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.25">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -55,7 +55,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!636 1820|624 2540|628 3860|636 4980|652 5520|660 6040|668 5520|684 4980|692 3860|696 2540|684 1820|636 1820" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!636 1820|624 2540!624 2540|628 3860!628 3860|636 4980!636 4980|652 5520!652 5520|660 6040!660 6040|668 5520!668 5520|684 4980!684 4980|692 3860!692 3860|696 2540!696 2540|684 1820!684 1820|636 1820"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -65,7 +65,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!632 2640|634 3880|640 4900|652 5420|660 5920|656 2380|632 2640" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!632 2640|634 3880!634 3880|640 4900!640 4900|652 5420!652 5420|658 5670!658 5670|656 2380!656 2380|632 2640"/>
+                    <Edge edges="!660 5920|658 5670"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -75,7 +76,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!656 2380|660 5920|666 5400|676 4940|684 3900|688 2640|656 2380" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!656 2380|661.5 5660!661.5 5660|666 5400!666 5400|676 4940!676 4940|684 3900!684 3900|688 2640!688 2640|656 2380"/>
+                    <Edge edges="!660 5920|661.5 5660"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -85,7 +87,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!628 2720|626 3860|634 4980|646 4700|652 5240|642 4920|634 3900|628 2720" fillStyle0="1"/>
+                    <Edge edges="!628 2720|629 3290!629 3290|629 3432.5"/>
+                    <Edge fillStyle1="1" edges="!629 3432.5|634 3900!634 3900|642 4920!642 4920|652 5240!652 5240|646 4700!646 4700|634 4980!634 4980|626 3860!626 3860|629 3432.5"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -95,7 +98,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!654 3060|654 3940|656 5140|660 6060|662 4940|664 4060|662 3020|654 3060" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!654 3060|654 3940!654 3940|656 5140!656 5140|659 5370!659 5370|662 4940!662 4940|664 4060!664 4060|662 3020!662 3020|654 3060"/>
+                    <Edge edges="!660 6060|659 5370"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -105,7 +109,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!638 3140|640 3920|644 4420|650 4520|652 3820|650 3020|638 3140" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!638 3140|640 3920!640 3920|644 4420!644 4420|650 4520!650 4520|652 3820!652 3820|650 3020!650 3020|638 3140"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -115,7 +119,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!666 3080|664 4300|666 5060|670 4540|676 3960|680 3220|666 3080" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!666 3080|664 4300!664 4300|666.5 4800!666.5 4800|670 4540!670 4540|676 3960!676 3960|680 3220!680 3220|666 3080"/>
+                    <Edge edges="!666 5060|666.5 4800"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -125,7 +130,10 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!658 5600|660 5860|654 5380|650 5720|658 5600" fillStyle0="1"/>
+                    <Edge edges="!660 5860|658 5665!658 5665[#291.F #1613.A 658 5638.5"/>
+                    <Edge fillStyle0="1" edges="!658 5638.5|657.5 5611.5"/>
+                    <Edge fillStyle1="1" edges="!657.5 5611.5|650 5720!650 5720|654 5380!654 5380|657.5 5611.5"/>
+                    <Edge fillStyle0="1" edges="!657.5 5611.5|658 5600!658 5600|658 5638.5"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -136,7 +144,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -144,7 +152,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!800 1440|780 1520[940 1640 780 1800|820 1880|1880 1880[2040 1860 2060 1720|2060 1600[2040 1460 1880 1440|800 1440" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!1880 1440|800 1440!800 1440|780 1520!780 1520[940 1640 780 1800!780 1800|820 1880!820 1880|1880 1880!1880 1880[2040 1860 2060 1720!2060 1720|2060 1600!2060 1600[2040 1460 1880 1440"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -154,7 +162,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!980 1500|1000 1600|2000 1600[1980 1520 1880 1500|980 1500" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!1880 1500|980 1500!980 1500|1000 1600!1000 1600|2000 1600!2000 1600[1980 1520 1880 1500"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -164,13 +172,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!980 1760|960 1820|1880 1820[1980 1820 2000 1760|980 1760" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!2000 1760|980 1760!980 1760|960 1820!960 1820|1880 1820!1880 1820[1980 1820 2000 1760"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -178,13 +186,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1080 1480[1120 1640 1080 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1080 1480[1120 1640 1080 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -192,13 +200,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1104 1520|1114 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1104 1520|1114 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -206,13 +214,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1200 1480[1240 1640 1200 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1200 1480[1240 1640 1200 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -220,13 +228,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1224 1520|1234 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1224 1520|1234 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -234,13 +242,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1320 1480[1360 1640 1320 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1320 1480[1360 1640 1320 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -248,13 +256,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1344 1520|1354 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1344 1520|1354 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -262,13 +270,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1440 1480[1480 1640 1440 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1440 1480[1480 1640 1440 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -276,13 +284,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1464 1520|1474 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1464 1520|1474 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -290,13 +298,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1560 1480[1600 1640 1560 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1560 1480[1600 1640 1560 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -304,13 +312,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1584 1520|1594 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1584 1520|1594 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -318,13 +326,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1680 1480[1720 1640 1680 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1680 1480[1720 1640 1680 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -332,13 +340,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1704 1520|1714 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1704 1520|1714 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -346,13 +354,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1800 1480[1840 1640 1800 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1800 1480[1840 1640 1800 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -360,13 +368,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1824 1520|1834 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1824 1520|1834 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#181B1F"/>
                         </fill>
@@ -374,13 +382,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1920 1480[1960 1640 1920 1840" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1920 1480[1960 1640 1920 1840"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#606465"/>
                         </fill>
@@ -388,7 +396,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1944 1520|1954 1600" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!1944 1520|1954 1600"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -399,7 +407,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -407,13 +415,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!500 1880|500 6140|820 6140|820 1880|500 1880" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!500 1880|500 6140!500 6140|820 6140!820 6140|820 1880!820 1880|500 1880"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.75">
                         <fill>
                           <SolidColor color="#424B4D"/>
                         </fill>
@@ -421,7 +429,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 1940|540 6060" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 1940|540 6060"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -432,7 +440,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -440,7 +448,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!430 5040|430 6120[660 6220 660 6100|660 5040|430 5040" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!430 5040|430 6120!430 6120[660 6220 660 6100!660 6100|660 5040!660 5040|430 5040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -450,7 +458,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!466 5120|466 6080|530 6040|530 5100|466 5120" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!466 5120|466 6080!466 6080|530 6040!530 6040|530 5100!530 5100|466 5120"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -460,13 +468,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!440 6060|440 6100|650 6120|650 6080|440 6060" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!440 6060|440 6100!440 6100|650 6120!650 6120|650 6080!650 6080|440 6060"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -474,13 +482,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!454 6080|640 6100" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!454 6080|640 6100"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -488,13 +496,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!446 5100|644 5100" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!446 5100|644 5100"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -502,7 +510,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!460 5130|638 5130" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!460 5130|638 5130"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -513,7 +521,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -521,7 +529,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!660 5040|660 6120[660 6220 890 6100|890 5040|660 5040" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!660 5040|660 6120!660 6120[660 6220 890 6100!890 6100|890 5040!890 5040|660 5040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -531,7 +539,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!820 5120|820 6120|870 6080|870 5140|820 5120" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!820 5120|820 6120!820 6120|870 6080!870 6080|870 5140!870 5140|820 5120"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -541,13 +549,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!670 6060|670 6100|880 6120|880 6080|670 6060" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!880 6080|670 6060!670 6060|670 6100!670 6100|880 6120!880 6120|880 6080"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -555,13 +563,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!684 6080|870 6100" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!684 6080|870 6100"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -569,13 +577,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!676 5100|874 5100" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!676 5100|874 5100"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -583,7 +591,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!690 5130|868 5130" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!690 5130|868 5130"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -594,7 +602,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -602,7 +610,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!430 3980|430 5060[660 5160 660 5040|660 3980|430 3980" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!430 3980|430 5060!430 5060[660 5160 660 5040!660 5040|660 3980!660 3980|430 3980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -612,7 +620,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!466 4060|466 5020|530 4980|530 4040|466 4060" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!466 4060|466 5020!466 5020|530 4980!530 4980|530 4040!530 4040|466 4060"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -622,13 +630,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!440 5000|440 5040|650 5060|650 5020|440 5000" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!440 5000|440 5040!440 5040|650 5060!650 5060|650 5020!650 5020|440 5000"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -636,13 +644,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!454 5020|640 5040" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!454 5020|640 5040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -650,13 +658,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!446 4040|644 4040" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!446 4040|644 4040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -664,7 +672,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!460 4070|638 4070" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!460 4070|638 4070"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -675,7 +683,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -683,7 +691,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!660 3980|660 5060[660 5160 890 5040|890 3980|660 3980" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!660 3980|660 5060!660 5060[660 5160 890 5040!890 5040|890 3980!890 3980|660 3980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -693,7 +701,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!820 4060|820 5060|870 5020|870 4080|820 4060" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!820 4060|820 5060!820 5060|870 5020!870 5020|870 4080!870 4080|820 4060"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -703,13 +711,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!670 5000|670 5040|880 5060|880 5020|670 5000" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!670 5040|880 5060!880 5060|880 5020!880 5020|670 5000!670 5000|670 5040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -717,13 +725,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!684 5020|870 5040" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!684 5020|870 5040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -731,13 +739,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!676 4040|874 4040" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!676 4040|874 4040"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -745,7 +753,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!690 4070|868 4070" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!690 4070|868 4070"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -756,7 +764,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -764,7 +772,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!430 2920|430 4000[660 4100 660 3980|660 2920|430 2920" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!430 2920|430 4000!430 4000[660 4100 660 3980!660 3980|660 2920!660 2920|430 2920"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -774,7 +782,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!466 3000|466 3960|530 3920|530 2980|466 3000" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!466 3000|466 3960!466 3960|530 3920!530 3920|530 2980!530 2980|466 3000"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -784,13 +792,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!440 3940|440 3980|650 4000|650 3960|440 3940" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!650 3960|440 3940!440 3940|440 3980!440 3980|650 4000!650 4000|650 3960"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -798,13 +806,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!454 3960|640 3980" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!454 3960|640 3980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -812,13 +820,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!446 2980|644 2980" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!446 2980|644 2980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -826,7 +834,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!460 3010|638 3010" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!460 3010|638 3010"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -837,7 +845,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -845,7 +853,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!660 2920|660 4000[660 4100 890 3980|890 2920|660 2920" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!660 2920|660 4000!660 4000[660 4100 890 3980!890 3980|890 2920!890 2920|660 2920"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -855,7 +863,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!820 3000|820 4000|870 3960|870 3020|820 3000" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!820 3000|820 4000!820 4000|870 3960!870 3960|870 3020!870 3020|820 3000"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -865,13 +873,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!670 3940|670 3980|880 4000|880 3960|670 3940" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!880 3960|670 3940!670 3940|670 3980!670 3980|880 4000!880 4000|880 3960"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -879,13 +887,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!684 3960|870 3980" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!684 3960|870 3980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.7" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.7">
                         <fill>
                           <SolidColor color="#1B2023"/>
                         </fill>
@@ -893,13 +901,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!676 2980|874 2980" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!676 2980|874 2980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.4" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
                           <SolidColor color="#515655"/>
                         </fill>
@@ -907,7 +915,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!690 3010|868 3010" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!690 3010|868 3010"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -918,7 +926,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -926,7 +934,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!430 1860|430 2940[660 3040 660 2920|660 1860|430 1860" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!430 1860|430 2940!430 2940[660 3040 660 2920!660 2920|660 1860!660 1860|430 1860"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -936,7 +944,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!466 1940|466 2900|530 2860|530 1920|466 1940" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!466 1940|466 2900!466 2900|530 2860!530 2860|530 1920!530 1920|466 1940"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -946,13 +954,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!440 2880|440 2920|650 2940|650 2900|440 2880" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!440 2880|440 2920!440 2920|650 2940!650 2940|650 2900!650 2900|440 2880"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -960,7 +968,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!454 2900|640 2920" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!454 2900|640 2920"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -971,7 +979,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -979,7 +987,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!660 1860|660 2940[660 3040 890 2920|890 1860|660 1860" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!660 1860|660 2940!660 2940[660 3040 890 2920!890 2920|890 1860!890 1860|660 1860"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -989,7 +997,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!820 1940|820 2940|870 2900|870 1960|820 1940" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!820 1940|820 2940!820 2940|870 2900!870 2900|870 1960!870 1960|820 1940"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -999,13 +1007,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!670 2880|670 2920|880 2940|880 2900|670 2880" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!880 2900|670 2880!670 2880|670 2920!670 2920|880 2940!880 2940|880 2900"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#4B5351"/>
                         </fill>
@@ -1013,7 +1021,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!684 2900|870 2920" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!684 2900|870 2920"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1023,13 +1031,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!440 1520|430 1980|430 2980|890 2980|940 2780|1060 2240|1200 1600[1160 1420 960 1400|440 1520" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!960 1400|440 1520!440 1520|430 1980!430 1980|430 2980!430 2980|890 2980!890 2980|940 2780!940 2780|1060 2240!1060 2240|1200 1600!1200 1600[1160 1420 960 1400"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="1" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1037,7 +1045,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!960 1400[1160 1420 1200 1600|1060 2240|940 2780|890 2980" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!960 1400[1160 1420 1200 1600!1200 1600|1060 2240!1060 2240|940 2780!940 2780|890 2980"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1047,7 +1055,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!1040 1560|920 2180|840 2720|880 2620|980 2200|1120 1600|1040 1560" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!1040 1560|920 2180!920 2180|840 2720!840 2720|880 2620!880 2620|980 2200!980 2200|1120 1600!1120 1600|1040 1560"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1057,13 +1065,13 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!480 2080|480 2800|560 2660|540 2140|480 2080" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!480 2080|480 2800!480 2800|560 2660!560 2660|540 2140!540 2140|480 2080"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.5" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.5">
                         <fill>
                           <SolidColor color="#454E4E"/>
                         </fill>
@@ -1071,7 +1079,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!960 2360|920 2640" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!960 2360|920 2640"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1082,7 +1090,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1090,13 +1098,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 1800|520 1820|500 1920|620 1960|720 1900|560 1800" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!560 1800|520 1820!520 1820|500 1920!500 1920|620 1960!620 1960|720 1900!720 1900|560 1800"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.75">
                         <fill>
                           <SolidColor color="#647071"/>
                         </fill>
@@ -1104,7 +1112,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!520 1840|500 1920|580 1940" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!520 1840|500 1920!500 1920|580 1940"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1115,7 +1123,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1123,13 +1131,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!740 1800|620 1900|700 1980|860 1920|820 1840|740 1800" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!620 1900|700 1980!700 1980|860 1920!860 1920|820 1840!820 1840|740 1800!740 1800|620 1900"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.65" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.65">
                         <fill>
                           <SolidColor color="#4E6267"/>
                         </fill>
@@ -1137,7 +1145,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!820 1860|820 1920|760 1960" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!820 1860|820 1920!820 1920|760 1960"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1148,7 +1156,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.9">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1156,7 +1164,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!520 220|500 1320|440 1620|420 1960[660 2060 900 1980|980 1680|900 1480[820 1420 800 1300|800 220[660 140 520 220" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!520 220|500 1320!500 1320|440 1620!440 1620|420 1960!420 1960[660 2060 900 1980!900 1980|980 1680!980 1680|900 1480!900 1480[820 1420 800 1300!800 1300|800 220!800 220[660 140 520 220"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1166,7 +1174,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!540 280|530 1320|600 1260|610 250|540 280" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!540 280|530 1320!530 1320|600 1260!600 1260|610 250!610 250|540 280"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1176,7 +1184,7 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!730 260|720 1400|780 1280|780 260|730 260" fillStyle0="1"/>
+                    <Edge fillStyle0="1" edges="!730 260|720 1400!720 1400|780 1280!780 1280|780 260!780 260|730 260"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1187,7 +1195,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1195,13 +1203,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!800 220[798 200 759 187[719 174 660 173[601 174 561 187[522 200 520 220[522 240 561 253[601 266 660 267[719 266 759 253[798 240 800 220" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!800 220[798 200 759 187!759 187[719 174 660 173!660 173[601 174 561 187!561 187[522 200 520 220!520 220[522 240 561 253!561 253[601 266 660 267!660 267[719 266 759 253!759 253[798 240 800 220"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1209,13 +1217,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 540[660 568 780 540" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 540[660 568 780 540"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1223,13 +1231,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 572|660 582" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 572|660 582"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1237,13 +1245,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 660[660 688 780 660" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 660[660 688 780 660"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1251,13 +1259,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 692|660 702" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 692|660 702"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1265,13 +1273,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 780[660 808 780 780" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 780[660 808 780 780"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1279,13 +1287,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 812|660 822" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 812|660 822"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1293,13 +1301,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 900[660 928 780 900" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 900[660 928 780 900"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1307,13 +1315,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 932|660 942" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 932|660 942"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1321,13 +1329,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 1020[660 1048 780 1020" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 1020[660 1048 780 1020"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1335,13 +1343,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 1052|660 1062" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 1052|660 1062"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#202327"/>
                         </fill>
@@ -1349,13 +1357,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!540 1140[660 1168 780 1140" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!540 1140[660 1168 780 1140"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.35" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.35">
                         <fill>
                           <SolidColor color="#4F5354"/>
                         </fill>
@@ -1363,7 +1371,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!560 1172|660 1182" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!560 1172|660 1182"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1374,7 +1382,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.75" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.75">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1382,13 +1390,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!460 1600|440 1820[660 1960 940 1820|900 1600[660 1720 460 1600" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!440 1820[660 1960 940 1820!940 1820|900 1600!900 1600[660 1720 460 1600!460 1600|440 1820"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.55" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.55">
                         <fill>
                           <SolidColor color="#5B6263"/>
                         </fill>
@@ -1396,7 +1404,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!480 1660[660 1760 860 1660" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!480 1660[660 1760 860 1660"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1407,7 +1415,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1415,13 +1423,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!894 1660[891 1629 860 1626[829 1629 826 1660[829 1691 860 1694[891 1691 894 1660" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!894 1660[891 1629 860 1626!860 1626[829 1629 826 1660!826 1660[829 1691 860 1694!860 1694[891 1691 894 1660"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.45" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.45">
                         <fill>
                           <SolidColor color="#677074"/>
                         </fill>
@@ -1429,7 +1437,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!846 1656|874 1664" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!846 1656|874 1664"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1440,7 +1448,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.6" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.6">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1448,13 +1456,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!554 1760[551 1729 520 1726[489 1729 486 1760[489 1791 520 1794[551 1791 554 1760" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!554 1760[551 1729 520 1726!520 1726[489 1729 486 1760!486 1760[489 1791 520 1794!520 1794[551 1791 554 1760"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.45" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.45">
                         <fill>
                           <SolidColor color="#677074"/>
                         </fill>
@@ -1462,7 +1470,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!506 1756|534 1764" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!506 1756|534 1764"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1473,7 +1481,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.3" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.3">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1481,7 +1489,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!590 1680[580 1680 580 1690|580 1714[580 1724 590 1724|710 1724[720 1724 720 1714|720 1690[720 1680 710 1680|590 1680" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!590 1680[580 1680 580 1690!580 1690|580 1714!580 1714[580 1724 590 1724!590 1724|710 1724!710 1724[720 1724 720 1714!720 1714|720 1690!720 1690[720 1680 710 1680!710 1680|590 1680"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1492,7 +1500,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.8" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#151719"/>
                         </fill>
@@ -1500,7 +1508,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!1024 1640[1023 1596 994 1566[964 1537 920 1536[876 1537 846 1566[817 1596 816 1640[817 1684 846 1714[876 1743 920 1744[964 1743 994 1714[1023 1684 1024 1640" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!1024 1640[1023 1596 994 1566!994 1566[964 1537 920 1536!920 1536[876 1537 846 1566!846 1566[817 1596 816 1640!816 1640[817 1684 846 1714!846 1714[876 1743 920 1744!920 1744[964 1743 994 1714!994 1714[1023 1684 1024 1640"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
@@ -1511,7 +1519,7 @@
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.55" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.55">
                         <fill>
                           <SolidColor color="#5A6260"/>
                         </fill>
@@ -1519,13 +1527,13 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!961 1640[957 1603 920 1599[883 1603 879 1640[883 1677 920 1681[957 1677 961 1640" fillStyle0="1" strokeStyle="1"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!961 1640[957 1603 920 1599!920 1599[883 1603 879 1640!879 1640[883 1677 920 1681!920 1681[957 1677 961 1640"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isFloating="true">
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke weight="0.55" scaleMode="normal" caps="round" joints="round">
+                      <SolidStroke scaleMode="normal" weight="0.55">
                         <fill>
                           <SolidColor color="#6B706A"/>
                         </fill>
@@ -1533,7 +1541,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge edges="!900 1620|940 1660" strokeStyle="1"/>
+                    <Edge strokeStyle="1" edges="!900 1620|940 1660"/>
                   </edges>
                 </DOMShape>
               </elements>

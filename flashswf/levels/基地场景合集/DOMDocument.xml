@@ -18,6 +18,12 @@
           <DOMFolderItem name="Ammunitions &amp;#038 Magazines/Ammunitions" itemID="6688e48c-0000582c" isExpanded="true"/>
           <DOMFolderItem name="Ammunitions &amp;#038 Magazines/Ammunitions/12.7 × 99mm .50 BMG" itemID="6688e48d-0000587e" isExpanded="true"/>
           <DOMFolderItem name="button" itemID="659760e3-00000e95"/>
+          <DOMFolderItem name="Codex" itemID="6b2c0a1c-00000220"/>
+          <DOMFolderItem name="Codex/重装特勤" itemID="6b2c0a1c-00000221"/>
+          <DOMFolderItem name="Codex/重装特勤/NPC" itemID="6b2c0a1c-00000222"/>
+          <DOMFolderItem name="Codex/重装特勤/部件" itemID="6b2c0a1c-00000225"/>
+          <DOMFolderItem name="Codex/重装特勤/沙鹰原生" itemID="6b2c0a1c-00000223"/>
+          <DOMFolderItem name="Codex/重装特勤/沙鹰原生/升级版沙鹰素材" itemID="6b2c0a1c-00000224"/>
           <DOMFolderItem name="image" itemID="65976161-00000eac"/>
           <DOMFolderItem name="NEGEV" itemID="689c4c89-00003e52"/>
           <DOMFolderItem name="NPC" itemID="665f15da-000008f3"/>
@@ -80,7 +86,7 @@
           <DOMFolderItem name="战术配件系列" itemID="67f686b7-00002531"/>
           <DOMFolderItem name="战术配件系列/枪托" itemID="5eff39f8-00001206"/>
           <DOMFolderItem name="重复项目文件夹" itemID="689c5021-00004ab0"/>
-     <DOMFolderItem name="Codex" isExpanded="false"/><DOMFolderItem name="Codex/重装特勤" isExpanded="false"/><DOMFolderItem name="Codex/重装特勤/NPC" isExpanded="false"/><DOMFolderItem name="Codex/重装特勤/沙鹰原生" isExpanded="false"/><DOMFolderItem name="Codex/重装特勤/沙鹰原生/升级版沙鹰素材" isExpanded="false"/><DOMFolderItem name="Codex/重装特勤/部件" isExpanded="false"/></folders>
+     </folders>
      <media>
           <DOMBitmapItem name="image/bitmap2252.jpg" itemID="6597607b-00000456" sourceExternalFilepath="../../resources/flashswf/levels/基地场景合集/LIBRARY/image/bitmap2252.jpg" sourceLastImported="1704419451" quality="50" href="image/bitmap2252.jpg" bitmapDataHRef="M 6 1736924415.dat" frameRight="15120" frameBottom="4280" isJPEG="true"/>
           <DOMBitmapItem name="image/bitmap2255.jpg" itemID="6597607b-0000045b" sourceExternalFilepath="../../resources/flashswf/levels/基地场景合集/LIBRARY/image/bitmap2255.jpg" sourceLastImported="1704419451" quality="50" href="image/bitmap2255.jpg" bitmapDataHRef="M 5 1736924415.dat" frameRight="4000" frameBottom="4000" isJPEG="true"/>
@@ -154,6 +160,30 @@
           <Include href="button/Symbol 3045.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000e08" lastModified="1704196122"/>
           <Include href="button/Symbol 35553.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000d6b" lastModified="1704196122"/>
           <Include href="button/Symbol 51651.xml" itemIcon="0" loadImmediate="false" itemID="6597607e-00000b8f" lastModified="1704196122"/>
+          <Include href="Codex/重装特勤/NPC/呼吸姿态0.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a1d-000005c4"/>
+          <Include href="Codex/重装特勤/NPC/呼吸姿态1.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a1d-000005c5"/>
+          <Include href="Codex/重装特勤/NPC/呼吸姿态2.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a1d-000005c6"/>
+          <Include href="Codex/重装特勤/NPC/呼吸姿态3.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a1d-000005c7"/>
+          <Include href="Codex/重装特勤/部件/NPC警棍.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063f"/>
+          <Include href="Codex/重装特勤/部件/NPC头部.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000636"/>
+          <Include href="Codex/重装特勤/部件/持物头盔.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000637"/>
+          <Include href="Codex/重装特勤/部件/脚.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000641"/>
+          <Include href="Codex/重装特勤/部件/屁股.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000643"/>
+          <Include href="Codex/重装特勤/部件/上臂.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000639"/>
+          <Include href="Codex/重装特勤/部件/身体.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063e"/>
+          <Include href="Codex/重装特勤/部件/小腿.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000640"/>
+          <Include href="Codex/重装特勤/部件/右大腿.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000642"/>
+          <Include href="Codex/重装特勤/部件/右手.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063d"/>
+          <Include href="Codex/重装特勤/部件/右下臂.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000638"/>
+          <Include href="Codex/重装特勤/部件/原霰弹枪.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063c"/>
+          <Include href="Codex/重装特勤/部件/左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000644"/>
+          <Include href="Codex/重装特勤/部件/左手.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063b"/>
+          <Include href="Codex/重装特勤/部件/左下臂.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-0000063a"/>
+          <Include href="Codex/重装特勤/沙鹰原生/Symbol 3799.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000645"/>
+          <Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰1.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000647"/>
+          <Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰2.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000646"/>
+          <Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰3.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000648"/>
+          <Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/文字.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a20-00000649"/>
           <Include href="M4A1 stadard.xml" loadImmediate="false" itemID="5f069aed-00000e0e" lastModified="1594439047"/>
           <Include href="M4A1下部分.xml" loadImmediate="false" itemID="5f01acad-00000e2d" lastModified="1727674596"/>
           <Include href="NEGEV/M249弹链动画.xml" loadImmediate="false" itemID="686a8b06-000023e7" lastModified="1751812903"/>
@@ -396,7 +426,7 @@
           <Include href="shape/Symbol 1625.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009ab" lastModified="1704196122"/>
           <Include href="shape/Symbol 1626.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009ac" lastModified="1704196122"/>
           <Include href="shape/Symbol 1627.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009ad" lastModified="1704196122"/>
-          <Include href="shape/Symbol 1628.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009ae" lastModified="1717509440"/>
+          <Include href="shape/Symbol 1628.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009ae" lastModified="1798048533"/>
           <Include href="shape/Symbol 1629.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-000009af" lastModified="1704196122"/>
           <Include href="shape/Symbol 1851.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-00000a28" lastModified="1714822147"/>
           <Include href="shape/Symbol 1908.xml" itemIcon="1" loadImmediate="false" itemID="6597607e-00000a42" lastModified="1704196122"/>
@@ -769,6 +799,7 @@
           <Include href="Sniper rifles/Barret M107A1 Anti-Material rifle/Barret M107A1 Upper receiver.xml" itemIcon="1" loadImmediate="false" itemID="615712d0-00007bcc" lastModified="1633096400"/>
           <Include href="sprite/bpk的车.xml" loadImmediate="false" itemID="68187599-00000d31" lastModified="1746433446"/>
           <Include href="sprite/deadbody.xml" loadImmediate="false" itemID="67d7d95e-0000142c" lastModified="1749713456"/>
+          <Include href="sprite/npc.xml" itemID="6597607e-00000b22" lastModified="1740678556"/>
           <Include href="sprite/Symbol 292.xml" loadImmediate="false" itemID="6597607e-00000792" lastModified="1704196122"/>
           <Include href="sprite/Symbol 477.xml" loadImmediate="false" itemID="6597607e-000007a6" lastModified="1704196122"/>
           <Include href="sprite/Symbol 1523.xml" loadImmediate="false" itemID="6597607e-00000950" lastModified="1704196122"/>
@@ -792,7 +823,6 @@
           <Include href="sprite/Symbol 2351.xml" loadImmediate="false" itemID="6597607e-00000b1e" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2360.xml" loadImmediate="false" itemID="6597607e-00000b1f" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2363.xml" loadImmediate="false" itemID="6597607e-00000b21" lastModified="1754489488"/>
-          <Include href="sprite/npc.xml" itemID="6597607e-00000b22" lastModified="1740678556"/>
           <Include href="sprite/Symbol 2385.xml" loadImmediate="false" itemID="6597607e-00000b37" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2391.xml" loadImmediate="false" itemID="6597607e-00000b3c" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2392.xml" loadImmediate="false" itemID="6597607e-00000b3d" lastModified="1704196122"/>
@@ -810,7 +840,6 @@
           <Include href="sprite/Symbol 2436.xml" loadImmediate="false" itemID="6597607e-00000b5a" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2439.xml" loadImmediate="false" itemID="6597607e-00000b5c" lastModified="1737283936"/>
           <Include href="sprite/Symbol 2447.xml" loadImmediate="false" itemID="6597607e-00000b5f" lastModified="1714894879"/>
-          <Include href="sprite/计时器.xml" itemID="6597607e-00000b60" lastModified="1737284275"/>
           <Include href="sprite/Symbol 2493.xml" loadImmediate="false" itemID="6597607e-00000b84" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2500.xml" loadImmediate="false" itemID="6597607e-00000b90" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2515.xml" loadImmediate="false" itemID="6597607e-00000ba5" lastModified="1755074240"/>
@@ -851,7 +880,7 @@
           <Include href="sprite/Symbol 2697.xml" loadImmediate="false" itemID="6597607e-00000caa" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2699.xml" loadImmediate="false" itemID="6597607e-00000cad" lastModified="1740633524"/>
           <Include href="sprite/Symbol 2709.xml" loadImmediate="false" itemID="6597607e-00000cc6" lastModified="1717508284"/>
-          <Include href="sprite/Symbol 2711.xml" loadImmediate="false" itemID="6597607e-00000ccc" lastModified="1740633533"/>
+          <Include href="sprite/Symbol 2711.xml" loadImmediate="false" itemID="6597607e-00000ccc" lastModified="1798048307"/>
           <Include href="sprite/Symbol 2716.xml" loadImmediate="false" itemID="6597607e-00000cd7" lastModified="1740633527"/>
           <Include href="sprite/Symbol 2726.xml" loadImmediate="false" itemID="6597607e-00000ce8" lastModified="1704196122"/>
           <Include href="sprite/Symbol 2762.xml" loadImmediate="false" itemID="6597607e-00000d36" lastModified="1704196122"/>
@@ -907,6 +936,7 @@
           <Include href="sprite/车轮.xml" loadImmediate="false" itemID="68187f90-00000e04" lastModified="1746435984"/>
           <Include href="sprite/地下1层背景.xml" loadImmediate="false" itemID="682c0cf8-000006c0" lastModified="1747717368"/>
           <Include href="sprite/基地1层背景.xml" loadImmediate="false" itemID="682c0cd1-000006b9" lastModified="1747717329"/>
+          <Include href="sprite/计时器.xml" itemID="6597607e-00000b60" lastModified="1737284275"/>
           <Include href="sprite/健身房背景.xml" loadImmediate="false" itemID="682c108e-000006cb" lastModified="1747718286"/>
           <Include href="sprite/健身房沙袋.xml" itemID="66a8ed03-0000125e" lastModified="1748690144"/>
           <Include href="sprite/健身房沙袋 强制移动.xml" loadImmediate="false" itemID="66a8ed0d-00001267" lastModified="1722347298"/>
@@ -1002,7 +1032,6 @@
           <Include href="防撞车/元件 7.xml" loadImmediate="false" itemID="5f0571d2-00000219" lastModified="1594192357"/>
           <Include href="房间摆件/摆件白无常面具.xml" loadImmediate="false" itemID="68e76574-00000ab2" lastModified="1759995413"/>
           <Include href="房间摆件/摆件茶壶.xml" loadImmediate="false" itemID="663347f0-000017f6" lastModified="1714636784"/>
-          <Include href="房间摆件/摆件梯口闹钟.xml" loadImmediate="false"/>
           <Include href="房间摆件/摆件翅虎飞刀.xml" loadImmediate="false" itemID="68e763a8-000033e1" lastModified="1759994792"/>
           <Include href="房间摆件/摆件翅虎飞刀堆.xml" loadImmediate="false" itemID="68e7642c-000033ef" lastModified="1760619963"/>
           <Include href="房间摆件/摆件初始床.xml" loadImmediate="false" itemID="66363eaa-00000d76" lastModified="1714831225"/>
@@ -1019,6 +1048,7 @@
           <Include href="房间摆件/摆件忍者佩剑.xml" loadImmediate="false" itemID="663298da-0000215c" lastModified="1714591962"/>
           <Include href="房间摆件/摆件尸斧.xml" loadImmediate="false" itemID="66329392-00001a02" lastModified="1714591061"/>
           <Include href="房间摆件/摆件收伞.xml" loadImmediate="false" itemID="66334ac7-0000189f" lastModified="1714637511"/>
+          <Include href="房间摆件/摆件梯口闹钟.xml" itemIcon="1" loadImmediate="false" itemID="6b2c0a1f-000005e4"/>
           <Include href="房间摆件/摆件枕头.xml" loadImmediate="false" itemID="66348586-00002c40" lastModified="1714718086"/>
           <Include href="房间摆件/定情信物.xml" loadImmediate="false" itemID="66373cab-00000f0a" lastModified="1714896685"/>
           <Include href="房间摆件/乐器/摆件话筒.xml" loadImmediate="false" itemID="66329235-000015d7" lastModified="1714592483"/>
@@ -1120,7 +1150,7 @@
           <Include href="重复项目文件夹/Symbol 10.xml" itemIcon="1" loadImmediate="false" itemID="688f099a-00005707" lastModified="1754204326"/>
           <Include href="重复项目文件夹/Symbol 11.xml" itemIcon="1" loadImmediate="false" itemID="688f099b-00005bd1" lastModified="1621883436"/>
           <Include href="重复项目文件夹/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="688f099a-00005708" lastModified="1754204459"/>
-     <Include href="Codex/重装特勤/NPC/呼吸姿态0.xml" loadImmediate="false"/><Include href="Codex/重装特勤/NPC/呼吸姿态1.xml" loadImmediate="false"/><Include href="Codex/重装特勤/NPC/呼吸姿态2.xml" loadImmediate="false"/><Include href="Codex/重装特勤/NPC/呼吸姿态3.xml" loadImmediate="false"/><Include href="Codex/重装特勤/沙鹰原生/Symbol 3799.xml" loadImmediate="false"/><Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/文字.xml" loadImmediate="false"/><Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰1.xml" loadImmediate="false"/><Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰2.xml" loadImmediate="false"/><Include href="Codex/重装特勤/沙鹰原生/升级版沙鹰素材/沙鹰3.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/NPC头部.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/NPC警棍.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/上臂.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/原霰弹枪.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/右下臂.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/右大腿.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/右手.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/小腿.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/屁股.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/左下臂.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/左大腿.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/左手.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/持物头盔.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/脚.xml" loadImmediate="false"/><Include href="Codex/重装特勤/部件/身体.xml" loadImmediate="false"/></symbols>
+     </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
                <layers>
@@ -1404,6 +1434,7 @@
      </persistentData>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="3014476" publishTime="1798048559"/>
           <PublishItem publishSize="3023342" publishTime="1774218058"/>
           <PublishItem publishSize="2930515" publishTime="1762997958"/>
           <PublishItem publishSize="2930512" publishTime="1762997590"/>
@@ -1423,6 +1454,5 @@
           <PublishItem publishSize="3221238" publishTime="1756644442"/>
           <PublishItem publishSize="3221244" publishTime="1756644318"/>
           <PublishItem publishSize="3220881" publishTime="1756643554"/>
-          <PublishItem publishSize="3213049" publishTime="1756641936"/>
      </publishHistory>
 </DOMDocument>
