@@ -7,8 +7,11 @@ using Xunit;
 
 namespace CF7Launcher.Tests.Guardian {
     public class NightVisionTests {
-        private static string Xml => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..","..","data","environment","color_engine_preset.xml"));
-        [Fact] public void AuthoredRolesKeepTargetsAndEnvironmentAsIndependentAssists() {
+        // Fixed calibration examples exercise the visual algorithms without freezing
+        // the number, style or intensity of profiles in the live authored XML.
+        private static string Xml => Path.Combine(VisualAuthoringBoundaryTests.ProjectRoot(),
+            "launcher/tests/Fixtures/NightVision/regression-presets.xml");
+        [Fact] public void HistoricalRolesKeepTargetsAndEnvironmentAsIndependentAssists() {
             var p=NightVisionProfile.Load(Xml);
             Assert.Equal(8,p.Count);
             Assert.True(p["夜视仪"].Native[1]>0);Assert.Equal(0,p["夜视仪"].UnitStrength);

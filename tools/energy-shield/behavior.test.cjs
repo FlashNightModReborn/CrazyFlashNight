@@ -6,9 +6,15 @@ const {actor, context, allocation, table} = fixture();
 const payment = ['能量电池', 1, 'skill_cost', 'energy_shield'];
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test('技能 57 与人形怪预战配置，缺 MP 和已激活时不重复提名', () => {
+test('外围配置变化待裁决，与 #481 强度及吸伤精算分别报告', () => {
   assert.deepEqual(config, {id: '57', Name: '能量盾', Type: '科技', UnlockLevel: '10',
-    MaxLevel: '10', UnlockSP: '30', UpgradeSP: '20', CD: '60000', MP: '100'});
+    MaxLevel: '10', UnlockSP: '30', UpgradeSP: '20', CD: '60000', MP: '100'},
+  'CONFIG_POLICY_REVIEW: data/skills/skills.xml 技能57的外围配置与既有巡检不同；'
+    + '这不是 #481 强度/吸伤精算偏离的证据。配置范围待 #552 裁决，当前仍阻断。'
+    + '复跑：node --test tools/energy-shield/behavior.test.cjs；精算：node tools/energy-shield/baseline.cjs');
+});
+
+test('人形怪预战配置，缺 MP 和已激活时不重复提名', () => {
   assert.deepEqual(plain(context.AIEnvironment.getPreBuffMarks().能量盾),
     {priority: 1, global: false, buffId: null});
   const skills = table.filter(s => s.技能名 === '能量盾');

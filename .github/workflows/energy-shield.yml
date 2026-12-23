@@ -68,7 +68,7 @@ jobs:
             /scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/strategies/PreBuffStrategy.as
       - name: 检查玩家与人形怪的行为和分配次数
         if: matrix.suite == 'behavior'
-        run: node --test tools/energy-shield/behavior.test.cjs
+        run: node --test tools/energy-shield/behavior.test.cjs tools/energy-shield/authoring-boundaries.test.cjs
       - name: 逐级对比改动前的精算数据
         if: matrix.suite == 'baseline'
         run: node tools/energy-shield/baseline.cjs energy-shield.json

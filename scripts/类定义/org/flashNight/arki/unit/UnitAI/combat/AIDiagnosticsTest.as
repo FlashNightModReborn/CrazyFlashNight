@@ -4,9 +4,11 @@ import org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy;
 import org.flashNight.arki.merc.HumanoidTrial;
 import org.flashNight.arki.component.Damage.CritResolver;
 import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
+import org.flashNight.arki.unit.UnitAI.combat.HealExecutor;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.AIContext;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
+import org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheProvider;
 import org.flashNight.arki.merc.ArenaSkillCache;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
@@ -52,6 +54,7 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
         testHumanoidFire();
         testLocalQueries();
         testSharedDefinitions();
+        testStoryHumanoids();
         testMercEdge();
         benchmarkTrace();
         _root.AI调试模式 = oldDebug;
@@ -508,6 +511,328 @@ class org.flashNight.arki.unit.UnitAI.combat.AIDiagnosticsTest {
         }
         t.removeMovieClip();
         u.removeMovieClip();
+    }
+
+    private static function testStoryHumanoids():Void {
+        var savedRoll:Function = _root.成功率;
+        var savedPack:Function = _root.佣兵使用血包;
+        var savedToast:Function = _root.发布消息;
+        var w:MovieClip = _root.createEmptyMovieClip("__storyAIProof", _root.getNextHighestDepth());
+        var u:MovieClip = w.createEmptyMovieClip("subject", 1);
+        var t:MovieClip = w.createEmptyMovieClip("player", 2);
+        var world = _root.gameworld;
+        var player = _root.控制目标;
+        var pause = _root.暂停;
+        var route = _root.技能路由;
+        var clock:Number = _root.帧计时器.当前帧数;
+        var cache:Object = TargetCacheManager;
+        var find:Function = cache.findValidEnemyForAI;
+        var behavior:StoryHumanoidBehavior;
+        var mover:Object = Mover;
+        var probe:Function = mover.isDirectionWalkable;
+        var minY = _root.Ymin;
+        var maxY = _root.Ymax;
+        var hadMinY:Boolean = _root.hasOwnProperty("Ymin");
+        var hadMaxY:Boolean = _root.hasOwnProperty("Ymax");
+        try {
+            _root.gameworld = w;
+            _root.控制目标 = "player";
+            _root.暂停 = false;
+            cache.findValidEnemyForAI = function():Object { return t.hp > 0 ? t : null; };
+            _root.技能路由 = {技能标签跳转_旧:function(actor:MovieClip, skill:String):Void {
+                actor.技能名 = skill;
+                actor.状态 = "技能";
+            }};
+            u.单位键 = u._stageHumanoidKey = "通缉犯.尾上世莉架";
+            u.单位编号 = 271;
+            u.等级 = 30;
+            u.操控编号 = -1;
+            u.是否为敌人 = true;
+            u.思考标签 = true;
+            u.使用人形怪AI = true;
+            u.状态 = "兵器站立";
+            u.攻击模式 = "兵器";
+            u.刀 = "剑";
+            u.方向改变 = function(dir:String):Void { this.方向 = dir; };
+            u.dispatcher = {publish:function(event:String, a:MovieClip, target:MovieClip):Void {
+                a.攻击目标 = event == "aggroSet" ? target._name : "无";
+            }};
+            u.hp满血值 = t.hp满血值 = t.hp = 100;
+            u.mp = 100;
+            u.hp = 10;
+            u._x = 50;
+            t._x = 0;
+            u._y = t._y = u.Z轴坐标 = t.Z轴坐标 = 140;
+            t.是否为敌人 = false;
+            u.man = {};
+            u.已学技能表 = [];
+            check(StoryHumanoidBehavior.usesProbability(u)
+                && StoryHumanoidBehavior.presetKey(u) == "尾上世莉架_30", "enemy identity and exact preset");
+            u.是否为敌人 = false;
+            check(!StoryHumanoidBehavior.usesProbability(u) && StoryHumanoidBehavior.presetKey(u) == null, "friendly override");
+            u.是否为敌人 = true;
+            u.__mercArenaOpponent = true;
+            check(!StoryHumanoidBehavior.usesProbability(u) && !StoryHumanoidBehavior.retreatExpired(u, 100, 2000), "arena excluded");
+            delete u.__mercArenaOpponent;
+            check(!StoryHumanoidBehavior.retreatExpired(u, 120, 119)
+                && StoryHumanoidBehavior.retreatExpired(u, 120, 120)
+                && StoryHumanoidBehavior.retreatExpired(u, NaN, 2000), "low HP bounded retreat");
+            check(StoryHumanoidBehavior.chance(30, 0, true) == 100
+                && StoryHumanoidBehavior.chance(30, 50, true) == 100
+                && StoryHumanoidBehavior.chance(30, 150, true) == 60
+                && StoryHumanoidBehavior.chance(30, 150, false) == 20, "legacy chances");
+            _root.帧计时器.当前帧数 = 100;
+            var calls:Number = 0;
+            var used:Number = 0;
+            var notices:Number = 0;
+            var pass:Boolean = true;
+            var lastChance:Number;
+            _root.成功率 = function(n:Number):Boolean { calls++; lastChance = n; return pass; };
+            _root.佣兵使用血包 = function(name:String):Void {
+                if (name == u._name) {
+                    used++;
+                    u.hp = Math.min(u.hp满血值, u.hp + u.hp满血值 * u.血包恢复比例 / 100);
+                }
+            };
+            _root.发布消息 = function(msg:String):Void { if (msg.indexOf("紧急治疗") >= 0) notices++; };
+            u.血包数量 = 3;
+            u.血包使用间隔 = 240;
+            u.上次使用血包时间 = -141;
+            u.血包恢复比例 = 33;
+            u.防御力 = t.防御力 = 0;
+            HealExecutor.tryLegacyHeal(u, 99);
+            check(calls == 0 && u.血包数量 == 3, "strict initial cooldown at 240 frames");
+            var d:UnitAIData = new UnitAIData(u);
+            behavior = new StoryHumanoidBehavior(d);
+            behavior.activate();
+            behavior.onAction();
+            behavior.onAction();
+            check(behavior.getActiveStateName() == "StoryAttack" && d.target === t
+                && u.方向 == "左" && u.动作A && !u.动作B, "empty skill pool falls back to primary at x=0");
+            check(calls == 1 && Math.abs(lastChance - 97.89) < 0.001, "Serika rolls legacy effective health against the selected target");
+            check(used == 1 && notices == 1 && u.hp == 43 && u.血包数量 == 2 && u.上次使用血包时间 == 100, "one real decision consumes one pack and publishes once");
+            HealExecutor.tryLegacyHeal(u, 340);
+            check(calls == 1 && used == 1, "exact cooldown boundary still held after a pack");
+            pass = false;
+            HealExecutor.tryLegacyHeal(u, 341);
+            check(calls == 2 && used == 1 && u.上次使用血包时间 == 100 && u.血包数量 == 2, "missed roll leaves stock and time intact");
+            pass = true;
+            var s:Object = {技能名:"日字冲拳", 技能等级:10, 冷却:5, 距离min:0, 距离max:100, 消耗:15, 上次使用时间:NaN};
+            u.已学技能表 = [s];
+            _root.帧计时器.当前帧数 = 104;
+            behavior.onAction();
+            check(u.状态 == "兵器站立" && isNaN(s.上次使用时间), "no new roll after just four frames");
+            _root.帧计时器.当前帧数 = 112;
+            behavior.onAction();
+            check(!u.动作A && u.技能名 == s.技能名 && u.技能等级 == 10 && s.上次使用时间 >= 0, "skill routed once");
+            check(behavior.pickSkill(u, 50, s.上次使用时间 + 5000) == null
+                && behavior.pickSkill(u, 50, s.上次使用时间 + 5001) === s
+                && behavior.pickSkill(u, 101, s.上次使用时间 + 5001) == null, "distance and cooldown");
+            u.mp = 0;
+            check(behavior.pickSkill(u, 50, s.上次使用时间 + 5001) == null, "mana unavailable");
+            _root.帧计时器.当前帧数 = 140;
+            behavior.onAction();
+            check(!u.动作A && u.状态 == "技能", "animation lock");
+            u.状态 = "兵器站立";
+            u.man.换弹标签 = true;
+            behavior.onAction();
+            check(!u.动作A, "reload lock");
+            u.man.换弹标签 = false;
+            behavior.onAction();
+            check(u.动作A, "no valid skill falls through to attack");
+            _root.暂停 = true;
+            behavior.onAction();
+            check(!u.动作A && behavior.getActiveStateName() == "Sleeping", "pause releases attack");
+            _root.暂停 = false;
+            u.操控编号 = 0;
+            u.动作B = true;
+            behavior.onAction();
+            behavior.onAction();
+            check(u.动作B && !u.动作A, "manual input untouched");
+            u.操控编号 = -1;
+            t.hp = 0;
+            behavior.onAction();
+            check(!u.动作A && !u.动作B && d.target == null, "target loss releases input");
+            t.hp = 100;
+            _root.帧计时器.当前帧数 = 164;
+            behavior.onAction();
+            check(u.动作A && d.target === t, "reacquisition and attack");
+            _root.帧计时器.当前帧数 = 168;
+            _root.Ymin = 230;
+            _root.Ymax = 600;
+            mover.isDirectionWalkable = function():Boolean { return true; };
+            u.unitAI = {type:"Hero"};
+            u.行走X速度 = 6;
+            u.状态 = "兵器跑";
+            u._x = t._x = 460;
+            u._y = u.Z轴坐标 = 306;
+            t._y = t.Z轴坐标 = 270;
+            behavior.onAction();
+            check(u.上行 && !u.下行 && !u.动作A, "story actor pursues a reachable edge target");
+            _root.帧计时器.当前帧数 = 172;
+            u._y = u.Z轴坐标 = 524;
+            t._y = t.Z轴坐标 = 560;
+            behavior.onAction();
+            check(u.下行 && !u.上行 && !u.动作A, "story actor pursues a reachable lower edge target");
+            u.单位键 = u._stageHumanoidKey = "彩蛋.文天.敌";
+            u.单位编号 = 295;
+            u.长枪 = "光子破坏炮";
+            u.攻击模式 = "长枪";
+            u.状态 = "长枪站立";
+            u.攻击模式切换 = function(m:String):Void { this.攻击模式 = m; this.状态 = m + "站立"; };
+            u.已学技能表 = [];
+            u.上次思考时间 = 240;
+            u._x = t._x + 386;
+            u._y = u.Z轴坐标 = t.Z轴坐标;
+            _root.帧计时器.当前帧数 = 200;
+            behavior.onAction();
+            check(u.动作A && u.攻击模式 == "长枪", "Wen can attempt the ranged opener at 386 px");
+            _root.帧计时器.当前帧数 = 204;
+            behavior.onAction();
+            check(u.动作A && u.攻击模式 == "长枪", "no premature switch during the attack interval");
+            u.长枪属性数组 = [];
+            u.长枪属性数组[14] = [99];
+            u.长枪射击次数 = {光子破坏炮:0};
+            _root.帧计时器.当前帧数 = 212;
+            behavior.onAction();
+            check(u.动作A && u.攻击模式 == "长枪", "a valid legacy magazine permits normal fire");
+            delete u.长枪属性数组;
+            u.长枪射击次数 = 0;
+            u.射击中 = true;
+            _root.帧计时器.当前帧数 = 224;
+            behavior.onAction();
+            check(u.攻击模式 == "长枪", "Wen never interrupts active fire");
+            u.射击中 = false;
+            _root.帧计时器.当前帧数 = 236;
+            behavior.onAction();
+            check(!u.动作A && u.攻击模式 == "兵器", "a failed cannon input without legacy data switches to the equipped blade");
+            u.状态 = "兵器跑";
+            _root.帧计时器.当前帧数 = 240;
+            behavior.onAction();
+            check(u.左行 && !u.右行 && !u.动作A, "Wen closes from the failed 386 px attack");
+            u._x = t._x + 90;
+            u.状态 = "兵器站立";
+            _root.帧计时器.当前帧数 = 244;
+            behavior.onAction();
+            check(u.动作A && !u.左行, "Wen initiates a blade attack in range");
+            u.上次使用血包时间 = 0;
+            u.状态 = "技能";
+            _root.帧计时器.当前帧数 = 248;
+            behavior.onAction();
+            check(used == 1 && u.血包数量 == 2, "healing never interrupts a skill");
+            u.状态 = "兵器攻击";
+            _root.帧计时器.当前帧数 = 256;
+            behavior.onAction();
+            check(!u.动作A && !u.动作B && !u.左行 && u.状态 == "兵器攻击", "Wen lets the blade timeline own the combo");
+            check(used == 1 && u.血包数量 == 2, "no pack while Wen's blade timeline owns the action");
+            u.状态 = "兵器站立";
+            u.hp = 99;
+            HealExecutor.tryLegacyHeal(u, 260);
+            check(used == 1 && u.血包数量 == 2, "old near-full threshold preserved");
+            pass = false;
+            w.允许通行 = true;
+            t.hp = 0;
+            _root.帧计时器.当前帧数 = 264;
+            behavior.onAction();
+            check(used == 2 && u.hp == 100 && u.血包数量 == 1 && u.上次使用血包时间 == 264, "Wen can recover in a clear area without a target");
+            u.hp = 30;
+            HealExecutor.tryLegacyHeal(u, 505);
+            HealExecutor.tryLegacyHeal(u, 746);
+            check(used == 3 && notices == 3 && u.hp == 63 && u.血包数量 == 0 && u.上次使用血包时间 == 505, "three packs exhausted, no fourth heal");
+            u.血包数量 = 1;
+            u.hp = 0;
+            HealExecutor.tryLegacyHeal(u, 747);
+            check(used == 3 && u.血包数量 == 1 && u.hp == 0, "no post-mortem heal");
+            behavior.onAction();
+            check(!u.动作A && !u.动作B, "death releases input");
+
+            // 长刀追击。让下一轮总走 1/5 重思考分支，固定随机源只挂在本测试实例。
+            var driver:Object = behavior;
+            var branch:Number = 0;
+            driver.rng = {
+                randomInteger:function(lo:Number, hi:Number):Number { return hi == 4 ? branch : hi; },
+                successRate:function(rate:Number):Boolean { return false; }
+            };
+            u.单位键 = u._stageHumanoidKey = "彩蛋.杂交熊.II型.武神之刃";
+            u.单位编号 = 307;
+            u.长枪 = null;
+            u.hp = 30;
+            t.hp = 100;
+            u.状态 = "兵器跑";
+            u._x = t._x + 320;
+            u.上次使用血包时间 = 560;
+            u.血包数量 = 3;
+            u.__storyHealProbe = {total:0, recent:[]};
+            w.允许通行 = false;
+            pass = false;
+            var priorCalls:Number = calls;
+            _root.帧计时器.当前帧数 = 800;
+            behavior.think();
+            _root.帧计时器.当前帧数 = 808;
+            behavior.think();
+            check(u.左行 && calls == priorCalls && u.__storyHealProbe.total == 1, "chase preserves strict cooldown and does not roll every tick");
+            _root.帧计时器.当前帧数 = 812;
+            behavior.think();
+            check(calls == priorCalls + 1 && u.血包数量 == 3 && u.__storyHealProbe.recent[1].reason == "chase"
+                && u.__storyHealProbe.recent[1].passed === false, "chasing can evaluate a pack before contact");
+            u.状态 = "兵器攻击";
+            u._x = t._x + 90;
+            _root.帧计时器.当前帧数 = 816;
+            behavior.think();
+            branch = 4;
+            _root.帧计时器.当前帧数 = 836;
+            behavior.think();
+            check(calls == priorCalls + 1 && driver.reconsider && u.血包数量 == 3, "a busy combo preserves a pending decision without drinking");
+            u.状态 = "兵器站立";
+            _root.帧计时器.当前帧数 = 837;
+            check(behavior.holdBladeRestart() && behavior.holdBladeRestart()
+                && calls == priorCalls + 1, "one-frame blade stand holds stale primary without rolling outside AI");
+            pass = true;
+            _root.帧计时器.当前帧数 = 840;
+            behavior.think();
+            check(calls == priorCalls + 2 && u.上次使用血包时间 == 840 && u.血包数量 == 2
+                && u.__storyHealProbe.recent[2].reason == "resume", "combo end and pending roll merge into one heal");
+            check(!behavior.holdBladeRestart() && u.__storyHealProbe.recent[2].heldSince == 837
+                && u.__storyHealProbe.heldSince == null, "release primary after the first free AI decision");
+            t.hp = 0;
+            pass = false;
+            _root.帧计时器.当前帧数 = 1084;
+            behavior.think();
+            check(calls == priorCalls + 2 && d.target == null && !u.动作A, "unsafe targetless interval does not roll a pack");
+            t.hp = 100;
+            _root.帧计时器.当前帧数 = 1088;
+            behavior.think();
+            check(calls == priorCalls + 3 && d.target === t && u.__storyHealProbe.recent[3].reason == "contact", "recontact without queued roll evaluates once");
+            u.思考标签 = null;
+            behavior.sleep_enter();
+            u.思考标签 = true;
+            _root.帧计时器.当前帧数 = 1104;
+            behavior.think();
+            check(calls == priorCalls + 4 && u.__storyHealProbe.recent.length == 4
+                && u.__storyHealProbe.recent[3].reason == "resume", "wake after a missing action marker rechecks once with bounded history");
+            _root.暂停 = true;
+            behavior.sleep_enter();
+            _root.暂停 = false;
+            _root.帧计时器.当前帧数 = 1112;
+            behavior.think();
+            check(calls == priorCalls + 4 && u.__storyHealProbe.total == 5, "pause alone never grants another roll");
+            trace("Story humanoid: identity, probability, timing, lock and reentry");
+        } finally {
+            _root.成功率 = savedRoll;
+            _root.佣兵使用血包 = savedPack;
+            _root.发布消息 = savedToast;
+            if (behavior != null) behavior.destroy();
+            mover.isDirectionWalkable = probe;
+            if (hadMinY) _root.Ymin = minY; else delete _root.Ymin;
+            if (hadMaxY) _root.Ymax = maxY; else delete _root.Ymax;
+            cache.findValidEnemyForAI = find;
+            _root.帧计时器.当前帧数 = clock;
+            _root.技能路由 = route;
+            _root.gameworld = world;
+            _root.控制目标 = player;
+            _root.暂停 = pause;
+            w.removeMovieClip();
+        }
     }
 
     private static function testHumanoidFire():Void {

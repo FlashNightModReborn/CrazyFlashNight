@@ -1671,7 +1671,8 @@
         unit = unit || {};
         var portraitRef = unit.spritename || '';
         var portraitKind = customUnitUsesDressupPortrait(unit) ? 'dressup' : 'enemy';
-        var title = portraitRef ? ((portraitKind === 'dressup' ? '纸娃娃头像：' : '怪物头像：') + portraitRef) : '头像来源缺失';
+        if (portraitKind === 'dressup' && MercPortraits.standingProfile(portraitRef)) portraitKind = 'profile';
+        var title = portraitRef ? ((portraitKind === 'profile' ? '角色立绘：' : portraitKind === 'dressup' ? '纸娃娃头像：' : '怪物头像：') + portraitRef) : '头像来源缺失';
         return '<span class="arena-custom-unit-portrait" data-arena-unit-id="' + ArenaCore.escapeAttr(unit.id == null ? '' : unit.id) + '" data-arena-portrait-kind="' + portraitKind + '" data-arena-portrait-ref="' + ArenaCore.escapeAttr(portraitRef) + '" data-custom-tooltip="' + ArenaCore.escapeAttr(title) + '">' +
             '<img alt="" draggable="false">' +
             '<span class="arena-custom-unit-id-badge">u' + (unit.id == null ? '--' : unit.id) + '</span>' +
@@ -1733,6 +1734,7 @@
         var unit = getCustomUnitById(node.getAttribute('data-arena-unit-id'));
         if (customUnitUsesDressupPortrait(unit)) {
             MercPortraits.mount(node, img, unit.portrait.actor, {
+                unitSprite: unit.spritename,
                 // 与佣兵卡共享同一个 cacheKey、胸像相机与 112px 快照；竞技场只决定窗口尺寸。
                 variant: 'card',
                 size: 112,

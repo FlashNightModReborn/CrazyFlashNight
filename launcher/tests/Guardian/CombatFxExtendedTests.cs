@@ -38,67 +38,78 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void CatalogAppendsReviewedStylesAndBindsEachSourceLibrary()
+        public void CatalogBindsEveryCurrentlyDeclaredSourceLibraryAndStyle()
         {
-            string[] names = { "冰汽", "烈焰火花", "能量火花", "空手攻击火花", "铁枪能量弹枪火", "飙血", "子弹碎片-飞血", "刺弹炮枪火", "g1开火", "能量枪火", "加农炮枪火", "大喷气", "高爆枪火", "XPML21火箭爆炸", "毁灭者爆炸" };
-            string[] keys = { "mist", "mist", "mist", "stock", "fs", "stock", "stock", "lady", "lady", "lady", "lady", "lady", "mist", "stock", "stock" };
-            Assert.Equal(50, Catalog.Styles.Length);
-            Assert.Equal(names, Catalog.Styles.Skip(35).Select(style => style.Linkage).ToArray());
+            VisualAuthoringBoundaryTests.AssertDeclaredEffectVariants(ProjectRoot(), Catalog);
             using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectRoot(), CombatFxCatalog.RelativePath)));
             JsonElement data = document.RootElement;
-            var libraries = data.GetProperty("sourceLibraries").EnumerateArray().ToArray();
-            Assert.Equal(new[] { "fs", "lady", "mist", "stock" }, libraries.Select(library => library.GetProperty("key").GetString()).OrderBy(key => key).ToArray());
-            string[] sources = data.GetProperty("sources").EnumerateArray().Select(source => source.GetProperty("path").GetString()).ToArray();
-            foreach (JsonElement library in libraries) Assert.Contains(library.GetProperty("swf").GetString(), sources);
-            for (int offset = 0; offset < names.Length; offset++)
+            var libraries = data.GetProperty("sourceLibraries").EnumerateArray()
+                .ToDictionary(library => library.GetProperty("key").GetString(), StringComparer.Ordinal);
+            var sources = data.GetProperty("sources").EnumerateArray()
+                .Select(source => source.GetProperty("path").GetString()).ToHashSet(StringComparer.Ordinal);
+            foreach (var library in libraries.Values) Assert.Contains(library.GetProperty("swf").GetString(), sources);
+            foreach (var style in data.GetProperty("styles").EnumerateArray())
             {
-                JsonElement entry = data.GetProperty("styles")[35 + offset];
-                Assert.Equal(35 + offset, entry.GetProperty("index").GetInt32());
-                Assert.Equal(keys[offset], entry.GetProperty("sourceKey").GetString());
-                Assert.False(string.IsNullOrEmpty(entry.GetProperty("sourceSymbol").GetString()));
+                string key = style.GetProperty("sourceKey").GetString();
+                Assert.True(libraries.TryGetValue(key, out var library), "Unknown current source library: " + key);
+                string symbol = style.GetProperty("sourceSymbol").GetString();
+                Assert.False(string.IsNullOrWhiteSpace(symbol));
+                Assert.Contains(library.GetProperty("libraryRoot").GetString() + "/" + symbol + ".xml", sources);
             }
         }
 
         [Fact]
-        public void NewLifetimesAndBehaviorMetadataPreserveTheReviewedSourceSlices()
+        public void LifetimesAndBehaviorMetadataFollowTheCurrentDeclaredSourceRecipe()
         {
-            Assert.Equal(7, Assert.Single(Catalog.Styles[Style("冰汽")].Variants).Length);
-            Assert.Equal(9, Assert.Single(Catalog.Styles[Style("烈焰火花")].Variants).Length);
-            Assert.Equal(9, Assert.Single(Catalog.Styles[Style("能量火花")].Variants).Length);
-            var unarmed = Catalog.Styles[Style("空手攻击火花")];
-            Assert.Equal(3, Assert.Single(unarmed.Variants).Length);
-            Assert.True(unarmed.RandomRotation); Assert.True(unarmed.SkipOriginYZero);
-            Assert.Equal(new[] { 1f, 0f, 0f, 1f }, unarmed.NestedTransform.Take(4).ToArray());
-            var muzzle = Catalog.Styles[Style("铁枪能量弹枪火")];
-            Assert.True(muzzle.IsMuzzle); Assert.NotNull(muzzle.Light);
-            Assert.Equal(new[] { 5, 3, 4 }, muzzle.Variants.Select(variant => variant.Length).ToArray());
-            foreach (var (name, length) in new[] { ("刺弹炮枪火", 8), ("g1开火", 6), ("能量枪火", 4), ("加农炮枪火", 7), ("大喷气", 7), ("高爆枪火", 11) })
+            // build.py --check separately binds this authored recipe to the XFL
+            // source closure. Here the Host must faithfully consume that input.
+            using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectRoot(), CombatFxCatalog.RelativePath)));
+            var data = document.RootElement;
+            var recipe = data.GetProperty("recipe").EnumerateArray().ToArray();
+            var styles = data.GetProperty("styles").EnumerateArray().ToArray();
+            Assert.Equal(recipe.Length, styles.Length);
+            for (int index = 0; index < styles.Length; index++)
             {
-                var ladyMuzzle = Catalog.Styles[Style(name)];
-                Assert.True(ladyMuzzle.IsMuzzle); Assert.NotNull(ladyMuzzle.Light);
-                Assert.Equal(length, Assert.Single(ladyMuzzle.Variants).Length);
+                var declared = styles[index]; var planned = recipe[index]; var actual = Catalog.Styles[index];
+                Assert.Equal(planned.GetProperty("linkage").GetString(), actual.Linkage);
+                foreach (string field in new[] { "sourceKey", "sourceSymbol", "adapter", "kind" })
+                    Assert.Equal(planned.GetProperty(field).GetString(), declared.GetProperty(field).GetString());
+                string kind = planned.GetProperty("kind").GetString();
+                Assert.Equal(kind == "casing", actual.IsCasing); Assert.Equal(kind == "muzzle", actual.IsMuzzle);
+                Assert.Equal(kind == "impact", actual.IsImpact); Assert.Equal(kind == "blood", actual.IsBlood);
+                Assert.Equal(planned.GetProperty("worldLit").GetBoolean(), actual.WorldLit);
+                Assert.Equal(planned.GetProperty("skipOriginYZero").GetBoolean(), actual.SkipOriginYZero);
+                bool Flag(string field) => planned.TryGetProperty(field, out var value) && value.GetBoolean();
+                Assert.Equal(Flag("randomRotation"), actual.RandomRotation);
+                Assert.Equal(Flag("soundAtBirth"), actual.SoundAtBirth);
+                var transforms = planned.TryGetProperty("nestedTransform", out var transform)
+                    ? transform.EnumerateArray().Select(value => value.GetSingle()).ToArray() : new[] { 1f, 0f, 0f, 1f, 0f, 0f };
+                Assert.Equal(transforms, actual.NestedTransform);
+                var sounds = planned.TryGetProperty("variantSounds", out var cues)
+                    ? cues.EnumerateArray().Select(cue => cue.GetString()).ToArray() : Array.Empty<string>();
+                Assert.Equal(sounds, actual.VariantSounds);
+                var variants = planned.GetProperty("variants").EnumerateArray().ToArray();
+                Assert.Equal(variants.Length, actual.Variants.Length);
+                for (int variant = 0; variant < variants.Length; variant++)
+                    Assert.Equal(variants[variant].EnumerateArray().Select(frame => frame.GetInt32()),
+                        actual.Variants[variant].Select(frame => declared.GetProperty("frames")[frame].GetProperty("sourceFrame").GetInt32()));
             }
-            var impact = Catalog.Styles[Style("飙血")];
-            Assert.True(impact.IsImpact); Assert.True(impact.WorldLit);
-            Assert.Equal(129, impact.Frames.Length);
-            Assert.Equal(new[] { 12, 10, 8, 24, 18, 39, 18 }, impact.Variants.Select(variant => variant.Length).ToArray());
-            Assert.Equal(new[] { "blood1.mp3", "blood2.wav", "blood3.mp3", "blood4.mp3", "blood5.wav", "blood6.wav", "blood7.wav" }, impact.VariantSounds);
-            Assert.True(impact.SoundAtBirth);
         }
 
-        [Theory]
-        [InlineData("火花", "13,12,11,10,9")]
-        [InlineData("击中金属", "8,7,6,5")]
-        [InlineData("拼刀火花", "537,538,539,540,541,542")]
-        [InlineData("战术巴雷特击中特效", "461")]
-        [InlineData("屎花", "4,3,2,1")]
-        public void TimelineSoundsBindAllTwentyReviewedSwfEventsToFullSfxFilenames(string linkage, string sourceIds)
+        [Fact]
+        public void DeclaredBirthSoundsKeepTheirExactSourceIdentityAndSfxFilenames()
         {
-            var style = Catalog.Styles[Style(linkage)];
-            string[] expected = sourceIds.Split(',').Select(id => $"cfnfx-stock-{id}.wav").ToArray();
-            Assert.True(style.SoundAtBirth); Assert.Equal(style.Variants.Length, style.VariantSounds.Length);
-            Assert.Equal(expected, style.VariantSounds);
-            foreach (string id in expected) Assert.True(File.Exists(Path.Combine(ProjectRoot(), "sounds", "export", "特效", id)), id);
+            using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectRoot(), CombatFxCatalog.RelativePath)));
+            var declarations = document.RootElement.GetProperty("styles").EnumerateArray()
+                .ToDictionary(style => style.GetProperty("linkage").GetString(), StringComparer.Ordinal);
+            foreach (var style in Catalog.Styles.Where(style => style.SoundAtBirth))
+            {
+                string[] expected = declarations[style.Linkage].GetProperty("variantSounds").EnumerateArray()
+                    .Select(cue => cue.GetString()).ToArray();
+                Assert.Equal(style.Variants.Length, style.VariantSounds.Length);
+                Assert.Equal(expected, style.VariantSounds);
+                foreach (string id in expected) Assert.True(File.Exists(Path.Combine(ProjectRoot(), "sounds", "export", "特效", id)), id);
+            }
         }
 
         [Theory]
@@ -189,30 +200,36 @@ namespace CF7Launcher.Tests.Guardian
             using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectRoot(), CombatFxCatalog.RelativePath)));
             JsonElement data = document.RootElement;
             var assets = data.GetProperty("soundAssets").EnumerateArray().ToArray();
-            Assert.Equal(20, assets.Length);
-            Assert.Equal(20, assets.Select(asset => asset.GetProperty("sourceSoundId").GetInt32()).Distinct().Count());
+            Assert.Equal(assets.Length, assets.Select(asset => asset.GetProperty("id").GetString()).Distinct().Count());
+            Assert.Equal(assets.Length, assets.Select(asset => (asset.GetProperty("sourceKey").GetString(), asset.GetProperty("sourceSoundId").GetInt32())).Distinct().Count());
             string[] referenced = Catalog.Styles.Where(style => style.SoundAtBirth).SelectMany(style => style.VariantSounds).ToArray();
-            Assert.Equal(37, referenced.Length); Assert.Equal(8, Catalog.Styles.Count(style => style.SoundAtBirth));
-            Assert.Equal(31, referenced.Distinct().Count());
+            Assert.Equal(assets.Select(asset => asset.GetProperty("id").GetString()).OrderBy(id => id),
+                referenced.Where(id => id.StartsWith("cfnfx-", StringComparison.Ordinal)).Distinct().OrderBy(id => id));
             foreach (JsonElement asset in assets)
             {
                 string id = asset.GetProperty("id").GetString();
-                Assert.Equal("stock", asset.GetProperty("sourceKey").GetString());
-                Assert.Equal($"cfnfx-stock-{asset.GetProperty("sourceSoundId").GetInt32()}.wav", id);
+                string key = asset.GetProperty("sourceKey").GetString();
+                Assert.Equal($"cfnfx-{key}-{asset.GetProperty("sourceSoundId").GetInt32()}{Path.GetExtension(id)}", id);
                 Assert.Contains(id, referenced);
                 string relative = asset.GetProperty("path").GetString();
                 Assert.Equal("sounds/export/特效/" + id, relative);
                 byte[] bytes = File.ReadAllBytes(Path.Combine(ProjectRoot(), relative));
                 Assert.Equal(asset.GetProperty("bytes").GetInt64(), bytes.LongLength);
                 Assert.Equal(asset.GetProperty("sha256").GetString().ToUpperInvariant(), Convert.ToHexString(SHA256.HashData(bytes)));
-                Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
-                Assert.Equal("WAVE", System.Text.Encoding.ASCII.GetString(bytes, 8, 4));
+                if (Path.GetExtension(id) == ".wav")
+                {
+                    Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+                    Assert.Equal("WAVE", System.Text.Encoding.ASCII.GetString(bytes, 8, 4));
+                }
             }
             foreach (string id in referenced) Assert.True(File.Exists(Path.Combine(ProjectRoot(), "sounds", "export", "特效", id)), id);
             string fixture = CopySoundCatalogFixture(data);
             try
             {
                 Assert.Equal(Catalog.Sha256, CombatFxCatalog.Load(fixture).Sha256);
+                // Current authoring may contain no derived cues. The independent
+                // fixture in VisualAuthoringBoundaryTests always tests corruption.
+                if (assets.Length == 0) return;
                 string target = Path.Combine(fixture, assets[0].GetProperty("path").GetString());
                 byte[] changed = File.ReadAllBytes(target); changed[^1] ^= 1;
                 File.WriteAllBytes(target, changed);
@@ -233,7 +250,8 @@ namespace CF7Launcher.Tests.Guardian
         {
             string root = Path.Combine(ProjectRoot(), "tmp", "combat-fx-sound-catalog-" + Guid.NewGuid().ToString("N"));
             var files = new HashSet<string>(StringComparer.Ordinal) { CombatFxCatalog.RelativePath, CombatFxCatalog.AtlasPath, CombatFxCatalog.LightsPath };
-            foreach (JsonElement library in data.GetProperty("sourceLibraries").EnumerateArray()) files.Add(library.GetProperty("swf").GetString());
+            // A runtime install consumes the atlas and cues. Source SWFs are
+            // checked by the producer closure, not loaded by CombatFxCatalog.
             foreach (JsonElement asset in data.GetProperty("soundAssets").EnumerateArray()) files.Add(asset.GetProperty("path").GetString());
             foreach (string id in Catalog.Styles.Where(style => style.SoundAtBirth).SelectMany(style => style.VariantSounds)) files.Add("sounds/export/特效/" + id);
             foreach (string relative in files)
