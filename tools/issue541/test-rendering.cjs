@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
 const crypto = require('node:crypto');
-const {ROOT} = require('../issue462/as2-runtime.cjs');
+const {ROOT, expandIncludes} = require('../issue462/as2-runtime.cjs');
+const {createDisplayPort, adaptMovieClipType} = require('../issue462/flash-display-port.cjs');
 const {fixture: rays, installRayPipeline} = require('../tests/issue462-xl2.cjs');
 const {trails, productionFixture} = require('../tests/issue462-xpml-a24-trail.cjs');
 const P = 'scripts/类定义/org/flashNight/';
@@ -37,6 +38,18 @@ function loadCopy(f, relative, {ref, mutate}={}) {
   const bytes = ref ? cp.execFileSync('git',['show',ref+':'+relative],{cwd:ROOT}) : fs.readFileSync(path.join(ROOT,relative));
   let text = bytes.toString('utf8');
   if(mutate) text = mutate(text);
+  // A copied mutant keeps the original class's relative include authority.
+  // Reuse the existing literal macro expander; never invent macro constants.
+  text = expandIncludes(text, target => {
+    const local=path.posix.normalize(path.posix.join(path.posix.dirname(relative),target));
+    const exists=ref ? cp.spawnSync('git',['cat-file','-e',ref+':'+local],{cwd:ROOT,stdio:'ignore'}).status===0
+      : fs.existsSync(path.join(ROOT,local));
+    const input=exists ? local : 'scripts/macros/'+path.posix.basename(target);
+    check(input.startsWith('scripts/类定义/') || input.startsWith('scripts/macros/'),'copied source include stays in declared source roots');
+    const macro=ref ? cp.execFileSync('git',['show',ref+':'+input],{cwd:ROOT}) : fs.readFileSync(path.join(ROOT,input));
+    sources.set((ref||'candidate')+':'+input,{path:input,sourceRef:ref||'working-tree',sha256:hash(macro),mutation:false});
+    return macro.toString('utf8').replace(/^\uFEFF/,'');
+  });
   const target = path.join(output,'source-copies',String(++sequence),path.basename(relative));
   fs.mkdirSync(path.dirname(target),{recursive:true}); fs.writeFileSync(target,text);
   sources.set((ref||'candidate')+':'+relative,{path:relative,sourceRef:ref||'working-tree',sha256:hash(bytes),mutation:!!mutate});
@@ -120,6 +133,43 @@ function flameFixture(mutate) {
   f.shooter=shooter;return f;
 }
 
+function optionalDisplayFixture(mutateInitializer) {
+  const f=productionFixture();
+  // The older sender fixture intentionally stubs the unit-bullet depth manager.
+  // Use the existing display port + real world allocator for optional-host tests.
+  const display=createDisplayPort(),attach=f.r.gameworld.子弹区域.attachMovie;
+  f.c.MovieClip=display.MovieClip;f.c.__flashType=display.type;
+  display.MovieClip.prototype.attachMovie=attach;
+  const displayRoot=new display.MovieClip(undefined,'_root',0);
+  f.r.gameworld=displayRoot.createEmptyMovieClip('gameworld',1);
+  f.r.gameworld.createEmptyMovieClip('子弹区域',4095);
+  f.r.gameworld.createEmptyMovieClip('效果',1048000);
+  loadCopy(f,P+'gesh/depth/WorldDepthSpace.as',{mutate:adaptMovieClipType});
+  loadCopy(f,P+'gesh/depth/DepthManager.as',{mutate:adaptMovieClipType});
+  const space=new f.c.WorldDepthSpace(f.r.gameworld);
+  f.c.DepthManager.instance=new f.c.DepthManager(f.r.gameworld,undefined,undefined,undefined,space);
+  const {u}=f.actor();u.方向='右';u.命中率=100;
+  if(mutateInitializer)loadCopy(f,P+'arki/bullet/BulletComponent/Init/BulletInitializer.as',{mutate:mutateInitializer});
+  const loader=new f.c.AttributeLoader();
+  f.configure=(name,value)=>{f.c.BulletInitializer.attributeMap[name]=loader.load({name,attribute:{displayLayer:value}});};
+  f.send=(name,bag)=>{
+    bag=bag||{子弹威力:100,子弹速度:40,霰弹值:1,子弹散射度:0,发射者:u._name,
+      shootX:12,shootY:0,shootZ:100,声音:'',发射效果:''};
+    bag.子弹种类=name;return {bag,bullet:f.r.子弹区域shoot传递(bag)};
+  };
+  return f;
+}
+
+function assertDisplayReuse(f) {
+  f.configure('作者对照弹','Overlay');
+  const selected=f.send('作者对照弹');
+  check(selected.bullet._parent!==f.r.gameworld.子弹区域,'data opt-in reaches the bounded world owner');
+  const ordinary=f.send('普通子弹',selected.bag);
+  check(ordinary.bullet._parent===f.r.gameworld.子弹区域,'reused attribute bag cannot carry an old display opt-in');
+  check(!Object.prototype.hasOwnProperty.call(ordinary.bag,'displayOverlay'),'ordinary bag has no default-false presentation field');
+  return f;
+}
+
 historicalTest('three-way source: restored and frozen wrappers intercept formal/disabled/non-target routes',()=>{
   const observations=[];
   for(const [name,ref] of Object.entries(history)) {
@@ -185,6 +235,48 @@ test('ordinary production bullets do not enter overlay, flame, driver or subscri
   check(f.r.gameworld.__sam4DisplayLease==null && f.r.gameworld.__sam4SbcFlameBudget==null,'ordinary shots allocate no presentation lease or budget');
   equal(f.trail.rockets.length,0,'ordinary shots admit no trail record');check(!f.trail.listening,'ordinary shots start no rendering subscriber');record(f);
   return {ordinaryBullets:50,overlaySelections:0,presentationOwners:0,trailRecords:0,renderSubscriptions:0};
+});
+
+test('current bullet data and renamed author samples select optional display without a species list',()=>{
+  const f=optionalDisplayFixture();
+  const entries=JSON.parse(cp.execFileSync('python',['-c',`
+import json,xml.etree.ElementTree as ET
+print(json.dumps([{ 'name':b.findtext('name'), 'layer':b.findtext('attribute/displayLayer') }
+  for b in ET.parse('data/items/bullets_cases.xml').iter('bullet')
+  if b.find('attribute/displayLayer') is not None]))
+`],{cwd:ROOT,encoding:'utf8'}));
+  const loader=new f.c.AttributeLoader();
+  for(const row of entries) {
+    const current=loader.load({name:row.name,attribute:{displayLayer:row.layer}});
+    equal(current.displayOverlay===true,row.layer==='Overlay','current XML controls display qualification: '+row.name);
+  }
+  // These names do not exist in the current XML or any production whitelist.
+  // Renaming or adding an ordinary MC type needs only its explicit data field.
+  for(const name of ['作者新增表现弹','已改名的表现弹']) {
+    f.configure(name,'Overlay');const x=f.send(name);
+    check(x.bullet._parent===f.r.gameworld.__sam4ProjectileDisplay,'arbitrary declared ordinary type uses the same bounded layer');
+  }
+  for(const value of [undefined,false,'overlay','Foreground',1]) {
+    f.configure('未准入样本',value);const x=f.send('未准入样本');
+    check(x.bullet._parent===f.r.gameworld.子弹区域,'absent/unknown input keeps ordinary attachment');
+    check(!Object.prototype.hasOwnProperty.call(x.bag,'displayOverlay'),'rejected input does not allocate a default presentation property');
+  }
+  f.configure('变换空间样本','Overlay');f.r.gameworld.子弹区域._rotation=19;
+  const x=f.send('变换空间样本');
+  check(x.bullet._parent===f.r.gameworld.子弹区域,'legal opt-in cannot bypass coordinate fallback');
+  equal(f.c.Sam4DisplayLayer.getStats(f.r.gameworld).fallback,1,'data-driven fallback remains visible in the denominator');
+  record(f);return {currentDeclarations:entries.length,syntheticRenames:2,defaultOrInvalid:5,native:'NOT_RUN'};
+});
+
+test('optional display qualification is removed when a shot attribute bag changes type',()=>{
+  const f=assertDisplayReuse(optionalDisplayFixture());record(f);
+  killed('stale display opt-in',()=>assertDisplayReuse(optionalDisplayFixture(s=>s.replace(
+    'if (Obj.displayOverlay !== undefined && (attr == null || attr.displayOverlay !== true)) delete Obj.displayOverlay;',''))));
+  killed('implicit optional display for ordinary bullets',()=>{
+    const g=optionalDisplayFixture();loadCopy(g,P+'arki/bullet/Factory/BulletFactory.as',{mutate:s=>s.replace('if (Obj.displayOverlay === true)', 'if (true)')});
+    const ordinary=g.send('普通子弹');
+    check(ordinary.bullet._parent===g.r.gameworld.子弹区域,'ordinary creation cannot enter the selector');
+  });
 });
 
 test('real standard effect pool recycles authored muzzle once per shot; pause/retirement cannot replay',()=>{

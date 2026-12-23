@@ -1,5 +1,5 @@
 {
-  "schema": "cfn541-native-acceptance-template.v1",
+  "schema": "cfn541-native-acceptance.v2",
   "templateOnly": true,
   "baseline": "18750bf6eb399d6aa5d4b982e82d984c2e31c8ec",
   "candidateCommit": null,
@@ -8,8 +8,7 @@
   "machine": null,
   "flashPlayerExactVersion": null,
   "cs6ExactVersion": null,
-  "sourceEvidence": [],
-  "artifacts": [],
+  "artifacts": {},
   "nativeGates": {
     "CS6ThreeModules": {
       "status": "NOT_RUN",
@@ -70,23 +69,28 @@
   "audio": {
     "nativeAttach": {
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "reviewer": null
     },
     "nativeStop": {
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "reviewer": null
     },
     "nativePauseResume": {
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "reviewer": null
     },
     "audition": {
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "reviewer": null
     },
     "nativeArtifactRetirement": {
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "reviewer": null
     }
   },
   "weapons": [
@@ -142,10 +146,7 @@
   "decisions": {
     "SbcCollisionContract": {
       "status": "NOT_RUN",
-      "candidateArea": [
-        40,
-        40
-      ],
+      "candidateArea": null,
       "restoredArea": [
         136,
         136
@@ -168,5 +169,14 @@
     "thresholdsFrozenBeforeB": null
   },
   "releaseAllowed": false,
-  "notes": "Never fill PASS from source checks. Copy this template into a unique local acceptance run; attach fresh compiler/trace/hash/video evidence."
+  "notes": "Migration-only template, never a daily author-edit protocol. Capture a new run context after the complete build; keep prior receipts unchanged. Each PASS references a SHA256-bound cfn541-native-observation.v1 JSON containing gate (native:<name> or audio:<name>), bindingSha256, status, observation and nonempty files [{path,sha256}] to fresh compiler/trace/video/audio/metrics. Source checks cannot fill PASS. Tool validates identity/file links, not recording authenticity.",
+  "scope": "CFN-541-migration-acceptance",
+  "nativeStatus": "NOT_RUN",
+  "sourceInputs": {},
+  "bindingSha256": null,
+  "legacyAudio": {
+    "path": "sounds/cfx/charge.swf",
+    "sha256": "829390cf57766a24c805273576f1d9080c9888df23533013ecc74066a4e1bfc1",
+    "state": "NOT_RUN"
+  }
 }

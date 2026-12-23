@@ -2,12 +2,12 @@
 import org.flashNight.gesh.depth.WorldDepthSpace;
 
 /**
- * Three explicitly selected slow projectiles may use a world-local Overlay lease.
+ * An explicit bullet-data opt-in may use a world-local Overlay lease.
  * This class has no static world/actor root, scheduler, damage or removal hook.
  * The caller retains the original logical lifecycle; gameworld owns the container.
  */
 class org.flashNight.arki.render.Sam4DisplayLayer {
-    /** Called only after BulletFactory has matched one of the three species. */
+    /** Called only after BulletFactory has read the normalized display opt-in. */
     public static function projectileHost(world:MovieClip):MovieClip {
         var zone:MovieClip = world.子弹区域;
         // Moving a logical bullet to a different affine plane can change collisions.

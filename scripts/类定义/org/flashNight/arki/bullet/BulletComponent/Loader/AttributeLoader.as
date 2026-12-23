@@ -43,6 +43,11 @@ class org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader implemen
             var attributeInfo:Object = {};
             var sf:Number = 0;  // 预置的 stateFlags
 
+            // 可选表现层沿现役弹型数据准入；未知值不改变逻辑父链。
+            if (attributeNode.displayLayer == "Overlay") {
+                attributeInfo.displayOverlay = true;
+            }
+
             if (attributeNode.continuationChance !== undefined) {
                 attributeInfo.continuationChance = parseContinuationChance(attributeNode.continuationChance);
             }
