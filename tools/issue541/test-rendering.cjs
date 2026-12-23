@@ -34,19 +34,29 @@ function historicalTest(name, action) {
   else test(name,action);
 }
 function record(f) { for(const s of f.rt.sources) sources.set(s.path+':'+s.sha256,s); }
+function historicalPathExists(ref, relative, repository=ROOT, env=process.env) {
+  // Tree membership and blob availability are different in a partial clone.
+  // An unreadable ref/tree is an error, never evidence of source absence.
+  const entries=cp.execFileSync('git',['ls-tree','--full-tree','-z',ref,'--',relative],
+    {cwd:repository,env,stdio:['ignore','pipe','pipe']}).toString('utf8').split('\0');
+  return entries.some(entry=>entry.slice(entry.indexOf('\t')+1)===relative);
+}
+function historicalBytes(ref, relative, repository=ROOT, env=process.env) {
+  return cp.execFileSync('git',['show',ref+':'+relative],{cwd:repository,env,stdio:['ignore','pipe','pipe']});
+}
 function loadCopy(f, relative, {ref, mutate}={}) {
-  const bytes = ref ? cp.execFileSync('git',['show',ref+':'+relative],{cwd:ROOT}) : fs.readFileSync(path.join(ROOT,relative));
+  const bytes = ref ? historicalBytes(ref,relative) : fs.readFileSync(path.join(ROOT,relative));
   let text = bytes.toString('utf8');
   if(mutate) text = mutate(text);
   // A copied mutant keeps the original class's relative include authority.
   // Reuse the existing literal macro expander; never invent macro constants.
   text = expandIncludes(text, target => {
     const local=path.posix.normalize(path.posix.join(path.posix.dirname(relative),target));
-    const exists=ref ? cp.spawnSync('git',['cat-file','-e',ref+':'+local],{cwd:ROOT,stdio:'ignore'}).status===0
+    const exists=ref ? historicalPathExists(ref,local)
       : fs.existsSync(path.join(ROOT,local));
     const input=exists ? local : 'scripts/macros/'+path.posix.basename(target);
     check(input.startsWith('scripts/类定义/') || input.startsWith('scripts/macros/'),'copied source include stays in declared source roots');
-    const macro=ref ? cp.execFileSync('git',['show',ref+':'+input],{cwd:ROOT}) : fs.readFileSync(path.join(ROOT,input));
+    const macro=ref ? historicalBytes(ref,input) : fs.readFileSync(path.join(ROOT,input));
     sources.set((ref||'candidate')+':'+input,{path:input,sourceRef:ref||'working-tree',sha256:hash(macro),mutation:false});
     return macro.toString('utf8').replace(/^\uFEFF/,'');
   });
@@ -170,13 +180,44 @@ function assertDisplayReuse(f) {
   return f;
 }
 
+test('historical tree presence cannot become absence or macro fallback when a blob is missing',()=>{
+  const repository=fs.mkdtempSync(path.join(output,'git-presence-'));
+  const env={...process.env,GIT_NO_LAZY_FETCH:'1'};
+  for(const key of ['GIT_DIR','GIT_COMMON_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
+  const git=args=>cp.execFileSync('git',args,{cwd:repository,env,stdio:['ignore','pipe','pipe']}).toString('utf8').trim();
+  const local='scripts/类定义/example/macros/FLAG.as',fallback='scripts/macros/FLAG.as';
+  const present='var fixtureValue:Number=1;\n',other='var fixtureValue:Number=2;\n';
+  try {
+    git(['init','--quiet','--template=']);
+    equal(path.resolve(git(['rev-parse','--absolute-git-dir'])),path.join(repository,'.git'),'fixture owns its Git object directory');
+    for(const [name,data] of [[local,present],[fallback,other]]) {
+      const file=path.join(repository,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);
+    }
+    git(['add','--',local,fallback]);const tree=git(['write-tree']);
+    equal(historicalPathExists(tree,local,repository,env),true,'materialized source is present in tree');
+    equal(historicalBytes(tree,local,repository,env).toString(),present,'materialized source reads exact bytes');
+    const object=git(['rev-parse',tree+':'+local]);
+    const blob=path.join(repository,'.git','objects',object.slice(0,2),object.slice(2));
+    check(fs.existsSync(blob),'only this fixture loose blob is removed');fs.unlinkSync(blob);
+    equal(historicalPathExists(tree,local,repository,env),true,'unmaterialized source remains present in tree');
+    const selected=historicalPathExists(tree,local,repository,env)?local:fallback;
+    equal(selected,local,'missing local blob cannot choose a different fallback macro');
+    let failure;try{historicalBytes(tree,selected,repository,env);}catch(error){failure=error;}
+    check(failure && Number.isInteger(failure.status) && failure.status!==0,'present-but-missing blob fails actual source read');
+    equal(historicalPathExists(tree,'scripts/absent.as',repository,env),false,'a truly absent path remains absent');
+    equal(historicalBytes(tree,fallback,repository,env).toString(),other,'unrelated fallback blob remains intact');
+    return {presentBefore:true,presentAfterBlobRemoval:true,actualReadRejected:true,trueAbsent:false,
+      fallbackChosen:false,scope:'managed temporary Git repository only'};
+  } finally {fs.rmSync(repository,{recursive:true,force:true});}
+});
+
 historicalTest('three-way source: restored and frozen wrappers intercept formal/disabled/non-target routes',()=>{
   const observations=[];
   for(const [name,ref] of Object.entries(history)) {
     const f=rays({sourceRef:ref});f.rt.load(P+'arki/render/Sam4DeathRayVisual.as');
     const a=f.actor({ray:true});
     const original=f.c.RayVfxManager.spawnForBullet;
-    const absent=cp.spawnSync('git',['cat-file','-e',ref+':scripts/类定义/CfxBeamLightningPatch.as'],{cwd:ROOT,stdio:'ignore'}).status!==0;
+    const absent=!historicalPathExists(ref,'scripts/类定义/CfxBeamLightningPatch.as');
     let captured=0,formal=0;
     if(!absent) {
       const patch=f.rt.load('scripts/类定义/CfxBeamLightningPatch.as');
