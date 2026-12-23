@@ -18,8 +18,10 @@ $syntheticCache = 'D:\CFN526-private\synthetic-cache'
 $edgeExecutable = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 ```
 
-按各工具 README 执行 `npm ci --ignore-scripts --no-audit --no-fund`：
-`tools/stage-motion`、`tools/bookshelf-original-runtime`、`tools/swf2es-consumer-qualification`。
+Windows 实测 Node 24.24.0，工具最低要求 22.18。两个 PowerShell 验收入口会从 PATH 选择合格的 node.exe，也可用 `-NodePath` 指定绝对路径。
+手工调用 node 和 npm 前请在当前进程选好同一版本，并用 `node --version` 核对。Node 20 不满足这套工具的加载要求，无需更改全机设置。
+在 `tools/stage-motion`、`tools/bookshelf-original-runtime`、`tools/swf2es-consumer-qualification` 分别执行 `npm ci --ignore-scripts --no-audit --no-fund`。
+全量 Launcher 用例还依赖 `tools/cf7-balance-tool`，发布策略的指引浏览器门依赖 `launcher/perf`，两处也按锁文件执行同一命令。
 不要安装浮动 latest。语料准备只下载固定公开合成归档：
 
 ```powershell
@@ -30,11 +32,12 @@ powershell -NoProfile -File tools/swf2es-host-qualification/run-native-qualifica
 
 入口实际执行源资产门、真实 Host 全量 C# 测试、原有发布策略测试、过场浏览器、Node/Chromium 语料、离线及生命周期切片。
 它不生成发布资格，不操作商业资产，不调用 promotion。语料中已知 FAIL 仍返回非零；先读首分歧，不能把非零改成 PASS。
-PowerShell 总入口及进程树采样器在云端未执行，Windows 是本轮明确的接续平台。
+PowerShell 总入口与进程树采样器已在 Windows 复跑。实测结果和限制见[本机记录](windows-qualification.md)。
 
 ## 2. 先运行已有正式门
 
-`launcher/tests/run_tests.ps1` 必须全量通过，不能拿云端 portable 36 项替代。云端已用 .NET 10.0.300 编译 Windows 目标成功，实际执行限于可移植原作边界测试。
+`launcher/tests/run_tests.ps1` 必须全量通过。入口先 restore，再经 `tools/run-focus-sol-recheck.ps1 -Phase integration -Canonical` 调用，采集真实输入时刻、测试窗口与独立 TRX。
+只复跑该步时传入全新的 `-ResultsDirectory` 绝对路径。避免与交互游戏、编译器窗口及 opt-in WebView2 并跑。输入保护取消时保留原日志并在空闲窗口重跑，不能手填输入值。
 运行 `tools/test-runtime-release-policy.ps1`；新的两个消费者校验不能被 `Skip` 或测试清单绕过。
 在 `tools/cf7-packer` 安装锁定依赖，构建 core 后运行 `swf2es-release.test.ts`、`daily-selection.test.ts`、`windows-daily-package.test.ts`。
 前两套云端通过；Windows 每日 ZIP/安装的 39 项在云端明确 skipped，必须由本机补齐。
@@ -136,5 +139,5 @@ flashswf/_swf2es/runner.js
 
 每项记录输入 hash、工具/候选身份、PASS/FAIL/BLOCKED/NOT RUN、首个分歧、复跑命令与原始证据路径。
 本机 Agent 负责 Windows/Steam/WebView2/真实设备结果；维护者决定是否申请生产推进。云端报告对未执行项没有代签权。
-#1668 mixed-library attachSound 对照不在此次可获取八个 ZIP 内：在本机合法 CS6/FP20 建立独立 oracle 后补入语料，旧报告不可重写。
+#1668 mixed-library attachSound 对照不在八个 ZIP 内。本机已单独复跑原始合成样例与 FP20，保留为补充语料，旧报告与公开清单不变。
 将新增最小公开问题交维护者发送上游；本轮禁止代理直接对外提交 Issue/PR。
