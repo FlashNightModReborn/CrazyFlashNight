@@ -45,11 +45,13 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy {
         if (data.shooting || ctx.isAnimLocked || !ctx.targetValid || data.standby || skills == null) return;
         // 追击初段：冗长增益会让出先手。短增益按能否赶在接触前完成判断。
         if (full && AIEnvironment.isAutonomousMercenary(self) && ctx.context == "chase"
-                && ctx.xDist >= 200 && self.buffManager != null
-                && self.魔法抗性 && self.buffManager.getBuffById("技能_能量盾抗性") == null) {
+                && ctx.xDist >= 200 && self.buffManager != null) {
             for (var si09:Number = 0; si09 < skills.length; si09++) {
                 var shield09:Object = skills[si09];
-                if (shield09.技能名 != "能量盾" || !AIEnvironment.canOfferSkill(self, shield09) || ctx.xDist < shield09.距离min || ctx.xDist > shield09.距离max) continue;
+                var shieldName09:String = shield09.技能名;
+                if (shieldName09 != "能量盾" && shieldName09 != "新能量盾") continue;
+                if (shieldName09 == "新能量盾" && (!self.魔法抗性 || self.buffManager.getBuffById("技能_新能量盾抗性") != null)) continue;
+                if (!AIEnvironment.canOfferSkill(self, shield09) || ctx.xDist < shield09.距离min || ctx.xDist > shield09.距离max) continue;
                 if (!isNaN(shield09.上次使用时间) && ctx.nowMs - shield09.上次使用时间 <= shield09.冷却 * 1000) continue;
                 out.push({name:shield09.技能名, type:"preBuff", priority:1, skill:shield09,
                     commitFrames:p.skillCommitFrames, score:2.8});

@@ -192,6 +192,7 @@ try {
     foreach ($shieldInput in @(
         '.github/workflows/energy-shield.yml', 'tools/energy-shield/inputs.py',
         'tools/energy-shield/source.cjs', 'tools/energy-shield/behavior.test.cjs',
+        'tools/energy-shield/new-energy-shield.test.cjs',
         'tools/energy-shield/baseline.cjs', 'tools/cfn-396/as2-source-runtime.js',
         'tools/cf6-soldier-assets/offline/as2-source.js'
     )) {

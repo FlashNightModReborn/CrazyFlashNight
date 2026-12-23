@@ -49,19 +49,27 @@ function fixture() {
   root.护盾函数 = {};
   root.主角函数 = {};
   bind(skills, '技能函数.释放条件.能量盾');
+  root.技能函数.释放条件.新能量盾 = root.技能函数.释放条件.能量盾;
   bind(skills, '技能函数.能量盾释放');
+  bind(skills, '技能函数.新能量盾释放');
   bind(read('fs_护盾函数'), '护盾函数.添加衰减护盾');
+  bind(read('fs_护盾函数'), '护盾函数.添加临时护盾');
   execute(skills.match(/^\s*_root\.技能函数\.预战buff标记.*$/gm).join('\n'), '预战buff标记');
   execute(template.match(/var\s+人形怪技能表\s*=[\s\S]*?_root\.主角函数\.人形怪技能表\s*=\s*人形怪技能表\s*;/)[0],
     '人形怪技能表');
 
   const fire = xml.shot.trim().match(/^onClipEvent\s*\(\s*load\s*\)\s*(\{[\s\S]*\})$/);
   assert.ok(fire, '能量盾攻击点缺少 load 脚本');
+  const newFire = xml.newShot.trim().match(/^onClipEvent\s*\(\s*load\s*\)\s*(\{[\s\S]*\})$/);
+  assert.ok(newFire, '新能量盾攻击点缺少 load 脚本');
   const castFrame = execute('(function(_parent){var 开盾许可;\n' + xml.cast +
     '\nreturn 开盾许可;})', '能量盾释放帧');
   const attackFrame = execute('(function(_parent){var 子弹属性;\n' + fire[1] + '\n})', '能量盾攻击点');
+  const newCastFrame = execute('(function(_parent){var 开盾许可;\n' + xml.newCast +
+    '\nreturn 开盾许可;})', '新能量盾释放帧');
+  const newAttackFrame = execute('(function(_parent){var 子弹属性;\n' + newFire[1] + '\n})', '新能量盾攻击点');
 
-  function actor(role, hp = 1000) {
+  function actor(role, hp = 1000, skill = '能量盾') {
     const unit = plain({_name: role, hp, hp满血值: hp, mp: 50, 倒地: false, __skillResourceAttempt: {},
       魔法抗性: {人类: 11, ...Object.fromEntries(keys.map(k => [k, 35]))}});
     unit.shield = context.AdaptiveShield.createDormant('test');
@@ -81,11 +89,12 @@ function fixture() {
     root.发布消息 = message => log.messages.push(message);
     root.子弹属性初始化 = () => ({});
     root.子弹区域shoot传递 = shot => log.shots.push(shot);
-    const eligible = () => root.技能函数.释放条件.能量盾.call(unit);
+    const isNew = skill === '新能量盾';
+    const eligible = () => root.技能函数.释放条件[skill].call(unit);
     function cast(level) {
       unit.技能等级 = level;
-      const allowed = castFrame(unit);
-      attackFrame({开盾许可: allowed});
+      const allowed = (isNew ? newCastFrame : castFrame)(unit);
+      (isNew ? newAttackFrame : attackFrame)({开盾许可: allowed});
       return allowed;
     }
     return {unit, log, eligible, cast};
@@ -93,4 +102,5 @@ function fixture() {
   return {actor, context, allocation, table: root.主角函数.人形怪技能表};
 }
 
-module.exports = {fixture, keys, buffId, config: xml.config};
+module.exports = {fixture, keys, buffId: '技能_能量盾抗性', newBuffId: '技能_新能量盾抗性', config: xml.config,
+  newConfig: xml.newConfig};

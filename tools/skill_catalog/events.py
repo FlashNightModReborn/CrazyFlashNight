@@ -9,7 +9,7 @@ _ATTACK = {
     '凶斩': ('凶斩攻击',), '拔刀术': ('拔刀术攻击',), '龙斩': ('龙斩气伤', '龙斩刀伤'),
 }
 _BUFF = {'兴奋剂': '兴奋剂释放', '铁布衫': '铁布衫释放', '霸体': '霸体减伤', '觉醒霸体': '霸体减伤',
-         '能量盾': '能量盾释放'}
+         '能量盾': '能量盾释放', '新能量盾': '新能量盾释放'}
 _ACTION = {symbol: 'attack' for names in _ATTACK.values() for symbol in names}
 _ACTION.update(dict.fromkeys(_BUFF.values(), 'buff'))
 _ACTION.update({'位移技能移动': 'evade', '位移技能起手': 'branch', '翻滚换弹': 'reload',
@@ -19,7 +19,7 @@ _PRIMARY = {**_ATTACK, **{k: (v,) for k, v in _BUFF.items()}, '虎拳': ('子弹
 _PROFILES = {'技能容器-' + k: k for k in _PRIMARY}
 _PROFILES.update({'火凤套装_冷兵器_' + k: k for k in ('凶斩', '瞬步斩', '拔刀术')})
 # These helpers can decline to apply the effect. Keep the logic in AS2, not copied thresholds.
-_GATED = {'震血攻击', '铁布衫护盾释放', '能量盾释放', '霸体减伤', '兴奋剂释放', '铁布衫释放', '位移技能移动'}
+_GATED = {'震血攻击', '铁布衫护盾释放', '能量盾释放', '新能量盾释放', '霸体减伤', '兴奋剂释放', '铁布衫释放', '位移技能移动'}
 _MOVES = {'_parent.攻击时移动', '_parent.攻击时按键四向移动', '_parent.攻击时可改变移动方向',
           '_parent.攻击时可斜向改变移动方向', '_root.空中控制器.启用快速下落', '_root.空中控制器.设置源'}
 _NON_EFFECTS = {

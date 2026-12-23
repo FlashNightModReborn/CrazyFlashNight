@@ -71,7 +71,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
                 var cap:Number = _openX(sk.技能名, ctx.underFire);
                 if (cap > 0) {
                     if (sk.技能名 == "拔刀术" && xDist > cap) continue;
-                } else if (!(sk.技能名 == "能量盾" && p.evalDepth < 4 && p.技术 >= 0.65
+                } else if (!((sk.技能名 == "能量盾" || sk.技能名 == "新能量盾") && p.evalDepth < 4 && p.技术 >= 0.65
                             && xDist >= 220 && ctx.hpRatio > 0.4 && !ctx.isRigid)) continue;
                 if (sk.技能名 == "气动波" && ctx.zDist > 16) continue;
                 if (sk.技能名 == "瞬步斩" && ctx.zDist > 26) continue;
@@ -125,7 +125,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
             });
             skillCount++;
             // 最多多看一项，防止接触时被推迟的增益占掉全部技能名额。
-            if (hasReserve && (preBuffMark != null || sk.技能名 == "觉醒霸体" || sk.技能名 == "能量盾")) {
+            if (hasReserve && (preBuffMark != null || sk.技能名 == "觉醒霸体" || sk.技能名 == "能量盾" || sk.技能名 == "新能量盾")) {
                 maxC++;
                 hasReserve = false;
             }

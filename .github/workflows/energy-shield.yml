@@ -18,6 +18,7 @@ on:
       - 'scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as'
       - 'data/skills/skills.xml'
       - 'flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-能量盾.xml'
+      - 'flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-新能量盾.xml'
       - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as'
       - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/strategies/PreBuffStrategy.as'
   pull_request:
@@ -64,11 +65,12 @@ jobs:
             /scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as
             /data/skills/skills.xml
             /flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-能量盾.xml
+            /flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-新能量盾.xml
             /scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as
             /scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/strategies/PreBuffStrategy.as
       - name: 检查玩家与人形怪的行为和分配次数
         if: matrix.suite == 'behavior'
-        run: node --test tools/energy-shield/behavior.test.cjs tools/energy-shield/authoring-boundaries.test.cjs
+        run: node --test tools/energy-shield/behavior.test.cjs tools/energy-shield/new-energy-shield.test.cjs tools/energy-shield/authoring-boundaries.test.cjs
       - name: 逐级对比改动前的精算数据
         if: matrix.suite == 'baseline'
         run: node tools/energy-shield/baseline.cjs energy-shield.json
