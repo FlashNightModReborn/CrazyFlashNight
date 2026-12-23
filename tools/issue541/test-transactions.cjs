@@ -16,6 +16,7 @@ const MERGE = '93a94c570c62e90c83c56c76a77727ea154ef7c7';
 const RESTORE_START = '91138f409eb14ba09890f13b76e4c67297dc4345';
 const RESTORE = '97abd7f3f5e96d49eb0485c3469dc61ae9096ddb';
 const FROZEN = '18750bf6eb399d6aa5d4b982e82d984c2e31c8ec';
+const R0_R6_CANDIDATE = '2a1f5239c930559e7883c95ef30dea3ab518cbc0';
 const P = 'scripts/类定义/org/flashNight/';
 const D = 'arki/unit/UnitComponent/Dressup/EquipmentUtil/';
 let assertions = 0;
@@ -375,27 +376,52 @@ function candidates() {
       old.commitShot(a.ref,pending);eq(a.ref.kickUntil,0,'old receipt cannot animate new installation');
     }
   });
-  test('A24 retains the legitimate post-462 target/budget/damage evolution',()=>{
-    const file=P+D+'Sam4PierceDetonate.as',candidate=source(file);
+  test('A24 historical preservation sample and current author-policy behavior remain distinct',()=>{
+    const file=P+D+'Sam4PierceDetonate.as';
     if(!process.argv.includes('--candidate-only')){
-      const frozen=source(file,FROZEN);
+      // This exact-form observation belongs only to two immutable R0-R6 versions.
+      // Current methods may evolve; their target/budget/damage relationships run below.
+      const frozen=source(file,FROZEN),historicalCandidate=source(file,R0_R6_CANDIDATE);
       const normalize=text=>text.replace(/\b(?:public|private)\s+static\s+function\s+(\w+)\s*\(/g,(_,name)=>'\n'+name+'=function(');
       for(const method of ['attachToProps','bindFlight','canPierceTarget','canSbcPierceTarget','beforeHit','handleHit','triggerVanish'])
-        eq(functionBody(normalize(candidate),method),functionBody(normalize(frozen),method),'freeze keeps existing '+method+' authority');
+        eq(functionBody(normalize(historicalCandidate),method),functionBody(normalize(frozen),method),'historical R0-R6 sample preserved '+method+' from its freeze');
     }
     const {f,a}=a24Fixture(),C=f.c.Sam4PierceDetonate;
     function target(hp,resist={},extra={}){return {hp:hp,hp_min:hp,hp满血值:hp,兵种:'敌人',魔法抗性:resist,...extra};}
-    for(const [t,expected] of [[target(20999),true],[target(21000),false],
-      [target(1,{巨体:1}),false],[target(9100,{精英:1}),true],[target(9101,{精英:1}),false],
-      [target(1,{}, {兵种:'主角-男',名字:'Pig'}),false],
-      [target(1000000,{首领:1,巨体:1},{__mercArenaOpponent:true}),true]])
-      eq(C.canPierceTarget(t),expected,'current target contract preserved');
-    const bullet={子弹种类:'毁灭者穿刺榴弹',子弹威力:100};C.attachToProps(bullet,99,0,1);C.bindFlight(bullet);
-    eq(bullet.sam4PierceLimit,6,'formal maximum six, not old three');
-    eq(C.beforeHit(bullet,target(100)).子弹威力,150,'formal pierceable direct hit keeps 1.5x');
-    eq(C.beforeHit(bullet,target(100,{}, {__mercArenaOpponent:true})).子弹威力,100,'arena keeps 1x');
-    eq(C.beforeHit(bullet,target(21000)).子弹威力,100,'blocked target keeps 1x');
-    eq(a.ref.pierceLimit,6,'standard initialization preserves current budget');
+    function verifyPolicy(label){
+      // Author-owned static INPUTS, not method outputs or permanent 6/1.5/21000 goldens.
+      // The shot power 100 and requested limit 99 are explicit diagnostic inputs.
+      const policy={max:C.MAX_PIERCE,multiplier:C.PIERCE_POWER_MULTIPLIER,
+        normal:C.NORMAL_BASE_HP_LIMIT,elite:C.DEVASTATOR_BASE_POWER*C.ELITE_POWER_MULTIPLIER};
+      for(const [t,expected] of [[target(policy.normal-1),true],[target(policy.normal),false],
+        [target(1,{巨体:1}),false],[target(policy.elite,{精英:1}),true],[target(policy.elite+1,{精英:1}),false],
+        [target(1,{}, {兵种:'主角-男',名字:'Pig'}),false],
+        [target(1000000,{首领:1,巨体:1},{__mercArenaOpponent:true}),true]])
+        eq(C.canPierceTarget(t),expected,label+' target eligibility and exact boundaries');
+      const bullet={子弹种类:'毁灭者穿刺榴弹',子弹威力:100};C.attachToProps(bullet,99,0,1);C.bindFlight(bullet);
+      eq(bullet.sam4PierceLimit,Math.min(99,policy.max),label+' requested budget respects current cap');
+      eq(C.beforeHit(bullet,target(policy.normal-1)).子弹威力,100*policy.multiplier,label+' pierceable direct hit uses current multiplier');
+      eq(C.beforeHit(bullet,target(100,{}, {__mercArenaOpponent:true})).子弹威力,100,label+' arena keeps 1x');
+      eq(C.beforeHit(bullet,target(policy.normal)).子弹威力,100,label+' blocked target keeps 1x');
+      return policy;
+    }
+    const currentPolicy=verifyPolicy('current');
+    eq(a.ref.pierceLimit,Math.min(6,currentPolicy.max),'explicit initialization request 6 respects current cap');
+    // Positive control: legitimate policy edits and a local-variable rename retain the oracle.
+    Object.assign(C,{MAX_PIERCE:9,PIERCE_POWER_MULTIPLIER:1.75,NORMAL_BASE_HP_LIMIT:32000,
+      DEVASTATOR_BASE_POWER:3600,ELITE_POWER_MULTIPLIER:2.5});
+    const original=C.attachToProps.toString(),renamed=original.replace(/\bbasePower\b/g,'diagnosticPayloadPower');
+    check(renamed!==original,'legal implementation-form control changes the actual method body');
+    C.attachToProps=vm.runInContext('('+renamed+')',f.c,{filename:'positive-control:A24-local-variable-rename'});
+    const authoredPolicy=verifyPolicy('authored variant');
+    mutateMethod(f,'Sam4PierceDetonate','attachToProps','if (isDevastator && limit > MAX_PIERCE) limit = MAX_PIERCE;','');
+    const negative=killed('remove A24 current-policy budget cap',()=>{
+      const bullet={子弹种类:'毁灭者穿刺榴弹',子弹威力:100};C.attachToProps(bullet,99,0,1);
+      assert.equal(bullet.sam4PierceLimit,Math.min(99,authoredPolicy.max),'over-budget request must remain bounded by the authored input');
+    });
+    capture(f,'candidate');
+    return {historicalSample:process.argv.includes('--candidate-only')?null:{freeze:FROZEN,candidate:R0_R6_CANDIDATE},
+      currentPolicy,authoredPolicy,formControl:'in-process local-variable rename',negative};
   });
   test('A24 recoil freezes on pause and ordinary payload keeps generic fire authority',()=>{
     const {f,a}=a24Fixture();f.fire(a);eq(a.gun.动画._currentframe,2,'accepted shot recoils');
@@ -455,7 +481,7 @@ function main(){
   const outputIndex=process.argv.indexOf('--output');
   const out=outputIndex>=0?path.resolve(ROOT,process.argv[outputIndex+1]):path.join(ROOT,'tmp/issue541-transactions');
   fs.mkdirSync(out,{recursive:true});
-  const report={schema:'cfn541-transactions.v1',frozen:FROZEN,anchors:{merge:MERGE,restoreStart:RESTORE_START,restore:RESTORE},
+  const report={schema:'cfn541-transactions.v1',frozen:FROZEN,anchors:{merge:MERGE,restoreStart:RESTORE_START,restore:RESTORE,r0r6Candidate:R0_R6_CANDIDATE},
     mode:process.argv.includes('--candidate-only')?'candidate-only':'historical-and-candidate',node:process.version,
     runner:{path:path.relative(ROOT,__filename),sha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex')},
     evidenceKind:'production method-body execution with explicit host ports',nativeExecuted:false,
