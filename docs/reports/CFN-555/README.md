@@ -21,7 +21,7 @@
 这次 main 漂移包含 things0 素材发布和 #557 商店工具／指南更新，与本单修改文件无交集；已读增量指南。
 保留领取时的冻结基线，不将无关素材或商店变更混入提交。
 
-A 与 B 的测试分别随各自提交。B 的控件反例不依赖 A 新增 helper 或文案。
+A 与 B 的测试分别随各自提交。A 的分页矩阵夹具修正作为后续独立测试提交，见 PR 提交列表。B 的控件反例不依赖 A 新增 helper 或文案。
 通过临时独立 Git index 验证：A patch 可直接应用到领取基线；A 存在时也可单独反向应用 B patch。
 这只证明补丁独立性，不代替拆分后的 Windows 执行。采用任一子提交时仍须按该组合复跑测试。
 
@@ -75,7 +75,7 @@ A 与 B 的测试分别随各自提交。B 的控件反例不依赖 A 新增 hel
 | window topology | 150 source sites，28 classified groups，通过 | 既有 Node 静态检查，不代表原生窗口实测 |
 | git diff --check | 通过 | 空白及补丁检查 |
 | 变更文档链接差分 | 0 新增问题；旧 ADR 两处历史发布锚点在基线已失效 | 既有检查器函数，Git tree 补充 sparse 路径，不扩张为全仓通过 |
-| Windows Host 控件及完整串行回归 | 本 Linux 容器未执行；PR 现有 Windows CI 结果单独回填 | 不以编译代签输入、字体或 HWND 行为 |
+| Windows Host 首轮完整串行回归 | 10,313 passed / 6 failed / 47 skipped；6 项均为新增矩阵夹具的错误页码假定 | 已修测试输入／断言，复跑结果在 PR 回填；未以失败结果签发全绿 |
 | Flash／真实 Launcher 业务 | 未执行 | 本机隔离档验收 |
 
 解析器逐项结果、输入 SHA-256 和命令摘要见 [cloud-validation.json](cloud-validation.json)。
@@ -86,6 +86,26 @@ A 与 B 的测试分别随各自提交。B 的控件反例不依赖 A 新增 hel
 
 现有 `capture-recovery-tests.yml` 的 Windows job 在 PR 头提交上执行候选与完整 Launcher 串行回归，
 最终 CI run、结论和 artifact 由 PR 交付评论绑定准确 HEAD；本单不修改工作流或降低已有门槛。
+
+## 首轮 Windows 反例与夹具修正
+
+[首轮 CI](https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/51365413017)
+实际运行于 `f6dba025e868ea59433830bd17337685a6c076b1`，
+[原始 artifact](https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/51365413017/artifacts/17676369660)
+保留 TRX、输入指纹和 loaded-binaries 证明。定向 Host 安全回归为 1,047 passed／2 skipped；
+完整串行 10,313 passed／6 failed／47 skipped，不是全量通过。
+
+六项失败均为新 `OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates` 的视口／标头变体。
+夹具在七项列表翻至第二页后，仅切换 blocked、递增 revision，仍保留同一 token；
+生产逻辑正确保留当前页，下一次明确点击会前进到第三页，旧断言却错误期待第二页。
+这是本批新增测试的错误，不能归为基线失败，也不能修改生产分页规则来迎合它。
+
+修正使每个 status／count 有独立 token，而 blocked 的两种变体共用 token。
+分别断言新列表回第一页、同 token 更新保页，并逐步发送 Move／Down／Up／Click：
+Down 和 Up 不翻页，Click 恰加一页，无新 Down 的重复 Click 不再翻页。
+几何、真实 Paint、普通返回命令计数与意图断言均保留。此次修正没有改变生产代码。
+首轮其它相关套件已真实通过：解析器 49、接收端 21、右栏 65、键盘边沿 15；中枢为 34 通过／上述 6 失败。
+最终复跑结论在 PR／Issue 交付评论绑定新 HEAD，不覆盖本段首轮事实。
 
 ## Windows 复跑
 

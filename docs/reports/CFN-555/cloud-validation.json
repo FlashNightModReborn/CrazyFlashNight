@@ -304,5 +304,32 @@
     "aOnBaseline": "git apply --cached --check passed with isolated temporary index",
     "revertBWhileAPresent": "git apply --cached --check passed with isolated temporary index"
   },
-  "windowsResultLocation": "PR delivery comment / existing capture-recovery-tests.yml exact-head CI artifacts; not executed in this Linux container"
+  "windowsResultLocation": "PR delivery comment / existing capture-recovery-tests.yml exact-head CI artifacts; not executed in this Linux container",
+  "windowsFirstAttempt": {
+    "head": "f6dba025e868ea59433830bd17337685a6c076b1",
+    "runId": 51365413017,
+    "artifactId": 17676369660,
+    "artifactSha256": "df2808183dc2557eb86647165586b3cd890b6210b762478b0dc959a273549d57",
+    "fullSummary": {
+      "passed": 10313,
+      "failed": 6,
+      "skipped": 47
+    },
+    "focusedSummary": {
+      "passed": 1047,
+      "failed": 0,
+      "skipped": 2
+    },
+    "failedTests": [
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 800, height: 450, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1600, height: 900, header: True)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1024, height: 576, header: True)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1600, height: 900, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1024, height: 576, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 800, height: 450, header: True)"
+    ],
+    "classification": "New test-fixture error: a higher revision with the same list token correctly preserves page, but the geometry matrix assumed page zero. Not a baseline failure and not production double dispatch.",
+    "correction": "Separate tokens per status/count; same-token keycap variants explicitly preserve page; Down/Up cannot page, first Click advances exactly once, repeated Click without Down cannot page. Production unchanged.",
+    "rerunStatus": "Pending exact-head PR CI; final result is recorded in PR/Issue delivery comment."
+  }
 }

@@ -551,9 +551,13 @@ namespace CF7Launcher.Tests.Guardian
             foreach (int count in status == "ready" ? new[] { 0, 1, 3, 7 } : new[] { 0 })
             foreach (bool blocked in new[] { false, true })
             {
+                int previousPage = hub.ReturnPageForTest;
                 var state = ParseOutcome(outcome: "victory", canSelectReturn: status != "none", revision: revision++,
-                    enterHotkeyBlocked: blocked, returnOptions: HubReturnOptions(status, count, longText: true));
+                    enterHotkeyBlocked: blocked, returnOptions: HubReturnOptions(status, count,
+                        token: $"layout.{status}.{count}", longText: true));
                 hub.ApplyState(state);
+                // 内容变化使用新 token；同一列表只切换键帽时保留用户所在页。
+                Assert.Equal(blocked ? previousPage : 0, hub.ReturnPageForTest);
                 Assert.Equal(expected, hub.StageActionBoundsForTest(0));
                 Assert.True(hub.TryHitTest(Center(expected)));
                 hub.Tick(700);
@@ -567,8 +571,18 @@ namespace CF7Launcher.Tests.Guardian
                 if (count > 3)
                 {
                     Rectangle footer = hub.InlineReturnFooterBoundsForTest();
-                    ClickAt(hub, new Point(footer.Right - footer.Width / 6, Center(footer).Y));
-                    Assert.Equal(1, hub.ReturnPageForTest);
+                    Point next = new Point(footer.Right - footer.Width / 6, Center(footer).Y);
+                    var mouse = new MouseEventArgs(MouseButtons.Left, 1, next.X, next.Y, 0);
+                    int pageBeforeClick = hub.ReturnPageForTest;
+                    hub.OnMouseEvent(mouse, MouseEventKind.Move);
+                    hub.OnMouseEvent(mouse, MouseEventKind.Down);
+                    Assert.Equal(pageBeforeClick, hub.ReturnPageForTest);
+                    hub.OnMouseEvent(mouse, MouseEventKind.Up);
+                    Assert.Equal(pageBeforeClick, hub.ReturnPageForTest);
+                    hub.OnMouseEvent(mouse, MouseEventKind.Click);
+                    Assert.Equal(pageBeforeClick + 1, hub.ReturnPageForTest);
+                    hub.OnMouseEvent(mouse, MouseEventKind.Click); // 无新 Down 的重复 Click 不得再翻页。
+                    Assert.Equal(pageBeforeClick + 1, hub.ReturnPageForTest);
                     Assert.Equal(expected, hub.StageActionBoundsForTest(0));
                     Assert.True(hub.ScreenBounds.Contains(hub.InlineReturnFooterBoundsForTest()));
                     if (blocked)
