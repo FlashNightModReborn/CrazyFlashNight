@@ -650,7 +650,9 @@ function nativeFixtureSourceReplay() {
   test('candidate: native preparation preserves exact typed player method and six-suite host entry; stale generated input is rejected',()=>{
     const prep=require('./prepare-r7-native.cjs');
     const originalPlayer=fs.readFileSync(path.join(ROOT,PLAYER)),originalTemplate=fs.readFileSync(path.join(ROOT,prep.TEMPLATE));
-    const output=fs.mkdtempSync(path.join(ROOT,'tmp/issue541-r7-native-probe-'));
+    const scratchRoot=path.join(ROOT,'tmp');
+    fs.mkdirSync(scratchRoot,{recursive:true});
+    const output=fs.mkdtempSync(path.join(scratchRoot,'issue541-r7-native-probe-'));
     try{
       const prepared=prep.prepare({output}),generated=fs.readFileSync(path.join(output,'TestLoader.as.template'),'utf8');
       const method=prep.render(originalPlayer,originalTemplate).method;
