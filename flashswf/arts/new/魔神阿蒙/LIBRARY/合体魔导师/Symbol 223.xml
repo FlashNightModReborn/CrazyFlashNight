@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/Symbol 223" itemID="6b23d4db-00100020" lastModified="1797521070">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/Symbol 223" itemID="6b23d4db-00100020" lastModified="1798049444">
   <timeline>
-    <DOMTimeline name="Symbol 223" currentFrame="3">
+    <DOMTimeline name="Symbol 223" currentFrame="2">
       <layers>
         <DOMLayer name="Labels Layer" color="#F6BD67">
           <frames>
@@ -30,21 +30,32 @@
       _parent.移动("左",慢速度);
    }
 }
+目标人数 = 0;
 //gotoAndPlay(_parent.近战招式);
 ]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" duration="7" keyMode="9728">
+            <DOMFrame index="1" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="3" keyMode="9728">
+            <DOMFrame index="9" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if(目标人数 < 3){
+	gotoAndPlay("攻击结束");
+}]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" duration="3" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="14" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if(目标人数 < 4){
+	gotoAndPlay("攻击结束");
+}]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="17" duration="10" keyMode="9728">
@@ -85,8 +96,8 @@
 	子弹属性.伤害类型 = "魔法";
 
 	var 发射者 = _parent._parent;
-	var 范围X = 380;
-	var 范围Z = 180;
+    var 范围X = 发射者.范围X + 50;
+    var 范围Z = 发射者.范围Z + 30;
 
 	// 同时锁定范围内全部目标，一人一发。上限 5 防止齐射数量失控。
 	var 目标名单 = _root.范围内敌人列表(发射者, 范围X, 范围Z, 5);
@@ -96,6 +107,7 @@
 	}
 	帧数 = 0;
 	目标位数 = 0;
+	_parent.目标人数 = 目标名单.length;
 }
 onClipEvent (enterFrame) {
 	帧数++;

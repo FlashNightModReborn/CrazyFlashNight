@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1797515469" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/Symbol 334" itemID="6b1bedb8-000009e0" lastModified="1798049514" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="Symbol 334" currentFrame="5">
       <layers>
@@ -28,8 +28,8 @@
    子弹属性.伤害类型 = "魔法";
 
    var 发射者 = _parent._parent;
-   var 范围X = (发射者.a1索敌范围 != undefined) ? 发射者.a1索敌范围 : 450;
-   var 范围Z = (发射者.a1纵深范围 != undefined) ? 发射者.a1纵深范围 : 300;
+   var 范围X = (发射者.a1索敌范围 != undefined) ? 发射者.a1索敌范围 + 80 : 580;
+   var 范围Z = (发射者.a1纵深范围 != undefined) ? 发射者.a1纵深范围 + 50 : 350;
 
    // 同时锁定范围内全部目标，一人一发。上限 5 防止齐射数量失控。
    var 目标名单 = _root.范围内敌人列表(发射者, 范围X, 范围Z, 5);

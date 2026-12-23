@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/敌人-合体魔导师" itemID="6b23d4db-0010007d" linkageExportForAS="true" linkageIdentifier="敌人-合体魔导师" lastModified="1797521444" lastUniqueIdentifier="1">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/敌人-合体魔导师" itemID="6b23d4db-0010007d" linkageExportForAS="true" linkageIdentifier="敌人-合体魔导师" lastModified="1798049061" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="敌人-合体魔导师">
+    <DOMTimeline name="敌人-合体魔导师" currentFrame="2">
       <layers>
         <DOMLayer name="Labels Layer" color="#256DFA">
           <frames>
@@ -66,7 +66,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#B0BFC6" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#B0BFC6" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -90,6 +90,8 @@ if (待机)
 		自机.免疫击退 = false;
 	},待机,this);
 }
+范围X = 390;
+范围Z = 180;
 ]]></script>
               </Actionscript>
               <elements/>
@@ -257,16 +259,13 @@ if (待机)
       {
          var 距离X = Math.abs(_parent._x - 敌方目标._x);
          var 距离Z = Math.abs(_parent.Z轴坐标 - 敌方目标.Z轴坐标);
-         var 范围X = 330;
-         var 范围Z = 130;
+         var 范围X = _parent.范围X;
+         var 范围Z = _parent.范围Z;
          if(距离X < 范围X and 距离Z <= 范围Z)
          {
             play();
-            if(random(_parent.攻击欲望) == 0)
-            {
-               	_parent.近战招式 = "a0";
-               	_parent.状态改变("近战");
-            }
+            _parent.近战招式 = "a0";
+            _parent.状态改变("近战");
          }
       }
    }
@@ -331,7 +330,7 @@ if (待机)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#F7931C">
+        <DOMLayer name="Layer 10" color="#F7931C" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
@@ -398,7 +397,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="50" duration="11" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 225" name="man" selected="true" centerPoint3DX="312.05" centerPoint3DY="4.4">
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 225" name="man" centerPoint3DX="312.05" centerPoint3DY="4.4">
                   <matrix>
                     <Matrix a="-1.03915405273438" d="1.03915405273438" tx="93.05" ty="-183.6"/>
                   </matrix>
