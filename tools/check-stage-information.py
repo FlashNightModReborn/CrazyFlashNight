@@ -44,11 +44,20 @@ def main():
             reason = EXCEPTIONS.get(key)
             print(f"{stage} | {name} | 数量 {quantity} | 上限 {cap} | 差值 {quantity-cap} | 单价 {price} | 情报 | {reason or '待审'}")
             if not reason:
-                errors.append(f"Unreviewed excess: {key}")
-    if keys != {stage: [(1, 1)] for stage in KEY_STAGES}:
-        errors.append("Both Ark Key rewards must occur once with quantity and cap 1.")
+                errors.append(f"REWARD_EXCESS: {stage} :: {name}; QuantityMax={quantity}, "
+                              f"maxvalue={cap}, excess={quantity-cap}; "
+                              "有意超限须匹配既有例外合同。复跑：python tools/check-stage-information.py")
+    # #283/#288 explicitly retained these two product rules, independently of
+    # the general quantity <= cap safety check. A cap of 2 is not an excess.
+    for stage in sorted(KEY_STAGES):
+        actual = keys.get(stage, [])
+        if actual != [(1, 1)]:
+            errors.append(f"ARK_KEY_PRODUCT_BASELINE (#283/#288): {stage} :: 方舟秘钥; "
+                          f"expected=[(QuantityMax=1, maxvalue=1)], actual={actual}; "
+                          "指定场景产品基准变化，不代表存在超额奖励；保留规则待明确裁决。"
+                          "复跑：python tools/check-stage-information.py")
     if set(EXCEPTIONS) - seen:
-        errors.append("Unused or stale exception.")
+        errors.append(f"STALE_REWARD_EXCEPTION: {sorted(set(EXCEPTIONS) - seen)}")
     print(f"{len(files)} XML, {len(catalog)} information items, {total} rewards, {matched} information rewards, {len(seen)} excess definitions")
     for error in errors:
         print(error, file=sys.stderr)
