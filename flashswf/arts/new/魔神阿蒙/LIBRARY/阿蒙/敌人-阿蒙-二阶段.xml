@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797660200" lastUniqueIdentifier="13">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1798049489" lastUniqueIdentifier="13">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="5">
       <layers>
         <DOMLayer name="Labels Layer" color="#9C2CF7">
           <frames>
@@ -63,7 +63,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D2678E" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#D2678E">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -89,7 +89,7 @@ if(!(光环伤害 > 0)){ 光环伤害 = 360; }
 免疫击退 = true;
 
 // a1 索敌门槛：X 轴 450 / 纵深 300。触发判定与远程齐射都读这两个值，改一处即可。
-a1索敌范围 = 450;
+a1索敌范围 = 500;
 a1纵深范围 = 300;
 
 if(!身高){
@@ -317,16 +317,13 @@ if (待机)
       {
          var 距离X = Math.abs(_parent._x - 敌方目标._x);
          var 距离Z = Math.abs(_parent.Z轴坐标 - 敌方目标.Z轴坐标);
-         var 范围X = (_parent.a1索敌范围 != undefined) ? _parent.a1索敌范围 : 450;
+         var 范围X = (_parent.a1索敌范围 != undefined) ? _parent.a1索敌范围 : 500;
          var 范围Z = (_parent.a1纵深范围 != undefined) ? _parent.a1纵深范围 : 300;
          if(距离X < 范围X and 距离Z <= 范围Z)
          {
             play();
-            if(random(_parent.攻击欲望) == 0)
-            {
-               	_parent.近战招式 = "a1";
-               	_parent.状态改变("近战");
-            }
+            _parent.近战招式 = "a1";
+            _parent.状态改变("近战");
          }
       }
    }
@@ -397,7 +394,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45">
+        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
