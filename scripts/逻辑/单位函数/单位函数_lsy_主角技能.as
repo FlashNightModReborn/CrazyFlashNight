@@ -54,6 +54,9 @@ _root.技能函数.释放条件.能量盾 = function():Boolean {
 	return true;
 };
 
+// 新能量盾沿用与能量盾相同的能量电池消耗门槛
+_root.技能函数.释放条件.新能量盾 = _root.技能函数.释放条件.能量盾;
+
 // 铁布衫释放条件
 _root.技能函数.释放条件.铁布衫 = function():Boolean {
 	if (this.倒地) return false;
@@ -118,6 +121,7 @@ _root.技能函数.预战buff标记["兴奋剂"] = { priority: 3, global: true, 
 _root.技能函数.预战buff标记["铁布衫"] = { priority: 2, global: true, buffId: "铁布衫" };
 _root.技能函数.预战buff标记["霸体"]   = { priority: 1, global: false, buffId: "霸体" };
 _root.技能函数.预战buff标记["能量盾"] = { priority: 1, global: false, buffId: null };
+_root.技能函数.预战buff标记["新能量盾"] = { priority: 1, global: false, buffId: null };
 
 
 //主角技能的移动相关函数
@@ -1371,21 +1375,20 @@ _root.技能函数.登上明星攻击 = function(){
  * 1. 消耗能量电池（玩家）或无消耗（NPC）
  *    - 消耗品检查已前置到 _root.技能函数.释放条件.能量盾
  *    - 此处仅执行实际扣除
- * 2. 给予全属性魔法抗性加成buff（32-50点，持续21-39秒）
- * 3. 添加衰减护盾作为视觉提示和保底防御
+ * 2. 添加衰减护盾作为防御
  *
  * 【衰减护盾设计】
  * - 超高容量：(hp满血值+1000) × (10+技能等级)，确保战斗消耗不会导致提前破碎
  * - 低强度（10-100）：提供保底防御，不破坏平衡
- * - 衰减速率与buff持续时间同步：buff结束时盾刚好消失
- * - 视觉反馈：玩家可通过盾槽条直观看到buff剩余时间
+ * - 衰减速率与持续时间同步：护盾结束时刚好消失
+ * - 视觉反馈：玩家可通过盾槽条直观看到剩余时间
  *
  * @param target 目标单位（_parent）
  * @param 技能等级 技能等级 (1-10)
  * @return Boolean 是否成功释放
  */
 _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number):Boolean {
-	if (!target.buffManager || !target.魔法抗性) return false;
+	if (!target.shield) return false;
 	var isPlayer:Boolean = (target._name == _root.控制目标);
 
 	// === 消耗扣除（玩家需要能量电池，NPC无消耗） ===
@@ -1396,22 +1399,9 @@ _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number
 	}
 
 	// === 参数计算 ===
-	var 增加值:Number = 30 + 技能等级 * 2;  // 等级1-10 → 32-50
 	var 持续帧数:Number = (19 + 技能等级 * 2) * 30;
-	var keys:Array = org.flashNight.arki.component.Damage.MagicDamageTypes.getMagicDamageTypesArray();
-	var pods:Array = [];
-	for (var i:Number = 0; i < keys.length; i++) {
-		var key:String = keys[i];
-		if (target.魔法抗性[key] !== undefined) {
-			pods.push(new PodBuff("魔法抗性." + key, BuffCalculationType.ADD_POSITIVE, 增加值));
-		}
-	}
-	var effect:MetaBuff = new MetaBuff(pods, [new TimeLimitComponent(持续帧数)], 0);
-	effect.hudInfo = {name:"能量抗性", description:"能量盾提供的限时抗性。", polarity:"benefit",
-		stacks:0, role:"eres", icon:"buff_res_energy", source:{kind:"skill", key:"能量盾"}};
-	target.buffManager.addBuffImmediate(effect, "技能_能量盾抗性");
 
-	// === 添加衰减护盾（视觉提示+保底防御） ===
+	// === 添加衰减护盾 ===
 	var 护盾容量:Number = (target.hp满血值 + 1000) * (10 + 技能等级);  // 等级1→11倍，等级10→20倍
 	var 护盾强度:Number = 10 * 技能等级;  // 等级1→10, 等级10→100
 	var 衰减速率:Number = 护盾容量 / 持续帧数;
@@ -1434,7 +1424,79 @@ _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number
 	// === 显示提示 ===
 	var 持续秒数:Number = Math.round(持续帧数 / 30);
 	if(isPlayer){
-		_root.发布消息("能量护盾启动！全属性抗性+" + 增加值 + "，持续" + 持续秒数 + "秒");
+		_root.发布消息("能量护盾启动！持续" + 持续秒数 + "秒");
+	}
+
+	return true;
+};
+
+/**
+ * 新能量盾技能释放逻辑
+ *
+ * 与旧能量盾基本一致：消耗能量电池（玩家）、给予全属性魔法抗性加成buff、计时结束移除抗性。
+ * 区别：
+ * - 护盾强度为 30 + 技能等级 * 2
+ * - 护盾容量固定 8000 点，且不随时间衰减，但为与抗性计时一致的限时盾
+ *
+ * @param target 目标单位（_parent）
+ * @param 技能等级 技能等级 (1-10)
+ * @return Boolean 是否成功释放
+ */
+_root.技能函数.新能量盾释放 = function(target:Object, 技能等级:Number):Boolean {
+	if (!target.buffManager || !target.魔法抗性 || !target.shield) return false;
+	var isPlayer:Boolean = (target._name == _root.控制目标);
+
+	// === 消耗扣除（玩家需要能量电池，NPC无消耗） ===
+	// 注：消耗品存在性已在释放条件中检查，此处直接扣除
+	if (isPlayer && !_root.singleSubmit("能量电池", 1,
+			{source:"skill_cost", reason:"energy_shield"})) {
+		return false;
+	}
+
+	// === 参数计算 ===
+	var 增加值:Number = 30 + 技能等级 * 2;  // 等级1-10 → 32-50
+	var 持续帧数:Number = (19 + 技能等级 * 2) * 30;
+	var keys:Array = org.flashNight.arki.component.Damage.MagicDamageTypes.getMagicDamageTypesArray();
+	var pods:Array = [];
+	for (var i:Number = 0; i < keys.length; i++) {
+		var key:String = keys[i];
+		if (target.魔法抗性[key] !== undefined) {
+			pods.push(new PodBuff("魔法抗性." + key, BuffCalculationType.ADD_POSITIVE, 增加值));
+		}
+	}
+	var effect:MetaBuff = new MetaBuff(pods, [new TimeLimitComponent(持续帧数)], 0);
+	effect.hudInfo = {name:"能量抗性", description:"新能量盾提供的限时抗性。", polarity:"benefit",
+		stacks:0, role:"eres", icon:"buff_res_energy", source:{kind:"skill", key:"新能量盾"}};
+	target.buffManager.addBuffImmediate(effect, "技能_新能量盾抗性");
+
+	// === 添加限时护盾（容量不衰减，持续时间与抗性一致） ===
+	var 护盾容量:Number = 8000;  // 固定容量
+	var 护盾强度:Number = 30 + 技能等级 * 2;  // 等级1→32, 等级10→50
+
+	_root.护盾函数.添加临时护盾(
+		target,
+		护盾容量,
+		护盾强度,
+		持续帧数,
+		"能量护盾",
+		{
+			onBreak: function(s) {
+				if(isPlayer){
+					_root.发布消息("新能量盾效果结束");
+				}
+			},
+			onExpire: function(s) {
+				if(isPlayer){
+					_root.发布消息("新能量盾效果结束");
+				}
+			}
+		}
+	);
+
+	// === 显示提示 ===
+	var 持续秒数:Number = Math.round(持续帧数 / 30);
+	if(isPlayer){
+		_root.发布消息("新能量护盾启动！全属性抗性+" + 增加值 + "，护盾容量8000，强度" + 护盾强度 + "，持续" + 持续秒数 + "秒");
 	}
 
 	return true;

@@ -842,6 +842,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
         t["技能容器-组合拳"] = _row09("attack",1,32,[1,5,11,17,21,27],[32],[],0);
         t["技能容器-翻滚换弹"] = _row09("reload",8,13,[],[13],[],0);
         t["技能容器-能量盾"] = _row09("buff",9,14,[],[14],[],1);
+        t["技能容器-新能量盾"] = _row09("buff",9,14,[],[14],[],1);
         t["技能容器-虎拳"] = _row09("attack",5,52,[5,14,17,25,32,39,43],[52],[],2);
         t["技能容器-觉醒霸体"] = _row09("buff",48,65,[],[65],[],1);
         t["技能容器-踩人"] = _row09("attack",8,14,[8,9],[14],[],0);
@@ -942,7 +943,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
             var row:Object = _skillRows09["技能容器-" + c.name];
             if (row == null) continue;
             if (row.kind == "buff") {
-                if (c.name == "能量盾" && !unit.魔法抗性) c.score -= 1.4;
+                if (c.name == "新能量盾" && !unit.魔法抗性) c.score -= 1.4;
                 else if (!emergency && close && row.first > 14) c.score -= 0.62;
                 continue;
             }
@@ -1132,7 +1133,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
             var slow:Boolean = row.first > 14;
             var close:Boolean = x <= 128 && z < 34;
             var down:Boolean = data.targetState == "击倒" || data.targetState == "倒地";
-            var shield:Boolean = c.name == "能量盾";
+            var shield:Boolean = c.name == "能量盾" || c.name == "新能量盾";
             var hurt:Boolean = _ctx.recentHitAge >= 0 && _ctx.recentHitAge < 9;
             var shot:Boolean = _ctx.bulletThreat > 0 && _ctx.bulletETA <= row.first + 3;
             var immediate:Boolean = shot || hurt || (_ctx.targetThreat && z < 36 && !down);

@@ -4,6 +4,10 @@ This directory is the dedicated A5 adapter for the ADR A4b option-2 route. It co
 
 It does not call `Bridge`, `Panels`, or a game business API. The current route starts the project trusted runner in slot `cf7_agent_a5_material_shop_run`, opens the allow-listed Materials panel through structured `panel.open`, and then uses only fresh WGC `observation_px` frames plus guarded `input.click` / `input.press_key` / `input.type_text`. Closing stdin is the trusted shutdown boundary: both first and restart sessions must exit cleanly with one validated completion, transcript, and controller ledger. Codex Computer Use, operator-attested admission, CDP input, passive Playwright/Host logs, `SAFEEXIT`, and `supported_shutdown` belong only to legacy raw-replay evidence; they are not current live admission.
 
+## Shared NPC dependencies
+
+The materialized and local paths load NPC protocol checks, resource discovery, passive capture and clone lifecycle helpers from `../shop-shared/`. Run `node tools/cf7-agent/npcshop --check` for the seed-independent dependency and partial-start checks. The dedicated A5 tests below remain independent. The frozen t1903 historical source list still names the files at their original revision.
+
 ## Current accepted candidate
 
 Run `a5-0814-h3` reached `e2e_verified / NOT_DEPLOYED` on 2026-08-14. Its acceptance SHA-256 is `db130a3e90e52232985a16adb1e115669dd003c9fae1158cfdc4a9cf516298e5`; the three-viewport static gate is `c4ad4248b192cc07650c6d0adfd97720bcdb730f2279fb0315625815ceb2b0b4`, and the independent 16-PNG / 14-claim visible review receipt is `fde13e7c9a068c79f5ff0d10a474f378cd5e61537f81761013a4a9e45f3ebca0`. This closes the A5 source/candidate gate only. No worktree release, cloud consensus, promotion, DLL write, or formal-entry replay has been performed.

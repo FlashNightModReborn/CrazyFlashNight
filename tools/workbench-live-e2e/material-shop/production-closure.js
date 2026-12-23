@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const CraftingSource = require("../crafting/source-contract");
-const NpcClosure = require("../npc/production-closure");
+const NpcClosure = require("../shop-shared/production-closure");
 const Evidence = require("../lib/evidence-artifact");
 const Common = require("./common");
 const Scope = require("./scope-manifest");
@@ -163,7 +163,7 @@ function npcComposition(root) {
     relativePath: Common.normalizeRelative(entry.relativePath),
   }));
   return {
-    provider: "tools/workbench-live-e2e/npc/production-closure.js#productionFiles",
+    provider: "tools/workbench-live-e2e/shop-shared/production-closure.js#productionFiles",
     fileCount: files.length,
     inventorySha256: Evidence.sha256Text(Evidence.canonicalJson(files)),
   };
@@ -320,7 +320,7 @@ function verifyProductionClosure(value, options) {
         !== value.crafting.fingerprintSha256
       || value.crafting.sourceFingerprint.producerInputs.inputsSha256
         !== value.crafting.producerInputsSha256
-      || value.npc.provider !== "tools/workbench-live-e2e/npc/production-closure.js#productionFiles"
+      || value.npc.provider !== "tools/workbench-live-e2e/shop-shared/production-closure.js#productionFiles"
       || !Number.isInteger(value.npc.fileCount) || value.npc.fileCount < 1
       || !Common.SHA256_RE.test(String(value.npc.inventorySha256 || ""))
       || value.sharedProducers.provider !== "scope-origin:material_shop_shared_producer"

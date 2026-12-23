@@ -56,14 +56,7 @@ _root.护盾函数.添加临时护盾 = function(target:Object, capacity:Number,
     if (callbacks != null) {
         if (callbacks.onBreak != undefined) shield.onBreakCallback = callbacks.onBreak;
         if (callbacks.onHit != undefined) shield.onHitCallback = callbacks.onHit;
-        if (callbacks.onExpire != undefined) {
-            // 过期回调需要在容器级别处理
-            var existingExpire:Function = target.shield.onExpireCallback;
-            target.shield.onExpireCallback = function(s:IShield):Void {
-                callbacks.onExpire(s);
-                if (existingExpire != null) existingExpire(s);
-            };
-        }
+        if (callbacks.onExpire != undefined) shield.onExpireCallback = callbacks.onExpire;
     }
 
     // 添加到单位护盾容器

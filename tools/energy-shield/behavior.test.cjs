@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {fixture, keys, buffId, config} = require('./source.cjs');
-const {actor, context, allocation, table} = fixture();
+const {fixture, keys, config} = require('./source.cjs');
+const {actor, context, allocation} = fixture();
 const payment = ['能量电池', 1, 'skill_cost', 'energy_shield'];
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -17,9 +17,9 @@ test('外围配置变化待裁决，与 #481 强度及吸伤精算分别报告',
 test('人形怪预战配置，缺 MP 和已激活时不重复提名', () => {
   assert.deepEqual(plain(context.AIEnvironment.getPreBuffMarks().能量盾),
     {priority: 1, global: false, buffId: null});
-  const skills = table.filter(s => s.技能名 === '能量盾');
-  assert.deepEqual(plain(skills), [{技能名: '能量盾', 点数: 20, 冷却: 60, 消耗: 50,
-    限制: 10, 距离min: 100, 距离max: 400, 类型: '增益', 功能: '防护'}]);
+  // 人形怪注册表已切换到新能量盾；此测试仍显式构造旧技能条目验证旧技能本身。
+  const skills = [{技能名: '能量盾', 点数: 20, 冷却: 60, 消耗: 50, 限制: 10,
+    距离min: 100, 距离max: 400, 类型: '增益', 功能: '防护'}];
   const {unit, cast} = actor('npc');
   unit.已学技能表 = skills;
   function offers() {
@@ -36,19 +36,19 @@ test('人形怪预战配置，缺 MP 和已激活时不重复提名', () => {
   assert.deepEqual(offers(), [['能量盾', 'preBuff']]);
   assert.equal(cast(10), true);
   assert.deepEqual(offers(), []);
-  unit.buffManager.update(1170);
-  unit.buffManager.update(1);
+  for (let i = 0; i < (19 + 10 * 2) * 30 + 2; i++) unit.shield.update(1);
+  assert.equal(unit.shield.getShieldCount(), 0);
   assert.deepEqual(offers(), [['能量盾', 'preBuff']]);
 });
 
-test('倒地、缺电池、预检后扣费失败与无效宿主不产生效果或攻击', () => {
+test('倒地、缺电池、缺护盾与不再依赖抗性宿主', () => {
   for (const role of ['player', 'npc']) {
     const {unit, eligible, log} = actor(role);
     unit.倒地 = true;
     assert.equal(eligible(), false);
     assert.deepEqual([log.queries, log.payments], [[], []]);
   }
-  for (const missing of ['battery', 'buffManager', '魔法抗性']) {
+  for (const missing of ['battery', 'shield']) {
     const {unit, eligible, cast, log} = actor('player');
     assert.equal(eligible(), true);
     assert.equal(log.batteries, 1);
@@ -59,25 +59,36 @@ test('倒地、缺电池、预检后扣费失败与无效宿主不产生效果�
     } else delete unit[missing];
     assert.equal(cast(10), false);
     assert.deepEqual(log.payments, missing === 'battery' ? [payment] : []);
-    assert.equal(unit.shield.getShieldCount(), 0);
+    if (unit.shield) assert.equal(unit.shield.getShieldCount(), 0);
     if (unit.buffManager) assert.equal(unit.buffManager.getActiveBuffCount(), 0);
     assert.equal(log.shots.length, 0);
+  }
+  // 魔抗加成移除后，旧能量盾不再依赖 buffManager / 魔法抗性。
+  for (const missing of ['buffManager', '魔法抗性']) {
+    const {unit, eligible, cast, log} = actor('player');
+    delete unit[missing];
+    assert.equal(eligible(), true);
+    assert.equal(cast(10), true);
+    assert.deepEqual(log.payments, [payment]);
+    assert.equal(unit.shield.getShieldCount(), 1);
+    assert.equal(log.shots.length, 1);
   }
 });
 
 test('释放中再次扣费失败不刷新计时、不叠盾、不追加攻击', () => {
   const {unit, log, cast} = actor('player');
   assert.equal(cast(1), true);
-  unit.buffManager.update(30);
   unit.shield.update(30);
   const capacity = unit.shield.getCapacity();
+  const strength = unit.shield.getStrength();
   assert.equal(cast(10), false);
   assert.deepEqual(log.payments, [payment, payment]);
   assert.equal(log.shots.length, 1);
   assert.equal(unit.shield.getShieldCount(), 1);
   assert.equal(unit.shield.getCapacity(), capacity);
-  assert.equal(unit.buffManager.getBuffById(buffId).getPrimaryTimer().getRemaining(), 600);
-  checkResists(unit, 67);
+  assert.equal(unit.shield.getStrength(), strength);
+  assert.equal(unit.buffManager.getAllMetaBuffs().length, 0);
+  checkResists(unit, 35);
 });
 
 function checkResists(unit, value) {
@@ -86,12 +97,12 @@ function checkResists(unit, value) {
   assert.equal(unit.魔法抗性.首领, undefined);
 }
 
-// Per fresh cast with eight existing attributes. Count source-class constructions,
-// including the BuffManager copies of the eight PodBuffs, not Node wall time.
-const limits = {PodBuff: 16, MetaBuff: 1, TimeLimitComponent: 1, Shield: 1};
+// Per fresh cast with eight existing attributes. Old energy shield now only
+// allocates one decaying Shield, with no Buff/MetaBuff/TimeLimit objects.
+const limits = {PodBuff: 0, MetaBuff: 0, TimeLimitComponent: 0, Shield: 1};
 for (const role of ['player', 'npc']) {
   for (let level = 1; level <= 10; level++) {
-    test(role + ' L' + level + ' 扣费、攻击、八抗、逐帧衰减和对象分配', () => {
+    test(role + ' L' + level + ' 扣费、攻击、逐帧衰减和仅护盾对象分配', () => {
       const player = role === 'player';
       const hp = player ? 1000 : 3479;
       const {unit, log, eligible, cast} = actor(role, hp);
@@ -106,31 +117,21 @@ for (const role of ['player', 'npc']) {
       assert.deepEqual(log.shots.map(shot => shot.子弹种类), ['能量盾']);
       const frames = (19 + 2 * level) * 30;
       const capacity = (hp + 1000) * (10 + level);
-      const buff = buffManager.getBuffById(buffId);
-      assert.equal(buffManager.getAllMetaBuffs().length, 1);
-      assert.equal(buff.getChildBuffCount(), 8);
-      assert.equal(buff.hudInfo.role, 'eres');
-      assert.deepEqual(plain(buff.hudInfo.source), {kind: 'skill', key: '能量盾'});
-      const timer = buff.getPrimaryTimer();
-      assert.equal(timer.getTotal(), frames);
-      assert.equal(timer.getRemaining(), frames);
-      checkResists(unit, 35 + 30 + 2 * level);
+      assert.equal(buffManager.getAllMetaBuffs().length, 0);
+      checkResists(unit, 35);
       assert.equal(shield.getShieldCount(), 1);
       assert.equal(shield.getType(), 'decaying');
       assert.equal(shield.getCapacity(), capacity);
+      assert.equal(shield.getStrength(), 10 * level);
       assert.equal(shield.getRechargeRate(), -capacity / frames);
       for (let remaining = frames - 1; remaining >= 0; remaining--) {
         shield.update(1);
         buffManager.update(1);
         const error = Math.abs(shield.getCapacity() - capacity * remaining / frames);
         assert.ok(error < 1e-7, '剩余 ' + remaining + ' 帧容量偏差 ' + error);
-        if (remaining === 1) {
-          assert.equal(timer.getRemaining(), 1);
-          checkResists(unit, 35 + 30 + 2 * level);
-        }
       }
       checkResists(unit, 35);
-      // Floating-point residue and expired MetaBuff cleanup may take one more tick.
+      // Floating-point residue may take one more tick to clear the last shield.
       shield.update(1);
       buffManager.update(1);
       assert.equal(shield.getShieldCount(), 0);
@@ -145,7 +146,7 @@ for (const role of ['player', 'npc']) {
   }
 }
 
-test('小额伤害全吸收，绕盾不扣容量，提前破盾不移除限时抗性', () => {
+test('小额伤害全吸收，绕盾不扣容量，提前破盾不改变魔抗', () => {
   const {unit, cast} = actor('player');
   assert.ok(cast(10));
   const {shield} = unit;
@@ -157,5 +158,6 @@ test('小额伤害全吸收，绕盾不扣容量，提前破盾不移除限时�
   assert.equal(shield.absorbDamage(10, false, 1), 7);
   assert.equal(shield.getShieldCount(), 0);
   assert.equal(unit.魔法抗性.立场, undefined);
-  checkResists(unit, 85);
+  checkResists(unit, 35);
+  assert.equal(unit.buffManager.getAllMetaBuffs().length, 0);
 });

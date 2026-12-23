@@ -264,8 +264,10 @@ class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
         if (sk == null || sk._type != null || sk.空中限定 === true || sk.被动 != null
                 || (sk.贴地限定 === true && actor.浮空 === true)) return false;
         if (sk.消耗 > 0 && !(actor.mp >= sk.消耗)) return false;
-        if (sk.技能名 == "能量盾") return !!actor.魔法抗性 && actor.buffManager != null
-            && actor.buffManager.getBuffById("技能_能量盾抗性") == null;
+        if (sk.技能名 == "能量盾") return actor.shield != null && actor.shield.getShieldCount() == 0;
+        if (sk.技能名 == "新能量盾") return !!actor.魔法抗性 && actor.buffManager != null
+            && actor.shield != null && actor.shield.getShieldCount() == 0
+            && actor.buffManager.getBuffById("技能_新能量盾抗性") == null;
         if (sk.技能名 == "兴奋剂") return actor.hp > 10 && actor.buffManager != null;
         return true;
     }

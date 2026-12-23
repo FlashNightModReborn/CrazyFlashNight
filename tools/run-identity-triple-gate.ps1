@@ -153,6 +153,7 @@ try {
         @('-Suite', 'Npc')
     Invoke-CheckedHostTests 'NPC Shop' 'FullyQualifiedName~NpcShopTaskTests'
     Invoke-CheckedNode 'tools\test-npcshop-secondary-pages.js'
+    Invoke-CheckedNode 'tools\cf7-agent\npcshop\index.js' @('--check')
     Invoke-CheckedNode 'tools\run-npcshop-harness.js'
 
     Write-DomainHeader '5/5 Equipment Tuning strong-domain reference'

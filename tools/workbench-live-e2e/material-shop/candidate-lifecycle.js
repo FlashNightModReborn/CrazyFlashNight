@@ -6,7 +6,7 @@ const CloneGuard = require("../lib/clone-save-guard");
 const Evidence = require("../lib/evidence-artifact");
 const LauncherObservation = require("../lib/launcher-observation");
 const RuntimeGuard = require("../lib/runtime-guard");
-const { loadSharedAdapter } = require("../npc/shared-adapter");
+const { loadSharedAdapter } = require("../shop-shared/shared-adapter");
 const Applicability = require("./applicability");
 const Common = require("./common");
 

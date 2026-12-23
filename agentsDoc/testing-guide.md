@@ -102,13 +102,11 @@ Host 命令注册/审计白名单/dispatch 映射一起核对；局部迭代跑�
 ## Web、共享工作台与小游戏
 
 **触发：** 页面脚本/CSS、共享 primitive、焦点、动效、布局、lazy closure 或小游戏。
-**必需：** 定位 [生产注册与入口](../launcher/README.md#panel-registry)，执行该功能既有 Node QA、
-真实浏览器 harness 与静态/契约检查；覆盖生产脚本闭包、真实 feature DOM、最低逻辑画布、中文长文案、
-滚动极值、命中区和 keyboard/focus。CSS 变更（feature 或 shared contract）读取 [工作台合同](workbench-ui-system.md#ui-core) 中命中的布局/焦点/CSS 治理节。
-**共享变更：** 追加受影响 consumer 矩阵、layout/ratchet、真实 reduced-motion 和 atlas；
-合成 atlas 不能代替具体业务，media-query 文本存在不等于动效通过。
-**加载变更：** 追加 lazy dependency/失败驱逐/重试/取消；注册表与依赖次序一致，不用 Mock 快照代替真实脚本加载。
-**交互/关闭变更：** 跨层协议与真实 opener/session/Host 场景另验；没有 harness 时按既有约束补充，不绕生产入口。
+**必需：** 对照[生产注册与入口](../launcher/README.md#panel-registry)，跑 Node QA、真实浏览器 harness 和静态契约门。
+覆盖生产脚本闭包、实际 DOM、最小画布、中文长文案、滚动极值、命中区、键盘与焦点。改 CSS 读[工作台合同](workbench-ui-system.md#ui-core) 相应节。
+**共享变更：** 补消费者矩阵、layout/ratchet、实际 reduced-motion 和 atlas。合成 atlas 或媒体查询源码不能代替业务实测。
+**加载变更：** 检查懒加载依赖与注册顺序、失败驱逐、重试和取消，实际加载生产脚本。
+**交互/关闭变更：** 补齐 harness，验证跨层协议和真实 opener/session/Host。NPC 交易见[隔离回归](../tools/cf7-agent/npcshop/README.md)。
 
 **书架：** `node tools/test-bookshelf-viewmodel.js`、`node tools/test-bookshelf-runtime.js`、
 `node tools/test-bookshelf-original.js`、`node tools/test-bookshelf-shelf.js` 与
@@ -126,10 +124,10 @@ CF6 选图续玩与结算弹窗、`slotProfiles` 画像与 PM19 指纹、阅读�
 ## Host、通信、启动与自动化
 
 **触发：** C#、V8/native glue、Launcher 配置/CLI、bootstrap、bus 或自动化工具。
-**必需：** [源码职责](../launcher/README.md#source-map) 与相应 README；局部迭代只跑命中 focused tests、静态门与必要编译。
+**必需：** 查[源码职责](../launcher/README.md#source-map) 和模块 README。局部跑定向测试、静态门及必要编译。
 跨层集成候选补消费端协议、harness 与故障恢复；正式交付或发布执行 `powershell -File launcher/tests/run_tests.ps1` 全量串行回归，保持 runner policy 单点维护。
-涉及配置、CLI、bootstrap、panel/minigame 注册时，精确集合巡检必须随源码保持一致。
-**候选条件：** 需要运行/视觉验证且已授权时才建隔离候选；记录实际执行的候选与身份。
+改配置、CLI、bootstrap、panel/minigame 注册，同步精确集合巡检。
+**候选条件：** 获授权且需要运行或目视验证才建候选，记录实跑身份。
 全流程无人值守 E2E 与后台/锁屏驱动使用 [cf7_harness 指南](../tools/cf7-agent/README.md#agent-harness-mcp)（仅限 `cf7_agent_*` 隔离槽）。
 `--bus-only` 只证明对应 headless bus 范围；测试 Movie/裸 Flash 不代签真实 Launcher 的 socket/trust。
 **native/发布条件：** source-ahead 可以暂不发布；只有部署闭包与授权命中才追加 [runtime](#runtime)。

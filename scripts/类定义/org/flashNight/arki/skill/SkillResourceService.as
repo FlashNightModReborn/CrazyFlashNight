@@ -87,7 +87,7 @@ class org.flashNight.arki.skill.SkillResourceService {
     }
     public static function quick(unit:Object, name:String, cost:Number, readItems:Object, previous:Object):Object {
         var result:Object = fixedCost(Number(unit.mp), cost, cost, "mp", previous);
-        if (name == "能量盾" && unit._name == _root.控制目标) result = combine(result, itemState("能量电池", false, readItems));
+        if ((name == "能量盾" || name == "新能量盾") && unit._name == _root.控制目标) result = combine(result, itemState("能量电池", false, readItems));
         return result;
     }
     public static function weapon(unit:Object, skill:Object, readItems:Object, previous:Object):Object {
@@ -114,7 +114,7 @@ class org.flashNight.arki.skill.SkillResourceService {
         if (skill.战技函数 != undefined && skill.战技函数 === _root.主动战技函数.长枪.调用射击发射其他弹药)
             result = combine(result, itemState(unit.其他消耗物品, true, readItems));
         // 通过技能路由调用能量盾的战技沿用相同材料门槛。
-        if (skill.名字 == "能量盾" && unit._name == _root.控制目标) result = combine(result, itemState("能量电池", false, readItems));
+        if ((skill.名字 == "能量盾" || skill.名字 == "新能量盾") && unit._name == _root.控制目标) result = combine(result, itemState("能量电池", false, readItems));
         return result;
     }
     /** Previous is a detached display DTO; live stock and notices are always reread. */

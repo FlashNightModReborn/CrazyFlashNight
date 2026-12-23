@@ -107,6 +107,7 @@ class org.flashNight.arki.hud.PlayerHudBuffProjection {
         if (id.indexOf("unified61:core") == 0) return "buff_set_unified61_assist";
         if (id.indexOf("unified61:buffer") == 0) return "buff_set_unified61_shield";
         if (id.indexOf("技能_能量盾抗性") == 0) return "buff_res_energy";
+        if (id.indexOf("技能_新能量盾抗性") == 0) return "buff_res_energy";
         if (id.indexOf("铁布衫") == 0) return "buff_def_armor";
         if (id.indexOf("兴奋剂") == 0) return "buff_speed_move";
         if (id.indexOf("霸体减伤") >= 0) return "buff_def_superarmor";

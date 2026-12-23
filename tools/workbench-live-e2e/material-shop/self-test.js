@@ -12,8 +12,8 @@ const Evidence = require("../lib/evidence-artifact");
 const ExternalToolchain = require("../lib/playwright-websocket-toolchain");
 const LauncherObservation = require("../lib/launcher-observation");
 const PngContract = require("../kshop/png-contract");
-const SharedAdapter = require("../npc/shared-adapter");
-const NpcProduction = require("../npc/production-closure");
+const SharedAdapter = require("../shop-shared/shared-adapter");
+const NpcProduction = require("../shop-shared/production-closure");
 const Accept = require("./accept-run");
 const AckControl = require("./ack-control");
 const Admission = require("./admission");
@@ -523,8 +523,8 @@ function main() {
         "tools/workbench-live-e2e/material-shop/common.js",
         "tools/workbench-live-e2e/lib/evidence-artifact.js",
         "tools/workbench-live-e2e/lib/clone-save-guard.js",
-        "tools/workbench-live-e2e/npc/production-closure.js",
-        "tools/workbench-live-e2e/npc/common.js",
+        "tools/workbench-live-e2e/shop-shared/production-closure.js",
+        "tools/workbench-live-e2e/shop-shared/common.js",
       ];
       relativeFiles.forEach((relativePath) => {
         const source = path.join(Common.CANONICAL_ROOT,
@@ -863,7 +863,7 @@ function main() {
         }
       });
     test("passive recorder has no node_modules resolver and requires explicit injection", () => {
-      const passive = fs.readFileSync(path.join(__dirname, "..", "npc",
+      const passive = fs.readFileSync(path.join(__dirname, "..", "shop-shared",
         "passive-recorder.js"), "utf8");
       assert(!passive.includes("node_modules/playwright-core"));
       assert(passive.includes("options.webSocketImplementation"));
@@ -1177,8 +1177,8 @@ function main() {
       Scope.SHARED_PRODUCER_ENTRYPOINTS.forEach((entry) =>
         assert(paths.has(entry.relativePath), entry.relativePath));
       assert(paths.has("tools/run-crafting-harness.js"));
-      assert(paths.has("tools/workbench-live-e2e/npc/production-closure.js"));
-      assert(paths.has("tools/workbench-live-e2e/npc/shared-adapter.js"));
+      assert(paths.has("tools/workbench-live-e2e/shop-shared/production-closure.js"));
+      assert(paths.has("tools/workbench-live-e2e/shop-shared/shared-adapter.js"));
       assert(descriptors.length > Scope.SHARED_PRODUCER_ENTRYPOINTS.length);
       const binding = Production.captureMaterializedSharedProducers(Common.CANONICAL_ROOT, first);
       Production.verifyMaterializedSharedProducers(binding, Common.CANONICAL_ROOT, first);
@@ -1209,7 +1209,7 @@ function main() {
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.copyFileSync(source, target);
         });
-        const dependency = "tools/workbench-live-e2e/npc/production-closure.js";
+        const dependency = "tools/workbench-live-e2e/shop-shared/production-closure.js";
         const head = childProcess.spawnSync("git", ["show", "HEAD:" + dependency], {
           cwd: Common.CANONICAL_ROOT, windowsHide: true, encoding: null,
           maxBuffer: 16 * 1024 * 1024,
@@ -2851,14 +2851,8 @@ function main() {
       assert.strictEqual(preserved.cloneAlreadyReleased, false);
     });
     test("A5 replays partial-start shutdown and clone-release gating behavior", () => {
-      const npcSelfTest = path.join(__dirname, "..", "npc", "self-test.js");
-      const script = [
-        "const suite=require(" + JSON.stringify(npcSelfTest) + ");",
-        "suite.run({quiet:true,filter:(t)=>/shared adapter retains exact ownership|partial-start|unbound partial start/.test(t.name)})",
-        ".then((r)=>process.stdout.write(JSON.stringify(r)))",
-        ".catch((e)=>{console.error(e.stack||String(e));process.exit(1);});",
-      ].join("");
-      const result = childProcess.spawnSync(process.execPath, ["-e", script], {
+      const lifecycleTest = path.join(__dirname, "..", "shop-shared", "test-lifecycle.js");
+      const result = childProcess.spawnSync(process.execPath, [lifecycleTest], {
         cwd: Common.CANONICAL_ROOT, encoding: "utf8", windowsHide: true,
         maxBuffer: 4 * 1024 * 1024,
       });
