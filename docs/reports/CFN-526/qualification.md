@@ -160,6 +160,8 @@ Hook 原函数恰好执行一次、卸载与故意吞 original 的负控都验�
 没有把构建、源码夹具、真实 VM 切片、浏览器和 Windows 玩家资格混成一个 PASS。
 Windows 商业授权/11 变体、真实 WebView2 窗口与 Host 输入、声卡/音量/暂停、中文字体/IME、实际崩溃重启、进程/GPU/PCM 归属和正式全量发布门见 native-handoff。
 
+PR 首轮原生运行时 CI 正确拒绝了未绑定的四个 portable harness 输入：`Directory.Packages.props`、`HostQualification.csproj`、`packages.lock.json`、`PlatformLog.cs`（均位于 `tools/swf2es-host-qualification/`）。随后将四个精确路径补入 `domains.policy.fixedFiles`；它们是资格测试输入，不参与正式 Launcher 产物。没有修改 classifier、原生 gate 或已部署 release consensus，也没有增加泛化排除规则。首次失败日志保留，追加提交后的 CI 状态另载于交付回执；GitHub Actions 的 Windows 结果仍不能代替真实 Steam、WebView2 交互和物理设备验收。
+
 ## 7. D1–D9 与 R0–R6 对照
 
 |合同/阶段|处置与证据|
