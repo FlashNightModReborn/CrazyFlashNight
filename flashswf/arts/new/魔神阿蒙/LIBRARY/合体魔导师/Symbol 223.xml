@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/Symbol 223" itemID="6b23d4db-00100020" lastModified="1798049444">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/Symbol 223" itemID="6b23d4db-00100020" lastModified="1798050878">
   <timeline>
-    <DOMTimeline name="Symbol 223" currentFrame="2">
+    <DOMTimeline name="Symbol 223" currentFrame="1">
       <layers>
         <DOMLayer name="Labels Layer" color="#F6BD67">
           <frames>
@@ -15,7 +15,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#C3449E">
+        <DOMLayer name="Script Layer" color="#C3449E" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -37,6 +37,15 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[// 出招第二帧立刻面向攻击目标，避免背对玩家开火
+var 转向目标 = _root.gameworld[_parent.攻击目标];
+if(转向目标 != undefined){
+   if(转向目标._x > _parent._x + 1){ _parent.方向改变("右"); }
+   else if(转向目标._x < _parent._x - 1){ _parent.方向改变("左"); }
+}
+]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
@@ -70,7 +79,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#E4931B" outline="true" current="true" isSelected="true" useOutlineView="true">
+        <DOMLayer name="Layer 3" color="#E4931B" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements/>
@@ -126,11 +135,29 @@ onClipEvent (enterFrame) {
 			var 距离X = 目标._x - 单发.shootX;
 			var 距离Y = 目标._y - 50 - 单发.shootY;
 			var 水平距离 = Math.abs(距离X);
-			单发.速度X = (距离X >= 0) ? 30 : -30;
-			单发.速度Y = (水平距离 < 1) ? ((距离Y >= 0) ? 30 : -30) : (30 * 距离Y / 水平距离);
-			单发.ZY比例 = 目标.Z轴坐标 / (目标._y - 50);
-			// 固定 30 速度下跑完水平距离的帧数，子弹元件按这个数到点自爆
-			单发.命中帧数 = Math.round(水平距离 / 30);
+			var ZY比例 = 目标.Z轴坐标 / (目标._y - 50);
+			var 平面距离 = Math.sqrt(距离X * 距离X + 距离Y * 距离Y);
+			var 方向X, 方向Y;
+			if (平面距离 < 1)
+			{
+				方向X = (距离X >= 0) ? 1 : -1;
+				方向Y = 0;
+				平面距离 = 1;
+			}
+			else
+			{
+				方向X = 距离X / 平面距离;
+				方向Y = 距离Y / 平面距离;
+			}
+			// 三维合速度归一化到 30：每帧纵深位移 = 速度Y × ZY比例
+			var 纵深系数 = 方向Y * ZY比例;
+			var 三维系数 = Math.sqrt(1 + 纵深系数 * 纵深系数);
+			var 速度缩放 = 30 / 三维系数;
+			单发.速度X = 方向X * 速度缩放;
+			单发.速度Y = 方向Y * 速度缩放;
+			单发.ZY比例 = ZY比例;
+			// 按实际三维速度算到达帧数，子弹元件按这个数到点自爆
+			单发.命中帧数 = Math.round(平面距离 * 三维系数 / 30);
 			if (单发.命中帧数 < 1)
 			{
 				单发.命中帧数 = 1;
