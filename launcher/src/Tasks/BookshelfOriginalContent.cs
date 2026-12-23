@@ -34,6 +34,10 @@ namespace CF7Launcher.Tasks
             "ruffle.js", "core.ruffle.8700c6b0144208de9d1b.js", "core.ruffle.99037c3e46986c91597b.js",
             "2ff4ebe4b64161970b9a.wasm", "a92f6442b0f55013a937.wasm"
         };
+        // Generated from the public CF1 only. Commercial SWFs and derived code never enter this set.
+        internal static readonly string[] Swf2esFiles = {
+            "backend.js", "codegen.wasm", "cf1-cn.mjs", "manifest.json", "LICENSES.txt"
+        };
         private sealed class Lease
         {
             public string Session, Instance, Token, Language, DocumentPath;
@@ -155,7 +159,7 @@ namespace CF7Launcher.Tasks
             lock (_gate) return !_disposed && _lease != null && Uri.TryCreate(url, UriKind.Absolute, out var uri)
                 && uri.Scheme == "https" && uri.Host == VirtualHost && uri.IsDefaultPort && uri.UserInfo == ""
                 && uri.Query == "" && uri.AbsolutePath == _lease.DocumentPath
-                && uri.Fragment == "#" + _lease.Session;
+                && (uri.Fragment == "#" + _lease.Session || uri.Fragment == "#" + _lease.Session + "/swf2es");
         }
 
         internal Resource Resolve(string url, string method)
@@ -184,6 +188,9 @@ namespace CF7Launcher.Tasks
                 if (path == session + "manifest.json")
                     return Bytes(Encoding.UTF8.GetBytes(new JObject { ["chapter"] = lease.Chapter, ["language"] = lease.Language,
                         ["swfFileName"] = "cf" + lease.Chapter + "-" + lease.Language + ".swf",
+                        ["movieSha256"] = MovieHashes[lease.Chapter + "-" + lease.Language],
+                        ["movieIdentityUrl"] = Origin + lease.DocumentPath.Replace("player.html", "cf" + lease.Chapter + "-" + lease.Language + ".swf"),
+                        ["backends"] = new JObject { ["ruffle"] = "current", ["swf2es"] = lease.Chapter == 1 ? "candidate" : "not_qualified" },
                         ["movieUrl"] = Origin + session + "movie.swf", ["baseUrl"] = Origin + session + "exes/" }
                         .ToString(Newtonsoft.Json.Formatting.None)), "application/json");
                 if (path == session + "movie.swf") return Bytes(lease.Movie, "application/x-shockwave-flash");
@@ -191,6 +198,10 @@ namespace CF7Launcher.Tasks
                     return Bytes(IdentityBytes(lease.Account), "text/plain; charset=utf-16le");
                 if (path.StartsWith("/ruffle/", StringComparison.Ordinal) && RuffleFiles.Contains(path.Substring(8)))
                     return FileResource("flashswf/_ruffle/" + path.Substring(8), path.EndsWith(".wasm") ? "application/wasm" : "text/javascript");
+                if (lease.Chapter == 1 && path.StartsWith("/swf2es/", StringComparison.Ordinal) && Swf2esFiles.Contains(path.Substring(8)))
+                    return FileResource("launcher/web/modules/bookshelf/original/swf2es/" + path.Substring(8),
+                        path.EndsWith(".wasm") ? "application/wasm" : path.EndsWith(".json") ? "application/json"
+                            : path.EndsWith(".txt") ? "text/plain" : "text/javascript");
                 return denied;
             }
         }

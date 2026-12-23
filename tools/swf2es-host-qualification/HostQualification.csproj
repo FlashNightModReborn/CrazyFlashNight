@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Microsoft.Web.WebView2" GeneratePathProperty="true" ExcludeAssets="compile;runtime;build;buildTransitive" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>$(PkgMicrosoft_Web_WebView2)/lib_manual/netcoreapp3.0/Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <!-- Link production authority and the original tests; do not transcribe policy. -->
+    <Compile Include="../../launcher/src/Tasks/BookshelfOriginalContent.cs" Link="Production/BookshelfOriginalContent.cs" />
+    <Compile Include="../../launcher/src/Config/SteamCollectionAccess.cs" Link="Production/SteamCollectionAccess.cs" />
+    <Compile Include="../../launcher/src/Config/SteamOwnershipCheck.cs" Link="Production/SteamOwnershipCheck.cs" />
+    <Compile Include="../../launcher/src/Config/DevelopmentCollectionAccess.cs" Link="Production/DevelopmentCollectionAccess.cs" />
+    <Compile Include="../../launcher/src/Guardian/BookshelfOriginalWebResources.cs" Link="Production/BookshelfOriginalWebResources.cs" />
+    <Compile Include="../../launcher/tests/Tasks/BookshelfOriginalContentTests.cs" Link="Tests/BookshelfOriginalContentTests.cs" />
+    <Compile Include="PlatformLog.cs" />
+    <None Include="../../launcher/tests/xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

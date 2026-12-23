@@ -6,7 +6,7 @@ var StageSwf = (function () {
     function prepare() {
         if (!idle && !leaving && document.body) idle = create(null,null,null,null);
     }
-    function create(parent, movie, volume, receive, shadow) {
+    function create(parent, movie, volume, receive, shadow, preview) {
         if (!parent && movie && idle) {
             var ready=idle;
             idle=null;
@@ -21,12 +21,13 @@ var StageSwf = (function () {
         frame.tabIndex = -1;
         frame.style.pointerEvents = 'none';
         frame.style.border = '0';
+        if (preview===true) frame.style.cssText += ';width:100%;height:100%;';
         if (!parent) frame.style.cssText += ';position:absolute;left:-1100px;width:1024px;height:576px;';
         var channel = new MessageChannel(), port = channel.port1;
         port.onmessage = function (e) { if (port) receive(e.data); };
         frame.onload = function () {
             frame.onload = null;
-            if (port) frame.contentWindow.postMessage(movie ? {movie:movie,volume:volume,shadow:shadow===true} : {event:'prepare'}, '*', [channel.port2]);
+            if (port) frame.contentWindow.postMessage(movie ? {movie:movie,volume:volume,shadow:shadow===true,preview:preview===true} : {event:'prepare'}, '*', [channel.port2]);
         };
         frame.src = 'https://cfn-assets.local/_swf2es/runner.html';
         (parent || document.body).appendChild(frame);

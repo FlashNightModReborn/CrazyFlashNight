@@ -37,6 +37,11 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(!string.IsNullOrEmpty(root) && File.Exists(Path.Combine(root, "AGENTS.md")));
             string requestedChapter = Environment.GetEnvironmentVariable("CF7_TEST_BOOKSHELF_CHAPTER") ?? "1";
             Assert.True(int.TryParse(requestedChapter, out int chapter) && chapter >= 1 && chapter <= 6);
+            string language = Environment.GetEnvironmentVariable("CF7_TEST_BOOKSHELF_LANGUAGE") ?? "cn";
+            string backend = Environment.GetEnvironmentVariable("CF7_TEST_BOOKSHELF_BACKEND") ?? "ruffle";
+            Assert.True((language == "cn" || language == "en") && (chapter != 1 || language == "cn"));
+            Assert.True(backend == "ruffle" || backend == "swf2es");
+            string expectedStates = backend == "swf2es" && chapter != 1 ? "error:backend_unqualified" : "playing,paused,playing,disposed";
             string profile = Path.Combine(Path.GetTempPath(), "cf7-bookshelf-webview-" + Guid.NewGuid().ToString("N"));
             var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             var thread = new Thread(() => {
@@ -66,8 +71,10 @@ namespace CF7Launcher.Tests.Guardian
                             "payload":{"v":1,"token":"bookshelf.fixture","chapter":1,"language":"cn"}}
                             """);
                         request["payload"]["chapter"] = chapter;
+                        request["payload"]["language"] = language;
                         var prepared = await content.ExecuteAsync(request);
                         Assert.True(prepared.Value<bool>("success"), prepared.ToString());
+                        string playerUrl = prepared.Value<string>("playerUrl") + (backend == "swf2es" ? "/swf2es" : "");
                         var environment = await FixedWebViewRuntime.CreateAsync(profile);
                         await view.EnsureCoreWebView2Async(environment);
                         FixedWebViewRuntime.ValidateCore(view.CoreWebView2);
@@ -90,16 +97,18 @@ namespace CF7Launcher.Tests.Guardian
                             string html = """
                                 <!doctype html><style>html,body,iframe{width:100%;height:100%;margin:0;border:0}</style>
                                 <iframe name="bookshelf-original" sandbox="allow-scripts allow-same-origin" allow="autoplay" src="
-                                """ + prepared.Value<string>("playerUrl") + """
+                                """ + playerUrl + """
                                 "></iframe><script>
-                                const frame=document.querySelector('iframe'),states=[];
+                                const frame=document.querySelector('iframe'),states=[],
+                                  session=new URL(frame.src).hash.slice(1).split('/')[0];
                                 addEventListener('message',e=>{
                                   if(e.source!==frame.contentWindow || e.origin!=='https://cf7-originals.local'
-                                    || e.data.channel!=='bookshelf-original.v1')return;
+                                    || e.data.channel!=='bookshelf-original.v1'||e.data.session!==session)return;
                                   states.push(e.data.state);
-                                  if(e.data.state==='error'){chrome.webview.postMessage('player_error');return;}
+                                  if(e.data.state==='error'){chrome.webview.postMessage('error:'+e.data.error);return;}
                                   if(states.length===1)frame.contentWindow.postMessage({...e.data,action:'pause'},e.origin);
                                   else if(states.length===2)frame.contentWindow.postMessage({...e.data,action:'play'},e.origin);
+                                  else if(states.length===3)frame.contentWindow.postMessage({...e.data,action:'dispose'},e.origin);
                                   else chrome.webview.postMessage(states.join(','));
                                 });</script>
                                 """;
@@ -110,14 +119,19 @@ namespace CF7Launcher.Tests.Guardian
                             try
                             {
                                 Assert.True(BookshelfOriginalContent.IsOverlaySource(e.Source));
-                                Assert.Equal("playing,paused,playing", e.TryGetWebMessageAsString());
+                                string actualStates = e.TryGetWebMessageAsString();
+                                if (expectedStates.StartsWith("error:", StringComparison.Ordinal)) Assert.Equal(expectedStates, actualStates);
+                                else Assert.Matches("^(playing|paused),paused,playing,disposed$", actualStates);
                                 var access = SteamCollectionAccess.CreateReader(root)();
                                 string report = new JObject { ["browserVersion"] = environment.BrowserVersionString,
                                     ["hostPath"] = Environment.ProcessPath, ["source"] = e.Source,
-                                    ["chapter"] = chapter, ["developmentContent"] = access.IsDevelopment,
-                                    ["states"] = "playing,paused,playing", ["collectionStatus"] = access.Ready ? "ready" : access.Error,
+                                    ["chapter"] = chapter, ["language"] = language, ["backend"] = backend, ["developmentContent"] = access.IsDevelopment,
+                                    ["states"] = actualStates, ["collectionStatus"] = access.Ready ? "ready" : access.Error,
+                                    ["playerQualified"] = false,
                                     ["scope"] = "isolated production WebView2 resource handler and original content access; fixture admission; no CF7 save/Steam-entry E2E" }.ToString();
                                 File.WriteAllText(Path.Combine(profile, "result.json"), report);
+                                string reportPath = Environment.GetEnvironmentVariable("CF7_TEST_BOOKSHELF_REPORT");
+                                if (!string.IsNullOrEmpty(reportPath)) File.WriteAllText(reportPath, report);
                                 completion.TrySetResult(report); form.Close();
                             }
                             catch (Exception error) { Fail(error); }
@@ -130,7 +144,7 @@ namespace CF7Launcher.Tests.Guardian
             });
             thread.SetApartmentState(ApartmentState.STA); thread.Start();
             string evidence = await completion.Task.WaitAsync(TimeSpan.FromSeconds(55));
-            Assert.Contains("playing,paused,playing", evidence);
+            Assert.Contains(expectedStates.StartsWith("error:", StringComparison.Ordinal) ? expectedStates : "disposed", evidence);
             Assert.True(thread.Join(5000), "Isolated WebView2 thread must close");
             Console.WriteLine("Bookshelf isolated WebView2: " + evidence);
             Console.WriteLine("Bookshelf isolated WebView2 evidence: " + Path.Combine(profile, "result.json"));

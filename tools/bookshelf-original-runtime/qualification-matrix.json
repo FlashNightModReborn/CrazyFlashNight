@@ -1,0 +1,228 @@
+{
+  "schema": "cfn526.bookshelf-variants.v1",
+  "frozenMain": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+  "candidateVersion": "0.1.66",
+  "scope": "Content support is distinct from playable qualification. No commercial payload or derived module was accessed in cloud.",
+  "rows": [
+    {
+      "variant": "1-cn",
+      "movieSha256": "aa1cb17a60b9efaffe8e969bb33d77342657728af0203f8bb0b5fcf07b145a00",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "PUBLIC_CF1_WRAPPER_CONTROLS_ONLY",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": true,
+        "candidateDecision": "CONDITIONAL_PUBLIC_AOT",
+        "cloud": "PUBLIC_CF1_TUTORIAL_MOVEMENT_AND_LIFECYCLE_NOT_FULL_PLAY",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_APPLICABLE_ORIGINAL_CF1_NO_PROGRESS_SAVE; SYNTHETIC_ADAPTER_ONLY",
+        "privateAotEntry": "private-aot.mjs --variant=1-cn --out=<outside-repo-and-install>"
+      }
+    },
+    {
+      "variant": "2-cn",
+      "movieSha256": "c3ff79788acaa84454211b2a4617d72854f7d47113c177d8cc681c648835f026",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=2-cn --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "2-en",
+      "movieSha256": "031123f433e89590a5de88ff8df6f4b0dbe04cea0f582e6fba762ee11e7639ee",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=2-en --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "3-cn",
+      "movieSha256": "fc387f7786f5470867581b80a9ca2377ac41757aa53daa92b2cc69a0ef196119",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=3-cn --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "3-en",
+      "movieSha256": "0fdd6beffd01a98fdedc81d146fa71b1fcd40ca2f8dfb60c88f59ca32f32147d",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=3-en --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "4-cn",
+      "movieSha256": "88bfe0f3931547a051f6f8b6711c9c552a30a9303cb5dc89cf0716054d165b02",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=4-cn --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "4-en",
+      "movieSha256": "e6693ecb7af2b759a4bd695f4905f0288b40124499de53f94ba997aef46c1362",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=4-en --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "5-cn",
+      "movieSha256": "f36eaed723b45cbffbf2d6a769aae218dc524b45605374d5ed622cb89647da77",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=5-cn --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "5-en",
+      "movieSha256": "40d15725719c1fda4cc6c54ebfd968b289dba604dbb34e34b7e8eeb753fd6c00",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=5-en --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "6-cn",
+      "movieSha256": "b52af10e2dda43332e0b2ffb9549d2fad474f298b9f6c67d848ffc33ff589b01",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=6-cn --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    },
+    {
+      "variant": "6-en",
+      "movieSha256": "eb9555a8f634b2e212a4aac0371bb0529ead4b270aa75693161e75250fe39f47",
+      "ruffle": {
+        "default": true,
+        "existingProductionConsumer": "SUPPORTED",
+        "thisRunCloud": "NOT_RUN_COMMERCIAL_ASSETS",
+        "thisRunWindows": "NOT_RUN"
+      },
+      "swf2es": {
+        "selectable": true,
+        "productionAdmitted": false,
+        "candidateDecision": "NO_GO_COMMERCIAL_RUNTIME_CONNECTION",
+        "cloud": "BLOCKED_LOCAL_LICENSED_ASSETS",
+        "windows": "NOT_RUN",
+        "fullPlayerQualified": false,
+        "saveQualified": "NOT_RUN",
+        "privateAotEntry": "private-aot.mjs --variant=6-en --out=<outside-repo-and-install> --collection-root=<existing-local-install> --ack-local-license"
+      }
+    }
+  ]
+}

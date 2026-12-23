@@ -1,0 +1,53 @@
+{
+  "schema": "cf7.bookshelf.swf2es.v1",
+  "version": "0.1.66",
+  "qualification": "candidate-not-player-certified",
+  "movieSha256": "aa1cb17a60b9efaffe8e969bb33d77342657728af0203f8bb0b5fcf07b145a00",
+  "moduleKey": "c11e670145a2281452eb2aac8ea8ebfbd3493c29223b5ab37e32493703b2f00b",
+  "actionBlocks": 195,
+  "inputs": [
+    {
+      "path": "package.json",
+      "sha256": "d713a7fb1c6a16171bb208536f060450d6a0df80dad05dd63f0fcd0eac4ce4c3"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "89b54ce25f0cfdceb22e670a8c5e964d81e9954060f2dcc8a4dc7c1f03852b2d"
+    },
+    {
+      "path": "build.mjs",
+      "sha256": "775656bf3e1bef4ef12a1c39b9dc66d0f0c676263875446c9502beafb75d8839"
+    },
+    {
+      "path": "backend.js",
+      "sha256": "cc2450839bc9167409ef7e7864a326fe73ae4be3c23114474f90385711b34999"
+    },
+    {
+      "path": "audio-owner.js",
+      "sha256": "a8f164642a902c893f1f4957832c06ea3812dc802904554d63090803e96401cf"
+    }
+  ],
+  "storageSourceSha256": "649610fa62266091a1933ce44249cd5cbff0ff3af538e902069a534cc8cc2f85",
+  "files": [
+    {
+      "path": "backend.js",
+      "bytes": 2708103,
+      "sha256": "a0cd7589f4ec2ab71332f14547e2871e870f761f069f6aac41b890d6390efda6"
+    },
+    {
+      "path": "codegen.wasm",
+      "bytes": 607035,
+      "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+    },
+    {
+      "path": "cf1-cn.mjs",
+      "bytes": 98976,
+      "sha256": "aae62166885d520bbe8d2985ca6dedad1298d4c337b6c40a66a7c178f311d948"
+    },
+    {
+      "path": "LICENSES.txt",
+      "bytes": 159706,
+      "sha256": "baa097d996cd69ccf12432d64009aad76694ba0212643a21f971f18834f6574e"
+    }
+  ]
+}

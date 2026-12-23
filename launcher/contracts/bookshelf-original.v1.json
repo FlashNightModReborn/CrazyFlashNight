@@ -17,7 +17,8 @@
     "development": "existing SteamOwnershipCheck.IsDevRepository exemption; installed local collection; no Steam client, user identity or DLC grants",
     "ordinaryInstall": "authenticated Steam user, collection ownership and installation; no local-file fallback"
   },
-  "storage": "stable Steam account or separate development repository digest / chapter / language document path plus data.swfFileName; transient session URL only for content requests",
+  "storage": "stable Steam account or separate development repository digest / chapter / language document path; preserve Ruffle legacy key unchanged; swf2es has explicit backend namespace and synchronous browser provider with failure latch; transient session URL only for content requests; browser acceptance does not assert physical disk durability",
+  "backends": {"default":"ruffle","optional":"swf2es","selection":"iframe fragment; no Host command or prepare/release payload expansion","swf2esQualification":"CF1 Chinese candidate only; CF2-CF6 not qualified; never silently switch engine or share saves"},
   "cf7Persistence": false,
   "cf7Rewards": false,
   "commercialAssetRedistribution": false

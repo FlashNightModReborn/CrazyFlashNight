@@ -1,11 +1,15 @@
 {
   "name": "cf7-stage-motion",
   "private": true,
-  "scripts": { "build": "node build.mjs && node verify.mjs --write" },
-  "dependencies": {
-    "@swf2es/player": "0.1.63",
-    "@swf2es/codegen": "0.1.63",
-    "@swf2es/format": "0.1.63"
+  "scripts": {
+    "build": "node build.mjs && node verify.mjs --write"
   },
-  "devDependencies": { "esbuild": "0.25.12" }
+  "dependencies": {
+    "@swf2es/codegen": "0.1.66",
+    "@swf2es/format": "0.1.66",
+    "@swf2es/player": "0.1.66"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
 }

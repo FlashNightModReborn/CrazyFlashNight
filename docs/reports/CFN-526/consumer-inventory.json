@@ -1,0 +1,341 @@
+{
+  "schema": "cf7.swf2es.consumer-inventory.v1",
+  "asOf": "2026-12-23",
+  "frozenMain": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+  "stage": {
+    "manifest": {
+      "path": "tools/stage-motion/runtime-manifest.json",
+      "bytes": 6771,
+      "sha256": "9b65411226ab4a1a912a63649567a6cfcad10cae79bedf9bbefbdb733a4eea96"
+    },
+    "assets": [
+      {
+        "path": "_swf2es/LICENSES.txt",
+        "bytes": 91173,
+        "sha256": "e768c45c6f833169f461d6469e12130f4553b03462d66ca6b0ff8d051e26ca75"
+      },
+      {
+        "path": "_swf2es/codegen.wasm",
+        "bytes": 607035,
+        "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+      },
+      {
+        "path": "_swf2es/runner.html",
+        "bytes": 495,
+        "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+      },
+      {
+        "path": "_swf2es/runner.js",
+        "bytes": 3178742,
+        "sha256": "b46991ae58c8ca5082eb906782558557b111e07d9aaae82b47e33d5c5437a06d"
+      },
+      {
+        "path": "movies/movie_avp_1_14.swf",
+        "bytes": 161394,
+        "sha256": "e46dea3475e1f195abe51c4eb421f137852e65bece547bf24aab200f5ddfad93"
+      },
+      {
+        "path": "movies/movie_avp_1_3.swf",
+        "bytes": 83856,
+        "sha256": "8d7b39980c588f06104fb017ae6da60e092b53c418fb167c22cf731bca47f2f5"
+      },
+      {
+        "path": "movies/movie_avp_1_5.swf",
+        "bytes": 199385,
+        "sha256": "a09c50f3693faeb31c2ca23ac00c60c2ed7f58c3ba37c2cc6d2a677673619b49"
+      },
+      {
+        "path": "movies/movie_avp_1_7.swf",
+        "bytes": 190814,
+        "sha256": "f264c656320dabd87e5251c551759084e90dbb4fd4fc8f0783c3dda5c4f239c8"
+      },
+      {
+        "path": "movies/movie_gk_11_4.swf",
+        "bytes": 51275,
+        "sha256": "f59c49e26b47f2019307fc94fd3ec90d9c2438013fd5f74f51f5a2ce3ed42851"
+      },
+      {
+        "path": "movies/movie_gk_15_5.swf",
+        "bytes": 55552,
+        "sha256": "a3e3409b2e665eb2123b26edc1fc654626fda89a87a1fc1885164dfd3c687315"
+      },
+      {
+        "path": "movies/movie_gk_17_1.swf",
+        "bytes": 43897,
+        "sha256": "81a43da75f09397dd2a009c5daecaf7413322fbb52f7e70fb1f94b88a47dfdc6"
+      },
+      {
+        "path": "movies/movie_gk_1_1.swf",
+        "bytes": 48234,
+        "sha256": "e0f882ef8c34598d449daa3fa5afb2101702d4bbe9ab094572413a44e6d4dedc"
+      },
+      {
+        "path": "movies/movie_gk_21_4.swf",
+        "bytes": 50408,
+        "sha256": "2e417d4dabaabb93610772898ba52503f0a2a74c473f82ac85ce2dce9bee1db6"
+      },
+      {
+        "path": "movies/movie_gk_21_5.swf",
+        "bytes": 45134,
+        "sha256": "206a3455572269a4b5d464b35d12126542befb632bb059f2b1df73a87007ebfb"
+      },
+      {
+        "path": "movies/movie_gk_22_5.swf",
+        "bytes": 49650,
+        "sha256": "ec6458f3ae1317a54ec8673616b3d8a8701b595491b11d8fc47ceddd38c89eff"
+      },
+      {
+        "path": "movies/movie_gk_24_1.swf",
+        "bytes": 50514,
+        "sha256": "8fd47e9425c9b1632975dbf20eb3acef08f29e8b1225e49ff6a71358af7b09eb"
+      },
+      {
+        "path": "movies/movie_gk_8_2.swf",
+        "bytes": 50712,
+        "sha256": "2113a84f3d7b9d990f4b9b77d79dbe82de794fa6b9dc82c20cee990b438c5a73"
+      },
+      {
+        "path": "movies/movie_gk_9_4.swf",
+        "bytes": 40103,
+        "sha256": "595bfba5d53ce484da3079c7d3aee0b72982620ef5641baeb64dfa401e8269b2"
+      },
+      {
+        "path": "movies/故障转场.swf",
+        "bytes": 147271,
+        "sha256": "6fcceef08c8a4015a778a74749e2981272676f618acc4cadb2569f05bc76cfa8"
+      },
+      {
+        "path": "movies/电子战过场.swf",
+        "bytes": 58362,
+        "sha256": "d5516d2f3df459607e8567180e5f6f76bc7a83a3b26e1900d29a6358a6b45a67"
+      },
+      {
+        "path": "movies/前线基地过场动画_AS3.swf",
+        "bytes": 997485,
+        "sha256": "beca053f0dfee02c8bdf7a642f985cb901fe47da1284d33b4be0b53ac7533ca0"
+      }
+    ],
+    "dependencies": [
+      {
+        "name": "@swf2es/codegen",
+        "version": "0.1.66",
+        "integrity": "sha512-JxH08eaPlHqEaiutpk4OK9j2Q650SjZefZAdU5rvbJUQYjB/wVJNDhNgvtPk4dR2FNoKUh/88u3pLXECa3euMw==",
+        "license": "Apache-2.0 AND (Apache-2.0 OR MIT) AND MIT AND BSD-3-Clause"
+      },
+      {
+        "name": "@swf2es/context3d",
+        "version": "0.1.66",
+        "integrity": "sha512-knQ7g3k+dp/hi07MxejnjDWX47LRVGesvm6hSqclUSciYBrlsOdci6ZRnFatvAye+GG9zyHsjP0OvRISCBQgsA==",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "@swf2es/format",
+        "version": "0.1.66",
+        "integrity": "sha512-eYdpGHCcS96w8zhxXTU++0KM9v8SvAzZX91q2VnVS1g3FjhpXW7Rij/3vR9eTyOZtoZhqn2eIWMjdnGXyxAVQg==",
+        "license": "Apache-2.0 AND (Apache-2.0 OR MIT)"
+      },
+      {
+        "name": "@swf2es/native",
+        "version": "0.1.66",
+        "integrity": "sha512-A25JcqMCmsYMJt4hWYJDR/Ot0YC8nUcq7r0fWY2Gx6TtqYrQRmFEq2mBZ1Sq1pkM9bm97zcGiFYfhApjmhvhmg==",
+        "license": "Apache-2.0 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT AND W3C-20150513"
+      },
+      {
+        "name": "@swf2es/player",
+        "version": "0.1.66",
+        "integrity": "sha512-xV5oJbNu6nrZ835Y3sonhMk0Ogrs5ddKwnkkvoeLu/AeqzYeDYzG2GP/s13gVokHRUDLNjLG4KilXx+sWwgt1w==",
+        "license": "Apache-2.0 AND (Apache-2.0 OR MIT) AND W3C-20150513"
+      },
+      {
+        "name": "@swf2es/render",
+        "version": "0.1.66",
+        "integrity": "sha512-3Bo9uXQdOhZsZNM8f+x6AnX/MfaQjhbPmKOL91KP844JVQzojElE977/+ISUm7CZRHL3myvEay/+HDXdSSMQrA==",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "@swf2es/runtime",
+        "version": "0.1.66",
+        "integrity": "sha512-Ta5ti1b6O6SPgkg9SjteYYIjgnsrmWtCRwUSEtnFaV7O2dRX/uIbpwp8VTOyfJAa7QdfGJ/IE+e9Lgt+MjiddQ==",
+        "license": "Apache-2.0 AND MPL-2.0 AND (Apache-2.0 OR MIT)"
+      }
+    ],
+    "productionBackend": "JIT; existing CSP and Host authority"
+  },
+  "bookshelf": {
+    "manifest": {
+      "path": "launcher/web/modules/bookshelf/original/swf2es/manifest.json",
+      "bytes": 1661,
+      "sha256": "d986de223b9119185f4632c49cc6cd7c6dbfe537a2d77d120c00eadbaaccd94f"
+    },
+    "publicSource": {
+      "path": "flashswf/originals/crazy-flasher-1.swf",
+      "bytes": 935674,
+      "sha256": "aa1cb17a60b9efaffe8e969bb33d77342657728af0203f8bb0b5fcf07b145a00"
+    },
+    "generatedFiles": [
+      {
+        "path": "launcher/web/modules/bookshelf/original/swf2es/backend.js",
+        "bytes": 2708103,
+        "sha256": "a0cd7589f4ec2ab71332f14547e2871e870f761f069f6aac41b890d6390efda6"
+      },
+      {
+        "path": "launcher/web/modules/bookshelf/original/swf2es/codegen.wasm",
+        "bytes": 607035,
+        "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+      },
+      {
+        "path": "launcher/web/modules/bookshelf/original/swf2es/cf1-cn.mjs",
+        "bytes": 98976,
+        "sha256": "aae62166885d520bbe8d2985ca6dedad1298d4c337b6c40a66a7c178f311d948"
+      },
+      {
+        "path": "launcher/web/modules/bookshelf/original/swf2es/LICENSES.txt",
+        "bytes": 159706,
+        "sha256": "baa097d996cd69ccf12432d64009aad76694ba0212643a21f971f18834f6574e"
+      }
+    ],
+    "variants": [
+      {
+        "variant": "1-cn",
+        "sha256": "aa1cb17a60b9efaffe8e969bb33d77342657728af0203f8bb0b5fcf07b145a00",
+        "cloudAssetPresent": true,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "CF1 candidate; tutorial/input slice only"
+      },
+      {
+        "variant": "2-cn",
+        "sha256": "c3ff79788acaa84454211b2a4617d72854f7d47113c177d8cc681c648835f026",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "2-en",
+        "sha256": "031123f433e89590a5de88ff8df6f4b0dbe04cea0f582e6fba762ee11e7639ee",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "3-cn",
+        "sha256": "fc387f7786f5470867581b80a9ca2377ac41757aa53daa92b2cc69a0ef196119",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "3-en",
+        "sha256": "0fdd6beffd01a98fdedc81d146fa71b1fcd40ca2f8dfb60c88f59ca32f32147d",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "4-cn",
+        "sha256": "88bfe0f3931547a051f6f8b6711c9c552a30a9303cb5dc89cf0716054d165b02",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "4-en",
+        "sha256": "e6693ecb7af2b759a4bd695f4905f0288b40124499de53f94ba997aef46c1362",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "5-cn",
+        "sha256": "f36eaed723b45cbffbf2d6a769aae218dc524b45605374d5ed622cb89647da77",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "5-en",
+        "sha256": "40d15725719c1fda4cc6c54ebfd968b289dba604dbb34e34b7e8eeb753fd6c00",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "6-cn",
+        "sha256": "b52af10e2dda43332e0b2ffb9549d2fad474f298b9f6c67d848ffc33ff589b01",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      },
+      {
+        "variant": "6-en",
+        "sha256": "eb9555a8f634b2e212a4aac0371bb0529ead4b270aa75693161e75250fe39f47",
+        "cloudAssetPresent": false,
+        "ruffle": "existing path; full local certification NOT RUN",
+        "swf2es": "not_qualified; production resource denied; commercial AOT local only"
+      }
+    ],
+    "hostCommands": [
+      "prepare",
+      "release"
+    ],
+    "overlayCspChanged": false,
+    "originalCspChanged": false,
+    "commercialRedistribution": false,
+    "generatedClosureBytes": 3575481
+  },
+  "ruffle": {
+    "version": "0.3.0",
+    "files": [
+      {
+        "path": "flashswf/_ruffle/ruffle.js",
+        "bytes": 460624,
+        "sha256": "e68c8f5941785ed647799ecc1df8b114c059e23b3ee0997c0c4e2dde43ab747c"
+      },
+      {
+        "path": "flashswf/_ruffle/core.ruffle.8700c6b0144208de9d1b.js",
+        "bytes": 103030,
+        "sha256": "1cf189002c2db235e3db7635791a6676e44d034b82ca9fb970b552be74a484ad"
+      },
+      {
+        "path": "flashswf/_ruffle/core.ruffle.99037c3e46986c91597b.js",
+        "bytes": 110366,
+        "sha256": "c3f1c31f440bc622cc06ba84d47fb183b3918e141daf43ed03ff3388cfc05046"
+      },
+      {
+        "path": "flashswf/_ruffle/2ff4ebe4b64161970b9a.wasm",
+        "bytes": 14149118,
+        "sha256": "c39058ad99291411aed18895be5cfba8c8569c29300a0c88633da8830fd8be3b"
+      },
+      {
+        "path": "flashswf/_ruffle/a92f6442b0f55013a937.wasm",
+        "bytes": 13139639,
+        "sha256": "b48092eb2030669e2a1e94455c80310561216e91e7934e6e3b1d6ad4c1b5d3c2"
+      }
+    ],
+    "licenses": [
+      {
+        "path": "flashswf/_ruffle/LICENSE_APACHE",
+        "bytes": 9723,
+        "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+      },
+      {
+        "path": "flashswf/_ruffle/LICENSE_MIT",
+        "bytes": 1097,
+        "sha256": "4de9338a7879c68e911742a7d691f0797ff1ef8d8a6fb978b0c711e258fe959c"
+      }
+    ]
+  },
+  "mainRuntime": {
+    "backend": "FP20 unchanged",
+    "phase497TwoStarted": false
+  },
+  "release": {
+    "runtimeConsensusChanged": false,
+    "stageFixedWhiteList": 4,
+    "stageAdmittedAssets": 21,
+    "postcopyVerifier": "tools/cf7-packer/scripts/swf2es-byte-contracts.mjs",
+    "gates": [
+      "stage-motion-assets",
+      "bookshelf-original-runtime-assets"
+    ]
+  }
+}

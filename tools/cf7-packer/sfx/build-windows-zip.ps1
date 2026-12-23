@@ -36,6 +36,8 @@ $producerPaths = @(
     'tools/cf7-packer/scripts/audit-runtime-closure.mjs',
     'tools/cf7-packer/scripts/release-selection.mjs',
     'tools/cf7-packer/scripts/release-byte-contracts.mjs',
+    'tools/cf7-packer/scripts/swf2es-byte-contracts.mjs',
+    'tools/stage-motion/runtime-manifest.json',
     'tools/cf7-packer/scripts/snapshot-asloader.ps1',
     'tools/cf7-packer/sfx/build-windows-zip.ps1', 'tools/cf7-packer/sfx/install.ps1',
     'tools/cf7-packer/sfx/DailyWindow.cs',
