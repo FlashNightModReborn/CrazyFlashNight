@@ -235,12 +235,13 @@ function run({candidateOnly=false}={}){
    check(f.fire(a),'post-reload and post-pause emission resumes');
    equal([f.shots.length,a.item.value.shot],[2,4],'exactly one new paid ray');
  });
- test('XL2 ray preserves standard 100ms cadence, bounded 2-round payment and per-equipment voice',()=>{
+ test('XL2 ray quotes half the pulse interval through standard cadence, bounded 2-round payment and per-equipment voice',()=>{
    const f=fixture(),a=f.actor({ray:true});
    for(let i=0;i<=30;i++){f.fire(a);if(i<30)f.tick();}
-   const expected=Array.from({length:11},(_,i)=>i*3);
+   const expected=Array.from({length:21},(_,i)=>Math.ceil(i*1.5));
    equal(f.shots.map(s=>s.frame),expected,'cumulative fractional effective-frame cadence');
-   equal(a.item.value.shot,22,'max two rounds per successful death ray');
+   equal(a.item.value.shot,42,'max two rounds per successful death ray');
+   check(f.shots.every((s,i)=>s.prop.发射间隔毫秒===50 && s.prop.发射计划帧数===(i%2?1:2)),'50ms mean period, one receipt per 2/1 step');
    check(f.shots.every(s=>s.prop.子弹种类==='XL2死亡激光射线'&&s.prop.子弹威力===400&&s.prop.霰弹值===1
      &&s.prop.子弹散射度===0&&s.prop.声音===''&&s.prop._rayVisualShot?.source>0),'production FireEvent/Bridge sees ray payload');
    equal([a.u.长枪属性.interval,a.man.射击速度,a.props.子弹种类,a.props.子弹威力],[100,100,'XL2慢光脉冲弹',100],'base cadence and template intact');
@@ -250,12 +251,32 @@ function run({candidateOnly=false}={}){
    f.tick(2);const before=f.sounds.length;check(!f.fire(a),'empty chamber denies');equal(f.sounds.length,before,'empty chamber has no voice');
    const b=f.actor({ray:true});check(f.fire(b),'second actor independent');equal(f.sounds.at(-1).id,'Laser_DeathRay_Start.wav','each equipment starts its own voice');
  });
+ test('Q changes only the next valid payload, preserving spent time, slot ownership and exact debit',()=>{
+   const f=fixture(),a=f.actor();
+   check(f.fire(a),'initial pulse'); f.setPressed(true); f.tick();
+   check(a.item.value.xl2DeathRayMode&&!f.fire(a),'Q cannot erase the previous 100ms cooldown');
+   f.setPressed(false);f.tick();check(!f.fire(a),'still inside the pulse window');
+   f.tick(); f.setCreated(false); check(!f.fire(a),'failed ray creation');
+   equal([a.item.value.shot,f.sounds.length],[1,0],'no debit or sound on rejection');
+   f.setCreated(true); check(f.fire(a),'same-frame retry commits one beam');
+   f.tick();check(!f.fire(a),'ray does not fire early');f.tick();check(f.fire(a),'second ray');
+   f.setPressed(true);f.tick();check(!a.item.value.xl2DeathRayMode&&f.fire(a),'return to pulse at the prior ray deadline');
+   f.tick(2);check(!f.fire(a),'pulse 100ms deadline remains in force');
+   f.tick(); check(f.fire(a),'pulse deadline reached');
+   equal(f.shots.map(q=>[q.frame,q.prop.发射间隔毫秒]),[[0,100],[3,50],[5,50],[6,100],[9,100]],'no mode interval leakage');
+   equal(a.item.value.shot,7,'pulse-2xray-2xpulse actual receipt sum');
+   const other=fixture(),b=other.actor({ray:true});b.ref.rayIntervalScale=.75;
+   check(other.fire(b),'alternate mode multiplier accepted');
+   equal(other.shots[0].prop.发射间隔毫秒,75,'custom multiplier can evolve');
+   other.c.Sam4Xl2Controller.dispose(b.ref);
+   check(!b.u.__gunShotBindings[b.slot],'slot registration retired');
+ });
  test('base XL2 cannot gain upgraded ray mode and non-XL2 payload keeps the normal shot path',()=>{
    const f=fixture(),base=f.actor({hasRay:false,ray:true});f.setPressed(true);f.tick();
    check(f.fire(base),'base variant still fires');equal(f.shots[0].prop.子弹种类,'XL2慢光脉冲弹','stored upgrade mode cannot grant ray capability');
-   equal(base.item.value.shot,1,'base variant retains one-round cost');equal(f.sounds.length,0,'base variant has no ray voice');
+   equal(f.shots[0].prop.发射间隔毫秒,100,'base variant keeps its own cadence');equal(base.item.value.shot,1,'base variant retains one-round cost');equal(f.sounds.length,0,'base variant has no ray voice');
    const other=f.actor({ray:true});other.props.子弹种类='普通子弹';f.setPressed(false);f.tick();check(f.fire(other),'other payload remains fireable');
-   equal([f.shots.at(-1).prop.子弹种类,other.item.value.shot,other.ref.heat,other.ref.projectedMuzzle],['普通子弹',1,0,null],'non-XL2 payload has no XL2 heat, offset or extra cost');
+   equal(f.shots.at(-1).prop.发射间隔毫秒,100,'non-XL2 bullet has no ray interval');equal([f.shots.at(-1).prop.子弹种类,other.item.value.shot,other.ref.heat,other.ref.projectedMuzzle],['普通子弹',1,0,null],'non-XL2 payload has no XL2 heat, offset or extra cost');
  });
  test('XL2 transforms both directions/three aim directions and preserves moving spread/dual timeline ownership',()=>{
    const f=fixture();
@@ -383,7 +404,7 @@ function run({candidateOnly=false}={}){
    near(f.c.Sam4DeathRayVisual.state.pool[0].len,900,'BQP final pierce tail reaches frozen full length');
    check(f.c.BulletQueueProcessor._raySettleProbe===null,'no settlement short-circuit');pipeline.record();
  });
- test('actual BQP interleaved 10Hz rays retain old-shot far segments and legal late segments reacquire visuals',()=>{
+ test('actual BQP interleaved 20Hz rays retain old-shot far segments and legal late segments reacquire visuals',()=>{
    const f=fixture(),pipeline=installRayPipeline(f),a=f.actor({ray:true});
    for(const x of [400,500,600,700,800,900])pipeline.target(x);
    for(let i=0;i<6;i++){f.fire(a);pipeline.step();if(i<5)f.tick();}
@@ -402,9 +423,12 @@ function run({candidateOnly=false}={}){
  test('XL2 does not take interval authority from existing equipment or haste cadence',()=>{
    const f=fixture(),a=f.actor({ray:true});a.u.长枪属性.interval=75;a.man.射击速度=75;
    for(let i=0;i<=18;i++){f.fire(a,75);if(i<18)f.tick();}
-   equal(f.shots.map(s=>s.frame),[0,3,5,7,9,12,14,16,18],'75ms standard cumulative cadence survives ray mode');
-   equal(a.item.value.shot,18,'altered base cadence still has one two-round transaction per accepted ray');
-   check(a.ref.intervalProvider===undefined,'no XL2-specific rate provider or pending-interval stamp');
+   equal(f.shots.map(s=>s.frame),Array.from({length:17},(_,i)=>Math.ceil(i*1.125)),'75ms base retains its haste, 37.5ms ray period');
+   equal(a.item.value.shot,34,'altered base cadence still has one two-round transaction per accepted ray');
+   check(f.shots.every(q=>q.prop.发射间隔毫秒===37.5),'posted interval follows modified base');
+   const g=fixture(),p=g.actor({ray:false});p.u.长枪属性.interval=75;p.man.射击速度=75;
+   for(let i=0;i<=18;i++){g.fire(p,75);if(i<18)g.tick();}
+   equal(g.shots.map(s=>s.frame),[0,3,5,7,9,12,14,16,18],'75ms pulse unchanged by ray support');
  });
  test('beam aggregation separates distinct same-frame attacks and ages old far endpoints',()=>{
    const f=fixture(),a=f.actor({ray:true});f.beam(a,500,0);f.beam(a,500,0);
@@ -429,12 +453,12 @@ function run({candidateOnly=false}={}){
    const f=fixture(),pipeline=installRayPipeline(f),a=f.actor({ray:true});a.u.standardShotMoving=true;a.u.状态='长枪行走';
    for(const x of [400,600,800])pipeline.target(x);
    for(let i=0;i<10;i++){a.u._x=i*4;f.fire(a);pipeline.step();if(i<9)f.tick();}
-   equal(pipeline.bullets.length,4,'actual standard cadence emits four moving-origin rays');
-   equal(f.c.Sam4DeathRayVisual.getStats().active,4,'moving origins do not share the standing channel');
+   equal(pipeline.bullets.length,7,'50ms cadence emits seven rays in frames 0..9');
+   equal(f.c.Sam4DeathRayVisual.getStats().active,7,'moving origins do not share the standing channel');
    const xs=Array.from(f.c.Sam4DeathRayVisual.state.pool,rec=>rec.sx);
-   equal(new Set(xs).size,4,'each moving origin remains distinct');
+   equal(new Set(xs).size,7,'each moving origin remains distinct');
    for(let i=0;i<4;i++){f.tick();pipeline.step();}
-   check(pipeline.targets.every(t=>t.hits===4&&t.hp===98400),'each real target takes four settlements, independent of visual records');
+   check(pipeline.targets.every(t=>t.hits===7&&t.hp===97200),'each real target takes seven settlements, independent of visual records');
    const g=fixture(),late=installRayPipeline(g),b=g.actor({ray:true});late.target(400);late.target(800);
    g.fire(b);late.step();const shot=late.bullets[0],oldGeneration=shot.sam4RayShot.visualGeneration;
    g.tick(12);g.beam(b,0,500);const reused=g.c.Sam4DeathRayVisual.state.pool[0];
@@ -512,7 +536,7 @@ function run({candidateOnly=false}={}){
    pipeline.record();for(const old of [f,g])for(const source of old.rt.sources)sourceEvidence.set(BASE+':'+source.path,{...source,sourceRef:BASE});
    observations.push({test:'numeric adjudication',baseIntervalMs:100,formalBaselineRounds:3,patchedBaselineRounds:2,
      oldPatchStampMs:50,patchedActualFrames:[0,3,6],candidate:'no private interval provider; existing equipment/haste cadence, max two rounds',
-     rejected:'activating the ineffective 50ms stamp would introduce a balance change outside this order'});
+     authorizedChange:'R8 death ray applies half the current pulse interval through the standard cadence transaction'});
  });
  if(!candidateOnly)test('frozen baseline reproduces lost alternation/paused heat and invisible ray configuration',()=>{
    const f=fixture({sourceRef:BASE}),a=f.actor();check(f.fire(a),'baseline first pulse');f.tick(3);check(f.fire(a),'baseline second pulse');

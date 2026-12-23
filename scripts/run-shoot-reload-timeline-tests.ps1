@@ -42,6 +42,7 @@ $focusedRun=@{
     SuiteRelativePaths=@($suites | ForEach-Object {'scripts/类定义/org/flashNight/'+$_.Replace('.','/')+'.as'})
     SuiteFqns=@($suites | ForEach-Object {'org.flashNight.'+$_})
     AdditionalAsRelativePaths=@(
+        'scripts/类定义/org/flashNight/neur/Server/test/LegacySettingsAdmissionFixture.as',
         'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlanTest.as',
         'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionTest.as',
         'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as',

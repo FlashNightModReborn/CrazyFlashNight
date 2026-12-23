@@ -60,12 +60,18 @@ function areaPort(h,bullet,row){
  }};
  bullet.area=area;return {area,samples:()=>samples};
 }
-const SCENARIOS=[
- {name:'centered flight',targets:[{label:'center',x:200,y:40}],expected:{40:[1],136:[1]}},
- {name:'grazing flight',targets:[{label:'graze',x:200,y:90}],expected:{40:[0],136:[1]}},
- {name:'ground rolling repeat contact',targets:[{label:'roll',x:600,y:80}],expected:{40:[1],136:[1]}},
- {name:'multiple targets',targets:[{label:'center',x:200,y:40},{label:'graze',x:250,y:90},{label:'roll',x:600,y:80}],expected:{40:[1,0,1],136:[1,1,1]}}
+// Same normalized sites for any authored radius. At frame 7.5 the level
+// trajectory is halfway from muzzle to the physical ground row, minus 16.
+function scenarios(input, row) {
+ const f=input.fixedFixture, floorY=f.ground-row.physicalRadius*f.rootScale/100;
+ const centerY=(f.start[1]+floorY)/2-16;
+ return [
+ {name:'centered flight',targets:[{label:'center',x:200,y:centerY}],expected:{40:[1],136:[1]}},
+ {name:'grazing flight',targets:[{label:'graze',x:200,y:centerY+45}],expected:{40:[0],136:[1]}},
+ {name:'ground rolling repeat contact',targets:[{label:'roll',x:600,y:floorY}],expected:{40:[1],136:[1]}},
+ {name:'multiple targets',targets:[{label:'center',x:200,y:centerY},{label:'graze',x:250,y:centerY+45},{label:'roll',x:600,y:floorY}],expected:{40:[1,0,1],136:[1,1,1]}}
 ];
+}
 function runArea(row,scenario,input,transform){
  const h=fixture(transform),actions=scripts(row),fixed=input.fixedFixture;
  const bullet=h.projectile(fixed.stage,{子弹威力:fixed.basePower,_xscale:fixed.rootScale,_yscale:fixed.rootScale,
@@ -168,7 +174,7 @@ function run(input){
  eq(input.schema,'cfn541-sbc-same-source-comparison.v1','same-source input manifest');
  const by=Object.fromEntries(input.variants.map(v=>[v.name,v]));
  boundaryProbe(by.area40);boundaryProbe(by.area136);
- const areas=[];
+ const SCENARIOS=scenarios(input,by.area40),areas=[];
  for(const scenario of SCENARIOS){
   const a=runArea(by.area40,scenario,input),b=runArea(by.area136,scenario,input);
   eq(a.trajectory,b.trajectory,'area-only pair retains identical real projectile trajectory');

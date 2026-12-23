@@ -929,6 +929,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var count:Number = sameWeapon ? lane.count + 1 : 1;
         if (provider != null) value = provider.evaluate(core, weaponType, base, now, count);
+        // 同一通道可以切槽。仅当前槽位的绑定能调整本次标准发射，借用动作保留自身节拍。
+        // 先报价，再统一处理增益、分数帧和失败回滚，不安装另一个计时器。
+        var slots:Object = core.__gunShotBindings;
+        var binding:Object = slots == null ? null : slots[weaponType];
+        if (binding != null && binding.intervalForShot != null && binding.item === weapon
+                && binding.active && lane.context == null && core.man != null) {
+            value = binding.intervalForShot(binding.ref, core.man[lane.params.shootBulletAttrKey], value);
+        }
         if (typeof value != "number" || (value-value) != 0 || !(value > 0) || !(base > 0)) return false;
         var stamp:Number = effective > 0 ? value * (effective / base) : value;
         var tap:Number = stamp;

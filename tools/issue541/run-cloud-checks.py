@@ -72,7 +72,12 @@ def main():
     for name,cmd in tests:
         start=time.perf_counter()
         try:
-            result=subprocess.run(cmd,cwd=ROOT,env=env,capture_output=True,timeout=400 if name=='inherited-25' else 180)
+            # A Windows checkout resolves >80k XFL paths in each full scan.
+            # Keep the same assertions and the Linux CI budgets.
+            timeout=400 if name=='inherited-25' else 180
+            if os.name=='nt' and name in ('source-closure','publication-negative-controls'):
+                timeout=1200
+            result=subprocess.run(cmd,cwd=ROOT,env=env,capture_output=True,timeout=timeout)
             data=result.stdout+(b'\n[stderr]\n'+result.stderr if result.stderr else b'');code=result.returncode
         except subprocess.TimeoutExpired as e:
             data=(e.stdout or b'')+b'\nTIMEOUT\n'+(e.stderr or b'');code=124

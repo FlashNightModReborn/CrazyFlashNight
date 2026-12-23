@@ -673,8 +673,10 @@ function mutationControl(id,file,before,after,run) {
   let applied=0,sourceBefore,sourceAfter;
   const transformSource=(text,relative)=>{
     if(relative!==file)return text;
-    assert.equal(text.split(before).length,2,id+': unique source mutation anchor');
-    const changed=text.replace(before,after);applied++;
+    // Match multiline anchors on both CRLF checkouts and LF Git blobs.
+    const anchor=before.replace(/\n/g,text.includes('\r\n')?'\r\n':'\n');
+    assert.equal(text.split(anchor).length,2,id+': unique source mutation anchor');
+    const changed=text.replace(anchor,after);applied++;
     sourceBefore=crypto.createHash('sha256').update(text).digest('hex');
     sourceAfter=crypto.createHash('sha256').update(changed).digest('hex');
     return changed;

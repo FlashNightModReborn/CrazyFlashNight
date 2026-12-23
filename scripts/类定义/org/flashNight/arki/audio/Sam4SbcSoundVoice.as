@@ -72,7 +72,8 @@ class org.flashNight.arki.audio.Sam4SbcSoundVoice {
     public function start():Boolean {
         if (!isAvailable()) return false;
         if (!ownsAnchor()) { block("stale_owner"); dispose(); return false; }
-        stop();
+        // CS6 compiles unqualified stop() as timeline ActionStop, even inside this class.
+        this.stop();
         generation = {};
         sound.onSoundComplete = completeCallback(this, generation);
         active = true;
@@ -109,7 +110,7 @@ class org.flashNight.arki.audio.Sam4SbcSoundVoice {
         }
         var duration:Number = Number(sound.duration);
         if (looping && duration > 0 && isFinite(duration)) offset %= duration;
-        else if (duration > 0 && offset >= duration) { stop(); return; }
+        else if (duration > 0 && offset >= duration) { this.stop(); return; }
         paused = false;
         updateVolume();
         // Sound.position is milliseconds; Sound.start takes seconds.
@@ -142,7 +143,7 @@ class org.flashNight.arki.audio.Sam4SbcSoundVoice {
 
     public function dispose():Void {
         if (disposed) return;
-        stop();
+        this.stop();
         disposed = true;
         if (anchor != null && anchor.__sam4SbcVoiceIdentity === identity) {
             delete anchor.onUnload;

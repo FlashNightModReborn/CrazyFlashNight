@@ -56,7 +56,7 @@ def run(candidate_only=False):
                 a,b,c,d,x,y=placement['animationMatrix']
                 placement['animationMatrix']=[a*.9,b+.04,c-.03,d*.85,x+5,y-7]
     cannon=variant['bullets']['cannonball']
-    cannon['hitbox']=[-68,-68,68,68]
+    cannon['hitbox']=[-68,-68,68,68] if cannon['hitbox']!=[-68,-68,68,68] else [-20,-20,20,20]
     cannon['explosion']={'kind':'普通爆炸','powerMultiplier':1.4,'fallbackPower':7500,'zRange':180}
     config=builder['CONFIG'];config.clear();config.update(variant)
     try:alternate,_=builder['generate']()
@@ -64,7 +64,7 @@ def run(candidate_only=False):
     counts.append(validator(variant,alternate.get))
     check(builder['xml_bytes'](alternate[original['namespace']+'/组件/球体'])==raw[original['namespace']+'/组件/球体'],
           'area change leaves authored sphere untouched')
-    rows.append({'name':'nondefault four placements / 136 area / independent explosion recipe','status':'PASS',
+    rows.append({'name':'nondefault four placements / alternate area / independent explosion recipe','status':'PASS',
                  'interfaceChecks':counts,'currentDefaultByteDifferences':changed})
     cannon_name=original['namespace']+'/'+cannon['linkage']
     def mutate_symbol(name,change):
@@ -77,7 +77,7 @@ def run(candidate_only=False):
         reject('duplicate weapon interface '+interface,lambda interface=interface:mutate_symbol(first,
             lambda root:duplicate_interface(root,interface)))
     reject('wrong emitted area matrix',lambda:mutate_symbol(cannon_name,
-        lambda root:root.find('.//x:DOMSymbolInstance[@name="area"]/x:matrix/x:Matrix',N).set('a','40')))
+        lambda root:root.find('.//x:DOMSymbolInstance[@name="area"]/x:matrix/x:Matrix',N).set('a',str(cannon['hitbox'][2]-cannon['hitbox'][0]+1))))
     reject('duplicate collider interface',lambda:mutate_symbol(cannon_name,
         lambda root:duplicate_interface(root,'area')))
     reject('missing animation dependency',lambda:mutate_symbol(first,

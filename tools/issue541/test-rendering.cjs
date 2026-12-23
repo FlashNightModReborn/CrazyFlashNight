@@ -47,7 +47,7 @@ function historicalBytes(ref, relative, repository=ROOT, env=process.env) {
 function loadCopy(f, relative, {ref, mutate}={}) {
   const bytes = ref ? historicalBytes(ref,relative) : fs.readFileSync(path.join(ROOT,relative));
   let text = bytes.toString('utf8');
-  if(mutate) text = mutate(text);
+  if(mutate) text = mutate(text.replace(/\r\n/g,'\n'));
   // A copied mutant keeps the original class's relative include authority.
   // Reuse the existing literal macro expander; never invent macro constants.
   text = expandIncludes(text, target => {

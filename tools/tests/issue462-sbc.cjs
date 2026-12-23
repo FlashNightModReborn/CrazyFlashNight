@@ -181,6 +181,23 @@ test('SBC MISS, invulnerability, element, dispatcher reincarnation and terminal 
  f.record();
 });
 
+test('SBC root, collision and rendered floor share one neutral shooter measurement',()=>{
+ for(const [height,expected] of [[40,.5],[149,1.4],[200,280/149],[400,2.05]]){
+  const f=runtime();f.shooter.man={_height:height};
+  const b=f.projectile(1,{sam4BallRadius:74.5}),s=b.__sam4Sbc;
+  near(b._yscale,expected*100,'scale follows body, clamped at both limits');
+  near(s.radius,74.5*expected,'collision radius follows scale');
+  f.shooter.man._height=666;f.shooter.上行=true;
+  f.c.Sam4SbcFlameVisual.rememberBodyHeight(f.shooter);
+  b._xscale=b._yscale=90; f.tick(b,15);
+  near(b._y+s.radius,s.ground,'floor reached without an invisible offset');
+  near(b._xscale,expected*100,'factory scale write repaired');
+  near(b._yscale,expected*100,'root stays round');
+  near(f.shooter.__sam4SbcBodyHeight,height,'aiming pose does not overwrite the neutral height');
+  const other=f.projectile(2,{sam4BallRadius:74.5});near(other._yscale,expected*100,'next aimed shot reuses neutral body');
+ }
+});
+
 test('SBC finite arc/roll, effective pause, exact range, map termination and owner cleanup',()=>{
  const f=runtime();
  for(const [stage,end] of [[1,400],[2,900],[3,1500]]){
@@ -189,6 +206,12 @@ test('SBC finite arc/roll, effective pause, exact range, map termination and own
   f.tick(b,150);near(b._x,end,'stage '+stage+' authored range');near(b._y,state.restY,'floor follows source radius');
   equal(b.vanishes,1,'one terminal animation');check(state.dustCount<=24,'bounded dust budget');
   check(!b.onEnterFrame,'terminal owns no per-frame callback');
+ }
+ for(const [stage,end,total] of [[1,400,41],[2,900,47],[3,1500,44]])for(const dir of [-1,1]){
+  const q=f.projectile(stage,{xmov:dir*18});f.tick(q,15);
+  near(q._y+q.__sam4Sbc.radius,q.__sam4Sbc.ground,'shell meets floor with matching radius');
+  f.tick(q,total-16);equal(q.vanishes,0,'not early at stage '+stage);f.tick(q);
+  equal(q.vanishes,1,'author brake duration at stage '+stage);near(q._x,end*dir,'exact signed coast endpoint');
  }
  const b=f.projectile(3);const oldFrame=b.onEnterFrame;f.c.Sam4PierceDetonate.bindFlight(b);equal(b.onEnterFrame,oldFrame,'bind idempotent');
  check(b.onEnterFrame(),'formal precheck delegated');f.r.暂停=true;check(!b.onEnterFrame(),'pause blocks queue');f.r.暂停=false;
@@ -305,6 +328,12 @@ test('SBC fixed 13500 HP-policy fixture: staged thresholds and 1.2x pre-hit comp
  near(pp(b3,normal(81000)),3600*1.2,'stage3 pierce power 1.2x');near(pp(b3,normal(81001)),3600,'stage3 blocked power 1x');
  for(const b of [b1,b2,b3])near(pp(b,merc),b.__sam4BasePower,'arena mercenary keeps 1x pre-hit power');
 
+ for(const spec of [{hp_min:50000},{兵种:'敌人-武装JK'},{魔法抗性:{首领:1,冲:0,基础:0}}]){
+  const shell=f.projectile(2), enemy=normal(50000,spec);
+  f.settle(shell,enemy,'躲闪');equal([enemy.韧性,enemy.hits,shell.vanishes],[100,0,0],'miss cannot claim terminal crush');
+  f.settle(shell,enemy);f.settle(shell,enemy);
+  equal([enemy.韧性,enemy.hits,shell.vanishes,shell.__sam4HitsRemaining],[60,1,1,8],'terminal direct crush once, no pierce debit');
+ }
  const ok=f.projectile(2),eliteEdge=normal(20250,{魔法抗性:{精英:1}});f.settle(ok,eliteEdge);
  equal([ok.vanishes,ok.__sam4HitsRemaining,ok.子弹威力,eliteEdge.hp<100000],[0,7,2880,true],'stage2 elite at exact threshold pierces with projected 1.2x power and spends one budget');
  const ok2=f.projectile(2),edge2=normal(20250,{魔法抗性:{精英:1}});f.settle(ok2,edge2);f.settle(ok2,normal(20250,{魔法抗性:{精英:1}}));

@@ -1,0 +1,51 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="影子武士手枪/枪-手枪-法外狂徒" itemID="6b541200-0000000a" linkageExportForAS="true" linkageIdentifier="枪-手枪-法外狂徒" linkageExportInFirstFrame="true">
+     <timeline>
+          <DOMTimeline name="枪-手枪-法外狂徒">
+               <layers>
+                    <DOMLayer name="Script Layer" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <Actionscript>
+                                        <script>stop();
+</script>
+                                   </Actionscript>
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 2" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="影子武士手枪/法外狂徒-枪口" name="枪口位置" centerPoint3DX="147.2" centerPoint3DY="-45.85">
+                                             <matrix>
+                                                  <Matrix tx="147.2" ty="-45.85" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 3" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="影子武士手枪/法外狂徒-动画" name="动画" centerPoint3DX="650.45" centerPoint3DY="318.9">
+                                             <matrix>
+                                                  <Matrix tx="-32.55" ty="-65.6" a="0.13177490234375" d="0.13177490234375" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timeline>
+</DOMSymbolItem>

@@ -633,6 +633,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         _root.子弹区域shoot传递 = function(prop:Object, shotReceipt:Object):Object {
             send(prop, shotReceipt);
             throw "after actual creation";
+            return null; // CS6 requires an explicit return even in a throwing stub.
         };
         check(Sam4Xpml21Controller.tryFireSalvo(unit), "post-create fault retains paid transaction");
         check(ref.lastSalvoReceipt.emittedRounds == 1 && ref.lastSalvoReceipt.reason == "exception"
@@ -740,6 +741,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
                     if (phase == "unknown-atomic") unit.主动战技.长枪.战技函数.原子释放 = false;
                     injected = true;
                     throw fault;
+                    return false; // Unreachable. The injected exception is the observation.
                 };
                 if (phase == "pose") unit.长枪_引用.动画.gotoAndStop = function(frame:Number):Void {
                     injected = true;
@@ -773,7 +775,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
                 check(notifications == (fullPlayer && accepted ? 1 : 0), "R7 " + phase + " notification attempts match declared native scope");
                 var ticks:Number = 0;
                 while (tasks.length > 0 && ticks < 200) {
-                    var callback:Function = tasks.shift();
+                    var callback:Function = tasks[0];
+                    tasks.shift();
                     ticks++;
                     try { callback(); }
                     catch (advanceError) {

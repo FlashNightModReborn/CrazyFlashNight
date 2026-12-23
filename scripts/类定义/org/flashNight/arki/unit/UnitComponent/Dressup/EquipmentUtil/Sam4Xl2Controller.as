@@ -31,6 +31,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         ref.xl2Clock = _root.server;
         ref.xl2Disposed = false;
         ref.hasDeathRay = param.hasDeathRay === true || param.hasDeathRay === "true";
+        if (ref.hasDeathRay) {
+            // 100 ms 脉冲对应 50 ms 光束，保留实际武器的射速增益与减速。
+            var factor:Number = Number(param.rayIntervalScale);
+            ref.rayIntervalScale = factor > 0 && isFinite(factor) ? factor : 0.5;
+            binding.intervalForShot = intervalForShot;
+        }
         ref.wasTransformKeyDown = ref.hasDeathRay && _root.按键输入检测(unit, _root.武器变形键);
         ref.rayHot = false;
         ref.raySoundAt = -1000;
@@ -69,6 +75,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
 
     private static function deathRayActive(ref:Object):Boolean {
         return ref.hasDeathRay && ref.item.value.xl2DeathRayMode === true;
+    }
+
+    private static function intervalForShot(ref:Object, props:Object, interval:Number):Number {
+        if (props == null || props.子弹种类 !== PULSE || !owns(ref) || !deathRayActive(ref) || !active(ref)) return interval;
+        return interval * ref.rayIntervalScale;
     }
 
     private static function sampleKey(ref:Object, canSwitch:Boolean):Void {

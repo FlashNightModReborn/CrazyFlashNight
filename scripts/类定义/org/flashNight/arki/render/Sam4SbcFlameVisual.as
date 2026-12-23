@@ -15,7 +15,8 @@ class org.flashNight.arki.render.Sam4SbcFlameVisual {
         [0.43,82,0xFFC860,0.62], [0.32,94,0xFFE494,0.46], [0.21,100,0xFFF8D4,0.30]];
 
     public static function rememberBodyHeight(unit:Object):Void {
-        if (unit == null || unit.上行 || unit.下行) return;
+        if (unit == null) return;
+        if ((unit.上行 || unit.下行) && unit.__sam4SbcBodyHeight > 20) return;
         var h:Number = unit.man == null ? 0 : Number(unit.man._height);
         if (!(h > 20)) h = Number(unit._height);
         if (h > 20 && h < 2000) {
@@ -40,6 +41,8 @@ class org.flashNight.arki.render.Sam4SbcFlameVisual {
         if (!(rootScale > 0) || !isFinite(rootScale)) rootScale = 1;
         var desired:Number = base;
         if (height > 20 && height < 2000) desired = Math.max(74.5, Math.min(305.45, height * 1.4))/rootScale;
+        // 有物理尺寸的实弹以创建时的局部半径为准。后加载的画面不能反过来改写判定。
+        if (state.localRadius > 0) desired = state.localRadius * 2;
         var stage:Number = Number(bullet.samChargeStage);
         var rec:Object = {ball:ball, authored:authored, root:null, budget:null, live:false,
             stage:stage,
@@ -61,7 +64,7 @@ class org.flashNight.arki.render.Sam4SbcFlameVisual {
         point.x = bullet._x; point.y = bullet._y-rec.rise;
         bullet._parent.localToGlobal(point); bullet.globalToLocal(point);
         ball._x = rec.ballPosX+point.x; ball._y = rec.ballPosY+point.y;
-        rec.offsetX = point.x; rec.offsetY = point.y; rec.bodyScale = desired/base;
+        rec.offsetX = point.x; rec.offsetY = point.y; rec.bodyScale = desired/44; // 烘焙的静态火层以 44 px 为绘制基准
         if (!(stage > 1)) return true;
         var world:Object = _root.gameworld;
         var budget:Object = world.__sam4SbcFlameBudget;

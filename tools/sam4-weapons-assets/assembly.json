@@ -142,8 +142,8 @@
     "cannonball": {
       "source": "CannonBall.svg",
       "center": [480, 225],
-      "scale": 0.1062774658203125,
-      "hitbox": [-20, -20, 20, 20],
+      "scale": 0.35990338164251207,
+      "hitbox": [-68, -68, 68, 68],
       "rollFrames": 12,
       "linkage": "SBC穿刺铀制炮弹",
       "explosion": {"kind": "高压爆炸", "powerMultiplier": 1, "fallbackPower": 10000, "zRange": 240}

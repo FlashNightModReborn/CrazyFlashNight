@@ -11,6 +11,9 @@ if (-not (Test-Path -LiteralPath $asset)) { throw 'Compile the matching Antigrav
 $before = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash
 $focusedRun = @{
     DomainId = 'sam4-sbc-audio'
+    # Mirror the game's RSL import. loadClip alone cannot register a linkage in the main actor's library.
+    CompileTargetRelativePath = 'scripts/Sam4SbcAudioNativeHost/Sam4SbcAudioNativeHost.xfl'
+    CompileSwfRelativePath = 'scripts/Sam4SbcAudioNativeHost.swf'
     TemplateRelativePath = 'scripts/test-runners/sam4-sbc-audio/TestLoader.as.template'
     SuiteRelativePaths = @('scripts/类定义/org/flashNight/arki/audio/test/Sam4SbcAudioNativeTest.as')
     SuiteFqns = @('org.flashNight.arki.audio.test.Sam4SbcAudioNativeTest')
@@ -23,14 +26,15 @@ $focusedRun = @{
         'scripts/类定义/org/flashNight/arki/render/Sam4SbcFlameVisual.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^--- SBC541_NATIVE_AUDIO: 7/7 passed, 0 failed ---\r?$',
+        # The focused runner requires each pattern exactly once. Require one ordered pair
+        # (main actor, then library projectile) and reject missing or additional summaries.
+        '(?m)\A(?:(?:(?!^--- SBC541_NATIVE_AUDIO:)[\s\S])*^--- SBC541_NATIVE_AUDIO: 7/7 passed, 0 failed ---\r?$){2}(?:(?!^--- SBC541_NATIVE_AUDIO:)[\s\S])*\z',
         '(?m)^--- Sam4SbcAudioNativeTest: 6/6 passed, 0 failed ---\r?$'
     )
     SuccessSummary = 'SBC actual Antigravity audio linkage and owned Sound stop/pause/resume; listening remains separate'
     TimeoutSeconds = $TimeoutSeconds
     AsyncBehaviorTimeoutSeconds = $AsyncBehaviorTimeoutSeconds
     SkipCompile = $SkipCompile
-    OwnedReadOnlyHost = !$SkipCompile -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -eq 0
 }
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
 $after = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash

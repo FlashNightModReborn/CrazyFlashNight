@@ -152,15 +152,17 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         var a:Object=actor("长枪","长枪",true);shots=[];sounds=[];
         var start:Number=_root.server.gameFrame;
         for(var i:Number=0;i<=30;i++){fire(a);if(i<30)tick(1);}
-        check(shots.length==11&&a.item.value.shot==22,"100ms standard rate and max-two-round cost");
-        for(i=0;i<shots.length;i++)check(shots[i].frame==start+i*3,"Never-Early death ray frame "+i);
+        check(shots.length==21&&a.item.value.shot==42,"50ms ray: 20 intervals, 21 commits including both endpoints");
+        check(shots[0].prop.发射间隔毫秒==50 && shots[0].prop.发射计划帧数==2 && shots[1].prop.发射计划帧数==1,
+            "fractional timer commits 2 then 1, no extra same-frame ray");
+        for(i=0;i<shots.length;i++)check(shots[i].frame==start+Math.ceil(i*1.5),"Never-Early death ray frame "+i);
         check(shots[0].prop.子弹威力==400&&shots[0].prop.子弹散射度==0&&shots[0].prop.霰弹值==1,"ray payload preserves established power and single ray");
         check(sounds.length==3&&sounds[0]=="Laser_DeathRay_Start.wav"&&sounds[1]=="Laser_DeathRay_Loop.wav","start and loop are successful-commit effects");
         trace("[XL2 pose] current="+a.man._currentframe+" total="+a.man._totalframes+" requested="+a.man.testStoppedAt
             +" slot="+a.ref.xl2Slot+" moving="+a.u.standardShotMoving+" state="+a.u.状态+" reload="+a.man.换弹标签);
         check(a.ref.poseMan===a.man&&a.man.testPlaying===false,"standing body pose owned while firing");
         check(a.man._totalframes==2 && a.man._currentframe==2 && a.man.testStoppedAt==2,
-            "eleventh standing pulse reaches the second authored frame");
+            "twenty-first standing ray reaches the second authored frame");
         tick(5);check(sounds.length==4&&sounds[3]=="Laser_Cooldown.wav"&&a.man.testPlaying,"one tail releases current body");
         tick(10);check(sounds.length==4,"tail cannot repeat while idle");
         a.item.value.shot=999;check(fire(a)&&a.item.value.shot==1000,"last single round cannot overdraw");

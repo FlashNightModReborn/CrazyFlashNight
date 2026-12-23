@@ -1,18 +1,14 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { test } = require('node:test');
 const { loadCompiler } = require('./tooltip-catalog.cjs');
-const root = path.resolve(__dirname, '..');
 const compiler = loadCompiler();
-const texts = Object.create(null);
-for (const file of compiler.lists) texts[file] = fs.readFileSync(path.join(root, file), 'utf8');
-for (const file of compiler.sourcePaths(texts)) texts[file] = fs.readFileSync(path.join(root, file), 'utf8');
+const { readSources, assertCurrentSources } = require('../launcher/tooltip-engine/tests/source-inputs.cjs');
+const texts = readSources(compiler);
 const base = compiler.compile(texts);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const file = 'data/crafting/tooltip-fixture.json';
-const product = Object.keys(base.payload.items)[0];
+const [product, material, unrelated] = Object.keys(base.payload.items);
 function changeRecipe(material) {
     return {
         ...texts,
@@ -24,13 +20,12 @@ test('only displayed recipe fields change identity; whitespace and editor line e
     const windows = Object.fromEntries(
         Object.entries(texts).map(([name, text]) => [name, text.replace(/\r?\n/g, '\r\n')])
     );
-    const authored = compiler
-        .sourcePaths(texts)
-        .find((name) => name.startsWith('data/crafting/') && name.endsWith('.json'));
-    windows[authored] = '\uFEFF' + JSON.stringify(JSON.parse(texts[authored]), null, 4);
     assert.equal(JSON.stringify(compiler.compile(windows).payload), JSON.stringify(base.payload));
-    const changed = compiler.compile(changeRecipe('军用帆布#3')).payload;
-    assert.equal(changed.recipes[product].materials.find((r) => r.name === '军用帆布').value, 3);
+    const recipeSources = changeRecipe(material + '#3');
+    const changed = compiler.compile(recipeSources).payload;
+    const formatted = { ...recipeSources, [file]: '\uFEFF' + JSON.stringify(JSON.parse(recipeSources[file]), null, 4) };
+    assert.equal(JSON.stringify(compiler.compile(formatted).payload), JSON.stringify(changed));
+    assert.equal(changed.recipes[product].materials.find((r) => r.name === material).value, 3);
     assert.equal(compiler.archive(changed.items), compiler.archive(base.payload.items));
     assert.equal(base.payload.skills, undefined);
 });
@@ -42,57 +37,55 @@ test('bad reference identifies its source and field; checkout can keep unrelated
     assert.match(checkout.diagnostic, error);
     assert.equal(checkout.payload.recipesUnavailable, true);
     assert.equal(checkout.payload.recipeTargets[product], true);
-    assert.equal(checkout.payload.recipeTargets.AK47, undefined);
-    assert.equal(checkout.payload.items.AK47.displayname, base.payload.items.AK47.displayname);
+    assert.equal(checkout.payload.recipeTargets[unrelated], undefined);
+    assert.equal(checkout.payload.items[unrelated].displayname, base.payload.items[unrelated].displayname);
     assert.equal(Object.keys(checkout.payload.recipes).length, 0);
     const brokenJson = compiler.compile({ ...invalid, [file]: '[' }, true);
     assert.equal(brokenJson.payload.recipesUnavailable, true);
     assert.equal(brokenJson.payload.recipeTargets, undefined);
 });
-test('original duplicate priority, object enumeration, mod normalization and reverse lookup are preserved', () => {
-    const p = base.payload;
-    assert.deepEqual(plain(base.duplicateItems), [
-        { name: 'TheGirl头-NPC', same: true },
-        { name: '小F头部', same: false },
-        { name: '三戈戟二型', same: false }
-    ]);
-    assert.equal(p.items['小F头部'].data.level, 10);
-    assert.deepEqual(Object.keys(p.items['金蛇剑'].data.skillmultipliers), [
-        '龙斩',
-        '瞬步斩',
-        '拔刀术',
-        '凶斩'
-    ]);
-    assert.deepEqual(plain(p.mods['战术导轨'].provideTagDict), {
-        导轨平台: true,
-        下导轨挂点: true,
-        侧导轨挂点: true,
-        瞄具挂点: true
-    });
-    const etch = p.mods['灰蛊蚀刻霰弹'].stats.override.hitBehavior;
-    assert.deepEqual([etch.type, etch.delayFrames, etch.detonationCrumble], ['grayGooEtch', 54, 1]);
-    const primer = p.mods['灰蛊裂隙弹'].stats;
-    assert.equal(primer.override.hitBehavior.maxStacks, 18);
-    assert.deepEqual(plain(primer.useSwitch.useCases.map((r) => r.override.hitBehavior.profileId)), [
-        'highPowerHandgun',
-        'handgun'
-    ]);
-    for (const names of Object.values(p.recipesUsing))
+function fixture(items = '<item><name>sample</name><data><level>7</level></data></item>', mods = '') {
+    return {
+        'data/items/list.xml': '<root><items>fixture.xml</items></root>',
+        'data/items/fixture.xml': '<items>' + items + '</items>',
+        'data/items/equipment_mods/list.xml': '<root><items>fixture.xml</items></root>',
+        'data/items/equipment_mods/fixture.xml': '<mods>' + mods + '</mods>',
+        'data/crafting/list.xml': '<root/>',
+        'data/enemy_properties/list.xml': '<root/>',
+        'data/equipment/equipment_config.xml': '<root><EquipmentConfig><LevelStatList><Level index="0">0</Level><Level index="1">1</Level></LevelStatList></EquipmentConfig></root>',
+        'data/items/bullets_cases.xml': '<bullets/>'
+    };
+}
+test('current authored identities and fields project faithfully; legacy duplicate cleanup is permitted', () => {
+    assertCurrentSources(texts, base);
+    for (const names of Object.values(base.payload.recipesUsing))
         assert.deepEqual(plain(names), Array.from(new Set(names)).sort());
-    for (const item of Object.values(p.items)) {
-        assert.ok(!('balance' in item));
-        assert.ok(!('id' in item));
-    }
-    assert.deepEqual(plain(p.obtainRecords), {});
+    assert.deepEqual(plain(base.payload.obtainRecords), {});
+});
+test('independent XML examples preserve duplicate priority, enumeration and mod normalization', () => {
+    const first = '<item><name>sample</name><id>99</id><balance>private</balance><data><level>7</level><skillmultipliers><first>1</first><second>2</second><third>3</third></skillmultipliers></data></item>';
+    const source = fixture(first + first + '<item><name>sample</name><data><level>9</level></data></item>',
+        '<mod><name>test</name><provideTags>mount-A, mount-B,mount-A</provideTags><stats><percentage><power>25</power></percentage><override><hitBehavior><type>grayGooEtch</type><delayFrames>55</delayFrames><detonationCrumble>2</detonationCrumble></hitBehavior></override><useSwitch><use><name>long</name><percentage><power>40</power></percentage><override><hitBehavior><profileId>first</profileId></hitBehavior></override></use><use><override><hitBehavior><profileId>fallback</profileId></hitBehavior></override></use></useSwitch></stats></mod>');
+    const result = compiler.compile(source), p = result.payload;
+    assert.deepEqual(plain(result.duplicateItems), [{name:'sample',same:true},{name:'sample',same:false}]);
+    assert.equal(p.items.sample.data.level, 7);
+    assert.deepEqual(Object.keys(p.items.sample.data.skillmultipliers), ['third','second','first']);
+    assert.equal(p.items.sample.id, undefined);
+    assert.equal(p.items.sample.balance, undefined);
+    assert.deepEqual(plain(p.mods.test.provideTagDict), {'mount-A':true,'mount-B':true});
+    assert.equal(p.mods.test.stats.percentage.power, .25);
+    const etch = p.mods.test.stats.override.hitBehavior;
+    assert.deepEqual([etch.type, etch.delayFrames, etch.detonationCrumble], ['grayGooEtch', 55, 2]);
+    const branches = p.mods.test.stats.useSwitch.useCases;
+    assert.deepEqual(plain(branches.map(r => r.override.hitBehavior.profileId)), ['first','fallback']);
+    assert.equal(branches[0].percentage.power, .4);
+    assert.equal(branches[0].lookupDict.long, true);
+    assert.equal(branches[1]._isDefault, true);
+    assert.throws(() => compiler.compile(fixture(undefined, '<mod><name>conflict</name></mod><mod><name>conflict</name></mod>')), /duplicate mod conflict/);
 });
 test('XML scalar, entities, attributes, repeated nodes, unknown expressions and data boundaries', () => {
-    const f = 'data/items/消耗品_货币.xml';
-    function append(xml) {
-        return {
-            ...texts,
-            [f]: texts[f].replace(/(<\/[^>]+>\s*)$/, () => xml + texts[f].match(/<\/[^>]+>\s*$/)[0])
-        };
-    }
+    const f = 'data/items/fixture.xml';
+    function append(xml) { return fixture(xml); }
     const p = compiler.compile(
         append(
             '<item><name>trial</name><x>0</x><x>-3.5</x><flag>TRUE</flag><space>   </space><attr k="2"/><Description>&amp;lt;b&amp;gt;甲\n乙</Description><description>&amp;lt;</description><literal>&amp;#13;</literal></item>'
@@ -109,34 +102,23 @@ test('XML scalar, entities, attributes, repeated nodes, unknown expressions and 
     assert.throws(() => compiler.compile(append('<item><n>1e999</n></item>')), /Non-finite/);
     assert.throws(
         () =>
-            compiler.sourcePaths({ ...texts, 'data/items/list.xml': '<root><items>../bad.xml</items></root>' }),
+            compiler.sourcePaths({ ...fixture(), 'data/items/list.xml': '<root><items>../bad.xml</items></root>' }),
         /invalid entry/
     );
-    assert.throws(() => compiler.compile({ ...texts, [f]: '<!DOCTYPE x><x/>' }), /DTD/);
+    assert.throws(() => compiler.compile({ ...fixture(), [f]: '<!DOCTYPE x><x/>' }), /DTD/);
 });
-test('bulletDisplayNames compiles direct and chain-derived bullet display names with explicit override', () => {
-    const map = base.payload.bulletDisplayNames;
-    assert.equal(map['次级穿刺子弹'], '常规穿甲弹');
-    assert.equal(map['横向联弹-次级穿刺子弹'], '常规穿甲弹');
-    assert.equal(map['纵向机枪联弹-次级穿刺子弹'], '常规穿甲弹');
-    assert.equal(map['普通子弹'], undefined);
-
+test('bullet display inheritance and explicit overrides use independent authored examples', () => {
+    const source = fixture();
     const bulletFile = 'data/items/bullets_cases.xml';
-    const appendBullet = (xml) => ({
-        ...texts,
-        [bulletFile]: texts[bulletFile].replace(/<\/bullets>\s*$/, () => xml + '</bullets>')
-    });
-    const overridden = compiler.compile(
-        appendBullet('<bullet><name>横向联弹-次级穿刺子弹</name><displayname>特制穿甲霰弹</displayname></bullet>')
-    ).payload.bulletDisplayNames;
-    assert.equal(overridden['横向联弹-次级穿刺子弹'], '特制穿甲霰弹');
-    assert.equal(overridden['纵向机枪联弹-次级穿刺子弹'], '常规穿甲弹');
-
-    assert.throws(
-        () =>
-            compiler.compile(
-                appendBullet('<bullet><name>次级穿刺子弹</name><displayname>冲突穿甲弹</displayname></bullet>')
-            ),
-        /conflicting displayname/
-    );
+    source[bulletFile] = '<bullets><chainTemplate><prefix>chain-A</prefix></chainTemplate><chainTemplate><prefix>chain-B</prefix></chainTemplate><bullet><name>pierce</name><displayname>Authored label</displayname><chainUnit/></bullet><bullet><name>ordinary</name></bullet></bullets>';
+    const map = compiler.compile(source).payload.bulletDisplayNames;
+    assert.equal(map.pierce, 'Authored label');
+    assert.equal(map['chain-A-pierce'], 'Authored label');
+    assert.equal(map['chain-B-pierce'], 'Authored label');
+    assert.equal(map.ordinary, undefined);
+    const appendBullet = xml => ({ ...source, [bulletFile]: source[bulletFile].replace('</bullets>', xml + '</bullets>') });
+    const overridden = compiler.compile(appendBullet('<bullet><name>chain-A-pierce</name><displayname>Explicit override</displayname></bullet>')).payload.bulletDisplayNames;
+    assert.equal(overridden['chain-A-pierce'], 'Explicit override');
+    assert.equal(overridden['chain-B-pierce'], 'Authored label');
+    assert.throws(() => compiler.compile(appendBullet('<bullet><name>pierce</name><displayname>Conflicting label</displayname></bullet>')), /conflicting displayname/);
 });

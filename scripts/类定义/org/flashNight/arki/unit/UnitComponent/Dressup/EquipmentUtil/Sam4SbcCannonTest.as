@@ -431,6 +431,30 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         check(!Sam4SbcProjectile.detonate(bullet), "duplicate map/range explosion denied");
         bullet.removeMovieClip();
 
+        // 同一命中同时覆盖不可穿透、削韧、一次爆炸、晚到回调。
+        bullet = makeProjectile(unit, 2, 8);
+        target = {dispatcher:{}, 韧性:100, hp:10000, 兵种:"敌人-武装JK"};
+        bullet.hitTarget = target;
+        check(Sam4SbcProjectile.handleHit(bullet) && target.韧性 == 60 && bullet.vanishes == 1
+            && bullet.__sam4HitsRemaining == 8, "terminal target takes one crush before detonation, no continuation debit");
+        check(!Sam4SbcProjectile.handleHit(bullet) && target.韧性 == 60 && bullet.vanishes == 1, "terminal cannot repeat crush");
+        bullet.removeMovieClip();
+        var ends:Array = [0,400,900,1500];
+        var frames:Array = [0,41,47,44];
+        for (var charge:Number = 1; charge <= 3; charge++) {
+            bullet = makeProjectile(unit, charge, 4);
+            var n:Number = 0;
+            while (!bullet.__sam4Sbc.done && n < 140) {
+                _root.server.gameFrame++; n++;
+                Sam4SbcProjectile.advance(bullet);
+                if (n == 15) check(Math.abs(bullet._y+bullet.__sam4Sbc.radius-bullet.__sam4Sbc.ground)<0.11,
+                    "physical floor row matches visible radius");
+            }
+            check(n == frames[charge] && Math.abs(bullet._x-ends[charge])<1.6 && bullet.vanishes == 1,
+                "horizontal stage "+charge+" author frame and distance "+n+"/"+bullet._x);
+            bullet.removeMovieClip();
+        }
+
         bullet = makeProjectile(unit, 2, 0);
         check(bullet.__sam4HitsRemaining == 8, "invalid zero budget falls back to actual stage config");
         var callback:Function = bullet.onEnterFrame;

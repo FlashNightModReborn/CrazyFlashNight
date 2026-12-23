@@ -98,6 +98,7 @@
           <DOMFolderItem name="重复项目文件夹" itemID="688f099a-00005706"/>
           <DOMFolderItem name="主角身体元件副本" itemID="67bc22a2-00001315"/>
           <DOMFolderItem name="远古炮台" itemID="6b541100-00000020"/>
+          <DOMFolderItem name="影子武士手枪" itemID="6b541200-00000030"/>
      </folders>
      <fonts>
           <DOMFontItem name="Font 28" itemID="668e7c19-000001d1" font="MicrosoftYaHei" size="0" id="28" embeddedCharacters=",.INabcdefghijklmnoprstuvwy力援支火"/>
@@ -130,6 +131,8 @@
 
           <DOMBitmapItem name="远古炮台/混沌使者-图标.png" itemID="6b541100-00000001" sourceLastImported="0" externalFileSize="77213" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="远古炮台/混沌使者-图标.png" bitmapDataHRef="sam4-混沌使者-图标.dat" frameRight="7240" frameBottom="3420" />
           <DOMBitmapItem name="远古炮台/王国毁灭者-图标.png" itemID="6b541100-00000002" sourceLastImported="0" externalFileSize="76352" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="远古炮台/王国毁灭者-图标.png" bitmapDataHRef="sam4-王国毁灭者-图标.dat" frameRight="7240" frameBottom="3620" />
+          <DOMBitmapItem name="影子武士手枪/法外狂徒-图标.png" itemID="6b541200-00000001" sourceLastImported="0" externalFileSize="88277" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="影子武士手枪/法外狂徒-图标.png" bitmapDataHRef="s541-法外狂徒-图标.dat" frameRight="7240" frameBottom="4060" />
+          <DOMBitmapItem name="影子武士手枪/超级跟班-图标.png" itemID="6b541200-00000002" sourceLastImported="0" externalFileSize="120641" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="影子武士手枪/超级跟班-图标.png" bitmapDataHRef="s541-超级跟班-图标.dat" frameRight="7240" frameBottom="5220" />
      </media>
      <symbols>
           <Include href="远古炮台/混沌使者-矢量总装.xml" itemID="6b541100-00000003"/>
@@ -2453,6 +2456,29 @@
           <Include href="左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6a66b1f0-000001da" lastModified="1785117222"/>
           <Include href="左手.xml" itemIcon="1" loadImmediate="false" itemID="6a65e03e-000001a0" lastModified="1785062692"/>
           <Include href="左下臂.xml" itemIcon="1" loadImmediate="false" itemID="6a655da7-00000186" lastModified="1785030779"/>
+          <Include href="影子武士手枪/法外狂徒-枪管与上护套.xml" itemID="6b541200-00000003"/>
+          <Include href="影子武士手枪/法外狂徒-下护木与下机匣.xml" itemID="6b541200-00000004"/>
+          <Include href="影子武士手枪/法外狂徒-击锤与机匣.xml" itemID="6b541200-00000005"/>
+          <Include href="影子武士手枪/法外狂徒-转轮.xml" itemID="6b541200-00000006"/>
+          <Include href="影子武士手枪/法外狂徒-扳机与护圈.xml" itemID="6b541200-00000007"/>
+          <Include href="影子武士手枪/法外狂徒-握把.xml" itemID="6b541200-00000008"/>
+          <Include href="影子武士手枪/法外狂徒-动画.xml" itemID="6b541200-00000009"/>
+          <Include href="影子武士手枪/枪-手枪-法外狂徒.xml" itemID="6b541200-0000000a"/>
+          <Include href="影子武士手枪/法外狂徒-枪口.xml" itemID="6b541200-0000000b"/>
+          <Include href="影子武士手枪/图标-法外狂徒.xml" itemID="6b541200-0000000c"/>
+          <Include href="影子武士手枪/法外狂徒-图标图像.xml" itemID="6b541200-0000000d"/>
+          <Include href="影子武士手枪/超级跟班-弹链与挂环.xml" itemID="6b541200-0000000e"/>
+          <Include href="影子武士手枪/超级跟班-后托与导气管.xml" itemID="6b541200-0000000f"/>
+          <Include href="影子武士手枪/超级跟班-枪口块与符文.xml" itemID="6b541200-00000010"/>
+          <Include href="影子武士手枪/超级跟班-斜置弹匣.xml" itemID="6b541200-00000011"/>
+          <Include href="影子武士手枪/超级跟班-垂直弹匣.xml" itemID="6b541200-00000012"/>
+          <Include href="影子武士手枪/超级跟班-机匣与护套.xml" itemID="6b541200-00000013"/>
+          <Include href="影子武士手枪/超级跟班-握把.xml" itemID="6b541200-00000014"/>
+          <Include href="影子武士手枪/超级跟班-动画.xml" itemID="6b541200-00000015"/>
+          <Include href="影子武士手枪/枪-手枪-超级跟班.xml" itemID="6b541200-00000016"/>
+          <Include href="影子武士手枪/超级跟班-枪口.xml" itemID="6b541200-00000017"/>
+          <Include href="影子武士手枪/图标-超级跟班.xml" itemID="6b541200-00000018"/>
+          <Include href="影子武士手枪/超级跟班-图标图像.xml" itemID="6b541200-00000019"/>
      </symbols>
      <timelines>
           <DOMTimeline name="Scene 1">

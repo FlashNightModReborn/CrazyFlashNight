@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Xml.Linq;
 using CF7Launcher.Data;
 using CF7Launcher.Tasks;
 using Newtonsoft.Json.Linq;
@@ -149,43 +147,6 @@ namespace CF7Launcher.Tests.Tasks
 
         [Fact]
         public void PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput()
-        {
-            var materials = XDocument.Load(Path.Combine(Root, "data/dictionaries/material_catalog.xml"))
-                .Root.Elements("Material").Select(x => x.Element("Name").Value).ToHashSet(StringComparer.Ordinal);
-            var inputs = XDocument.Load(Path.Combine(Root, "data/crafting/list.xml")).Root.Elements("list")
-                .SelectMany(x => JArray.Parse(File.ReadAllText(Path.Combine(Root, "data/crafting", x.Value.Trim() + ".json"))))
-                .SelectMany(x => (JArray)x["materials"]).Select(x => ((string)x).Split('#')[0]).ToHashSet(StringComparer.Ordinal);
-            var candidates = XDocument.Load(Path.Combine(Root, "data/shops/list.xml")).Root.Elements("shops")
-                .Select(x => JObject.Parse(File.ReadAllText(Path.Combine(Root, "data/shops", x.Value.Trim()))))
-                .Where(x => ((JObject)x["catalog"]).Properties().Any(p => {
-                    string name = p.Value.Type == JTokenType.String ? (string)p.Value : (string)p.Value["name"];
-                    return materials.Contains(name) || inputs.Contains(name);
-                })).Select(x => (string)x["shopId"]).ToHashSet(StringComparer.Ordinal);
-            var policy = JObject.Parse(File.ReadAllText(Path.Combine(Root, NpcShopAccessPolicy.RelativePath)));
-            var type61Nodes = new[] { "A01", "A05", "A08", "A11", "A16", "A19" };
-            Assert.Equal(31 + type61Nodes.Length, candidates.Count);
-            Assert.Equal("local", policy["shops"]["Lady"].Value<string>("mode"));
-            Assert.Contains("heeho君", candidates);
-            Assert.Equal("placement", policy["shops"]["heeho君"].Value<string>("mode"));
-            // #227改用透镜后黑仔不再供给合成前置；保留其现役剧情门槛，不能因移出采购集合而放宽整店权限。
-            Assert.DoesNotContain("黑仔", candidates);
-            Assert.Equal("placement", policy["shops"]["黑仔"].Value<string>("mode"));
-            Assert.True(candidates.Concat(new[] { "黑仔", "Lady" }).ToHashSet(StringComparer.Ordinal)
-                .SetEquals(((JObject)policy["shops"]).Properties().Select(p => p.Name)));
-            var loaded = NpcShopAccessPolicy.Load(Root, Definition());
-            Assert.Contains(NpcShopAccessPolicy.RelativePath, loaded.SourceHashes.Keys);
-            Assert.Contains("data/shops/list.xml", loaded.SourceHashes.Keys);
-            Assert.Contains("launcher/web/assets/tablet/contacts.json", loaded.SourceHashes.Keys);
-            foreach (int level in new[] { 35, 40, 45, 55, 60 })
-                Assert.Contains($"data/shops/npcs/书中-CF6毒刺-{level}级.json", loaded.SourceHashes.Keys);
-            var projection = loaded.Project(Definition(), new JObject());
-            foreach (string node in type61Nodes)
-            {
-                string shopId = "书中-CF6六一-" + node;
-                Assert.Equal("local", policy["shops"][shopId].Value<string>("mode"));
-                Assert.False(projection.Value<bool>(shopId));
-                Assert.Contains($"data/shops/npcs/{shopId}.json", loaded.SourceHashes.Keys);
-            }
-        }
+            => NpcShopSourceCoverageTests.AssertCurrentCoverage(Root, Definition());
     }
 }

@@ -351,7 +351,7 @@ function candidates() {
       f.c.Sam4Xl2Controller.commitShot(a.ref,prepared);
       const state=[a.ref.heat,a.ref.nearUpperNext,a.ref.poseStep,f.sounds.length];
       f.c.Sam4Xl2Controller.commitShot(a.ref,prepared);eq([a.ref.heat,a.ref.nearUpperNext,a.ref.poseStep,f.sounds.length],state,'same receipt cannot replay effects');
-      eq(a.u[slot+'属性'].interval,100,'never activate legacy 50ms');
+      eq(a.u[slot+'属性'].interval,100,'mode-specific cadence does not overwrite the shared pulse interval');
     }
   });
   test('A24 standard Core commits all three slots with exact 0/3/5/8/12, never wraps sender/fire',()=>{
