@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
+using CF7Launcher.Fonts;
 using CF7Launcher.Guardian;
 using CF7Launcher.Guardian.Hud;
 using CF7Launcher.Tasks;
@@ -59,6 +60,50 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(7, (int)command["expectedRevision"]);
         }
 
+        [Theory]
+        [InlineData("inline", 1024, 576)]
+        [InlineData("inline", 1536, 864)]
+        [InlineData("error", 1024, 576)]
+        [InlineData("error", 1536, 864)]
+        [InlineData("legacy", 1024, 576)]
+        [InlineData("legacy", 1536, 864)]
+        public void CompatibilityVictoryLabelsFitAndActionsStaySeparateAtEachScale(string mode, int width, int height)
+        {
+            RuntimeFontCatalog.Configure(Path.GetFullPath(Path.Combine(FindIconsDir(), "..", "..", "..")));
+            using var owner = new Form { ClientSize = new Size(width, height), AutoScaleMode = AutoScaleMode.None };
+            using var anchor = new Panel { Bounds = new Rectangle(0, 0, width, height) };
+            owner.Controls.Add(anchor); _ = owner.Handle; _ = anchor.Handle;
+            var router = new LauncherCommandRouter(null, k => { }, () => { }, () => { }, () => { }, s => { });
+            using var widget = new RightContextWidget(anchor, router, MapHudDataCatalog.FromPayload(BuildPayload()), MapDisplayPreference.Off);
+            var commands = new List<JObject>();
+            using var bridge = new StageOutcomeTask(raw => { commands.Add(JObject.Parse(raw.TrimEnd('\0'))); return true; }, widget);
+            widget.ForceGameReady(true); widget.SetReady();
+            JObject options = mode == "legacy" ? null : ReturnChoices(mode == "error" ? "error" : "ready", mode == "error" ? 0 : 2);
+            widget.ApplyState(StageState("victory", "alive", "none", canSelectReturn: true, returnOptions: options));
+            NativeHudOverlay.ResolveAndProjectRightContextSlotOwner(widget, null);
+            string deliveryLabel = mode == "inline" ? "前往交付" : mode == "error" ? "刷新交付" : "选择交付";
+            Assert.Equal(new[] { deliveryLabel, "结算并返回" }, widget.StageActionLabelsForTest);
+            Assert.True(widget.StageActionLabelFitsForTest(0), $"{mode}/{height}: 交付标签被裁切");
+            Assert.True(widget.StageActionLabelFitsForTest(1), $"{mode}/{height}: 普通返回标签被裁切");
+            Rectangle delivery = widget.StageActionBoundsForTest(0);
+            Rectangle normalReturn = widget.StageActionBoundsForTest(1);
+            Assert.True(delivery.Width > 0 && normalReturn.Width > 0);
+            Assert.Equal(delivery.Top, normalReturn.Top);
+            Assert.Equal(delivery.Height, normalReturn.Height);
+            Assert.True(delivery.Right <= normalReturn.Left);
+            Assert.True(widget.CompositeBounds.Contains(delivery));
+            Assert.True(widget.CompositeBounds.Contains(normalReturn));
+            if (mode == "inline")
+            {
+                Assert.False(widget.ReturnFieldForTest.IntersectsWith(delivery));
+                Assert.False(widget.ReturnFieldForTest.IntersectsWith(normalReturn));
+            }
+            ReturnClick(widget, normalReturn);
+            JObject command = Assert.Single(commands);
+            Assert.Equal("return_base", (string)command["intent"]);
+            Assert.Null(command["choiceId"]);
+        }
+
         [Fact]
         public void InlineReturnUsesNativeSelectionAndOneBoundConfirmation()
         {
@@ -75,7 +120,7 @@ namespace CF7Launcher.Tests.Guardian
             widget.ApplyState(StageState("victory", "alive", "none", canSelectReturn: true, returnOptions: ReturnChoices()));
             NativeHudOverlay.ResolveAndProjectRightContextSlotOwner(widget, null);
             Assert.Equal("task.1", widget.SelectedReturnIdForTest);
-            Assert.Equal(new[] { "完成结算", "返回原处" }, widget.StageActionLabelsForTest);
+            Assert.Equal(new[] { "前往交付", "结算并返回" }, widget.StageActionLabelsForTest);
             Assert.True(widget.StageActionLabelFitsForTest(0));
             Assert.True(widget.StageActionLabelFitsForTest(1));
             Assert.Empty(commands);
@@ -140,7 +185,7 @@ namespace CF7Launcher.Tests.Guardian
             using var widget = MakeWidget(out var capture);
             widget.SetReady();
             widget.ApplyState(StageState("victory", "alive", "none", canSelectReturn: true, returnOptions: ReturnChoices(count: 0)));
-            Assert.Equal(new[] { "返回原处" }, widget.StageActionLabelsForTest);
+            Assert.Equal(new[] { "结算并返回" }, widget.StageActionLabelsForTest);
             Assert.Null(widget.SelectedReturnIdForTest);
             Assert.False(widget.ReturnMenuOpenForTest);
             var selected = new List<string>();
@@ -151,7 +196,7 @@ namespace CF7Launcher.Tests.Guardian
             widget.ClickStageActionForTest(0);
             Assert.Empty(selected);
             widget.ApplyState(StageState("victory", "alive", "none", canSelectReturn: true, returnOptions: ReturnChoices("error", 0)));
-            Assert.Equal(new[] { "刷新交付", "返回原处" }, widget.StageActionLabelsForTest);
+            Assert.Equal(new[] { "刷新交付", "结算并返回" }, widget.StageActionLabelsForTest);
             Assert.True(widget.StageActionEnabledForTest(1));
         }
 

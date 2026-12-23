@@ -1523,18 +1523,18 @@ namespace CF7Launcher.Guardian.Hud
                 if (state.ReturnOptions != null)
                 {
                     if (HasInlineReturnChoices)
-                        AddStageAction("deliver", state.ReturnOptions.Status == "confirming" ? "正在确认" : "完成结算", "confirm_return", InlineReturnReady);
+                        AddStageAction("deliver", state.ReturnOptions.Status == "confirming" ? "正在确认" : "前往交付", "confirm_return", InlineReturnReady);
                     else if (state.ReturnOptions.Status == "error")
                         AddStageAction("refresh", "刷新交付", "refresh_return", true);
                     if (state.CanReturnBase)
-                        AddStageAction("return", bookStage ? "书架" : "返回原处", "return_base", state.ReturnOptions.Status != "confirming");
+                        AddStageAction("return", bookStage ? "书架" : state.Outcome == "victory" ? "结算并返回" : "返回原处", "return_base", state.ReturnOptions.Status != "confirming");
                     return;
                 }
                 if (CanOfferStageDelivery(state))
                     AddStageAction("deliver", "选择交付",
                         "select_return", true);
                 if (state.CanReturnBase)
-                    AddStageAction("return", bookStage ? "书架" : "返回原处", "return_base", true);
+                    AddStageAction("return", bookStage ? "书架" : state.Outcome == "victory" ? "结算并返回" : "返回原处", "return_base", true);
             }
             finally
             {
@@ -1605,6 +1605,9 @@ namespace CF7Launcher.Guardian.Hud
                         : STAGE_ACTION_PRIMARY_W_BASE)
                     : STAGE_ACTION_SECONDARY_W_BASE;
             if (HasInlineReturnChoices && _stageActions[index].Id == "return") baseWidth = DestinationReturnWidthBase;
+            // 兼容栏中的五字普通结算动作也必须完整显示，不能省略掉“返回”。
+            if (_stageActions[index].Intent == "return_base" && _stageActions[index].Label == "结算并返回")
+                baseWidth = Math.Max(baseWidth, 64);
             if (HasInlineReturnChoices && _stageActions[index].Id == "deliver") baseWidth = DestinationConfirmWidthBase;
             return WidgetScaler.Px(baseWidth, scale);
         }

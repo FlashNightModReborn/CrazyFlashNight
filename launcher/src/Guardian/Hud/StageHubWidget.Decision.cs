@@ -15,10 +15,12 @@ namespace CF7Launcher.Guardian.Hud
         private enum HitKind
         {
             None,
+            Body,
             StageAction,
             ReturnOption,
             ReturnPagePrev,
             ReturnRefresh,
+            ReturnLegacySelection,
             ReturnPageNext
         }
 
@@ -49,7 +51,6 @@ namespace CF7Launcher.Guardian.Hud
             public string ActionId { get; init; } = "";
             public string Intent { get; init; } = "";
             public string ReturnToken { get; init; } = "";
-            public string ChoiceId { get; init; } = "";
         }
 
         /// <summary>不可变指针目标快照，实现 INativeHudPointerSnapshot 防止跨版本/跨选项误点。</summary>
@@ -70,7 +71,6 @@ namespace CF7Launcher.Guardian.Hud
         private HitInfo _down;
         private StageHubPointerTarget _downSnapshot;
 
-        private string _selectedReturnId = "";
         private string _returnSelectionToken = "";
         private string _returnChoiceRun = "";
         private int _returnPage;
@@ -84,19 +84,13 @@ namespace CF7Launcher.Guardian.Hud
         private bool InlineReturnReady =>
             HasInlineReturnChoices && _stageOutcomeState.ReturnOptions.Status == "ready";
 
-        private TaskDestinationChoices.Choice SelectedReturnChoice
-        {
-            get
-            {
-                if (!HasInlineReturnChoices) return null;
-                var choices = _stageOutcomeState.ReturnOptions.Choices;
-                int first = _returnPage * ReturnPageSize;
-                int end = Math.Min(choices.Count, first + ReturnPageSize);
-                for (int i = first; i < end; i++)
-                    if (choices[i].Id == _selectedReturnId) return choices[i];
-                return null;
-            }
-        }
+        private bool HasReturnFooter => CanOfferStageDelivery(_stageOutcomeState);
+
+        private bool ReturnFooterEnabled => HasReturnFooter
+            && !IsActionLockedByInflight(_stageOutcomeState)
+            && (_stageOutcomeState.ReturnOptions == null
+                || _stageOutcomeState.ReturnOptions.Status == "ready"
+                || _stageOutcomeState.ReturnOptions.Status == "error");
 
         // ---- IStageOutcomePresenter & IStageOutcomeIntentFeedback ----
 
@@ -237,22 +231,16 @@ namespace CF7Launcher.Guardian.Hud
             string token = _stageOutcomeState?.ReturnOptions?.Token ?? "";
             string run = _stageOutcomeState != null ? _stageOutcomeState.RunId : "";
             bool newRun = run != _returnChoiceRun;
-            bool firstList = newRun || string.IsNullOrEmpty(_returnSelectionToken);
             bool listChanged = newRun || token != _returnSelectionToken;
             _returnChoiceRun = run;
             _returnSelectionToken = token;
             if (listChanged || !HasInlineReturnChoices)
             {
                 _returnPage = 0;
-                _selectedReturnId = "";
             }
             if (!HasInlineReturnChoices) return;
             var choices = _stageOutcomeState.ReturnOptions.Choices;
             _returnPage = Math.Min(_returnPage, (choices.Count - 1) / ReturnPageSize);
-            if (choices.Count == 1 || (listChanged && firstList))
-                _selectedReturnId = choices[0].Id;
-            else if (SelectedReturnChoice == null)
-                _selectedReturnId = "";
             LoadPagePortraits();
         }
 
@@ -270,13 +258,12 @@ namespace CF7Launcher.Guardian.Hud
             if (!InlineReturnReady || page < 0 || page >= TotalInlineReturnPages()
                 || IsActionLockedByInflight(_stageOutcomeState)) return;
             _returnPage = page;
-            _selectedReturnId = "";
             _hover = NoHit();
             LoadPagePortraits();
-            SelectionChanged();
+            ReturnPageChanged();
         }
 
-        private void SelectionChanged()
+        private void ReturnPageChanged()
         {
             _sendFailureBanner = null;
             InputBoundaryTick = unchecked((uint)Environment.TickCount);
@@ -334,26 +321,11 @@ namespace CF7Launcher.Guardian.Hud
             {
                 // 正在复活：穿透无按钮
             }
-            else if (state.ReturnOptions != null)
-            {
-                if (HasInlineReturnChoices)
-                    AddAction("deliver",
-                        state.ReturnOptions.Status == "confirming" ? "正在确认" : "完成结算",
-                        "confirm_return",
-                        InlineReturnReady && SelectedReturnChoice != null && !locked);
-                else if (state.ReturnOptions.Status == "error")
-                    AddAction("refresh", "刷新交付", "refresh_return", !locked);
-
-                if (state.CanReturnBase)
-                    AddAction("return", bookStage ? "书架" : "返回原处", "return_base",
-                        state.ReturnOptions.Status != "confirming" && !locked);
-            }
             else
             {
-                if (CanOfferStageDelivery(state))
-                    AddAction("deliver", "选择交付", "select_return", !locked);
                 if (state.CanReturnBase)
-                    AddAction("return", bookStage ? "书架" : "返回原处", "return_base", !locked);
+                    AddAction("return", bookStage ? "书架" : IsOrdinaryVictory(state) ? "结算并返回" : "返回原处",
+                        "return_base", state.ReturnOptions?.Status != "confirming" && !locked);
             }
 
             AssignPrimaryHotkeyFlag(state);
@@ -383,18 +355,7 @@ namespace CF7Launcher.Guardian.Hud
             }
             if (state.Outcome == "victory" && state.Life == "alive" && state.Settlement == "none")
             {
-                if (state.ReturnOptions != null && state.ReturnOptions.Status != "none")
-                {
-                    if (state.ReturnOptions.Status == "ready" && state.ReturnOptions.Choices.Count == 0)
-                        return FindEnabledAction("return");
-                    if (InlineReturnReady && SelectedReturnChoice != null)
-                        return FindEnabledAction("deliver");
-                    if (state.ReturnOptions.Status == "error")
-                        return FindEnabledAction("refresh");
-                    return null;
-                }
-                if (CanOfferStageDelivery(state) && state.ReturnOptions == null)
-                    return FindEnabledAction("deliver");
+                // 被动候选查询不改变 Enter 的意图；确认交付中由禁用的普通返回保持互斥。
                 return FindEnabledAction("return");
             }
             if (state.Outcome == "failure" && state.Life == "alive" && state.Settlement == "none")
@@ -423,10 +384,13 @@ namespace CF7Launcher.Guardian.Hud
 
         private static bool CanOfferStageDelivery(StageOutcomeState state)
         {
-            return state != null && state.Outcome == "victory"
-                && state.Life == "alive" && state.Settlement == "none"
+            return IsOrdinaryVictory(state)
                 && state.CanReturnBase && state.CanSelectReturn;
         }
+
+        private static bool IsOrdinaryVictory(StageOutcomeState state) =>
+            state != null && state.Outcome == "victory" && state.Life == "alive"
+            && state.Settlement == "none" && !state.HasReturnFailure;
 
         internal static bool ShouldShowReviveBalance(StageOutcomeState state)
         {
@@ -446,9 +410,6 @@ namespace CF7Launcher.Guardian.Hud
                     : "待领奖励 " + state.RemainingRewards + " 项";
             if (state.Life == "reviving") return "正在复活…";
             if (state.Life == "dead") return "你受了重伤";
-            if (state.ReturnOptions?.Status == "loading") return "查找交付任务…";
-            if (state.ReturnOptions?.Status == "error") return "交付读取失败";
-            if (state.ReturnOptions != null && state.ReturnOptions.Choices.Count > 0) return "选择交付目标";
             if (state.Outcome == "victory") return "关卡已突破";
             return "行动未能完成";
         }
@@ -468,14 +429,15 @@ namespace CF7Launcher.Guardian.Hud
                 return ShouldShowReviveBalance(state)
                     ? "持有复活币 " + StageOutcomeState.FormatCompactCount(state.ReviveCoins)
                     : "本关禁止复活";
-            if (state.ReturnOptions?.Status == "loading") return "正在核对可交付任务";
-            if (state.ReturnOptions?.Status == "error") return "可刷新重试或直接返回";
+            if (state.ReturnOptions?.Status == "loading") return "查找任务中，前往交付也会结算";
+            if (state.ReturnOptions?.Status == "error") return "交付读取失败，可刷新或结算返回";
+            if (state.ReturnOptions?.Status == "confirming") return "正在确认交付，也会结算奖励";
             if (state.ReturnOptions != null && state.ReturnOptions.Choices.Count > 0)
             {
-                return "共 " + state.ReturnOptions.Choices.Count + " 项可交付";
+                return "前往交付也会结算 · " + state.ReturnOptions.Choices.Count + " 项";
             }
             if (state.Outcome == "victory")
-                return state.CanSelectReturn && state.ReturnOptions == null ? "存在可交付任务"
+                return state.CanSelectReturn && state.ReturnOptions == null ? "前往交付也会结算"
                     : state.StageName == "书中历险-修理大学" ? "可返回书架结算" : "可返回原处结算";
             return "可返回基地";
         }
@@ -507,8 +469,7 @@ namespace CF7Launcher.Guardian.Hud
                 Revision = state.Revision,
                 ActionId = primary.Id,
                 Intent = primary.Intent,
-                ReturnToken = state.ReturnOptions?.Token ?? "",
-                ChoiceId = SelectedReturnChoice?.Id ?? ""
+                ReturnToken = state.ReturnOptions?.Token ?? ""
             };
         }
 
@@ -548,8 +509,7 @@ namespace CF7Launcher.Guardian.Hud
                 || live.Revision != captured.Revision
                 || !string.Equals(live.ActionId, captured.ActionId, StringComparison.Ordinal)
                 || !string.Equals(live.Intent, captured.Intent, StringComparison.Ordinal)
-                || !string.Equals(live.ReturnToken, captured.ReturnToken, StringComparison.Ordinal)
-                || !string.Equals(live.ChoiceId, captured.ChoiceId, StringComparison.Ordinal))
+                || !string.Equals(live.ReturnToken, captured.ReturnToken, StringComparison.Ordinal))
                 return;
 
             int idx = _stageActions.FindIndex(a => a.Id == live.ActionId && a.Enabled);
@@ -574,6 +534,7 @@ namespace CF7Launcher.Guardian.Hud
 
         private HitInfo HitTest(Point screenPt)
         {
+            if (_stageOutcomeState?.Life == "reviving") return NoHit();
             Rectangle bounds = ScreenBounds;
             if (bounds.IsEmpty || !bounds.Contains(screenPt)) return NoHit();
             float vpX, vpY, vpW, vpH;
@@ -591,21 +552,26 @@ namespace CF7Launcher.Guardian.Hud
                 int rowCount = CurrentInlineReturnPageRowCount();
                 for (int i = 0; i < rowCount; i++)
                 {
-                    if (InlineReturnRowScreenRect(bounds, scale, i).Contains(screenPt))
+                    if (InlineReturnActionScreenRect(bounds, scale, i).Contains(screenPt))
                         return Hit(HitKind.ReturnOption, _returnPage * ReturnPageSize + i);
                 }
+            }
+            if (ReturnFooterEnabled)
+            {
                 Rectangle footer = InlineReturnFooterScreenRect(bounds, scale);
                 if (footer.Contains(screenPt))
                 {
                     int third = Math.Max(1, footer.Width / 3);
                     int col = Math.Min(2, Math.Max(0, (screenPt.X - footer.Left) / third));
                     if (col == 0 && _returnPage > 0) return Hit(HitKind.ReturnPagePrev, -1);
-                    if (col == 1) return Hit(HitKind.ReturnRefresh, 0);
-                    if (col == 2 && (_returnPage + 1) * ReturnPageSize < _stageOutcomeState.ReturnOptions.Choices.Count)
+                    if (col == 1) return Hit(_stageOutcomeState.ReturnOptions == null
+                        ? HitKind.ReturnLegacySelection : HitKind.ReturnRefresh, 0);
+                    if (col == 2 && _returnPage + 1 < TotalInlineReturnPages())
                         return Hit(HitKind.ReturnPageNext, 1);
                 }
             }
-            return NoHit();
+            // 胜利说明与列表正文只吸收指针，不把点按变成离场或向游戏穿透。
+            return IsOrdinaryVictory(_stageOutcomeState) ? Hit(HitKind.Body, -1) : NoHit();
         }
 
         private void DispatchHit(HitInfo hit)
@@ -616,12 +582,7 @@ namespace CF7Launcher.Guardian.Hud
                     DispatchStageAction(hit.Index);
                     break;
                 case HitKind.ReturnOption:
-                    if (!HasInlineReturnChoices || !InlineReturnReady) return;
-                    if (hit.Index >= 0 && hit.Index < _stageOutcomeState.ReturnOptions.Choices.Count)
-                    {
-                        _selectedReturnId = _stageOutcomeState.ReturnOptions.Choices[hit.Index].Id;
-                        SelectionChanged();
-                    }
+                    DispatchReturnChoice(hit.Index);
                     break;
                 case HitKind.ReturnPagePrev:
                     ChangePage(-1);
@@ -630,10 +591,12 @@ namespace CF7Launcher.Guardian.Hud
                     ChangePage(1);
                     break;
                 case HitKind.ReturnRefresh:
-                    if (_stageOutcomeState != null && InlineReturnReady)
-                    {
+                    if (ReturnFooterEnabled && _stageOutcomeState.ReturnOptions != null)
                         SendDecisionIntent("refresh_return", _stageOutcomeState);
-                    }
+                    break;
+                case HitKind.ReturnLegacySelection:
+                    if (ReturnFooterEnabled && _stageOutcomeState.ReturnOptions == null)
+                        SendDecisionIntent("select_return", _stageOutcomeState);
                     break;
             }
         }
@@ -646,14 +609,19 @@ namespace CF7Launcher.Guardian.Hud
             StageActionSpec action = _stageActions[index];
             if (!action.Enabled || IsActionLockedByInflight(state)) return;
 
-            if (action.Intent == "confirm_return")
-            {
-                if (!InlineReturnReady || SelectedReturnChoice == null) return;
-                LockInflight(state, action.Intent);
-                ReturnRequested?.Invoke(state.RunId, state.Revision, state.ReturnOptions.Token, SelectedReturnChoice.Id);
-                return;
-            }
             SendDecisionIntent(action.Intent, state);
+        }
+
+        private void DispatchReturnChoice(int index)
+        {
+            StageOutcomeState state = _stageOutcomeState;
+            int first = _returnPage * ReturnPageSize;
+            if (!RequestsStageDecision || !InlineReturnReady || IsActionLockedByInflight(state)
+                || index < first || index >= first + CurrentInlineReturnPageRowCount()) return;
+            string choiceId = state.ReturnOptions.Choices[index].Id;
+            string token = state.ReturnOptions.Token;
+            LockInflight(state, "confirm_return");
+            ReturnRequested?.Invoke(state.RunId, state.Revision, token, choiceId);
         }
 
         private void SendDecisionIntent(string intent, StageOutcomeState state)
@@ -682,12 +650,20 @@ namespace CF7Launcher.Guardian.Hud
         private StageHubPointerTarget BuildPointerSnapshot(HitInfo hit)
         {
             StageOutcomeState state = _stageOutcomeState;
-            string actionId = hit.Kind == HitKind.StageAction && hit.Index >= 0 && hit.Index < _stageActions.Count
-                ? _stageActions[hit.Index].Id : "";
+            string actionId = hit.Kind switch
+            {
+                HitKind.StageAction when hit.Index >= 0 && hit.Index < _stageActions.Count => _stageActions[hit.Index].Intent,
+                HitKind.ReturnOption => "confirm_return",
+                HitKind.ReturnRefresh => "refresh_return",
+                HitKind.ReturnLegacySelection => "select_return",
+                HitKind.ReturnPagePrev => "previous_page",
+                HitKind.ReturnPageNext => "next_page",
+                _ => ""
+            };
             string choiceId = hit.Kind == HitKind.ReturnOption && HasInlineReturnChoices
                 && hit.Index >= 0 && hit.Index < _stageOutcomeState.ReturnOptions.Choices.Count
                 ? _stageOutcomeState.ReturnOptions.Choices[hit.Index].Id
-                : (SelectedReturnChoice?.Id ?? "");
+                : "";
             return new StageHubPointerTarget(
                 hit.Kind,
                 hit.Index,
@@ -728,7 +704,10 @@ namespace CF7Launcher.Guardian.Hud
             if (index < 0 || index >= _stageActions.Count) return Px(64, scale);
             StageActionSpec spec = _stageActions[index];
             int baseW;
-            if (spec.IsPrimaryHotkey || (spec.Id == "deliver" && HasInlineReturnChoices))
+            // 固定普通胜利按钮宽度，旧档占键/遮挡/700ms 键帽变化均不能移动点击目标。
+            if (IsOrdinaryVictory(_stageOutcomeState) && spec.Intent == "return_base")
+                baseW = 112;
+            else if (spec.IsPrimaryHotkey)
                 baseW = spec.Label.Length >= 4 ? 112 : 96;
             else
                 baseW = spec.Label.Length >= 4 ? 76 : 62;
@@ -773,6 +752,13 @@ namespace CF7Launcher.Guardian.Hud
             int padX = Px(8, scale);
             return new Rectangle(bounds.Left + padX, footerTop,
                 Math.Max(1, bounds.Width - padX * 2), Px(ReturnFooterHeightBase, scale));
+        }
+
+        private Rectangle InlineReturnActionScreenRect(Rectangle bounds, float scale, int pageRowIndex)
+        {
+            Rectangle row = InlineReturnRowScreenRect(bounds, scale, pageRowIndex);
+            int width = Math.Min(Px(64, scale), row.Width);
+            return new Rectangle(row.Right - width, row.Top, width, row.Height);
         }
 
         // ---- NPC 头像加载缓存（与 RightContextWidget.StageReturn 同源） ----
@@ -831,7 +817,6 @@ namespace CF7Launcher.Guardian.Hud
             _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
             return StageActionScreenRect(b, GetScale(vpH), index);
         }
-        internal string SelectedReturnIdForTest => SelectedReturnChoice?.Id;
         internal int ReturnPageForTest => _returnPage;
         internal int TotalReturnPagesForTest => TotalInlineReturnPages();
         internal void ClickStageActionForTest(int index) => DispatchStageAction(index);
@@ -850,6 +835,14 @@ namespace CF7Launcher.Guardian.Hud
             float vpX, vpY, vpW, vpH;
             _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
             return InlineReturnFooterScreenRect(b, GetScale(vpH));
+        }
+        internal Rectangle InlineReturnActionBoundsForTest(int rowIndex)
+        {
+            Rectangle b = ScreenBounds;
+            if (b.IsEmpty) return Rectangle.Empty;
+            float vpX, vpY, vpW, vpH;
+            _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
+            return InlineReturnActionScreenRect(b, GetScale(vpH), rowIndex);
         }
     }
 }

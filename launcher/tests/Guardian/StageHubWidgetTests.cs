@@ -198,10 +198,10 @@ namespace CF7Launcher.Tests.Guardian
             hub.ApplyWaveUpdate(lateWave);
             Assert.Equal(2, hub.ObjectiveForTest.Wave.Wave);
 
-            // 复活成功回到 victory + alive：动作切换为返回原处（且允许绑 Enter）
+            // 复活成功回到 victory + alive：动作切换为普通结算返回（且允许绑 Enter）
             hub.ApplyState(ParseOutcome(outcome: "victory", life: "alive", reviveAllowed: false, reviveCoins: 2, revision: 3));
             Assert.True(hub.RequestsStageDecision);
-            Assert.Equal(new[] { "返回原处" }, hub.StageActionLabelsForTest);
+            Assert.Equal(new[] { "结算并返回" }, hub.StageActionLabelsForTest);
             hub.Tick(700);
             Assert.NotNull(hub.CaptureKeyboardAction(13));
 
@@ -250,106 +250,140 @@ namespace CF7Launcher.Tests.Guardian
         // ---- 4. 内嵌 3 行分页交付 + 指针快照防串单 ----
 
         [Fact]
-        public void StageHub_InlineReturnPaginationAndEnterConfirmReturnAndPointerSnapshot() => Sta(() =>
+        public void InlineDeliveryUsesTheClickedRowWhileEnterAlwaysReturnsNormally() => Sta(() =>
         {
-            RuntimeFontCatalog.Configure(Root());
-            using var form = new Form { ClientSize = new Size(1024, 576), AutoScaleMode = AutoScaleMode.None };
-            using var anchor = new Panel { Dock = DockStyle.Fill };
-            form.Controls.Add(anchor); _ = anchor.Handle;
-
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
             using var hub = new StageHubWidget(anchor);
             hub.SetReady();
             var returns = new List<(string runId, int rev, string token, string choiceId)>();
+            var intents = new List<string>();
             hub.ReturnRequested += (r, rev, tok, cid) => returns.Add((r, rev, tok, cid));
-
-            var choices = new JArray();
-            for (int i = 1; i <= 7; i++)
-            {
-                choices.Add(new JObject
-                {
-                    ["id"] = "task." + i,
-                    ["locationName"] = "基地" + i + "区",
-                    ["npcName"] = "NPC" + i,
-                    ["taskName"] = "任务" + i
-                });
-            }
-            var readyState = ParseOutcome(
-                outcome: "victory", life: "alive", canReturnBase: true, canSelectReturn: true,
-                returnOptions: new JObject { ["status"] = "ready", ["token"] = "tok.7", ["choices"] = choices },
-                revision: 4);
-            Assert.True(StageWaveSnapshot.TryParseV2("2|3|3|15|0|0|7|0|timed|0|0", out _, out var wave));
-            hub.ApplyWaveUpdate(wave);
-            hub.ApplyState(readyState);
-            Assert.Equal(148, hub.ComputeHeightBase());
-
+            hub.IntentRequested += (intent, _, _) => intents.Add(intent);
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true,
+                returnOptions: HubReturnOptions(count: 7), revision: 4));
+            Assert.Equal(new[] { "结算并返回" }, hub.StageActionLabelsForTest);
             Assert.Equal(3, hub.TotalReturnPagesForTest);
-            Assert.Equal(0, hub.ReturnPageForTest);
-            Assert.Equal("task.1", hub.SelectedReturnIdForTest);
-            Assert.Equal(new[] { "完成结算", "返回原处" }, hub.StageActionLabelsForTest);
+            Rectangle primary = hub.StageActionBoundsForTest(0);
+            hub.Tick(700);
+            Action oldEnter = hub.CaptureKeyboardAction(13);
+            Assert.NotNull(oldEnter);
 
-            // 翻到第 2 页并选中第 2 行（task.5）
             Rectangle footer = hub.InlineReturnFooterBoundsForTest();
-            Point nextPt = new Point(footer.Right - 10, footer.Top + footer.Height / 2);
-            hub.Tick(701);
-            var firstPageEnter = hub.CaptureKeyboardAction(13);
-            Assert.NotNull(firstPageEnter);
-            ClickAt(hub, nextPt);
+            Point next = new Point(footer.Right - footer.Width / 6, Center(footer).Y);
+            ClickAt(hub, next);
             Assert.Equal(1, hub.ReturnPageForTest);
-            hub.Tick(701);
-            Assert.Null(hub.SelectedReturnIdForTest);
-            Assert.False(hub.StageActionEnabledForTest(0));
+            Assert.Equal(primary, hub.StageActionBoundsForTest(0));
+            oldEnter(); // 翻页必须废弃旧回调，不能重放普通返回。
+            Assert.Empty(intents);
             Assert.Null(hub.CaptureKeyboardAction(13));
-            firstPageEnter();
-            var submit = hub.StageActionBoundsForTest(0);
-            ClickAt(hub, new Point(submit.Left + 8, submit.Top + 8));
+
+            Rectangle row = hub.InlineReturnRowBoundsForTest(1);
+            Point body = new Point(row.Left + 4, Center(row).Y);
+            Assert.True(hub.TryHitTest(body)); // 正文阻止穿透，但不选择或离场。
+            ClickAt(hub, body);
             Assert.Empty(returns);
-            hub.ApplyState(readyState);
-            Assert.Null(hub.SelectedReturnIdForTest);
+            Assert.Empty(intents);
+            Point action = Center(hub.InlineReturnActionBoundsForTest(1));
+            INativeHudPointerSnapshot pointer = hub;
+            object captured = pointer.CapturePointerTarget(action);
+            Assert.NotNull(captured);
+            Assert.Equal(captured, pointer.CapturePointerTarget(action));
 
-            Rectangle row1 = hub.InlineReturnRowBoundsForTest(1);
-            Point row1Pt = new Point(row1.Left + 10, row1.Top + 6);
-            INativeHudPointerSnapshot ptrSnap = hub;
-            object snapBefore = ptrSnap.CapturePointerTarget(row1Pt);
-            Assert.NotNull(snapBefore);
-            Assert.Equal(snapBefore, ptrSnap.CapturePointerTarget(row1Pt));
-            ClickAt(hub, row1Pt);
-            Assert.Equal("task.5", hub.SelectedReturnIdForTest);
-
-            // 过 700ms 布防后按 Enter：精确发出 confirm_return (tok.7, task.5)
-            hub.Tick(700);
-            Action enter = hub.CaptureKeyboardAction(13);
-            Assert.NotNull(enter);
-            enter();
-            var sent = Assert.Single(returns);
-            Assert.Equal(("run.hub.1", 4, "tok.7", "task.5"), sent);
-
-            // 共享在途锁：未收到新权威快照前，重复点击/重复回车均不再发包
+            ClickAt(hub, action); // 鼠标新点击无需等键盘的 700 ms。
+            Assert.Equal(("run.hub.1", 4, "tok.options", "task.5"), Assert.Single(returns));
             Assert.Null(hub.CaptureKeyboardAction(13));
-            hub.ClickStageActionForTest(0);
+            ClickAt(hub, action);
+            ClickAt(hub, Center(primary));
             Assert.Single(returns);
+            Assert.Empty(intents);
+            ClickAt(hub, next);
+            Assert.Equal(1, hub.ReturnPageForTest); // 在途不允许换目标。
 
-            // 发送失败立即解开在途锁，允许立即重试
-            hub.OnIntentSendFailed("confirm_return", "run.hub.1", 4);
-            hub.Tick(700);
-            Action retryEnter = hub.CaptureKeyboardAction(13);
-            Assert.NotNull(retryEnter);
-            retryEnter();
-            Assert.Equal(2, returns.Count);
-
-            // 确认请求未决期间不得改目标。收到明确未送出后才能继续翻页。
-            ClickAt(hub, nextPt);
-            Assert.Equal(1, hub.ReturnPageForTest);
             hub.OnIntentSendFailed("confirm_return", "run.hub.1", 4);
             Assert.NotNull(hub.SendFailureBannerForTest);
-            ClickAt(hub, nextPt);
+            oldEnter();
+            Assert.Empty(intents); // 失败不自动执行或重放普通返回。
+            ClickAt(hub, action);
+            Assert.Equal(2, returns.Count); // 明确未送出后，只接受玩家的新点击。
+            hub.OnIntentSendFailed("confirm_return", "run.hub.1", 4);
+            ClickAt(hub, next);
             Assert.Equal(2, hub.ReturnPageForTest);
-            Assert.NotEqual(snapBefore, ptrSnap.CapturePointerTarget(row1Pt));
-            Assert.Null(hub.SelectedReturnIdForTest);
+            Assert.NotEqual(captured, pointer.CapturePointerTarget(action));
             hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true, revision: 5,
-                returnOptions: new JObject { ["status"]="ready", ["token"]="tok.changed", ["choices"]=choices }));
+                returnOptions: HubReturnOptions(count: 7, token: "tok.updated")));
             Assert.Equal(0, hub.ReturnPageForTest);
-            Assert.Null(hub.SelectedReturnIdForTest);
-            Assert.False(hub.StageActionEnabledForTest(0));
+            Assert.Equal(primary, hub.StageActionBoundsForTest(0));
+            hub.Tick(700);
+            hub.CaptureKeyboardAction(13)();
+            Assert.Equal(new[] { "return_base" }, intents);
+            Assert.Equal(2, returns.Count);
+        });
+
+        [Theory]
+        [InlineData(0, "task.1")]
+        [InlineData(1, "task.2")]
+        [InlineData(2, "task.3")]
+        public void EveryVisibleDeliveryButtonUsesExactTaskEvenAtTheSameDestination(int row, string choice) => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            var wire = new List<JObject>();
+            using var bridge = new StageOutcomeTask(raw => { wire.Add(JObject.Parse(raw.TrimEnd('\0'))); return true; }, hub);
+            hub.SetReady();
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true, revision: 6,
+                returnOptions: HubReturnOptions(count: 3, sameDestination: true)));
+            Assert.Null(hub.CaptureKeyboardAction(13));
+            ClickAt(hub, Center(hub.InlineReturnActionBoundsForTest(row)));
+            JObject sent = Assert.Single(wire);
+            Assert.Equal("confirm_return", (string)sent["intent"]);
+            Assert.Equal("run.hub.1", (string)sent["runId"]);
+            Assert.Equal(6, (int)sent["expectedRevision"]);
+            Assert.Equal("tok.options", (string)sent["choicesToken"]);
+            Assert.Equal(choice, (string)sent["choiceId"]);
+        });
+
+        [Theory]
+        [InlineData("run")]
+        [InlineData("revision")]
+        [InlineData("token")]
+        [InlineData("choice")]
+        [InlineData("page")]
+        [InlineData("action")]
+        public void DeliveryPressCannotCrossAnyAuthorityOrActionBoundary(string changed) => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            var wire = new List<JObject>();
+            using var bridge = new StageOutcomeTask(raw => { wire.Add(JObject.Parse(raw.TrimEnd('\0'))); return true; }, hub);
+            hub.SetReady();
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true,
+                returnOptions: HubReturnOptions(count: 7)));
+            Point point = Center(hub.InlineReturnActionBoundsForTest(1));
+            var mouse = new MouseEventArgs(MouseButtons.Left, 1, point.X, point.Y, 0);
+            INativeHudPointerSnapshot pointer = hub;
+            object before = pointer.CapturePointerTarget(point);
+            hub.OnMouseEvent(mouse, MouseEventKind.Down);
+            if (changed == "page")
+            {
+                Rectangle footer = hub.InlineReturnFooterBoundsForTest();
+                ClickAt(hub, new Point(footer.Right - footer.Width / 6, Center(footer).Y));
+                Assert.Equal(1, hub.ReturnPageForTest);
+            }
+            else
+            {
+                JObject options = HubReturnOptions(count: 7, token: changed == "token" ? "new.token" : "tok.options");
+                if (changed == "choice") options["choices"][1]["id"] = "replacement.task";
+                hub.ApplyState(ParseOutcome(runId: changed == "run" ? "new.run" : "run.hub.1",
+                    revision: changed == "revision" ? 2 : 1, outcome: changed == "action" ? "failure" : "victory",
+                    canSelectReturn: changed != "action", returnOptions: changed == "action" ? null : options));
+            }
+            Assert.NotEqual(before, pointer.CapturePointerTarget(point));
+            hub.OnMouseEvent(mouse, MouseEventKind.Up);
+            hub.OnMouseEvent(mouse, MouseEventKind.Click);
+            Assert.Empty(wire);
         });
 
         // ---- 5. 统一回车规则：700ms 防误触、static 模式不缩短、遮挡门控、旧存档降级、医务室红线 ----
@@ -452,8 +486,108 @@ namespace CF7Launcher.Tests.Guardian
             Assert.False(hub.Visible);
         });
 
+        [Theory]
+        [InlineData("none", 0, 5)]
+        [InlineData("loading", 0, 5)]
+        [InlineData("error", 0, 5)]
+        [InlineData("ready", 0, 5)]
+        [InlineData("ready", 1, 5)]
+        [InlineData("ready", 7, 5)]
+        [InlineData("none", 0, 3)]
+        public void OrdinaryVictoryEnterOnlyReturnsAcrossDeliveryStates(string status, int count, int protocol) => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            var wire = new List<JObject>();
+            using var bridge = new StageOutcomeTask(raw => { wire.Add(JObject.Parse(raw.TrimEnd('\0'))); return true; }, hub);
+            hub.SetReady();
+            StageOutcomeState state = ParseOutcome(outcome: "victory", canSelectReturn: status != "none" || protocol < 4,
+                returnOptions: HubReturnOptions(status, count), protocol: protocol);
+            hub.ApplyState(state);
+            Assert.Equal("关卡已突破", StageHubWidget.StageDecisionTitle(state));
+            Assert.Equal(new[] { "结算并返回" }, hub.StageActionLabelsForTest);
+            if (count > 0 || protocol == 3)
+                Assert.Contains("前往交付也会结算", StageHubWidget.StageDecisionSubtitle(state));
+            hub.Tick(699);
+            Assert.Null(hub.CaptureKeyboardAction(13));
+            hub.Tick(1);
+            Assert.Equal("return", hub.PrimaryHotkeyActionIdForTest);
+            Action enter = hub.CaptureKeyboardAction(13);
+            Assert.NotNull(enter);
+            enter(); enter();
+            JObject sent = Assert.Single(wire);
+            Assert.Equal("return_base", (string)sent["intent"]);
+            Assert.Null(sent["choiceId"]);
+            Assert.Null(hub.CaptureKeyboardAction(13));
+        });
+
+        [Theory]
+        [InlineData(800, 450, false)]
+        [InlineData(800, 450, true)]
+        [InlineData(1024, 576, false)]
+        [InlineData(1024, 576, true)]
+        [InlineData(1600, 900, false)]
+        [InlineData(1600, 900, true)]
+        public void OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(int width, int height, bool header) => Sta(() =>
+        {
+            RuntimeFontCatalog.Configure(Root());
+            using var form = new Form { ClientSize = new Size(width, height), AutoScaleMode = AutoScaleMode.None };
+            using var anchor = new Panel { Dock = DockStyle.Fill };
+            form.Controls.Add(anchor); _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            if (header)
+            {
+                Assert.True(StageWaveSnapshot.TryParseV2("2|2|3|0|0|0|5|0|wave|0|0", out _, out var wave));
+                hub.ApplyWaveUpdate(wave);
+            }
+            hub.ApplyState(ParseOutcome(outcome: "victory"));
+            Rectangle expected = hub.StageActionBoundsForTest(0);
+            var intents = new List<string>();
+            hub.IntentRequested += (intent, _, _) => intents.Add(intent);
+            int revision = 2;
+            foreach (string status in new[] { "none", "loading", "error", "ready" })
+            foreach (int count in status == "ready" ? new[] { 0, 1, 3, 7 } : new[] { 0 })
+            foreach (bool blocked in new[] { false, true })
+            {
+                var state = ParseOutcome(outcome: "victory", canSelectReturn: status != "none", revision: revision++,
+                    enterHotkeyBlocked: blocked, returnOptions: HubReturnOptions(status, count, longText: true));
+                hub.ApplyState(state);
+                Assert.Equal(expected, hub.StageActionBoundsForTest(0));
+                Assert.True(hub.TryHitTest(Center(expected)));
+                hub.Tick(700);
+                Assert.Equal(expected, hub.StageActionBoundsForTest(0));
+                if (count > 0)
+                {
+                    Rectangle row = hub.InlineReturnRowBoundsForTest(0);
+                    Assert.True(row.Top > expected.Bottom);
+                    Assert.True(row.Contains(hub.InlineReturnActionBoundsForTest(0)));
+                }
+                if (count > 3)
+                {
+                    Rectangle footer = hub.InlineReturnFooterBoundsForTest();
+                    ClickAt(hub, new Point(footer.Right - footer.Width / 6, Center(footer).Y));
+                    Assert.Equal(1, hub.ReturnPageForTest);
+                    Assert.Equal(expected, hub.StageActionBoundsForTest(0));
+                    Assert.True(hub.ScreenBounds.Contains(hub.InlineReturnFooterBoundsForTest()));
+                    if (blocked)
+                    {
+                        Rectangle bounds = hub.ScreenBounds;
+                        using var bitmap = new Bitmap(bounds.Width, bounds.Height);
+                        using var graphics = Graphics.FromImage(bitmap);
+                        hub.Paint(graphics, 1, bounds.Location); // 长文本与窄比例走实际绘制闭包。
+                    }
+                }
+                int before = intents.Count;
+                ClickAt(hub, Center(expected));
+                Assert.Equal(before + 1, intents.Count);
+                Assert.Equal("return_base", intents[intents.Count - 1]);
+            }
+        });
+
         [Fact]
-        public void EmptyDeliveryAndRetryArePrimaryButLoadingCannotReturnViaEnter() => Sta(() =>
+        public void ConfirmingAndExplicitRefreshKeepReturnMutuallyExclusive() => Sta(() =>
         {
             using var anchor = new Panel { Size = new Size(1024, 576) };
             _ = anchor.Handle;
@@ -461,22 +595,127 @@ namespace CF7Launcher.Tests.Guardian
             hub.SetReady();
             var intents = new List<string>();
             hub.IntentRequested += (intent, _, _) => intents.Add(intent);
-            hub.ApplyState(ParseOutcome(outcome:"victory", canSelectReturn:true,
-                returnOptions:new JObject { ["status"]="loading", ["token"]="", ["choices"]=new JArray() }));
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true,
+                returnOptions: HubReturnOptions("confirming", 1)));
             hub.Tick(700);
+            Assert.False(hub.StageActionEnabledForTest(0));
             Assert.Null(hub.CaptureKeyboardAction(13));
-            var empty = ParseOutcome(outcome:"victory", canSelectReturn:true, revision:2,
-                returnOptions:new JObject { ["status"]="ready", ["token"]="tok.0", ["choices"]=new JArray() });
-            hub.ApplyState(empty);
-            Assert.DoesNotContain("存在可交付", StageHubWidget.StageDecisionSubtitle(empty));
+            ClickAt(hub, Center(hub.StageActionBoundsForTest(0)));
+            Assert.Empty(intents);
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true, revision: 2,
+                returnOptions: HubReturnOptions("error", 0)));
+            ClickAt(hub, Center(hub.InlineReturnFooterBoundsForTest()));
+            Assert.Equal(new[] { "refresh_return" }, intents);
+            Assert.Null(hub.CaptureKeyboardAction(13));
+            ClickAt(hub, Center(hub.StageActionBoundsForTest(0)));
+            Assert.Single(intents);
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true, revision: 3, protocol: 3));
+            ClickAt(hub, Center(hub.InlineReturnFooterBoundsForTest()));
+            Assert.Equal(new[] { "refresh_return", "select_return" }, intents);
+        });
+
+        [Fact]
+        public void RealKeyboardEdgesKeepArmingPriorityAndHeldEnterFromReplayingReturn() => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            var intents = new List<string>();
+            hub.IntentRequested += (intent, _, _) => intents.Add(intent);
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true,
+                returnOptions: HubReturnOptions(count: 1)));
+            var pending = new Queue<Action>();
+            var authority = R1UiAdapterTests.StartGameAuthority();
+            using var hook = new KeyboardHook();
+            hook.BindPassiveInput(authority, () => true, action => pending.Enqueue(action));
+            hook.LiveForegroundProbeForTests = () => true;
+            var physical = new HashSet<int>();
+            hook.ReadAsyncKeyState = key => physical.Contains(key) ? unchecked((short)0x8000) : (short)0;
+            hook.SetStageHubKeyProbe(hub.CaptureKeyboardAction);
+            void Drain() { while (pending.Count > 0) pending.Dequeue()(); }
+            bool Edge(uint key, bool down)
+            {
+                bool result = KeyboardHookStateTests.Edge(hook, key, down);
+                if (down) physical.Add((int)key); else physical.Remove((int)key);
+                return result;
+            }
+
+            Assert.False(Edge(13, true)); // 未布防前已经按住的回车不能在 700ms 后自动接管。
             hub.Tick(700);
-            Assert.Equal("return", hub.PrimaryHotkeyActionIdForTest);
-            hub.CaptureKeyboardAction(13)();
-            hub.ApplyState(ParseOutcome(outcome:"retreat", life:"dead", returnFailure:"save_failed", revision:3));
+            Assert.False(Edge(13, true));
+            Assert.False(Edge(13, false));
+            Drain(); Assert.Empty(intents);
+            Assert.False(Edge(87, true)); Assert.False(Edge(87, false)); // 移动键继续给游戏。
+            Assert.True(Edge(13, true));
+            Assert.NotEmpty(pending);
+            hub.ApplyState(ParseOutcome(outcome: "victory", canSelectReturn: true, revision: 2,
+                returnOptions: HubReturnOptions(count: 2, token: "pickup.update")));
             hub.Tick(700);
-            Assert.Equal("retry_return", hub.PrimaryHotkeyActionIdForTest);
-            hub.CaptureKeyboardAction(13)();
-            Assert.Equal(new[] {"return_base","return_base"}, intents);
+            Drain(); Assert.Empty(intents); // 已捕获但尚未执行的旧 revision 不可重放。
+            Assert.True(Edge(13, false));
+            Assert.True(Edge(13, true));
+            Drain(); Assert.Equal(new[] { "return_base" }, intents);
+            hub.OnIntentSendFailed("return_base", "run.hub.1", 2);
+            hub.Tick(700);
+            for (int i = 0; i < 3; i++) Assert.True(Edge(13, true));
+            Drain(); Assert.Single(intents); // 即使锁已解除，长按也不重发。
+            Assert.True(Edge(13, false));
+
+            int dialogue = 0;
+            hook.SetDialogueKeyProbe(key => key == 13 ? () => dialogue++ : null);
+            Assert.True(Edge(13, true));
+            Drain(); Assert.Equal(1, dialogue); Assert.Single(intents);
+            Assert.True(Edge(13, false));
+            hook.SetDialogueKeyProbe(null);
+            Assert.True(Edge(13, true));
+            Drain(); Assert.Equal(new[] { "return_base", "return_base" }, intents);
+            Assert.True(Edge(13, false));
+            hub.OnIntentSendFailed("return_base", "run.hub.1", 2);
+            hub.Tick(700);
+            Assert.NotNull(hub.CaptureKeyboardAction(13));
+            const string endpoint = "stagehub.test.editor";
+            Assert.NotNull(authority.AcquireText(endpoint, authority.NextInstanceGeneration(endpoint),
+                new(authority.CurrentSessionId, (IntPtr)1, (IntPtr)2, 1, true)));
+            Assert.True(hook.TextInputActive);
+            Assert.False(Edge(13, true)); Assert.False(Edge(13, false));
+            Drain(); Assert.Equal(2, intents.Count);
+        });
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void UnknownDeliveryOnlyQueriesAndNeverFallsBackToOrdinaryReturn(bool throwOnWrite) => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            var wire = new List<JObject>();
+            using var bridge = new StageOutcomeTask(raw => {
+                var command = JObject.Parse(raw.TrimEnd('\0')); wire.Add(command);
+                if (throwOnWrite && (string)command["intent"] == "confirm_return") throw new IOException();
+                return true;
+            }, hub);
+            hub.SetOverlayOcclusionProbes(null, null, bridge.RequestAuthoritativeSync);
+            hub.SetReady();
+            var ready = ParseOutcome(outcome: "victory", canSelectReturn: true,
+                returnOptions: HubReturnOptions(count: 2));
+            hub.ApplyState(ready);
+            hub.Tick(700);
+            Action oldEnter = hub.CaptureKeyboardAction(13);
+            ClickAt(hub, Center(hub.InlineReturnActionBoundsForTest(1)));
+            Assert.Equal("confirm_return", (string)Assert.Single(wire)["intent"]);
+            oldEnter();
+            hub.ApplyState(ready); // 点击前已排队的同版广播不解除未知写锁。
+            hub.Tick(2500); hub.Tick(5000);
+            Assert.True(hub.HasInflightIntentForTest);
+            Assert.Null(hub.CaptureKeyboardAction(13));
+            ClickAt(hub, Center(hub.StageActionBoundsForTest(0)));
+            Assert.Equal(3, wire.Count);
+            Assert.Equal("stageOutcomeSync", (string)wire[1]["action"]);
+            Assert.Equal("stageOutcomeSync", (string)wire[2]["action"]);
+            Assert.Equal((string)wire[1]["syncId"], (string)wire[2]["syncId"]);
+            Assert.DoesNotContain(wire, command => (string)command["intent"] == "return_base");
         });
 
         [Theory]
@@ -710,7 +949,7 @@ namespace CF7Launcher.Tests.Guardian
             JObject returnOptions = null,
             int remainingRewards = 0,
             string returnFailure = "",
-            bool enterHotkeyBlocked = false, string syncId = null)
+            bool enterHotkeyBlocked = false, string syncId = null, int protocol = 5)
         {
             var opts = returnOptions ?? new JObject
             {
@@ -723,7 +962,7 @@ namespace CF7Launcher.Tests.Guardian
                 ["task"] = "stage_outcome",
                 ["payload"] = new JObject
                 {
-                    ["v"] = 5,
+                    ["v"] = protocol,
                     ["runId"] = runId,
                     ["revision"] = revision,
                     ["stageName"] = "废弃地铁",
@@ -743,10 +982,29 @@ namespace CF7Launcher.Tests.Guardian
                     ["enterHotkeyBlocked"] = enterHotkeyBlocked
                 }
             };
+            if (protocol < 5) ((JObject)message["payload"]).Remove("enterHotkeyBlocked");
+            if (protocol < 4) ((JObject)message["payload"]).Remove("returnOptions");
             if (syncId != null) message["payload"]["syncId"] = syncId;
             Assert.True(StageOutcomeState.TryParseMessage(message, out var state, out string error), error);
             return state;
         }
+
+        private static JObject HubReturnOptions(string status = "ready", int count = 0,
+            string token = "tok.options", bool sameDestination = false, bool longText = false)
+        {
+            var choices = new JArray();
+            for (int i = 1; i <= count; i++)
+                choices.Add(new JObject {
+                    ["id"] = "task." + i,
+                    ["locationName"] = longText ? new string('地', 90) : sameDestination ? "同一基地" : "基地" + i,
+                    ["npcName"] = longText ? new string('人', 90) : sameDestination ? "同一交付人" : "NPC" + i,
+                    ["taskName"] = longText ? new string('任', 250) : "任务" + i
+                });
+            return new JObject { ["status"] = status, ["token"] = status == "none" ? "" : token, ["choices"] = choices };
+        }
+
+        private static Point Center(Rectangle rectangle) =>
+            new Point(rectangle.Left + rectangle.Width / 2, rectangle.Top + rectangle.Height / 2);
 
         private static void ClickAt(INativeHudWidget widget, Point pt)
         {

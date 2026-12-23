@@ -456,7 +456,7 @@ namespace CF7Launcher.Tests.Guardian
 
             right.ApplyState(StageState("victory", "alive", "none"));
             Assert.True(right.RequestsStageDecision);
-            Assert.Equal(new[] { "返回原处" },
+            Assert.Equal(new[] { "结算并返回" },
                 right.StageActionLabelsForTest);
 
             right.ClickStageActionForTest(0);
@@ -466,15 +466,15 @@ namespace CF7Launcher.Tests.Guardian
 
             right.ForceDeliverState(
                 true, "base_dorm", false, "2", returnNavigable: false);
-            Assert.Equal(new[] { "返回原处" },
+            Assert.Equal(new[] { "结算并返回" },
                 right.StageActionLabelsForTest);
 
             right.ForceDeliverState(
                 true, "base_dorm", false, "2", returnNavigable: true);
-            Assert.Equal(new[] { "返回原处" }, right.StageActionLabelsForTest);
+            Assert.Equal(new[] { "结算并返回" }, right.StageActionLabelsForTest);
             right.ApplyState(StageState("victory", "alive", "none", canSelectReturn:true));
             right.ForceDeliverState(false, "", false, "0", returnNavigable:false);
-            Assert.Equal(new[] { "选择交付", "返回原处" },
+            Assert.Equal(new[] { "选择交付", "结算并返回" },
                 right.StageActionLabelsForTest);
             right.ClickStageActionForTest(0);
             Assert.Equal(
