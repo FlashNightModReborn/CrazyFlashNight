@@ -4,6 +4,7 @@ import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.behavior.EnemyBehavior;
 import org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior;
+import org.flashNight.arki.unit.UnitAI.behavior.StoryHumanoidBehavior;
 import org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior;
 
 class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
@@ -54,7 +55,11 @@ class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
                 this.stateMachine = eb;
                 break;
             case "Hero":
-                this.stateMachine = new HeroCombatBehavior(this.data);
+                if (StoryHumanoidBehavior.usesProbability(this.self)) {
+                    this.stateMachine = new StoryHumanoidBehavior(this.data);
+                } else {
+                    this.stateMachine = new HeroCombatBehavior(this.data);
+                }
                 break;
             case "Mecenary":
                 this.stateMachine = new MecenaryBehavior(this.data);

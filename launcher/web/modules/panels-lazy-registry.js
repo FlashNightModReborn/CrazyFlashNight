@@ -329,7 +329,10 @@
     // （选中与难度提交 intent）→ bridge（请求信封+回包守卫）→ stage-select-panel.js 薄 facade。
     // 中间模块只守 core（+vm/renderer），跨模块调用解析于调用时（arena P4 同款纪律）。
     Panels.registerLazy('stage-select',
-        ['modules/portrait-resolver.js',
+        ['modules/asset-timeline.js',
+         'modules/dressup-doll-renderer.js',
+         'modules/merc-portrait-renderer.js',
+         'modules/portrait-resolver.js',
          'modules/workbench-lifecycle.js',
          'modules/workbench-focus.js',
          'modules/workbench-primitives.js',

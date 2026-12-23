@@ -376,6 +376,30 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         interactive: (typeof child.互动 == "function" || child.NPC对话已绑定 === true || child.enableInteractionKey === true)
                     });
                     // 复用现有快照遍历，只向已绑定的测试槽投影标量，绝不序列化 AI / 门 / 路径引用。
+                    // 只读：在已绑定测试槽中分开验证关卡来源、决策状态与实际动画。
+                    if (_bound && child.使用人形怪AI === true && isBoundHarnessSlot(String(_root.savePath))) {
+                        var brain:Object = child.unitAI.stateMachine;
+                        units[units.length - 1].humanoid = {
+                            id:child.单位编号 | 0, stageKey:String(child._stageHumanoidKey),
+                            ai:String(child.unitAI.type), decision:String(brain.getActiveStateName()),
+                            weapon:String(child.攻击模式), target:String(child.攻击目标),
+                            skillCount:child.已学技能表.length | 0, skill:String(child.技能名),
+                            animation:child.man._currentframe | 0,
+                            bodyFrame:child._currentframe | 0,
+                            shooting:child.射击中 == true || child.长枪射击ing == true,
+                            gunSpent:child.长枪.value.shot | 0,
+                            packs:child.血包数量 | 0, packPercent:child.血包恢复比例 | 0,
+                            packInterval:child.血包使用间隔 | 0, packFrame:child.上次使用血包时间 | 0,
+                            legacyCapacity:child.长枪属性数组[14][0] | 0,
+                            legacyAmmoKey:!isNaN(child.长枪射击次数[child.长枪]),
+                            primary:child.动作A === true, secondary:child.动作B === true
+                        };
+                        // 仅绑定的隔离档按需开启。短队列覆盖相邻快照之间的决策，序号可检测丢样。
+                        if (brain.getActiveStateName() == "StoryAttack") {
+                            if (child.__storyHealProbe == null) child.__storyHealProbe = {total:0, recent:[]};
+                            units[units.length - 1].humanoid.healChecks = child.__storyHealProbe.recent;
+                        }
+                    }
                     if (_bound && child.unitAI.type == "Mecenary" && isBoundHarnessSlot(String(_root.savePath))) {
                         units[units.length - 1].navigation = mercNavigationSnapshot(child);
                     }

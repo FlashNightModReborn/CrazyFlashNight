@@ -1,7 +1,9 @@
 """Derive read-only stage intelligence from registered stages and unit definitions."""
 import argparse
+from collections import Counter
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from unit_registry import UnitRegistry
@@ -16,7 +18,21 @@ def generate():
         raw = path.read_bytes()
         inputs[path.relative_to(ROOT).as_posix()] = hashlib.sha256(raw).hexdigest()
         return raw
-    registry = UnitRegistry(json.loads(read(ROOT / 'data/units/units.json')))
+    units = json.loads(read(ROOT / 'data/units/units.json'))
+    registry = UnitRegistry(units)
+    by_key = {u['key']: u for u in units}
+    # 与竞技场共用装备别名、脸型、性别、发型转换。只输出实际可见的兵种，无须加载斗兽目录。
+    read(ROOT / 'tools/lib/arena-portrait-routing.js')
+    project = """
+    const {projectDressupPortrait} = require('./tools/lib/arena-portrait-routing');
+    const units = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+    const actors = Object.fromEntries(units.map(u => [u.key, projectDressupPortrait(u)?.actor]));
+    process.stdout.write(JSON.stringify(actors));
+    """
+    actors = json.loads(subprocess.run(
+        ['node', '-e', project], cwd=ROOT, check=True, stdout=subprocess.PIPE,
+        input=json.dumps([u for u in units if u.get('spritename', '').startswith('主角-')]).encode()
+    ).stdout)
     properties = {}
     enemy_root = ROOT / 'data/enemy_properties'
     for item in ET.fromstring(read(enemy_root / 'list.xml')).findall('items'):
@@ -54,8 +70,22 @@ def generate():
                     continue
                 sprite = unit.get('spritename', '')
                 label = properties.get(sprite) or unit.get('name')
-                if label:
+                if sprite.startswith('主角-'):
+                    if (enemy.findtext('IsHostile', 'true').strip().lower() != 'true'
+                            or enemy.find('Parameters/是否为敌人') is not None):
+                        continue
+                    key = unit['key']
+                    enemies[key] = dict(name=unit['name'], portraitRef=sprite, unitKey=key, actor=actors[key])
+                elif label:
                     enemies[sprite] = dict(name=label, portraitRef=sprite)
+            # 同名变体以该兵种真实武器区分。不将内部兵种键作为玩家可见文本。
+            counts = Counter(e['name'] for e in enemies.values() if 'unitKey' in e)
+            for entry in enemies.values():
+                if 'unitKey' in entry and counts[entry['name']] > 1:
+                    gear = by_key[entry['unitKey']]['data']
+                    weapon = gear.get('melee') or gear.get('primary')
+                    if weapon:
+                        entry['name'] += ' · ' + weapon.strip()
             stages[name] = dict(rewards=rewards, enemies=sorted(enemies.values(), key=lambda e: e['name']))
     data = dict(version=1, sourceHash=hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest(), stages=stages)
     return ('// 由 tools/derive-stage-select-intel.py 生成；玩家可见性由真实通关记录裁决。\n'

@@ -893,7 +893,12 @@
 
         if (isMercPortraitOpponent(opp)) {
             figureEl.classList.add('arena-portrait-merc');
+            // 头像只有半身，按现有方形占位尺寸显示，不能拉到战斗站姿的高度。
+            if (MercPortraits.standingProfile(opponentPortraitRef(opp))) {
+                figureEl.classList.add('arena-stage-figure-portrait-fallback');
+            }
             return Promise.resolve(MercPortraits.mount(figureEl, imgEl, dressupActorForOpponent(opp) || opp, {
+                unitSprite: opponentPortraitRef(opp),
                 variant: 'fullBody',
                 size: resolveFullBodyRenderSize(),
                 alt: ''
@@ -1339,6 +1344,7 @@
             host.classList.add('arena-portrait-merc');
             host.classList.remove('arena-portrait-enemy');
             return MercPortraits.mount(host, img, dressupActorForOpponent(opponent) || opponent, {
+                unitSprite: opponentPortraitRef(opponent),
                 variant: variant || 'arena-detail',
                 size: size || 112,
                 alt: ''
