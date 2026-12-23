@@ -40,9 +40,14 @@ New-Item -ItemType Directory -Path $evidence -Force | Out-Null
 $log = Join-Path $evidence 'commands.log'
 function Invoke-Checked([string]$Command, [string[]]$CommandArgs) {
     Get-Command $Command -ErrorAction Stop | Out-Null
-    $global:LASTEXITCODE = 0
-    & $Command @CommandArgs 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE; preserve commands.log." }
+    $global:LASTEXITCODE = $null
+    $previousPreference = $ErrorActionPreference
+    try {
+        # Windows PowerShell wraps native stderr as ErrorRecords. Keep the full diagnostic log.
+        $ErrorActionPreference = 'Continue'
+        & $Command @CommandArgs 2>&1 | Tee-Object -FilePath $log -Append | Out-Host
+    } finally { $ErrorActionPreference = $previousPreference }
+    if ($LASTEXITCODE -isnot [int] -or $LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE; preserve commands.log." }
 }
 if (-not $BrowserPath) {
     $BrowserPath = @(${env:ProgramFiles(x86)}, $env:ProgramFiles) | Where-Object { $_ } |
@@ -68,7 +73,7 @@ try {
     Invoke-Checked 'node' @('test-browser-lifecycle.mjs',"--browser=$BrowserPath",("--out=" + (Join-Path $evidence 'input')))
     Invoke-Checked 'node' @('test-browser-storage.mjs',"--browser=$BrowserPath",("--out=" + (Join-Path $evidence 'storage')))
     $project = Join-Path $repo 'launcher\tests\Launcher.Tests.csproj'
-    Invoke-Checked 'dotnet' @('build',$project,'-c','Release','-v','minimal')
+    Invoke-Checked 'dotnet' @('build',$project,'-c','Release','-p:CF7BookshelfWebViewTest=true','-v','minimal')
     $env:CF7_TEST_BOOKSHELF_WEBVIEW='1'; $env:CF7_TEST_BOOKSHELF_ROOT=$repo
     foreach ($chapter in 1..6) {
         $languages = if ($chapter -eq 1) { @('cn') } else { @('cn','en') }

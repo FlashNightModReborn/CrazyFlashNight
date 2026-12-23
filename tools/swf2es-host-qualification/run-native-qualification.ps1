@@ -35,7 +35,7 @@ function Run-Step([string]$Name, [string]$Executable, [string[]]$Arguments, [str
         $results.Add([pscustomobject]@{Name=$Name; ExitCode=$code; Status=$status})
     } finally { Pop-Location }
 }
-$environmentNames = @('PATH','CFN_BROWSER_EXECUTABLE','CFN_PLAYWRIGHT_MODULE','CFN_STAGE_SOFTWARE_GL',
+$environmentNames = @('PATH','CF7_NODE_EXE','CFN_BROWSER_EXECUTABLE','CFN_PLAYWRIGHT_MODULE','CFN_STAGE_SOFTWARE_GL',
     'CFN_STAGE_TEST_TIMEOUT_MS','CFN_STAGE_RUNTIME_DIR')
 $previousEnvironment = @{}
 foreach ($name in $environmentNames) { $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -47,14 +47,18 @@ Remove-Item Env:CFN_STAGE_TEST_TIMEOUT_MS -ErrorAction SilentlyContinue
 Remove-Item Env:CFN_STAGE_RUNTIME_DIR -ErrorAction SilentlyContinue
 try {
     $env:PATH = (Split-Path -Parent $node) + ';' + $env:PATH
+    $env:CF7_NODE_EXE = $node
     Run-Step 'stage-assets' $node @('tools/stage-motion/verify.mjs')
     Run-Step 'bookshelf-assets' $node @('tools/bookshelf-original-runtime/verify.mjs')
     Run-Step 'bookshelf-contract' $node @('tools/test-bookshelf-original.js')
     Run-Step 'stage-lifecycle' $node @('tools/stage-motion/test-lifecycle.cjs')
     Run-Step 'stage-avm1-browser' $node @('tools/test-stage-motion-browser.js')
     Run-Step 'stage-as3-browser' $node @('tools/test-stage-film-browser.js')
+    # The canonical runner captures the real input tick and evidence window before run_tests.ps1.
+    Run-Step 'launcher-restore' 'dotnet.exe' @('restore',(Join-Path $repo 'launcher\tests\Launcher.Tests.csproj'))
     Run-Step 'launcher-full-tests' $ps @('-NoProfile','-ExecutionPolicy','Bypass','-File',
-        (Join-Path $repo 'launcher\tests\run_tests.ps1'),'-ResultsDirectory',(Join-Path $out 'launcher-tests'))
+        (Join-Path $repo 'tools\run-focus-sol-recheck.ps1'),'-Phase','integration','-Canonical',
+        '-ResultsDirectory',(Join-Path $out 'launcher-tests'))
     Run-Step 'release-policy-tests' $ps @('-NoProfile','-ExecutionPolicy','Bypass','-File',
         (Join-Path $repo 'tools\test-runtime-release-policy.ps1'))
     $corpus = Join-Path $repo 'tools\swf2es-consumer-qualification'
