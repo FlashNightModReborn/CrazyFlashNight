@@ -42,4 +42,21 @@ await assert.rejects(brokenOwner.close(),/audio_cleanup_failed/);check(closeCall
 const alreadyClosed={AudioContext:class extends NativeAudio {close(){return Promise.reject(Error('upstream caught'));}}},alreadyOwner=ownAudioContexts(alreadyClosed);
 await new alreadyClosed.AudioContext().close().catch(()=>{});
 await assert.rejects(alreadyOwner.close(),/audio_cleanup_failed/);passed++;
+const activation={hasBeenActive:false}, listeners=new Map();
+const gatedWindow={AudioContext:NativeAudio,navigator:{userActivation:activation},
+    addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
+const deferred=ownAudioContexts(gatedWindow,true),waiting=new gatedWindow.AudioContext();
+await deferred.play();
+check(waiting.state==='suspended'&&listeners.has('keydown'),'unactivated frame is playable without blocking on audio');
+listeners.get('pointerdown')();
+check(waiting.state==='suspended','an untrusted event cannot unlock audio');
+await deferred.pause();activation.hasBeenActive=true;listeners.get('keydown')();
+check(waiting.state==='suspended','gestures during pause do not resume audio');
+activation.hasBeenActive=false;await deferred.play();activation.hasBeenActive=true;listeners.get('pointerup')();
+check(waiting.state==='running'&&!listeners.size,'gesture resumes owned contexts and removes activation listeners');
+await deferred.close();
+activation.hasBeenActive=false;
+const early=ownAudioContexts(gatedWindow,true),abandoned=new gatedWindow.AudioContext();
+await early.play();const late= listeners.get('keydown');await early.close();activation.hasBeenActive=true;late();
+check(abandoned.state==='closed'&&!listeners.size,'closed frame cannot be revived by a late gesture');
 console.log(JSON.stringify({status:'PASS',checks:passed,scope:'production storage provider and audio owner injected faults; memory double is not browser durability evidence'}));
