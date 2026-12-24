@@ -431,7 +431,7 @@ class org.flashNight.arki.scene.StageRunSession {
 
     private static function reviveTransitionBlocked(authority:Object):Boolean {
         return _returnAttempt!=null || _stageStartReservation!=null || _root.场景转换中===true
-            || (authority===_run && (_returnRequested || _preparedInventory!=null));
+            || (authority===_run && (_returnRequested || _preparedInventory!=null || _returnFailure!=null));
     }
 
     private static function setReviveLife(authority:Object,life:String):Void {
@@ -737,22 +737,22 @@ class org.flashNight.arki.scene.StageRunSession {
         return "claimable";
     }
 
-    public static function requestReturnBaseLocal(source:String):Object {
+    public static function requestReturnBaseLocal(source:String, plan:Object):Object {
         var retry:Boolean = canRetryReturnBase();
         if (_run == null || _returnAttempt != null
                 || (_returnRequested && !retry) || (_returnFailure != null && !retry)
                 || (_run.life != "dead" && _run.outcome == "active" && !retry)) {
             return {success:false, error:"return_base_unavailable"};
         }
-        return invokeReturnBaseLocal();
+        return invokeReturnBaseLocal(plan);
     }
 
-    private static function invokeReturnBaseLocal():Object {
+    private static function invokeReturnBaseLocal(plan:Object):Object {
         if (typeof _root.返回基地 != "function") {
             return {success:false, error:"return_base_unavailable"};
         }
         try {
-            var accepted = _root.返回基地();
+            var accepted = _root.返回基地(plan);
             if (accepted === false) return {success:false, error:getReturnFailureReason() || "return_base_failed"};
         } catch (returnError) {
             failReturnAttempt("return_base_failed");
@@ -762,7 +762,11 @@ class org.flashNight.arki.scene.StageRunSession {
     }
 
     /** 正规返回函数的同步尝试门；重复请求不能把正在转场的 run 当作失败重试。 */
-    public static function beginReturnAttempt():Boolean {
+    public static function beginReturnAttempt(plan:Object):Boolean {
+        // 任务计划只随本次同步调用传递。普通返回和失败重试没有新计划。
+        if (plan != undefined && (!canSelectReturn() || org.flashNight.arki.scene.StageReturnFlow.hasStoryReturn()
+                || plan.frame == undefined || plan.frame == "")) return false;
+        if (_run != null && _run.life == "reviving") return false;
         if (org.flashNight.arki.scene.StageReturnSelection.isOpen()
                 || org.flashNight.arki.scene.StageReturnOptions.isBusy()
                 || _returnAttempt != null || _stageStartReservation != null
@@ -771,6 +775,8 @@ class org.flashNight.arki.scene.StageRunSession {
                 || (_returnFailure != null && !canRetryReturnBase())) return false;
         org.flashNight.arki.scene.PlayerSceneLifecycle.retire("return_started");
         _returnAttempt = {run:_run, world:_root.gameworld};
+        // 通过受理门才取得选路权。后续保存或淡出失败保留此计划供同次重试。
+        if (plan != undefined) org.flashNight.arki.scene.StageReturnFlow.select(plan);
         _returnFailure = null;
         bumpRevision();
         pushState();
@@ -803,7 +809,7 @@ class org.flashNight.arki.scene.StageRunSession {
     }
 
     public static function canRetryReturnBase():Boolean {
-        return _run != null && _returnAttempt == null && getReturnFailureReason() != ""
+        return _run != null && _run.life != "reviving" && _returnAttempt == null && getReturnFailureReason() != ""
             && !_settlementStarted && _stageStartReservation == null && _root.场景转换中 !== true
             && (_run.settlement == "none" || _run.settlement == "prepared" || _run.settlement == "stashed");
     }
@@ -2034,7 +2040,7 @@ class org.flashNight.arki.scene.StageRunSession {
         var coins:Number = reviveCoinCount();
         var restricted:Boolean = _root.限制系统 != undefined
             && _root.限制系统.DisableResurrection == true;
-        var reviveAllowed:Boolean = _run.life == "dead" && !_returnRequested
+        var reviveAllowed:Boolean = _run.life == "dead" && !_returnRequested && _returnFailure == null
             && _returnAttempt == null && _preparedInventory == null
             && !restricted && coins > 0;
         var blocked:String = "";

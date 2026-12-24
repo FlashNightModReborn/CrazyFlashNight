@@ -243,7 +243,12 @@ class org.flashNight.arki.scene.StageReturnFlowTest {
         _root.server = {sendSocketMessage:function(wire:String):Void {
             _root.__returnTestMessages.push(new LiteJSON().parse(wire));
         }};
-        _root.返回基地 = function():Boolean { _root.__returnTestReturns++; return true; };
+        _root.返回基地 = function(plan:Object):Boolean {
+            if (!StageRunSession.beginReturnAttempt(plan)) return false;
+            _root.__returnTestReturns++;
+            StageRunSession.completeReturnAttempt();
+            return true;
+        };
         _root.taskCompleteCheck = function(index:Number):Boolean { return _root.tasks_to_do[index].done === true; };
         _root.tasks_to_do = [{id:"1",done:true},{id:"2",done:true},{id:"3",done:false}];
         TaskUtil.tasks = {};
@@ -308,6 +313,7 @@ class org.flashNight.arki.scene.StageReturnFlowTest {
         query.done(true, "", {frame:"地图-联合大学"});
         check(_root.__returnTestReturns == 1 && !StageReturnSelection.isOpen(), "stale MovieClip choice never starts a return");
         fixture.removeMovieClip();
+        rejectedPlan(false);
         for (var key:String in original) bridge[key] = original[key];
         TaskUtil.tasks = oldTasks;
     }
@@ -328,7 +334,12 @@ class org.flashNight.arki.scene.StageReturnFlowTest {
         bridge.resolveReturnPlan = function(intent:Object, done:Function, guard:Function):Void {
             _root.__returnTestQueries++; _root.__returnTestQuery = {intent:intent,done:done,guard:guard};
         };
-        _root.返回基地 = function():Boolean { _root.__returnTestReturns++; return true; };
+        _root.返回基地 = function(plan:Object):Boolean {
+            if (!StageRunSession.beginReturnAttempt(plan)) return false;
+            _root.__returnTestReturns++;
+            StageRunSession.completeReturnAttempt();
+            return true;
+        };
         _root.taskCompleteCheck = function(index:Number):Boolean { return _root.tasks_to_do[index].done === true; };
         _root.tasks_to_do = [{id:"1",done:true},{id:"2",done:true},{id:"3",done:true},{id:"4",done:false}];
         TaskUtil.tasks = {};
@@ -397,8 +408,77 @@ class org.flashNight.arki.scene.StageReturnFlowTest {
         StageReturnFlow.setStoryReturn(37);
         check(StageReturnOptions.projection().status == "none", "story return suppresses task dropdown");
         StageReturnOptions.reset();
+        rejectedPlan(true);
         for (var key:String in original) bridge[key] = original[key];
         TaskUtil.tasks = oldTasks;
+    }
+    // 选路回调已通过校验，但正规返回的同步入口恰好忙。投影必须自行恢复，
+    // 即使 Host 已收到 confirming、不会再因在途请求补查，也不能遗留交付目的地。
+    private static function rejectedPlan(inline:Boolean):Void {
+        var savedServer:Object = _root.server;
+        var savedReturn:Function = _root.返回基地;
+        var savedBusy = _root.场景转换中;
+        var done = _root.tasks_to_do[0].done;
+        var accepted:Number = 0;
+        var sent:Object;
+        var actual:String = "";
+        var label:String = inline ? "inline" : "legacy";
+        var origin:String = inline ? "地图-联合大学" : "基地1层";
+        var target:String = inline ? "基地1层" : "地图-联合大学";
+        try {
+            reset();
+            StageReturnFlow.begin({frame:origin});
+            _root.tasks_to_do[0].done = true;
+            _root.返回基地 = function(plan:Object):Boolean {
+                if (!StageRunSession.beginReturnAttempt(plan)) return false;
+                accepted++;
+                actual = StageReturnFlow.destination("fallback");
+                StageRunSession.completeReturnAttempt();
+                return true;
+            };
+            if (inline) {
+                _root.server = {isSocketConnected:true, sendTaskToNode:function(task:String, payload:Object):Void {
+                    if (task == "stage_outcome") sent = payload;
+                }};
+                _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
+                _root.__inlineSnapshot(true, "");
+                var view:Object = StageReturnOptions.projection();
+                StageReturnOptions.confirm(view.token, "task.1");
+                check(sent.returnOptions.status == "confirming", "inline host receives confirming before admission");
+            } else {
+                StageReturnSelection.confirm(choose());
+                _root.__returnTestQuery.done(true, "", {frame:target});
+                StageRunSession.onWebPanelClosed();
+            }
+            var before:Object = StageRunSession.testOnlySnapshot();
+            var query:Object = _root.__returnTestQuery;
+            _root.场景转换中 = true;
+            check(query.guard(), label + " plan callback remains current while admission is busy");
+            query.done(true, "", {frame:target});
+            _root.场景转换中 = false;
+            var after:Object = StageRunSession.testOnlySnapshot();
+            trace("[CFN555] " + label + " accepted=" + accepted + " origin=" + origin
+                + " destination=" + StageReturnFlow.destination("fallback") + " last=" + sent.returnOptions.status
+                + " revision=" + before.revision + "->" + after.revision + " settlement=" + after.settlement);
+            check(accepted == 0 && after.returnRequested === false && after.settlement == "none"
+                && after.inventory == null && after.returnFailure == "", label + " rejection never starts settlement");
+            check(StageReturnFlow.destination("fallback") == origin, label + " rejected plan leaves origin intact");
+            if (inline) {
+                check(sent.returnOptions.status == "ready" && sent.revision > before.revision,
+                    "inline rejection pushes a usable revision without external sync");
+                _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5, syncId:"recover.1"});
+                check(sent.returnOptions.status == "ready" && sent.syncId == "recover.1" && accepted == 0,
+                    "lost confirmation receipt can reconcile without navigating");
+            } else check(!StageReturnSelection.isOpen(), "legacy selection released on admission refusal");
+            StageRunSession.requestReturnBaseLocal("ordinary_after_rejection");
+            check(accepted == 1 && actual == origin, label + " next ordinary return targets the origin");
+        } finally {
+            _root.场景转换中 = savedBusy;
+            _root.tasks_to_do[0].done = done;
+            _root.返回基地 = savedReturn;
+            _root.server = savedServer;
+            StageRunSession.resetForRestart();
+        }
     }
     private static function dailyAction(token:String, choice:String):Object {
         return {task:"cmd",action:"taskDeliveryAction",v:1,intent:"navigate",choicesToken:token,choiceId:choice};

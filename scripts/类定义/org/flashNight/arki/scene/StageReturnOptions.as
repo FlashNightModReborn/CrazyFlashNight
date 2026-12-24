@@ -93,7 +93,7 @@ class org.flashNight.arki.scene.StageReturnOptions {
         return current(view) && view.status == "confirming" && _root._webPanelPauseLease == undefined;
     }
     private static function planReady(view:Object, intent:Object, ok:Boolean, error:String, plan:Object):Void {
-        if (!current(view)) return;
+        if (!current(view) || view.status != "confirming") return;
         if (!ok || !validFlight(view) || !complete(String(intent.taskId))) {
             view.status = "error"; view.rows = []; view.options = {};
             StageRunSession.notifyReturnOptionsChanged();
@@ -101,10 +101,13 @@ class org.flashNight.arki.scene.StageReturnOptions {
             return;
         }
         view.status = "ready";
-        StageReturnFlow.select(plan);
-        // 此处已完成 fresh 求解，接着同步进入正规返回；没有 Web 关闭或第二次导航。
-        var result:Object = StageRunSession.requestReturnBaseLocal("stage_return_dropdown");
-        if (result.success !== true && typeof _root.发布消息 == "function")
-            _root.发布消息("返回未开始，请重试返回。（" + String(result.error) + "）");
+        var result:Object = StageRunSession.requestReturnBaseLocal("stage_return_dropdown", plan);
+        if (result.success !== true && current(view)) {
+            // 受理前被拒时，Host 可能已收到 confirming 并停止补查。明确投影恢复，
+            // 受理后的失败由返回事务自身投影，不得在这里改写为可重新选路。
+            StageRunSession.notifyReturnOptionsChanged();
+            if (typeof _root.发布消息 == "function")
+                _root.发布消息("返回未开始，请重新选择交付任务或结算返回。");
+        }
     }
 }

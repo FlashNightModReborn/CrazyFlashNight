@@ -1,0 +1,335 @@
+{
+  "issue": 555,
+  "baseCommit": "4d2a6f339fabb78f941365afe2b7fea2b3ef40fd",
+  "sourceCandidateCommit": "8fe26434c455c2f640945297ba1767797276e910",
+  "sourceCandidateTree": "195b58fc354d97851a8ed2238ab95936a8c1c7a7",
+  "environment": {
+    "os": "Debian 13 Linux x64",
+    "sdk": "10.0.300",
+    "runtime": "10.0.8",
+    "target": "net10.0",
+    "windowsDesktopExecuted": false,
+    "nativeFlashExecuted": false,
+    "productionDeployed": false
+  },
+  "candidateSummary": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+  },
+  "baselineCounterprobeSummary": {
+    "passed": 27,
+    "failed": 22,
+    "skipped": 0
+  },
+  "inputs": [
+    {
+      "path": "launcher/src/Guardian/StageOutcomeState.cs",
+      "sha256": "a9785809de1d0b827676576bb684d8b35afd694a197acc37d43d7642ac66e925"
+    },
+    {
+      "path": "launcher/src/Guardian/TaskDestinationChoices.cs",
+      "sha256": "4b3081671dba9b2ede1f975d45365e033a5340388686355e64f31d17b9d6eb4c"
+    },
+    {
+      "path": "launcher/tests/Guardian/StageOutcomeStateTests.cs",
+      "sha256": "28f8232b141a3b597001379bd1278fa64857ca16b03438a5552cdb8c39d29e19"
+    }
+  ],
+  "trxSha256": {
+    "candidate": "b833dd702fce7b25ea9f24227a0b411a24865daf8164ccc6004a221cb582c85e",
+    "baseline": "eb8e526abd9e27705e5332af6345307e6dc7b4c98c6581430a9558f09671ff25"
+  },
+  "cases": [
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ActiveAliveSnapshot_IsNotAnOutcomeOverlay",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DeathAndSuspendedRewards_AreIndependentDisplayAxes",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 2, canRetry: False)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 2, canRetry: True)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 3, canRetry: False)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 3, canRetry: True)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 4, canRetry: False)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 4, canRetry: True)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 5, canRetry: False)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(version: 5, canRetry: True)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ExplicitSaveResolve_PreservesFailureUntilTheReturnIsRetried(version: 2)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ExplicitSaveResolve_PreservesFailureUntilTheReturnIsRetried(version: 3)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ExplicitSaveResolve_PreservesFailureUntilTheReturnIsRetried(version: 4)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ExplicitSaveResolve_PreservesFailureUntilTheReturnIsRetried(version: 5)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.FailureProjectionRejectsUnknownReasonsAndTerminalOrReviveContradictions",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.PendingRewards_RejectImpossibleActiveOrReturnableClaims",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ResolvedSaveFailure_CanProjectRevivingWithoutGrantingRevivePermission(version: 2)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ResolvedSaveFailure_CanProjectRevivingWithoutGrantingRevivePermission(version: 3)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ResolvedSaveFailure_CanProjectRevivingWithoutGrantingRevivePermission(version: 4)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ResolvedSaveFailure_CanProjectRevivingWithoutGrantingRevivePermission(version: 5)",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReturnAndActiveWebSettlement_HideTheInStageDeathCard",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 0, expected: \"0\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 10000, expected: \"1万\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 100000000, expected: \"1亿\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 1000000000000, expected: \"1万亿\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 20574, expected: \"2.1万\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ReviveCoinCount_UsesBoundedChineseUnits(value: 9999, expected: \"9999\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ShapeDriftAndContradictoryReviveClaimsFailClosed",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"failure\", life: \"alive\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"failure\", life: \"dead\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"retreat\", life: \"alive\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"retreat\", life: \"dead\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"victory\", life: \"alive\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(outcome: \"victory\", life: \"dead\")",
+      "candidate": "Passed",
+      "baseline": "Failed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_RejectsContradictionsWithoutRelaxingOtherTerminals(version: 2)",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_RejectsContradictionsWithoutRelaxingOtherTerminals(version: 3)",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_RejectsContradictionsWithoutRelaxingOtherTerminals(version: 4)",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StashedRecovery_RejectsContradictionsWithoutRelaxingOtherTerminals(version: 5)",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.StrictSnapshot_ParsesAuthorityFieldsAndFrameTime",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.TerminalSettlementCannotRetainRewards",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.V2FailedReturnRemainsVisibleWhilePrepared(reason: \"return_base_failed\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.V2FailedReturnRemainsVisibleWhilePrepared(reason: \"save_failed\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.V2FailedReturnRemainsVisibleWhilePrepared(reason: \"settlement_prepare_failed\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.V2FailedReturnRemainsVisibleWhilePrepared(reason: \"transition_failed\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.VersionFiveParsesEnterHotkeyBlockedAndRejectsMissingOrNonBool",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.VersionFourRequiresConsistentBoundedNativeReturnChoices",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ZeroRewardPendingReport_IsValidAndVisible(outcome: \"failure\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ZeroRewardPendingReport_IsValidAndVisible(outcome: \"retreat\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    },
+    {
+      "test": "CF7Launcher.Tests.Guardian.StageOutcomeStateTests.ZeroRewardPendingReport_IsValidAndVisible(outcome: \"victory\")",
+      "candidate": "Passed",
+      "baseline": "Passed"
+    }
+  ],
+  "crossTargetBuild": {
+    "command": "dotnet build launcher/tests/Launcher.Tests.csproj -c Release --no-restore -p:EnableWindowsTargeting=true",
+    "result": "passed",
+    "scope": "Compile only; WindowsBase/WebView2 reference and xUnit analyzer diagnostics retained.",
+    "warnings": 110,
+    "errors": 0
+  },
+  "staticTopology": {
+    "command": "node tools/validate-window-topology.js",
+    "sourceSites": 150,
+    "classifiedGroups": 28,
+    "result": "passed"
+  },
+  "patchIndependence": {
+    "aOnBaseline": "git apply --cached --check passed with isolated temporary index",
+    "revertBWhileAPresent": "git apply --cached --check passed with isolated temporary index"
+  },
+  "windowsResultLocation": "PR delivery comment / existing capture-recovery-tests.yml exact-head CI artifacts; not executed in this Linux container",
+  "windowsFirstAttempt": {
+    "head": "f6dba025e868ea59433830bd17337685a6c076b1",
+    "runId": 51365413017,
+    "artifactId": 17676369660,
+    "artifactSha256": "df2808183dc2557eb86647165586b3cd890b6210b762478b0dc959a273549d57",
+    "fullSummary": {
+      "passed": 10313,
+      "failed": 6,
+      "skipped": 47
+    },
+    "focusedSummary": {
+      "passed": 1047,
+      "failed": 0,
+      "skipped": 2
+    },
+    "failedTests": [
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 800, height: 450, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1600, height: 900, header: True)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1024, height: 576, header: True)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1600, height: 900, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 1024, height: 576, header: False)",
+      "CF7Launcher.Tests.Guardian.StageHubWidgetTests.OrdinaryReturnBoundsStayFixedAcrossListsPagesKeycapsAndPickupUpdates(width: 800, height: 450, header: True)"
+    ],
+    "classification": "New test-fixture error: a higher revision with the same list token correctly preserves page, but the geometry matrix assumed page zero. Not a baseline failure and not production double dispatch.",
+    "correction": "Separate tokens per status/count; same-token keycap variants explicitly preserve page; Down/Up cannot page, first Click advances exactly once, repeated Click without Down cannot page. Production unchanged.",
+    "rerunStatus": "Pending exact-head PR CI; final result is recorded in PR/Issue delivery comment."
+  }
+}

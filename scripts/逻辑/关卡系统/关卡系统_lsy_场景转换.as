@@ -528,8 +528,8 @@ _root.获取关卡状态 = function():String{
 	return "Active";
 }
 
-_root.返回基地 = function(){
-	if (!org.flashNight.arki.scene.StageRunSession.beginReturnAttempt()) return false;
+_root.返回基地 = function(returnPlan:Object){
+	if (!org.flashNight.arki.scene.StageRunSession.beginReturnAttempt(returnPlan)) return false;
 	// 先冻结本轮战报和唯一奖励对象；冻结失败时不得继续销毁 gameworld，
 	// 否则玩家会回到基地却永远失去这一轮奖励。
 	var 返回准备完成:Boolean = false;

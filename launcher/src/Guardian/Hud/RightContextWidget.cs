@@ -1484,7 +1484,7 @@ namespace CF7Launcher.Guardian.Hud
             try
             {
                 StageOutcomeState state = _stageOutcomeState;
-                if (!ShouldPresentStageOutcome(state)) return;
+                if (!ShouldPresentStageOutcome(state) || state.Life == "reviving") return;
                 // 显示名只投影现有权威关卡身份；点击仍发送原 return_base 意图。
                 bool bookStage = state.StageName == "书中历险-修理大学";
                 if (state.HasReturnFailure)
@@ -1519,22 +1519,21 @@ namespace CF7Launcher.Guardian.Hud
                         AddStageAction("return", bookStage ? "书架" : "医务室", "return_base", true);
                     return;
                 }
-                if (state.Life == "reviving") return;
                 if (state.ReturnOptions != null)
                 {
                     if (HasInlineReturnChoices)
-                        AddStageAction("deliver", state.ReturnOptions.Status == "confirming" ? "正在确认" : "完成结算", "confirm_return", InlineReturnReady);
+                        AddStageAction("deliver", state.ReturnOptions.Status == "confirming" ? "正在确认" : "前往交付", "confirm_return", InlineReturnReady);
                     else if (state.ReturnOptions.Status == "error")
                         AddStageAction("refresh", "刷新交付", "refresh_return", true);
                     if (state.CanReturnBase)
-                        AddStageAction("return", bookStage ? "书架" : "返回原处", "return_base", state.ReturnOptions.Status != "confirming");
+                        AddStageAction("return", bookStage ? "书架" : state.Outcome == "victory" ? "结算并返回" : "返回原处", "return_base", state.ReturnOptions.Status != "confirming");
                     return;
                 }
                 if (CanOfferStageDelivery(state))
                     AddStageAction("deliver", "选择交付",
                         "select_return", true);
                 if (state.CanReturnBase)
-                    AddStageAction("return", bookStage ? "书架" : "返回原处", "return_base", true);
+                    AddStageAction("return", bookStage ? "书架" : state.Outcome == "victory" ? "结算并返回" : "返回原处", "return_base", true);
             }
             finally
             {
@@ -1605,6 +1604,9 @@ namespace CF7Launcher.Guardian.Hud
                         : STAGE_ACTION_PRIMARY_W_BASE)
                     : STAGE_ACTION_SECONDARY_W_BASE;
             if (HasInlineReturnChoices && _stageActions[index].Id == "return") baseWidth = DestinationReturnWidthBase;
+            // 兼容栏中的五字普通结算动作也必须完整显示，不能省略掉“返回”。
+            if (_stageActions[index].Intent == "return_base" && _stageActions[index].Label == "结算并返回")
+                baseWidth = Math.Max(baseWidth, 64);
             if (HasInlineReturnChoices && _stageActions[index].Id == "deliver") baseWidth = DestinationConfirmWidthBase;
             return WidgetScaler.Px(baseWidth, scale);
         }
@@ -1618,6 +1620,7 @@ namespace CF7Launcher.Guardian.Hud
 
         private static string StageDecisionText(StageOutcomeState state)
         {
+            if (state.Life == "reviving") return "正在复活…";
             if (state.HasReturnFailure)
                 return state.ReturnFailure == "save_failed" ? "保存未完成"
                     : state.ReturnFailure == "settlement_prepare_failed" ? "结算准备失败" : "返回未完成";
@@ -1625,7 +1628,6 @@ namespace CF7Launcher.Guardian.Hud
                 return state.RemainingRewards == 0
                     ? "行动报告待查看"
                     : "待领奖励 " + state.RemainingRewards + " 项";
-            if (state.Life == "reviving") return "正在复活…";
             if (state.Life == "dead")
                 return ShouldShowReviveBalance(state)
                     ? "持有复活币 " + StageOutcomeState.FormatCompactCount(
