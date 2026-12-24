@@ -582,13 +582,14 @@ function main(argv) {
   checkSyntaxAndSelfCheck();
   checkArgumentSafety();
   checkLogWatermarks();
+  runNode(["--test", path.join(__dirname, "log-cursor.test.js")], "log cursor");
   checkCorrelatedSnapshotGate();
   checkRuntimeWatermarks();
   checkCloneFilesystemSafety();
   checkNoUiBusinessControlBackdoor();
   console.log(JSON.stringify({
     ok: true,
-    suites: 9,
+    suites: 10,
     runnerScope: "open_snapshot_gate_only",
     journeyGate: "PG-TUNE-PREVIEW",
     journeyScope: "preview_only",

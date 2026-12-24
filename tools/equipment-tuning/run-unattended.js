@@ -27,7 +27,7 @@ const HANDOFF_MARKER = "[BootstrapAS] event=handoff";
 const TITLE_FRAME_MARKER = "[LaunchFlow] bootstrap_reveal_ready: Flash reveal cleared";
 const REVEAL_WATCHDOG_MARKER = "[LaunchFlow] Flash reveal watchdog fired";
 const AGENT_ENTER_COMMAND = "#func:_root.agentEnterResolvedSave()";
-const LOG_TAIL_LIMIT = 2000;
+const { createCursor } = require("./log-cursor");
 const CLONE_BASELINE_STABLE_MS = 1000;
 const CLONE_BASELINE_TIMEOUT_MS = 10000;
 let activeLegacyHttpContext = null;
@@ -901,7 +901,7 @@ function queryLauncherCoreProcesses() {
     "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)",
     "$ErrorActionPreference = 'Stop'",
     "$records = @(Get-CimInstance Win32_Process -Filter \"Name = 'CRAZYFLASHER7MercenaryEmpire.Core.exe'\" | ForEach-Object {",
-    "  [pscustomobject]@{ pid = [int]$_.ProcessId; processPath = $_.ExecutablePath; parentPid = [int]$_.ParentProcessId; commandLine = $_.CommandLine }",
+    "  [pscustomobject]@{ pid = [int]$_.ProcessId; startTicks = $_.CreationDate.ToUniversalTime().Ticks.ToString(); processPath = $_.ExecutablePath; parentPid = [int]$_.ParentProcessId; commandLine = $_.CommandLine }",
     "})",
     "ConvertTo-Json -InputObject $records -Compress",
   ].join("\n");
@@ -1097,31 +1097,38 @@ async function waitForAgentControl(port, timeoutMs, pollMs) {
   );
 }
 
-async function readLogSnapshot(port) {
-  const response = await httpRequest(
-    port,
-    "GET",
-    "/logs?lines=" + LOG_TAIL_LIMIT,
-    null,
-    5000
-  );
-  const parsed = parseJsonResponse(response, "/logs");
-  if (parsed.success !== true || !Number.isInteger(parsed.total) || !Array.isArray(parsed.lines)) {
-    fail(
-      "logs_unavailable",
-      "logs",
-      "/logs did not return a usable watermark: " + JSON.stringify(parsed),
-      parsed
-    );
+// Call only after verifyRuntimeIdentity. Query Win32_Process for creation
+// time in the same exclusive inventory that binds the canonical executable.
+function logRuntime(identity) {
+  const owners = queryLauncherCoreProcesses();
+  assertExclusiveLauncherProcess(owners, identity.pid);
+  const owner = owners[0];
+  if (!owner.processPath || !samePath(owner.processPath, identity.processPath)) {
+    fail("log_process_mismatch", "logs", "process path does not match the runtime");
   }
-  return {
-    total: parsed.total,
-    lines: parsed.lines.map((line) => String(line)),
-    capturedAt: new Date().toISOString(),
-  };
+  return { ...identity, verified: true, startTicks: owner.startTicks };
+}
+
+function openLogCursor(root, identity, previous) {
+  return createCursor(root, logRuntime(identity), {
+    assertRegularFileLstat, assertCanonicalDirectoryChain,
+  }, previous);
+}
+
+function resumeLogCursor(root, identity, report) {
+  const cursor = openLogCursor(root, identity);
+  const baseline = report.savePreparation && report.savePreparation.gateBaseline;
+  if (!baseline || !report.logEvidence || report.logEvidence.sealed !== false
+      || report.shutdownResponse != null) {
+    fail("log_opener_incomplete", "logs", "a live opener with cursor evidence is required");
+  }
+  cursor.start([report.startLogWatermark, report.openLogWatermark,
+    baseline.postCaptureLogWatermark, report.logEvidence]);
+  return cursor;
 }
 
 function logWatermark(snapshot) {
+  if (snapshot.checkpoint) return snapshot.checkpoint();
   return {
     total: snapshot.total,
     capturedAt: snapshot.capturedAt || new Date().toISOString(),
@@ -1129,6 +1136,11 @@ function logWatermark(snapshot) {
 }
 
 function freshLogRecords(watermark, snapshot) {
+  if (snapshot && snapshot.after) return snapshot.after(watermark);
+  // Plain arrays are offline fixtures only. Never downgrade a live boundary.
+  if ((watermark && watermark.generation) || (snapshot && snapshot.generation)) {
+    fail("log_watermark_mismatch", "logs", "live cursor required");
+  }
   if (!watermark || !Number.isInteger(watermark.total)) {
     fail("invalid_log_watermark", "logs", "log watermark is missing or malformed");
   }
@@ -1149,8 +1161,7 @@ function freshLogRecords(watermark, snapshot) {
     fail(
       "log_gap_after_watermark",
       "logs",
-      "more than " + LOG_TAIL_LIMIT
-        + " launcher log lines arrived after the watermark; freshness evidence was lost",
+      "fixture does not cover the requested log interval",
       { watermarkTotal: watermark.total, oldestAvailable: oldestZeroBased }
     );
   }
@@ -1240,8 +1251,10 @@ function isEquipmentTuningBusinessRecord(record) {
     );
 }
 
-function establishInteractionLogWatermark(snapshotLineNumber, snapshot) {
-  const records = freshLogRecords({ total: snapshotLineNumber }, snapshot);
+function establishInteractionLogWatermark(snapshotLineNumber, snapshot, report) {
+  const records = report
+    ? freshLogRecords(report.openLogWatermark, snapshot).filter(r => r.lineNumber > snapshotLineNumber)
+    : freshLogRecords({ total: snapshotLineNumber }, snapshot);
   const premature = records.find(isEquipmentTuningBusinessRecord);
   if (premature) {
     fail(
@@ -1483,7 +1496,7 @@ function assertRuntimeReadyStatus(status, expectedSlot, expectedAttemptId) {
   }
 }
 
-async function waitForRuntimeReady(port, args, startWatermark, startResponse, timeline) {
+async function waitForRuntimeReady(port, args, startWatermark, startResponse, timeline, cursor) {
   const deadline = Date.now() + args.readyTimeoutMs;
   let status = startResponse;
   // A launcher created by this run can prewarm the requested slot before the explicit
@@ -1520,7 +1533,7 @@ async function waitForRuntimeReady(port, args, startWatermark, startResponse, ti
       state.expectedAttemptId = candidateAttempt;
     }
 
-    lastLogSnapshot = await readLogSnapshot(port);
+    lastLogSnapshot = cursor.poll();
     const freshRecords = freshLogRecords(startWatermark, lastLogSnapshot);
     if (!state.handoffEvidence && state.expectedAttemptId) {
       state.handoffEvidence = findFreshHandoff(freshRecords);
@@ -1664,11 +1677,11 @@ async function waitForRuntimeReady(port, args, startWatermark, startResponse, ti
   );
 }
 
-async function waitForWorkbenchSnapshotGate(port, watermark, timeoutMs, pollMs) {
+async function waitForWorkbenchSnapshotGate(cursor, watermark, timeoutMs, pollMs) {
   const deadline = Date.now() + timeoutMs;
   let lastSnapshot = null;
   while (Date.now() <= deadline) {
-    lastSnapshot = await readLogSnapshot(port);
+    lastSnapshot = cursor.poll();
     const records = freshLogRecords(watermark, lastSnapshot);
     const evidence = selectWorkbenchSnapshotGate(records);
     if (evidence) {
@@ -2358,8 +2371,8 @@ async function runUnattended(args) {
       );
     }
 
-    const startLog = await readLogSnapshot(port);
-    report.startLogWatermark = logWatermark(startLog);
+    const cursor = openLogCursor(root, report.runtimeIdentity);
+    report.startLogWatermark = cursor.start();
     report.timeline.push({
       phase: "pre_start_log_watermark",
       at: new Date().toISOString(),
@@ -2386,7 +2399,8 @@ async function runUnattended(args) {
       args,
       report.startLogWatermark,
       report.startResponse,
-      report.timeline
+      report.timeline,
+      cursor
     );
     report.timeline.push({
       phase: "runtime_ready",
@@ -2394,7 +2408,7 @@ async function runUnattended(args) {
       attemptId: report.runtime.expectedAttemptId,
     });
 
-    const openLog = await readLogSnapshot(port);
+    const openLog = cursor.poll();
     report.openLogWatermark = logWatermark(openLog);
     report.timeline.push({
       phase: "pre_open_log_watermark",
@@ -2418,7 +2432,7 @@ async function runUnattended(args) {
     });
 
     report.snapshotGate = await waitForWorkbenchSnapshotGate(
-      port,
+      cursor,
       report.openLogWatermark,
       args.panelTimeoutMs,
       args.pollMs
@@ -2446,7 +2460,7 @@ async function runUnattended(args) {
       root,
       report.savePreparation
     );
-    const baselineLogSnapshot = await readLogSnapshot(port);
+    const baselineLogSnapshot = cursor.poll();
     cloneBaseline = completeCloneGateBaseline(
       root,
       report,
@@ -2480,7 +2494,8 @@ async function runUnattended(args) {
       (observed) => recordObservedRuntimeIdentity(report.runtimeIdentity, observed)
     );
     recordVerifiedRuntimeIdentity(report.runtimeIdentity, finalIdentity);
-    assertExclusiveLauncherProcess(queryLauncherCoreProcesses(), finalIdentity.pid);
+    cursor.assertRuntime(logRuntime(finalIdentity));
+    report.logEvidence = cursor.finish();
     report.timeline.push({
       phase: "runtime_identity_reverified_after_clone_baseline",
       at: new Date().toISOString(),
@@ -2571,7 +2586,9 @@ module.exports = {
   parseStartupArchiveReceipt,
   queryLauncherCoreProcesses,
   readCloneBaselineSample,
-  readLogSnapshot,
+  logRuntime,
+  openLogCursor,
+  resumeLogCursor,
   readRegularFileSnapshot,
   resolveExpectedRuntimeIdentity,
   runCheck,
