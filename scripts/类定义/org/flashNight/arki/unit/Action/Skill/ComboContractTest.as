@@ -578,6 +578,88 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         }
     }
 
+    /** 剑气释放额外剑气：不与原本剑气重叠，按前上(-)/前下(+)均匀扇形扩散。 */
+    private static function swordQiSpread():Void {
+        var blade:Object = org.flashNight.arki.unit.Action.Skill.BladeCombo;
+        var u0:Object = {man:{}};
+        var oneA:Array = blade.swordQiSpreadOffsets(u0, 1);
+        var oneB:Array = blade.swordQiSpreadOffsets(u0, 1);
+        check(oneA.length == 1 && oneA[0] == -15 && oneB.length == 1 && oneB[0] == 15,
+            "单道额外剑气逐次在前上(-15°)与前下(+15°)间轮换");
+        var u1:Object = {man:{}};
+        var two:Array = blade.swordQiSpreadOffsets(u1, 2);
+        check(two.length == 2 && two[0] == -15 && two[1] == 15,
+            "两道额外剑气分别偏向前上方与前下方，远离原剑气0°");
+        var u2:Object = {man:{}};
+        var three:Array = blade.swordQiSpreadOffsets(u2, 3);
+        check(three.length == 3 && three[0] == -15 && three[1] == 15 && three[2] == -30,
+            "三道额外剑气按±15°/±30°均匀展开且不落在0°");
+
+        var savedControl = _root.控制目标;
+        var savedShoot = _root.子弹区域shoot传递;
+        _root.控制目标 = "swordQiHero";
+        var shots:Array = [];
+        _root.子弹区域shoot传递 = function(props:Object):Void { shots.push(props); };
+        try {
+            var tiers:Array = [10, 15, 20];
+            var counts:Array = [1, 2, 3];
+            var expected:Array = [[-15], [-15, 15], [-15, 15, -30]];
+            for (var i:Number = 0; i < tiers.length; i++) {
+                var u:Object = createUnit();
+                u._name = "swordQiHero";
+                u.兵种 = "主角-男";
+                u.攻击模式 = "兵器";
+                u._x = 0;
+                u._y = 100;
+                u.Z轴坐标 = 0;
+                u.方向 = "右";
+                u.身高 = 175;
+                u.状态 = "兵器攻击";
+                u.兵器攻击名 = "剑气释放";
+                u.man = {};
+                u.被动技能 = {刀剑攻击:{等级:tiers[i]}};
+                blade.record(u, "A");
+                blade.getCurrent(u).count = tiers[i];
+                shots = [];
+                blade.beforeShoot({子弹威力:100, 子弹种类:"剑气波", 子弹速度:25}, u);
+                check(shots.length == counts[i], "剑气释放 " + tiers[i] + "层额外剑气数量=" + counts[i]);
+                for (var j:Number = 0; j < shots.length; j++) {
+                    check(nearValue(Number(shots[j].角度偏移), expected[i][j]) && shots[j].__连携生成 === true,
+                        "剑气释放 " + tiers[i] + "层额外剑气 #" + j + "角度=" + expected[i][j]);
+                }
+                u.buffManager.destroy();
+            }
+
+            var sand:Object = createUnit();
+            sand._name = "swordQiHero";
+            sand.兵种 = "主角-男";
+            sand.攻击模式 = "兵器";
+            sand._x = 0;
+            sand._y = 100;
+            sand.Z轴坐标 = 0;
+            sand.方向 = "右";
+            sand.身高 = 175;
+            sand.状态 = "兵器攻击";
+            sand.兵器攻击名 = "飞沙走石";
+            sand.man = {};
+            sand.被动技能 = {刀剑攻击:{等级:20}};
+            blade.record(sand, "A");
+            blade.getCurrent(sand).count = 20;
+            shots = [];
+            blade.beforeShoot({子弹威力:100, 子弹种类:"飞沙走石", 子弹速度:5}, sand);
+            var sandExpected:Array = [-15, 15, -30];
+            check(shots.length == 3, "飞沙走石 20 层追加 3 道竖向剑气");
+            for (var k:Number = 0; k < shots.length; k++) {
+                check(shots[k].子弹种类 == "连携追踪剑气竖" && nearValue(Number(shots[k].角度偏移), sandExpected[k]),
+                    "飞沙走石追加竖向剑气 #" + k + "沿前上/前下扩散");
+            }
+            sand.buffManager.destroy();
+        } finally {
+            _root.子弹区域shoot传递 = savedShoot;
+            _root.控制目标 = savedControl;
+        }
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -594,6 +676,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         chainCommandGuard();
         followupStackRules();
         airStrikeExtraTargetDecay();
+        swordQiSpread();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }

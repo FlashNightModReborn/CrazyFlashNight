@@ -19,6 +19,8 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
     private static var DAMAGE_REDUCTION_EXT_FRAMES:Number = 60;
     /** 额外剑气飞行速度：对齐疾影剑气（75~80）。 */
     private static var SWORD_QI_SPEED:Number = 80;
+    /** 剑气释放额外剑气的上下扩散步长（度）：负值为前上方，正值为前下方。 */
+    private static var SWORD_QI_SPREAD_STEP:Number = 15;
 
     public var count:Number;
     private var first:String;
@@ -343,10 +345,36 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
         return undefined;
     }
 
-    private static function spawnClone(Obj:Object, speed:Number):Void {
+    /**
+     * 剑气释放额外剑气的扇形扩散角度：负值偏前上、正值偏前下，与原剑气 0° 不重叠；
+     * 1/2/3 道按 ±15°、±30° 交替展开，单道时逐次在上下之间轮换。
+     */
+    public static function swordQiSpreadOffsets(unit:Object, count:Number):Array {
+        var out:Array = [];
+        if (!(count > 0)) return out;
+        var startSign:Number = -1;
+        var man:Object = unit != null ? unit.man : null;
+        if (man != null) {
+            if (Number(man.__连携剑气扩散侧) == 1) startSign = 1;
+            man.__连携剑气扩散侧 = -startSign;
+        }
+        for (var i:Number = 0; i < count; i++) {
+            var pair:Number = Math.floor(i / 2) + 1;
+            var side:Number = (i % 2 == 0) ? startSign : -startSign;
+            out.push(side * pair * SWORD_QI_SPREAD_STEP);
+        }
+        return out;
+    }
+
+    private static function spawnClone(Obj:Object, speed:Number, angleOffset:Number):Void {
         var clone:Object = copyShot(Obj);
         clone.__连携生成 = true;
         if (speed > 0) clone.子弹速度 = speed;
+        if (isFinite(angleOffset)) {
+            var baseOffset:Number = Number(clone.角度偏移);
+            if (!isFinite(baseOffset)) baseOffset = 0;
+            clone.角度偏移 = baseOffset + angleOffset;
+        }
         _root.子弹区域shoot传递(clone);
     }
 
@@ -499,7 +527,7 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
         _root.子弹区域shoot传递(props);
     }
 
-    private static function buildSwordQi(unit:Object, power:Number, tracking:Boolean, impact:Boolean, originY:Number, vertical:Boolean, visualStyle:String):Object {
+    private static function buildSwordQi(unit:Object, power:Number, tracking:Boolean, impact:Boolean, originY:Number, vertical:Boolean, visualStyle:String, angleOffset:Number):Object {
         var bulletKind:String;
         if (tracking) {
             bulletKind = vertical ? "连携追踪剑气竖" : "连携追踪剑气";
@@ -539,28 +567,28 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
             斩杀: undefined,
             暴击: undefined,
             水平击退反向: undefined,
-            角度偏移: undefined,
+            角度偏移: angleOffset,
             剑气滤镜: visualStyle,
             __连携生成: true
         };
         return props;
     }
 
-    private static function spawnSwordQi(unit:Object, count:Number, tracking:Boolean, impact:Boolean, originY:Number, vertical:Boolean, randomVertical:Boolean, visualStyle:String):Void {
+    private static function spawnSwordQi(unit:Object, count:Number, tracking:Boolean, impact:Boolean, originY:Number, vertical:Boolean, randomVertical:Boolean, visualStyle:String, angleOffset:Number):Void {
         if (!(count > 0)) return;
         var power:Number = swordQiPower(unit);
         if (!(power > 0) || isNaN(power)) return;
         for (var i:Number = 0; i < count; i++) {
             var useVertical:Boolean = vertical;
             if (randomVertical) useVertical = Math.random() < 0.5;
-            _root.子弹区域shoot传递(buildSwordQi(unit, power, tracking, impact, originY, useVertical, visualStyle));
+            _root.子弹区域shoot传递(buildSwordQi(unit, power, tracking, impact, originY, useVertical, visualStyle, angleOffset));
         }
     }
 
     private static function spawnFinalSword(unit:Object, power:Number, originY:Number):Void {
         if (!(power > 0) || isNaN(power)) return;
         // 无锁定目标时同样发射：追踪剑气会保持初始朝向向前飞行。
-        var props:Object = buildSwordQi(unit, power, true, false, originY, false, "");
+        var props:Object = buildSwordQi(unit, power, true, false, originY, false, "", 0);
         props.击倒率 = 10;
         _root.子弹区域shoot传递(props);
     }
@@ -715,10 +743,10 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
         // 每段额外剑气
         if (grp == "月华") {
             spawnSwordQi(shooter, 1, atMax, false, originY,
-                skill == "日曜三段突" || skill == "千山破晓钟", false, "");
+                skill == "日曜三段突" || skill == "千山破晓钟", false, "", 0);
         } else if (grp == "剑舞") {
             // 幻影剑舞族：在横向剑气与竖向剑气之间随机，套用猎影十字同款深蓝白滤镜。
-            spawnSwordQi(shooter, bonus, atMax, atMax, originY, true, true, "猎影蓝白");
+            spawnSwordQi(shooter, bonus, atMax, atMax, originY, true, true, "猎影蓝白", 0);
         }
 
         // 每次技能额外攻击段/额外剑气（每个容器仅补一次，避免重复乘算）
@@ -727,11 +755,18 @@ class org.flashNight.arki.unit.Action.Skill.BladeCombo extends MetaBuff {
                 shooter.man.__连携额外段已发 = true;
                 if (grp == "剑气" && skill == "飞沙走石") {
                     // 飞沙走石保留原始飞沙走石子弹，额外追加 1/2/3 道剑气；
-                    // 20 层追加剑气附带追踪并转为冲击伤害，发射高度取玩家手臂高度。
-                    spawnSwordQi(shooter, bonus, atMax, atMax, swordQiOriginY(shooter, null), true, false, "");
+                    // 20 层追加剑气附带追踪并转为冲击伤害，发射高度取玩家手臂高度；
+                    // 额外剑气按前上/前下均匀扇形展开，不与原剑气轨迹重叠。
+                    var sandAngles:Array = swordQiSpreadOffsets(shooter, bonus);
+                    for (var j:Number = 0; j < sandAngles.length; j++) {
+                        spawnSwordQi(shooter, 1, atMax, atMax, swordQiOriginY(shooter, null), true, false, "", sandAngles[j]);
+                    }
                 } else {
                     var cloneSpeed:Number = grp == "剑气" ? SWORD_QI_SPEED : 0;
-                    for (var i:Number = 0; i < bonus; i++) spawnClone(Obj, cloneSpeed);
+                    var spreadAngles:Array = grp == "剑气" ? swordQiSpreadOffsets(shooter, bonus) : [];
+                    for (var i:Number = 0; i < bonus; i++) {
+                        spawnClone(Obj, cloneSpeed, grp == "剑气" ? spreadAngles[i] : 0);
+                    }
                 }
             }
         }
