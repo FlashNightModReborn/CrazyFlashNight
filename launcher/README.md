@@ -375,7 +375,6 @@ Bootstrap 建角遮罩按 `openRequestId` 关联，snapshot 与有效首帧（�
 | `help` | 工具 Panel；[共享教程目录与轨迹](../docs/U8引导迁移与共享教程基座-2026-09-30.md)，工作台帮助使用内部 SecondaryPage | `modules/help-panel.js` |
 | `jukebox` | 工具 Panel | `modules/jukebox/jukebox-panel.js` |
 | `stage-film` | 军阀前线基地第三图拾取资料后播放 [AS3 时间轴 SWF](../tools/stage-motion/README.md)（#43）。由 Host 按面板实例收口 | `modules/stage-film.js` |
-| `cutscene-test` | 开发 Panel | `modules/cutscene-test.js` |
 | `lut-lab` | 开发 Panel | `modules/lut-lab/lut-lab-panel.js` |
 | `dressup` | 工具 Panel | `modules/dressup/dressup-panel.js` |
 | `asset-workbench` | [美术维护工作台](../tools/asset-workbench/README.md) | `modules/asset-workbench.js` |

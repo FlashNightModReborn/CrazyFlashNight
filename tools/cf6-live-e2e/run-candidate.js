@@ -123,10 +123,9 @@ async function main(argv) {
             await input.click('close');
             await until('bookshelf close',10000,async()=> (await runtime.session.agentControl('status')).activePanel?.name!=='bookshelf');
         } else {
-            await input.click('series');await input.click('chapter6');
             await input.selectRoute(route.id);
             report.selectionScreenshot=await input.screenshot('cf6-selected.png');
-            const clicked=await input.click('play');
+            const clicked=await input.click('play',route.id);
             entryRequest=await until('production CF6 play request',10000,()=>writer.events.map(e=>({e,m:message(e)})).find(({e,m})=>
                 e.sequence>clicked.afterSequence&&m?.type==='panel'&&m.panel==='bookshelf'&&m.cmd==='commit'
                 &&m.panelInstanceId===opened.instance&&m.payload?.kind==='play'&&m.payload?.target===route.playTarget)?.m);

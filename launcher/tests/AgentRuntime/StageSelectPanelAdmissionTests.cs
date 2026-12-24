@@ -11,7 +11,7 @@ namespace CF7Launcher.Tests.AgentRuntime
         [InlineData("stage-select", "help", "tasks")]
         [InlineData(null, "stage-select", "intelligence")]
         [InlineData("map", "stage-select", "help")]
-        [InlineData("stage-select", "stage-select", "cutscene-test")]
+        [InlineData("stage-select", "stage-select", "lut-lab")]
         [InlineData("stage-select", "stage-select", "bookshelf")]
         [InlineData("stage-select", "stage-select", "egg-stage-select")]
         [InlineData("stage-select", "stage-select", "materials")]

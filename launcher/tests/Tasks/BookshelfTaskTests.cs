@@ -529,6 +529,58 @@ namespace Launcher.Tests.Tasks
                 ["canSwitch"] = phase == "applied", ["kind"] = kind, ["target"] = target };
 
         [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Cf6MapIsolationHonorsOriginAdmission(bool admitted)
+        {
+            using var files = new SlotProfileFixture();
+            string root = Path.GetDirectoryName(files.Archive.SavesDir);
+            var owner = Cf6CheckpointStoreTests.StageMalformedMiddleMap(root, "ext-null");
+            string origin = (string)owner["originSlot"];
+            var permanent = SaveMigratorTests.BuildValidMydata();
+            permanent["ext"] = new JObject { ["bookshelf"] = new JObject { ["active"] = owner } };
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            var resolutions = new List<string>();
+            using var task = Create(sent, posted, slot =>
+            {
+                resolutions.Add(slot);
+                return SolResolveResult.NewSnapshot(permanent, "sol");
+            });
+            task.SetSaveContext(new SaveResolutionContext(null, null, files.Archive, null, root));
+            task.SetAutomationSlotAdmission(slot => admitted && slot == origin);
+            task.HandleWebRequest("snapshot", Request("snapshot"));
+            var response = SlotProfileFixture.SnapshotResponse(Assert.Single(sent));
+            response["activeSlot"] = origin;
+            response["pendingRun"] = owner["slot"];
+            response["pendingBookId"] = owner["bookId"];
+            response["pendingRouteId"] = owner["routeId"];
+            task.HandleFlashResponse(response, _ => { });
+            var view = Assert.Single(posted);
+            Assert.True(view.Value<bool>("success"));
+            if (!admitted)
+            {
+                Assert.Null(view["checkpoints"]);
+                task.HandleWebRequest("commit", Request("commit", "deny.1", kind: "checkpoint", target: "A08"));
+                Assert.Equal("automation_slot_denied", posted[1].Value<string>("error"));
+                Assert.Single(sent);
+                Assert.Empty(resolutions);
+                return;
+            }
+            Assert.True(JToken.DeepEquals(new JArray("A06", "A08"), view["checkpoints"]));
+            task.HandleWebRequest("commit", Request("commit", "bad.1", kind: "checkpoint", target: "A07"));
+            Assert.Equal("checkpoint_unavailable", posted[1].Value<string>("error"));
+            Assert.Single(sent);
+            task.HandleWebRequest("commit", Request("commit", "good.1", kind: "checkpoint", target: "A08"));
+            Assert.Equal(2, sent.Count);
+            Assert.Equal("bookshelfCommit", sent[1].Value<string>("action"));
+            Assert.Equal((string)owner["slot"], (string)sent[1]["runSlot"]);
+            Assert.Equal("A08", (string)sent[1]["entry"]["mapId"]);
+            Assert.Equal(origin, (string)sent[1]["snapshot"]["ext"]["bookRun"]["originSlot"]);
+            Assert.All(resolutions, slot => Assert.Equal(origin, slot));
+        }
+
+        [Theory]
         [InlineData("slot_b", true)][InlineData("cf7_a12", true)][InlineData("bookrun_test", false)]
         [InlineData("BOOKRUN_test", false)][InlineData("../slot", false)][InlineData(null, false)]
         public void PermanentCatalogRejectsInternalAndUnsafeSlots(string slot, bool valid)

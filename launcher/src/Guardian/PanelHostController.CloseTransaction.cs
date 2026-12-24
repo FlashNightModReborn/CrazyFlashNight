@@ -79,7 +79,7 @@ namespace CF7Launcher.Guardian
                 "skills" or "map-workbench" or "asset-workbench" or "settings" or "warlord"
                 or "team" or "blackmarket" or "gym" or "map" or "meridians" or "stage-select"
                 or "tablet" or "garage" or "sleep" or "bookshelf" or "surgery" or "subway"
-                or "egg-stage-select" or "dressup" or "cutscene-test" or "lut-lab" or "ragchat"
+                or "egg-stage-select" or "dressup" or "lut-lab" or "ragchat"
                 or "lockbox" or "pinalign" or "gobang" or "arena" or "tasks" or "jukebox"
                 or "help" or "intelligence";
         }

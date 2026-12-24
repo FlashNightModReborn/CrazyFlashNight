@@ -185,10 +185,9 @@ namespace CF7Launcher.Guardian.Hud
             new NotchButtonDef("新任务界面", "NEW_TASK_UI", Keys.None, true, false)
         };
         private static readonly NotchButtonDef[] OtherToolButtons = {
-            new NotchButtonDef("动画测试", "CUTSCENE_TEST", Keys.None, false, false),
             new NotchButtonDef("LUT 实验室", "LUT_LAB_TEST", Keys.None, false, false),
-            new NotchButtonDef("物品素材工作台", "ASSET_WORKBENCH", Keys.None, false, false)
-            ,new NotchButtonDef("地图工作台", "MAP_WORKBENCH", Keys.None, false, false)
+            new NotchButtonDef("物品素材工作台", "ASSET_WORKBENCH", Keys.None, false, false),
+            new NotchButtonDef("地图工作台", "MAP_WORKBENCH", Keys.None, false, false)
         };
         private static readonly NotchButtonDef[][] OtherButtonGroups = {
             OtherControlButtons,
@@ -2571,6 +2570,10 @@ namespace CF7Launcher.Guardian.Hud
         internal bool IsOtherMenuOpenForTest { get { return _otherMenuOpen; } }
         internal int OtherMenuGroupIndexForTest { get { return _otherMenuGroupIndex; } }
         internal int OtherMenuItemCountForTest { get { return CountVisibleButtons(GetActiveOtherButtons()); } }
+#if CF7_TEST_SEAMS
+        internal string[] OtherMenuRoutesForTest() =>
+            Array.ConvertAll(GetActiveOtherButtons(), button => button.CommandKey);
+#endif
         internal Rectangle ButtonScreenBoundsForTest(string commandKey)
         {
             Rectangle bounds = ScreenBounds;
