@@ -374,6 +374,8 @@ namespace CF7Launcher.Tasks
                                     || ExplicitCf6Settlement(shelf, run))) continue;
                             // Same atomic deletion authority used by the normal archive delete operation.
                             HandleDelete(new JObject { ["slot"] = runSlot });
+                            // Settings recovery can refuse deletion without throwing. Keep the run retryable.
+                            if (!IsTombstoned(runSlot)) continue;
                         }
                         // Reconcile leftovers only after the deletion authority has committed.
                         File.Delete(runPath);

@@ -95,6 +95,27 @@ namespace CF7Launcher.Tests.Save
             Assert.Empty(Directory.GetFiles(root));
         }
 
+        [Theory]
+        [InlineData("first")]
+        [InlineData("other")]
+        public void CreateOnlyKeepsOnePublisherWithoutBackupArtifacts(string contender)
+        {
+            Assert.True(DurableFileWriter.TryCreateNewBytes(Target, Utf8.GetBytes("first")));
+            Assert.False(DurableFileWriter.TryCreateNewBytes(Target, Utf8.GetBytes(contender)));
+            Assert.Equal("first", File.ReadAllText(Target, Utf8));
+            Assert.Equal(Target, Assert.Single(Directory.GetFiles(root)));
+        }
+
+        [Fact]
+        public void CreateOnlyDoesNotInventSuccessForADirectory()
+        {
+            Directory.CreateDirectory(Target);
+            var error = Record.Exception(() => DurableFileWriter.TryCreateNewBytes(Target, Utf8.GetBytes("blocked")));
+            Assert.True(error is IOException || error is UnauthorizedAccessException);
+            Assert.Empty(Directory.GetFiles(root));
+            Assert.True(Directory.Exists(Target));
+        }
+
         public void Dispose()
         {
             string resolved = Path.GetFullPath(root);

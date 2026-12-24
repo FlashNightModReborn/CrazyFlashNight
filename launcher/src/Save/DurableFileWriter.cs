@@ -87,6 +87,35 @@ namespace CF7Launcher.Save
             }
         }
 
+        // Immutable first-write records have a single winner even for byte-identical retries.
+        // Existing files must be validated by the caller. They are never backed up or replaced here.
+        internal static bool TryCreateNewBytes(string path, byte[] bytes)
+        {
+            path = Path.GetFullPath(path);
+            string temporary = path + ".tmp-" + Guid.NewGuid().ToString("N");
+            var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 4096, FileOptions.WriteThrough);
+            bool moved = false;
+            try
+            {
+                using (stream)
+                {
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
+                try { File.Move(temporary, path); }
+                catch (IOException) when (File.Exists(temporary) && File.Exists(path)) { return false; }
+                moved = true;
+                if (ReadMatch(path, bytes) != MatchResult.Match)
+                    throw new FileCommitUnconfirmedException("New file readback not confirmed: " + path, null);
+                return true;
+            }
+            finally
+            {
+                if (!moved) DeleteOwned(temporary);
+            }
+        }
+
         private static void WriteNew(string path, byte[] bytes)
         {
             using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write,
