@@ -51,7 +51,13 @@ function parse(record) {
     const data = fields(body, record);
     return { kind: data.event.slice("equipment_tuning_".length), data, lineNumber: record.lineNumber };
   }
-  if (/^event=inventory_(?:write|refresh|mutation|reconcile)|^event=authority_flash_call_bound .*?\bdomain=inventory\b.*?\bcmd=(?:move|swap|merge|autoTransfer|discard|sortAndMerge|use|equip|unequip)\b/.test(body)) {
+  if (body.startsWith("event=authority_flash_call_bound domain=inventory ")) {
+    const data = fields(body, record);
+    if (data.cmd === "tooltip") return null;
+    return { kind: data.cmd === "snapshot" ? "inventory_snapshot" : "inventory_write",
+      data, lineNumber: record.lineNumber };
+  }
+  if (/^event=inventory_(?:write|refresh|mutation|reconcile)/.test(body)) {
     return { kind: "inventory_write", lineNumber: record.lineNumber };
   }
   return null;
@@ -166,7 +172,10 @@ function readPreview(events, snapshot, origin, allowCommit) {
 }
 
 function initialization(records, gate) {
-  const events = records.map(parse).filter(Boolean);
+  // Loading the initial inventory is allowed before the first authoritative
+  // snapshot. A refresh after that point cannot be part of initialization.
+  const events = records.map(parse).filter(item => item
+    && !(item.kind === "inventory_snapshot" && item.lineNumber < gate.tuningSnapshot.lineNumber));
   const [bound, request, confirmed, first] = events;
   check(bound?.kind === "panel_bound" && bound.lineNumber === gate.activeWorkbench.lineNumber
     && request?.kind === "equipmentTuningSnapshot" && !request.data.reconcileAfterCallId
@@ -218,6 +227,12 @@ function manual(records, anchor, commit, state = interaction(anchor)) {
     state.offset = record.byteEnd;
     const item = parse(record);
     if (!item) continue;
+    if (item.kind === "inventory_snapshot" && commit) {
+      check(events.at(-1)?.kind === "commit_adopted" && !state.refreshStarted,
+        "premature_inventory_refresh", item);
+      state.refreshStarted = true;
+      continue;
+    }
     events.push(item);
     if (item.kind !== "origin") transaction.push(record);
   }

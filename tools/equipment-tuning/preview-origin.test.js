@@ -144,7 +144,7 @@ test("both opener and verifier replay the live log, never using the prompt as a 
     { sha256: "a", semanticSha256: "b", role: "role", level: 10 }, batch);
   const baseline = report.savePreparation.gateBaseline = close(snapshot);
   report.runtime.titleFrameEvidence.lineNumber++;
-  assert.throws(() => close(snapshot), /log_runtime_evidence_mismatch/);
+  assert.throws(() => close(snapshot), { code: "log_runtime_evidence_mismatch" });
   report.runtime.titleFrameEvidence.lineNumber--;
   const line = evidence.tuningSnapshot.lineNumber;
   const mark = opener.establishInteractionLogWatermark(line, snapshot, report);
@@ -204,6 +204,8 @@ test("side effects after initialization invalidate both baseline and preview-onl
     rejected(() => preview.verifyPreviewEvidence(fresh(sequence(user).concat(extra)), anchor));
   }
   for (const line of ["event=inventory_write", "event=equipment_tuning_commit_settled",
+    "event=authority_flash_call_bound domain=inventory panel=workbench cmd=autoTransferBatch",
+    "event=authority_flash_call_bound domain=inventory panel=workbench cmd=snapshot",
     flash({ action: "equipmentTuningCommit" }), "event=equipment_tuning_reconcile_settled"]) {
     rejected(() => init(initial.concat(line)));
   }
@@ -230,6 +232,11 @@ test("E2E requires a fresh user preview, separate safe confirmation, transaction
   const verify = lines => commit.verifyCommitEvidence(fresh(lines), anchor);
   const valid = sequence(user, true, true);
   assert.equal(verify(valid).exactTuple.stateRef, ref("new"));
+  const refresh = "event=authority_flash_call_bound domain=inventory panel=workbench cmd=snapshot";
+  const withRefresh = valid.slice();
+  withRefresh.splice(-1, 0, refresh);
+  assert.equal(verify(withRefresh).ok, true);
+  rejected(() => verify([refresh, ...valid]));
   const state = interaction(anchor);
   for (const [i, record] of fresh(valid).entries()) {
     assert.equal(commit.verifyCommitEvidence([record], anchor, state).ok, i === valid.length - 1);
