@@ -214,7 +214,8 @@
         <Description>快速移动的同时，进行连续斩击！
         段数打满时伤害较高。受到速度影响，提升一定伤害。
         基础强度：可用，升级收益：正常，使用难度：较高。
-        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;→+K&lt;/font&gt;。</Description>
+        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;→+K&lt;/font&gt;。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>10</MaxLevel>
         <UnlockSP>20</UnlockSP>
@@ -228,7 +229,8 @@
         <Description>蓄力之后，用全身力气的斩击！
         段数打满时伤害很高。
         基础强度：可用，升级收益：较高，使用难度：高。
-        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↓+K&lt;/font&gt;。</Description>
+        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↓+K&lt;/font&gt;。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>10</UnlockLevel>
         <MaxLevel>10</MaxLevel>
         <UnlockSP>25</UnlockSP>
@@ -242,7 +244,8 @@
         <Description>使用武器挥出旋转气流，可消耗火焰喷射器燃料罐附加火焰伤害！
         升级将明显提升伤害。
         基础强度：较高，升级收益：正常。
-        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↓→+K&lt;/font&gt;。</Description>
+        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↓→+K&lt;/font&gt;。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>20</UnlockLevel>
         <MaxLevel>10</MaxLevel>
         <UnlockSP>35</UnlockSP>
@@ -254,7 +257,8 @@
         <Name>拔刀术</Name>
         <Type>剑术-锋利度&amp;内力</Type>
         <Description>武士奥义之术！无刀时则使用内力御气触发。受到速度影响，提升一定伤害。基础强度：较高，升级收益：正常。
-        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;Shift+→+K&lt;/font&gt;。</Description>
+        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;Shift+→+K&lt;/font&gt;。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>25</UnlockLevel>
         <MaxLevel>10</MaxLevel>
         <UnlockSP>50</UnlockSP>
@@ -304,7 +308,8 @@
         <Name>迅斩</Name>
         <Type>剑术-锋利度</Type>
         <Description>迅速的一斩！可有效削弱敌方韧性，技能发动时按住奔跑键时可以前冲。受到速度影响，提升一定伤害。基础强度：较高，升级收益：正常。
-        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↑+K&lt;/font&gt;。</Description>
+        搓招：需处于冷兵器模式下才可指令释放，攻击后摇期间&lt;font color="#ffee00"&gt;↑+K&lt;/font&gt;。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>1</UnlockLevel>
         <MaxLevel>10</MaxLevel>
         <UnlockSP>15</UnlockSP>
@@ -551,7 +556,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;幻影剑舞&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;Shift+↑+→+J（消耗MP，不足时无法释放）&lt;/font&gt;。根据当前兵器动作类型自动变化为狂暴切割或疾影剑舞。向前方挥出如舞蹈般的连斩。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：每段攻击额外追加1/2/3次伤害；额外蓝耗增加0.5%/1%/1.5%最大MP（基础蓝耗另计）。
+20层：攻击附带追踪效果且伤害转为冲击伤害。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -565,7 +573,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;见切&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;Shift+←（不按前）&lt;/font&gt;。根据当前兵器动作类型自动变化为重架、微风拂柳、交叠或疾影后撤。后撤步回避并伺机反击。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15层：后撤时分别获得50%/60%减伤；反击伤害提高100%/200%。
+20层：技能期间获得90%减伤（技能结束后额外延续2秒）；反击伤害提高300%，并额外附加5%斩杀；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -593,7 +604,11 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;猎影十字&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↓←+J&lt;/font&gt;。根据当前兵器动作类型自动变化为空坠强袭、交叉斩或疾影十字。挥出十字形斩击。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：额外追踪攻击1/2/3名敌人（从打击帧开始，不重复前摇动作）。
+20层：伤害转为冲击伤害；额外消耗0.5%最大MP（单次上限200）。
+空坠强袭变体：额外目标伤害按次元斩同款衰减（10/15/20层减少80%/60%/40%，保留20%/40%/60%）；20层额外消耗5%最大MP且无上限。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -607,7 +622,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;百万突刺&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;Shift+→+J&lt;/font&gt;。根据当前兵器动作类型自动变化为百裂刺、迷踪连刺或回旋刃。向正前方发动超高速连续突刺。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：每次攻击额外增加1/2/3次突刺段数。
+20层：获得消弹与强破韧效果，附加0.01%生命上限击溃伤害；最后一击额外追加1次500%伤害的追踪打击；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -720,7 +738,8 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;蓄力重劈&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;Shift+↓+J&lt;/font&gt;。蓄力后向下劈出毁灭性的一击。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携：可正常计层，仅享受通用每层刀威力加成，无额外层数强化（详见刀剑攻击被动说明）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -808,7 +827,10 @@
 刀剑跳劈可以通过反作用力浮空。
 &lt;font color="#2bff00"&gt;Lv1&lt;/font&gt;解锁&lt;font color="#ffee00"&gt;多段冲刺攻击&lt;/font&gt;，攻击后摇时再次按&lt;font color="#ffee00"&gt;J&lt;/font&gt;，攻击会根据武器类型改变，&lt;font color="#ffee00"&gt;疾影&lt;/font&gt;模组可在第一段冲刺攻击后摇中按k升空。
 增加刀剑普通攻击的基础伤害，技能升级时伤害将线性提升。
-初始收益：较高。升级收益：中等。</Description>
+初始收益：较高。升级收益：中等。
+冷兵器连携：普通指令招式成功后计层，连续不同招式越多叠层越快，最多20层、单次最多加4层。同招不加层；所有合法计层出招均续时20秒。常态每层提高2%刀威力（满20层共+40%）。
+刀剑攻击达到5/10/15/20级时，首次搓招初始层数为2/3/4/5层；连携层数达到10/15/20层且刀剑攻击达到10/15/20级时，解锁各冷兵器搓招的对应层数强化（详见各技能说明）。
+龙斩、六连、空间斩引爆连携时以每层4%刀威力替代常态加成，执行结束或中断后清空对应连携；回避、脱困、辅助与引爆技不积层。</Description>
         <UnlockLevel>1</UnlockLevel>
         <MaxLevel>20</MaxLevel>
         <UnlockSP>20</UnlockSP>
@@ -838,6 +860,8 @@
 &lt;font color="#2bff00"&gt;搓招技能已独立&lt;/font&gt;：波动拳、诛杀步、后撤步、燃烧指节、能量喷泉、连环踢、回旋踢已分离为独立被动技能，可在&lt;font color="#ffee00"&gt;体育老师&lt;/font&gt;处学习（5级解锁，消耗10SP，上限1级，学习后通过原指令释放）。
 增加空手普通攻击的基础伤害，技能升级时伤害将线性提升。
 初始收益：较高。升级收益：中等。
+空手连携：普通指令招式成功后计层，连续不同招式越多叠层越快，最多20层、单次最多加4层。同招不加层；所有合法计层出招均续时20秒。常态无属性加成。
+龟派气功、径庭拳/黑闪、一瞬千击、觉醒震地以每层1%提高本次技能威力，执行结束或中断后清空；回避、脱困、辅助与引爆技不积层，小跳、闪现不引爆也不续时。原生有指令技能经快捷栏释放不计层；无指令普通技能地震、升龙拳成功释放可计层。
         </Description>
         <UnlockLevel>1</UnlockLevel>
         <MaxLevel>20</MaxLevel>
@@ -1008,7 +1032,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;剑气释放&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↓→+J&lt;/font&gt;。根据当前兵器动作类型自动变化为双剑气、疾影剑气或飞沙走石。挥出剑气攻击远处的敌人。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：每次攻击额外追加1/2/3次伤害。
+20层：攻击附带追踪效果并转为冲击伤害；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -1022,7 +1049,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;贯穿突刺&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;→→&lt;/font&gt;。根据当前兵器动作类型自动变化为飞跃砸击或疾影突进。向前突进攻击敌人。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：每次攻击段数额外增加1/2/3次。
+20层：技能期间获得90%减伤（技能结束后额外延续2秒）；无额外蓝耗。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -1036,7 +1066,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;次元斩&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↓+R（空中）&lt;/font&gt;。根据当前兵器动作类型自动变化为追地祀。释放范围斩击。单次攻击链内仅可切入一次，连按R最多连续释放4次（含首次）。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：额外锁定1/2/3名敌人进行次元斩，每个额外目标伤害减少80%/60%/40%（保留20%/40%/60%）；追地祀额外附加0.05%生命上限击溃伤害。
+20层：追地祀额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>10</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>30</UnlockSP>
@@ -1050,7 +1083,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;月光斩&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↑+J&lt;/font&gt;。根据当前兵器动作类型自动变化为全垒打、无双击、外斩劈裂或疾影上挑。向上挥出强力一击。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：攻击段数额外增加1/2/3次。
+20层：获得消弹效果并生成护盾（护盾值参考迅驰腿）；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -1064,7 +1100,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;粉碎切割&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↑+R&lt;/font&gt;。根据当前兵器动作类型自动变化为双旋轮切、狂乱龙卷或疾空旋风破。挥出范围旋转攻击。单次攻击链内仅可切入一次，连按R最多连续切割2次（含首次）。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：每次攻击额外增加1/2/3次切割段数。
+20层：释放期间生成护盾（护盾值参考迅驰腿），并附带与火舞旋风同款的聚怪效果；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
@@ -1078,7 +1117,10 @@
         <Description>被动技能，学习后通过指令释放，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;。
 被动效果：
 解锁&lt;font color="#ffee00"&gt;十六夜月华&lt;/font&gt;：攻击后摇期间&lt;font color="#ffee00"&gt;↑←+J&lt;/font&gt;。根据当前兵器动作类型自动变化为千山破晓钟、日曜三段突、双龙连斩或迅捷连斩。释放华丽的多段连斩。单次攻击链内仅可切入一次，连按后+J最多连续释放3次（含首次）。
-基础强度：可用，无升级收益。</Description>
+基础强度：可用，无升级收益。
+冷兵器连携层数强化（需刀剑攻击达到对应等级）：
+10/15/20层：复读次数上限额外增加1/2/3次，且每次攻击额外追加1次伤害。
+20层：攻击附带追踪效果；额外消耗0.5%最大MP（单次上限200）。</Description>
         <UnlockLevel>5</UnlockLevel>
         <MaxLevel>1</MaxLevel>
         <UnlockSP>10</UnlockSP>
