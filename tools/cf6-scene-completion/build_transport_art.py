@@ -60,6 +60,12 @@ def build(assemble=False):
     outputs[HERE/'transport-art/import-textures.jsfl']=builder.jsfl({'id':'transport-seed','nativeBounds':[0,0,600,500],'worldScale':1},recipe_layers,'CF6_TransportTextureSeed',seed/'CF6_TransportTextureSeed.xfl').encode('utf-8')
     seed_media=None
     if assemble:
+        from texture_recipe import archived_recipe
+        remember(HERE/'texture_recipe.py')
+        recipe=HERE/'transport-art/import-textures.jsfl'
+        prior=json.loads((HERE/'transport-art-manifest.json').read_bytes())
+        outputs[recipe]=archived_recipe(outputs[recipe],ROOT,seed/'CF6_TransportTextureSeed.xfl',
+            recipe.read_bytes(),prior['outputs'][recipe.relative_to(ROOT).as_posix()])
         sys.path.insert(0,str(ROOT/'tools/cf6-map-runtime'));from native_xfl import audit
         audit(seed/'CF6_TransportTextureSeed.xfl',texture_rows)
         seed_media=ET.parse(seed/'DOMDocument.xml').getroot().find(N+'media')

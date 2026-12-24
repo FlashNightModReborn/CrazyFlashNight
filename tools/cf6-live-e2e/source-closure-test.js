@@ -128,6 +128,18 @@ try{
         assert(baseline.dependencies.some(x=>x.owner==='flashswf/nested/child.swf'&&x.target==='flashswf/leaf.swf'));
     });
     test('unchanged captures have deterministic digest',()=>assert(C.assertUnchanged(baseline,C.capture(root))));
+    test('current shelf, cover, map and checkpoint inputs are pinned',()=>{
+        const refs=['launcher/web/modules/bookshelf-viewmodel.js','launcher/web/modules/map-panel.js',
+            'launcher/web/assets/bookshelf/shelf/textures/disc-cf6.png','tools/cf6-live-e2e/checkpoint-journey.js'];
+        for(const ref of refs) {
+            assert(baseline.files.some(row=>row.relativePath===ref),ref);
+            const prior=fs.readFileSync(path.join(root,ref));
+            try {
+                write(ref,'changed fixture');
+                assert.throws(()=>C.assertUnchanged(baseline,C.capture(root)));
+            } finally {write(ref,prior);}
+        }
+    });
     test('Type61 closure binds route source, shop policies and its own runtime',()=>{
         const prior=new Map(C.TYPE61_FILES.map(ref=>[ref,fs.existsSync(path.join(root,ref))?fs.readFileSync(path.join(root,ref)):null]));
         const bootFrame='scripts/asLoaderManifest/_definition_frame00.as';
