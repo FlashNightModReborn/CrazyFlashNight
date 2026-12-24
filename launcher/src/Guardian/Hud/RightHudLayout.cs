@@ -9,19 +9,18 @@ namespace CF7Launcher.Guardian.Hud
     /// 右上角常驻 HUD 的共享布局模型。
     ///
     /// Native HUD 右侧动作行与居中刘海共用的几何契约。
-    /// V3.8 右侧留 6px。三个 50px 文字入口和四个 36px 图标入口与左上区对称。
+    /// V3.8 右侧留 6px；#573 在保持总宽 294px 不变前提下分为四个 42px 文字入口（地图/任务/装备/技能）
+    /// 和四个紧凑图标入口（31/31/31/33px，尾格吸收余量）。
     /// 刘海与动作行之间至少保留 12px。所有值均以 1024×576 设计坐标为基准。
     /// </summary>
     public static class RightHudLayout
     {
         public const int RightOffsetBase = 6;
-        public const int RightActionButtonCount = 7;
-        public const int PrimaryActionButtonCount = 3;
-        public const int PrimaryActionButtonWidthBase = 50;
-        public const int UtilityActionButtonWidthBase = 36;
-        public const int RightActionRowWidthBase =
-            PrimaryActionButtonCount * PrimaryActionButtonWidthBase
-            + (RightActionButtonCount - PrimaryActionButtonCount) * UtilityActionButtonWidthBase;
+        public const int RightActionButtonCount = 8;
+        public const int PrimaryActionButtonCount = 4;
+        public const int PrimaryActionButtonWidthBase = 42;
+        public const int UtilityActionButtonWidthBase = 31;
+        public const int RightActionRowWidthBase = 294;
         public const int ClusterWidthBase = RightActionRowWidthBase;
         public const int ToolButtonCount = RightActionButtonCount;
         public const int ToolBarHeightBase = NativeHudTheme.TopBarHeightBase;

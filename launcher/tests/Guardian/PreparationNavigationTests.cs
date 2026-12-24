@@ -54,7 +54,7 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void RolloutOff_PreservesProductionSevenRouteGameRow()
+        public void RolloutOff_PreservesSixRouteGameRowWithoutSkills()
         {
             string[] expected =
             {
@@ -63,13 +63,12 @@ namespace CF7Launcher.Tests.Guardian
                 "WAREHOUSE",
                 "INTELLIGENCE",
                 "MATERIALS",
-                "SKILLS",
                 "SHOP"
             };
 
-            Assert.Equal(
-                expected,
-                NotchWidget.ToolbarRoutesForTest());
+            string[] actual = NotchWidget.ToolbarRoutesForTest();
+            Assert.Equal(expected, actual);
+            Assert.DoesNotContain("SKILLS", actual);
         }
 
         [Fact]
@@ -89,13 +88,17 @@ namespace CF7Launcher.Tests.Guardian
                 native[0].Actions
                     .Select(x => x.CommandKey)
                     .ToArray());
+            string[] preparationKeys =
+                native[1].Actions
+                    .Select(x => x.CommandKey)
+                    .ToArray();
             Assert.Equal(
                 PreparationNavigationCatalog.FrozenRoutes
                     .Select(x => x.CommandKey)
+                    .Where(k => k != "SKILLS")
                     .ToArray(),
-                native[1].Actions
-                    .Select(x => x.CommandKey)
-                    .ToArray());
+                preparationKeys);
+            Assert.DoesNotContain("SKILLS", preparationKeys);
         }
 
         [Fact]

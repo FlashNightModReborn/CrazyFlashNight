@@ -3152,11 +3152,11 @@ namespace CF7Launcher.Guardian
                     break;
                 case "SKILLS":
                     LogManager.Log("[Router] SKILLS clicked");
-                    LogManager.Log("event=skill_panel_open_requested source=notch");
+                    LogManager.Log("event=skill_panel_open_requested source=hud");
                     string skillOpenRequestId;
                     int skillOpenGeneration;
                     if (!TryBeginSkillOpenWait(
-                            "notch",
+                            "hud",
                             true,
                             out skillOpenGeneration,
                             out skillOpenRequestId))

@@ -103,12 +103,13 @@ namespace CF7Launcher.Tests.Guardian
 
 
         [Fact]
-        public void GameToolbar_ExposesSevenRoutesIncludingMaterialsAndSkills()
+        public void GameToolbar_ExposesSixRoutesIncludingMaterialsWithoutSkills()
         {
             string[] modern = NotchWidget.ToolbarRoutesForTest();
             Assert.Equal(
-                new[] { "TEAM", "TABLET", "WAREHOUSE", "INTELLIGENCE", "MATERIALS", "SKILLS", "SHOP" },
+                new[] { "TEAM", "TABLET", "WAREHOUSE", "INTELLIGENCE", "MATERIALS", "SHOP" },
                 modern);
+            Assert.DoesNotContain("SKILLS", modern);
         }
 
         [Fact]
