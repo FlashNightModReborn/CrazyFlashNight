@@ -7,6 +7,7 @@ const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const { performance } = require("perf_hooks");
+const { isDeepStrictEqual } = require("util");
 const LegacyHttpClient = require("../lib/legacy-http-client");
 const {
   buildLauncherStartArguments,
@@ -1101,6 +1102,9 @@ async function waitForAgentControl(port, timeoutMs, pollMs) {
 // Call only after verifyRuntimeIdentity. Query Win32_Process for creation
 // time in the same exclusive inventory that binds the canonical executable.
 function logRuntime(identity) {
+  if (!identity || identity.verified === false) {
+    fail("log_runtime_unverified", "logs", "refusing an unverified process");
+  }
   const owners = queryLauncherCoreProcesses();
   assertExclusiveLauncherProcess(owners, identity.pid);
   const owner = owners[0];
@@ -1233,6 +1237,15 @@ function parseStartupArchiveReceipt(record, slot, targetPath) {
 }
 
 function readInitialization(report, snapshot) {
+  const history = freshLogRecords(report.startLogWatermark, snapshot);
+  const handoff = findFreshHandoff(history);
+  const title = findFreshTitleFrame(history);
+  assertRuntimeEvidenceOrder(report.startLogWatermark, handoff, title);
+  if (handoff.lineNumber !== report.runtime.handoffEvidence.lineNumber
+      || title.lineNumber !== report.runtime.titleFrameEvidence.lineNumber
+      || title.lineNumber > report.openLogWatermark.total || findFreshRevealWatchdog(history)) {
+    fail("log_runtime_evidence_mismatch", "logs", "startup evidence disagrees with the log");
+  }
   const records = freshLogRecords(report.openLogWatermark, snapshot);
   return origin.initialization(records, report.snapshotGate.evidence);
 }
@@ -1242,7 +1255,7 @@ function establishInteractionLogWatermark(snapshotLineNumber, snapshot, report) 
     const gate = report.savePreparation.gateBaseline;
     const init = readInitialization(report, snapshot);
     if (!init || snapshotLineNumber !== report.snapshotGate.evidence.tuningSnapshot.lineNumber
-        || JSON.stringify(init) !== JSON.stringify(gate.initialization)
+        || !isDeepStrictEqual(init, gate.initialization)
         || gate.postCaptureLogWatermark.total < snapshotLineNumber) {
       fail("initialization_mismatch", "interaction_watermark", "opener preview evidence changed");
     }
@@ -2488,6 +2501,13 @@ async function runUnattended(args) {
     );
     recordVerifiedRuntimeIdentity(report.runtimeIdentity, finalIdentity);
     cursor.assertRuntime(logRuntime(finalIdentity));
+    // Identity verification can take seconds. Close the same read-only interval
+    // once more to catch selections made while those probes were running.
+    const finalSnapshot = cursor.poll();
+    if (!isDeepStrictEqual(readInitialization(report, finalSnapshot),
+      cloneBaseline.initialization)) {
+      fail("initialization_changed", "clone_baseline", "initialization changed before handoff");
+    }
     report.logEvidence = cursor.finish();
     report.timeline.push({
       phase: "runtime_identity_reverified_after_clone_baseline",

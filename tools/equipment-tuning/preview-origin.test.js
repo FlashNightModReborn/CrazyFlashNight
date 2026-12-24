@@ -143,6 +143,9 @@ test("both opener and verifier replay the live log, never using the prompt as a 
   const close = batch => opener.completeCloneGateBaseline(root, report,
     { sha256: "a", semanticSha256: "b", role: "role", level: 10 }, batch);
   const baseline = report.savePreparation.gateBaseline = close(snapshot);
+  report.runtime.titleFrameEvidence.lineNumber++;
+  assert.throws(() => close(snapshot), /log_runtime_evidence_mismatch/);
+  report.runtime.titleFrameEvidence.lineNumber--;
   const line = evidence.tuningSnapshot.lineNumber;
   const mark = opener.establishInteractionLogWatermark(line, snapshot, report);
   assert.deepEqual(mark.initialization, baseline.initialization);

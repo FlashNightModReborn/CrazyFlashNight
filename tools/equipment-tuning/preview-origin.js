@@ -43,6 +43,7 @@ function parse(record) {
   }
   if (body.startsWith(FLASH)) {
     const data = JSON.parse(body.slice(FLASH.length));
+    check(data?.task === "cmd" && data.v === 1, "invalid_request", record);
     if (data.action === "equipmentTuningTooltip") return null;
     return { kind: data.action, data, lineNumber: record.lineNumber };
   }
@@ -57,7 +58,7 @@ function parse(record) {
 }
 
 function sameSource(left, right) {
-  return left && right && left.sourceKind === "inventory"
+  return left && right && left.sourceKind === "inventory" && left.containerId === "背包"
     && left.sourceKind === right.sourceKind && left.containerId === right.containerId
     && left.slot === right.slot && Number.isInteger(left.slot) && left.slot >= 0
     && REF.test(left.expectedLeaseRef) && left.expectedLeaseRef === right.expectedLeaseRef;
@@ -105,7 +106,7 @@ function readPreview(events, snapshot, origin, allowCommit) {
   const call = req.requestCallId;
   const operation = req.operation;
   const enhance = operation === "enhance";
-  check(isSession(req, snapshot) && ID.test(call || "") && call !== snapshot.callId
+  check(isSession(req, snapshot) && typeof call === "string" && ID.test(call) && call !== snapshot.callId
     && call !== snapshot.initialCallId && Number.isSafeInteger(req.callId) && req.callId > 0
     && req.callId !== snapshot.flashCallId && req.writeEpoch === snapshot.writeEpoch
     && sameSource(req.source, snapshot.source), "request_mismatch", request);
@@ -175,6 +176,8 @@ function initialization(records, gate) {
   check(confirmed.lineNumber === snap.lineNumber && isSession(confirmed.data, snap)
     && bound.data.panelInstanceId === snap.panelInstanceId && isSession(req, snap)
     && req.requestCallId === snap.callId && ID.test(snap.callId || "")
+    && ID.test(snap.panelInstanceId || "") && ID.test(snap.viewSessionId || "")
+    && !req.reconcileAfterCallIdRef && snap.sourceKey === snap.sourceKeyRef
     && Number.isSafeInteger(req.callId) && req.callId > 0
     && confirmed.data.callId === snap.callId && confirmed.data.stateRef === snap.stateRef
     && confirmed.data.writeEpoch === String(snap.writeEpoch) && req.writeEpoch === snap.writeEpoch

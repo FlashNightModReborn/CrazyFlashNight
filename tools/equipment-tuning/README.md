@@ -4,7 +4,7 @@
 
 ## PG-TUNE-OPEN：生产 opener 与首个权威 snapshot
 
-`run-unattended.js` 只打开生产装备调制工作台，并停在首个权威 snapshot；不会点击业务控件，不会发送 preview/commit，也不会尝试业务写入。
+`run-unattended.js` 只负责打开工作台并观察首个权威 snapshot 和初始化结果。工作台保留自动只读强化预览。runner 不点击控件、不发业务命令、不提交。到达强化上限时必须收到显式的初始化完成记录。
 
 默认绑定工作区正式 `runtime/`：
 
@@ -52,15 +52,15 @@ node tools/equipment-tuning/verify-journey.js `
   --timeout-ms 180000
 ```
 
-开始点击前必须把确认方式切换为“逐次确认”，不得使用会在 preview 后自动提交的“单件快捷”。当 verifier 显示 `waiting_for_computer_use_preview` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时，才回退 Codex computer-use。真实点击一个可用候选并等待权威 preview。verifier 本身只轮询 Host 日志，不控制 UI、不调用业务命令、不写存档。
+开始点击前必须把确认方式切换为“逐次确认”，不得使用会在 preview 后自动提交的“单件快捷”。当 verifier 显示 `waiting_for_computer_use_preview` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时，才回退 Codex computer-use。真实点击一个可用的进阶候选并等待权威 preview，也可以手动选一次强化等级。避开会直接提交的单件配件操作。verifier 增量读取本轮日志，不控制 UI、不调用业务命令、不写存档。
 
 verifier 从 opener 报告锁定并 fail-closed 核对：
 
 - `runtimeIdentity.verified === true`，且模式只能是 `formal_runtime` 或 `isolated_candidate`；
 - preview 前后都从当前进程重新核验 `processPath`、Core SHA-256、build identity、payload closure、PID 与 HTTP port，不能只信 opener 报告或端口连续；
-- verifier 启动时先拒绝 snapshot 后已发生的 candidate/preview/commit/reconcile，再建立独立 `interactionLogWatermark`；所有签名事件必须严格晚于该水位，不能重放 opener 完成后、prompt 前的动作；
+- verifier 从磁盘重放 opener 的日志边界，复核首个 snapshot 及唯一的只读初始化结果，再建立独立 `interactionLogWatermark`。在提示前不要选级、点候选或提交。在两个进程交接期间发生的人工操作也会使本轮失败。
 - `panelInstanceId`、`viewSessionId`、source、candidate、operation、intent 和 Web callId 为同一个精确 tuple；
-- Web `candidate_hit → preview_issued → preview_adopted` 与 Host `equipment_tuning_preview_settled` 同轮闭合；
+- 候选必须有 `candidate_hit`，人工选级必须有同一目标的 `scheduled` 证据。两者都须串起 `user_selection`、`preview_issued`、实际发给 Flash 的请求、Host `equipment_tuning_preview_settled` 和 `preview_adopted`。
 - Host outcome 为 `success`；最终 adopted 状态必须为 `pendingCount=0`、`tokenPresent=true`、`commitReady=true`。
 - Web 诊断必须明确投影 `confirmationMode=safe`、`autoCommitPending=false`；最终 adopted 还必须是 `writeState=idle`、`needsReconcile=false`。
 - preview 闭环后继续观察至少 1 秒；同一 panel/view 出现 Web commit、inventory refresh、reconcile 或 Host `equipment_tuning_commit_settled` 即失败，不能签发 preview-only 收据。
@@ -83,7 +83,7 @@ node tools/equipment-tuning/verify-commit-journey.js `
   --open-report tmp/equipment-tuning/unattended/<run>/run-report.json
 ```
 
-verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时才回退 Codex computer-use。保持“逐次确认”，完成两个独立动作：点击一个可用候选并等待权威预览，再点击“提交”。不要使用“单件快捷”。
+verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时才回退 Codex computer-use。保持“逐次确认”，完成两个独立动作：选择能手动确认的进阶候选并等待权威预览，再单独点击“提交”。不要使用“单件快捷”。本门保留 `candidate_hit` 要求，自动强化预览、单独选级或自动确认均不签发。
 
 内存提交阶段必须按同一 panel/view/source/candidate/intent 串联：
 
@@ -92,7 +92,7 @@ verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Age
 - `noOp=false`、新 lease 已刷新、`pendingCount=0`、最终 `writeState=idle`、`needsReconcile=false`；
 - 同轮不得出现 `reconcile_issued/adopted`。这签的是“权威提交已明确成功，因此无需对账”，不是未知写入故障对账；后者必须由 A2 fault journey 单独验收。
 
-verifier 在 commit 前后都通过运行进程重新读取并比较 `processPath`、Core SHA-256、build identity、payload closure、PID 与 HTTP port；不能只沿用 opener 报告或只看端口连续。显示 computer-use prompt 前会重放验证 strict marker chain 与 startup archive 行、拒绝 snapshot 后已有业务动作并建立新的交互水位；它从当前 clone 重算 `startup_normalization.v1` 语义 SHA、角色与等级，且等待候选/预览/提交的每次轮询都会用句柄绑定读取重新核对 SHA、字节数、BigInt 文件身份、mtime 与 `lastSaved`，Gate 期间任何漂移立即失败。
+verifier 在 commit 前后都通过运行进程重新读取并比较 `processPath`、Core SHA-256、build identity、payload closure、PID 与 HTTP port；不能只沿用 opener 报告或只看端口连续。显示 computer-use prompt 前会重放验证 strict marker chain 与 startup archive 行、复核只读初始化证据、拒绝任何提前人工操作或写入并建立新的交互水位；它从当前 clone 重算 `startup_normalization.v1` 语义 SHA、角色与等级，且等待候选/预览/提交的每次轮询都会用句柄绑定读取重新核对 SHA、字节数、BigInt 文件身份、mtime 与 `lastSaved`，Gate 期间任何漂移立即失败。
 
 显示 `waiting_for_clone_archive_and_exit` 后，关闭调制面板；操作上应走游戏现役 SAFEEXIT，收到存盘成功后点击“退出游戏”。verifier 不发送保存或退出命令；机器 Gate 只接受严格晚于 commit 的 `[ArchiveTask] Shadow saved: cf7_agent_equipment_tuning`，其 Archive UTF-16 char count 必须等于句柄读取的最终 clone 文本长度，并要求 clone 文件 SHA-256、`lastSaved`、同一背包物品的 `lastUpdate` 和 `value` 全部真实变化，随后旧 Launcher PID 必须退出。进程退出后会从 canonical、non-reparse 的同一 `logs/launcher.log` 水位补采最终 archive 行，避免 HTTP 端口先关闭造成漏证。该证据证明 clone archive 持久化与进程退出，但没有绑定 SAFEEXIT arm / done / `EXIT_CONFIRM` session，因此收据固定写 `safeExitUiJourneyVerified=false`，不得外推为“SAFEEXIT UI 旅程已验收”。
 
@@ -130,7 +130,15 @@ node tools/equipment-tuning/run-checks.js
 
 `verify-journey.js --check` 包含 3 组正例（含 384 字符 intent 边界与 verifier fresh interaction watermark）和 25 组负例：除 cross-session、cross-candidate、cross-callId、缺事件、旧事件外，还覆盖 prompt 前动作重放、fast/auto-commit、Web/Host commit、失败 outcome、错误终态、事件乱序、伪 Host 子串、过长 intent、低于 1 秒的静默窗、日志 reset/gap、Launcher PID/端口变化、runtime mode/process path/Core/build/closure 漂移，以及把玩家档路径冒充 opener report。
 
-`verify-commit-journey.js --check` 是纯离线合同检查，不访问存档或运行时；当前包含 7 组正例和 71 组负例，覆盖 seed/gate baseline 分离、窄语义重算、稳定窗与样本数、BigInt 文件身份、snapshot/attempt/交互日志水位绑定、`start < handoff < title-frame < Archive <= snapshot`、startup archive 的新鲜度/path/chars、完整 runtime mode/process path/Core/build/closure identity 漂移、玩家档 report 路径预读拒绝、跨 panel/view/source/candidate/intent/call、token reference、no-op/失败/未知提交、reconcile 误签、刷新 lease、最终 archive char count、clone 文件与物品实变、旧 PID 退出、重启前残留 Core/重启中第二 Core拒绝，以及 reload source/stateRef/session 不匹配；另在正例内验证进程退出后的磁盘日志补采。`run-checks.js` 还会在专用临时目录覆盖 BigInt 文件身份、同目录替换、target/seed 文件 symlink 拒绝合同、reparse ancestor 拒绝、未认证/多 Launcher 拒绝和 verifier 等待期 clone 漂移；当前 OS 允许创建真实文件 symlink 时还会执行实物负例，完成后删除该临时目录。
+`verify-commit-journey.js --check` 是纯离线合同检查，不访问存档或运行时；当前包含 8 组正例和 78 组负例，覆盖 seed/gate baseline 分离、窄语义重算、稳定窗与样本数、BigInt 文件身份、snapshot/attempt/交互日志水位绑定、`start < handoff < title-frame < Archive <= snapshot`、startup archive 的新鲜度/path/chars、完整 runtime mode/process path/Core/build/closure identity 漂移、玩家档 report 路径预读拒绝、跨 panel/view/source/candidate/intent/call、token reference、no-op/失败/未知提交、reconcile 误签、刷新 lease、最终 archive char count、clone 文件与物品实变、旧 PID 退出、重启前残留 Core/重启中第二 Core拒绝，以及 reload source/stateRef/session 不匹配；另在正例内验证进程退出后的磁盘日志补采。`run-checks.js` 还会在专用临时目录覆盖 BigInt 文件身份、同目录替换、target/seed 文件 symlink 拒绝合同、reparse ancestor 拒绝、未认证/多 Launcher 拒绝和 verifier 等待期 clone 漂移；当前 OS 允许创建真实文件 symlink 时还会执行实物负例，完成后删除该临时目录。
+
+## 当前日志和预览证据
+
+- `logs/launcher.log` 由现役 Host 追加，工具不依赖 HTTP 尾窗。开窗、验证和重启分别在完整 Runtime 核验后绑定规范路径、PID、进程创建时间、端口、程序路径、Core 与构建身份、文件 BigInt 身份。原始行号从 1 起，含空行。字节范围左闭右开，含行尾。半行缓冲到 LF 后才按 UTF-8 解码，半行不能作为交互起点或封存终点。
+- `startLogWatermark`、`openLogWatermark`、`gateBaseline.postCaptureLogWatermark`、`interactionLogWatermark` 和提交水位保留 generation、偏移、行号及前缀摘要。验证器接手时一次顺序重算各断点。等待人工操作期间逐批消费新增行，只留相关记录。封存时独立核对一次前缀。可见缩短或身份改变当次失败，两次观察之间缩短后回填导致的内容变化最迟在封存复核时发现。
+- 旧 PID 消失后，在新进程启动前用同一游标读完旧代并保存 `persistence.logEvidence`。新进程必须有不同 PID、较晚的启动时间和合格的相同构建。无论旧文件被改名为 `launcher.log.1` 还是原地续写，都从新代的独立水位取证。禁止用旧报告或重新拼接的日志补签。
+- Web 用 `preview_origin` 记录来源，Host 仍只保留固定元数据与引用。验收器须重算 `tuning.origin.v1` 对应的 `intentKeyRef`，逐项匹配阶段、来源、panel/view、snapshot 与业务 callId、操作、意图和状态判据。单独的 `event=other` 没有证明力。发送给 Flash 的业务载荷不加字段。初始化、人工预览、明确提交相互独立。缺失或不匹配一律重做本轮。
+- `node tools/equipment-tuning/run-checks.js` 包含游标和预览来源两组专项测试。可用 `node --test tools/equipment-tuning/log-cursor.test.js tools/equipment-tuning/preview-origin.test.js` 查看逐例结果。Windows CI 另用现有 C# 格式化器处理 Edge harness 消息。模拟的结算、文件和进程数据不构成真实游戏验收。
 
 ## #247 取证判据
 

@@ -1,7 +1,5 @@
 name: Equipment tuning evidence
 on:
-  push:
-    branches: ['codex/issue-247-log-preview-governance']
   pull_request:
     branches: [main]
     paths:
@@ -9,6 +7,7 @@ on:
       - 'launcher/web/modules/equipment-tuning*.js'
       - 'launcher/web/modules/equipment-tuning/dev/**'
       - 'tools/*equipment-tuning*.js'
+      - 'launcher/src/Guardian/AuthorityLogFormatter.cs'
       - '.github/workflows/equipment-tuning.yml'
 permissions:
   contents: read
