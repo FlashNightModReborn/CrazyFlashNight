@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const repo = path.resolve(__dirname, '..');
-const { chromium } = require(path.join(repo, 'launcher/perf/node_modules/playwright'));
+const browserHost = require('./stage-motion/browser-test-host.cjs');
 const root = path.join(repo,'launcher/web');
 const xml = fs.readFileSync(path.join(repo,'data/stages/基地房顶/军阀前线基地.xml'),'utf8');
 assert.match(xml, /<EventName>Pickup<\/EventName>\s*<Parameter>资料<\/Parameter>\s*<Animation>\s*(?:<!--[^>]*-->\s*)?<Film>frontline-record<\/Film>\s*<\/Animation>/);
@@ -26,14 +26,18 @@ var Icons={load:cb=>cb()};
     assert(movie.tags.some(t=>t.code===82)); // AVM2 DoABC
     assert.equal(movie.tags.filter(t=>t.code===19).length,674);
     assert(!movie.tags.some(t=>t.code===60 || t.code===61)); // no embedded video
-    const browser=await chromium.launch({headless:true, executablePath:path.join(process.env['ProgramFiles(x86)'],'Microsoft/Edge/Application/msedge.exe'),
-        args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+    const browser=await browserHost.launch();
     try {
         const page=await browser.newPage({viewport:{width:1024,height:576}});
         let fail=false;
         await page.addInitScript(()=>{
             const start=AudioBufferSourceNode.prototype.start;
             window.audioTrace=[];
+            window.gainTrace=[];
+            const descriptor=Object.getOwnPropertyDescriptor(AudioParam.prototype,'value');
+            Object.defineProperty(AudioParam.prototype,'value',{...descriptor,set(value) {
+                window.gainTrace.push(value);return descriptor.set.call(this,value);
+            }});
             AudioBufferSourceNode.prototype.start=function(...args) {
                 const data=this.buffer?.getChannelData(0);
                 let peak=0;
@@ -51,7 +55,7 @@ var Icons={load:cb=>cb()};
             if(u.host==='cfn-assets.local' && (name==='/movies/前线基地过场动画_AS3.swf' || /^\/_swf2es\/(runner\.(js|html)|codegen\.wasm)$/.test(name))) {
                 const headers={'Access-Control-Allow-Origin':'*'};
                 if(fail && name.endsWith('.swf')) return route.fulfill({status:404,headers});
-                return route.fulfill({path:path.join(repo,'flashswf',name),headers});
+                return route.fulfill({path:name.startsWith('/_swf2es/') ? path.join(browserHost.runtime,path.basename(name)) : path.join(repo,'flashswf',name),headers});
             }
             if(u.host!=='overlay.local')return route.abort();
             if(name==='/')return route.fulfill({contentType:'text/html',body:pageHtml});
@@ -111,6 +115,8 @@ var Icons={load:cb=>cb()};
         const sound=await child.evaluate(()=>audioTrace);
         console.log('AVM2 MP3',sound.slice(0,2));
         assert(sound.some(([state,duration,peak])=>state==='running' && duration>20 && peak>0.01));
+        const gains=await child.evaluate(()=>gainTrace);
+        assert(gains.filter(value=>Math.abs(value-0.31)<0.00001).length>=2,'master gain must reach both audio channels');
         const first=await page.screenshot();
         await page.waitForTimeout(1800);
         const second=await page.screenshot();

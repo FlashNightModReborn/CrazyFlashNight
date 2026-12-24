@@ -1,0 +1,23 @@
+{
+  "name": "cf7-swf2es-consumer-qualification",
+  "private": true,
+  "type": "module",
+  "description": "Opt-in synthetic compatibility corpus and consumer qualification runners; no game assets.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "corpus": "node corpus.mjs"
+  },
+  "dependencies": {
+    "@swf2es/cli": "0.1.66",
+    "@swf2es/codegen": "0.1.66",
+    "@swf2es/player": "0.1.66",
+    "@swf2es/player-hosts": "0.1.66",
+    "swf2es-codegen-baseline": "npm:@swf2es/codegen@0.1.63",
+    "swf2es-player-baseline": "npm:@swf2es/player@0.1.63",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.59.1"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "cf7-bookshelf-original-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "dependencies": {
+    "@swf2es/codegen": "0.1.66",
+    "@swf2es/format": "0.1.66",
+    "@swf2es/player": "0.1.66"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.59.1"
+  }
+}

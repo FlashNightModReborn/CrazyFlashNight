@@ -15,6 +15,31 @@ namespace CF7Launcher.Tests.Tasks
     public sealed class BookshelfOriginalContentTests
     {
         private const string Instance = "bookshelf.panel.1", Token = "bookshelf.test.1";
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        public void SteamInstallDirectoryUsesUtf8BytesWithOrWithoutTerminator(int extra)
+        {
+            const string path = @"D:\游戏库\CrazyFlasherSeries";
+            byte[] bytes = Encoding.UTF8.GetBytes(path + "\0xx");
+            uint count = (uint)(Encoding.UTF8.GetByteCount(path) + extra);
+            Assert.Equal(path, SteamCollectionAccess.DecodeInstallDirectory(bytes, count));
+        }
+
+        [Fact]
+        public void SteamInstallDirectoryRejectsTruncatedInconsistentOrInvalidBytes()
+        {
+            var bytes = Encoding.UTF8.GetBytes("a\0b\0");
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 0));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 3));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, 4));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(bytes, uint.MaxValue));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[8], 1));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[] { 1, 2, 3 }, 2));
+            Assert.Null(SteamCollectionAccess.DecodeInstallDirectory(new byte[] { 0xff, 0, 0 }, 2));
+        }
+
         private static JObject Prepare(int chapter = 2, string language = "cn", string call = "original.1") => new JObject {
             ["type"] = "panel", ["panel"] = "bookshelf", ["domain"] = "bookshelf-original", ["cmd"] = "prepare",
             ["callId"] = call, ["panelInstanceId"] = Instance,
@@ -176,6 +201,39 @@ namespace CF7Launcher.Tests.Tasks
             var policy = BookshelfOriginalWebResources.ContentSecurityPolicy;
             Assert.Contains("connect-src 'self'", policy); Assert.Contains("frame-src 'none'", policy);
             Assert.Contains("object-src 'none'", policy); Assert.DoesNotContain("https:", policy.Split("frame-ancestors")[0]);
+            Assert.DoesNotContain("'unsafe-eval'", policy);
+        }
+        [Fact]
+        public async Task BackendChoiceDoesNotExpandTheReadOnlyPrepareContract()
+        {
+            using var content = Service(() => Ready());
+            var injected = Prepare(); injected["payload"]["backend"] = "swf2es";
+            Assert.Equal("invalid_payload", (await content.ExecuteAsync(injected)).Value<string>("error"));
+            var prepared = await content.ExecuteAsync(Prepare(1, call:"original.2"));
+            string player = prepared.Value<string>("playerUrl"), session = prepared.Value<string>("session");
+            Assert.True(content.IsPlayerNavigation(player + "/swf2es"));
+            foreach (var suffix in new[] { "/jit", "/swf2es/extra", "?backend=swf2es", "/../swf2es" })
+                Assert.False(content.IsPlayerNavigation(player + suffix));
+            var manifest = JObject.Parse(Encoding.UTF8.GetString(content.Resolve(
+                BookshelfOriginalContent.Origin + "/session/" + session + "/manifest.json", "GET").Bytes));
+            Assert.Equal("candidate", manifest["backends"].Value<string>("swf2es"));
+            Assert.Equal("current", manifest["backends"].Value<string>("ruffle"));
+            Assert.DoesNotContain(session, manifest.Value<string>("movieIdentityUrl"));
+            Assert.Equal(64, manifest.Value<string>("movieSha256").Length);
+        }
+        [Theory]
+        [InlineData(2, "cn")][InlineData(2, "en")][InlineData(3, "cn")][InlineData(3, "en")]
+        [InlineData(4, "cn")][InlineData(4, "en")][InlineData(5, "cn")][InlineData(5, "en")]
+        [InlineData(6, "cn")][InlineData(6, "en")]
+        public async Task CommercialVariantsAreExplicitlyUnqualifiedForTheCandidate(int chapter, string language)
+        {
+            using var content = Service(() => Ready());
+            var prepared = await content.ExecuteAsync(Prepare(chapter, language));
+            string prefix = BookshelfOriginalContent.Origin + "/session/" + prepared.Value<string>("session") + "/";
+            var manifest = JObject.Parse(Encoding.UTF8.GetString(content.Resolve(prefix + "manifest.json", "GET").Bytes));
+            Assert.Equal("not_qualified", manifest["backends"].Value<string>("swf2es"));
+            foreach (var file in BookshelfOriginalContent.Swf2esFiles)
+                Assert.Equal(404, content.Resolve(BookshelfOriginalContent.Origin + "/swf2es/" + file, "GET").Status);
         }
     }
 }

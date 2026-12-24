@@ -1,10 +1,102 @@
 {
-  "bytes": 4808679,
+  "schema": 2,
+  "bytes": 6201491,
+  "dependencies": [
+    {
+      "name": "@swf2es/codegen",
+      "version": "0.1.66",
+      "integrity": "sha512-JxH08eaPlHqEaiutpk4OK9j2Q650SjZefZAdU5rvbJUQYjB/wVJNDhNgvtPk4dR2FNoKUh/88u3pLXECa3euMw==",
+      "license": "Apache-2.0 AND (Apache-2.0 OR MIT) AND MIT AND BSD-3-Clause"
+    },
+    {
+      "name": "@swf2es/context3d",
+      "version": "0.1.66",
+      "integrity": "sha512-knQ7g3k+dp/hi07MxejnjDWX47LRVGesvm6hSqclUSciYBrlsOdci6ZRnFatvAye+GG9zyHsjP0OvRISCBQgsA==",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@swf2es/format",
+      "version": "0.1.66",
+      "integrity": "sha512-eYdpGHCcS96w8zhxXTU++0KM9v8SvAzZX91q2VnVS1g3FjhpXW7Rij/3vR9eTyOZtoZhqn2eIWMjdnGXyxAVQg==",
+      "license": "Apache-2.0 AND (Apache-2.0 OR MIT)"
+    },
+    {
+      "name": "@swf2es/native",
+      "version": "0.1.66",
+      "integrity": "sha512-A25JcqMCmsYMJt4hWYJDR/Ot0YC8nUcq7r0fWY2Gx6TtqYrQRmFEq2mBZ1Sq1pkM9bm97zcGiFYfhApjmhvhmg==",
+      "license": "Apache-2.0 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT AND W3C-20150513"
+    },
+    {
+      "name": "@swf2es/player",
+      "version": "0.1.66",
+      "integrity": "sha512-xV5oJbNu6nrZ835Y3sonhMk0Ogrs5ddKwnkkvoeLu/AeqzYeDYzG2GP/s13gVokHRUDLNjLG4KilXx+sWwgt1w==",
+      "license": "Apache-2.0 AND (Apache-2.0 OR MIT) AND W3C-20150513"
+    },
+    {
+      "name": "@swf2es/render",
+      "version": "0.1.66",
+      "integrity": "sha512-3Bo9uXQdOhZsZNM8f+x6AnX/MfaQjhbPmKOL91KP844JVQzojElE977/+ISUm7CZRHL3myvEay/+HDXdSSMQrA==",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "@swf2es/runtime",
+      "version": "0.1.66",
+      "integrity": "sha512-Ta5ti1b6O6SPgkg9SjteYYIjgnsrmWtCRwUSEtnFaV7O2dRX/uIbpwp8VTOyfJAa7QdfGJ/IE+e9Lgt+MjiddQ==",
+      "license": "Apache-2.0 AND MPL-2.0 AND (Apache-2.0 OR MIT)"
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "tools/stage-motion/package.json",
+      "bytes": 303,
+      "sha256": "925a321cc5a20075c78077a29266168f2c2169c93d0b595b04955a3e6a5a997c"
+    },
+    {
+      "path": "tools/stage-motion/package-lock.json",
+      "bytes": 16961,
+      "sha256": "da6a8b7a3e7e05a4a8ef6974bc8874b2272f8acae925c943b74864e4faefaabc"
+    },
+    {
+      "path": "tools/stage-motion/build.mjs",
+      "bytes": 2265,
+      "sha256": "0fb1f9fb046ad096517b9bacf78d3f33f71e27fadcbc5dbc0bcdb9f0435e2b45"
+    },
+    {
+      "path": "tools/stage-motion/catalog.mjs",
+      "bytes": 1207,
+      "sha256": "030bf728198e7f84e7da0480a7725b4be11a5d573838bcae9fad2edfbfb790b0"
+    },
+    {
+      "path": "tools/stage-motion/runner.js",
+      "bytes": 11761,
+      "sha256": "bc9a101e0c9a90b0d187c59a3d190a093cc614409116279c5614f1c353f2e729"
+    },
+    {
+      "path": "tools/stage-motion/runner.html",
+      "bytes": 495,
+      "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+    },
+    {
+      "path": "tools/stage-motion/verify.mjs",
+      "bytes": 2684,
+      "sha256": "23129c9adb641aa5b906b7b75388635ad8576e43ba50d322a54f83cfebdbc5d6"
+    },
+    {
+      "path": "launcher/web/modules/stage-swf.js",
+      "bytes": 5923,
+      "sha256": "a9ab4c6524ee6e5bc693cf599cbef130f5d1deef8fc36792351f057d7197b26f"
+    },
+    {
+      "path": "launcher/web/modules/cutscene-test.js",
+      "bytes": 9247,
+      "sha256": "5548c7e792c7ddb270a7f49c7f69f3f34baeacd7949e39cdaeab17dc9569bbf7"
+    }
+  ],
   "assets": [
     {
       "path": "_swf2es/LICENSES.txt",
       "bytes": 91173,
-      "sha256": "c6c4e5248d68be2e2792223f4052f00d46f46574df1b9255a34041388f911d99"
+      "sha256": "e768c45c6f833169f461d6469e12130f4553b03462d66ca6b0ff8d051e26ca75"
     },
     {
       "path": "_swf2es/codegen.wasm",
@@ -18,8 +110,88 @@
     },
     {
       "path": "_swf2es/runner.js",
-      "bytes": 3112491,
-      "sha256": "9af3564b5bb6dbe6e95ca9cdb0ba9e7c6b669a69f1ca2531e48033789b13c688"
+      "bytes": 3178742,
+      "sha256": "b46991ae58c8ca5082eb906782558557b111e07d9aaae82b47e33d5c5437a06d"
+    },
+    {
+      "path": "movies/movie_avp_1_14.swf",
+      "bytes": 161394,
+      "sha256": "e46dea3475e1f195abe51c4eb421f137852e65bece547bf24aab200f5ddfad93"
+    },
+    {
+      "path": "movies/movie_avp_1_3.swf",
+      "bytes": 83856,
+      "sha256": "8d7b39980c588f06104fb017ae6da60e092b53c418fb167c22cf731bca47f2f5"
+    },
+    {
+      "path": "movies/movie_avp_1_5.swf",
+      "bytes": 199385,
+      "sha256": "a09c50f3693faeb31c2ca23ac00c60c2ed7f58c3ba37c2cc6d2a677673619b49"
+    },
+    {
+      "path": "movies/movie_avp_1_7.swf",
+      "bytes": 190814,
+      "sha256": "f264c656320dabd87e5251c551759084e90dbb4fd4fc8f0783c3dda5c4f239c8"
+    },
+    {
+      "path": "movies/movie_gk_11_4.swf",
+      "bytes": 51275,
+      "sha256": "f59c49e26b47f2019307fc94fd3ec90d9c2438013fd5f74f51f5a2ce3ed42851"
+    },
+    {
+      "path": "movies/movie_gk_15_5.swf",
+      "bytes": 55552,
+      "sha256": "a3e3409b2e665eb2123b26edc1fc654626fda89a87a1fc1885164dfd3c687315"
+    },
+    {
+      "path": "movies/movie_gk_17_1.swf",
+      "bytes": 43897,
+      "sha256": "81a43da75f09397dd2a009c5daecaf7413322fbb52f7e70fb1f94b88a47dfdc6"
+    },
+    {
+      "path": "movies/movie_gk_1_1.swf",
+      "bytes": 48234,
+      "sha256": "e0f882ef8c34598d449daa3fa5afb2101702d4bbe9ab094572413a44e6d4dedc"
+    },
+    {
+      "path": "movies/movie_gk_21_4.swf",
+      "bytes": 50408,
+      "sha256": "2e417d4dabaabb93610772898ba52503f0a2a74c473f82ac85ce2dce9bee1db6"
+    },
+    {
+      "path": "movies/movie_gk_21_5.swf",
+      "bytes": 45134,
+      "sha256": "206a3455572269a4b5d464b35d12126542befb632bb059f2b1df73a87007ebfb"
+    },
+    {
+      "path": "movies/movie_gk_22_5.swf",
+      "bytes": 49650,
+      "sha256": "ec6458f3ae1317a54ec8673616b3d8a8701b595491b11d8fc47ceddd38c89eff"
+    },
+    {
+      "path": "movies/movie_gk_24_1.swf",
+      "bytes": 50514,
+      "sha256": "8fd47e9425c9b1632975dbf20eb3acef08f29e8b1225e49ff6a71358af7b09eb"
+    },
+    {
+      "path": "movies/movie_gk_8_2.swf",
+      "bytes": 50712,
+      "sha256": "2113a84f3d7b9d990f4b9b77d79dbe82de794fa6b9dc82c20cee990b438c5a73"
+    },
+    {
+      "path": "movies/movie_gk_9_4.swf",
+      "bytes": 40103,
+      "sha256": "595bfba5d53ce484da3079c7d3aee0b72982620ef5641baeb64dfa401e8269b2"
+    },
+    {
+      "path": "movies/故障转场.swf",
+      "bytes": 147271,
+      "sha256": "6fcceef08c8a4015a778a74749e2981272676f618acc4cadb2569f05bc76cfa8"
+    },
+    {
+      "path": "movies/电子战过场.swf",
+      "bytes": 58362,
+      "sha256": "d5516d2f3df459607e8567180e5f6f76bc7a83a3b26e1900d29a6358a6b45a67"
     },
     {
       "path": "movies/前线基地过场动画_AS3.swf",

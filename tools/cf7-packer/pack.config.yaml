@@ -102,6 +102,11 @@ layers:
       - "portraits/**/*.xml"
       # Ruffle 运行时（WebView2 overlay 的 cutscene-test 面板懒加载）
       - "_ruffle/**"
+      # 过场 swf2es 固定运行闭包；不得泛收私有 AOT 或 npm 构建目录。
+      - "_swf2es/runner.html"
+      - "_swf2es/runner.js"
+      - "_swf2es/codegen.wasm"
+      - "_swf2es/LICENSES.txt"
     exclude:
       # 非运行时目录
       - "unused/**"
@@ -140,9 +145,8 @@ layers:
       - "**/*.xlsx"
       # 备份 SWF（things-备份.swf 等以 -备份 结尾的副本）
       - "**/*-备份.swf"
-      # Ruffle 自带文档与 npm 元数据（运行时只需 .js/.wasm/.js.map）
+      # Ruffle 文档与 npm 元数据不发行；上游 LICENSE 原件随现役播放器保留。
       - "_ruffle/README.md"
-      - "_ruffle/LICENSE_*"
       - "_ruffle/package.json"
 
   - name: sounds

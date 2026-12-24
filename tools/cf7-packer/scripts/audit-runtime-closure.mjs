@@ -26,6 +26,7 @@ import { createRequire } from "node:module";
 import { collect, loadConfig } from "../packages/core/dist/index.js";
 import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from "./release-selection.mjs";
 import { auditBookshelfLibrary, auditTooltipPackage } from "./release-byte-contracts.mjs";
+import { auditSwf2esConsumers } from "./swf2es-byte-contracts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepo = path.resolve(here, "../../..");
@@ -238,6 +239,8 @@ for (const relative of selection.missing) fail("selector 应收未收", relative
 for (const relative of selection.unexpected) fail("selector 应拒误收", relative);
 const bookshelf = auditBookshelfLibrary(payloadRoot);
 for (const message of bookshelf.failures) fail("书架字节契约", message);
+const swf2es = auditSwf2esConsumers(payloadRoot, repoRoot);
+for (const message of swf2es.failures) fail("swf2es 消费者字节契约", message);
 const tooltip = auditTooltipPackage(payloadRoot);
 for (const message of tooltip.failures) fail("Tooltip 字节契约", message);
 // Reuse the sandtable's own exact runtime/vendor manifest verifier on package bytes.

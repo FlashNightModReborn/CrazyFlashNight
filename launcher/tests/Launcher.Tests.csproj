@@ -31,6 +31,12 @@
     <ProjectReference Include="..\CRAZYFLASHER7MercenaryEmpire.csproj" AdditionalProperties="CF7TestSeams=true" />
   </ItemGroup>
 
+  <!-- The opt-in test uses the same verified fixed runtime as the production host. -->
+  <ItemGroup Condition="'$(CF7BookshelfWebViewTest)' == 'true'">
+    <None Include="..\..\runtime\webview2\*.cabpart" Link="webview2\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

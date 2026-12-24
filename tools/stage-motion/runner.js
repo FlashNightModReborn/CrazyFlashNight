@@ -25,12 +25,33 @@ const catalog = new Map([
     ['前线基地过场动画_AS3', [674,'beca053f0dfee02c8bdf7a642f985cb901fe47da1284d33b4be0b53ac7533ca0']]
 ]);
 const width = 1024, height = 576;
-let port, player, view, dead = false;
+let port, player, view, dead = false, animation = 0;
+const resources = new Set(), abort = new AbortController();
+function release(value) {
+    if (!resources.delete(value)) return;
+    try { value.destroy(); } catch (e) { console.warn('stage motion cleanup', String(e.message || e).slice(0,120)); }
+}
+function own(value) {
+    resources.add(value);
+    if (dead) { release(value); throw Error('cancelled'); }
+    return value;
+}
+function makePlayer(bytes,scripting,avm1) {
+    const result=own(new Player(bytes,scripting,avm1));
+    // Player now owns the VM; initialization failures before this point do not.
+    resources.delete(scripting);resources.delete(avm1);
+    return result;
+}
 function close() {
     if (dead) return;
     dead = true;
-    if (player) player.destroy();
-    if (view) view.destroy();
+    abort.abort();
+    cancelAnimationFrame(animation);
+    // Last-created owner first: player/VM before renderer. One failure must
+    // not abandon the remaining owners, including the speculative warm seed.
+    for (const value of [...resources].reverse()) release(value);
+    warm=null;player=null;view=null;
+    if (port) { port.onmessage=null;port.close(); }
 }
 function fail(e) {
     if (dead) return;
@@ -39,14 +60,16 @@ function fail(e) {
     close();
 }
 async function load(url) {
-    const res = await fetch(url, {credentials:'omit',redirect:'error'});
+    const res = await fetch(url, {credentials:'omit',redirect:'error',signal:abort.signal});
     if (!res.ok) throw Error('asset ' + res.status);
     return res.arrayBuffer();
 }
 const glitch = '故障转场';
+const moviesBase = 'https://cfn-assets.local/movies/';
+const movieUrl = name => moviesBase + encodeURIComponent(name) + '.swf';
 let warm=null;
 async function validated(name) {
-    const bytes=await load('../movies/'+encodeURIComponent(name)+'.swf');
+    const bytes=await load(movieUrl(name));
     const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
     if (Array.from(digest,n=>n.toString(16).padStart(2,'0')).join('') !== catalog.get(name)[1])
         throw Error('digest');
@@ -56,8 +79,9 @@ async function code() {
     return createCodegen(await WebAssembly.compile(await load('codegen.wasm')));
 }
 async function makeView() {
-    const renderer=new RenderView({width,height,resolution:1,background:0,transparent:true});
+    const renderer=own(new RenderView({width,height,resolution:1,background:0,transparent:true}));
     await renderer.drawerReady;
+    if (dead) throw Error('cancelled');
     renderer.samples=4;
     return renderer;
 }
@@ -68,15 +92,16 @@ const options = {fileHost:null, navigate:null, onUncaught:fail};
 // No host messages or audio, and no timeline advances until a matching play.
 async function prime() {
     const [bytes,vm,renderer]=await Promise.all([validated(glitch),code(),makeView()]);
-    const avm=new Avm1(vm,{...options,audio:null,onUncaught:e=>{throw e;}});
+    if (dead) throw Error('cancelled');
+    const avm=own(new Avm1(vm,{...options,url:movieUrl(glitch),base:moviesBase,audio:null,onUncaught:e=>{throw e;}}));
     avm.drawer=renderer;
-    const seed=new Player(bytes,null,avm);
+    const seed=makePlayer(bytes,null,avm);
     try {
         await seed.start();
         if (dead || seed.root.currentFrame!==1) throw Error('warm clock');
         const pixels=readFrame(renderer,seed);
         return {seed,renderer,pixels};
-    } catch (e) { seed.destroy();renderer.destroy();throw e; }
+    } catch (e) { release(seed);release(renderer);throw e; }
 }
 function prepare() {
     const cache = new Map();
@@ -86,12 +111,14 @@ function prepare() {
     // Failure of a speculative load cannot play an unverified SWF.
     Promise.all([warm.seed,warm.vm,...cache.values()]).catch(()=>{});
 }
-async function start({movie,volume,shadow}) {
+async function start({movie,volume,shadow,preview}) {
     if (!catalog.has(movie) || !Number.isInteger(volume) || volume<0 || volume>100) throw Error('request');
     const [frames] = catalog.get(movie);
     const film = movie === '前线基地过场动画_AS3';
-    if (warm) {
-        const primed = await warm.seed.catch(()=>null);
+    const prepared=warm;
+    warm=null;
+    if (prepared) {
+        const primed = await prepared.seed.catch(()=>null);
         if (dead) return;
         if (primed) {
             view=primed.renderer;
@@ -100,32 +127,37 @@ async function start({movie,volume,shadow}) {
                 playMotion(frames,primed.pixels);
                 return;
             }
-            primed.seed.destroy();
+            release(primed.seed);
         }
     }
-    const [bytes,codegen]=await Promise.all([warm?.cache.get(movie) || validated(movie),warm?.vm || code()]);
+    const [bytes,codegen]=await Promise.all([prepared?.cache.get(movie) || validated(movie),prepared?.vm || code()]);
     if (dead) return;
     const mix = {volume:volume/100,leftToLeft:1,leftToRight:0,rightToLeft:0,rightToRight:1};
     let scripting=null, avm1=null;
     if (film) {
-        scripting = new Scripting(codegen, options);
+        scripting = own(new Scripting(codegen, {...options,url:movieUrl(movie),base:moviesBase}));
         await scripting.loadLibraries([builtinLibrary,playerglobalLibrary]);
+        if (dead) return;
         setMixerMix(scripting,mix);
-        view = new RenderView({width:1280,height:720,resolution:1,background:0});
+        if (view) release(view);
+        view = own(new RenderView({width:1280,height:720,resolution:1,background:0}));
         await view.drawerReady;
+        if (dead) return;
         view.samples = 4;
         scripting.drawer = view;
         document.body.appendChild(view.canvas);
     } else {
         // FlashVars exist before onClipEvent(load). AVM1 compares these to true with ==.
         const parameters = movie === 'movie_gk_11_4' ? {'是否阴影':shadow === true ? '1' : '0'} : {};
-        avm1 = new Avm1(codegen, {...options, parameters, mixer:{mix,otherSounds:()=>0,stopAll:()=>{}}});
+        avm1 = own(new Avm1(codegen, {...options,url:movieUrl(movie),base:moviesBase,parameters,mixer:{mix,otherSounds:()=>0,stopAll:()=>{}}}));
         // The general's first-frame actions already apply 128% and y=-20.
         // Use Flash stage units, never fit his 800x480 header to the viewport.
         if (!view) view = await makeView();
+        if (dead) return;
         avm1.drawer = view;
+        if (preview===true) document.body.appendChild(view.canvas);
     }
-    player = new Player(bytes, scripting, avm1);
+    player = makePlayer(bytes, scripting, avm1);
     if (player.swf.frameCount !== frames || player.frameRate !== 30) throw Error('timeline');
     if (film) view.background = player.background;
     await player.start();
@@ -153,10 +185,10 @@ function playFilm(frames) {
             if (frame === frames && !player.root.playing) {
                 port.postMessage({event:'ended',frame});
                 close();
-            } else requestAnimationFrame(paint);
+            } else animation=requestAnimationFrame(paint);
         } catch(e) { fail(e); }
     }
-    requestAnimationFrame(paint);
+    animation=requestAnimationFrame(paint);
 }
 function readFrame(renderer,movie,buffer) {
     const gl=renderer.gl;
@@ -209,8 +241,9 @@ window.addEventListener('message', e => {
     if (e.data.event === 'prepare') {
         prepare();
         port.onmessage = m => {
+            if (m.data.event === 'stop') { close();return; }
             if (m.data.event !== 'play') return;
-            port.onmessage = null;
+            port.onmessage = e => { if (e.data.event === 'stop') close(); };
             start(m.data).catch(fail);
         };
     } else start(e.data).catch(fail);

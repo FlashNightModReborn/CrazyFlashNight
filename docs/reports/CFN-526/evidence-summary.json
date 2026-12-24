@@ -1,0 +1,387 @@
+{
+  "schema": "cf7.swf2es.qualification-summary.v1",
+  "asOf": "2026-12-23",
+  "timezone": "Asia/Shanghai",
+  "frozenMain": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+  "task": "CFN-526-SWF2ES-CONSUMER-QUALIFICATION-PRO-R0R6",
+  "sourceCandidateState": "candidate; exact Git tree recorded by delivery receipt",
+  "promoted": false,
+  "phase497TwoStarted": false,
+  "decisions": {
+    "A_stage": "CONDITIONAL_GO",
+    "B_public_CF1": "CONDITIONAL",
+    "B_commercial_swf2es": "NO_GO_ADMISSION",
+    "C_corpus_tools": "GO",
+    "D_main_runtime_preresearch": "CONDITIONAL"
+  },
+  "corpus": {
+    "summary": {
+      "PASS": 18,
+      "FAIL": 54,
+      "BLOCKED": 0
+    },
+    "engines": [
+      {
+        "engine": "node",
+        "role": "baseline",
+        "version": "0.1.63",
+        "status": "PASS"
+      },
+      {
+        "engine": "chromium",
+        "role": "baseline",
+        "version": "0.1.63",
+        "browser": "159.0.8154.112",
+        "status": "PASS"
+      },
+      {
+        "engine": "node",
+        "role": "candidate",
+        "version": "0.1.66",
+        "status": "PASS"
+      },
+      {
+        "engine": "chromium",
+        "role": "candidate",
+        "version": "0.1.66",
+        "browser": "159.0.8154.112",
+        "status": "PASS"
+      }
+    ],
+    "cases": 18,
+    "classification": {
+      "fixed": 6,
+      "still-divergent": 24,
+      "unchanged-pass": 6
+    },
+    "engineStatusMeaning": "engine execution only, not compatibility qualification"
+  },
+  "headless": {
+    "PASS": 13,
+    "FAIL": 2,
+    "BLOCKED": 0
+  },
+  "lifecycle": {
+    "status": "PASS",
+    "samples": 120,
+    "processGroups": 12,
+    "negativeControl": "PASS",
+    "allDestroyedCompilerOwnersZero": true,
+    "compilerHighWaterBytes": [
+      1376256
+    ]
+  },
+  "stage": {
+    "baseline": "0.1.63",
+    "candidate": "0.1.66",
+    "moviesPerVersion": 17,
+    "twoVersionNaturalPlayback": "PASS",
+    "sourceLifecycleBefore": {
+      "FAIL": 5,
+      "PASS": 1
+    },
+    "sourceLifecycleAfter": {
+      "PASS": 6
+    },
+    "buildChecks": 6,
+    "strictCspAot": {
+      "naturalMovies": 17,
+      "missingModuleNegatives": 2,
+      "status": "PASS"
+    },
+    "payloadDelta": {
+      "schema": 1,
+      "rows": [
+        {
+          "file": "LICENSES.txt",
+          "baseline": {
+            "bytes": 91173,
+            "sha256": "c6c4e5248d68be2e2792223f4052f00d46f46574df1b9255a34041388f911d99"
+          },
+          "candidate": {
+            "bytes": 91173,
+            "sha256": "e768c45c6f833169f461d6469e12130f4553b03462d66ca6b0ff8d051e26ca75"
+          },
+          "delta": 0
+        },
+        {
+          "file": "codegen.wasm",
+          "baseline": {
+            "bytes": 607035,
+            "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+          },
+          "candidate": {
+            "bytes": 607035,
+            "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+          },
+          "delta": 0
+        },
+        {
+          "file": "runner.html",
+          "baseline": {
+            "bytes": 495,
+            "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+          },
+          "candidate": {
+            "bytes": 495,
+            "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+          },
+          "delta": 0
+        },
+        {
+          "file": "runner.js",
+          "baseline": {
+            "bytes": 3112491,
+            "sha256": "9af3564b5bb6dbe6e95ca9cdb0ba9e7c6b669a69f1ca2531e48033789b13c688"
+          },
+          "candidate": {
+            "bytes": 3178742,
+            "sha256": "b46991ae58c8ca5082eb906782558557b111e07d9aaae82b47e33d5c5437a06d"
+          },
+          "delta": 66251
+        }
+      ],
+      "baselineBytes": 3811194,
+      "candidateBytes": 3877445,
+      "delta": 66251
+    },
+    "visual": {
+      "scope": "one movie, ten checkpoints, two shadow branches, repeated per version",
+      "sameVersion": {
+        "comparisons": 40,
+        "different": 0,
+        "maxChannelDelta": 0,
+        "maxChangedPixels": 0
+      },
+      "crossVersion": {
+        "comparisons": 20,
+        "different": 12,
+        "maxChannelDelta": 1,
+        "maxAlphaDelta": 0,
+        "maxChangedPixels": 45
+      },
+      "notWholeFrameEquivalence": true
+    }
+  },
+  "bookshelf": {
+    "browserModes": [
+      {
+        "mode": "swf2es",
+        "status": "PASS"
+      },
+      {
+        "mode": "ruffle",
+        "status": "PASS"
+      },
+      {
+        "mode": "missing-aot",
+        "status": "PASS"
+      },
+      {
+        "mode": "storage-denied",
+        "status": "PASS"
+      },
+      {
+        "mode": "blur-during-load",
+        "status": "PASS"
+      }
+    ],
+    "input": "PASS",
+    "persistentBrowserPhases": [
+      {
+        "phase": 0,
+        "written": true,
+        "closedWriterRejected": true
+      },
+      {
+        "phase": 1,
+        "restarted": true,
+        "emptyAndRemove": true,
+        "staleWriterRejected": true,
+        "namespacesIsolated": true,
+        "quotaRejectedAndLatched": true,
+        "readDeniedAndLatched": true,
+        "priorBytesKept": true,
+        "ruffleUntouched": true
+      }
+    ],
+    "fullGamePlayerQualification": "NOT_RUN",
+    "commercialAssetsFetched": 0,
+    "physicalDurability": "NOT_RUN",
+    "leafChecks": {
+      "controller": 46,
+      "storageAudio": 22,
+      "backendTeardown": 57,
+      "loadingClose": 9,
+      "privateAotGuards": 7,
+      "status": "PASS"
+    },
+    "productionFiles": 5,
+    "productionBytes": 3575481,
+    "ruffleGameplay": "NOT_RUN; actual test qualified load/control/CSP/revocation/dispose only; fixed pointer sequence remained at GO screen"
+  },
+  "host": {
+    "portableProductionTests": {
+      "PASS": 36,
+      "FAIL": 0,
+      "skipped": 0
+    },
+    "windowsTargetCompile": {
+      "status": "PASS",
+      "warnings": 110,
+      "errors": 0,
+      "log": "host-evidence/host-build-handoff.log"
+    },
+    "windowsFullTestExecution": "NOT_RUN",
+    "sourceStageAdmissionChecks": 38,
+    "sourceCallbackChecks": 15,
+    "scope": "source fixtures do not replace AVM1 or Windows Host"
+  },
+  "packaging": {
+    "tests": {
+      "PASS": 19,
+      "FAIL": 0,
+      "windowsSkipped": 39
+    },
+    "missingJsWasmLicensesBefore": "FAIL_REPRODUCED",
+    "producerCleanInputsUpdated": true
+  },
+  "rollback": {
+    "schema": "cf7.stage.rollback.v1",
+    "status": "PASS",
+    "scope": "external mirror; exact frozen runtime bytes with schema2 manifest and retained host/preview wrappers; actual .63 browser suite separate",
+    "baseline": "2065e89fcb9cc604909cf5cbd7c1443b0edd8b40",
+    "restored": [
+      "tools/stage-motion/package.json",
+      "tools/stage-motion/package-lock.json",
+      "tools/stage-motion/build.mjs",
+      "tools/stage-motion/runner.js",
+      "tools/stage-motion/runner.html",
+      "flashswf/_swf2es/LICENSES.txt",
+      "flashswf/_swf2es/codegen.wasm",
+      "flashswf/_swf2es/runner.html",
+      "flashswf/_swf2es/runner.js"
+    ],
+    "runtimeFiles": [
+      {
+        "path": "flashswf/_swf2es/LICENSES.txt",
+        "sha256": "c6c4e5248d68be2e2792223f4052f00d46f46574df1b9255a34041388f911d99"
+      },
+      {
+        "path": "flashswf/_swf2es/codegen.wasm",
+        "sha256": "ad5aaddae4f15efa622171d308df073adaab0e92e5aa2793eb082fc56f74665e"
+      },
+      {
+        "path": "flashswf/_swf2es/runner.html",
+        "sha256": "a0dcbd7b0152ede49c01083a6dc0a865c7f0e0638a26c5b76320370854f70dfb"
+      },
+      {
+        "path": "flashswf/_swf2es/runner.js",
+        "sha256": "9af3564b5bb6dbe6e95ca9cdb0ba9e7c6b669a69f1ca2531e48033789b13c688"
+      }
+    ],
+    "verifyOutput": "Stage motion verified 21 assets, 6135240 bytes\n",
+    "productionChanged": false,
+    "limitation": "0.1.63 ignores preview mode; real production playback retained but AVM1 diagnostics downgrade"
+  },
+  "knownFailures": [
+    "Five second-batch upstream semantic classes remain divergent",
+    "AVM1 Sound.loadSound is a no-request stub",
+    "SharedObject.getLocal swallows provider read failure; production provider latches it"
+  ],
+  "notRun": [
+    "New FP20/FP35 execution",
+    "Mixed library attachSound control absent from published ZIPs",
+    "Windows process-tree private commit",
+    "GPU/PCM owner measurements",
+    "Windows IME/chinese device fonts",
+    "physical-durable save semantics",
+    "commercial CF2-CF6 game play",
+    "Windows/WebView2/physical audio/native composition qualification",
+    "Commercial CF2-CF6 gameplay and actual Steam identity/entitlement",
+    "Windows full Launcher and 39 daily packaging tests",
+    "Browser crash/power-loss durability"
+  ],
+  "evidence": [
+    {
+      "path": "upstream-evidence/corpus-final.json",
+      "bytes": 269989,
+      "sha256": "c1c25b152779155d6b470a3411ce7a54390631960ec7cbd6d36b7f9837078e74"
+    },
+    {
+      "path": "upstream-evidence/headless-final.json",
+      "bytes": 7209,
+      "sha256": "f2911b4f52e33d183952151985dc0a08d2c5e6b3d07a53fd14d5821e06056a5f"
+    },
+    {
+      "path": "upstream-evidence/lifecycle-final.json",
+      "bytes": 384068,
+      "sha256": "1035e22402d1a9188dd70fcba1297564c219aac084249ea6dd30aa14922e985d"
+    },
+    {
+      "path": "upstream-evidence/upstream-identity.json",
+      "bytes": 13251,
+      "sha256": "8771e8f213e4838a4f9c751885d8cd9e3b3a3e97e91c7fe476d78bd1e4b32fbe"
+    },
+    {
+      "path": "stage-evidence/R2-final.json",
+      "bytes": 41578,
+      "sha256": "f565f1d66c995ebe8944a67eaa4297e0a5e8bdd69fc4b4f058c45150693f8242"
+    },
+    {
+      "path": "stage-evidence/visual-diff-summary.json",
+      "bytes": 11240,
+      "sha256": "048e9d97d81d00311734c2598b77170b152b96d9277f16d1dae9faf7fb59a362"
+    },
+    {
+      "path": "bookshelf-final-evidence/input/input.json",
+      "bytes": 1693,
+      "sha256": "0a9ae7c357a7b5b7815ae3c63d73a928a0d523b111ea06c624c5c7ad0b5ad218"
+    },
+    {
+      "path": "bookshelf-final-evidence/storage/storage.json",
+      "bytes": 667,
+      "sha256": "4347f0f01adbef0331d979f33c7efe7c7b59fe5414b419cf0ab3a5de22052311"
+    },
+    {
+      "path": "host-evidence/portable-final.log",
+      "bytes": 736,
+      "sha256": "d418128093f2a861f07a1549d192b516315349b2bd43fb022c55bbb41893574c"
+    },
+    {
+      "path": "host-evidence/host-build-handoff.log",
+      "bytes": 96031,
+      "sha256": "eb1846844c28ec77a974abcb667f08a54adc3b8b50bae1a990e7426a035d0692"
+    },
+    {
+      "path": "host-evidence/packer-final-licenses.log",
+      "bytes": 797,
+      "sha256": "0e0eb9d14fc5274d4bf237a29a574286b060d2a823450abd51a78e136234c865"
+    },
+    {
+      "path": "stage-rollback-evidence/rollback.json",
+      "bytes": 1430,
+      "sha256": "d9b00353c6d70da0f4b9c10772126e71976d40331413bc9bdd4c8fbe4c7874a4"
+    },
+    {
+      "path": "independent-review-findings.json",
+      "bytes": 2722,
+      "sha256": "2fcd9eb83fc708067e68e0f04184c5753d7bba5658a75b356b90a9083450344d"
+    },
+    {
+      "path": "bookshelf-final-evidence/unit-and-closure.json",
+      "bytes": 4919,
+      "sha256": "df8ff05361cd203828d0c1d4396c99a24417d3eb67141e5a0a23b26b282560b6"
+    },
+    {
+      "path": "bookshelf-final-evidence/browser/browser.json",
+      "bytes": 10153,
+      "sha256": "92168288bc5f28000d15ec9c264cdbd6967c7c98a22dd09616bebb31d68a3799"
+    },
+    {
+      "path": "bookshelf-final-evidence/visual-review.json",
+      "bytes": 1480,
+      "sha256": "98f4afdddbf5d2897bdd88e1cc7cf92bcfa605fd3b2a7cf392e89cccfa709775"
+    }
+  ]
+}

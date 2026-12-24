@@ -207,6 +207,8 @@ function Get-Cf7ProductionChecks {
         -Arguments @((Join-Path $ProjectRoot 'tools\generate-scene-transition-catalog.js'), '--check') -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'stage-motion-assets' -IncludeInPreflight -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\stage-motion\verify.mjs')) -WorkingDirectory $ProjectRoot
+    $checks += New-Cf7CommandCheck -Name 'bookshelf-original-runtime-assets' -IncludeInPreflight -FilePath $node `
+        -Arguments @((Join-Path $ProjectRoot 'tools\bookshelf-original-runtime\verify.mjs')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'scene-transition-stage-entry' -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\test-scene-transition-stage-entry.js')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'guidance-tutorial-journeys' -FilePath $node `
@@ -294,6 +296,11 @@ function Get-Cf7ProductionChecks {
         'modules\uidata.js', 'modules\player-feedback-copy.js', 'modules\toast.js',
         'modules\perf-frame-limiter.js', 'modules\cursor-feedback.js',
         'modules\lazy-loader.js', 'modules\panels.js',
+        'modules\bookshelf-original.js', 'modules\bookshelf\original\player.html',
+        'modules\bookshelf\original\player.js', 'modules\bookshelf\original\storage.js',
+        'modules\bookshelf\original\swf2es\backend.js', 'modules\bookshelf\original\swf2es\cf1-cn.mjs',
+        'modules\bookshelf\original\swf2es\codegen.wasm', 'modules\bookshelf\original\swf2es\LICENSES.txt',
+        'modules\bookshelf\original\swf2es\manifest.json',
         'modules\panel-scale.js', 'modules\panels-lazy-registry.js', 'modules\tooltip.js',
         'modules\tooltip-document.js',
         'modules\icons.js', 'modules\panel-runtime.js', 'modules\workbench-lifecycle.js',

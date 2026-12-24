@@ -2,7 +2,8 @@
     [ValidateSet('baseline','candidate','integration')][string]$Phase = 'candidate',
     [string]$Filter = 'FullyQualifiedName~WindowManagerFocusRestoreTests|FullyQualifiedName~SolIndependentWindowsTraceTests|FullyQualifiedName~FocusTracePhysicalHistoryTests|FullyQualifiedName~SettingsTaskTests|FullyQualifiedName~CompositionRecheckTests',
     [switch]$NoBuild,
-    [switch]$Canonical
+    [switch]$Canonical,
+    [string]$ResultsDirectory
 )
 $ErrorActionPreference = 'Stop'
 chcp.com 65001 | Out-Null
@@ -10,7 +11,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $repoRoot 'launcher/resolve-dotnet.ps1')
 $dotnetResolved = Resolve-Cf7Dotnet -ProjectRoot $repoRoot
 $runRoot = Join-Path $repoRoot ('tmp/focus-sol-20261013/' + $Phase + '-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
-[void](New-Item -ItemType Directory -Path $runRoot -Force)
+if ($PSBoundParameters.ContainsKey('ResultsDirectory')) {
+    if (-not [IO.Path]::IsPathRooted($ResultsDirectory)) { throw 'Supply an absolute path for ResultsDirectory.' }
+    $runRoot = [IO.Path]::GetFullPath($ResultsDirectory)
+}
+[void](New-Item -ItemType Directory -Path $runRoot -ErrorAction Stop)
 $project = Join-Path $repoRoot 'launcher/tests/Launcher.Tests.csproj'
 $environmentNames = @('CF7_EVIDENCE_ROOT','CF7_TEST_WINDOW_END','CF7_TEST_INPUT_TICK','DOTNET_CLI_TELEMETRY_OPTOUT','DOTNET_GENERATE_ASPNET_CERTIFICATE','CF7_NODE_EXE')
 $previousEnvironment = @{}

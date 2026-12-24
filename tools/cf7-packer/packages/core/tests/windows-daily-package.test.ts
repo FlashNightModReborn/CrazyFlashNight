@@ -5,6 +5,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { addSwf2esFixture } from "./swf2es-fixture.js";
 
 const tool = path.resolve(import.meta.dirname, "../../..");
 const repo = path.resolve(tool, "../..");
@@ -99,6 +100,7 @@ function payload(root: string) {
   const original = Buffer.from("fixture-original-swf");
   write(root, "launcher/web/assets/bookshelf/catalog.json", catalog);
   write(root, "flashswf/originals/crazy-flasher-1.swf", original);
+  addSwf2esFixture(root);
   const warlordRoot = "launcher/web/modules/minigames/warlord/";
   const warlordPaths = ["runtime/main.js", "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/three-LICENSE.txt"];
   const warlord = JSON.parse(fs.readFileSync(path.join(repo, warlordRoot, "runtime-manifest.json"), "utf8"));
@@ -122,6 +124,9 @@ function payload(root: string) {
   }));
 }
 function copyOfficial(root: string) {
+  addSwf2esFixture(root, true);
+  write(root, "tools/cf7-packer/scripts/swf2es-byte-contracts.mjs",
+    fs.readFileSync(path.join(tool, "scripts/swf2es-byte-contracts.mjs")));
   for (const name of ["verify-runtime-bundle-v2.ps1", "runtime-build-common.ps1", "runtime-build-v2-common.ps1", "asloader-module-catalog.js", "asloader-modules.json", "assert-settings-compat.cs", "generate-settings-authority-schema.js"]) {
     write(root, "tools/" + name, fs.readFileSync(path.join(repo, "tools", name)));
   }
@@ -176,7 +181,7 @@ function install(f: ReturnType<typeof installFixture>) {
 function checkPlayers(f: ReturnType<typeof installFixture>) {
   for (const name of f.protectedFiles) expect(fs.readFileSync(path.join(f.game, name), "utf8")).toBe("player:" + name);
 }
-function buildFixture(mutateProducerDuringPack = false) {
+function buildFixture(mutateProducerDuringPack: boolean | string = false) {
   const f = auditFixture();
   const fixtureTool = path.join(f.source, "tools/cf7-packer");
   for (const name of ["sfx/install.ps1", "sfx/DailyWindow.cs", "sfx/build-windows-zip.ps1", "sfx/prepare-player-acceptance.ps1"]) {
@@ -188,7 +193,9 @@ function buildFixture(mutateProducerDuringPack = false) {
   // 只替代昂贵的 npm 上游采集；构建、官方校验、ZipFile、解压和安装均执行生产脚本。
   write(fixtureTool, "package.json", JSON.stringify({ scripts: { pack: "node fixture-pack.cjs" } }));
   write(fixtureTool, "pack.config.yaml", fs.readFileSync(path.join(tool, "pack.config.yaml")));
-  const mutation = mutateProducerDuringPack ? "fs.appendFileSync('sfx/install.ps1','\\n# fixture concurrent producer edit\\n');" : "";
+  const mutatePath = typeof mutateProducerDuringPack === "string"
+    ? path.relative(fixtureTool, path.join(f.source, mutateProducerDuringPack)).replace(/\\/g, "/") : "sfx/install.ps1";
+  const mutation = mutateProducerDuringPack ? `fs.appendFileSync(${JSON.stringify(mutatePath)},'\\n');` : "";
   write(fixtureTool, "fixture-pack.cjs", `const fs=require('fs'); const a=process.argv; if(!a.includes('--require-worktree')) process.exit(7); const out=a[a.indexOf('--output')+1]; fs.cpSync(${JSON.stringify(f.target)},out,{recursive:true}); fs.writeFileSync('pack-called',out);${mutation}`);
   commitFixture(f.source);
   const rag = write(f.root, "CFN-RAG-v3.0.1.exe", bootstrap);
@@ -501,7 +508,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     checkPlayers(prior);
 
   }, 120_000);
-  it.each(["tools/cf7-packer/pack.config.yaml", "tools/cf7-packer/sfx/install.ps1", "tools/cf7-packer/sfx/DailyWindow.cs", "tools/tooltip-catalog.cjs"])("拒绝未提交 producer 控制输入 %s", name => {
+  it.each(["tools/cf7-packer/pack.config.yaml", "tools/cf7-packer/sfx/install.ps1", "tools/cf7-packer/sfx/DailyWindow.cs", "tools/tooltip-catalog.cjs",
+    "tools/cf7-packer/scripts/swf2es-byte-contracts.mjs", "tools/stage-motion/runtime-manifest.json"])("拒绝未提交 producer 控制输入 %s", name => {
     const f = buildFixture();
     fs.appendFileSync(path.join(f.source, name), "\n# fixture dirty producer\n");
     const result = build(f);
@@ -510,8 +518,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(fs.existsSync(path.join(f.fixtureTool, "pack-called"))).toBe(false);
     expect(fs.existsSync(path.join(f.out, "CF7-每日包-fixture.zip"))).toBe(false);
   });
-  it("构建期间 producer 改变时拒绝最终 ZIP 与回执", () => {
-    const f = buildFixture(true);
+  it.each([true, "tools/stage-motion/runtime-manifest.json"])("构建期间 producer %s 改变时拒绝最终 ZIP 与回执", producer => {
+    const f = buildFixture(producer);
     const result = build(f);
     expect(result.status, text(result)).not.toBe(0);
     expect(text(result)).toContain("producer 控制输入存在未提交改动");

@@ -5,7 +5,11 @@ const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const repo = path.resolve(__dirname,'..');
-const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright'));
+const browserHost = require('./stage-motion/browser-test-host.cjs');
+// Software GL plus per-pixel assertions can exceed the Edge harness wall time.
+// This explicit harness-only budget does not change any Host/player deadline.
+const testTimeout = Number(process.env.CFN_STAGE_TEST_TIMEOUT_MS || 30000);
+assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=180000);
 (async () => {
     // Match authored map numbers, including two unit-death hooks and the unpaused calls.
     const routes=[
@@ -51,8 +55,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
     assert(!tails.includes('FakeStageClear') && !host.includes('"FakeStageClear"'));
     cases.push(['movie_gk_11_4',191,true]);
     console.log('PASS 18 motion routes, 1 legacy FakeStageClear, 16 AS2/Host frame budgets');
-    const browser = await chromium.launch({channel:'msedge',headless:true,
-        args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+    const browser = await browserHost.launch();
     try {
         const page=await browser.newPage({viewport:{width:1024,height:576}});
         page.on('console',m=>{ if(m.type()==='error'||m.text().includes('GL_INVALID')) console.log(m.text().slice(0,190)); });
@@ -60,12 +63,12 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
             const u=new URL(route.request().url()), name=decodeURIComponent(u.pathname);
             if (u.host==='overlay.local' && name==='/') return route.fulfill({contentType:'text/html',body:
                 '<!doctype html><body><input autofocus><script>var hooks={},packets=[],released=0;' +
-                'window.chrome.webview={addEventListener:(k,f)=>hooks[k]=f,releaseBuffer:()=>released++};' +
+                'window.chrome=window.chrome||{};window.chrome.webview={addEventListener:(k,f)=>hooks[k]=f,releaseBuffer:()=>released++};' +
                 'var Bridge={on:(k,f)=>hooks[k]=f,send:m=>packets.push(m)};</script><script src="/stage-swf.js"></script>'});
             if (u.host==='overlay.local' && name==='/stage-swf.js')
                 return route.fulfill({path:path.join(repo,'launcher/web/modules/stage-swf.js')});
             if (u.host==='cfn-assets.local' && /^\/(movies|_swf2es)\/[^/]+\.(swf|js|wasm|html)$/.test(name))
-                return route.fulfill({path:path.join(repo,'flashswf',name),headers:{'Access-Control-Allow-Origin':'*'}});
+                return route.fulfill({path:name.startsWith('/_swf2es/') ? path.join(browserHost.runtime,path.basename(name)) : path.join(repo,'flashswf',name),headers:{'Access-Control-Allow-Origin':'*'}});
             return route.abort();
         });
         await page.goto('https://overlay.local/');
@@ -91,7 +94,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
         let shadowOff;
         for (const [movie,total,shadow=false] of cases) {
             await page.waitForTimeout(280);
-            const stats=await page.evaluate(async({movie,total,shadow})=>{
+            const stats=await page.evaluate(async({movie,total,shadow,testTimeout})=>{
                 const buffer=new ArrayBuffer(1024*576*4), data=new Uint8Array(buffer);
                 const order=released+1, instance='test-'+movie+'-'+order, start=performance.now();
                 const result={movie,partial:0,clear:0,ink:0,count:0};
@@ -101,7 +104,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
                 hooks.stageMotion({instance,order,event:'play'});
                 hooks.stageMotion({instance,order,event:'play'});
                 for (let frame=1;frame<=total;frame++) {
-                    while (!packets.length && performance.now()-start<30000) await new Promise(resolve=>setTimeout(resolve,2));
+                    while (!packets.length && performance.now()-start<testTimeout) await new Promise(resolve=>setTimeout(resolve,2));
                     const m=packets.shift();
                     if (!m || m.instance!==instance || m.frame!==frame || m.event!==(frame===total?'ended':'frame'))
                         throw Error(movie+' at '+frame+': '+JSON.stringify(m));
@@ -147,7 +150,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
                 hooks.stageMotion({instance,order,event:'stop'});
                 result.ms=Math.round(performance.now()-start);
                 return result;
-            },{movie,total,shadow});
+            },{movie,total,shadow,testTimeout});
             console.log(movie,shadow,stats.count,stats.first,stats.ms,stats.mixed,stats.signature?.join(','));
             if (movie==='movie_gk_11_4') {
                 if (!shadow) shadowOff=stats.signature;

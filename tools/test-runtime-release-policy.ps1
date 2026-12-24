@@ -130,6 +130,14 @@ foreach ($relativePath in @('css\stage-film.css','modules\stage-film.js','module
     Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") "missing stage playback asset $relativePath"
 }
 Assert-Cf7Test ($validatorSource.Contains("-Name 'stage-motion-assets'") -and $validatorSource.Contains("'tools\stage-motion\verify.mjs'")) 'stage playback integrity check is required'
+Assert-Cf7Test ($validatorSource.Contains("-Name 'bookshelf-original-runtime-assets'") -and $validatorSource.Contains("'tools\bookshelf-original-runtime\verify.mjs'")) 'bookshelf runtime integrity check is required'
+foreach ($relativePath in @('modules\bookshelf-original.js', 'modules\bookshelf\original\player.html',
+    'modules\bookshelf\original\player.js', 'modules\bookshelf\original\storage.js',
+    'modules\bookshelf\original\swf2es\backend.js', 'modules\bookshelf\original\swf2es\cf1-cn.mjs',
+    'modules\bookshelf\original\swf2es\codegen.wasm', 'modules\bookshelf\original\swf2es\LICENSES.txt',
+    'modules\bookshelf\original\swf2es\manifest.json')) {
+    Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") "missing bookshelf playback asset $relativePath"
+}
 foreach ($relativePath in $lootRequiredWebPaths) {
     Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") `
         "production required-Web-assets must include the loot panel asset: $relativePath"

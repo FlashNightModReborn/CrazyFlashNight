@@ -2,6 +2,8 @@
 
 **状态：2026-10-05 已按双独立 builder 正式 promotion 并通过远端部署 Audit。** 本文负责章节目录、原版内容许可和隔离播放器；重制旅程、奖励及存档权威仍归[书架玩家上下文合同](bookshelf-player-context.md)。专项通过不证明正式 Steam 入口、完整战斗或玩家体验验收。
 
+**2026-12-23 / #526 候选增量：Ruffle 仍为默认；增加明确 opt-in 的 CF1 swf2es 0.1.66 AOT 后端。候选未合并、未 promotion，商业 CF2–6 的 swf2es 生产接线为 NO-GO。** 下文历史发布记录不为此候选背书，逐变体状态见新增的 CFN-526 章节。
+
 ## 一册六章
 
 作者目录在 [catalog.json](../data/books/catalog.json)，通过 [阅读导入器](../tools/import-bookshelf-library.py) 生成 Web 阅读目录与 manifest。系列阅读 ID 为 `crazy-flasher`，标题《闪客快打》，章节 `cf1` 至 `cf6`。第 1 章名为修理大学，其重制入口仍提交 `play / repair-campus`；AS2 的运行、奖励、存档身份没有改名。
@@ -33,13 +35,13 @@ catalog 同时承载 2D 深钛黑铁书架的呈现资产引用：非可玩书�
 
 只有 `https://overlay.local/overlay.html`、当前 Host 书架实例，以及 AS2 已确认的 exact token / editing 快照可以准备内容；快照必须成功、允许上下文操作、没有运行中或待处理的旅程、没有未解决写入。关闭、断连、失败读取、开始 CF7 写操作和 dispose 撤销准入。旧实例或迟到的提取结果不能建立新租约；旧 release 只能释放自己对应的 session，不能关闭后来的播放器。
 
-原版 iframe 由 [BookshelfOriginal](../launcher/web/modules/bookshelf-original.js) 控制，固定来源 `https://cf7-originals.local`，使用 `allow-scripts allow-same-origin` sandbox 以保留自身存储。该来源与 Overlay 不同；不授予 popup、下载、表单或顶层导航，没有 Frame Host 消息桥或原生对象。父子消息核对 exact window、origin、channel 和 session，只处理 playing/paused/error 与暂停/继续。泛用 Host 消息入口拒绝原版来源；原作不能提交 CF7 档案、奖励或其他 task。
+原版 iframe 由 [BookshelfOriginal](../launcher/web/modules/bookshelf-original.js) 控制，固定来源 `https://cf7-originals.local`，使用 `allow-scripts allow-same-origin` sandbox 以保留自身存储。该来源与 Overlay 不同；不授予 popup、下载、表单或顶层导航，没有 Frame Host 消息桥或原生对象。父子消息核对 exact window、origin、channel 和 session，只处理播放状态、暂停/继续、返回及退场确认。泛用 Host 消息入口拒绝原版来源；原作不能提交 CF7 档案、奖励或其他 task。
 
-[原生资源 handler](../launcher/src/Guardian/BookshelfOriginalWebResources.cs) 只公开当前文档、player.js、固定 Ruffle JS/WASM、当前 session 的 manifest/movie，以及身份兼容资源。无磁盘目录映射、无通用文件服务、无 source map 或 SWF 下载按钮。所有资源 `no-store`。CSP 拒绝外部网络、子 frame、object、form 和外部脚本；不能把 Ruffle 的 `allowNetworking` 当作网络封锁证明。原生 frame 导航额外限定当前播放器文档。
+[原生资源 handler](../launcher/src/Guardian/BookshelfOriginalWebResources.cs) 只公开当前文档、player.js、固定 Ruffle JS/WASM、当前 session 的 manifest/movie，以及身份兼容资源；#526 候选仅为 CF1 增加固定五文件 AOT 白名单。无磁盘目录映射、无通用文件服务、无 source map 或 SWF 下载按钮。所有资源 `no-store`。CSP 拒绝外部网络、子 frame、object、form 和外部脚本；不能把 Ruffle 的 `allowNetworking` 当作网络封锁证明。原生 frame 导航额外限定当前播放器文档。
 
 原生 filter 使用带 `CoreWebView2WebResourceRequestSourceKinds.Document` 的三参数重载，才能收到 iframe 的 script/fetch/WASM 子资源；两参数版本只能看到由父文档发起的 iframe 文档请求。依据 [Microsoft WebView2 frames 文档](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/frames)，该接线已纳入真实 WebView2 专项。
 
-返回、改章、关面板、rebind 和重载都会销毁旧 iframe、计时器和事件监听，并释放旧内容租约。异步授权回来时若页面已离开，只释放租约，不挂载、不抢焦点。原版保留游戏自定义右键菜单；设备字体用 Ruffle `deviceFontRenderer=canvas`，避免动态中文缺字。比例仍使用 `showAll / forceScale / letterbox`，外部书架使用既有 1024×576 PanelScale。
+返回、改章、关面板、rebind 和重载都会销毁旧 iframe、计时器和事件监听，并释放旧内容租约。候选先向旧实例发送 dispose，等待 exact disposed 回包后才准备下一实例，避免新存储 writer 抢占旧实例的退出写入；1 秒无回包只作强制移除与租约回收，并明确显示最近进度未确认，不构成保存成功。异步授权回来时若页面已离开，只释放租约，不挂载、不抢焦点。原版保留游戏自定义右键菜单；Ruffle 设备字体仍用 `deviceFontRenderer=canvas`，比例仍为 `showAll / forceScale / letterbox`。外部书架沿用既有 1024×576 PanelScale。
 
 ## 修理大学重制版漫画
 
@@ -58,6 +60,76 @@ catalog 同时承载 2D 深钛黑铁书架的呈现资产引用：非可玩书�
 CF1 保留原有从头进入的行为。CF3–6 的 SharedObject 由原作自身读写；它们与 CF7 永久档和肉鸽临时档无关联。合集原版文档使用稳定的当前账号摘要 / 章节 / 语言路径；`data + swfFileName` 使用固定 `cfN-lang.swf`，临时 session URL 只供内容和兼容资源请求。
 
 实际 Ruffle 存储键形如 `cf7-originals.local/player/<account-sha256>/cf4-cn/cf4-cn.swf/crazyflasher4_save`。session GUID 不进入键。中英文和 Steam 账号分别隔离。开发模式改用带独立版本前缀的规范仓库路径摘要，重启后保持稳定，不同开发仓库及 Steam 账号存档互不混用。不自动迁移原 Adobe projector 的 SOL，也不复制别的用户的原版存档。摘要仅用于命名空间，不作为许可证明。
+
+## CFN-526 双后端候选与逐章裁决
+
+冻结基线是 `2065e89fcb9cc604909cf5cbd7c1443b0edd8b40`。`prepare/release` 的 payload、Steam/DLC 判定和资源身份仍由原 Host 合同负责；选择后端仅在 Host 已签发的稳定文档 URL fragment 后追加 `/swf2es`，既不新增 Web 授权字段，也不改变内容来源。生产默认始终为 Ruffle，切换失败不会静默改用另一个后端。
+
+候选包位于 [tools/bookshelf-original-runtime](../tools/bookshelf-original-runtime/README.md)，与过场构建包独立，精确锁定 swf2es 0.1.66。公开 CF1 的 195 个 action block 在构建期生成一个约 99 KB 的静态 ES module；整个五文件闭包约 3.58 MB。`backend.js`、`codegen.wasm`、`cf1-cn.mjs`、`manifest.json`、`LICENSES.txt` 是唯一新增资源，未加入商业派生模块。AOT cache 只接纳当前 CF1 的确定 module key；缺失或身份不符立即失败。原版 origin 与主 Overlay CSP 均未放宽，没有 `unsafe-eval`，也没有独立 JIT 域；CF2–6 因缺乏本机授权路径、语义及成本证据，保持明确 NO-GO。
+
+支持指**既有内容消费者**，可选指**试验入口存在**，两者均不等于玩家资格。[机器矩阵](../tools/bookshelf-original-runtime/qualification-matrix.json) 保存全部 11 个原 Host SHA-256 身份；以下 Windows 状态均为本轮云端未执行。
+
+| 变体 | Ruffle | swf2es 生产候选 | 本轮证据与缺口 |
+|---|---|---|---|
+| CF1 中文 | 现役默认，云端生产 wrapper 对照通过 | 可选，公开 AOT，CONDITIONAL | 已进教程并实际移动；真实 VM 输入/退场负控通过。完整战斗、结局、听感、Windows 物理输入未认证 |
+| CF2 中文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 商业资产只允许本机；中文语义、输入、音频与兼容资源未验 |
+| CF2 英文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 英文必须独立认证，不能由中文版代签 |
+| CF3 中文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 实际游戏 SharedObject、重启续玩与战斗未验 |
+| CF3 英文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 存储及语言命名空间独立；实际续玩未验 |
+| CF4 中文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 继承历史 Ruffle 档；候选无转换、无自动迁移 |
+| CF4 英文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 实际菜单、存储、音频与输入未验 |
+| CF5 中文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 设备字体、文本编辑、右键菜单与存储为本机重点 |
+| CF5 英文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 需独立原作交互与存档重启证据 |
+| CF6 中文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 优先私有 AOT 成本/压力评估；不代表 CF7 多库语义 |
+| CF6 英文 | 现役支持；本轮未实播 | 显式拒绝，NO-GO | 独立语言/hash/DLC/账号验收，未有生产候选资格 |
+
+### 存储、输入及音频所有权
+
+swf2es 使用显式同步 provider，键前缀为 `cf7.original.swf2es.v1:<稳定文档路径>:`；账号摘要、章节与语言均继承 Host 签发的稳定路径，临时 session 只用于 writer 所有权标记。Ruffle 原键不读取、不转换、不覆盖。新 writer 接管后，旧实例的 get/set/remove 及迟到写入拒绝；旧 close 不得删除新 writer 的标记。单条写入上限 2 MiB，get 区分缺项与空字节；set/remove 均同步读回核对。权限、quota、损坏编码、同步写入拒绝都会锁存失败，之后继续拒绝写入，没有 RAM fallback。
+
+锁存是必要适配：真实 0.1.66 `SharedObject.getLocal` 会吞首次读取异常并创建空对象，之后可能把成功写入视为 flush 成功；空对象的 flush 甚至可以不调用 provider 而直接返回 true。候选以自身失败状态停止实例，不用任何一次 flush=true 清除错误。正常退场先尝试原 VM 的同步保存，再关闭 provider；权限撤销先关闭 provider，拒绝后续写入。浏览器 `setItem` 和同步读回只证明浏览器接受；合成 profile 的进程关闭/重启读回也不等于断电耐久性或商业原作存档资格。
+
+键盘、鼠标、文本输入共同归属于原版 stage。暂停解除输入绑定并释放实际 VM 按键与鼠标按钮；退场在 `destroy()` 前额外调用公开 `Avm1.releaseKeys()`。独立反例证明 `Player.setActive(false)` 延迟到 microtask，紧接 destroy 会跳过它，不能拿该调用本身当释放证据。加载期间的失焦先记录 desired pause，加载完成也不得先报 playing 或抢焦点；未准备完的实例同样进入 teardown Promise，资源关闭尚未收口时不发 disposed 回包。
+
+音频只拥有该 iframe 内的 AudioContext，不新增 CF7 BGM lease、不改上游混音/解码。暂停阻止迟到 resume，暂停后新建的 context 立即 suspend；退出等待每个 close 的成功/拒绝，包括上游已发起并吞掉拒绝的 close。任一解绑或关闭异常不会跳过其他 owner。渲染器使用显式传入的 canvas，未调用强制 GC 或强制 loseContext；本轮只证明定向生命周期，不作 Windows 进程长期内存稳定性承诺。
+
+### 可执行本地接续与真实 Host 验收
+
+在 Windows/.NET 10/已安装固定 WebView2 的机器，先更新到候选提交；保留普通运行时和 Ruffle 回退。以下入口不会发布、写回正式 runtime 或自动启动 CF7 玩家档：
+
+```powershell
+powershell -File tools/bookshelf-original-runtime/run-windows-qualification.ps1 `
+  -EvidenceRoot D:\CF7Qualification\R3-new-run `
+  -BrowserPath 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+
+# 仅在本机已合法安装合集时：两个路径都在仓库及安装目录外。
+powershell -File tools/bookshelf-original-runtime/run-windows-qualification.ps1 `
+  -EvidenceRoot D:\CF7Qualification\R3-private-new-run `
+  -CollectionRoot 'D:\SteamLibrary\steamapps\common\CrazyFlasherSeries' `
+  -AcknowledgeLocalLicense
+```
+
+该入口真实运行 production `BookshelfOriginalContent` / native WebView2 resource handler，并遍历选中的章节/语言/后端。CF2–6 的 swf2es **预期结果为 `backend_unqualified`**，此拒绝通过只证明边界。测试使用独立 profile 和 fixture panel admission；它不代签普通 Steam 启动链、AS2 exact token 或完整玩家旅程。报告写 `windows-matrix.json` 与逐项 native JSON，失败或 skipped 都不能算 PASS。全部商业模块及 profile 留在本机，不自动上传。
+
+仅做私有编译与成本评估可运行：
+
+```powershell
+node tools/bookshelf-original-runtime/private-aot.mjs --variant=all `
+  --collection-root='D:\SteamLibrary\steamapps\common\CrazyFlasherSeries' `
+  --out='D:\CF7Qualification\private-aot' --ack-local-license
+```
+
+工具只读取固定 11 个 allowlist 变体，校验 projector/FWS/hash，不运行 EXE，不落盘 SWF，不改变安装文件；商业变体仅在 Windows 显式 opt-in 后执行。输出包含私有商业派生代码，必须留在指定本机私有目录。其结果仅是 compile/cost assessment；未接入生产私有缓存、未授予 Steam 许可，也不能据此把某章改为支持。报告记录实际安装包版本、lock integrity/hash、codegen JS/WASM hash 与输入身份。没有 JIT 评估结果时不放宽 CSP。
+
+随后由本地 Agent 在**根 R6 接续入口已核验的真实候选 Host**完成以下步骤，逐项记录 PASS/FAIL/BLOCKED；没有合法测试槽、隔离用户数据目录或正式形态 Steam 候选时，保留 BLOCKED，不能用 fixture 或开发豁免替代：
+
+1. 使用显式批准的专用测试槽与隔离原版 WebView2 用户数据环境；普通 CF7 槽位与已有 Ruffle 原版档不作测试夹具。从正常书架「历险 → 原版」进入，验证 AS2 上下文允许后才 prepare；开始旅程、角色切换或关闭面板应撤销旧授权，旧 session 回包不复活实例。
+2. CF1 先以默认 Ruffle，再显式选择 swf2es：看完/跳过片头，进入教程并移动，完成至少一场真实战斗，验证 E/R、方向组合、死亡/结束、暂停/继续、Esc 返回与重新载入。按住方向/E/鼠标时 Alt-Tab、关闭、快速换章；返回后必须没有残留键、抢焦点或继续发声。标题、片头、教程单段通过仍不能填完整玩家资格。
+3. 合集 10 个变体分别用默认 Ruffle 实玩，核对中英文字体、菜单/文本编辑/IME、右键命令、音频、自然退出、实际原作进度保存及重启续玩。swf2es 选项必须明确拒绝；切回 Ruffle 后原件仍在。不调用私有 AOT 模块绕开该拒绝。
+4. 真实非 Git 发行形态、合法 Steam 上下文中，分别验证拥有并安装、未拥有、未安装、Steam/SDK 不可用。对应结果应为正常读取或 `not_owned` / `not_installed` / `steam_unavailable` / `sdk_unavailable`，失败不能回退开发路径。若当前仅有 Git 开发候选，此项记录 BLOCKED；开发模式即使能读安装目录也不算 Steam 验收。
+5. 在原版打开时切换 Steam 账号或撤销上下文：后续资源/lease recheck 应失败并停机；重新载入必须重新准入，不能复用旧账号命名空间。对 DLC 2917650 的真实安装/未安装状态分别验证兼容行为；只记录真/假及结果，不导出 SteamID/persona/兼容资源内容。开发豁免不得伪造 SteamID 或 myDLC。
+6. 使用独立合成 profile 执行 quota/权限/读失败/销毁迟到回调与浏览器重启；Windows 浏览器崩溃、整进程退出、断电级耐久性分别列结果，不能由云端正常重启代签。真实原作进度需独立授权的测试账号/profile，不迁移或覆盖用户原件。
+7. 按根 R6 的无观测对照及进程树采样入口，进行冷/热与多次进入退出，记录逻辑推进、呈现、音频、回读、private bytes 的高水位/趋势；不使用 FPS 上限或强制回收得出净收益。全部完成后仍仅交候选证据，不合并、不发布、不启动 #497 第二期。
 
 ## 验证入口与边界
 
