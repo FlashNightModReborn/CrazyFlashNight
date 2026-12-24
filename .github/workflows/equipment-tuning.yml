@@ -33,6 +33,7 @@ jobs:
             /scripts/展现/UI交互/UI交互_lsy_UI管理.as
             /scripts/类定义/org/flashNight/neur/Server/CharacterCreationService.as
             /CRAZYFLASHER7MercenaryEmpire/DOMDocument.xml
+            /launcher/src/Guardian/AuthorityLogFormatter.cs
             /launcher/web/
             /launcher/perf/package*.json
       - uses: actions/setup-node@v6
@@ -64,3 +65,30 @@ jobs:
           $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
           $result.runs | Select-Object viewport,passed,total
           $result.motionProof.pass
+      - name: Replay Edge diagnostics through the production log formatter
+        run: |
+          $formatter = Get-Content -Raw launcher/src/Guardian/AuthorityLogFormatter.cs
+          $adapter = @'
+          public static class TuningProjection {
+              public static string Format(string json) {
+                  string line;
+                  if (!CF7Launcher.Guardian.AuthorityLogFormatter.TryFormatEquipmentTuningDebug(json, out line))
+                      throw new InvalidOperationException("diagnostic was not projected");
+                  return line;
+              }
+          }
+          '@
+          $refs = (Get-ChildItem "$PSHOME/ref/*.dll").FullName + "$PSHOME/Newtonsoft.Json.dll"
+          Add-Type -TypeDefinition ($formatter + [Environment]::NewLine + $adapter) -ReferencedAssemblies $refs
+          $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
+          $projected = foreach ($run in $result.runs) {
+            $sample = ($run.checks | Where-Object name -Like 'first snapshot labels*').detail | ConvertFrom-Json
+            if ($sample.Count -ne 5) { throw "missing Edge origin sample" }
+            $lines = foreach ($event in $sample) {
+              [TuningProjection]::Format(($event | ConvertTo-Json -Depth 12 -Compress))
+            }
+            [pscustomobject]@{ tuple = $sample[0].intentKey; lines = $lines }
+          }
+          $env:CF7_TUNING_PROJECTION = "$env:RUNNER_TEMP/projected.json"
+          $projected | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8NoBOM $env:CF7_TUNING_PROJECTION
+          node --test tools/equipment-tuning/preview-origin.test.js

@@ -830,7 +830,7 @@ var EquipmentTuningRender = (function() {
         this._closeInspector();
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
         this._enhancePreviewTimer = 0;
-        this._queuedEnhanceLevel = null;
+        this._queuedEnhancement = null;
         this._preview = null;
         this._quickCommitIntent = null;
         this._previewFocusIntent = null;

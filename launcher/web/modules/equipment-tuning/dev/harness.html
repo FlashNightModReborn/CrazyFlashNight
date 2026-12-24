@@ -207,7 +207,11 @@ function respond(message){var result=base(message);
         var tuple=JSON.parse(x.intentKey);
         return x.previewOrigin==='snapshot_initialization'&&x.snapshotCallId===firstSnapshot.callId
           &&x.webCallId===(i?firstPreview.callId:firstSnapshot.callId)&&tuple[8]==='enhance|6'&&tuple[9]===true
-      })&&!firstPreview.payload.previewOrigin&&!firstPreview.payload.plan);
+      })&&!firstPreview.payload.previewOrigin&&!firstPreview.payload.plan,
+      JSON.stringify(__sent.filter(function(x){
+        return x.type==='debug'&&x.scope==='equipment_tuning'
+          &&/^(preview_origin|preview_issued|preview_adopted)$/.test(x.event)
+      })));
     document.getElementById('host').setAttribute('data-workbench-skin', 'character');
     var w2Probe=document.createElement('button');w2Probe.className='workbench-mode-btn equipment-tuning-view-switch';w2Probe.setAttribute('aria-pressed','true');document.querySelector('.equipment-tuning-view').appendChild(w2Probe);
     var w2PressedBackground=getComputedStyle(w2Probe).backgroundColor;w2Probe.setAttribute('aria-pressed','false');var w2IdleBackground=getComputedStyle(w2Probe).backgroundColor;

@@ -224,3 +224,28 @@ test("E2E requires a fresh user preview, separate safe confirmation, transaction
     rejected(() => verify(bad));
   }
 });
+
+// The Windows job supplies only synthetic harness messages passed through
+// the repository's unmodified AuthorityLogFormatter. Host replies are fixtures.
+if (process.env.CF7_TUNING_PROJECTION) {
+  test("Edge -> Host redaction -> opener (all viewports)", () => {
+    const samples = JSON.parse(fs.readFileSync(process.env.CF7_TUNING_PROJECTION, "utf8"));
+    assert.equal(samples.length, 3);
+    for (const { tuple, lines } of samples) {
+      assert.equal(lines.length, 5);
+      const [, , , panelInstanceId, viewSessionId, snap] = JSON.parse(tuple);
+      const call = opener.extractLogField(lines[2], "callId");
+      const key = opener.extractLogField(lines[2], "sourceKeyRef");
+      assert.match(key, /^sha256_[a-f0-9]{24}$/);
+      const adapt = line => line.replaceAll("panel.1", panelInstanceId)
+        .replaceAll("view.1", viewSessionId).replaceAll(sourceKey, key)
+        .replaceAll("=snap ", "=" + snap + " ").replaceAll('"snap"', JSON.stringify(snap))
+        .replaceAll("initial", call);
+      const records = log([...opening.map(adapt), ...lines.slice(0, 3),
+        adapt(initial[3]), adapt(initial[4]), ...lines.slice(3)]);
+      const result = initialization(records, opener.selectWorkbenchSnapshotGate(records));
+      assert.equal(result.preview.origin, auto);
+      assert.equal(result.preview.webCallId, call);
+    }
+  });
+}
