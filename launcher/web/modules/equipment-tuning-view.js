@@ -98,7 +98,7 @@ var EquipmentTuningView = (function() {
         this._operation = 'enhance';
         this._targetLevel = 0;
         this._enhancePreviewTimer = 0;
-        this._queuedEnhanceLevel = null;
+        this._queuedEnhancement = null;
         this._previewPendingOperation = '';
         this._previewIntentKey = '';
         this._previewRequestGeneration = 0;
@@ -170,6 +170,33 @@ var EquipmentTuningView = (function() {
     };
 
     TuningView.prototype.subscribe = function() { return null; };
+
+    // The Host retains callId, sourceKeyRef and intentKeyRef only. Send an
+    // additional, versioned intent for the formatter to hash. Never change the
+    // business payload, original reference or mux callId to carry provenance.
+    TuningView.prototype._recordOrigin = function(phase, plan, callId, operation, intent, eligible) {
+        if (!plan) return;
+        var tuple = ['tuning.origin.v1', phase, plan.origin, plan.panel, plan.view,
+            plan.snapshot, callId, operation, intent, eligible === true];
+        try {
+            this._send({
+                type:'debug', scope:'equipment_tuning', event:'preview_origin',
+                cmd:'equipmentTuningPreview', webCallId:callId,
+                previewOrigin:plan.origin, phase:phase, snapshotCallId:plan.snapshot,
+                sourceKey:plan.source, intentKey:JSON.stringify(tuple)
+            });
+        } catch (_) {}
+    };
+
+    TuningView.prototype._previewPlan = function(origin) {
+        this._hadPreviewIntent = true;
+        return {
+            origin:origin === 'user_selection' || origin === 'snapshot_initialization'
+                ? origin : 'unknown',
+            panel:this._panelInstanceId, view:this._viewSessionId,
+            snapshot:this._snapshotCallId || '', source:diagnosticAuthoritySourceKey(this._source)
+        };
+    };
 
     TuningView.prototype._recordDiagnostic = function(event, detail) {
         if (typeof event === 'string') {
@@ -244,6 +271,19 @@ var EquipmentTuningView = (function() {
                         ? 'reconcile_required'
                         : this._readPending ? 'read_pending' : 'idle';
         record.commitReady = this.getInteractionProjection().commit === true;
+        var plan = event.plan;
+        if (plan) {
+            record.previewOrigin = plan.origin;
+            record.snapshotCallId = plan.snapshot;
+            var readOnly = !record.autoCommitPending && !record.needsReconcile
+                && (plan.origin === 'snapshot_initialization' || record.confirmationMode === 'safe');
+            var eligible = record.event === 'preview_issued'
+                ? readOnly && record.writeState === 'read_pending' && record.pendingCount >= 1
+                : readOnly && record.writeState === 'idle' && record.pendingCount === 0
+                    && record.tokenPresent && record.commitReady;
+            this._recordOrigin(record.event, plan, record.webCallId,
+                record.operation, record.intentKey, eligible);
+        }
         this._diagnosticEvents.push(record);
         if (this._diagnosticEvents.length > 24) this._diagnosticEvents.shift();
         try {
@@ -252,6 +292,8 @@ var EquipmentTuningView = (function() {
                 scope:'equipment_tuning',
                 sequence:record.sequence,
                 event:record.event,
+                previewOrigin:record.previewOrigin,
+                snapshotCallId:record.snapshotCallId,
                 cmd:record.cmd || '',
                 operation:record.operation || '',
                 capability:record.capability || '',
@@ -307,7 +349,7 @@ var EquipmentTuningView = (function() {
             readPending:this._readPending,
             previewPendingOperation:this._previewPendingOperation,
             previewScheduled:!!this._enhancePreviewTimer
-                || this._queuedEnhanceLevel != null,
+                || this._queuedEnhancement != null,
             detaching:this._detaching,
             needsReconcile:this._needsReconcile,
             refreshRetryRequired:this._refreshRetryRequired,
@@ -357,6 +399,8 @@ var EquipmentTuningView = (function() {
         this.closeSession();
         this._diagnosticEvents = [];
         this._diagnosticSequence = 0;
+        this._snapshotCallId = '';
+        this._hadPreviewIntent = false;
         panelInstanceId = EquipmentTuningRuntime.safeToken(panelInstanceId);
         if (!panelInstanceId) {
             this._status = '界面内容已过期，请重新打开';
@@ -415,7 +459,7 @@ var EquipmentTuningView = (function() {
         this._setConversionProjection(false);
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
         this._enhancePreviewTimer = 0;
-        this._queuedEnhanceLevel = null;
+        this._queuedEnhancement = null;
         this._resetPreviewIntent();
         this._mux.closeSession();
         this._panelInstanceId = ''; this._viewSessionId = '';
@@ -501,7 +545,7 @@ var EquipmentTuningView = (function() {
         if (!this._source || !this.canClose()) return false;
         this._closeInspector(); this._setConversionProjection(false);
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
-        this._enhancePreviewTimer = 0; this._queuedEnhanceLevel = null;
+        this._enhancePreviewTimer = 0; this._queuedEnhancement = null;
         this._previewPendingOperation = ''; this._previewIntentKey = ''; this._previewPendingGeneration = 0;
         this._source = this._sourceItem = this._target = this._targetItem = this._snapshot = this._preview = this._previewDiagnostic = null;
         this._replaceCandidateKey = ''; this._replaceCandidateName = ''; this._quickCommitIntent = this._modIntent = null;
@@ -590,7 +634,7 @@ var EquipmentTuningView = (function() {
         this._preview = null;
         this._capturePreviewFocusIntent(true);
         this.render();
-        return this.requestPreview('convert', {target:ref, focusNext:true});
+        return this.requestPreview('convert', {target:ref, focusNext:true, origin:'user_selection'});
     };
 
     TuningView.prototype._inspectAvailable = function(item) {
@@ -638,7 +682,10 @@ var EquipmentTuningView = (function() {
             }
             var reconcileConfirmed = !reconcileAfterCallId || (response && response.reconciled === true
                 && response.reconcileAfterCallId === reconcileAfterCallId);
-            if (response && response.success === true && response.snapshot && reconcileConfirmed) {
+            var initial = !self._snapshotCallId && !self._hadPreviewIntent && !reconcileAfterCallId;
+            var confirmed = response && response.success === true && response.snapshot && reconcileConfirmed;
+            if (confirmed) {
+                self._snapshotCallId = entry && entry.callId || '';
                 self._adoptSnapshot(response.snapshot);
                 self._preview = null;
                 if (self._replaceCandidateKey && !candidateInstalled(
@@ -670,7 +717,12 @@ var EquipmentTuningView = (function() {
             }
             if (self._snapshot && self._operation === 'enhance'
                     && Number(self._snapshot.enhance.currentLevel) < enhancementAvailableMax(self._snapshot)) {
-                self.scheduleEnhancementPreview(self._targetLevel, 120);
+                self.scheduleEnhancementPreview(self._targetLevel, 120,
+                    initial && confirmed && self._snapshotCallId ? 'snapshot_initialization' : 'unknown');
+            } else if (initial && confirmed && self._snapshotCallId) {
+                // A capped item must explicitly finish initialization, too.
+                var idlePlan = self._previewPlan('snapshot_initialization');
+                self._recordOrigin('idle', idlePlan, idlePlan.snapshot, 'enhance', '', true);
             }
             self._emit();
             self.render();
@@ -735,6 +787,8 @@ var EquipmentTuningView = (function() {
         if (operation === 'replace_mod') {
             payload.replaceCandidateKey = String(extra.replaceCandidateKey || this._replaceCandidateKey || '');
         }
+        var plan = operation === 'enhance' && extra.plan
+            ? extra.plan : this._previewPlan(extra.origin === 'user_selection' ? extra.origin : 'unknown');
         var intentKey = previewIntentKey(operation, payload);
         this._previewIntentKey = intentKey;
         if ((operation === 'convert' && !payload.target)
@@ -773,7 +827,8 @@ var EquipmentTuningView = (function() {
         this._readPending = true;
         this.render({previewOnly:true});
         var callId = this._mux.request('preview', payload, function(response, entry) {
-            var isLatestIntent = self._previewIntentKey === intentKey;
+            var isLatestIntent = self._previewIntentKey === intentKey
+                && !(operation === 'enhance' && self._queuedEnhancement);
             var ownsPending = self._previewPendingGeneration === requestGeneration;
             // A late response belongs only to its superseded intent. It must not
             // clear, restore, or otherwise mutate a newer in-flight generation. An
@@ -796,12 +851,14 @@ var EquipmentTuningView = (function() {
             if (response && response.success === true) {
                 self._preview = response;
                 self._previewDiagnostic = {
+                    plan:plan,
                     webCallId:entry && entry.callId,
                     operation:operation,
                     candidateKey:String(payload.candidateKey || ''),
                     intentKey:intentKey
                 };
                 self._recordDiagnostic('preview_adopted', {
+                    plan:plan,
                     operation:operation,
                     webCallId:entry && entry.callId,
                     candidateKey:payload.candidateKey,
@@ -831,6 +888,7 @@ var EquipmentTuningView = (function() {
         }, {
             onIssued:function(entry) {
                 self._recordDiagnostic('preview_issued', {
+                    plan:plan,
                     operation:operation,
                     webCallId:entry && entry.callId,
                     candidateKey:payload.candidateKey,
@@ -853,7 +911,7 @@ var EquipmentTuningView = (function() {
         return !!callId;
     };
 
-    TuningView.prototype.commit = function() {
+    TuningView.prototype.commit = function(origin) {
         if (!this._preview || !this._preview.tuningToken
                 || !this._allowInteraction('commit')) return false;
         if (this._source && this._source.sourceKind === 'loadout') {
@@ -871,6 +929,9 @@ var EquipmentTuningView = (function() {
         this._inventoryWriteHandle = inventoryWrite;
         var self = this;
         var committedOperation = String(this._preview.operation || '');
+        var preview = this._previewDiagnostic;
+        var manual = origin === 'user_confirmation' && this._modConfirmationMode === 'safe'
+            && preview && preview.plan && preview.plan.origin === 'user_selection';
         this._busy = true;
         this._status = this._modIntent
             ? this._modIntentStatus('write_pending')
@@ -882,6 +943,9 @@ var EquipmentTuningView = (function() {
             if (self._inventoryWriteHandle !== inventoryWrite) return;
             var ambiguous = EquipmentTuningRuntime.isAmbiguous(response);
             var noOp = !!(response && response.success === true && response.noOp);
+            if (preview) self._recordOrigin('commit_adopted', preview.plan, entry && entry.callId,
+                committedOperation, preview.intentKey, manual && !!(response && response.success)
+                    && !ambiguous && !noOp);
             self._recordDiagnostic('commit_adopted', {
                 operation:committedOperation,
                 webCallId:entry && entry.callId,
@@ -944,6 +1008,8 @@ var EquipmentTuningView = (function() {
                     committedOperation,
                     entry && entry.callId
                 );
+                if (preview) self._recordOrigin('commit_issued', preview.plan, entry && entry.callId,
+                    committedOperation, preview.intentKey, manual);
                 self._recordDiagnostic('commit_issued', {
                     operation:committedOperation,
                     webCallId:entry && entry.callId,
@@ -1014,7 +1080,7 @@ var EquipmentTuningView = (function() {
         if (operation !== 'enhance') {
             if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
             this._enhancePreviewTimer = 0;
-            this._queuedEnhanceLevel = null;
+            this._queuedEnhancement = null;
         }
         var wasConvert = this._operation === 'convert';
         var operationChanged = this._operation !== operation;
@@ -1028,7 +1094,7 @@ var EquipmentTuningView = (function() {
         if (operation !== 'convert') { this._target = null; this._targetItem = null; }
         if (wasConvert !== (operation === 'convert')) this._setConversionProjection(operation === 'convert');
         if (operation === 'enhance' && this._snapshot) {
-            this.scheduleEnhancementPreview(this._targetLevel, 80);
+            this.scheduleEnhancementPreview(this._targetLevel, 80, 'user_selection');
         }
         this.render({preserveScroll:false});
         return true;
@@ -1071,7 +1137,7 @@ var EquipmentTuningView = (function() {
         return true;
     };
 
-    TuningView.prototype.scheduleEnhancementPreview = function(level, delay) {
+    TuningView.prototype.scheduleEnhancementPreview = function(level, delay, origin) {
         if (!this._snapshot) return false;
         var enhance = this._snapshot.enhance || {};
         var current = Number(enhance.currentLevel || 0);
@@ -1080,8 +1146,11 @@ var EquipmentTuningView = (function() {
         level = Math.max(current + 1, Math.min(max, Math.floor(Number(level))));
         if (!isFinite(level)) level = current + 1;
         this._targetLevel = level;
-        this._queuedEnhanceLevel = level;
+        var plan = this._previewPlan(origin);
+        this._queuedEnhancement = {level:level, plan:plan};
         this._previewIntentKey = 'enhance|' + level;
+        this._recordOrigin('scheduled', plan, plan.snapshot, 'enhance',
+            this._previewIntentKey, !this._needsReconcile && !this._inventoryWriteHandle);
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
         var self = this;
         this._enhancePreviewTimer = setTimeout(function() {
@@ -1092,13 +1161,16 @@ var EquipmentTuningView = (function() {
     };
 
     TuningView.prototype._drainEnhancementPreview = function() {
-        if (this._operation !== 'enhance' || this._queuedEnhanceLevel == null || this._enhancePreviewTimer
+        if (this._operation !== 'enhance' || this._queuedEnhancement == null || this._enhancePreviewTimer
                 || this._busy || this._readPending || this._detaching || this._needsReconcile
                 || this._refreshRetryRequired || this._refreshRetryPending) return false;
-        var level = this._queuedEnhanceLevel;
-        this._queuedEnhanceLevel = null;
-        if (!this.requestPreview('enhance', {targetLevel:level})) {
-            this._queuedEnhanceLevel = level;
+        var queued = this._queuedEnhancement;
+        this._queuedEnhancement = null;
+        if (queued.plan.panel !== this._panelInstanceId || queued.plan.view !== this._viewSessionId
+                || queued.plan.snapshot !== this._snapshotCallId
+                || queued.plan.source !== diagnosticAuthoritySourceKey(this._source)) return false;
+        if (!this.requestPreview('enhance', {targetLevel:queued.level, plan:queued.plan})) {
+            this._queuedEnhancement = queued;
             return false;
         }
         return true;
@@ -1154,7 +1226,8 @@ var EquipmentTuningView = (function() {
             refreshRetryPending:this._refreshRetryPending, refreshReconcileCallId:this._refreshReconcileCallId,
             needsReconcile:this._needsReconcile, hasSnapshot:!!this._snapshot, hasPreview:!!this._preview,
             gender:this._snapshot ? String(this._snapshot.gender || '') : '',
-            targetLevel:this._targetLevel, queuedEnhanceLevel:this._queuedEnhanceLevel,
+            targetLevel:this._targetLevel, queuedEnhanceLevel:this._queuedEnhancement && this._queuedEnhancement.level,
+            queuedPreviewOrigin:this._queuedEnhancement && this._queuedEnhancement.plan.origin,
             previewPendingOperation:this._previewPendingOperation, previewIntentKey:this._previewIntentKey,
             conversionLoading:this._conversionLoading, conversionCandidateCount:this._conversionCandidates.length,
             conversionError:this._conversionError,

@@ -198,6 +198,16 @@ function respond(message){var result=base(message);
     await until(function(){return view.debugState().hasSnapshot&&!view.debugState().readPending&&!view.debugState().hasPreview});
     ok('queued automatic preview keeps inspect disabled so modal focus owner cannot be replaced',document.querySelector('.equipment-tuning-inspect-trigger').disabled&&!view.inspectCurrentEquipment());
     await until(function(){return view.debugState().hasPreview});
+    var initOrigins=__sent.filter(function(x){return x.event==='preview_origin'});
+    var firstSnapshot=__sent.find(function(x){return x.cmd==='snapshot'});
+    var firstPreview=__sent.find(function(x){return x.cmd==='preview'});
+    ok('first snapshot labels the exact automatic enhancement through adoption',
+      initOrigins.map(function(x){return x.phase}).join(',')==='scheduled,preview_issued,preview_adopted'
+      &&initOrigins.every(function(x,i){
+        var tuple=JSON.parse(x.intentKey);
+        return x.previewOrigin==='snapshot_initialization'&&x.snapshotCallId===firstSnapshot.callId
+          &&x.webCallId===(i?firstPreview.callId:firstSnapshot.callId)&&tuple[8]==='enhance|6'&&tuple[9]===true
+      })&&!firstPreview.payload.previewOrigin&&!firstPreview.payload.plan);
     document.getElementById('host').setAttribute('data-workbench-skin', 'character');
     var w2Probe=document.createElement('button');w2Probe.className='workbench-mode-btn equipment-tuning-view-switch';w2Probe.setAttribute('aria-pressed','true');document.querySelector('.equipment-tuning-view').appendChild(w2Probe);
     var w2PressedBackground=getComputedStyle(w2Probe).backgroundColor;w2Probe.setAttribute('aria-pressed','false');var w2IdleBackground=getComputedStyle(w2Probe).backgroundColor;
@@ -360,10 +370,17 @@ function respond(message){var result=base(message);
     var draftCap=document.querySelector('.equipment-tuning-level-cap');draftCap.focus({preventScroll:true});draftCap.click();await until(function(){return !view.debugState().readPending&&view.debugState().hasPreview&&view.debugState().targetLevel===9});
     ok('enhancement cap preview never redirects focus to CommitBar',!document.querySelector('.equipment-tuning-commit:focus'));
     tuningHost.classList.remove('scroll-retention-probe');
+    var delayedStart=__sent.length;
     __delayEnhancePreviewOnce=true;view._chooseEnhancementLevel(8);await until(function(){return view.debugState().readPending&&view.debugState().previewPendingOperation==='enhance'});
     view._chooseEnhancementLevel(9);
     ok('enhance readPending projects the exact draft-only control matrix',!document.querySelector('.equipment-tuning-level-slider').disabled&&view.debugState().targetLevel===9&&interactionMatchesDOM(view.debugState())&&document.querySelectorAll('[data-tuning-capability="tabs"]:not(:disabled)').length===0&&document.querySelectorAll('[data-tuning-capability="stepper"]:not(:disabled),[data-tuning-capability="number"]:not(:disabled),[data-tuning-capability="range"]:not(:disabled),[data-tuning-capability="mark"]:not(:disabled),[data-tuning-capability="cap"]:not(:disabled)').length>0);
     await until(function(){return !view.debugState().readPending&&view.debugState().hasPreview&&view.debugState().targetLevel===9},1500);
+    var delayed=__sent.slice(delayedStart).filter(function(x){return x.event==='preview_origin'});
+    ok('queued slider input keeps user origin and only the newest target is adopted',
+      delayed.map(function(x){return x.phase}).join(',')==='scheduled,preview_issued,scheduled,preview_issued,preview_adopted'
+      &&delayed.every(function(x){return x.previewOrigin==='user_selection'})
+      &&JSON.parse(delayed[4].intentKey)[8]==='enhance|9'&&delayed[4].webCallId===delayed[3].webCallId
+      &&delayed[4].webCallId!==delayed[1].webCallId);
     var enhancePreviews=__sent.filter(function(x){return x.cmd==='preview'&&x.payload&&x.payload.operation==='enhance'});
     ok('enhance preview is latest-wins under rapid target changes',enhancePreviews.slice(-2).map(function(x){return x.payload.targetLevel}).join(',')==='8,9'&&document.querySelector('.equipment-tuning-commit').textContent.indexOf('强化至 +9')>=0);
     var tabs=document.querySelectorAll('.equipment-tuning-tab');tabs[1].click();await wait();
@@ -396,6 +413,10 @@ function respond(message){var result=base(message);
     ok('candidate tooltip preserves authoritative intro/desc segments for material auto-split',__sent.some(function(x){return x.cmd==='tooltip'&&x.payload&&x.payload.candidateKey==='tier.test.0'})&&PanelTooltip.lastRichOptions&&PanelTooltip.lastRichOptions.introHTML.indexOf('权威候选说明')>=0&&PanelTooltip.lastRichOptions.descHTML.indexOf('高等材料')>=0&&String(PanelTooltip.lastHtml||'').indexOf('flash-tt-desc')>=0);
     ok('candidate tooltip icon column renders the projected stat diff',__sent.some(function(x){return x.cmd==='tooltip'&&x.payload&&x.payload.source&&x.payload.source.slot===2})&&String(PanelTooltip.lastHtml||'').indexOf('equipment-tuning-tt-diff')>=0&&String(PanelTooltip.lastHtml||'').indexOf('进阶后属性变化')>=0&&String(PanelTooltip.lastHtml||'').indexOf('10→12')>=0);
     document.querySelector('.equipment-tuning-candidate').click();await until(function(){return view.debugState().hasPreview});
+    var tierOrigin=__sent.filter(function(x){return x.event==='preview_origin'}).pop();
+    ok('manual tier selection is independently eligible after automatic enhancement',
+      tierOrigin.previewOrigin==='user_selection'&&tierOrigin.phase==='preview_adopted'
+      &&JSON.parse(tierOrigin.intentKey)[8]==='install_tier|tier.test.0|'&&JSON.parse(tierOrigin.intentKey)[9]===true);
     ok('tier preview uses candidateKey',__sent.some(function(x){return x.cmd==='preview'&&x.payload&&x.payload.operation==='install_tier'&&x.payload.candidateKey==='tier.test.0'}));
     ok('tier preview renders the tier-granted attribute as an added delta row',document.querySelector('.equipment-tuning-preview:not(.enhance-compact) .equipment-tuning-stats-row')&&document.querySelector('.equipment-tuning-preview .equipment-tuning-stats-row .equipment-tuning-stats-label').textContent==='防御'&&document.querySelector('.equipment-tuning-preview .equipment-tuning-stats-row .equipment-tuning-stats-change').textContent==='— → 80');
     tabs=document.querySelectorAll('.equipment-tuning-tab');tabs[3].click();await wait();

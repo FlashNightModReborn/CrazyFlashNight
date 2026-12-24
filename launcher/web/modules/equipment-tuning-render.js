@@ -194,7 +194,7 @@ var EquipmentTuningRender = (function() {
             label:'等待预览',
             status:'选择操作后查看材料与结果。',
             canCommit:false,
-            onCommit:function() { self.commit(); }
+            onCommit:function() { self.commit('user_confirmation'); }
         });
         this._commitBar.statusNode.id = id;
         this._commitBar.statusNode.setAttribute('role', 'status');
@@ -1083,7 +1083,7 @@ var EquipmentTuningRender = (function() {
                 bodyLeft:body ? body.scrollLeft : 0
             };
         }
-        var scheduled = this.scheduleEnhancementPreview(level, 160);
+        var scheduled = this.scheduleEnhancementPreview(level, 160, 'user_selection');
         this.render({previewOnly:true});
         return scheduled;
     };
@@ -1225,10 +1225,13 @@ var EquipmentTuningRender = (function() {
                 self._recordDiagnostic('candidate_hit', {
                     operation:operation,
                     capability:capability,
+                    intentKey:operation + '|' + candidate.candidateKey + '|'
+                        + (operation === 'replace_mod' ? self._replaceCandidateKey : ''),
                     candidateKey:candidate.candidateKey
                 });
                 if (!self._allowInteraction(capability)) return;
                 if (candidate.available) self.requestPreview(operation, {
+                    origin:'user_selection',
                     candidateKey:candidate.candidateKey,
                     candidateName:candidate.itemName,
                     replaceCandidateKey:self._replaceCandidateKey,
@@ -1261,6 +1264,7 @@ var EquipmentTuningRender = (function() {
                 event.preventDefault();
                 event.stopPropagation();
                 self.requestPreview(operation, {
+                    origin:'user_selection',
                     candidateKey:candidate.candidateKey,
                     candidateName:candidate.itemName,
                     replaceCandidateKey:self._replaceCandidateKey,
@@ -1451,6 +1455,7 @@ var EquipmentTuningRender = (function() {
                     event.preventDefault();
                     event.stopPropagation();
                     self.requestPreview('detach_mod', {
+                        origin:'user_selection',
                         candidateKey:candidateKey,
                         candidateName:String(name),
                         quickCommit:true,
@@ -1471,6 +1476,7 @@ var EquipmentTuningRender = (function() {
                 detach.addEventListener('click', function(event) {
                     event.stopPropagation();
                     self.requestPreview('detach_mod', {
+                        origin:'user_selection',
                         candidateKey:candidateKey,
                         candidateName:String(name),
                         quickCommit:true,
@@ -1534,7 +1540,7 @@ var EquipmentTuningRender = (function() {
                     'plugin-batch'
                 );
                 var all = actionButton('卸下全部', function() {
-                    self.requestPreview('detach_all_mods');
+                    self.requestPreview('detach_all_mods', {origin:'user_selection'});
                 });
                 all.classList.add('danger', 'equipment-tuning-detach-all');
                 all.setAttribute('aria-label','卸下全部已安装配件');
@@ -2164,6 +2170,7 @@ var EquipmentTuningRender = (function() {
                     self._replaceCandidateKey = '';
                     self._replaceCandidateName = '';
                     self.requestPreview('install_mod', {
+                        origin:'user_selection',
                         candidateKey:String(rawCandidate.candidateKey || ''),
                         candidateName:String(rawCandidate.itemName || ''),
                         replaceCandidateKey:'',
@@ -2173,6 +2180,7 @@ var EquipmentTuningRender = (function() {
                     });
                 } else if (intent.operationId === 'replace_mod' && intent.targetRef) {
                     self.requestPreview('replace_mod', {
+                        origin:'user_selection',
                         candidateKey:String(rawCandidate.candidateKey || ''),
                         candidateName:String(rawCandidate.itemName || ''),
                         replaceCandidateKey:String(intent.targetRef.installedCandidateKey || ''),
