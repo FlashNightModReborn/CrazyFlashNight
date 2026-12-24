@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using CF7Launcher.Guardian.InputOwnership;
+using Newtonsoft.Json.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -540,20 +541,59 @@ namespace CF7Launcher.Guardian.WorldCompositor
             internal readonly int Code, Width, Height;
         }
         internal double LightingGamma => _preset.Gamma;
-        // dev-only LUT 实验室抓帧桥：返回最近捕获帧（未调色 BGRA）。_native 生命周期归 UI 线程，
-        // 跨线程调用经 owner.Invoke 排队；合成器未运行/导出缺失/无有效帧时透传原生错误码。
+        // dev-only 抓帧桥：返回最近捕获源帧（composite=false，未调色 BGRA）或完整最终合成帧
+        // （composite=true，SwapChain Present 前的 BGRA，含光照/夜视/灯光/天气/HUD）。
+        // _native 生命周期归 UI 线程，跨线程调用经 owner.Invoke 排队；无有效视口或帧时透传原生码。
         internal LutLabGrabResult GrabLatestFrameBgra(byte[] buffer)
+            => GrabFrameBgra(buffer, composite: false);
+
+        internal LutLabGrabResult GrabCompositeFrameBgra(byte[] buffer)
+            => GrabFrameBgra(buffer, composite: true);
+
+        private LutLabGrabResult GrabFrameBgra(byte[] buffer, bool composite)
         {
             if (_owner.IsDisposed) return new LutLabGrabResult(NativeCompositorSession.GrabNoFrame,0,0);
             if (_owner.InvokeRequired)
-                return (LutLabGrabResult)_owner.Invoke(new Func<LutLabGrabResult>(() => GrabLatestFrameBgra(buffer)));
+                return (LutLabGrabResult)_owner.Invoke(new Func<LutLabGrabResult>(() => GrabFrameBgra(buffer, composite)));
             var session=_native;
             if (_disposed || session==null) return new LutLabGrabResult(NativeCompositorSession.GrabNoFrame,0,0);
             // 缺陷 X（2026-09-24）：合成器未呈现（含面板遮挡挂起）或世界视口裁剪尚未建立时，
             // 原生侧 crop 为空会退化为整窗回读（含标题栏）。仅世界视口已建立才允许抓帧。
             if (!CanGrabWorldViewport(_active,_crop)) return new LutLabGrabResult(NativeCompositorSession.GrabNoWorldViewport,0,0);
             int width,height;
-            return new LutLabGrabResult(session.GrabLatestFrame(buffer,out width,out height),width,height);
+            int code = composite
+                ? session.GrabCompositeFrame(buffer,out width,out height)
+                : session.GrabLatestFrame(buffer,out width,out height);
+            return new LutLabGrabResult(code,width,height);
+        }
+
+        internal JObject SnapshotVisualState()
+        {
+            if (_owner.IsDisposed) return new JObject { ["active"] = false, ["disposed"] = true };
+            if (_owner.InvokeRequired)
+                return (JObject)_owner.Invoke(new Func<JObject>(SnapshotVisualState));
+            if (_disposed) return new JObject { ["active"] = false, ["disposed"] = true };
+            double now = NowMs();
+            var night = _appliedNightVision;
+            return new JObject
+            {
+                ["active"] = _active,
+                ["canGrab"] = CanGrabWorldViewport(_active, _crop),
+                ["cropWidth"] = _crop.Width,
+                ["cropHeight"] = _crop.Height,
+                ["lightingMode"] = _lighting.CurrentMode ?? "",
+                ["lightingLevel"] = _lighting.HasValidState ? (JToken)_lighting.SampleLight(now) : JValue.CreateNull(),
+                ["lightingPending"] = _lighting.Pending,
+                ["waitingForCapture"] = _lighting.WaitingForCapture,
+                ["scene"] = _frame?.Scene ?? 0,
+                ["sceneReady"] = _frame?.Ready == true,
+                ["nightVisionRequested"] = _lighting.NightVisionRequested,
+                ["nightVisionActive"] = night?.Enabled == true,
+                ["nightVisionProfile"] = night?.Name ?? "",
+                ["nightVisionTitle"] = night?.Title ?? "",
+                ["lutActive"] = _lutActive,
+                ["lutOwner"] = _lutOwner ?? ""
+            };
         }
         internal static bool CanGrabWorldViewport(bool active, System.Drawing.Rectangle crop)
         {

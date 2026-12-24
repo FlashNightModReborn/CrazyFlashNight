@@ -4682,6 +4682,10 @@ class Program
 
             harnessController.ObservePause = ObservePause;
             harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");
+            harnessController.GrabWorldFrame = (composite, buffer) => composite
+                ? worldCompositor.GrabCompositeFrameBgra(buffer)
+                : worldCompositor.GrabLatestFrameBgra(buffer);
+            harnessController.ObserveVisualState = worldCompositor.SnapshotVisualState;
             bookshelfTask.SetAutomationSlotAdmission(AgentHarnessPolicy.IsValidAgentSlot);
             commandRouter.EnableRegressionAutomation();
             panelHost.EnableHeadlessHarnessGeometryFallback();

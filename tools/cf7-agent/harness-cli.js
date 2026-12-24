@@ -17,6 +17,7 @@ const CMD_TO_TOOL = {
   'web-snapshot': 'cf7_web_snapshot',
   'web-act': 'cf7_web_act',
   'web-screenshot': 'cf7_web_screenshot',
+  'world-screenshot': 'cf7_world_screenshot',
   'world-snapshot': 'cf7_world_snapshot',
   'world-act': 'cf7_world_act',
   'hit-ledger': 'cf7_combat_hit_ledger',
