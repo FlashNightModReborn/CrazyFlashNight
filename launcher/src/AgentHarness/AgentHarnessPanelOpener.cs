@@ -185,9 +185,6 @@ namespace CF7Launcher.AgentHarness
                 case "arena-test":
                     dispatched = await DispatchCommandOnUiAsync("ARENA_TEST");
                     break;
-                case "cutscene-test":
-                    dispatched = await DispatchCommandOnUiAsync("CUTSCENE_TEST");
-                    break;
                 case "lut-lab":
                     dispatched = await DispatchCommandOnUiAsync("LUT_LAB_TEST");
                     break;

@@ -416,7 +416,6 @@
     'team': 'standard',
     'stage-select': 'standard',
     'hairdresser': 'standard',
-    'cutscene-test': 'standard',
     'stage-film': 'media',
     'help': 'quiet',
     'intelligence': 'quiet',

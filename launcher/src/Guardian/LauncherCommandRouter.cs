@@ -3233,10 +3233,6 @@ namespace CF7Launcher.Guardian
                 case "ARENA_TEST":
                     OpenPanel("arena", "{\"mode\":\"dev\",\"source\":\"runtime\",\"debug\":true}");
                     break;
-                case "CUTSCENE_TEST":
-                    // issue #7 bug2：动画测试面板（Ruffle 预览 flashswf/movies/ 过场）
-                    OpenPanel("cutscene-test", "{\"mode\":\"dev\",\"source\":\"runtime\",\"debug\":true}");
-                    break;
                 case "LUT_LAB_TEST":
                     // LUT 实验室面板（tmp/lut-lab 样品预览 + 抓帧 + XML 烘焙），刘海「其他 ▸ 工具」入口。
                     // 入场即抓帧：面板打开期间世界捕获按生产遮挡策略挂起（合成器 Active(false)，
