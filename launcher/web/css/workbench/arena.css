@@ -454,47 +454,61 @@
     min-width: 0;
 }
 .arena-blood-progress[hidden] { display: none; }
-/* ── 左侧通长竖向血柱仪（自上而下延伸 + 四段等距刻度 0/2/5/10/20）── */
+/* ── 左侧地下血笼·工业玻璃血柱仪（自上而下延伸 + 四段等距刻度 0/2/5/10/20 + +1 预充联动）── */
 .arena-blood-progress {
     position: relative;
-    flex: 0 0 62px;
+    flex: 0 0 64px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     min-height: 0;
     margin: 8px 0 8px 10px;
-    padding: 9px 5px 8px;
-    border: 1px solid rgba(var(--arena-line-rgb),0.58);
+    padding: 11px 4px 10px;
+    border: 1px solid rgba(var(--arena-line-bright-rgb),0.48);
     border-radius: var(--arena-radius-sm);
     background:
-        radial-gradient(120% 42% at 50% 0%, rgba(var(--arena-crimson-rgb),0.16), transparent 72%),
-        linear-gradient(180deg, rgba(var(--arena-ink-5-rgb),0.92), rgba(var(--arena-ink-4-rgb),0.84));
+        radial-gradient(circle 1.6px at 6px 10px, rgba(var(--arena-line-bright-rgb),0.55) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) 10px, rgba(var(--arena-line-bright-rgb),0.55) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at 6px calc(100% - 10px), rgba(var(--arena-line-bright-rgb),0.45) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) calc(100% - 10px), rgba(var(--arena-line-bright-rgb),0.45) 0 65%, transparent 100%),
+        radial-gradient(125% 44% at 50% 0%, rgba(var(--arena-crimson-rgb),0.20), transparent 72%),
+        linear-gradient(180deg, rgba(var(--arena-ink-6-rgb),0.96) 0%, rgba(var(--arena-ink-5-rgb),0.94) 52%, rgba(var(--arena-ink-4-rgb),0.92) 100%);
     box-shadow:
-        inset 0 1px 0 rgba(var(--arena-white-rgb),0.06),
-        inset 0 0 18px rgba(var(--arena-black-rgb),0.55);
+        inset 0 1px 0 rgba(var(--arena-white-rgb),0.08),
+        inset 0 -1px 0 rgba(var(--arena-black-rgb),0.75),
+        inset 0 0 18px rgba(var(--arena-black-rgb),0.62),
+        0 4px 14px rgba(var(--arena-black-rgb),0.36);
 }
-/* 上下硬切金属端帽压条，呼应角斗场面板四角夹角 */
+/* 上下工业警戒斜纹端帽压条，呼应 DEATH MATCH 顶栏金属警戒边 */
 .arena-blood-progress::before,
 .arena-blood-progress::after {
     content: '';
     position: absolute;
-    left: 6px;
-    right: 6px;
-    height: 3px;
+    left: 2px;
+    right: 2px;
+    height: 4px;
     border-radius: 1px;
     pointer-events: none;
-    background: linear-gradient(90deg,
-        rgba(var(--arena-line-bright-rgb),0.15),
-        rgba(var(--arena-line-bright-rgb),0.55) 50%,
-        rgba(var(--arena-line-bright-rgb),0.15));
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(var(--arena-line-bright-rgb),0.40) 0 4px,
+        rgba(var(--arena-ink-5-rgb),0.90) 4px 8px
+    );
+    border-top: 1px solid rgba(var(--arena-white-rgb),0.08);
+    border-bottom: 1px solid rgba(var(--arena-black-rgb),0.72);
 }
-.arena-blood-progress::before { top: -1px; }
-.arena-blood-progress::after { bottom: -1px; }
+.arena-blood-progress::before { top: 2px; }
+.arena-blood-progress::after { bottom: 2px; }
 /* 分阶氛围反馈（纯静态 data 属性驱动） */
 .arena-blood-progress[data-wins="0"] {
-    border-color: rgba(var(--arena-line-rgb),0.44);
-    background: linear-gradient(180deg, rgba(var(--arena-ink-5-rgb),0.92), rgba(var(--arena-ink-4-rgb),0.88));
+    border-color: rgba(var(--arena-line-rgb),0.48);
+    background:
+        radial-gradient(circle 1.6px at 6px 10px, rgba(var(--arena-line-bright-rgb),0.42) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) 10px, rgba(var(--arena-line-bright-rgb),0.42) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at 6px calc(100% - 10px), rgba(var(--arena-line-bright-rgb),0.36) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) calc(100% - 10px), rgba(var(--arena-line-bright-rgb),0.36) 0 65%, transparent 100%),
+        linear-gradient(180deg, rgba(var(--arena-ink-6-rgb),0.94), rgba(var(--arena-ink-4-rgb),0.92));
 }
 .arena-blood-progress[data-wins="0"] .arena-blood-fill {
     opacity: 0;
@@ -504,53 +518,75 @@
     display: none;
 }
 .arena-blood-progress[data-tier="2"] {
-    border-color: rgba(var(--arena-crimson-rgb),0.46);
+    border-color: rgba(var(--arena-crimson-rgb),0.54);
 }
 .arena-blood-progress[data-tier="3"] {
-    border-color: rgba(var(--arena-crimson-rgb),0.62);
+    border-color: rgba(var(--arena-crimson-rgb),0.68);
     box-shadow:
-        inset 0 1px 0 rgba(var(--arena-white-rgb),0.06),
-        inset 0 0 20px rgba(var(--arena-error-deep-rgb),0.32);
+        inset 0 1px 0 rgba(var(--arena-white-rgb),0.08),
+        inset 0 0 20px rgba(var(--arena-error-deep-rgb),0.38),
+        0 4px 14px rgba(var(--arena-black-rgb),0.40);
 }
 .arena-blood-progress[data-tier="4"] {
-    border-color: rgba(var(--arena-danger-rgb),0.58);
+    border-color: rgba(var(--arena-danger-rgb),0.62);
     box-shadow:
-        inset 0 1px 0 rgba(var(--arena-white-rgb),0.07),
-        inset 0 0 22px rgba(var(--arena-crimson-rgb),0.26);
+        inset 0 1px 0 rgba(var(--arena-white-rgb),0.09),
+        inset 0 0 22px rgba(var(--arena-crimson-rgb),0.32),
+        0 4px 16px rgba(var(--arena-black-rgb),0.42);
 }
 .arena-blood-progress[data-tier="2"]::before,
 .arena-blood-progress[data-tier="3"]::before,
 .arena-blood-progress[data-tier="4"]::before {
-    background: linear-gradient(90deg,
-        rgba(var(--arena-crimson-rgb),0.20),
-        rgba(var(--arena-danger-rgb),0.72) 50%,
-        rgba(var(--arena-crimson-rgb),0.20));
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(var(--arena-danger-rgb),0.62) 0 4px,
+        rgba(var(--arena-ink-5-rgb),0.92) 4px 8px
+    );
 }
 .arena-blood-progress[data-hidden-unlocked="1"] .arena-blood-tier-badge {
     color: rgb(var(--arena-gold-2-rgb));
-    border-color: rgba(var(--arena-gold-rgb),0.55);
-    background: rgba(var(--arena-gold-rgb),0.12);
+    border-color: rgba(var(--arena-gold-rgb),0.62);
+    background: linear-gradient(180deg, rgba(var(--arena-gold-rgb),0.20), rgba(var(--arena-gold-deep-rgb),0.24));
+    box-shadow: inset 0 1px 0 rgba(var(--arena-gold-2-rgb),0.24), 0 0 8px rgba(var(--arena-gold-rgb),0.20);
 }
 .arena-blood-progress[data-full="1"] {
-    border-color: rgba(var(--arena-gold-rgb),0.52);
+    border-color: rgba(var(--arena-gold-rgb),0.62);
     background:
-        radial-gradient(120% 45% at 50% 0%, rgba(var(--arena-crimson-rgb),0.24), transparent 72%),
-        radial-gradient(110% 35% at 50% 100%, rgba(var(--arena-gold-rgb),0.14), transparent 70%),
-        linear-gradient(180deg, rgba(var(--arena-ink-5-rgb),0.92), rgba(var(--arena-ink-4-rgb),0.86));
+        radial-gradient(circle 1.6px at 6px 10px, rgba(var(--arena-gold-2-rgb),0.70) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) 10px, rgba(var(--arena-gold-2-rgb),0.70) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at 6px calc(100% - 10px), rgba(var(--arena-gold-2-rgb),0.62) 0 65%, transparent 100%),
+        radial-gradient(circle 1.6px at calc(100% - 6px) calc(100% - 10px), rgba(var(--arena-gold-2-rgb),0.62) 0 65%, transparent 100%),
+        radial-gradient(125% 46% at 50% 0%, rgba(var(--arena-crimson-rgb),0.28), transparent 72%),
+        radial-gradient(115% 36% at 50% 100%, rgba(var(--arena-gold-rgb),0.18), transparent 70%),
+        linear-gradient(180deg, rgba(var(--arena-ink-6-rgb),0.95), rgba(var(--arena-ink-4-rgb),0.90));
     box-shadow:
-        inset 0 1px 0 rgba(var(--arena-gold-2-rgb),0.18),
-        inset 0 0 22px rgba(var(--arena-error-deep-rgb),0.36);
+        inset 0 1px 0 rgba(var(--arena-gold-2-rgb),0.22),
+        inset 0 0 22px rgba(var(--arena-error-deep-rgb),0.40),
+        0 4px 16px rgba(var(--arena-black-rgb),0.44);
 }
 .arena-blood-progress[data-full="1"]::before,
 .arena-blood-progress[data-full="1"]::after {
-    background: linear-gradient(90deg,
-        rgba(var(--arena-crimson-rgb),0.28),
-        rgba(var(--arena-gold-rgb),0.78) 50%,
-        rgba(var(--arena-crimson-rgb),0.28));
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(var(--arena-gold-rgb),0.72) 0 4px,
+        rgba(var(--arena-error-deep-rgb),0.90) 4px 8px
+    );
+}
+.arena-blood-progress[data-full="1"] .arena-blood-wins {
+    border-color: rgba(var(--arena-gold-rgb),0.46);
+    box-shadow:
+        inset 0 2px 6px rgba(var(--arena-black-rgb),0.78),
+        0 0 8px rgba(var(--arena-gold-rgb),0.16);
 }
 .arena-blood-progress[data-full="1"] .arena-blood-wins strong {
     color: rgb(var(--arena-gold-2-rgb));
-    text-shadow: 0 0 10px rgba(var(--arena-gold-rgb),0.32);
+    text-shadow: 0 0 10px rgba(var(--arena-gold-rgb),0.36);
+}
+.arena-blood-progress[data-preview-gain="1"] .arena-blood-wins {
+    border-color: rgba(var(--arena-danger-rgb),0.48);
+    box-shadow:
+        inset 0 2px 6px rgba(var(--arena-black-rgb),0.78),
+        inset 0 -1px 0 rgba(var(--arena-accent-rgb),0.32);
 }
 .arena-blood-heading {
     display: flex;
@@ -559,8 +595,8 @@
     gap: 3px;
     flex-shrink: 0;
     width: 100%;
-    padding-bottom: 4px;
-    border-bottom: 1px solid rgba(var(--arena-crimson-rgb),0.34);
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(var(--arena-crimson-rgb),0.36);
     text-align: center;
 }
 .arena-blood-heading b {
@@ -568,61 +604,106 @@
     font-size: 11px;
     font-weight: 800;
     line-height: 1.15;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.8px;
     color: rgb(var(--arena-warm-text-rgb));
+    text-shadow: 0 1px 4px rgba(var(--arena-black-rgb),0.78);
 }
 .arena-blood-tier-badge {
-    min-width: 24px;
-    padding: 1px 5px;
+    min-width: 26px;
+    padding: 1px 6px;
     border-radius: 2px;
-    border: 1px solid rgba(var(--arena-danger-rgb),0.40);
-    background: rgba(var(--arena-crimson-rgb),0.22);
+    border: 1px solid rgba(var(--arena-danger-rgb),0.48);
+    background: linear-gradient(180deg, rgba(var(--arena-crimson-rgb),0.30), rgba(var(--arena-error-deep-rgb),0.44));
+    box-shadow: inset 0 1px 0 rgba(var(--arena-white-rgb),0.14);
     color: rgb(var(--arena-warm-text-rgb));
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.15;
     letter-spacing: 0.4px;
     white-space: nowrap;
 }
 .arena-blood-gauge-body {
     flex: 1 1 auto;
-    min-height: 64px;
+    min-height: 68px;
     width: 100%;
     display: flex;
     align-items: stretch;
     justify-content: center;
-    gap: 4px;
-    padding: 6px 2px;
+    gap: 3px;
+    padding: 8px 1px;
     box-sizing: border-box;
+}
+/* 玻璃血柱管 + 上下法兰接口 */
+.arena-blood-tube-wrap {
+    position: relative;
+    flex: 0 0 22px;
+    width: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 52px;
+}
+.arena-blood-nozzle {
+    display: block;
+    width: 22px;
+    height: 4px;
+    flex: 0 0 auto;
+    border: 1px solid rgba(var(--arena-line-bright-rgb),0.52);
+    border-radius: 1px;
+    background: linear-gradient(90deg,
+        rgba(var(--arena-ink-5-rgb),0.96) 0%,
+        rgba(var(--arena-stone-hi-rgb),0.95) 36%,
+        rgba(var(--arena-line-bright-rgb),0.78) 52%,
+        rgba(var(--arena-ink-6-rgb),0.96) 100%);
+    box-shadow: inset 0 1px 0 rgba(var(--arena-white-rgb),0.16);
+    box-sizing: border-box;
+}
+.arena-blood-nozzle-top {
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+}
+.arena-blood-nozzle-bottom {
+    border-top: 0;
+    border-radius: 0 0 2px 2px;
+}
+.arena-blood-progress[data-full="1"] .arena-blood-nozzle {
+    border-color: rgba(var(--arena-gold-rgb),0.66);
 }
 .arena-blood-rail {
     position: relative;
-    flex: 0 0 14px;
-    width: 14px;
-    min-height: 48px;
+    flex: 1 1 auto;
+    width: 18px;
+    min-height: 44px;
     overflow: hidden;
-    border: 1px solid rgba(var(--arena-line-bright-rgb),0.45);
-    border-radius: 3px;
-    background: linear-gradient(90deg,
-        rgba(var(--arena-black-rgb),0.82),
-        rgba(var(--arena-ink-6-rgb),0.72) 55%,
-        rgba(var(--arena-black-rgb),0.86));
-    box-shadow: inset 0 0 8px rgba(var(--arena-black-rgb),0.85);
+    border: 1px solid rgba(var(--arena-line-bright-rgb),0.56);
+    border-radius: 2px;
+    background:
+        repeating-linear-gradient(180deg,
+            transparent 0 9px,
+            rgba(var(--arena-white-rgb),0.05) 9px 10px),
+        linear-gradient(90deg,
+            rgba(var(--arena-black-rgb),0.92) 0%,
+            rgba(var(--arena-ink-6-rgb),0.76) 34%,
+            rgba(var(--arena-ink-7-rgb),0.82) 66%,
+            rgba(var(--arena-black-rgb),0.94) 100%);
+    box-shadow:
+        inset 0 2px 8px rgba(var(--arena-black-rgb),0.92),
+        inset 0 0 4px rgba(var(--arena-black-rgb),0.85);
 }
-/* 玻璃液位管左侧反光丝 */
+/* 圆柱玻璃表面高光反射层（覆盖在液柱和预充之上，塑造厚玻璃管立体感） */
 .arena-blood-rail::after {
     content: '';
     position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 2px;
-    width: 1px;
-    z-index: 2;
+    inset: 0;
+    z-index: 4;
     pointer-events: none;
-    background: linear-gradient(180deg,
-        rgba(var(--arena-white-rgb),0.22),
-        rgba(var(--arena-white-rgb),0.08) 60%,
-        rgba(var(--arena-white-rgb),0.14));
+    background: linear-gradient(90deg,
+        rgba(var(--arena-black-rgb),0.36) 0%,
+        rgba(var(--arena-white-rgb),0.26) 16%,
+        rgba(var(--arena-white-rgb),0.09) 28%,
+        transparent 52%,
+        rgba(var(--arena-white-rgb),0.07) 82%,
+        rgba(var(--arena-black-rgb),0.40) 100%);
 }
 /* 自上而下延伸，呼应右侧第 1 档 -> 第 5 档翻阅方向 */
 .arena-blood-fill {
@@ -632,27 +713,136 @@
     left: 0;
     z-index: 1;
     min-height: 0;
-    background: linear-gradient(180deg,
-        rgb(var(--arena-error-deep-rgb)) 0%,
-        rgb(var(--arena-crimson-rgb)) 68%,
-        rgb(var(--arena-danger-rgb)) 100%);
-    box-shadow: 0 2px 10px rgba(var(--arena-crimson-rgb),0.55);
+    background:
+        linear-gradient(90deg,
+            rgba(var(--arena-black-rgb),0.34) 0%,
+            rgba(var(--arena-error-rgb),0.24) 28%,
+            transparent 62%,
+            rgba(var(--arena-black-rgb),0.36) 100%),
+        linear-gradient(180deg,
+            rgb(var(--arena-error-deep-rgb)) 0%,
+            rgb(var(--arena-crimson-rgb)) 56%,
+            rgb(var(--arena-danger-rgb)) 100%);
+    box-shadow: 0 3px 12px rgba(var(--arena-crimson-rgb),0.65);
     transition: height var(--wb-motion-standard) var(--wb-ease-standard);
 }
+.arena-blood-progress[data-full="1"] .arena-blood-fill {
+    background:
+        linear-gradient(90deg,
+            rgba(var(--arena-black-rgb),0.28) 0%,
+            rgba(var(--arena-gold-2-rgb),0.26) 28%,
+            transparent 62%,
+            rgba(var(--arena-black-rgb),0.34) 100%),
+        linear-gradient(180deg,
+            rgb(var(--arena-error-deep-rgb)) 0%,
+            rgb(var(--arena-crimson-rgb)) 48%,
+            rgb(var(--arena-danger-rgb)) 82%,
+            rgb(var(--arena-gold-rgb)) 100%);
+}
+/* 底部液面弯月高光边 */
 .arena-blood-fill::after {
     content: '';
     position: absolute;
     right: 0;
     bottom: 0;
     left: 0;
-    height: 2px;
-    background: rgba(var(--arena-warm-text-rgb),0.65);
-    box-shadow: 0 0 6px rgba(var(--arena-danger-rgb),0.85);
+    height: 3px;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(90deg,
+        rgba(var(--arena-danger-rgb),0.45),
+        rgba(var(--arena-warm-text-rgb),0.88) 42%,
+        rgba(var(--arena-danger-rgb),0.55));
+    box-shadow: 0 0 8px rgba(var(--arena-danger-rgb),0.90);
 }
+.arena-blood-progress[data-full="1"] .arena-blood-fill::after {
+    background: linear-gradient(90deg,
+        rgba(var(--arena-gold-rgb),0.60),
+        rgba(var(--arena-gold-2-rgb),0.95) 45%,
+        rgba(var(--arena-gold-rgb),0.60));
+    box-shadow: 0 0 8px rgba(var(--arena-gold-rgb),0.90);
+}
+/* 选中可积血槽合约时的 +1 胜预充斜纹段 */
+.arena-blood-preview {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(var(--arena-danger-rgb),0.52) 0 3px,
+        rgba(var(--arena-accent-rgb),0.18) 3px 6px
+    );
+    border-bottom: 1px solid rgba(var(--arena-accent-2-rgb),0.90);
+    box-shadow: 0 2px 8px rgba(var(--arena-accent-rgb),0.36);
+    transition:
+        top var(--wb-motion-standard) var(--wb-ease-standard),
+        height var(--wb-motion-standard) var(--wb-ease-standard),
+        opacity var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.arena-blood-progress[data-preview-gain="1"] .arena-blood-preview {
+    opacity: 1;
+}
+.arena-blood-progress[data-preview-gain="1"]:not([data-preview-unlock-tier="0"]) .arena-blood-preview {
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(var(--arena-gold-rgb),0.58) 0 3px,
+        rgba(var(--arena-danger-rgb),0.26) 3px 6px
+    );
+    border-bottom: 1px solid rgba(var(--arena-gold-2-rgb),0.96);
+    box-shadow: 0 2px 10px rgba(var(--arena-gold-rgb),0.50);
+}
+/* 管身三道分段金属卡箍环（2 / 5 / 10 胜节点；5 胜为双线金锁环） */
+.arena-blood-collars {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+.arena-blood-collar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg,
+        rgba(var(--arena-line-bright-rgb),0.72),
+        rgba(var(--arena-ink-5-rgb),0.94));
+    border-top: 1px solid rgba(var(--arena-white-rgb),0.14);
+    border-bottom: 1px solid rgba(var(--arena-black-rgb),0.82);
+    box-sizing: border-box;
+}
+.arena-blood-collar[data-state="reached"] {
+    background: linear-gradient(180deg,
+        rgba(var(--arena-danger-rgb),0.72),
+        rgba(var(--arena-error-deep-rgb),0.92));
+}
+.arena-blood-collar[data-hidden-gate="1"] {
+    height: 4px;
+    background: linear-gradient(180deg,
+        rgba(var(--arena-gold-2-rgb),0.78),
+        rgba(var(--arena-gold-deep-rgb),0.92));
+    border-top: 1px solid rgba(var(--arena-gold-2-rgb),0.88);
+    border-bottom: 1px solid rgba(var(--arena-gold-rgb),0.72);
+}
+.arena-blood-collar[data-hidden-gate="1"][data-state="reached"],
+.arena-blood-collar[data-preview-hit="1"] {
+    box-shadow: 0 0 8px rgba(var(--arena-gold-rgb),0.72);
+}
+.arena-blood-collar[data-preview-hit="1"]:not([data-hidden-gate="1"]) {
+    background: linear-gradient(180deg,
+        rgba(var(--arena-accent-2-rgb),0.92),
+        rgba(var(--arena-accent-deep-rgb),0.94));
+    box-shadow: 0 0 8px rgba(var(--arena-accent-rgb),0.70);
+}
+/* 右侧刻度按钮列（已解锁档位可点击定位右侧分割线，未解锁档位显式禁用并附原因提示） */
 .arena-blood-ticks {
     position: relative;
-    flex: 0 0 24px;
-    min-height: 48px;
+    flex: 0 0 26px;
+    width: 26px;
+    min-height: 44px;
+    margin: 4px 0;
 }
 .arena-blood-tick {
     position: absolute;
@@ -661,15 +851,37 @@
     transform: translateY(-50%);
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 2px;
+    width: 26px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     line-height: 1;
+    cursor: pointer;
+    transition: transform var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.arena-blood-tick:disabled {
+    cursor: default;
+}
+.arena-blood-tick:not(:disabled):hover .arena-blood-tick-pin {
+    background: rgb(var(--arena-warm-text-rgb));
+    box-shadow: 0 0 6px rgba(var(--arena-accent-2-rgb),0.75);
+}
+.arena-blood-tick:not(:disabled):hover em {
+    color: rgb(var(--arena-gold-2-rgb));
 }
 .arena-blood-tick-pin {
     display: block;
     width: 5px;
     height: 2px;
     flex: 0 0 auto;
-    background: rgba(var(--arena-line-bright-rgb),0.45);
+    background: rgba(var(--arena-line-bright-rgb),0.48);
+    transition:
+        background-color var(--wb-motion-micro) var(--wb-ease-standard),
+        box-shadow var(--wb-motion-micro) var(--wb-ease-standard);
 }
 .arena-blood-tick em {
     font-style: normal;
@@ -678,44 +890,54 @@
     line-height: 1;
     color: var(--arena-text-mute);
     font-variant-numeric: tabular-nums;
+    transition: color var(--wb-motion-micro) var(--wb-ease-standard);
 }
 .arena-blood-tick[data-state="reached"] .arena-blood-tick-pin {
     background: rgb(var(--arena-danger-rgb));
-    box-shadow: 0 0 4px rgba(var(--arena-crimson-rgb),0.65);
+    box-shadow: 0 0 4px rgba(var(--arena-crimson-rgb),0.68);
 }
 .arena-blood-tick[data-state="reached"] em {
     color: rgb(var(--arena-warm-text-rgb));
 }
 .arena-blood-tick[data-state="next"] .arena-blood-tick-pin {
     background: var(--arena-accent-2);
-    box-shadow: 0 0 5px rgba(var(--arena-accent-rgb),0.65);
+    box-shadow: 0 0 5px rgba(var(--arena-accent-rgb),0.68);
 }
 .arena-blood-tick[data-state="next"] em {
     color: var(--arena-accent-2);
 }
+.arena-blood-tick[data-preview-hit="1"] .arena-blood-tick-pin {
+    background: rgb(var(--arena-gold-2-rgb));
+    box-shadow: 0 0 7px rgba(var(--arena-gold-rgb),0.85);
+}
+.arena-blood-tick[data-preview-hit="1"] em {
+    color: rgb(var(--arena-gold-2-rgb));
+    text-shadow: 0 0 6px rgba(var(--arena-gold-rgb),0.45);
+}
 /* 第 3 档（5 胜·隐藏档解锁）战术金菱形节点 */
 .arena-blood-tick[data-hidden-gate="1"] .arena-blood-tick-pin {
-    width: 5px;
-    height: 5px;
-    border: 1px solid rgba(var(--arena-gold-rgb),0.62);
-    background: rgba(var(--arena-ink-5-rgb),0.90);
+    width: 6px;
+    height: 6px;
+    border: 1px solid rgba(var(--arena-gold-rgb),0.72);
+    background: rgba(var(--arena-ink-5-rgb),0.92);
     transform: rotate(45deg);
     box-sizing: border-box;
 }
 .arena-blood-tick[data-hidden-gate="1"][data-state="reached"] .arena-blood-tick-pin {
     border-color: rgb(var(--arena-gold-2-rgb));
     background: rgb(var(--arena-gold-rgb));
-    box-shadow: 0 0 6px rgba(var(--arena-gold-rgb),0.68);
+    box-shadow: 0 0 7px rgba(var(--arena-gold-rgb),0.78);
 }
 .arena-blood-tick[data-hidden-gate="1"][data-state="next"] .arena-blood-tick-pin {
     border-color: rgb(var(--arena-gold-2-rgb));
-    background: rgba(var(--arena-gold-rgb),0.28);
-    box-shadow: 0 0 6px rgba(var(--arena-gold-rgb),0.55);
+    background: rgba(var(--arena-gold-rgb),0.32);
+    box-shadow: 0 0 6px rgba(var(--arena-gold-rgb),0.60);
 }
 .arena-blood-tick[data-hidden-gate="1"][data-state="reached"] em,
 .arena-blood-tick[data-hidden-gate="1"][data-state="next"] em {
     color: rgb(var(--arena-gold-2-rgb));
 }
+/* 底部深陷式机械读数窗 */
 .arena-blood-wins {
     display: flex;
     flex-direction: column;
@@ -723,13 +945,22 @@
     gap: 1px;
     flex-shrink: 0;
     width: 100%;
-    padding-top: 5px;
-    border-top: 1px solid rgba(var(--arena-white-rgb),0.08);
+    padding: 4px 2px 3px;
+    border: 1px solid rgba(var(--arena-line-rgb),0.56);
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(var(--arena-black-rgb),0.74), rgba(var(--arena-ink-5-rgb),0.92));
+    box-shadow:
+        inset 0 2px 6px rgba(var(--arena-black-rgb),0.78),
+        inset 0 -1px 0 rgba(var(--arena-white-rgb),0.06);
     text-align: center;
+    box-sizing: border-box;
+    transition:
+        border-color var(--wb-motion-micro) var(--wb-ease-standard),
+        box-shadow var(--wb-motion-micro) var(--wb-ease-standard);
 }
 .arena-blood-wins strong {
     color: rgb(var(--arena-warm-text-rgb));
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
@@ -742,6 +973,14 @@
     white-space: nowrap;
 }
 .arena-blood-status { display: none; }
+.arena-blood-tier-separator.arena-blood-tier-flash .arena-blood-tier-tag {
+    color: rgb(var(--arena-gold-2-rgb));
+    border-color: rgba(var(--arena-gold-rgb),0.78);
+    background: rgba(var(--arena-gold-rgb),0.18);
+}
+.arena-blood-tier-separator.arena-blood-tier-flash .arena-blood-tier-rule {
+    background: linear-gradient(90deg, rgba(var(--arena-gold-rgb),0.72), transparent);
+}
 /* ── 右侧档次分割线：血标档次章头，承接左侧血槽横向视向 ── */
 .arena-blood-tier-separator {
     grid-column: 1 / -1;

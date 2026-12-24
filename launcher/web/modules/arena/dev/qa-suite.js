@@ -1032,6 +1032,8 @@ var ArenaHarnessQA = (function() {
                         var lowStatus = commitStatusText();
                         api.assert(lowStatus.indexOf('不计血槽') >= 0,
                             '2 胜选中低档卡 CommitBar 应提示不计血槽（实际=' + lowStatus + '）');
+                        api.assertEqual(gauge.dataset.previewGain, '0',
+                            '2 胜选中低档卡不应显示 +1 胜血槽预充段');
                         clickCard(2);
                         return api.waitFor(function() {
                             return window.ArenaPanel.getState().selectedCardIdx === 2;
@@ -1040,6 +1042,19 @@ var ArenaHarnessQA = (function() {
                         var highStatus = commitStatusText();
                         api.assert(highStatus.indexOf('胜场+1血槽') >= 0,
                             '2 胜选中最高档卡 CommitBar 应提示胜场+1血槽（实际=' + highStatus + '）');
+                        api.assertEqual(gauge.dataset.previewGain, '1',
+                            '2 胜选中最高档卡应显示 +1 胜血槽预充段');
+                        var previewEl = gauge.querySelector('.arena-blood-preview');
+                        api.assert(!!previewEl && parseFloat(previewEl.style.height) > 0,
+                            '2 胜选中最高档卡预充段高度应大于 0');
+                        var tier2Tick = gauge.querySelector('.arena-blood-tick[data-tier="2"]');
+                        var tier3Tick = gauge.querySelector('.arena-blood-tick[data-tier="3"]');
+                        api.assert(!!tier2Tick && !tier2Tick.disabled, '已解锁第 2 档刻度应可点击定位');
+                        api.assert(!!tier3Tick && tier3Tick.disabled, '未解锁第 3 档刻度应处于禁用态');
+                        tier2Tick.click();
+                        var sep2 = grid.querySelector('.arena-blood-tier-separator[data-tier="2"]');
+                        api.assert(!!sep2 && sep2.classList.contains('arena-blood-tier-flash'),
+                            '点击已解锁刻度应高亮定位对应档次分割线');
                     });
                 }
                 if (expected.wins === 5) {
