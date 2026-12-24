@@ -1165,10 +1165,10 @@ function verifyRedactedCommitEvidence(events, anchor) {
   };
 }
 
-function verifyCommitEvidence(records, anchor) {
-  const checked = origin.manual(records, anchor, true);
+function verifyCommitEvidence(records, anchor, state) {
+  const checked = origin.manual(records, anchor, true, state);
   if (!checked.ok) return checked;
-  const result = verifyTransaction(records.filter(r => !checked.originLines.has(r.lineNumber)), anchor);
+  const result = verifyTransaction(checked.transaction, anchor);
   if (result.ok) result.previewOrigin = checked.preview;
   return result;
 }
@@ -1348,11 +1348,12 @@ async function waitForCommit(cursor, anchor, baseline, timeoutMs, pollMs, settle
   let last = incomplete("fresh_commit_evidence_not_observed");
   let validSince = null;
   let snapshot = null;
+  const state = origin.interaction(anchor);
   while (Date.now() <= deadline) {
     assertCloneMatchesBaseline(baseline, "commit_journey_clone_guard");
-    snapshot = cursor.poll();
-    const records = opener.freshLogRecords(anchor.watermark, snapshot);
-    last = verifyCommitEvidence(records, anchor);
+    const batch = cursor.drain();
+    snapshot = batch.snapshot;
+    last = verifyCommitEvidence(batch.records, anchor, state);
     if (last.fatal) {
       fail(last.code, "commit_journey", "commit journey violated the exact gate", last.observed);
     }
@@ -1472,7 +1473,7 @@ function logSnapshotFromText(text) {
 function readFinalLogSnapshotFromDisk(cursor) {
   // No implicit reopen on a different generation, even if HTTP went away.
   opener.assertExclusiveLauncherProcess(opener.queryLauncherCoreProcesses(), null);
-  return cursor.poll();
+  return cursor.drain();
 }
 
 function processExists(pid) {
@@ -1491,11 +1492,11 @@ async function waitForSaveAndExit(cursor, anchor, baseline, commit, timeoutMs, p
   let lastSnapshot = null;
   while (Date.now() <= deadline) {
     const processAlive = processExists(anchor.pid);
-    lastSnapshot = processAlive ? cursor.poll() : readFinalLogSnapshotFromDisk(cursor);
-    const records = opener.freshLogRecords(anchor.watermark, lastSnapshot);
+    const { snapshot, records } = processAlive ? cursor.drain() : readFinalLogSnapshotFromDisk(cursor);
+    lastSnapshot = snapshot;
     archiveEvidence = findArchiveEvidence(
       records, commit.evidence.hostCommitSettledLine, baseline.path
-    );
+    ) || archiveEvidence;
     currentRaw = readCloneBytes(baseline.path, true, "clone_persistence");
     const exited = !processAlive;
     if (currentRaw) {

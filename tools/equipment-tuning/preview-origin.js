@@ -201,18 +201,22 @@ function initialization(records, gate) {
   return { snapshot, preview };
 }
 
-function manual(records, anchor, commit) {
-  const floor = anchor.watermark;
-  check(floor?.generation && anchor.initialization?.snapshot, "interaction_missing");
-  let line = floor.total;
-  let offset = floor.byteOffset;
-  const events = [];
+function interaction(anchor) {
+  const mark = anchor.watermark;
+  check(mark?.generation && anchor.initialization?.snapshot, "interaction_missing");
+  return { line: mark.total, offset: mark.byteOffset, events: [], transaction: [] };
+}
+
+function manual(records, anchor, commit, state = interaction(anchor)) {
+  const { events, transaction } = state;
   for (const record of records) {
-    check(record.generation === floor.generation && record.lineNumber === ++line
-      && record.byteStart === offset && record.byteEnd > offset, "discontinuous", record);
-    offset = record.byteEnd;
+    check(record.generation === anchor.watermark.generation && record.lineNumber === ++state.line
+      && record.byteStart === state.offset && record.byteEnd > state.offset, "discontinuous", record);
+    state.offset = record.byteEnd;
     const item = parse(record);
-    if (item) events.push(item);
+    if (!item) continue;
+    events.push(item);
+    if (item.kind !== "origin") transaction.push(record);
   }
   if (!commit && events.some(e => /commit|inventory|reconcile/i.test(e.kind))) {
     throw Object.assign(new Error("business_write_observed"), {
@@ -221,8 +225,7 @@ function manual(records, anchor, commit) {
   }
   const preview = readPreview(events, anchor.initialization.snapshot, USER, commit);
   if (!preview) return { ok: false, code: "manual_preview_incomplete" };
-  const originLines = new Set(events.filter(e => e.kind === "origin").map(e => e.lineNumber));
-  return { ok: true, preview, originLines };
+  return { ok: true, preview, transaction };
 }
 
-module.exports = { initialization, manual };
+module.exports = { initialization, interaction, manual };

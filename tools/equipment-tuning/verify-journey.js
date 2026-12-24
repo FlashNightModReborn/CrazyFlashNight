@@ -515,8 +515,8 @@ function failedCheck(code, observed) {
   return { ok: false, code, observed: observed || {} };
 }
 
-function verifyPreviewEvidence(records, anchor) {
-  const checked = origin.manual(records, anchor, false);
+function verifyPreviewEvidence(records, anchor, state) {
+  const checked = origin.manual(records, anchor, false, state);
   if (!checked.ok) return checked;
   const p = checked.preview;
   return {
@@ -802,18 +802,17 @@ async function waitForPreview(cursor, anchor, timeoutMs, pollMs, settleMs) {
   let lastCheck = failedCheck("fresh_evidence_not_observed");
   let lastSnapshot = null;
   let validSince = null;
+  const state = origin.interaction(anchor);
   while (Date.now() <= deadline) {
-    lastSnapshot = cursor.poll();
-    const records = opener.freshLogRecords(anchor.watermark, lastSnapshot);
-    lastCheck = verifyPreviewEvidence(records, anchor);
-    if (lastCheck.fatal) {
-      fail(lastCheck.code, "preview", "preview-only boundary was violated", lastCheck.observed);
-    }
+    const batch = cursor.drain();
+    lastSnapshot = batch.snapshot;
+    lastCheck = verifyPreviewEvidence(batch.records, anchor, state);
     if (lastCheck.ok) {
       if (validSince === null) validSince = Date.now();
       if (!lastSnapshot.pendingBytes && Date.now() - validSince >= settleMs) {
         return {
           result: lastCheck,
+          state,
           finalLogTotal: lastSnapshot.total,
           capturedAt: lastSnapshot.capturedAt,
           settleMs,
@@ -1318,6 +1317,8 @@ async function runJourney(args) {
     );
     const afterPreview = exactLiveRuntime(anchor, "runtime_identity_after_preview");
     cursor.assertRuntime(opener.logRuntime(afterPreview.identity));
+    const finalBatch = cursor.drain();
+    verifyPreviewEvidence(finalBatch.records, anchor, closed.state);
     receipt.logEvidence = cursor.finish();
     receipt.runtimeContinuity.afterPreview = afterPreview.identity;
     receipt.runtimeContinuity.fullIdentityReverified = true;
@@ -1325,8 +1326,8 @@ async function runJourney(args) {
       eventsAfterOpenWatermark: true,
       openWatermarkTotal: openerWatermark.total,
       interactionWatermarkTotal: interactionWatermark.total,
-      finalLogTotal: closed.finalLogTotal,
-      capturedAt: closed.capturedAt,
+      finalLogTotal: receipt.logEvidence.total,
+      capturedAt: receipt.logEvidence.capturedAt,
       noWriteQuietWindowMs: closed.settleMs,
     };
     receipt.exactTuple = closed.result.exactTuple;

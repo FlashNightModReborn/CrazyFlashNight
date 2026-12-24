@@ -10,7 +10,7 @@ const opener = require("./run-unattended");
 const preview = require("./verify-journey");
 const commit = require("./verify-commit-journey");
 const { createCursor } = require("./log-cursor");
-const { initialization } = require("./preview-origin");
+const { initialization, interaction } = require("./preview-origin");
 
 // Mirrors the existing Host redaction surface, including the discarded cmd/event
 // fields. Never use the unredacted Web object as live verifier evidence.
@@ -157,6 +157,18 @@ test("both opener and verifier replay the live log, never using the prompt as a 
   assert.equal(preview.verifyPreviewEvidence(advanced.after(mark), {
     ...anchor, watermark: mark, initialization: mark.initialization,
   }).exactTuple.origin, user);
+  const active = { ...anchor, watermark: mark, initialization: mark.initialization };
+  const state = interaction(active);
+  const next = createCursor(root, runtime, opener);
+  next.start([startLogWatermark, openLogWatermark, mark]);
+  next.advance(mark);
+  const { records } = next.drain();
+  assert.equal(preview.verifyPreviewEvidence(records, active, state).ok, true);
+  assert.equal(state.events.length, 7);
+  assert.equal(state.transaction.length, 4);
+  assert.equal(next.drain().records.length, 0);
+  append([sequence(user)[6]]);
+  assert.throws(() => preview.verifyPreviewEvidence(next.drain().records, active, state), /tuning_origin/);
 });
 
 test("unknown, missing, duplicate, cross-session and wrong request evidence fails closed", () => {
@@ -215,6 +227,10 @@ test("E2E requires a fresh user preview, separate safe confirmation, transaction
   const verify = lines => commit.verifyCommitEvidence(fresh(lines), anchor);
   const valid = sequence(user, true, true);
   assert.equal(verify(valid).exactTuple.stateRef, ref("new"));
+  const state = interaction(anchor);
+  for (const [i, record] of fresh(valid).entries()) {
+    assert.equal(commit.verifyCommitEvidence([record], anchor, state).ok, i === valid.length - 1);
+  }
   const quick = valid.slice();
   quick[7] = proof("commit_issued", user, "save", "install_tier", "install_tier|tier.1|", false);
   for (const bad of [quick, initial.concat(valid.slice(7)), valid.slice(0, -1),

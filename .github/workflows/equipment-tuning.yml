@@ -79,7 +79,8 @@ jobs:
           }
           '@
           $refs = (Get-ChildItem "$PSHOME/ref/*.dll").FullName + "$PSHOME/Newtonsoft.Json.dll"
-          Add-Type -TypeDefinition ($formatter + [Environment]::NewLine + $adapter) -ReferencedAssemblies $refs
+          # pwsh ships its own Newtonsoft.Json built against an earlier System.Runtime.
+          Add-Type -TypeDefinition ($formatter + [Environment]::NewLine + $adapter) -ReferencedAssemblies $refs -CompilerOptions '/nowarn:1701'
           $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
           $projected = foreach ($run in $result.runs) {
             $sample = ($run.checks | Where-Object name -Like 'first snapshot labels*').detail | ConvertFrom-Json

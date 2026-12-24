@@ -182,6 +182,16 @@ function createCursor(root, runtime, guards, previous) {
     marks.set(total, mark);
   }
 
+  // After the prompt, pass each completed line to the verifier exactly once.
+  // Keep only an incomplete UTF-8 tail here, including across empty polls.
+  function drain() {
+    const snapshot = poll();
+    const batch = records.splice(0);
+    floor = total;
+    marks.clear();
+    return { snapshot, records: batch };
+  }
+
   function assertRuntime(current) {
     requireLog(runtimeKey(current) === identity, "log_runtime_changed");
   }
@@ -201,7 +211,7 @@ function createCursor(root, runtime, guards, previous) {
     return { ...last, sealed, root, file, runtimeSha256: identity };
   }
 
-  return { start, poll, advance, assertRuntime, finish };
+  return { start, poll, advance, drain, assertRuntime, finish };
 }
 
 module.exports = { createCursor };
