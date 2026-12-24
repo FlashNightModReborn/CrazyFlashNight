@@ -660,6 +660,29 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         }
     }
 
+    /** 平A后向搓招输入保护：普攻连招期间禁止方向键翻转朝向；重武器月华 DFA 名称正确映射。 */
+    private static function basicAttackFacingGuard():Void {
+        var exec:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        check(exec.isBasicAttackContainer({兵器攻击名:"狂野1连招"}) === true
+            && exec.isBasicAttackContainer({兵器攻击名:"长柄5连招"}) === true
+            && exec.isBasicAttackContainer({兵器攻击名:"直剑1连招"}) === true
+            && exec.isBasicAttackContainer({兵器攻击名:"1连招"}) === true,
+            "普攻连招容器禁止转向判定覆盖狂野/长柄/直剑/通用连招");
+        check(exec.isBasicAttackContainer({兵器攻击名:"月光斩"}) === false
+            && exec.isBasicAttackContainer({兵器攻击名:"见切后撤"}) === false
+            && exec.isBasicAttackContainer(null) === false
+            && exec.isBasicAttackContainer({}) === false,
+            "技能容器不受普攻禁转保护影响");
+        check(exec.normalizeYuehuaCommand("十六夜月华", "狂野") == "千山破晓钟"
+            && exec.normalizeYuehuaCommand("十六夜月华", "重斩") == "千山破晓钟"
+            && exec.normalizeYuehuaCommand("十六夜月华", "长柄") == "日曜三段突"
+            && exec.normalizeYuehuaCommand("十六夜月华", "直剑") == "迅捷连斩"
+            && exec.normalizeYuehuaCommand("双龙连斩", "双刀") == "双龙连斩"
+            && exec.normalizeYuehuaCommand("迅捷连斩", "刀剑") == "十六夜月华"
+            && exec.normalizeYuehuaCommand("千山破晓钟", "狂野") == "千山破晓钟",
+            "重武器月华DFA名称按武器类型归一化");
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -677,6 +700,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         followupStackRules();
         airStrikeExtraTargetDecay();
         swordQiSpread();
+        basicAttackFacingGuard();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }

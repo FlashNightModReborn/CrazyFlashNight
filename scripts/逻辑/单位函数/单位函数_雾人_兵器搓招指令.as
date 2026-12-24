@@ -757,13 +757,8 @@ _root.技能函数.判定月华分支 = function():Number {
 	if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canEnterChainCommand(自机, "十六夜月华")) return 0;
 	var 类型 = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.actionType(自机);
 
-	// 归一化：DFA可能返回十六夜月华/双龙连斩/迅捷连斩(轻武器)，按武器类型重映射
-	// 千山破晓钟/日曜三段突(重武器)无DFA命令，仅靠帧检查
-	if (自机.当前搓招名 == "十六夜月华" || 自机.当前搓招名 == "双龙连斩" || 自机.当前搓招名 == "迅捷连斩") {
-		if (类型 == "直剑" || 类型 == "迅捷") { 自机.当前搓招名 = "迅捷连斩"; }
-		else if (类型 == "双刀") { 自机.当前搓招名 = "双龙连斩"; }
-		else { 自机.当前搓招名 = "十六夜月华"; }
-	}
+	// 归一化：DFA通用返回十六夜月华/双龙连斩/迅捷连斩，按武器类型映射到实际变体
+	自机.当前搓招名 = org.flashNight.arki.unit.Action.Skill.ComboExecution.normalizeYuehuaCommand(String(自机.当前搓招名), String(类型));
 
 	if(类型 == "狂野" || 类型 == "重斩" || 类型 == "棍棒") {
 		return _root.技能函数.使用千山破晓钟();

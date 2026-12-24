@@ -15,6 +15,24 @@ class org.flashNight.arki.unit.Action.Skill.ComboExecution {
         粉碎切割:"粉碎切割", 狂乱龙卷:"粉碎切割", 双旋轮切:"粉碎切割", 疾空旋风破:"粉碎切割"
     };
 
+    /** 兵器普攻连招容器（含各段 *连招 标签）：期间禁止方向键翻转朝向，避免破坏后向搓招输入。 */
+    public static function isBasicAttackContainer(unit:Object):Boolean {
+        if (unit == null) return false;
+        return String(unit.兵器攻击名).indexOf("连招") >= 0;
+    }
+
+    /** 月华族 DFA 通用命令按武器动作类型归一化为实际变体名。 */
+    public static function normalizeYuehuaCommand(current:String, actionType:String):String {
+        if (current == "十六夜月华" || current == "双龙连斩" || current == "迅捷连斩") {
+            if (actionType == "狂野" || actionType == "重斩" || actionType == "棍棒") return "千山破晓钟";
+            if (actionType == "长柄" || actionType == "长枪" || actionType == "长棍") return "日曜三段突";
+            if (actionType == "直剑" || actionType == "迅捷") return "迅捷连斩";
+            if (actionType == "双刀") return "双龙连斩";
+            return "十六夜月华";
+        }
+        return current;
+    }
+
     public static function chainFamily(actionName:String):String {
         var name:String = ComboEligibility.canonicalName(actionName);
         var family = chainFamilies[name];

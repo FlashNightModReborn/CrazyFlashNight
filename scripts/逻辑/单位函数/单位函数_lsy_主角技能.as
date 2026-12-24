@@ -280,6 +280,13 @@ _root.技能函数.攻击时可改变移动方向 = function(速度){
 		Mover.move2D(parent, parent.方向, 速度);
 		return;
 	}
+	// 兵器普攻连招期间保持朝向：↑←/↓←/Shift+←等后向搓招依赖攻击期间的稳定朝向。
+	if (org.flashNight.arki.unit.Action.Skill.ComboExecution.isBasicAttackContainer(parent)) {
+		if (parent.右行) Mover.move2D(parent, "右", 速度);
+		else if (parent.左行) Mover.move2D(parent, "左", 速度);
+		else Mover.move2D(parent, parent.方向, 速度);
+		return;
+	}
 	//根据按键改变方向后执行移动
 	if (parent.右行) parent.方向改变("右");
 	else if (parent.左行) parent.方向改变("左");
@@ -292,6 +299,14 @@ _root.技能函数.攻击时可斜向改变移动方向 = function(速度){
 
 	if(parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 速度);
+		return;
+	}
+	if (org.flashNight.arki.unit.Action.Skill.ComboExecution.isBasicAttackContainer(parent)) {
+		if (parent.右行) Mover.move2D(parent, "右", 速度);
+		else if (parent.左行) Mover.move2D(parent, "左", 速度);
+		else Mover.move2D(parent, parent.方向, 速度);
+		if (parent.上行) Mover.move2D(parent, "上", 速度 / 2);
+		else if (parent.下行) Mover.move2D(parent, "下", 速度 / 2);
 		return;
 	}
 	//根据按键改变方向后执行移动
@@ -325,6 +340,14 @@ _root.技能函数.攻击时可斜向改变移动方向2 = function(速度, 上�
 
 	if(_parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 速度);
+		return;
+	}
+	if (org.flashNight.arki.unit.Action.Skill.ComboExecution.isBasicAttackContainer(parent)) {
+		if (parent.右行) Mover.move2D(parent, "右", 速度 / 2);
+		else if (parent.左行) Mover.move2D(parent, "左", 速度 / 2);
+		else Mover.move2D(parent, parent.方向, 速度 / 2);
+		if (上下 > 0) Mover.move2D(parent, "上", 速度);
+		else if (上下 < 0) Mover.move2D(parent, "下", 速度);
 		return;
 	}
 	//根据按键改变方向后执行水平移动，但水平移动的距离为速度/2

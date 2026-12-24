@@ -193,6 +193,9 @@ function 攻击时可斜向改变移动方向2(速度, 上下)
 
 function 变招判定(招式名, 招式是否结束)
 {
+	if (_root.路由基础 && _root.路由基础.是否同帧跳转兵器 && _root.路由基础.是否同帧跳转兵器(_parent)) {
+		return;
+	}
 	if (_parent.操控编号 != -1 and _root.控制目标全自动 == false)
 	{
 		if (!_parent.飞行浮空 && _parent.动作B)
