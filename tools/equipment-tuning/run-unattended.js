@@ -27,6 +27,7 @@ const HANDOFF_MARKER = "[BootstrapAS] event=handoff";
 const TITLE_FRAME_MARKER = "[LaunchFlow] bootstrap_reveal_ready: Flash reveal cleared";
 const REVEAL_WATCHDOG_MARKER = "[LaunchFlow] Flash reveal watchdog fired";
 const AGENT_ENTER_COMMAND = "#func:_root.agentEnterResolvedSave()";
+const origin = require("./preview-origin");
 const { createCursor } = require("./log-cursor");
 const CLONE_BASELINE_STABLE_MS = 1000;
 const CLONE_BASELINE_TIMEOUT_MS = 10000;
@@ -1231,40 +1232,39 @@ function parseStartupArchiveReceipt(record, slot, targetPath) {
   };
 }
 
-function isEquipmentTuningBusinessRecord(record) {
-  const line = record && typeof record.line === "string" ? record.line : "";
-  if (/event=equipment_tuning_(?:preview|commit|reconcile)_settled(?:\s|$)/.test(line)) {
-    return true;
-  }
-  const marker = "[WebDebug] ";
-  const index = line.indexOf(marker);
-  if (index < 0) return false;
-  let message;
-  try {
-    message = JSON.parse(line.slice(index + marker.length).trim());
-  } catch (_error) {
-    return line.includes("equipment_tuning");
-  }
-  return message && message.scope === "equipment_tuning"
-    && /^(?:candidate_hit|preview_|commit_|inventory_refresh_|reconcile_)/.test(
-      String(message.event || "")
-    );
+function readInitialization(report, snapshot) {
+  const records = freshLogRecords(report.openLogWatermark, snapshot);
+  return origin.initialization(records, report.snapshotGate.evidence);
 }
 
 function establishInteractionLogWatermark(snapshotLineNumber, snapshot, report) {
-  const records = report
-    ? freshLogRecords(report.openLogWatermark, snapshot).filter(r => r.lineNumber > snapshotLineNumber)
-    : freshLogRecords({ total: snapshotLineNumber }, snapshot);
-  const premature = records.find(isEquipmentTuningBusinessRecord);
-  if (premature) {
-    fail(
-      "business_action_before_verifier",
-      "interaction_watermark",
-      "equipment-tuning business input occurred before the verifier interaction watermark",
-      { lineNumber: premature.lineNumber }
-    );
+  if (snapshot.after) {
+    const gate = report.savePreparation.gateBaseline;
+    const init = readInitialization(report, snapshot);
+    if (!init || snapshotLineNumber !== report.snapshotGate.evidence.tuningSnapshot.lineNumber
+        || JSON.stringify(init) !== JSON.stringify(gate.initialization)
+        || gate.postCaptureLogWatermark.total < snapshotLineNumber) {
+      fail("initialization_mismatch", "interaction_watermark", "opener preview evidence changed");
+    }
+    return { ...logWatermark(snapshot), initialization: init };
+  }
+  // Legacy synthetic checks have no origin evidence. No business record is
+  // admissible in this representation.
+  const records = freshLogRecords({ total: snapshotLineNumber }, snapshot);
+  if (records.some(record => /equipment_tuning_(?:preview|commit|reconcile)|\[WebDebug\].*equipment_tuning|equipmentTuning(?:Preview|Commit)/.test(record.line))) {
+    fail("business_action_before_verifier", "interaction_watermark", "unexpected business event");
   }
   return logWatermark(snapshot);
+}
+
+async function waitForInitialization(cursor, report, timeoutMs, pollMs) {
+  const deadline = Date.now() + timeoutMs;
+  do {
+    const snapshot = cursor.poll();
+    if (readInitialization(report, snapshot)) return;
+    await sleep(pollMs);
+  } while (Date.now() < deadline);
+  fail("initialization_incomplete", "snapshot_gate", "initial preview has not settled");
 }
 
 function completeCloneGateBaseline(root, report, baseline, snapshot) {
@@ -1305,17 +1305,9 @@ function completeCloneGateBaseline(root, report, baseline, snapshot) {
     );
   }
   const records = freshLogRecords(report.startLogWatermark, snapshot);
-  const postSnapshotBusiness = records.find((record) => (
-    record.lineNumber > tuningSnapshot.lineNumber
-      && isEquipmentTuningBusinessRecord(record)
-  ));
-  if (postSnapshotBusiness) {
-    fail(
-      "business_action_before_clone_baseline",
-      "clone_baseline",
-      "equipment-tuning business input occurred before the opener baseline closed",
-      { lineNumber: postSnapshotBusiness.lineNumber }
-    );
+  baseline.initialization = readInitialization(report, snapshot);
+  if (!baseline.initialization) {
+    fail("initialization_incomplete", "clone_baseline", "missing initial preview evidence");
   }
   const targetPath = cloneBaselineTarget(root, report.savePreparation);
   const archiveReceipt = records
@@ -2456,6 +2448,7 @@ async function runUnattended(args) {
       pid: snapshotIdentity.pid,
       coreSha256: snapshotIdentity.coreSha256,
     });
+    await waitForInitialization(cursor, report, args.panelTimeoutMs, args.pollMs);
     let cloneBaseline = await captureStableCloneBaseline(
       root,
       report.savePreparation
@@ -2566,6 +2559,7 @@ module.exports = {
   assertSafeArgs,
   assertTargetSlotNotInUse,
   captureStableCloneBaseline,
+  completeCloneGateBaseline,
   cloneSemanticSha256,
   discoverPort,
   ensureLauncherPort,

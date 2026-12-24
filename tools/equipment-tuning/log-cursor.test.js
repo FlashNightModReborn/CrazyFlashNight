@@ -125,7 +125,7 @@ for (const rotate of [true, false]) {
     append("archive\n");
     const last = cursor.poll();
     assert.equal(last.after(start)[1].lineNumber, 4);
-    assert.throws(() => cursor.assertRuntime({ ...runtime, startTicks: "1" }), /runtime_changed/);
+    assert.throws(() => cursor.assertRuntime({ ...runtime, startTicks: "638999999999999998" }), /runtime_changed/);
     const seal = cursor.finish(true);
     assert.equal(seal.sha256, crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"));
     assert.throws(() => cursor.poll(), /closed/);

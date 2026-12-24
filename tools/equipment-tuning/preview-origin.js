@@ -1,0 +1,228 @@
+"use strict";
+
+// Live format: AuthorityLogFormatter.TryFormatEquipmentTuningDebug retains
+// references, not arbitrary JSON fields. Match the extra intent by recomputing
+// the whole tuple, never by accepting "event=other" or absence of a click.
+const { createHash } = require("crypto");
+const REF = /^sha256_[a-f0-9]{24}$/;
+const ID = /^[a-zA-Z0-9_.-]{1,96}$/;
+const AUTO = "snapshot_initialization";
+const USER = "user_selection";
+const FLASH = "[EquipmentTuningTask] -> Flash: ";
+
+function ref(value) {
+  return "sha256_" + createHash("sha256").update(value).digest("hex").slice(0, 24);
+}
+
+function check(ok, reason, item) {
+  if (ok) return;
+  const code = "tuning_origin_" + reason;
+  throw Object.assign(new Error(code), {
+    code, phase: "preview_origin", details: { lineNumber: item && item.lineNumber },
+  });
+}
+
+function fields(body, record) {
+  const data = Object.create(null);
+  for (const m of body.matchAll(/(?:^|\s)(\w+)=([^\s]+)/g)) {
+    check(!(m[1] in data), "duplicate_field", record);
+    data[m[1]] = decodeURIComponent(m[2]);
+  }
+  return data;
+}
+
+function parse(record) {
+  const body = record.line.replace(/^\d{2}:\d{2}:\d{2}\.\d{3}\s+/, "");
+  if (body.startsWith("[WebDebug] ")) {
+    if (!body.includes("equipment_tuning")) return null;
+    const data = fields(body, record);
+    check(data.scope === "equipment_tuning" && data.payload === "redacted"
+      && data.event && !data.envelope, "invalid_web", record);
+    const proof = data.event === "other" && data.cmd === "equipmentTuningPreview";
+    return { kind: proof ? "origin" : data.event, data, lineNumber: record.lineNumber };
+  }
+  if (body.startsWith(FLASH)) {
+    const data = JSON.parse(body.slice(FLASH.length));
+    if (data.action === "equipmentTuningTooltip") return null;
+    return { kind: data.action, data, lineNumber: record.lineNumber };
+  }
+  if (/^event=equipment_tuning_(panel_bound|snapshot_confirmed|preview_settled|commit_settled|reconcile\w*)\b/.test(body)) {
+    const data = fields(body, record);
+    return { kind: data.event.slice("equipment_tuning_".length), data, lineNumber: record.lineNumber };
+  }
+  if (/^event=inventory_(?:write|refresh|mutation|reconcile)|^event=authority_flash_call_bound .*?\bdomain=inventory\b.*?\bcmd=(?:move|swap|merge|autoTransfer|discard|sortAndMerge|use|equip|unequip)\b/.test(body)) {
+    return { kind: "inventory_write", lineNumber: record.lineNumber };
+  }
+  return null;
+}
+
+function sameSource(left, right) {
+  return left && right && left.sourceKind === "inventory"
+    && left.sourceKind === right.sourceKind && left.containerId === right.containerId
+    && left.slot === right.slot && Number.isInteger(left.slot) && left.slot >= 0
+    && REF.test(left.expectedLeaseRef) && left.expectedLeaseRef === right.expectedLeaseRef;
+}
+
+function proof(item, snapshot, origin, phase, call, operation, intent) {
+  const expected = ref(JSON.stringify(["tuning.origin.v1", phase, origin,
+    snapshot.panelInstanceId, snapshot.viewSessionId, snapshot.callId,
+    call, operation, intent, true]));
+  check(item.kind === "origin" && item.data.callId === call
+    && item.data.sourceKeyRef === snapshot.sourceKeyRef
+    && item.data.intentKeyRef === expected, "invalid_" + phase, item);
+}
+
+function isSession(data, snapshot) {
+  return data.panelInstanceId === snapshot.panelInstanceId
+    && data.viewSessionId === snapshot.viewSessionId;
+}
+
+// Allow only a prefix while waiting. A missing event in the middle, a replay
+// or any event outside the exact sequence is never fixed by polling longer.
+function prefix(events, kinds) {
+  for (const [i, item] of events.entries()) {
+    check(item.kind === kinds[i], "unexpected_" + (kinds[i] || "extra_event"), item);
+  }
+  return events.length === kinds.length;
+}
+
+function readPreview(events, snapshot, origin, allowCommit) {
+  const automatic = origin === AUTO;
+  const kinds = [
+    automatic || events[0]?.kind === "origin" ? "origin" : "candidate_hit",
+    "origin", "preview_issued", "equipmentTuningPreview",
+    "preview_settled", "origin", "preview_adopted",
+  ];
+  // StampAndPost precedes the Host log. Either acknowledgement may reach disk
+  // first; both must follow the request and precede an independent commit.
+  if (events[4]?.kind === "origin") kinds.splice(4, 3, "origin", "preview_adopted", "preview_settled");
+  if (allowCommit) kinds.push("origin", "commit_issued", "equipmentTuningCommit",
+    "commit_settled", "origin", "commit_adopted", "inventory_refresh_settled");
+  const complete = prefix(events, kinds);
+  if (events.length < 4) return null;
+  const [selection, issueProof, issued, request] = events;
+  const req = request.data;
+  const call = req.requestCallId;
+  const operation = req.operation;
+  const enhance = operation === "enhance";
+  check(isSession(req, snapshot) && ID.test(call || "") && call !== snapshot.callId
+    && call !== snapshot.initialCallId && Number.isSafeInteger(req.callId) && req.callId > 0
+    && req.callId !== snapshot.flashCallId && req.writeEpoch === snapshot.writeEpoch
+    && sameSource(req.source, snapshot.source), "request_mismatch", request);
+  let intent;
+  if (enhance) {
+    check(Number.isInteger(req.targetLevel) && req.targetLevel >= 1 && req.targetLevel <= 13
+      && req.candidateKey == null && !allowCommit, "invalid_enhancement", request);
+    intent = "enhance|" + req.targetLevel;
+    proof(selection, snapshot, origin, "scheduled", snapshot.callId, operation, intent);
+  } else {
+    check(!automatic && /^(install_tier|install_mod|replace_mod|detach_mod)$/.test(operation)
+      && selection.kind === "candidate_hit" && typeof req.candidateKey === "string"
+      && req.candidateKey.length > 0 && req.candidateKey.length <= 128, "candidate_required", selection);
+    intent = operation + "|" + req.candidateKey + "|" + (req.replaceCandidateKey || "");
+    check(selection.data.sourceKeyRef === snapshot.sourceKeyRef
+      && selection.data.intentKeyRef === ref(intent), "candidate_mismatch", selection);
+  }
+  proof(issueProof, snapshot, origin, "preview_issued", call, operation, intent);
+  function matching(item, tokenPresent) {
+    check(item.data.callId === call && item.data.sourceKeyRef === snapshot.sourceKeyRef
+      && item.data.intentKeyRef === ref(intent) && item.data.tokenPresent === String(tokenPresent),
+    "web_tuple", item);
+  }
+  matching(issued, false);
+  if (events.length < 7) return null;
+  const settled = events[kinds.indexOf("preview_settled")];
+  const adopted = events[kinds.indexOf("preview_adopted")];
+  proof(events[kinds.indexOf("preview_adopted") - 1], snapshot, origin,
+    "preview_adopted", call, operation, intent);
+  matching(adopted, true);
+  const host = settled.data;
+  check(isSession(host, snapshot) && host.webCallId === call && host.requestCallId === call
+    && host.flashCallId === String(req.callId) && REF.test(host.tokenRef)
+    && host.sourceKeyRef === snapshot.sourceKeyRef && host.intentKeyRef === ref(intent)
+    && host.operation === operation && host.candidateKey === (enhance ? "-" : req.candidateKey)
+    && host.outcome === "success" && host.remainingPending === "0", "settled_mismatch", settled);
+  if (!automatic && snapshot.initialTokenRef) {
+    check(snapshot.initialTokenRef !== host.tokenRef && snapshot.initialFlashId !== req.callId,
+      "replayed_preview", settled);
+  }
+  if (allowCommit && events.length >= 9) {
+    const commit = events[8].data.callId;
+    check(ID.test(commit || "") && ![call, snapshot.callId, snapshot.initialCallId].includes(commit),
+      "commit_call", events[8]);
+    proof(events[7], snapshot, USER, "commit_issued", commit, operation, intent);
+    if (events.length >= 12) proof(events[11], snapshot, USER, "commit_adopted", commit, operation, intent);
+  }
+  if (!complete) return null;
+  return {
+    origin, operation, webCallId: call, flashCallId: req.callId, tokenRef: host.tokenRef,
+    panelInstanceId: host.panelInstanceId, viewSessionId: host.viewSessionId,
+    sourceKey: host.sourceKeyRef, candidateKey: enhance ? "" : host.candidateKey,
+    intentKey: host.intentKeyRef, snapshotCallId: snapshot.callId,
+    lines: events.map(item => item.lineNumber),
+    hostSettledLine: settled.lineNumber, adoptedLine: adopted.lineNumber,
+  };
+}
+
+function initialization(records, gate) {
+  const events = records.map(parse).filter(Boolean);
+  const [bound, request, confirmed, first] = events;
+  check(bound?.kind === "panel_bound" && bound.lineNumber === gate.activeWorkbench.lineNumber
+    && request?.kind === "equipmentTuningSnapshot" && !request.data.reconcileAfterCallId
+    && confirmed?.kind === "snapshot_confirmed", "first_snapshot", bound);
+  const snap = gate.tuningSnapshot;
+  const req = request.data;
+  check(confirmed.lineNumber === snap.lineNumber && isSession(confirmed.data, snap)
+    && bound.data.panelInstanceId === snap.panelInstanceId && isSession(req, snap)
+    && req.requestCallId === snap.callId && ID.test(snap.callId || "")
+    && Number.isSafeInteger(req.callId) && req.callId > 0
+    && confirmed.data.callId === snap.callId && confirmed.data.stateRef === snap.stateRef
+    && confirmed.data.writeEpoch === String(snap.writeEpoch) && req.writeEpoch === snap.writeEpoch
+    && REF.test(snap.sourceKeyRef) && confirmed.data.sourceKeyRef === snap.sourceKeyRef
+    && sameSource(req.source, req.source), "snapshot_mismatch", confirmed);
+  const snapshot = {
+    panelInstanceId: snap.panelInstanceId, viewSessionId: snap.viewSessionId,
+    callId: snap.callId, flashCallId: req.callId, writeEpoch: snap.writeEpoch,
+    sourceKeyRef: snap.sourceKeyRef, source: req.source,
+  };
+  if (!first) return null;
+  check(first.kind === "origin", "preexisting_business", first);
+  if (first.data.intentKeyRef === ref(JSON.stringify(["tuning.origin.v1", "idle", AUTO,
+    snap.panelInstanceId, snap.viewSessionId, snap.callId, snap.callId, "enhance", "", true]))) {
+    proof(first, snapshot, AUTO, "idle", snap.callId, "enhance", "");
+    check(events.length === 4, "business_after_idle", events[4]);
+    return { snapshot, preview: null };
+  }
+  const preview = readPreview(events.slice(3), snapshot, AUTO, false);
+  if (!preview) return null;
+  snapshot.initialCallId = preview.webCallId;
+  snapshot.initialFlashId = preview.flashCallId;
+  snapshot.initialTokenRef = preview.tokenRef;
+  return { snapshot, preview };
+}
+
+function manual(records, anchor, commit) {
+  const floor = anchor.watermark;
+  check(floor?.generation && anchor.initialization?.snapshot, "interaction_missing");
+  let line = floor.total;
+  let offset = floor.byteOffset;
+  const events = [];
+  for (const record of records) {
+    check(record.generation === floor.generation && record.lineNumber === ++line
+      && record.byteStart === offset && record.byteEnd > offset, "discontinuous", record);
+    offset = record.byteEnd;
+    const item = parse(record);
+    if (item) events.push(item);
+  }
+  if (!commit && events.some(e => /commit|inventory|reconcile/i.test(e.kind))) {
+    throw Object.assign(new Error("business_write_observed"), {
+      code: "business_write_observed", phase: "preview",
+    });
+  }
+  const preview = readPreview(events, anchor.initialization.snapshot, USER, commit);
+  if (!preview) return { ok: false, code: "manual_preview_incomplete" };
+  const originLines = new Set(events.filter(e => e.kind === "origin").map(e => e.lineNumber));
+  return { ok: true, preview, originLines };
+}
+
+module.exports = { initialization, manual };

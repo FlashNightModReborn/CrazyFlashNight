@@ -1,0 +1,226 @@
+"use strict";
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const opener = require("./run-unattended");
+const preview = require("./verify-journey");
+const commit = require("./verify-commit-journey");
+const { createCursor } = require("./log-cursor");
+const { initialization } = require("./preview-origin");
+
+// Mirrors the existing Host redaction surface, including the discarded cmd/event
+// fields. Never use the unredacted Web object as live verifier evidence.
+const ref = s => "sha256_" + crypto.createHash("sha256").update(s).digest("hex").slice(0, 24);
+const source = { sourceKind: "inventory", slot: 7, containerId: "背包", expectedLeaseRef: ref("old") };
+const sourceKey = ref("inventory:背包:7:old");
+const session = { panelInstanceId: "panel.1", viewSessionId: "view.1" };
+const ids = " panelInstanceId=panel.1 viewSessionId=view.1";
+const auto = "snapshot_initialization";
+const user = "user_selection";
+const flash = data => "[EquipmentTuningTask] -> Flash: " + JSON.stringify({
+  task: "cmd", v: 1, writeEpoch: 0, ...session, ...data,
+});
+const opening = [
+  "event=equipment_tuning_panel_bound panelInstanceId=panel.1",
+  flash({ action: "equipmentTuningSnapshot", source, callId: 1, requestCallId: "snap" }),
+  "event=equipment_tuning_snapshot_confirmed callId=snap" + ids + " sourceKeyRef=" + sourceKey
+    + " stateRef=" + ref("state") + " writeEpoch=0",
+];
+
+function diagnostic(event, call, intent, token, key = sourceKey) {
+  return "[WebDebug] scope=equipment_tuning event=" + event
+    + " cmd=" + (event === "other" ? "equipmentTuningPreview" : "other")
+    + " callId=" + call + " sourceKeyRef=" + key + " intentKeyRef=" + ref(intent)
+    + (token == null ? "" : " tokenPresent=" + token)
+    + (event === "commit_adopted" ? " transactionIdPresent=true requiresReconcile=false" : "")
+    + " payload=redacted len=450";
+}
+
+function proof(stage, origin, call, operation, intent, eligible = true) {
+  return diagnostic("other", call, JSON.stringify(["tuning.origin.v1", stage, origin,
+    "panel.1", "view.1", "snap", call, operation, intent, eligible]));
+}
+
+function sequence(origin, tier = false, write = false) {
+  const operation = tier ? "install_tier" : "enhance";
+  const intent = tier ? "install_tier|tier.1|" : "enhance|6";
+  const call = origin === auto ? "initial" : "manual";
+  const token = ref("token." + call);
+  const fid = origin === auto ? 2 : 3;
+  const tuple = ids + " sourceKeyRef=" + sourceKey + " operation=" + operation
+    + " candidateKey=" + (tier ? "tier.1" : "-") + " intentKeyRef=" + ref(intent);
+  const lines = [
+    tier ? diagnostic("candidate_hit", "other", intent, false)
+      : proof("scheduled", origin, "snap", operation, intent),
+    proof("preview_issued", origin, call, operation, intent),
+    diagnostic("preview_issued", call, intent, false),
+    flash({ action: "equipmentTuningPreview", source, callId: fid, requestCallId: call,
+      operation, ...(tier ? { candidateKey: "tier.1" } : { targetLevel: 6 }) }),
+    "event=equipment_tuning_preview_settled webCallId=" + call + " flashCallId=" + fid
+      + " requestCallId=" + call + " tokenRef=" + token + tuple + " outcome=success remainingPending=0",
+    proof("preview_adopted", origin, call, operation, intent),
+    diagnostic("preview_adopted", call, intent, true),
+  ];
+  if (write) lines.push(
+    proof("commit_issued", origin, "save", operation, intent),
+    diagnostic("commit_issued", "save", intent, true),
+    flash({ action: "equipmentTuningCommit", callId: 4, requestCallId: "save",
+      expectedTuningTokenRef: token, writeEpoch: 1 }),
+    "event=equipment_tuning_commit_settled webCallId=save flashCallId=4 requestCallId=save"
+      + " previewWebCallId=" + call + " tokenRef=" + token + tuple
+      + " outcome=success writeEpoch=1 writeState=idle remainingPending=0 stateRef=" + ref("new")
+      + " snapshotPresent=true transactionIdPresent=true",
+    proof("commit_adopted", origin, "save", operation, intent),
+    diagnostic("commit_adopted", "save", intent, true),
+    diagnostic("inventory_refresh_settled", "save", intent, false, ref("inventory:背包:7:new")),
+  );
+  return lines;
+}
+
+function log(lines, mark = { total: 0, byteOffset: 0 }) {
+  let offset = mark.byteOffset;
+  return lines.map((line, i) => {
+    const byteStart = offset;
+    offset += Buffer.byteLength(line) + 2;
+    return { line, lineNumber: mark.total + 1 + i, generation: "gen", byteStart, byteEnd: offset };
+  });
+}
+const gate = opener.selectWorkbenchSnapshotGate(log(opening));
+const initial = sequence(auto);
+const init = lines => initialization(log(opening.concat(lines)), gate);
+const anchor = {
+  ...session, snapshotLineNumber: 3, initialization: init(initial),
+  watermark: { total: 10, byteOffset: 2000, generation: "gen" },
+};
+const fresh = lines => log(lines, anchor.watermark);
+function rejected(fn) {
+  assert.throws(() => {
+    const result = fn();
+    if (!result || result.ok === false) throw new Error("rejected");
+  }, /tuning_origin_|rejected|business_write_observed/);
+}
+
+test("first read-only enhancement, explicit idle state and two acknowledgement orders", () => {
+  assert.equal(anchor.initialization.preview.origin, auto);
+  assert.equal(init([proof("idle", auto, "snap", "enhance", "")]).preview, null);
+  const otherOrder = initial.slice();
+  otherOrder.push(otherOrder.splice(4, 1)[0]);
+  assert.equal(init(otherOrder).preview.webCallId, "initial");
+  for (let i = 0; i < initial.length; i++) rejected(() => init(initial.slice(0, i)));
+});
+
+test("both opener and verifier replay the live log, never using the prompt as a baseline", t => {
+  const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "tuning-gate-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "saves"));
+  fs.mkdirSync(path.join(root, "logs"));
+  const file = path.join(root, "logs", "launcher.log");
+  fs.writeFileSync(file, "");
+  const append = lines => fs.appendFileSync(file, lines.join("\r\n") + "\r\n");
+  const runtime = {
+    pid: 40, httpPort: 9001, verified: true, runtimeMode: "formal_runtime", startTicks: "123456",
+    processPath: path.join(root, "Core.exe"), coreSha256: "a".repeat(64),
+    payloadClosure: "b".repeat(64), buildIdentity: "c".repeat(64),
+  };
+  const cursor = createCursor(root, runtime, opener);
+  const startLogWatermark = cursor.start();
+  append([opener.HANDOFF_MARKER, opener.TITLE_FRAME_MARKER]);
+  const openLogWatermark = cursor.poll().checkpoint();
+  append(opening.concat(initial));
+  const snapshot = cursor.poll();
+  const evidence = opener.selectWorkbenchSnapshotGate(snapshot.after(openLogWatermark));
+  const report = {
+    startLogWatermark, openLogWatermark, snapshotGate: { evidence },
+    runtime: { handoffEvidence: { lineNumber: 1 }, titleFrameEvidence: { lineNumber: 2 } },
+    savePreparation: { targetSlot: opener.DEFAULT_AGENT_SLOT,
+      targetJson: "saves/" + opener.DEFAULT_AGENT_SLOT + ".json",
+      seededTargetSha256: "a", semanticSha256: "b", role: "role", level: 10 },
+  };
+  const close = batch => opener.completeCloneGateBaseline(root, report,
+    { sha256: "a", semanticSha256: "b", role: "role", level: 10 }, batch);
+  const baseline = report.savePreparation.gateBaseline = close(snapshot);
+  const line = evidence.tuningSnapshot.lineNumber;
+  const mark = opener.establishInteractionLogWatermark(line, snapshot, report);
+  assert.deepEqual(mark.initialization, baseline.initialization);
+  assert.equal(commit.validateGateLogHistory(report, { snapshotLineNumber: line },
+    { gateBaseline: baseline }, snapshot).total, mark.total);
+  append([...Array(2400).fill("noise"), ...sequence(user)]);
+  const advanced = cursor.poll();
+  assert.throws(() => close(advanced), /tuning_origin/);
+  assert.throws(() => opener.establishInteractionLogWatermark(line, advanced, report), /tuning_origin/);
+  assert.throws(() => commit.validateGateLogHistory(report, { snapshotLineNumber: line },
+    { gateBaseline: baseline }, advanced), /tuning_origin/);
+  assert.equal(preview.verifyPreviewEvidence(advanced.after(mark), {
+    ...anchor, watermark: mark, initialization: mark.initialization,
+  }).exactTuple.origin, user);
+});
+
+test("unknown, missing, duplicate, cross-session and wrong request evidence fails closed", () => {
+  for (const bad of [sequence("unknown"), sequence(user), sequence(auto, true),
+    initial.concat(initial), initial.concat(initial[6]), initial.slice(1),
+    [initial[0], ...initial], opening.concat(initial), [sequence(user, true)[0], ...initial]]) {
+    rejected(() => init(bad));
+  }
+  for (const [index, from, to] of [
+    [2, "callId=initial", "callId=late"], [3, "panel.1", "panel.2"],
+    [3, "view.1", "old.view"], [3, '"targetLevel":6', '"targetLevel":7'],
+    [3, ref("old"), ref("other")], [4, "webCallId=initial", "webCallId=old"],
+    [4, "flashCallId=2", "flashCallId=90"], [4, "remainingPending=0", "remainingPending=1"],
+    [4, "outcome=success", "outcome=timeout"], [4, "operation=enhance", "operation=install_mod"],
+    [4, sourceKey, ref("other")], [5, sourceKey, ref("other")],
+    [6, ref("enhance|6"), ref("enhance|9")], [6, "tokenPresent=true", "tokenPresent=false"],
+  ]) {
+    const bad = initial.slice();
+    bad[index] = bad[index].replace(from, to);
+    assert.notEqual(bad[index], initial[index]);
+    rejected(() => init(bad));
+  }
+});
+
+test("side effects after initialization invalidate both baseline and preview-only evidence", () => {
+  for (const event of ["commit_issued", "commit_adopted", "inventory_refresh_settled",
+    "inventory_write", "reconcile_issued", "reconcile_adopted", "response_tuple_mismatch"]) {
+    const extra = diagnostic(event, "save", "bad", false);
+    rejected(() => init(initial.concat(extra)));
+    rejected(() => preview.verifyPreviewEvidence(fresh(sequence(user).concat(extra)), anchor));
+  }
+  for (const line of ["event=inventory_write", "event=equipment_tuning_commit_settled",
+    flash({ action: "equipmentTuningCommit" }), "event=equipment_tuning_reconcile_settled"]) {
+    rejected(() => init(initial.concat(line)));
+  }
+});
+
+test("a fresh manual level or tier needs its own origin, intent, token and complete interval", () => {
+  const verify = lines => preview.verifyPreviewEvidence(fresh(lines), anchor);
+  assert.equal(verify(sequence(user)).exactTuple.operation, "enhance");
+  assert.equal(verify(sequence(user, true)).exactTuple.candidateKey, "tier.1");
+  for (const bad of [initial, sequence("unknown"), sequence(user).slice(1),
+    sequence(user, true).slice(1), sequence(user).concat(sequence(user)),
+    sequence(user).map(line => line.replace(ref("token.manual"), ref("token.initial")))]) {
+    rejected(() => verify(bad));
+  }
+  const bad = fresh(sequence(user));
+  bad[2].byteStart++;
+  rejected(() => preview.verifyPreviewEvidence(bad, anchor));
+  const unsafe = sequence(user, true);
+  unsafe[1] = proof("preview_issued", user, "manual", "install_tier", "install_tier|tier.1|", false);
+  rejected(() => verify(unsafe));
+});
+
+test("E2E requires a fresh user preview, separate safe confirmation, transaction and refresh", () => {
+  const verify = lines => commit.verifyCommitEvidence(fresh(lines), anchor);
+  const valid = sequence(user, true, true);
+  assert.equal(verify(valid).exactTuple.stateRef, ref("new"));
+  const quick = valid.slice();
+  quick[7] = proof("commit_issued", user, "save", "install_tier", "install_tier|tier.1|", false);
+  for (const bad of [quick, initial.concat(valid.slice(7)), valid.slice(0, -1),
+    valid.map(line => line.replace("previewWebCallId=manual", "previewWebCallId=initial")),
+    valid.map(line => line.replace("transactionIdPresent=true", "transactionIdPresent=false")),
+    valid.map(line => line.replace(ref("token.manual"), ref("token.initial")))]) {
+    rejected(() => verify(bad));
+  }
+});

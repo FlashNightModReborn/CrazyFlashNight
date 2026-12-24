@@ -11,6 +11,7 @@ const {
   verifyRuntimeIdentity,
 } = require("../lib/runtime-process-identity");
 const opener = require("./run-unattended");
+const origin = require("./preview-origin");
 const previewGate = require("./verify-journey");
 
 const root = path.resolve(__dirname, "../..");
@@ -1165,6 +1166,14 @@ function verifyRedactedCommitEvidence(events, anchor) {
 }
 
 function verifyCommitEvidence(records, anchor) {
+  const checked = origin.manual(records, anchor, true);
+  if (!checked.ok) return checked;
+  const result = verifyTransaction(records.filter(r => !checked.originLines.has(r.lineNumber)), anchor);
+  if (result.ok) result.previewOrigin = checked.preview;
+  return result;
+}
+
+function verifyTransaction(records, anchor) {
   const events = [];
   for (const record of records) {
     const parsed = parseWeb(record) || parseHostPreviewRequest(record)
@@ -1904,6 +1913,7 @@ async function runJourney(args) {
     );
     assertCloneMatchesBaseline(baseline, "interaction_watermark_clone_guard");
     cursor.advance(interactionWatermark);
+    anchor.initialization = interactionWatermark.initialization;
     anchor.watermark = interactionWatermark;
     receipt.opener.interactionLogWatermark = interactionWatermark;
     process.stderr.write(JSON.stringify({
@@ -2155,7 +2165,7 @@ function deepCopy(value) {
 function expectNegative(name, mutate, expectedCode, counters) {
   const records = fixtureRecords();
   mutate(records);
-  const result = verifyCommitEvidence(records, fixtureAnchor());
+  const result = verifyTransaction(records, fixtureAnchor());
   if (result.ok || result.code !== expectedCode) {
     throw new Error(name + " expected " + expectedCode + " but got " + JSON.stringify(result));
   }
@@ -2165,7 +2175,7 @@ function expectNegative(name, mutate, expectedCode, counters) {
 function expectRedactedNegative(name, mutate, expectedCode, counters) {
   const records = fixtureRedactedRecords();
   mutate(records);
-  const result = verifyCommitEvidence(records, fixtureAnchor());
+  const result = verifyTransaction(records, fixtureAnchor());
   if (result.ok || result.code !== expectedCode) {
     throw new Error(name + " expected " + expectedCode + " but got " + JSON.stringify(result));
   }
@@ -2307,13 +2317,13 @@ function expectCloneContractNegative(name, mutate, counters) {
 function runOfflineChecks() {
   const counters = { positive: 0, negative: 0 };
   [fixtureRecords(), fixtureRecords(384)].forEach((records) => {
-    const result = verifyCommitEvidence(records, fixtureAnchor());
+    const result = verifyTransaction(records, fixtureAnchor());
     if (!result.ok || result.exactTuple.stateRef !== "sha256_bbbbbbbbbbbbbbbbbbbbbbbb") {
       throw new Error("positive commit fixture failed: " + JSON.stringify(result));
     }
     counters.positive += 1;
   });
-  const redactedResult = verifyCommitEvidence(
+  const redactedResult = verifyTransaction(
     fixtureRedactedRecords(), fixtureAnchor()
   );
   if (!redactedResult.ok
@@ -2840,6 +2850,7 @@ module.exports = {
   parseWeb,
   runOfflineChecks,
   validateClonePreparationContract,
+  validateGateLogHistory,
   verifyCommitEvidence,
   verifyPersistedClone,
   parseReloadEvidence,
