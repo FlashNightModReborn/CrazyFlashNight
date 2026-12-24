@@ -107,7 +107,7 @@ const TOOLS = [
         view: { type: 'string', description: 'Optional sub-view (e.g. tuning, build).' },
         profile: { type: 'string' },
         shopId: { type: 'string' },
-        closeCurrentFirst: { type: 'boolean' },
+        closeCurrentFirst: { type: 'boolean', description: 'Set true to close the current panel before opening another. To leave stage-select for another supported panel, close it first or set this flag. Otherwise the request returns stage_select_close_required.' },
         reopenIfOpen: { type: 'boolean' },
         timeoutMs: { type: 'number' }
       }

@@ -99,11 +99,13 @@ namespace CF7Launcher.AgentHarness
                 };
             }
 
-            if (!string.IsNullOrEmpty(_panelHost?.ActivePanelName) && options?.Value<bool?>("closeCurrentFirst") == true)
+            string source = _panelHost?.ActivePanelName;
+            if (!string.IsNullOrEmpty(source) && options?.Value<bool?>("closeCurrentFirst") == true)
             {
                 JObject closed = await CloseAsync(new JObject { ["timeoutMs"] = 4000 }, ct);
                 if (closed.Value<bool?>("success") != true)
                     return closed;
+                source = null;
             }
 
             await RunOnUiAsync(() => { _form.EnsureNonActivatingBackgroundVisible(); return true; }, ct);
@@ -112,6 +114,21 @@ namespace CF7Launcher.AgentHarness
             long sinceSeq = _events.CurrentEventSeq;
             bool dispatched = false;
             string dispatchError = null;
+
+            // A door owns AS2 state until its close callback. A tool navigation can
+            // replace the WebView without delivering that callback. Keep the page
+            // intact unless the caller requests the ordinary close first.
+            bool CanDispatch()
+            {
+                if (!RequiresStageSelectClose(source, _panelHost?.ActivePanelName, panel))
+                    return true;
+                dispatchError = "stage_select_close_required";
+                return false;
+            }
+            Task<bool> DispatchOnUiAsync(Func<bool> send) =>
+                RunOnUiAsync(() => CanDispatch() && send(), ct);
+            Task<bool> DispatchCommandOnUiAsync(string command) =>
+                DispatchOnUiAsync(() => { _commandRouter.Dispatch(command); return true; });
 
             switch (panel)
             {
@@ -124,55 +141,55 @@ namespace CF7Launcher.AgentHarness
                 case "intelligence":
                 case "meridians":
                 case "settings_camera_preview":
-                    dispatched = await RunOnUiAsync(() => _commandRouter.TryOpenAgentPanel(panel), ct);
+                    dispatched = await DispatchOnUiAsync(() => _commandRouter.TryOpenAgentPanel(panel));
                     break;
                 case "kshop":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("SHOP"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("SHOP");
                     break;
                 case "skills":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("SKILLS"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("SKILLS");
                     break;
                 case "tablet":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("TABLET"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("TABLET");
                     break;
                 case "warehouse":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("WAREHOUSE"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("WAREHOUSE");
                     break;
                 case "asset-workbench":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("ASSET_WORKBENCH"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("ASSET_WORKBENCH");
                     break;
                 case "map-workbench":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("MAP_WORKBENCH"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("MAP_WORKBENCH");
                     break;
                 case "lockbox":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("LOCKBOX_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("LOCKBOX_TEST");
                     break;
                 case "pinalign":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("PINALIGN_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("PINALIGN_TEST");
                     break;
                 case "gobang":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("GOBANG_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("GOBANG_TEST");
                     break;
                 case "blackmarket":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("BLACKMARKET_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("BLACKMARKET_TEST");
                     break;
                 case "warlord-test":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("WARLORD_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("WARLORD_TEST");
                     break;
                 case "stage-select-test":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("STAGE_SELECT_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("STAGE_SELECT_TEST");
                     break;
                 case "dressup":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("DRESSUP_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("DRESSUP_TEST");
                     break;
                 case "arena-test":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("ARENA_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("ARENA_TEST");
                     break;
                 case "cutscene-test":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("CUTSCENE_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("CUTSCENE_TEST");
                     break;
                 case "lut-lab":
-                    dispatched = await RunOnUiAsync(() => { _commandRouter.Dispatch("LUT_LAB_TEST"); return true; }, ct);
+                    dispatched = await DispatchCommandOnUiAsync("LUT_LAB_TEST");
                     break;
                 case "settings":
                 case "workbench":
@@ -203,6 +220,8 @@ namespace CF7Launcher.AgentHarness
                                 if (options[k] != null) as2Args[k] = options[k].DeepClone();
                             }
                         }
+                        if (!await RunOnUiAsync(CanDispatch, ct))
+                            break;
                         JObject as2Resp = await _sendAs2Cmd(as2Args, timeoutMs);
                         dispatched = as2Resp.Value<bool?>("ok") == true;
                         dispatchError = as2Resp.Value<string>("error");
@@ -274,9 +293,11 @@ namespace CF7Launcher.AgentHarness
                     {
                         await Task.Delay(250, ct);
                         sinceSeq = _events.CurrentEventSeq;
-                        bool retried = await RunOnUiAsync(() => _commandRouter.TryOpenAgentPanel(panel), ct);
+                        bool retried = await DispatchOnUiAsync(() => _commandRouter.TryOpenAgentPanel(panel));
                         if (retried)
                             continue;
+                        if (dispatchError != null)
+                            return new JObject { ["success"] = false, ["error"] = dispatchError, ["panel"] = panel };
                     }
                     return new JObject
                     {
@@ -325,16 +346,23 @@ namespace CF7Launcher.AgentHarness
             if (string.IsNullOrEmpty(priorPanel))
                 return new JObject { ["success"] = true, ["alreadyClosed"] = true };
 
-            await RunOnUiAsync(() => { _form.EnsureNonActivatingBackgroundVisible(); return true; }, ct);
-
             long sinceSeq = _events.CurrentEventSeq;
-            await RunOnUiAsync(() =>
+            TaskCompletionSource<bool> directClose = null;
+            bool admitted = await RunOnUiAsync(() =>
             {
+                _form.EnsureNonActivatingBackgroundVisible();
+                // A delayed request must never target a replacement (including
+                // a second instance of the same panel).
+                if (_panelHost.ActivePanelName != priorPanel
+                    || _panelHost.ActivePanelInstanceId != priorInstance) return false;
                 if (!force && _panelHost.PostEscapeForHarness())
                     return true;
-                _panelHost.ClosePanel();
-                return true;
+                directClose = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                return _panelHost.TryCloseHostPanelExact(priorPanel, priorInstance,
+                    closed => directClose.TrySetResult(closed));
             }, ct);
+            if (!admitted)
+                return new JObject { ["success"] = false, ["error"] = "panel_close_rejected" };
 
             var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
             while (DateTime.UtcNow < deadline && !ct.IsCancellationRequested)
@@ -342,7 +370,12 @@ namespace CF7Launcher.AgentHarness
                 bool panelCleared = string.IsNullOrEmpty(_panelHost?.ActivePanelName);
                 bool tuningCleared = _equipmentTuningTask == null || !_equipmentTuningTask.HasBoundPanel;
                 bool buildCleared = _characterBuildTask == null || !_characterBuildTask.HasBoundPanel;
-                if (panelCleared && tuningCleared && buildCleared)
+                // PanelChanged can arrive before the exact transaction completes.
+                // A missing panel alone cannot prove its cleanup succeeded.
+                bool closeCompleted = directClose == null || directClose.Task.IsCompleted;
+                if (closeCompleted && directClose != null && !directClose.Task.Result)
+                    return new JObject { ["success"] = false, ["error"] = "panel_close_failed" };
+                if (panelCleared && tuningCleared && buildCleared && closeCompleted)
                 {
                     return new JObject
                     {
@@ -362,11 +395,15 @@ namespace CF7Launcher.AgentHarness
 
             return new JObject
             {
-                ["success"] = string.IsNullOrEmpty(_panelHost?.ActivePanelName),
-                ["error"] = string.IsNullOrEmpty(_panelHost?.ActivePanelName) ? "" : "panel_close_timeout",
+                ["success"] = false,
+                ["error"] = "panel_close_timeout",
                 ["activePanel"] = _panelHost?.ActivePanelName ?? ""
             };
         }
+
+        internal static bool RequiresStageSelectClose(string source, string current, string target) =>
+            (source == "stage-select" || current == "stage-select")
+            && NormalizeExpectedPanelName(target) != "stage-select";
 
         private static string NormalizeExpectedPanelName(string panel)
         {

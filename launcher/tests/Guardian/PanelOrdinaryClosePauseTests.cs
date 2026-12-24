@@ -23,6 +23,192 @@ namespace CF7Launcher.Tests.Guardian
                 "intelligence" }) yield return new object[] { panel };
         }
 
+        [Theory]
+        [MemberData(nameof(OrdinaryPanels))]
+        public void ForcedHostCloseReleasesOnceBeforeDetaching(string panel)
+        {
+            using var h = new Harness();
+            h.Open(panel);
+            int atDetach = -1;
+            h.Host.PanelChanged += (next, _) => {
+                if (next == null) atDetach = h.Commands.Count(c => c == "webPanelUnpause");
+            };
+            h.Host.ClosePanel();
+            h.Host.ClosePanel();
+            Assert.Empty(h.Commands);
+            h.Pump();
+            Assert.Equal(1, atDetach);
+            Assert.Equal(panel == "stage-select"
+                ? new[] { "stageSelectPanelClose", "webPanelUnpause" }
+                : new[] { "webPanelUnpause" }, h.Commands);
+            Assert.True(h.Host.GameOwnsInput);
+        }
+
+        [Theory]
+        [InlineData("loot")]
+        [InlineData("workbench")]
+        [InlineData("kshop")]
+        [InlineData("npcshop")]
+        [InlineData("crafting")]
+        [InlineData("book-comic")]
+        [InlineData("equipment-tuning")]
+        [InlineData("unknown-panel")]
+        public void ForcedCloseDoesNotAssumeBusinessOwnedOrUnknownPause(string panel)
+        {
+            using var h = new Harness();
+            h.Open(panel);
+            h.Host.ClosePanel();
+            h.Pump();
+            Assert.Empty(h.Commands);
+        }
+
+        [Fact]
+        public void ForcedCloseCannotReleaseAQueuedReplacement()
+        {
+            using var h = new Harness();
+            string first = h.Open("bookshelf");
+            h.Host.ClosePanel();
+            h.Host.OpenPanel("bookshelf", "{}");
+            h.Pump();
+            Assert.NotEqual(first, h.Host.ActivePanelInstanceId);
+            Assert.Equal("bookshelf", h.Host.ActivePanelName);
+            Assert.Empty(h.Commands);
+        }
+
+        [Fact]
+        public void DelayedHostRequestCannotCloseANewerInstanceOfTheSamePanel()
+        {
+            using var h = new Harness();
+            string old = h.Open("tasks");
+            string current = h.Open("tasks");
+            Assert.NotEqual(old, current);
+            Assert.False(h.Host.TryCloseHostPanelExact("tasks", old, null));
+            h.Pump();
+            Assert.Equal(current, h.Host.ActivePanelInstanceId);
+            Assert.Empty(h.Commands);
+        }
+
+        [Fact]
+        public void ForcedCloseTransfersPauseToReturnPanel()
+        {
+            using var h = new Harness();
+            h.Open("stage-select");
+            Assert.True(h.Host.TryOpenPanel("arena", "{}", "stage-select", "{}"));
+            h.Pump();
+            h.Host.ClosePanel();
+            h.Pump();
+            Assert.Equal("stage-select", h.Host.ActivePanelName);
+            Assert.Empty(h.Commands);
+            h.Host.ClosePanel();
+            h.Pump();
+            Assert.Equal(new[] { "stageSelectPanelClose", "webPanelUnpause" }, h.Commands);
+        }
+
+        [Fact]
+        public void ReentrantOpenDuringForcedCloseInheritsThePause()
+        {
+            using var h = new Harness();
+            h.Open("cutscene-test");
+            h.Host.SetBeforeDoCloseForTests(() => h.Host.OpenPanel("tasks", "{}"));
+            h.Host.ClosePanel();
+            h.Pump();
+            Assert.Equal("tasks", h.Host.ActivePanelName);
+            Assert.Empty(h.Commands);
+        }
+
+        [Fact]
+        public void FailedForcedReleaseDoesNotReportSuccessOrReturnInput()
+        {
+            using var h = new Harness();
+            string instance = h.Open("bookshelf");
+            bool? result = null;
+            h.Host.ReleaseClosePauseForTests = () => false;
+            Assert.True(h.Host.TryCloseHostPanelExact("bookshelf", instance, ok => result = ok));
+            h.Pump();
+            Assert.False(result);
+            Assert.Equal("CleanupFailed", h.Host.LastCloseOutcome.Outcome);
+            Assert.False(h.Host.GameOwnsInput);
+        }
+
+        [Fact]
+        public void ExactVisualOnlyCloseDoesNotAssumeTheGenericPause()
+        {
+            using var h = new Harness();
+            string instance = h.Open("tasks");
+            Assert.True(h.Host.TryClosePanelExact("tasks", instance, null));
+            h.Pump();
+            Assert.Empty(h.Commands);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void StageSelectGateClosesOnceBeforeResume(bool direct)
+        {
+            using var h = new Harness();
+            var id = h.Open("stage-select");
+            if (direct)
+                Assert.True(h.Host.TryCloseHostPanelExact("stage-select", id, null));
+            else
+                h.Close("stage-select", id);
+            // An overlapping request for this same instance must not send a second notification.
+            h.Host.ClosePanel();
+            Assert.Empty(h.Commands);
+            h.Pump();
+            Assert.Equal(new[] { "stageSelectPanelClose", "webPanelUnpause" }, h.Commands);
+            Assert.True(h.Host.GameOwnsInput);
+        }
+
+        [Fact]
+        public void StageSelectGateIsNotClearedForAReplacementOrAVisualRetirement()
+        {
+            using var h = new Harness();
+            string old = h.Open("stage-select");
+            Assert.True(h.Host.TryCloseHostPanelExact("stage-select", old, null));
+            h.Host.OpenPanel("stage-select", "{}");
+            h.Pump();
+            string current = h.Host.ActivePanelInstanceId;
+            Assert.NotEqual(old, current);
+            Assert.False(h.Host.TryCloseHostPanelExact("stage-select", old, null));
+            Assert.Empty(h.Commands);
+            Assert.True(h.Host.TryClosePanelExact("stage-select", current, null));
+            h.Pump();
+            Assert.Empty(h.Commands);
+        }
+
+        [Fact]
+        public void StageSelectGateDeliveryFailureDoesNotReportCompletion()
+        {
+            using var h = new Harness();
+            string id = h.Open("stage-select");
+            h.Overlay.GameCommandSenderForTests = command => {
+                h.Commands.Add(command);
+                return command != "stageSelectPanelClose";
+            };
+            bool? closed = null;
+            Assert.True(h.Host.TryCloseHostPanelExact("stage-select", id, ok => closed = ok));
+            h.Pump();
+            Assert.Equal(new[] { "stageSelectPanelClose", "webPanelUnpause" }, h.Commands);
+            Assert.False(closed);
+            Assert.False(h.Host.GameOwnsInput);
+        }
+
+        [Fact]
+        public void StageSelectGateNotificationMayAdmitANewPauseOwner()
+        {
+            using var h = new Harness();
+            h.Open("stage-select");
+            h.Overlay.GameCommandSenderForTests = command => {
+                h.Commands.Add(command);
+                if (command == "stageSelectPanelClose") h.Host.OpenPanel("tasks", "{}");
+                return true;
+            };
+            h.Host.ClosePanel();
+            h.Pump();
+            Assert.Equal("tasks", h.Host.ActivePanelName);
+            Assert.Equal(new[] { "stageSelectPanelClose" }, h.Commands);
+        }
+
         private sealed class Harness : IDisposable
         {
             internal readonly Queue<Action> Queue = new();
@@ -43,7 +229,7 @@ namespace CF7Launcher.Tests.Guardian
                 SetField(Overlay, "_webReady", true);
                 SetField(Overlay, "_panelMode", true);
                 Overlay.GameCommandSenderForTests = command => { Commands.Add(command); return true; };
-                Host.ReleaseClosePauseForTests = () => Assert.True(Overlay.ReleaseClosePause());
+                Host.ReleaseClosePauseForTests = Overlay.ReleaseClosePause;
                 _skills = new SkillTask(() => false, _ => false);
                 _settings = new SettingsTask(() => false, _ => false, null, () => false);
                 SetField(Overlay, "_skillTask", _skills);

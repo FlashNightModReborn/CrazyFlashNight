@@ -920,10 +920,20 @@ namespace CF7Launcher.Guardian
                 EnqueueAndPump(idle);
                 return;
             }
-            // Host operations freeze their source when admitted, just like page closes.
-            var context=CaptureHostClose(_activePanel,_activePanelInstanceId);
-            if(!TryCloseHostContext(context,false,null,null,null))
+            if (!TryCloseHostPanelExact(_activePanel, _activePanelInstanceId, null))
                 LogManager.Log("[PanelHost] exact host close rejected");
+        }
+
+        internal bool TryCloseHostPanelExact(string panel, string instance, Action<bool> completed)
+        {
+            if (_disposed || string.IsNullOrEmpty(instance)
+                || panel != _activePanel || instance != _activePanelInstanceId) return false;
+
+            // Only this direct exit replaces the page close. A visual retirement,
+            // navigation or exact business close has its own pause handoff.
+            var context = CaptureHostClose(panel, instance);
+            context.DirectPanelClose = true;
+            return TryCloseHostContext(context, false, null, null, completed);
         }
 
         public void SetOpenGate(Func<string, bool> gate) { _openGate = gate; }

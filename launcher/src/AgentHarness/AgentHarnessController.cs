@@ -547,8 +547,23 @@ namespace CF7Launcher.AgentHarness
                 ["provedBookSlot"] = slot, ["frame"] = world["frame"], ["wave"] = world["wave"] };
         }
 
+        // Mirrors AgentHarnessService.openPanelFromHarness. Arena clears the door and
+        // returns to it. Modifier has its own overlay gate. Unknown names stay with AS2.
+        internal static Task<JObject> DispatchWorldActionAsync(
+            string source, string current, JObject cmd, Func<Task<JObject>> send)
+        {
+            string panel = (string)cmd["act"] == "open_panel" ? cmd["panel"]?.ToString() : null;
+            if ((panel is "settings" or "workbench" or "gym" or "bookshelf" or "npc-dungeon"
+                or "npcshop" or "crafting" or "hairdresser" or "sleep" or "subway"
+                or "egg-stage-select" or "surgery" or "garage")
+                && AgentHarnessPanelOpener.RequiresStageSelectClose(source, current, panel))
+                return Task.FromResult(new JObject { ["ok"] = false, ["error"] = "stage_select_close_required" });
+            return send();
+        }
+
         private async Task<JObject> HandleWorldActAsync(JObject @params, CancellationToken ct)
         {
+            string source = _panelHost?.ActivePanelName;
             JObject bindErr = await EnsureBoundForCurrentSlotAsync(ct).ConfigureAwait(false);
             if (bindErr != null) return bindErr;
 
@@ -636,7 +651,8 @@ namespace CF7Launcher.AgentHarness
             JObject cmd = @params != null ? (JObject)@params.DeepClone() : new JObject();
             cmd["sub"] = "world_act";
             int timeoutMs = @params?.Value<int?>("timeoutMs") ?? 8000;
-            return await SendAs2CommandAsync(cmd, timeoutMs, ct).ConfigureAwait(false);
+            return await DispatchWorldActionAsync(source, _panelHost?.ActivePanelName, cmd,
+                () => SendAs2CommandAsync(cmd, timeoutMs, ct)).ConfigureAwait(false);
         }
 
         internal async Task<JObject> EnterSlotInternalAsync(string slot, bool fresh, int timeoutMs, CancellationToken ct)
