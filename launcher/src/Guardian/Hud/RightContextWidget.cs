@@ -13,7 +13,7 @@ using CF7Launcher.Tasks;
 namespace CF7Launcher.Guardian.Hud
 {
     /// <summary>
-    /// 七入口常驻动作行、条件状态槽及可选地图预览共用绘制和输入几何。
+    /// 八入口常驻动作行、条件状态槽及可选地图预览共用绘制和输入几何。
     /// 业务命令仍全部通过 LauncherCommandRouter.Dispatch，不在 widget 内复制业务分支。
     /// </summary>
     public partial class RightContextWidget : INativeHudWidget, INativeHudPointerSnapshot, INativeHudCompositeBoundsProvider, IUiDataConsumer, IUiDataLegacyConsumer, IStageOutcomePresenter, IStageDecisionInputBoundary, IDisposable
@@ -47,20 +47,23 @@ namespace CF7Launcher.Guardian.Hud
         private const string ICON_STAGE_REWARDS = "◆";
         private const string REVIVE_COIN_ICON = "复活币";
 
-        private static readonly string[] TOOL_KEYS = { "TASK_MAP", "TASK_UI", "EQUIP_UI", "SETTINGS", "GAMESETTINGS", "PAUSE", "SAFEEXIT" };
-        private static readonly string[] TOOL_LABELS = { "地图", "任务", "装备" };
+        private static readonly string[] TOOL_KEYS = { "TASK_MAP", "TASK_UI", "EQUIP_UI", "SKILLS", "SETTINGS", "GAMESETTINGS", "PAUSE", "SAFEEXIT" };
+        private static readonly string[] TOOL_LABELS = { "地图", "任务", "装备", "技能" };
         private static readonly string[] TOOL_TOOLTIPS =
         {
             "打开完整地图；显示模式在刘海",
             "打开任务面板",
             "打开角色构筑；其他整备功能在刘海或装备页",
+            "打开技能面板",
             "打开修改器",
             "打开系统设置",
             "暂停游戏",
             "安全退出"
         };
-        private const int IDX_PAUSE = 5;
-        private const int IDX_SAFEEXIT = 6;
+        private const int IDX_MODIFIER = 4;
+        private const int IDX_GAMESETTINGS = 5;
+        private const int IDX_PAUSE = 6;
+        private const int IDX_SAFEEXIT = 7;
         private readonly GraphicsPath _wrench = CreateWrenchPath();
         private readonly SaveFeedbackState _saveFeedback = new SaveFeedbackState();
 
@@ -266,9 +269,9 @@ namespace CF7Launcher.Guardian.Hud
                 {
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                     g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                    // 覆盖 RightContext 全部已知字符：六入口 + 地图尺寸按钮 + 条件状态槽
+                    // 覆盖 RightContext 全部已知字符：八入口 + 地图尺寸按钮 + 条件状态槽
                     string[] samples = {
-                        "地图 任务 装备",
+                        "地图 任务 装备 技能",
                         "⚙ Ⅱ ▶ × ＋ － ➤",
                         "展开预览 缩略预览 任务已达成 可交付 持有 复活币 返回原处 选择交付 医务室 书架"
                     };
@@ -684,12 +687,12 @@ namespace CF7Launcher.Guardian.Hud
                 using var stroke = new Pen(ink, 1.2f);
                 switch (index)
                 {
-                    case 3:
+                    case IDX_MODIFIER:
                         g.RotateTransform(-45);
                         g.FillPath(ink, _wrench);
                         g.FillEllipse(Brushes.Black, -5.8f, -.45f, .9f, .9f);
                         break;
-                    case 4:
+                    case IDX_GAMESETTINGS:
                         g.DrawEllipse(stroke, -3.4f, -3.4f, 6.8f, 6.8f);
                         g.FillEllipse(ink, -1.1f, -1.1f, 2.2f, 2.2f);
                         for (int tooth = 0; tooth < 8; tooth++)

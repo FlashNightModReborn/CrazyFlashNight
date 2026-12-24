@@ -310,17 +310,63 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void PersistentActionRow_UsesSevenSignedRoutes()
+        public void PersistentActionRow_UsesEightSignedRoutes()
         {
             Capture c;
             RightContextWidget w = MakeWidget(out c);
             Assert.Equal("TASK_MAP", w.ResolveActionRoute(0));
             Assert.Equal("TASK_UI", w.ResolveActionRoute(1));
             Assert.Equal("EQUIP_UI", w.ResolveActionRoute(2));
-            Assert.Equal("SETTINGS", w.ResolveActionRoute(3));
-            Assert.Equal("GAMESETTINGS", w.ResolveActionRoute(4));
-            Assert.Equal("PAUSE", w.ResolveActionRoute(5));
-            Assert.Equal("SAFEEXIT", w.ResolveActionRoute(6));
+            Assert.Equal("SKILLS", w.ResolveActionRoute(3));
+            Assert.Equal("SETTINGS", w.ResolveActionRoute(4));
+            Assert.Equal("GAMESETTINGS", w.ResolveActionRoute(5));
+            Assert.Equal("PAUSE", w.ResolveActionRoute(6));
+            Assert.Equal("SAFEEXIT", w.ResolveActionRoute(7));
+            Assert.Equal("打开技能面板", w.ResolveActionHint(3));
+        }
+
+        [Fact]
+        public void PersistentActionRow_ClickingSkillsDispatchesSkillsRoute()
+        {
+            using (Form owner = new Form { ClientSize = new Size(1024, 576) })
+            using (Panel anchor = new Panel { Bounds = new Rectangle(0, 0, 1024, 576) })
+            {
+                owner.Controls.Add(anchor);
+                owner.CreateControl();
+                anchor.CreateControl();
+
+                Capture cap = new Capture();
+                LauncherCommandRouter router = new LauncherCommandRouter(
+                    socketServer: null,
+                    onSendKey: k => { },
+                    onToggleFullscreen: () => { },
+                    onToggleLog: () => { },
+                    onForceExit: () => { },
+                    postToWeb: s => cap.Posts.Add(s));
+                using (RightContextWidget right = new RightContextWidget(
+                    anchor,
+                    router,
+                    MapHudDataCatalog.FromPayload(new MapHudPayload { ProtocolVersion = 1 })))
+                {
+                    right.ForceGameReady(true);
+                    right.SetReady();
+
+                    FlashCoordinateMapper mapper = new FlashCoordinateMapper(anchor, 1024f, 576f);
+                    Rectangle tools = RightHudLayout.GetTopToolsRect(anchor, mapper);
+                    Rectangle skills = RightHudLayout.ActionButtonRectFromTools(tools, 1f, 3);
+                    var clickArgs = new MouseEventArgs(
+                        MouseButtons.Left,
+                        1,
+                        skills.Left + skills.Width / 2,
+                        skills.Top + skills.Height / 2,
+                        0);
+                    right.OnMouseEvent(clickArgs, MouseEventKind.Down);
+                    right.OnMouseEvent(clickArgs, MouseEventKind.Up);
+                    right.OnMouseEvent(clickArgs, MouseEventKind.Click);
+
+                    Assert.Contains(cap.Posts, p => p.Contains("技能面板暂时不可用") || p.Contains("请先关闭当前面板"));
+                }
+            }
         }
 
         [Fact]
@@ -1084,18 +1130,18 @@ namespace CF7Launcher.Tests.Guardian
                     int boundsChanges = 0;
                     right.BoundsOrVisibilityChanged += delegate { boundsChanges++; };
                     Send("sv:1|sv:1|sv:2");
-                    Assert.Contains("1 次", right.ResolveActionHint(6));
+                    Assert.Contains("1 次", right.ResolveActionHint(7));
                     Send("sv:2"); // 最后值未变，仍须投递新的成功事件。
-                    Assert.Contains("2 次", right.ResolveActionHint(6));
+                    Assert.Contains("2 次", right.ResolveActionHint(7));
                     Assert.Equal(visual, right.ScreenBounds);
                     Assert.Equal(composite, right.CompositeBounds);
                     Assert.Equal(0, boundsChanges);
-                    Assert.Equal("SAFEEXIT", right.ResolveActionRoute(6));
+                    Assert.Equal("SAFEEXIT", right.ResolveActionRoute(7));
                     Assert.False(safeExit.IsArmed);
                     Assert.False(safeExit.TryAuthorizeExitConfirm());
                     Assert.True(right.WantsAnimationTick);
                     Send("sv:3");
-                    Assert.Contains("保存未确认", right.ResolveActionHint(6));
+                    Assert.Contains("保存未确认", right.ResolveActionHint(7));
                     Assert.False(right.WantsAnimationTick);
                     safeExit.Arm();
                     Send("sv:2");
@@ -1104,7 +1150,7 @@ namespace CF7Launcher.Tests.Guardian
                     Assert.True(safeExit.TryAuthorizeExitConfirm());
                     Assert.False(safeExit.TryAuthorizeExitConfirm());
                     Send("s:0|s:1");
-                    Assert.Equal("安全退出", right.ResolveActionHint(6));
+                    Assert.Equal("安全退出", right.ResolveActionHint(7));
                     Assert.False(right.WantsAnimationTick);
                 }
             }

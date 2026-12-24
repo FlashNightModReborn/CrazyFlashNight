@@ -750,7 +750,17 @@ _root.场景转换函数.打开Web选关 = function(对应门名, 目标场景�
 // }
 
 _root.场景转换函数.是否从门加载角色 = function(){
-	if (this.是否从门加载主角 && _root.场景进入位置名 == this._name){
+	if (!this.是否从门加载主角) return;
+	var 命中入口:Boolean = (_root.场景进入位置名 == this._name);
+	if (!命中入口 && this._name == "出生地" && _root.gameworld != undefined
+			&& _root.gameworld[_root.控制目标] == undefined) {
+		var 入口名:String = String(_root.场景进入位置名 || "");
+		if (入口名 == "" || _root.gameworld[入口名] == undefined) {
+			_root.场景进入位置名 = "出生地";
+			命中入口 = true;
+		}
+	}
+	if (命中入口){
 		// _root.gameworld鼠标横向位置 = this._x;
 		// _root.gameworld鼠标纵向位置 = this._y;
 		_root.场景进入横坐标 = this._x;

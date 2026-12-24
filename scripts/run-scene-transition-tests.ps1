@@ -11,8 +11,8 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/scene/SceneTransitionGuard.as'
         'scripts/类定义/org/flashNight/arki/weather/WorldLightingBridge.as'
     )
-    ExpectedTracePatterns=@('(?m)^SceneTransitionServiceTest Tests Passed: 136\r?$','(?m)^SceneTransitionServiceTest Tests Failed: 0\r?$','(?m)^StageSelectChallengeEntryTest Tests Passed: 7\r?$','(?m)^StageSelectChallengeEntryTest Tests Failed: 0\r?$')
-    SuccessSummary='U12 scene-transition AS2 guards passed (136 checks + 7 challenge refusal checks).'
+    ExpectedTracePatterns=@('(?m)^SceneTransitionServiceTest Tests Passed: 140\r?$','(?m)^SceneTransitionServiceTest Tests Failed: 0\r?$','(?m)^StageSelectChallengeEntryTest Tests Passed: 7\r?$','(?m)^StageSelectChallengeEntryTest Tests Failed: 0\r?$')
+    SuccessSummary='U12 scene-transition AS2 guards passed (140 checks + 7 challenge refusal checks).'
     TimeoutSeconds=$TimeoutSeconds
     SkipCompile=$SkipCompile
 }
