@@ -147,8 +147,8 @@
       },
       {
         "path": "data/shops/npcs/Lady.json",
-        "sha256": "7dc55d05f28b7c9ffa9cee11d6bfdadb7e3e8523e0bf4ffee100657babc8cce8",
-        "bytes": 153
+        "sha256": "7a32f4e1ce5db2a13b3842d7b20c4cf6134931fbdb128829503f0dfa295a35d4",
+        "bytes": 392
       },
       {
         "path": "data/shops/npcs/Singer.json",
@@ -319,8 +319,8 @@
   },
   "dialogueManifest": {
     "path": "launcher/web/assets/dialogue-portraits/manifest.json",
-    "sha256": "f5567992a4f48538bbd66937427212d53751a3bd5dabf95304bdcbdbd83a8fe9",
-    "bytes": 128942
+    "sha256": "3e9012e15960b629da519c3b9c219494a69a437d427e89481c58e42e4b5770b1",
+    "bytes": 124522
   },
   "sourcePartition": {
     "externalDialogue": 36,
@@ -1530,10 +1530,10 @@
       "sha256": "84552948fbe6986dd0537556fdf732b624a546fd14e6582070f01f6590b68bea",
       "bytes": 12131
     },
-    "previousManifestSha256": "33f7d1c7d00d88c1009b0f5f5fa70474b02ae8a65b82403bacc621d017f79889",
-    "previousBakerSha256": "6420ac5c5de5e4eebd059411f4844721c6ff497f8990321942e192ffda4bf088",
+    "previousManifestSha256": "f5567992a4f48538bbd66937427212d53751a3bd5dabf95304bdcbdbd83a8fe9",
+    "previousBakerSha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
     "currentBakerSha256": "5406498e86d96a4f7af2ff692518be1dd511cafc485422e847cb3cad0013d6d2",
-    "consumedModuleAstSha256": "77d45629e928b65d4f9b09419183c7e19d57ccead69e4baf29cb876207023086",
+    "consumedModuleAstSha256": "e84b7a0b834489183cbcfbea1a30af6ea703a0bfb2fcfdae5bb15d3722f49883",
     "unchangedShopDialogueHelpers": [
       "export_external_frames",
       "export_swf_xml",
@@ -1541,5 +1541,14 @@
       "timeline_labels_from_swf_xml"
     ],
     "unchangedShopEntries": 52
+  },
+  "shopSourceRefresh": {
+    "mode": "shop-id-metadata-only",
+    "tool": {
+      "path": "tools/refresh-shop-portrait-sources.py",
+      "sha256": "84552948fbe6986dd0537556fdf732b624a546fd14e6582070f01f6590b68bea",
+      "bytes": 12131
+    },
+    "previousActiveSourceSha256": "34e1d1dcb8032f896126261926b7408b4cd987afe783977134bf1f1724a046e8"
   }
 }
