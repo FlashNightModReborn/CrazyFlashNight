@@ -857,6 +857,11 @@
 .arena-blood-tier-separator[data-blood-active="0"] .arena-blood-tier-rule {
     opacity: 0.48;
 }
+.arena-blood-tier-separator-hidden .arena-blood-tier-tag {
+    color: rgb(var(--arena-gold-2-rgb));
+    background: rgba(var(--arena-gold-rgb),0.14);
+    border-color: rgba(var(--arena-gold-rgb),0.46);
+}
 
 /* ══ P2 壳内 pane 构图（壳级 split 归 profiles.css，WB129 不覆盖）══ */
 /* 左栏挑战目录：单行控件条（提示语 / 全部重抽）+ 可滚卡目录 */

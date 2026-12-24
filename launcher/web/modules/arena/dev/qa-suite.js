@@ -10,7 +10,7 @@
  *   - esc-close: ESC 触发关闭
  *   - force-close: force_close 正确处理
  *   - card-count: 满 20 胜时确认 10 张公开标准卡 + 2 张死线警报隐藏卡都存在且数据正确
- *   - blood-progression: 0/2/5/10/20 胜阈值、纵向血槽、隐藏档按自身难度置尾、实际档次分割线、多行/滚动与权威 previewIndex
+ *   - blood-progression: 0/2/5/10/20 胜阈值、纵向血槽、独立隐藏档分区、实际档次分割线、多行/滚动与权威 previewIndex
  *   - hidden-mixed-enter: 隐藏警报只收保密占位，入场回传冻结 ID，右栏保持保密
  *   - standard-mixed-card: 公开标准卡固定 mixed 分支可抽出佣兵模板 + 怪物组（右栏 preview 断言）
  *   - roll-again: 右栏决策头「换一批」重发选中卡 preview 并刷新右栏渲染
@@ -64,7 +64,7 @@ var ArenaHarnessQA = (function() {
         { id: 'esc-close',            title: 'ESC 关闭' },
         { id: 'force-close',          title: 'Force Close' },
         { id: 'card-count',           title: '卡片数据完整性' },
-        { id: 'blood-progression',    title: '当前存档血槽阈值、隐藏置尾与分档布局' },
+        { id: 'blood-progression',    title: '当前存档血槽阈值、独立隐藏档与分档布局' },
         { id: 'hidden-mixed-enter',   title: '死线警报隐藏卡混编 roster 入场' },
         { id: 'standard-mixed-card',  title: '公开标准卡固定 mixed' },
         { id: 'standard-formation-stage', title: '标准模式右栏团队站位分页与模式限定' },
@@ -920,8 +920,8 @@ var ArenaHarnessQA = (function() {
             { wins: 0, cards: 2, public: 2, separators: 1, fillPercent: 0, highestTier: 1 },
             { wins: 2, cards: 4, public: 4, separators: 2, fillPercent: 25, highestTier: 2 },
             { wins: 5, cards: 8, public: 6, separators: 4, fillPercent: 50, highestTier: 3 },
-            { wins: 10, cards: 10, public: 8, separators: 4, fillPercent: 75, highestTier: 4 },
-            { wins: 20, cards: 12, public: 10, separators: 5, fillPercent: 100, highestTier: 5 }
+            { wins: 10, cards: 10, public: 8, separators: 5, fillPercent: 75, highestTier: 4 },
+            { wins: 20, cards: 12, public: 10, separators: 6, fillPercent: 100, highestTier: 5 }
         ];
         var sequence = Promise.resolve();
         thresholds.forEach(function(expected) {
@@ -979,8 +979,23 @@ var ArenaHarnessQA = (function() {
                     '血槽应贯穿目录可用高度而非顶部横条');
                 var separators = document.querySelectorAll('#arena-grid .arena-blood-tier-separator');
                 api.assertEqual(separators.length, expected.separators, expected.wins + ' 胜档次分割线数量');
+                var separatorTiers = [];
+                var hiddenCards = cards.filter(function(card) { return card.mode === 'hidden'; });
+                var hiddenAnyEligible = hiddenCards.some(function(card) { return card.grantsBloodWin; });
                 for (var s = 0; s < separators.length; s++) {
-                    var sepTier = Number(separators[s].dataset.tier);
+                    var sepTierRaw = separators[s].dataset.tier;
+                    separatorTiers.push(sepTierRaw);
+                    if (sepTierRaw === 'hidden') {
+                        api.assert(separators[s].textContent.indexOf('隐藏档') >= 0
+                            && separators[s].textContent.indexOf('5 胜解锁') >= 0,
+                            expected.wins + ' 胜独立隐藏档分割线应标示隐藏档与 5 胜解锁');
+                        api.assert(separators[s].textContent.indexOf('段位') < 0,
+                            '独立隐藏档分割线不应占用或泄露标准段位区间');
+                        api.assertEqual(separators[s].dataset.bloodActive, hiddenAnyEligible ? '1' : '0',
+                            expected.wins + ' 胜独立隐藏档分割线 bloodActive 标记');
+                        continue;
+                    }
+                    var sepTier = Number(sepTierRaw);
                     var expectedActive = sepTier >= expected.highestTier ? '1' : '0';
                     api.assertEqual(separators[s].dataset.bloodActive, expectedActive,
                         expected.wins + ' 胜第 ' + sepTier + ' 档分割线 bloodActive 标记');
@@ -1000,13 +1015,12 @@ var ArenaHarnessQA = (function() {
                     api.assertEqual(cardEls[ce].dataset.bloodEligible, expectedEligible,
                         expected.wins + ' 胜卡片 ' + ceIdx + ' data-blood-eligible');
                 }
-                var lastPublicByTier = {};
+                var seenHidden = false;
                 for (var i = 0; i < cards.length; i++) {
-                    if (cards[i].mode === 'standard') lastPublicByTier[cards[i].progressTier] = i;
                     if (cards[i].mode === 'hidden') {
-                        var lastPublic = lastPublicByTier[cards[i].progressTier];
-                        api.assert(lastPublic === undefined || lastPublic < i,
-                            '隐藏卡应位于自身难度档次末尾：' + cards[i].hiddenLabel);
+                        seenHidden = true;
+                    } else {
+                        api.assert(!seenHidden, '所有标准卡应严格排在独立隐藏档之前：' + cards[i].id);
                     }
                 }
                 api.assert(grid.scrollWidth <= grid.clientWidth + 1, '分档卡片与分割线不得造成横向溢出');
@@ -1029,18 +1043,20 @@ var ArenaHarnessQA = (function() {
                     });
                 }
                 if (expected.wins === 5) {
+                    api.assertEqual(separatorTiers.join(','), '1,2,3,hidden',
+                        '5 胜分割线应精确为第 1/2/3 档与独立隐藏档（不得提前出现第 4/5 档）');
                     api.assertEqual(cards[5].index, 6, '5 胜应开放到公开段位 6');
-                    api.assert(cards[6].isHiddenChallenge && cards[6].progressTier === 3,
-                        '死线警报 I 应紧跟第三档公开卡');
-                    api.assert(cards[7].isHiddenChallenge && cards[7].progressTier === 4,
-                        '死线警报 II 应按自身难度放入第四档末尾');
+                    api.assert(cards[6].isHiddenChallenge && cards[6].hiddenLabel === '死线警报 I',
+                        '死线警报 I 应位于独立隐藏档首位');
+                    api.assert(cards[7].isHiddenChallenge && cards[7].hiddenLabel === '死线警报 II',
+                        '死线警报 II 应位于独立隐藏档次位');
                     clickCard(6);
                     return api.waitFor(function() {
                         return window.ArenaPanel.getState().selectedCardIdx === 6;
-                    }, 2000, '选中第三档末尾隐藏卡').then(function() {
+                    }, 2000, '选中独立隐藏档首张隐藏卡').then(function() {
                         var text = document.getElementById('arena-opponents').textContent || '';
                         api.assert(text.indexOf('配置保密') >= 0, '隐藏档只能显示配置保密');
-                        assertHiddenProjection(api, window.ArenaPanel.getState(), 6, '第三档末尾隐藏卡');
+                        assertHiddenProjection(api, window.ArenaPanel.getState(), 6, '独立隐藏档首张隐藏卡');
                         api.assertEqual(document.getElementById('arena-opp-summary-6').textContent,
                             '配置保密', '隐藏档摘要不保留冗余已抽取状态');
                         return waitCommitEnabled(api);
@@ -1048,7 +1064,7 @@ var ArenaHarnessQA = (function() {
                         commitPrimary().click();
                         return api.waitFor(function() {
                             return host.enterMessages.length > 0;
-                        }, 2000, '分档重排后的隐藏卡入场');
+                        }, 2000, '独立隐藏档隐藏卡入场');
                     }).then(function() {
                         var message = host.enterMessages[host.enterMessages.length - 1];
                         api.assertEqual(message.cardIndex, 10,
@@ -1061,6 +1077,10 @@ var ArenaHarnessQA = (function() {
                     });
                 }
                 if (expected.wins === 20) {
+                    api.assertEqual(separatorTiers.join(','), '1,2,3,4,5,hidden',
+                        '20 胜分割线应精确为第 1–5 档与独立隐藏档');
+                    api.assert(cards[10].isHiddenChallenge && cards[11].isHiddenChallenge,
+                        '20 胜两张隐藏卡应统一位于第 5 档之后的独立隐藏档');
                     var tops = {};
                     var children = grid.children;
                     for (var c = 0; c < children.length; c++) tops[children[c].offsetTop] = true;
