@@ -277,6 +277,190 @@ namespace CF7Launcher.Tests.Guardian
             Assert.False(state.ShouldDisplay);
         }
 
+        private static JObject VersionedMessage(int version, string settlement = "none", string failure = "")
+        {
+            JObject message = Message("victory", settlement: settlement, canReturnBase: settlement == "none");
+            JObject payload = (JObject)message["payload"];
+            payload["v"] = version;
+            payload["returnFailure"] = failure;
+            if (version >= 3) payload["canSelectReturn"] = false;
+            if (version >= 4) payload["returnOptions"] = new JObject {
+                ["status"] = "none", ["token"] = "", ["choices"] = new JArray()
+            };
+            if (version >= 5) payload["enterHotkeyBlocked"] = false;
+            return message;
+        }
+
+        [Theory]
+        [InlineData(2, true)]
+        [InlineData(3, true)]
+        [InlineData(4, true)]
+        [InlineData(5, true)]
+        [InlineData(2, false)]
+        [InlineData(3, false)]
+        [InlineData(4, false)]
+        [InlineData(5, false)]
+        public void DurableStashThenFadeFailure_StaysVisibleWithoutReopeningRewards(int version, bool canRetry)
+        {
+            JObject message = VersionedMessage(version);
+            JObject payload = (JObject)message["payload"];
+            payload["revision"] = 20;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var victory, out var error), error);
+            Assert.True(victory.ShouldDisplay);
+
+            // onReturnBaseStarted 已确认同一奖励暂存，但 fade 尚未完成。
+            payload["revision"] = 21;
+            payload["settlement"] = "stashed";
+            payload["canReturnBase"] = false;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var stashed, out error), error);
+            Assert.False(stashed.ShouldDisplay);
+
+            payload["revision"] = 22;
+            payload["returnFailure"] = "transition_failed";
+            payload["canReturnBase"] = canRetry;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var failed, out error), error);
+            Assert.Equal(victory.RunId, failed.RunId);
+            Assert.True(victory.Revision < stashed.Revision && stashed.Revision < failed.Revision);
+            Assert.Equal("stashed", failed.Settlement);
+            Assert.Equal(0, failed.RemainingRewards);
+            Assert.Equal("transition_failed", failed.ReturnFailure);
+            Assert.Equal(canRetry, failed.CanReturnBase);
+            Assert.True(failed.ShouldDisplay);
+            Assert.False(failed.ReviveAllowed);
+            Assert.False(failed.CanSelectReturn);
+        }
+
+        [Theory]
+        [InlineData("victory", "alive")]
+        [InlineData("victory", "dead")]
+        [InlineData("failure", "alive")]
+        [InlineData("failure", "dead")]
+        [InlineData("retreat", "alive")]
+        [InlineData("retreat", "dead")]
+        public void StashedRecovery_AcceptsCompletedRunsAndKnownPostCommitFailures(string outcome, string life)
+        {
+            // 保存未知后显式 resolve 不清 save_failed；书架打开失败用 return_base_failed。
+            foreach (string reason in new[] { "transition_failed", "save_failed", "return_base_failed" })
+            {
+                JObject message = VersionedMessage(5, "stashed", reason);
+                message["payload"]["outcome"] = outcome;
+                message["payload"]["life"] = life;
+                message["payload"]["canReturnBase"] = true;
+                if (life == "dead" && reason == "save_failed")
+                {
+                    // 显式 resolve 尚未推进 _returnRequested；无币分支仍无复活权限。
+                    message["payload"]["reviveCoins"] = 0;
+                    message["payload"]["reviveBlockedReason"] = "no_revive_coin";
+                }
+                Assert.True(StageOutcomeState.TryParseMessage(message, out var state, out var error),
+                    outcome + "/" + life + "/" + reason + ": " + error);
+                Assert.True(state.ShouldDisplay);
+                Assert.Equal("stashed", state.Settlement);
+            }
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void ExplicitSaveResolve_PreservesFailureUntilTheReturnIsRetried(int version)
+        {
+            // RewardStashService.resume → stashResolved 仅确认暂存，不替玩家重发返回。
+            JObject message = VersionedMessage(version, "prepared", "save_failed");
+            message["payload"]["remainingRewards"] = 3;
+            message["payload"]["canReturnBase"] = true;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var unknown, out var error), error);
+            message["payload"]["revision"] = unknown.Revision + 1;
+            message["payload"]["settlement"] = "stashed";
+            message["payload"]["remainingRewards"] = 0;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var resolved, out error), error);
+            Assert.Equal("stashed", resolved.Settlement);
+            Assert.Equal("save_failed", resolved.ReturnFailure);
+            Assert.True(resolved.ShouldDisplay);
+            Assert.True(resolved.CanReturnBase);
+            Assert.Equal(0, resolved.RemainingRewards);
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void ResolvedSaveFailure_CanProjectRevivingWithoutGrantingRevivePermission(int version)
+        {
+            // 外部 resolve 清空 preparedInventory，但未推进 returnRequested；
+            // requestReviveLocal 的同步 setReviveLife 会投影这一瞬时状态。
+            JObject message = VersionedMessage(version, "stashed", "save_failed");
+            message["payload"]["life"] = "reviving";
+            message["payload"]["canReturnBase"] = true;
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var state, out var error), error);
+            Assert.Equal("reviving", state.Life);
+            Assert.True(state.ShouldDisplay);
+            Assert.False(state.ReviveAllowed);
+            message["payload"]["reviveAllowed"] = true;
+            Assert.False(StageOutcomeState.TryParseMessage(message, out _, out _));
+            message["payload"]["reviveAllowed"] = false;
+            foreach (string reason in new[] { "transition_failed", "return_base_failed" })
+            {
+                message["payload"]["returnFailure"] = reason;
+                Assert.False(StageOutcomeState.TryParseMessage(message, out _, out _));
+            }
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void StashedRecovery_RejectsContradictionsWithoutRelaxingOtherTerminals(int version)
+        {
+            JObject valid = VersionedMessage(version, "stashed", "transition_failed");
+            valid["payload"]["canReturnBase"] = true;
+            void Reject(string field, JToken value)
+            {
+                JObject bad = (JObject)valid.DeepClone();
+                bad["payload"][field] = value;
+                Assert.False(StageOutcomeState.TryParseMessage(bad, out _, out _),
+                    "v" + version + " must reject " + field + "=" + value);
+            }
+            Reject("remainingRewards", 1);
+            Reject("remainingRewards", -1);
+            Reject("remainingRewards", "0");
+            Reject("outcome", "active");
+            Reject("life", "reviving");
+            Reject("reviveAllowed", true);
+            Reject("canReturnBase", 1);
+            Reject("returnFailure", "settlement_prepare_failed");
+            Reject("returnFailure", "invented");
+            Reject("returnFailure", new JObject());
+            Reject("settlement", "claimed");
+            Reject("settlement", "abandoned");
+            Reject("settlement", "error");
+            Reject("settlement", "web_active");
+            Reject("settlement", "rewards_pending");
+            Reject("extraField", true);
+            JObject missing = (JObject)valid.DeepClone();
+            ((JObject)missing["payload"]).Remove("returnFailure");
+            Assert.False(StageOutcomeState.TryParseMessage(missing, out _, out _));
+            if (version >= 3) Reject("canSelectReturn", true);
+            if (version >= 4) Reject("returnOptions", new JObject {
+                ["status"] = "loading", ["token"] = "", ["choices"] = new JArray()
+            });
+            if (version >= 5) Reject("enterHotkeyBlocked", "false");
+
+            // prepared 仍允许非零奖励及原有四种失败；本次不改变冻结/重试协议。
+            foreach (string reason in new[] { "settlement_prepare_failed", "save_failed", "transition_failed", "return_base_failed" })
+            {
+                JObject prepared = VersionedMessage(version, "prepared", reason);
+                prepared["payload"]["remainingRewards"] = 3;
+                prepared["payload"]["canReturnBase"] = true;
+                Assert.True(StageOutcomeState.TryParseMessage(prepared, out var state, out var error), error);
+                Assert.True(state.ShouldDisplay);
+                Assert.Equal(3, state.RemainingRewards);
+            }
+        }
+
         [Fact]
         public void FailureProjectionRejectsUnknownReasonsAndTerminalOrReviveContradictions()
         {

@@ -848,7 +848,25 @@ namespace CF7Launcher.Guardian
             internal ManagedCloseScope(WebOverlayForm owner) { _owner=owner; }
             public void Dispose() { var owner=_owner; _owner=null; if(owner!=null)owner._managedCloseDepth--; }
         }
-        internal bool ReleaseClosePause() => TryReleaseGenericWebPanelPause();
+        internal bool ReleaseClosePause()
+        {
+            // The ordinary page close already notifies AS2 in CommitAcceptedPanelCloseEffects.
+            // Only the exact direct return to play must replace that missing stage-gate callback.
+            var host = _panelHost;
+            var close = host?.ExecutingClose;
+            if (close?.DirectPanelClose != true || close.Endpoint.Panel != "stage-select"
+                || close.Cause != NativeCloseCause.HostOperation || close.Plan != ClosePlanKind.ReturnGame
+                || close.Authority != AuthorityCommitState.NotStarted)
+                return TryReleaseGenericWebPanelPause();
+
+            bool Current() => ReferenceEquals(host, _panelHost) && ReferenceEquals(close, host.ExecutingClose)
+                && host.ActivePanelInstanceId == close.Endpoint.Instance && host.InputAdmissionStamp == close.AdmissionStamp;
+            if (!Current()) return false;
+            bool sent = TrySendGameCommand(ResolvePanelCloseGameCommand("stage-select"));
+            if (!Current()) return sent;
+            // Try both deliveries. A failed gate notification must still fail the exact receipt.
+            return TryReleaseGenericWebPanelPause() && sent;
+        }
         internal void PublishClosePanelState()
         {
             if (!_panelMode) RetireActiveEndpointInput("web_panel_closed");

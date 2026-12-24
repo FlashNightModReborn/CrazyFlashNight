@@ -406,7 +406,7 @@ namespace CF7Launcher.Guardian.Hud
             int bodyH = Px(DecisionBodyHeightBase, scale);
             PaintDecisionBody(g, bounds, y, w, bodyH, scale, state);
 
-            if (HasInlineReturnChoices)
+            if (HasReturnFooter)
             {
                 PaintInlineReturnList(g, bounds, scale);
             }
@@ -508,7 +508,7 @@ namespace CF7Launcher.Guardian.Hud
             // 副文案：阵亡余额优先绘真实复活币物品图标 + 紧凑数值
             int subY = bodyY + Px(23, scale);
             int subH = Px(16, scale);
-            if (HasInlineReturnChoices && !string.IsNullOrEmpty(_sendFailureBanner))
+            if (HasReturnFooter && !string.IsNullOrEmpty(_sendFailureBanner))
             {
                 // 列表已占满 148px 预算，错误与同步回执借用标题下的说明行。
                 using var feedback = new SolidBrush(_inflightIntent == null ? NativeHudTheme.AnchorCoral : NativeHudTheme.AnchorAmber);
@@ -540,8 +540,7 @@ namespace CF7Launcher.Guardian.Hud
             }
             else
             {
-                string subText = InlineReturnReady && SelectedReturnChoice == null
-                    ? "请在本页选择交付任务" : StageDecisionSubtitle(state);
+                string subText = StageDecisionSubtitle(state);
                 using (SolidBrush sb = new SolidBrush(NativeHudTheme.TextSecondary))
                     g.DrawString(subText, _detailFont, sb, new Rectangle(textX, subY, textW, subH), FmtNearNoWrap);
             }
@@ -615,7 +614,7 @@ namespace CF7Launcher.Guardian.Hud
 
         private void PaintInlineReturnList(Graphics g, Rectangle bounds, float scale)
         {
-            var choices = _stageOutcomeState.ReturnOptions.Choices;
+            var choices = _stageOutcomeState.ReturnOptions?.Choices;
             int rowCount = CurrentInlineReturnPageRowCount();
             bool ready = InlineReturnReady && !IsActionLockedByInflight(_stageOutcomeState);
 
@@ -625,20 +624,10 @@ namespace CF7Launcher.Guardian.Hud
                 var choice = choices[idx];
                 Rectangle rowScreen = InlineReturnRowScreenRect(bounds, scale, i);
                 Rectangle row = new Rectangle(rowScreen.X - bounds.X, rowScreen.Y - bounds.Y, rowScreen.Width, rowScreen.Height);
-                bool selected = choice.Id == _selectedReturnId;
                 bool hover = ready && _hover.Kind == HitKind.ReturnOption && _hover.Index == idx;
-
-                Color bg = hover ? Color.FromArgb(65, 94, 239, 251)
-                    : selected ? Color.FromArgb(34, 94, 239, 251)
-                    : Color.FromArgb(14, 255, 255, 255);
-                Color rim = selected ? Color.FromArgb(150, NativeHudTheme.AnchorCyan) : NativeHudTheme.AnchorRimFaint;
-                using (SolidBrush bb = new SolidBrush(bg)) g.FillRectangle(bb, row);
-                using (Pen rp = new Pen(rim, 1f)) g.DrawRectangle(rp, row.X, row.Y, Math.Max(0, row.Width - 1), Math.Max(0, row.Height - 1));
-                if (selected)
-                {
-                    using (SolidBrush rail = new SolidBrush(NativeHudTheme.AnchorCyan))
-                        g.FillRectangle(rail, row.X + 1, row.Y + 1, Math.Max(2, Px(2, scale)), Math.Max(1, row.Height - 2));
-                }
+                bool pressed = ready && _down.Kind == HitKind.ReturnOption && _down.Index == idx;
+                using (SolidBrush bb = new SolidBrush(Color.FromArgb(14, 255, 255, 255))) g.FillRectangle(bb, row);
+                using (Pen rp = new Pen(NativeHudTheme.AnchorRimFaint, 1f)) g.DrawRectangle(rp, row.X, row.Y, Math.Max(0, row.Width - 1), Math.Max(0, row.Height - 1));
 
                 // 头像跟随行高缩放。
                 int avatarSize = Math.Min(row.Height - Px(4, scale), Px(18, scale));
@@ -657,23 +646,29 @@ namespace CF7Launcher.Guardian.Hud
                 }
 
                 int textX = avatarRect.Right + Px(6, scale);
-                int rightReserve = Px(20, scale);
-                int locW = Math.Min(Px(126, scale), Math.Max(Px(60, scale), (row.Right - rightReserve - textX) / 2));
-                int taskW = Math.Max(1, row.Right - rightReserve - textX - locW - Px(6, scale));
+                Rectangle actionScreen = InlineReturnActionScreenRect(bounds, scale, i);
+                Rectangle action = new Rectangle(actionScreen.X - bounds.X, actionScreen.Y - bounds.Y,
+                    actionScreen.Width, actionScreen.Height);
+                int gap = Px(4, scale);
+                int textWidth = Math.Max(1, action.Left - gap - textX);
+                int taskW = Math.Max(1, textWidth * 2 / 5);
+                int npcW = Math.Min(Px(52, scale), Math.Max(1, textWidth / 4));
+                int locW = Math.Max(1, textWidth - taskW - npcW - gap * 2);
                 using (SolidBrush tBrush = new SolidBrush(ready ? NativeHudTheme.TextPrimary : NativeHudTheme.TextDisabled))
                     g.DrawString(choice.TaskName, _detailFont, tBrush,
                         new Rectangle(textX, row.Y, taskW, row.Height), FmtNearNoWrap);
                 using (SolidBrush lBrush = new SolidBrush(ready ? NativeHudTheme.TextSecondary : NativeHudTheme.TextDisabled))
-                    g.DrawString(choice.Label, _keycapFont, lBrush,
-                        new Rectangle(textX + taskW + Px(4, scale), row.Y, locW, row.Height), FmtFarNoWrap);
-
-                if (selected)
                 {
-                    int cx = row.Right - Px(12, scale);
-                    int cy = row.Y + row.Height / 2;
-                    using (Pen cp = new Pen(NativeHudTheme.AnchorCyan, NativeHudTheme.StrokePx(scale)))
-                        g.DrawLines(cp, new[] { new Point(cx, cy), new Point(cx + Px(3, scale), cy + Px(3, scale)), new Point(cx + Px(7, scale), cy - Px(3, scale)) });
+                    // 地点和交付人分别保留空间，长地点省略时不能一并吞掉 NPC。
+                    g.DrawString(choice.LocationName, _keycapFont, lBrush,
+                        new Rectangle(textX + taskW + gap, row.Y, locW, row.Height), FmtNearNoWrap);
+                    g.DrawString(choice.NpcName, _keycapFont, lBrush,
+                        new Rectangle(action.Left - gap - npcW, row.Y, npcW, row.Height), FmtFarNoWrap);
                 }
+                NativeHudTheme.DrawButton(g, action, scale, hover, pressed, false, false);
+                using (SolidBrush actionBrush = new SolidBrush(ready ? NativeHudTheme.TextPrimary : NativeHudTheme.TextDisabled))
+                    g.DrawString(action.Width >= Px(54, scale) ? "前往交付" : "前往",
+                        _detailFont, actionBrush, action, FmtCenterNoWrap);
             }
 
             // 底栏：上一页 | 刷新交付 (页码) | 下一页
@@ -681,19 +676,21 @@ namespace CF7Launcher.Guardian.Hud
             Rectangle footer = new Rectangle(footerScreen.X - bounds.X, footerScreen.Y - bounds.Y, footerScreen.Width, footerScreen.Height);
             int third = Math.Max(1, footer.Width / 3);
             bool hasPrev = _returnPage > 0;
-            bool hasNext = (_returnPage + 1) * ReturnPageSize < choices.Count;
+            bool hasNext = _returnPage + 1 < TotalInlineReturnPages();
             int totalPages = TotalInlineReturnPages();
+            bool footerEnabled = ReturnFooterEnabled;
 
-            using (SolidBrush actBrush = new SolidBrush(ready ? NativeHudTheme.TextSecondary : NativeHudTheme.TextDisabled))
+            using (SolidBrush actBrush = new SolidBrush(footerEnabled ? NativeHudTheme.TextSecondary : NativeHudTheme.TextDisabled))
             using (SolidBrush hiBrush = new SolidBrush(NativeHudTheme.AnchorCyan))
             {
                 if (hasPrev)
                     g.DrawString("◂ 上一页", _keycapFont, _hover.Kind == HitKind.ReturnPagePrev ? hiBrush : actBrush,
                         new Rectangle(footer.Left, footer.Top, third, footer.Height), FmtCenterNoWrap);
-                string midText = totalPages > 1
-                    ? "刷新交付  " + (_returnPage + 1) + "/" + totalPages
-                    : "刷新交付";
-                g.DrawString(midText, _keycapFont, _hover.Kind == HitKind.ReturnRefresh ? hiBrush : actBrush,
+                string midText = _stageOutcomeState.ReturnOptions == null ? "选择交付"
+                    : _stageOutcomeState.ReturnOptions.Status == "confirming" ? "正在确认…"
+                    : totalPages > 1 ? "刷新交付  " + (_returnPage + 1) + "/" + totalPages : "刷新交付";
+                g.DrawString(midText, _keycapFont,
+                    _hover.Kind == HitKind.ReturnRefresh || _hover.Kind == HitKind.ReturnLegacySelection ? hiBrush : actBrush,
                     new Rectangle(footer.Left + third, footer.Top, third, footer.Height), FmtCenterNoWrap);
                 if (hasNext)
                     g.DrawString("下一页 ▸", _keycapFont, _hover.Kind == HitKind.ReturnPageNext ? hiBrush : actBrush,

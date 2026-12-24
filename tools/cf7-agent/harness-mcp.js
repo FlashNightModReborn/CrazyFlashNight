@@ -107,7 +107,7 @@ const TOOLS = [
         view: { type: 'string', description: 'Optional sub-view (e.g. tuning, build).' },
         profile: { type: 'string' },
         shopId: { type: 'string' },
-        closeCurrentFirst: { type: 'boolean' },
+        closeCurrentFirst: { type: 'boolean', description: 'Set true to close the current panel before opening another. To leave stage-select for another supported panel, close it first or set this flag. Otherwise the request returns stage_select_close_required.' },
         reopenIfOpen: { type: 'boolean' },
         timeoutMs: { type: 'number' }
       }
@@ -162,6 +162,19 @@ const TOOLS = [
       type: 'object',
       properties: {
         outputPath: { type: 'string' }
+      }
+    }
+  },
+  {
+    name: 'cf7_world_screenshot',
+    description: 'Capture a PNG screenshot of the live D3D11 WorldCompositor output (composite:true = final presented frame with lighting/night vision/lights/weather/HUD; composite:false = ungraded Flash source frame). Output path must be under tmp/. Requires non-minimized unlocked desktop.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        outputPath: { type: 'string' },
+        composite: { type: 'boolean', description: 'true (default) for final composited SwapChain backbuffer; false for ungraded WGC source frame.' },
+        saveRawBgra: { type: 'boolean', description: 'When true, also write companion [uint32 w][uint32 h][BGRA8] file for NightVisionSelfTest offline GPU Replay.' },
+        rawBgraPath: { type: 'string' }
       }
     }
   },
@@ -297,6 +310,8 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
         return await orch.webAct(args);
       case 'cf7_web_screenshot':
         return await orch.webScreenshot(args);
+      case 'cf7_world_screenshot':
+        return await orch.worldScreenshot(args);
       case 'cf7_world_snapshot':
         return await orch.worldSnapshot(args);
       case 'cf7_world_act':

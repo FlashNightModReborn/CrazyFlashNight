@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1798049489" lastUniqueIdentifier="13">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="5">
+    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="1">
       <layers>
         <DOMLayer name="Labels Layer" color="#9C2CF7">
           <frames>
@@ -117,6 +117,9 @@ if (待机)
 		自机.免疫击退 = false;
 	},待机,this);
 }
+// 魔神图：单位命中率设为默认值 10 的 10 倍，子弹默认继承单位命中率
+命中率 = 100;
+基础命中率 = 100;
 ]]></script>
               </Actionscript>
               <elements/>

@@ -115,9 +115,9 @@ try {
     $counts=switch ($Suite) {
         'camera' { @{CameraLifecycleTest=180} }
         'scene-transition' { @{SceneTransitionServiceTest=107} }
-        'stage-return' { @{StageReturnFlowTest=119} }
+        'stage-return' { @{StageReturnFlowTest=131} }
         'arena-worker-protocol' { @{ArenaWorkerProtocolTest=52} }
-        'map-loot' { @{LootContainerServiceTest=198;LootMaterializationPlannerTest=12;StageRunSessionTest=920} }
+        'map-loot' { @{LootContainerServiceTest=198;LootMaterializationPlannerTest=12;StageRunSessionTest=(Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'test-runners/scene-revive/expected-counts.psd1')).StageRunSessionTest} }
         'lee-trial' { @{LeeAssaultRulesTest=39;LeeTrialTelemetryTest=5;SceneTransitionGuardHandoffTest=20} }
         'warlord-action-encounter' { @{ActionEncounterRunnerTest=97} }
         'bookshelf' { @{BookRunRulesTest=224;BookshelfPanelServiceTest=128;BookIterationTest=22;BookComicServiceTest=48} }

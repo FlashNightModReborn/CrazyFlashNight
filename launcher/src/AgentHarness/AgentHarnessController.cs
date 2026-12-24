@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using CF7Launcher.Bus;
 using CF7Launcher.Guardian;
+using CF7Launcher.Guardian.WorldCompositor;
 using CF7Launcher.Tasks;
 using Newtonsoft.Json.Linq;
+using SkiaSharp;
 
 namespace CF7Launcher.AgentHarness
 {
@@ -261,21 +263,29 @@ namespace CF7Launcher.AgentHarness
         {
             bool formVisible = false;
             string windowState = "Unknown";
+            JObject visualState = null;
             try
             {
                 if (_form != null && !_form.IsDisposed && _form.IsHandleCreated)
                 {
                     var ui = await RunOnUiAsync(
-                        () => (_form.Visible, _form.WindowState.ToString()), ct).ConfigureAwait(false);
-                    formVisible = ui.Visible;
+                        () => (_form.Visible, _form.WindowState.ToString(), TryReadVisualState()), ct).ConfigureAwait(false);
+                    formVisible = ui.Item1;
                     windowState = ui.Item2;
+                    visualState = ui.Item3;
                 }
             }
             catch { }
-            return BuildStatusPayload(formVisible, windowState);
+            return BuildStatusPayload(formVisible, windowState, visualState);
         }
 
-        internal JObject BuildStatusPayload(bool? uiVisible = null, string uiWindowState = null)
+        private JObject TryReadVisualState()
+        {
+            if (ObserveVisualState == null) return null;
+            try { return ObserveVisualState(); } catch { return null; }
+        }
+
+        internal JObject BuildStatusPayload(bool? uiVisible = null, string uiWindowState = null, JObject visualState = null)
         {
             JObject launch = ReadLaunchStatusSnapshot();
             Process flashProc = null;
@@ -322,6 +332,7 @@ namespace CF7Launcher.AgentHarness
                 ["activePanel"] = _panelHost?.ActivePanelName ?? "",
                 ["activePanelInstanceId"] = _panelHost?.ActivePanelInstanceId ?? "",
                 ["modifierOpen"] = _modifierOverlay?.IsOpen == true,
+                ["visualState"] = visualState != null ? (JToken)visualState : JValue.CreateNull(),
                 ["eventSeq"] = _events.CurrentEventSeq,
                 ["logSeq"] = _events.CurrentLogSeq
             };
@@ -364,6 +375,9 @@ namespace CF7Launcher.AgentHarness
 
                 case "web.screenshot":
                     return (await _webBridge.ScreenshotAsync(@params, ct).ConfigureAwait(false), null);
+
+                case "world.screenshot":
+                    return (await HandleWorldScreenshotAsync(@params, ct).ConfigureAwait(false), null);
 
                 case "world.snapshot":
                     return (await HandleWorldSnapshotAsync(@params, ct).ConfigureAwait(false), null);
@@ -425,6 +439,232 @@ namespace CF7Launcher.AgentHarness
 
         internal Func<JObject> ObservePause { get; set; }
         internal Action RequestPause { get; set; }
+        internal Func<bool, byte[], WorldCompositorController.LutLabGrabResult> GrabWorldFrame { get; set; }
+        internal Func<JObject> ObserveVisualState { get; set; }
+
+        internal static bool IsPathUnderAllowedRoots(string resolvedPath, string projectRoot, string stateRoot)
+        {
+            if (string.IsNullOrWhiteSpace(resolvedPath)) return false;
+            string full = Path.GetFullPath(resolvedPath);
+            bool Under(string root)
+            {
+                if (string.IsNullOrWhiteSpace(root)) return false;
+                string normalized = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    + Path.DirectorySeparatorChar;
+                return full.StartsWith(normalized, StringComparison.OrdinalIgnoreCase);
+            }
+            string tmpRoot = !string.IsNullOrWhiteSpace(projectRoot) ? Path.Combine(projectRoot, "tmp") : null;
+            return Under(tmpRoot) || Under(stateRoot);
+        }
+
+        internal static string MapWorldGrabError(int code)
+        {
+            switch (code)
+            {
+                case NativeCompositorSession.GrabNoFrame: return "no_frame";
+                case NativeCompositorSession.GrabExportUnavailable: return "grab_export_unavailable";
+                case NativeCompositorSession.GrabBusy: return "grab_busy";
+                case NativeCompositorSession.GrabTimeout: return "grab_timeout";
+                case NativeCompositorSession.GrabGpuError: return "grab_gpu_error";
+                case NativeCompositorSession.GrabNoWorldViewport: return "no_world_viewport";
+                default: return "grab_failed:" + code;
+            }
+        }
+
+        internal static byte[] EncodeBgraToPng(byte[] bgra, int width, int height)
+        {
+            if (bgra == null) throw new ArgumentNullException(nameof(bgra));
+            if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+            long expectedBytes = (long)width * height * 4L;
+            if (bgra.Length < expectedBytes)
+                throw new ArgumentException("BGRA buffer smaller than width*height*4", nameof(bgra));
+
+            // Backbuffer/WGC capture is opaque BGRA8; Opaque avoids transparent holes if alpha byte is zero.
+            var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+            using var data = SKData.CreateCopy(bgra, (ulong)expectedBytes);
+            using var pixmap = new SKPixmap(info, data.Data, width * 4);
+            using var encoded = pixmap.Encode(SKEncodedImageFormat.Png, 100);
+            if (encoded == null) throw new InvalidOperationException("Skia PNG encoding returned null");
+            return encoded.ToArray();
+        }
+
+        internal static void WriteReplayBgra(string bgraPath, byte[] bgra, int width, int height)
+        {
+            long expectedBytes = (long)width * height * 4L;
+            if (bgra == null || bgra.Length < expectedBytes)
+                throw new ArgumentException("BGRA buffer smaller than width*height*4", nameof(bgra));
+            using var fs = new FileStream(bgraPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var bw = new BinaryWriter(fs);
+            bw.Write((uint)width);
+            bw.Write((uint)height);
+            bw.Write(bgra, 0, checked((int)expectedBytes));
+        }
+
+        internal static JObject CaptureWorldScreenshotCore(
+            string projectRoot,
+            string stateRoot,
+            JObject options,
+            Func<bool, byte[], WorldCompositorController.LutLabGrabResult> grabber,
+            Func<JObject> visualStateProvider)
+        {
+            bool composite = options?.Value<bool?>("composite") ?? true;
+            bool saveRawBgra = options?.Value<bool?>("saveRawBgra") ?? false;
+            string requestedPath = options?.Value<string>("outputPath");
+            string requestedBgraPath = options?.Value<string>("rawBgraPath");
+
+            string tag = composite ? "world-composite-" : "world-raw-";
+            string fileName = tag + DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff") + "-" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".png";
+            string resolvedPath = !string.IsNullOrWhiteSpace(requestedPath)
+                ? (Path.IsPathRooted(requestedPath) ? Path.GetFullPath(requestedPath) : Path.GetFullPath(Path.Combine(projectRoot, requestedPath)))
+                : Path.GetFullPath(Path.Combine(stateRoot, "screenshots", fileName));
+
+            if (!IsPathUnderAllowedRoots(resolvedPath, projectRoot, stateRoot))
+            {
+                return new JObject
+                {
+                    ["ok"] = false,
+                    ["success"] = false,
+                    ["error"] = "screenshot_path_must_be_under_tmp"
+                };
+            }
+
+            string resolvedBgraPath = null;
+            if (saveRawBgra)
+            {
+                resolvedBgraPath = !string.IsNullOrWhiteSpace(requestedBgraPath)
+                    ? (Path.IsPathRooted(requestedBgraPath) ? Path.GetFullPath(requestedBgraPath) : Path.GetFullPath(Path.Combine(projectRoot, requestedBgraPath)))
+                    : Path.ChangeExtension(resolvedPath, ".bgra");
+                if (!IsPathUnderAllowedRoots(resolvedBgraPath, projectRoot, stateRoot))
+                {
+                    return new JObject
+                    {
+                        ["ok"] = false,
+                        ["success"] = false,
+                        ["error"] = "bgra_path_must_be_under_tmp"
+                    };
+                }
+            }
+
+            JObject visualState = null;
+            if (visualStateProvider != null)
+            {
+                try { visualState = visualStateProvider(); } catch { }
+            }
+
+            if (grabber == null)
+            {
+                return new JObject
+                {
+                    ["ok"] = false,
+                    ["success"] = false,
+                    ["error"] = "world_grab_unavailable",
+                    ["composite"] = composite,
+                    ["visualState"] = visualState != null ? (JToken)visualState : JValue.CreateNull()
+                };
+            }
+
+            byte[] buffer = null;
+            int width = 0, height = 0;
+            int lastCode = NativeCompositorSession.GrabNoFrame;
+            bool ok = false;
+            int busyRetries = 0;
+            for (int attempt = 0; attempt < 6; attempt++)
+            {
+                var res = grabber(composite, buffer);
+                lastCode = res.Code;
+                if (res.Code == NativeCompositorSession.GrabBufferTooSmall && res.Width > 0 && res.Height > 0)
+                {
+                    long bytesNeeded = (long)res.Width * res.Height * 4L;
+                    if (bytesNeeded <= 0 || bytesNeeded > 64L * 1024L * 1024L)
+                    {
+                        return new JObject
+                        {
+                            ["ok"] = false,
+                            ["success"] = false,
+                            ["error"] = "grab_dimensions_out_of_bounds",
+                            ["width"] = res.Width,
+                            ["height"] = res.Height,
+                            ["composite"] = composite
+                        };
+                    }
+                    buffer = new byte[bytesNeeded];
+                    continue;
+                }
+                if (res.Code == NativeCompositorSession.GrabBusy && busyRetries < 3)
+                {
+                    busyRetries++;
+                    Thread.Sleep(35);
+                    continue;
+                }
+                if (res.Code == NativeCompositorSession.GrabOk && buffer != null && res.Width > 0 && res.Height > 0)
+                {
+                    width = res.Width;
+                    height = res.Height;
+                    ok = true;
+                    break;
+                }
+                break;
+            }
+
+            if (!ok)
+            {
+                return new JObject
+                {
+                    ["ok"] = false,
+                    ["success"] = false,
+                    ["error"] = lastCode == NativeCompositorSession.GrabBufferTooSmall
+                        ? "grab_failed:size_unstable"
+                        : MapWorldGrabError(lastCode),
+                    ["grabCode"] = lastCode,
+                    ["composite"] = composite,
+                    ["visualState"] = visualState != null ? (JToken)visualState : JValue.CreateNull()
+                };
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(resolvedPath));
+            byte[] pngBytes = EncodeBgraToPng(buffer, width, height);
+            File.WriteAllBytes(resolvedPath, pngBytes);
+            if (saveRawBgra && resolvedBgraPath != null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(resolvedBgraPath));
+                WriteReplayBgra(resolvedBgraPath, buffer, width, height);
+            }
+
+            if (visualStateProvider != null)
+            {
+                try { visualState = visualStateProvider(); } catch { }
+            }
+
+            var response = new JObject
+            {
+                ["ok"] = true,
+                ["success"] = true,
+                ["composite"] = composite,
+                ["width"] = width,
+                ["height"] = height,
+                ["outputPath"] = resolvedPath,
+                ["byteLength"] = pngBytes.Length,
+                ["visualState"] = visualState != null ? (JToken)visualState : JValue.CreateNull()
+            };
+            if (saveRawBgra && resolvedBgraPath != null)
+            {
+                response["rawBgraPath"] = resolvedBgraPath;
+                response["rawBgraByteLength"] = 8L + (long)width * height * 4L;
+            }
+            return response;
+        }
+
+        private Task<JObject> HandleWorldScreenshotAsync(JObject @params, CancellationToken ct)
+        {
+            return Task.Run(
+                () => CaptureWorldScreenshotCore(
+                    _policy.ProjectRoot,
+                    _policy.StateRoot,
+                    @params,
+                    GrabWorldFrame,
+                    ObserveVisualState),
+                ct);
+        }
 
         private async Task<JObject> HandleWorldSnapshotAsync(JObject @params, CancellationToken ct)
         {
@@ -547,8 +787,23 @@ namespace CF7Launcher.AgentHarness
                 ["provedBookSlot"] = slot, ["frame"] = world["frame"], ["wave"] = world["wave"] };
         }
 
+        // Mirrors AgentHarnessService.openPanelFromHarness. Arena clears the door and
+        // returns to it. Modifier has its own overlay gate. Unknown names stay with AS2.
+        internal static Task<JObject> DispatchWorldActionAsync(
+            string source, string current, JObject cmd, Func<Task<JObject>> send)
+        {
+            string panel = (string)cmd["act"] == "open_panel" ? cmd["panel"]?.ToString() : null;
+            if ((panel is "settings" or "workbench" or "gym" or "bookshelf" or "npc-dungeon"
+                or "npcshop" or "crafting" or "hairdresser" or "sleep" or "subway"
+                or "egg-stage-select" or "surgery" or "garage")
+                && AgentHarnessPanelOpener.RequiresStageSelectClose(source, current, panel))
+                return Task.FromResult(new JObject { ["ok"] = false, ["error"] = "stage_select_close_required" });
+            return send();
+        }
+
         private async Task<JObject> HandleWorldActAsync(JObject @params, CancellationToken ct)
         {
+            string source = _panelHost?.ActivePanelName;
             JObject bindErr = await EnsureBoundForCurrentSlotAsync(ct).ConfigureAwait(false);
             if (bindErr != null) return bindErr;
 
@@ -636,7 +891,8 @@ namespace CF7Launcher.AgentHarness
             JObject cmd = @params != null ? (JObject)@params.DeepClone() : new JObject();
             cmd["sub"] = "world_act";
             int timeoutMs = @params?.Value<int?>("timeoutMs") ?? 8000;
-            return await SendAs2CommandAsync(cmd, timeoutMs, ct).ConfigureAwait(false);
+            return await DispatchWorldActionAsync(source, _panelHost?.ActivePanelName, cmd,
+                () => SendAs2CommandAsync(cmd, timeoutMs, ct)).ConfigureAwait(false);
         }
 
         internal async Task<JObject> EnterSlotInternalAsync(string slot, bool fresh, int timeoutMs, CancellationToken ct)

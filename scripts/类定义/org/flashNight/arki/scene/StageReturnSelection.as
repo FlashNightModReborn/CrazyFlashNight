@@ -119,10 +119,9 @@ class org.flashNight.arki.scene.StageReturnSelection {
         }
         if (!execute) { choice.plan = intent; reply(callId, true, "", undefined, true); return; }
         if (_root._webPanelPauseLease != undefined) { reset(); warn("return_selection_stale"); return; }
-        StageReturnFlow.select(plan);
         reset();
-        var result:Object = StageRunSession.requestReturnBaseLocal("stage_return_confirm");
-        if (result.success !== true) warn(String(result.error));
+        var result:Object = StageRunSession.requestReturnBaseLocal("stage_return_confirm", plan);
+        if (result.success !== true && StageRunSession.canSelectReturn()) warn(String(result.error));
     }
     public static function onPanelClosed():Void {
         if (_root._webPanelPauseLease != undefined || _choice == undefined) return;

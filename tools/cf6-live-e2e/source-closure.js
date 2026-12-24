@@ -197,14 +197,18 @@ const FILES = [
     'launcher/web/assets/book-comic/cf6/integrity-audit.json',
     'tools/cf6-story-migration/generated/cf6-web-content.json',
     'launcher/web/modules/panels-lazy-registry.js','launcher/web/modules/bookshelf-runtime.js',
+    'launcher/web/modules/map-panel.js','scripts/类定义/org/flashNight/arki/map/MapPanelService.as',
     'launcher/web/modules/bookshelf-panel.js','tools/workbench-live-e2e/lib/launcher-observation.js',
     'launcher/web/assets/bookshelf/catalog.json','launcher/web/assets/bookshelf/library-manifest.json',
-    'launcher/web/css/bookshelf.css','launcher/web/modules/bookshelf-shelf-scene.js',
-    'launcher/web/modules/bookshelf/shelf/interaction-core.mjs',
-    'launcher/web/modules/bookshelf/shelf/layout-core.mjs','launcher/web/modules/bookshelf/shelf/layout-three.js',
-    'launcher/web/assets/bookshelf/shelf/config.json','launcher/web/assets/bookshelf/shelf/manifest.json',
-    'launcher/web/assets/bookshelf/shelf/v4-manifest.json','launcher/web/assets/bookshelf/shelf/v3.glb',
-    'launcher/web/assets/bookshelf/shelf/scene.glb',
+    'launcher/web/css/bookshelf.css',
+    ...['panel-runtime','asset-timeline','dressup-doll-renderer','merc-portrait-renderer',
+        'bootstrap-save-portraits','bootstrap-save-equipment','bookshelf-signature',
+        'bookshelf-viewmodel','bookshelf-media','bookshelf-reader','bookshelf-original']
+        .map(name=>'launcher/web/modules/'+name+'.js'),
+    ...['spine-dust','spine-babylon','spine-guardian','spine-sail-twins','box-crazy-flasher',
+        'disc-cf1','disc-cf2','disc-cf3','disc-cf4','disc-cf5','disc-cf6']
+        .map(name=>'launcher/web/assets/bookshelf/shelf/textures/'+name+'.png'),
+    'tools/cf6-live-e2e/checkpoint-journey.js','tools/cf6-live-e2e/checkpoint-window.ps1',
     'tools/workbench-live-e2e/lib/clone-save-guard.js','tools/workbench-live-e2e/kshop/generic-opener.js',
     'tools/workbench-live-e2e/lib/runtime-guard.js','tools/workbench-live-e2e/kshop/cdp-client.js',
     ...['preflight','source-closure','passive-observer','manual-observation','cdp-input-channel','affiliated-slot','run-candidate','verified-return-observation']
@@ -1021,9 +1025,9 @@ function capture(root,routeId) {
         if (tool !== 'cf6-soldier-assets') return inputs.length <= 256;
         // Exact producer inventory (build.py:build_inputs); each input's content is independently
         // verified below. Increasing the size alone must not authorize a replacement or omission.
-        if (inputs.length !== 296 || inputs.some(row => !row || typeof row.path !== 'string')) return false;
+        if (inputs.length !== 325 || inputs.some(row => !row || typeof row.path !== 'string')) return false;
         const paths = inputs.map(row => row.path).sort();
-        return E.sha256Text(JSON.stringify(paths)) === '734e5116763cfe2d4801efdc3885ead2718aaec18d114a84f76e041f983393ba';
+        return E.sha256Text(JSON.stringify(paths)) === '2b390bbd8d9eadc47e5f216479e87b28aef9fcbbab65a12fd9c953d50a324101';
     }
     function fixedActorSources(chapter){
         if(route.id!=='type61'||chapter.type61?.soldiers==null)return;

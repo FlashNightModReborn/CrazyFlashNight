@@ -17,7 +17,7 @@ namespace CF7Launcher.Guardian
         { var previous=_admittingClose; _admittingClose=context; try { action(); } finally { _admittingClose=previous; } }
         internal HostCloseContext LastCloseOutcome { get; private set; }
 #if CF7_TEST_SEAMS
-        internal Action ReleaseClosePauseForTests;
+        internal Func<bool> ReleaseClosePauseForTests;
 #endif
         internal void ConfigureCloseFocus(WindowManager manager,Func<bool> additionalGate=null,Func<bool> lifetime=null)
         {
@@ -66,6 +66,24 @@ namespace CF7Launcher.Guardian
                 && context.SourceIdentity?.IsCurrent() == true)
                 _closeFocusManager.ActivateSessionRootBeforeHide(context.SourceForeground);
         }
+        // webPanelUnpause has no instance ID. Only a direct exit back to the
+        // game may take over for a missing page callback. Keep special owners
+        // (loot, inventory detach, shop, comic, etc.) and unknown panels out.
+        private bool DirectCloseOwnsPause(HostCloseContext context)
+        {
+            if (!context.DirectPanelClose || context.Cause != NativeCloseCause.HostOperation
+                || context.Plan != ClosePlanKind.ReturnGame || context.Authority != AuthorityCommitState.NotStarted
+                || context.AdmissionStamp != InputAdmissionStamp || _transitionSettlementSelected) return false;
+
+            return context.Endpoint.Panel is
+                "skills" or "map-workbench" or "asset-workbench" or "settings" or "warlord"
+                or "team" or "blackmarket" or "gym" or "map" or "meridians" or "stage-select"
+                or "tablet" or "garage" or "sleep" or "bookshelf" or "surgery" or "subway"
+                or "egg-stage-select" or "dressup" or "lut-lab" or "ragchat"
+                or "lockbox" or "pinalign" or "gobang" or "arena" or "tasks" or "jukebox"
+                or "help" or "intelligence";
+        }
+
         private bool DoCloseTransaction(HostCloseContext context)
         {
             if (!OwnsClosingCleanup(context)) return false;
@@ -128,16 +146,19 @@ namespace CF7Launcher.Guardian
                 // Composition/help has no business callback; its generic pause is released here.
                 // A film can be detached by Host without a page callback. Its AS2 film lease
                 // is separate. Retire the generic pause here while this exact endpoint still owns it.
-                if (context.ReleaseGenericPause || panel == WebOverlayForm.FilmPanel
+                if (context.ReleaseGenericPause || DirectCloseOwnsPause(context) || panel == WebOverlayForm.FilmPanel
                     || (surface != null && context.Authority == AuthorityCommitState.NotStarted))
                     RunCloseCleanup(context,"pause",()=> {
 #if CF7_TEST_SEAMS
                         if(_testPumpDispatcher!=null && ReleaseClosePauseForTests!=null) {
-                            ReleaseClosePauseForTests();
+                            if (!ReleaseClosePauseForTests()) context.CleanupFailed = true;
                             return;
                         }
 #endif
-                        _web?.ReleaseClosePause();
+                        if (_web != null && !_web.ReleaseClosePause()) {
+                            context.CleanupFailed = true;
+                            LogManager.Log("[PanelClose] pause release not delivered panel=" + panel);
+                        }
                     });
                 if(!OwnsClosingCleanup(context)) { context.Outcome="Superseded"; return false; }
                 ClearActiveSettingsPreview();

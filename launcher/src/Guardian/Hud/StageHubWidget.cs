@@ -205,7 +205,7 @@ namespace CF7Launcher.Guardian.Hud
         {
             if (RequestsStageDecision)
             {
-                return HasInlineReturnChoices ? DecisionInlineWidthBase : DecisionWidthBase;
+                return IsOrdinaryVictory(_stageOutcomeState) ? DecisionInlineWidthBase : DecisionWidthBase;
             }
             if (ShowsCombatBar)
             {
@@ -220,7 +220,7 @@ namespace CF7Launcher.Guardian.Hud
             {
                 int h = DecisionBodyHeightBase;
                 if (ShowsDecisionCombatHeader) h += DecisionHeaderHeightBase;
-                if (HasInlineReturnChoices)
+                if (HasReturnFooter)
                 {
                     int visibleRows = CurrentInlineReturnPageRowCount();
                     h += visibleRows * ReturnRowHeightBase + ReturnFooterHeightBase + 6;
@@ -489,7 +489,7 @@ namespace CF7Launcher.Guardian.Hud
 
         public bool TryHitTest(Point screenPt)
         {
-            // R4：作战态与复活中全穿透；仅决策态的实际可交互控件命中
+            // 作战态与复活中全穿透；胜利正文拦截点按，只有明确按钮能离场。
             if (!Visible || !RequestsStageDecision) return false;
             if (_stageOutcomeState != null && _stageOutcomeState.Life == "reviving") return false;
             Rectangle bounds = ScreenBounds;

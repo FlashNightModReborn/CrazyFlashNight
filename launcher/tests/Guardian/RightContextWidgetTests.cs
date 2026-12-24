@@ -209,6 +209,48 @@ namespace CF7Launcher.Tests.Guardian
             Assert.False(widget.StageActionEnabledForTest(0));
         }
 
+        [Fact]
+        public void CompatibilityRetryWaitsForRevivingToFinish()
+        {
+            using var widget = MakeWidget(out var capture);
+            widget.SetReady();
+            widget.ApplyState(StageState("victory", "reviving", "stashed", canReturnBase: true,
+                revision: 11, returnFailure: "save_failed"));
+            Assert.Equal("正在复活…", widget.StageDecisionTextForTest);
+            Assert.Empty(widget.StageActionLabelsForTest);
+            Assert.False(widget.TryClickVictoryReturnForAgent());
+            widget.ApplyState(StageState("victory", "alive", "stashed", canReturnBase: true,
+                revision: 12, returnFailure: "save_failed"));
+            Assert.Equal(new[] { "重试返回" }, widget.StageActionLabelsForTest);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void StashedTransitionFailurePreservesTheOnlyRetryInCompatibilityPresenter(bool canRetry)
+        {
+            using var widget = MakeWidget(out var capture);
+            widget.SetReady();
+            var intents = new List<string>();
+            widget.IntentRequested += (intent, run, revision) => intents.Add(intent + ":" + revision);
+            widget.ApplyState(StageState("victory", "alive", "none", revision: 10));
+            widget.SetStageActionDownForTest(0);
+            widget.ApplyState(StageState("victory", "alive", "stashed", canReturnBase: false, revision: 11));
+            Assert.False(widget.RequestsStageDecision);
+            widget.ApplyState(StageState("victory", "alive", "stashed", canReturnBase: canRetry,
+                revision: 12, returnFailure: "transition_failed"));
+            Assert.True(widget.RequestsStageDecision);
+            Assert.Equal(new[] { "重试返回" }, widget.StageActionLabelsForTest);
+            Assert.Equal("返回未完成", widget.StageDecisionTextForTest);
+            Assert.Equal(canRetry, widget.StageActionEnabledForTest(0));
+            widget.ClickStageActionGestureForTest(0);
+            Assert.Empty(intents); // 胜利时的按下不能成为失败后的重试。
+            widget.SetStageActionDownForTest(0);
+            widget.ClickStageActionGestureForTest(0);
+            if (canRetry) Assert.Equal(new[] { "return_base:12" }, intents);
+            else Assert.Empty(intents);
+        }
+
         [Theory]
         [InlineData("1", true)]
         [InlineData("2", true)]
@@ -429,7 +471,7 @@ namespace CF7Launcher.Tests.Guardian
 
             right.ApplyState(StageState("victory", "alive", "none"));
             Assert.True(right.RequestsStageDecision);
-            Assert.Equal(new[] { "返回原处" },
+            Assert.Equal(new[] { "结算并返回" },
                 right.StageActionLabelsForTest);
 
             right.ClickStageActionForTest(0);
@@ -439,15 +481,15 @@ namespace CF7Launcher.Tests.Guardian
 
             right.ForceDeliverState(
                 true, "base_dorm", false, "2", returnNavigable: false);
-            Assert.Equal(new[] { "返回原处" },
+            Assert.Equal(new[] { "结算并返回" },
                 right.StageActionLabelsForTest);
 
             right.ForceDeliverState(
                 true, "base_dorm", false, "2", returnNavigable: true);
-            Assert.Equal(new[] { "返回原处" }, right.StageActionLabelsForTest);
+            Assert.Equal(new[] { "结算并返回" }, right.StageActionLabelsForTest);
             right.ApplyState(StageState("victory", "alive", "none", canSelectReturn:true));
             right.ForceDeliverState(false, "", false, "0", returnNavigable:false);
-            Assert.Equal(new[] { "选择交付", "返回原处" },
+            Assert.Equal(new[] { "选择交付", "结算并返回" },
                 right.StageActionLabelsForTest);
             right.ClickStageActionForTest(0);
             Assert.Equal(

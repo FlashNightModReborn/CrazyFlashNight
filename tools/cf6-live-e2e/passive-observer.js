@@ -20,7 +20,8 @@ const LOADED_WEB = Object.freeze([
     ['launcher/web/modules/bridge.js','modules/bridge.js'],
     ['launcher/web/modules/panels.js','modules/panels.js'],
     ['launcher/web/modules/panels-lazy-registry.js','modules/panels-lazy-registry.js'],
-    ['launcher/web/modules/bookshelf-runtime.js','modules/bookshelf-runtime.js'],
+    ...['signature','runtime','viewmodel','media','reader','original'].map(name=>
+        ['launcher/web/modules/bookshelf-'+name+'.js','modules/bookshelf-'+name+'.js']),
     ['launcher/web/modules/bookshelf-panel.js','modules/bookshelf-panel.js']
 ]);
 const CF6_TOKEN_KEYS = new Set(['openToken', 'sessionToken', 'token', 'nextToken', 'reconcileToken']);
@@ -117,7 +118,7 @@ function browserInjectionSource() {
         }
         function targetOf(event) {
             const target = event.target && event.target.closest
-                ? event.target.closest('button,select[data-action="route"]') : null;
+                ? event.target.closest('button') : null;
             if (!target) return null;
             const rect = target.getBoundingClientRect();
             const style = window.getComputedStyle(target);
@@ -127,6 +128,7 @@ function browserInjectionSource() {
             return { selector:target.className ? 'button.'
                 + String(target.className).trim().replace(/\s+/g, '.') : 'button',
                 className:String(target.className || ''),value:String(target.value || ''),action:String(target.getAttribute('data-action') || ''),
+                button:String(target.dataset.adventure||target.dataset.tab||target.dataset.actionCmd||target.id||''),
                 projectId:String(target.getAttribute('data-project-id') || ''),
                 text:String(target.textContent || '').trim().slice(0, 160),
                 visible:target.isConnected && rect.width > 0 && rect.height > 0
@@ -150,19 +152,13 @@ function browserInjectionSource() {
                 target:targetOf(event), panelState:panelState(),
                 pageTime:performance.now() });
         };
-        const changeHandler=function(event) {
-            if(event.target?.matches('select[data-action="route"]'))emit({kind:'dom_input',eventType:'change',isTrusted:event.isTrusted===true,
-                target:targetOf(event),panelState:panelState(),pageTime:performance.now()});
-        };
         bridge.send = bridgeWrapper;
         webview.addEventListener('message', webviewHandler);
         document.addEventListener('click', clickHandler, true);
-        document.addEventListener('change', changeHandler, true);
         window[options.markerName] = { uninstall:function() {
             if (bridge.send === bridgeWrapper) bridge.send = originalSend;
             webview.removeEventListener('message', webviewHandler);
             document.removeEventListener('click', clickHandler, true);
-            document.removeEventListener('change', changeHandler, true);
             delete window[options.markerName];
             return true;
         } };

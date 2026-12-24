@@ -36,6 +36,7 @@ namespace CF7Launcher.Guardian
         internal bool CleanupFailed;
         internal bool SourceRetired;
         internal bool ReleaseGenericPause;
+        internal bool DirectPanelClose;
         internal string Outcome;
         private int _executed;
         private int _admitted;

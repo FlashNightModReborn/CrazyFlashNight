@@ -200,7 +200,7 @@ namespace CF7Launcher.Tests.Guardian
             var menu = widget.ReturnMenuForTest;
             task.HandleDeliveryState(DeliveryState());
             Assert.True(widget.ReturnMenuOpenForTest); Assert.Equal(menu, widget.ReturnMenuForTest);
-            Assert.Equal(new[] { "完成结算", "返回原处" }, widget.StageActionLabelsForTest);
+            Assert.Equal(new[] { "前往交付", "结算并返回" }, widget.StageActionLabelsForTest);
         }
 
         [Theory]

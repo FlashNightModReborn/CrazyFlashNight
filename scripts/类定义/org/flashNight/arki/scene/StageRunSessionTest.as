@@ -1661,6 +1661,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 _root.__returnRetryFades = 0;
                 _root.淡出动画 = {淡出跳转帧:function(frame):Boolean {
                     _root.__returnRetryFades++;
+                    _root.__returnRetryFrame = frame;
                     if (_root.__returnRetryFault == "fade") throw new Error("retry test fade failure");
                     this.__returnFadeActive = true;
                     return true;
@@ -1682,6 +1683,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                         && _root.__returnRetryProjection.returnFailure === "",
                     "v2 Host negotiates explicit return failure projection");
                 var before:Object = StageRunSession.testOnlySnapshot();
+                var chosenFrame:String = "地图-联合大学";
                 // HUD 可重试的是暴露前的确定失败；已暴露的 flush=false 由专用 unknown 用例验证。
                 var saveWriter:Object = SaveManager.getInstance();
                 var originalPack:Function = saveWriter.packGameState;
@@ -1689,7 +1691,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                     throw new Error("return_retry_pack_failed");
                 };
                 var failed:Object;
-                try { failed = StageRunSession.requestReturnBaseLocal("retry-test"); }
+                try { failed = StageRunSession.requestReturnBaseLocal("retry-test", {frame:chosenFrame}); }
                 finally { saveWriter.packGameState = originalPack; }
                 var prepared:Object = StageRunSession.testOnlySnapshot();
                 assertTrue(failed.success === false && failed.error === reasons[i]
@@ -1706,6 +1708,11 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 assertTrue(prepared.returnRequested === (kinds[i] == "fade")
                         && _root.当前为战斗地图 === true,
                     kinds[i] + " failure preserves the durable latch and current world");
+                assertTrue(org.flashNight.arki.scene.StageReturnFlow.destination("fallback") == chosenFrame
+                        && (kinds[i] != "fade" || _root.__returnRetryFrame == chosenFrame),
+                    kinds[i] + " admitted plan survives failure with the chosen destination");
+                trace("[CFN555] accepted " + kinds[i] + " settlement=" + prepared.settlement
+                    + " returnFailure=" + prepared.returnFailure + " id=" + prepared.settlementId);
                 var failedWorld:Object = _root.gameworld;
                 _root.gameworld = {};
                 assertFalse(StageRunSession.canRetryReturnBase()
@@ -1731,6 +1738,10 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                         && RewardStashStore.ownedQuantity(RewardStashService.peek(),REWARD) == 0
                         && recovered.settlementId === prepared.settlementId,
                     kinds[i] + " original HUD retries the same frozen settlement without reroll");
+                assertTrue(_root.__returnRetryFrame == chosenFrame,
+                    kinds[i] + " explicit retry reuses the selected route");
+                trace("[CFN555] retried " + kinds[i] + " destination=" + _root.__returnRetryFrame
+                    + " id=" + recovered.settlementId + " owned=" + ownedRewardTotal(REWARD));
                 var fadesAfter:Number = _root.__returnRetryFades;
                 _root.gameCommands.stageOutcomeAction(exact);
                 exact.expectedRevision = recovered.revision; exact.intentId = "retry.fresh-duplicate";
@@ -1756,6 +1767,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
             delete _root.__returnRetryPersist;
             delete _root.__returnRetryFault;
             delete _root.__returnRetryFades;
+            delete _root.__returnRetryFrame;
             delete _root.__returnRetryProjection;
             resetWorld(0);
             _root.返回基地 = _backup.returnBase;
@@ -4598,6 +4610,39 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertTrue(ownedRewardTotal(REWARD) == 1
                 && RewardStashStore.ownedQuantity(RewardStashService.peek(), REWARD) == 0,
             "resolved candidate lands the exact reward in backpack");
+        // 外部 resolve 后依然保留 save_failed。即便此时死亡且有币，唯一恢复入口也是
+        // 原返回事务；不得向 Host 发同时可复活的矛盾投影，也不得经设置再次扣币。
+        var previousServer:Object = _root.server;
+        var stageType:Object = StageRunSession;
+        var previousVersion:Number = stageType._projectionVersion;
+        var previousSocket = stageType._stageHubSocket;
+        var previousCombat = _root.当前为战斗地图;
+        var projected:Object;
+        try {
+            _root.当前为战斗地图 = true;
+            _root.server = {isSocketConnected:true, sendTaskToNode:function(task:String, data:Object):Void {
+                if (task == "stage_outcome") projected = data;
+            }};
+            _root.收集品栏.材料.add(REVIVE, 1);
+            var hero:MovieClip = installHero("success");
+            _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
+            StageRunSession.onHeroDeath();
+            assertTrue(projected.life == "dead" && projected.settlement == "stashed"
+                    && projected.returnFailure == "save_failed" && projected.canReturnBase === true
+                    && projected.reviveCoins > 0 && projected.reviveAllowed === false,
+                "resolved pending stash projects a retry without authorizing a second transaction");
+            assertTrue(!StageRunSession.canRequestRevive() && !StageRunSession.requestReviveLocal("settings_recovery").success
+                    && hero.hp == 0 && ItemUtil.getTotal(REVIVE) == 1,
+                "resolved pending stash blocks paid revival without losing the coin");
+            trace("[CFN555] resolved stash pending=" + RewardStashService.pendingOperationId()
+                + " allowed=" + projected.reviveAllowed + " failure=" + projected.returnFailure
+                + " retry=" + projected.canReturnBase + " owned=" + ownedRewardTotal(REWARD));
+        } finally {
+            stageType._projectionVersion = previousVersion;
+            stageType._stageHubSocket = previousSocket;
+            _root.server = previousServer;
+            _root.当前为战斗地图 = previousCombat;
+        }
         assertTrue(StageRunSession.onReturnBaseStarted(),
             "resolved stash lets the same return request proceed");
 

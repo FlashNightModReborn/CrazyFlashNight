@@ -501,6 +501,10 @@ class HarnessOrchestrator {
     return this._rpc('web.screenshot', options, 10000);
   }
 
+  async worldScreenshot(options = {}) {
+    return this._rpc('world.screenshot', options, 15000);
+  }
+
   async worldSnapshot(options = {}) {
     return this._rpc('world.snapshot', options, 8000);
   }

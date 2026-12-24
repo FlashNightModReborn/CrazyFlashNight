@@ -100,7 +100,7 @@ layers:
       - "**/*.flv"
       - "**/*.html"
       - "portraits/**/*.xml"
-      # Ruffle 运行时（WebView2 overlay 的 cutscene-test 面板懒加载）
+      # Ruffle 运行时（书架原版仍然使用）
       - "_ruffle/**"
     exclude:
       # 非运行时目录

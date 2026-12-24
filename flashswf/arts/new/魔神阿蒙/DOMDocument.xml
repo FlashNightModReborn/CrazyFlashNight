@@ -35,7 +35,7 @@
           <DOMFolderItem name="赤龙/二阶段" itemID="6b214b7c-00000e28"/>
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
           <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
-          <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a"/>
+          <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a" isExpanded="true"/>
           <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
@@ -253,7 +253,7 @@
           <Include href="阿蒙/二阶段/Symbol 331.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a21" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 332.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a22" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1798049514"/>
+          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1798050873"/>
           <Include href="阿蒙/二阶段/Symbol 335.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-724ca1a7" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 336.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6a185158" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 337.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
@@ -670,7 +670,7 @@
           <Include href="合体魔导师/Symbol 219.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010001c" lastModified="1702098593"/>
           <Include href="合体魔导师/Symbol 220.xml" loadImmediate="false" itemID="6b23d4db-0010001e" lastModified="1797514131"/>
           <Include href="合体魔导师/Symbol 222.xml" loadImmediate="false" itemID="6b23d4db-0010001f" lastModified="1702098593"/>
-          <Include href="合体魔导师/Symbol 223.xml" loadImmediate="false" itemID="6b23d4db-00100020" lastModified="1798049444"/>
+          <Include href="合体魔导师/Symbol 223.xml" loadImmediate="false" itemID="6b23d4db-00100020" lastModified="1798050878"/>
           <Include href="合体魔导师/Symbol 225.xml" loadImmediate="false" itemID="6b23d4db-00100021" lastModified="1797515970"/>
           <Include href="合体魔导师/Symbol 226.xml" loadImmediate="false" itemID="6b23d4db-00100022" lastModified="1749702039"/>
           <Include href="合体魔导师/Symbol 227.xml" loadImmediate="false" itemID="6b23d4db-00100023" lastModified="1702098593"/>
@@ -1324,6 +1324,7 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="8613873" publishTime="1798050156"/>
           <PublishItem publishSize="8613268" publishTime="1798049091"/>
           <PublishItem publishSize="8684503" publishTime="1797661321"/>
           <PublishItem publishSize="8746728" publishTime="1797660876"/>
@@ -1343,6 +1344,5 @@
           <PublishItem publishSize="5805295" publishTime="1797520863"/>
           <PublishItem publishSize="5805291" publishTime="1797520801"/>
           <PublishItem publishSize="5805287" publishTime="1797520610"/>
-          <PublishItem publishSize="5805293" publishTime="1797520542"/>
      </publishHistory>
 </DOMDocument>

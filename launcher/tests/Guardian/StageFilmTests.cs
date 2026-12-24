@@ -17,7 +17,7 @@ namespace CF7Launcher.Tests.Guardian
             using var host = new PanelHostController(a => queue.Enqueue(a), a => a());
             void Pump() { while (queue.Count != 0) queue.Dequeue()(); }
             int releases = 0, atDetach = -1;
-            host.ReleaseClosePauseForTests = () => releases++;
+            host.ReleaseClosePauseForTests = () => { releases++; return true; };
             host.OpenPanel(WebOverlayForm.FilmPanel, "{}");
             Pump();
             string id = host.ActivePanelInstanceId;
