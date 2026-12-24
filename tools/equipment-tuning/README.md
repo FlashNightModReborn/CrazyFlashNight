@@ -131,3 +131,11 @@ node tools/equipment-tuning/run-checks.js
 `verify-journey.js --check` 包含 3 组正例（含 384 字符 intent 边界与 verifier fresh interaction watermark）和 25 组负例：除 cross-session、cross-candidate、cross-callId、缺事件、旧事件外，还覆盖 prompt 前动作重放、fast/auto-commit、Web/Host commit、失败 outcome、错误终态、事件乱序、伪 Host 子串、过长 intent、低于 1 秒的静默窗、日志 reset/gap、Launcher PID/端口变化、runtime mode/process path/Core/build/closure 漂移，以及把玩家档路径冒充 opener report。
 
 `verify-commit-journey.js --check` 是纯离线合同检查，不访问存档或运行时；当前包含 7 组正例和 71 组负例，覆盖 seed/gate baseline 分离、窄语义重算、稳定窗与样本数、BigInt 文件身份、snapshot/attempt/交互日志水位绑定、`start < handoff < title-frame < Archive <= snapshot`、startup archive 的新鲜度/path/chars、完整 runtime mode/process path/Core/build/closure identity 漂移、玩家档 report 路径预读拒绝、跨 panel/view/source/candidate/intent/call、token reference、no-op/失败/未知提交、reconcile 误签、刷新 lease、最终 archive char count、clone 文件与物品实变、旧 PID 退出、重启前残留 Core/重启中第二 Core拒绝，以及 reload source/stateRef/session 不匹配；另在正例内验证进程退出后的磁盘日志补采。`run-checks.js` 还会在专用临时目录覆盖 BigInt 文件身份、同目录替换、target/seed 文件 symlink 拒绝合同、reparse ancestor 拒绝、未认证/多 Launcher 拒绝和 verifier 等待期 clone 漂移；当前 OS 允许创建真实文件 symlink 时还会执行实物负例，完成后删除该临时目录。
+
+## #247 取证判据
+
+2026-12-24 接手基线 `bb6d22688ac7d7e4d1711e94bb1dd7df1ee892ce`，tree `24c24659ec410a6af8fcc2324f18cb7accfb879d`。原分支停在 `42b6c4ea`，没有独立修改。保留 [#247 原始观察](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/247) 与[既有专项实测边界](../../docs/evidence/equipment-plugin-b-runtime-release-2026-11-16.json)。历史失败不改签。
+
+- 长等待可能只是 HTTP 窗口丢行，也可能发生了截断、替换或重启。只有同一进程和同一文件连续追加才可延续行号。启动可追加或轮转，旧代封存后新代另取起点。
+- 无候选点击也可能是人工滑块。只有首次 snapshot 引发、能从显式来源一路关联到同一只读请求和完成回执的强化预览可以在人工水位之前出现。未知来源、延迟重放和写操作必须拒绝。
+- Host 对 Web 诊断字段做白名单投影，验证依据必须在实际落盘的脱敏格式里仍可核对。离线夹具、浏览器交互与 Windows 文件测试都不能代签真实 Runtime。

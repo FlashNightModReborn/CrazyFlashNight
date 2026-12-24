@@ -17,7 +17,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -28,13 +28,14 @@ jobs:
             /tools/lib/
             /tools/workbench-live-e2e/lib/
             /scripts/通信/通信_lsy_原版存档系统.as
+            /scripts/类定义/org/flashNight/arki/item/EquipmentTuningService*.as
             /scripts/asLoaderManifest/
             /scripts/展现/UI交互/UI交互_lsy_UI管理.as
             /scripts/类定义/org/flashNight/neur/Server/CharacterCreationService.as
             /CRAZYFLASHER7MercenaryEmpire/DOMDocument.xml
             /launcher/web/
             /launcher/perf/package*.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Windows file and journey contracts
@@ -43,6 +44,8 @@ jobs:
           node -p "process.version + ' ' + process.platform + ' ' + process.arch"
           node tools/equipment-tuning/run-checks.js
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Avoid the runner account’s 8.3 TEMP alias. Keep strict realpath checks.
+          $env:TEMP = $env:TMP = $env:RUNNER_TEMP
           node tools/equipment-tuning/verify-inventory-mutation-journey.js --check
       - name: Web contracts
         if: success() || failure()
