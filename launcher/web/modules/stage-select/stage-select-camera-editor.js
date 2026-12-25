@@ -101,7 +101,7 @@ var StageSelectCameraEditor = (function() {
             S._el.classList.remove('is-tour-pins-visible');
         }
         StageSelectDiorama.edit(false);
-        if(restore)StageSelectDiorama.restoreCamera(restore);
+        StageSelectDiorama.resumeTour();if(restore)StageSelectDiorama.restoreCamera(restore);
         entryCamera=null;opener=null;
         [S._buttonLayerEl,S._cardLayerEl,S._navLayerEl].forEach(function(el){if(el)el.inert=StageSelectInspector.isInspectorOpen();});
         refreshButtons();
@@ -146,7 +146,7 @@ var StageSelectCameraEditor = (function() {
         if(!S._el || !S._el.classList.contains('is-diorama') || StageSelectDiorama.stats().state!=='ready'
             || !StageSelectDiorama.canFocus(S._selectedStageId))return;
         ensure();
-        if(!enabled){entryCamera=StageSelectDiorama.snapshotCamera();opener=document.activeElement;}
+        if(!enabled){StageSelectDiorama.beginTour();entryCamera=StageSelectDiorama.snapshotCamera();opener=document.activeElement;}
         developer=asDeveloper!==false;enabled=true;resetTourCursor();S._tourPinsVisible=false;
         S._stageEl.appendChild(panel);panel.hidden=false;presetArea.hidden=true;collapse(false);
         panel.querySelector('strong').textContent=developer ? '镜头取景' : '地图游览';

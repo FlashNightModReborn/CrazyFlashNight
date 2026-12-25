@@ -122,12 +122,14 @@ function overlaps(a, b, margin = 4) {
 }
 
 // Move labels only. Their geographic markers remain exactly where the camera projects them.
-export function layoutDesertPins(projected, screenPins, width = 1024, height = 576) {
+export function layoutDesertPins(projected, { screenPins, navPins }, width = 1024, height = 576) {
     const pins = Object.fromEntries(Object.entries(projected).map(([id, pin]) => [id, { ...pin }]));
     const markers = Object.entries({ ...pins, ...screenPins }).map(([id, pin]) => ({ id, x: pin.x - 21, y: pin.y - 21, w: 42, h: 42 }));
     const placed = [
-        { x: 0, y: 0, w: width, h: 56 }, { x: width - 112, y: 60, w: 108, h: 86 },
-        { x: 620, y: 463, w: 404, h: 110 }, { x: 12, y: 520, w: 110, h: 50 }
+        { x: 0, y: 0, w: width, h: 56 },
+        { x: 620, y: 463, w: 404, h: 110 },
+        // Reserve the actual controls, including the snow route when the camera pans.
+        ...Object.values(navPins).map(({ x, y, w, h }) => ({ x: x - w / 2, y: y - h / 2, w, h }))
     ];
     const failures = [];
     const order = ['stage_34_3', 'stage_34_5', 'stage_34_4', 'stage_34_6', 'stage_34_0',

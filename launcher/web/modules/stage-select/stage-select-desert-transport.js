@@ -4,7 +4,7 @@ function live(signal) {
     if (signal?.aborted) throw new DOMException('Closed', 'AbortError');
 }
 
-async function fingerprint(bytes, signal) {
+export async function fingerprint(bytes, signal) {
     live(signal);
     if (!globalThis.crypto?.subtle) throw new Error('Desert scene fingerprint verification unavailable');
     const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -12,7 +12,7 @@ async function fingerprint(bytes, signal) {
     return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
 }
 
-async function readBounded(stream, limit, expected, label, signal) {
+export async function readBounded(stream, limit, expected, label, signal) {
     if (!stream) throw new Error('Missing desert ' + label + ' stream');
     const reader = stream.getReader(), chunks = [];
     let length = 0;
@@ -38,7 +38,7 @@ async function readBounded(stream, limit, expected, label, signal) {
     }
 }
 
-async function decodeGzip(bytes, expected, signal) {
+export async function decodeGzip(bytes, expected, signal) {
     let offset = 0;
     const source = new ReadableStream({
         pull(controller) {

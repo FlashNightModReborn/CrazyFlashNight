@@ -147,6 +147,8 @@ launcher/web/assets/stage-diorama/fallen-city/** -text
 /tools/import-stage-select-desert.py -text
 /tools/desert-runtime/*.py -text
 /launcher/web/assets/stage-diorama/desert-region/** -text
+/launcher/web/assets/stage-diorama/atlas/** -text
+/config/stage-select-camera-presets.json text eol=lf
 
 # Sleep artwork outputs use byte-exact hashes; source hashes normalize UTF-8 text to LF.
 launcher/web/assets/sleep/** text eol=lf

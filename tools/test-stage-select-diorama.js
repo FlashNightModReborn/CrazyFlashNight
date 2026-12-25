@@ -33,9 +33,13 @@ async function main() {
         report.cold = await page.evaluate(() => StageSelectDiorama.stats());
         assert.equal(report.cold.width, 1024);
         assert.equal(report.cold.height, 576);
-        assert.ok(report.cold.triangles > 150000 && report.cold.calls < 100);
+        // Seven-phase overview includes the modeled streets and miniature buildings.
+        assert.ok(report.cold.observation.ready);
+        assert.deepEqual(report.cold.observation.detailGroups, []);
+        assert.ok(report.cold.triangles > 270000 && report.cold.triangles < 280000);
+        assert.equal(report.cold.calls, 123);
         await page.screenshot({ path: path.join(out, 'base-gate-1024.png') });
-        report.checks.push('real GLB, 16 verified camera anchors, fixed 1024x576 buffer');
+        report.checks.push('real GLB, 17 verified camera anchors, fixed 1024x576 buffer');
         const layout = await page.evaluate(() => {
             const nodes = [...document.querySelectorAll('.stage-select-stage-button')];
             const boxes = [];
@@ -58,11 +62,11 @@ async function main() {
             return { count: nodes.length, failures, overlaps, boxes };
         });
         report.layout = layout;
-        assert.equal(layout.count, 16);
+        assert.equal(layout.count, 17);
         assert.deepEqual(layout.failures, []);
         assert.deepEqual(layout.overlaps, []);
-        report.checks.push('all 32 marker/name centers hit correct entry; no overlap or overflow');
-        await page.evaluate(() => StageSelectPanel._debugApplySnapshot({unlockedStages:StageSelectCore.state._runtimeSnapshot.unlockedStages,stageDetails: { '第一防线': {
+        report.checks.push('all 34 marker/name centers hit correct entry; no overlap or overflow');
+        await page.evaluate(() => StageSelectPanel._debugApplySnapshot({...StageSelectCore.state._runtimeSnapshot,stageDetails: { ...StageSelectCore.state._runtimeSnapshot.stageDetails, '第一防线': {
             detail: '军警为阻止蜂拥而来的僵尸所设立的第一道防线，现在已经变成僵尸游荡的场所了', limitDetail: ''
         } } }));
         // 实际悬停并检查重叠区域的命中层级，防止地点名称/标记穿到卡片正文上。
@@ -114,7 +118,7 @@ async function main() {
         await hoverDifficulty.click();
         await page.waitForFunction(() => Panels.getActive() === null);
         assert.equal(await page.evaluate(() => StageSelectHarnessHost.enterMessages.at(-1).difficulty), '简单');
-        report.checks.push('all 14 hover cards cover overlapping labels/markers; hover difficulty remains clickable');
+        report.checks.push('all 15 hover cards cover overlapping labels/markers; hover difficulty remains clickable');
         await page.evaluate(() => StageSelectHarnessHost.open({ mode: 'runtime', frameLabel: '基地门口' }));
         await ready();
         await page.mouse.move(1000, 560);
@@ -217,6 +221,10 @@ async function main() {
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         report.checks.push('reported combat/diplomacy cards share one horizontal-action structure; all side sizes match, text fits, corner is absent and opacity fade honors reduced motion');
         await page.evaluate(() => StageSelectHarnessHost.open({ mode: 'runtime', frameLabel: '基地门口' }));
+        await ready();
+        // First close and reopen so the baseline and the last cycle use the same cold scene,
+        // without any textures promoted while hovering a card.
+        await page.evaluate(() => { StageSelectHarnessHost.close(); StageSelectHarnessHost.open({ mode: 'runtime', frameLabel: '基地门口' }); });
         await ready();
         const beforeIdle = await page.evaluate(() => StageSelectDiorama.stats());
         await page.waitForTimeout(700);

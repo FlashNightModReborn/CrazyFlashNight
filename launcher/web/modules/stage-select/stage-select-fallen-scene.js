@@ -1,3 +1,5 @@
+import {managed} from './atlas/pool.js';
+import {installArt} from './atlas/assembly.js';
 // P8 visual adapter. Stable gameplay identities remain owned by StageSelectData.
 import * as THREE from '../../assets/stage-diorama/base-gate/vendor/three.module.js';
 import {GLTFLoader} from '../../assets/stage-diorama/base-gate/vendor/GLTFLoader.js';
@@ -31,7 +33,7 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
     function release(root){
         const gs=new Set(),ms=new Set(),ts=new Set(),images=new Set();
         root.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of [].concat(o.material||[])){ms.add(m);for(const t of Object.values(m))if(t?.isTexture)ts.add(t);}});
-        gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>{if(t.source?.data)images.add(t.source.data);t.dispose();});images.forEach(i=>i.close?.());
+        gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>{if(!managed(t)&&t.source?.data)images.add(t.source.data);t.dispose();});images.forEach(i=>i.close?.());
     }
     function dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timer);listeners.forEach(off=>off());view?.dispose();release(scene);materials.forEach(m=>m.dispose());composer.passes.forEach(p=>p.dispose?.());composer.dispose();renderer.renderLists.dispose();renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss();canvas.remove();}
     async function load(name){
@@ -54,13 +56,13 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
         return [...ids].flatMap(id=>(masks.get(id)||[]).filter(m=>!entry.selectionPartitions?.[id]||entry.selectionPartitions[id].includes(m.userData.selectionPart||'')));
     }
     function highlight(id){
-        current=id||'';const selected=new Set(parts(entries.get(id)));cutaway=entries.get(id)?.name==='外交-堕落城酒吧';
+        current=id||'';const selected=new Set(parts(entries.get(id)));cutaway=entries.get(id)?.name==='外交-堕落城酒吧'&&config.atlas?.way==='taproom';
         base?.traverse(o=>{if(o.isMesh&&o.userData.cutaway==='bar')o.visible=!cutaway;});
         masks.forEach(list=>list.forEach(m=>{
             m.visible=selected.has(m)&&!(cutaway&&m.userData.cutaway==='bar');
             const entry=entries.get(id),role=Object.keys(entry?.relations||{}).find(role=>entry.relations[role].includes(m.userData.buildingId))||'main';
             const styles={main:[StageSelectPresentation.selectionColor,.23],transit:[0x83c7cf,.10],service:[0xa8bd85,.10],anchor:[0xd79bae,.13],adjacent:[0x9a9bb6,.04]},style=styles[role]||styles.main;
-            m.material.color.setHex(style[0]);m.material.opacity=style[1];
+            m.material.color.setHex(style[0]);m.material.opacity=m.userData.replaced ? 0 : (view?.stats().focusId?(config.atlas?.way?0:style[1]*.16):style[1]);
         }));
     }
     try {
@@ -89,6 +91,7 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
             const e=config.entries.find(e=>e.id===id)||config.navigation.find(e=>e.id===id);if(!e?.worldAnchor)throw Error('Missing anchor '+id);
             const a=new THREE.Object3D();a.name=p.labelAnchor;a.position.fromArray(e.worldAnchor);scene.add(a);
         }
+        await installArt('F',base,config,abort.signal,selection);
         view=createCameraView(config,scene,camera,renderer,render,onChange,{resize:(w,h)=>composer.setSize(w,h),highlight});
         view.resize(1024,576);view.overview(null,false);
         const loadMs=Math.round(performance.now()-started);

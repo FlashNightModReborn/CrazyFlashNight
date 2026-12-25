@@ -12,7 +12,7 @@ async function main(){
  const open=async()=>{await page.evaluate(()=>StageSelectHarnessHost.open({mode:'runtime',frameLabel:'基地车库'}));await ready();};
  try{
   await page.goto(origin+'/modules/stage-select/dev/harness.html?viewport=1024x576&frame='+encodeURIComponent('基地车库')+'&fixture=allUnlocked&player=1&review=P8-I1');await ready();
-  report.initial=await page.evaluate(()=>StageSelectDiorama.stats());assert.equal(report.initial.calls,55);assert.equal(report.initial.indexCompatibility[0].outputChunks,5);assert.equal(report.initial.indexCompatibility[0].inputTriangles,report.initial.indexCompatibility[0].outputTriangles);assert.equal(Object.keys(report.initial.loadedHashes).length,2);assert.equal(await page.locator('.stage-select-stage-button').count(),19);
+  report.initial=await page.evaluate(()=>StageSelectDiorama.stats());assert.equal(report.initial.calls,111);assert.ok(report.initial.observation.ready);assert.deepEqual(report.initial.observation.detailGroups,[]);assert.equal(report.initial.indexCompatibility[0].outputChunks,5);assert.equal(report.initial.indexCompatibility[0].inputTriangles,report.initial.indexCompatibility[0].outputTriangles);assert.equal(Object.keys(report.initial.loadedHashes).length,2);assert.equal(await page.locator('.stage-select-stage-button').count(),19);
   await page.screenshot({path:path.join(out,'overview.png')});
   for(const index of [9,5,17,7,8]){
    const id='stage_10_'+index;await page.locator('[data-stage-id="'+id+'"].stage-select-stage-button > .stage-select-stage-name').dblclick();await ready();
@@ -23,7 +23,15 @@ async function main(){
    await page.getByRole('button',{name:'返回总览',exact:true}).click();await ready();
   }
   report.checks.push('AS01 event/residential partitions; campaign multi-area selection; deep-city and trial focus; one canvas');
-  await page.getByRole('button',{name:'前往堕落城酒吧',exact:true}).hover();assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().cutaway),true);await page.mouse.move(1000,560);assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().cutaway),false);
+  const bar=page.getByRole('button',{name:'前往堕落城酒吧',exact:true});
+  await bar.hover();assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().cutaway),false);
+  await bar.dblclick();await ready();
+  await page.locator('.obs-window select').selectOption('taproom');
+  await page.waitForFunction(()=>StageSelectDiorama.stats().cutaway);
+  assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().focusId),'stage_10_12');
+  await page.locator('[data-obs=home]').click();
+  assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().cutaway),false);
+  await page.getByRole('button',{name:'返回总览',exact:true}).click();await ready();
   await page.getByRole('button',{name:'前往堕落城酒吧',exact:true}).hover();
   await page.locator('.stage-select-card-anchor.is-card-open .stage-select-map-action').waitFor({state:'visible'});
   await page.locator('.stage-select-card-anchor.is-card-open .stage-select-map-action').click();await page.waitForFunction(()=>Panels.getActive()===null);

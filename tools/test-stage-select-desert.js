@@ -29,6 +29,12 @@ async function main() {
     assert.equal(frame.stageButtons.find(item => item.id === 'stage_34_10').entryKind, 'map');
     assert.equal(frame.navButtons.find(item => item.id === 'nav_34_1').targetFrameLabel, '沙漠虫洞');
     assert.equal(catalog.frames.find(item => item.frameLabel === '沙漠虫洞').navButtons.find(item => item.id === 'nav_46_0').targetFrameLabel, '基地房顶');
+    assert.equal(frame.navButtons.find(item => item.id === 'nav_34_2').targetFrameLabel, '雪山');
+    const {nav_34_0: back, nav_34_1: wormhole, nav_34_2: snow} = routing.navPins;
+    assert.equal(snow.x - snow.w / 2, back.x - back.w / 2);
+    assert.equal(1024 - wormhole.x - wormhole.w / 2, 20);
+    assert.equal(wormhole.y, routing.screenPins.stage_34_9.y);
+    assert.ok(snow.y - snow.h / 2 >= 60 && snow.y + snow.h / 2 <= 110);
     assert.equal(routing.fallback, frame.background.assetUrl);
     const source = {
         schema: 1, camera: { gltfPosition: [40, 80, 110], gltfTarget: [0, 0, 0], horizontalSpan: 150, maxSpan: 600 },
@@ -82,7 +88,7 @@ async function main() {
     const projected = Object.fromEntries(WORLD_STAGE_IDS.map((id, i) => [id, {
         ...normalized.pins[id], x: 120 + (i % 3) * 290, y: 120 + Math.floor(i / 3) * 130
     }]));
-    const arranged = layoutDesertPins(projected, routing.screenPins);
+    const arranged = layoutDesertPins(projected, routing);
     for (const id of WORLD_STAGE_IDS) {
         assert.equal(arranged.pins[id].x, projected[id].x);
         assert.equal(arranged.pins[id].y, projected[id].y);

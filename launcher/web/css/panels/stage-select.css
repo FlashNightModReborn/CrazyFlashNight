@@ -3341,6 +3341,23 @@ html.perf-low-effects .stage-select-panel.is-diorama .stage-select-stage-button.
     text-align: left;
 }
 
+/* 关卡跳转与返回共用 20px 安全边距。仅收紧屏幕边缘的区域卡。 */
+.stage-select-panel.is-diorama .stage-select-nav-button.is-edge-nav {
+    transform: translate(-50%, -50%);
+}
+
+.stage-select-panel.is-diorama .stage-select-nav-button.is-edge-nav.is-region-jump {
+    min-width: 110px;
+}
+
+.stage-select-nav-button.is-edge-nav.is-northwest::before {
+    rotate: -135deg;
+}
+
+.stage-select-nav-button.is-edge-nav.is-return::before {
+    top: calc(50% - 5.5px);
+}
+
 .stage-select-nav-caption {
     display: flex;
     flex-direction: column;

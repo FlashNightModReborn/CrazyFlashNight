@@ -11,7 +11,11 @@ async function main() {
     const errors=[], report={scope:'Real Edge/GLB/mouse with mock Host. Clear fixtures are UI visibility evidence, not player-save E2E.',checks:[]};
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('https://cfn-fonts.local/**',route=>route.fulfill({status:204,body:''}));
-    const idle=()=>page.waitForFunction(()=>StageSelectDiorama.stats().state==='ready'&&!StageSelectDiorama.stats().moving);
+    // A finished camera move may still have a reduced resolution frame on screen.
+    const idle=()=>page.waitForFunction(()=>{
+        const state=StageSelectDiorama.stats();
+        return state.state==='ready' && !state.moving && state.observation?.ratio===1 && !state.observation.pending;
+    },null,{timeout:20000});
     const pose=()=>page.evaluate(()=>StageSelectDiorama.snapshotCamera());
     const near=(a,b)=>{for(const key of ['position','target'])a[key].forEach((n,i)=>assert.ok(Math.abs(n-b[key][i])<1e-7));assert.ok(Math.abs(a.span-b.span)<1e-7);};
     const select=async(id)=>{ await page.locator('.stage-select-stage-button[data-stage-id="'+id+'"] > .stage-select-stage-name').dblclick(); await idle(); };
@@ -24,16 +28,18 @@ async function main() {
         const overviewBeforeFocus=await pose();
         await select('stage_0_9');
         const focusedPose=await pose();
-        const tourPose=await page.evaluate(id=>StageSelectDiorama.getTourCamera(id),'stage_0_9');
-        assert.ok(Math.abs(focusedPose.span-(overviewBeforeFocus.span+(tourPose.span-overviewBeforeFocus.span)*.5))<1e-7);
+        const atlas=JSON.parse(fs.readFileSync(path.join(root,'launcher/web/assets/stage-diorama/atlas/manifest.json'),'utf8'));
+        near(focusedPose,atlas.entry.stage_0_9||atlas.cameras.stage_0_9);
         const stats=await page.evaluate(()=>StageSelectDiorama.stats());
-        assert.equal(stats.focusId,'stage_0_9'); assert.equal(stats.highlighted,'stage_0_9');
-        assert.ok(stats.width<650 && stats.height>400); assert.equal(stats.editing,false);
+        assert.equal(stats.focusId,'stage_0_9'); assert.equal(stats.highlighted,''); // Keep high-detail surfaces free of the overview tint.
+        assert.ok(stats.observation.ready && stats.observation.count > 0);
+        assert.equal(stats.observation.ratio,1);
+        assert.ok(stats.width<650 && stats.height>400,JSON.stringify({width:stats.width,height:stats.height})); assert.equal(stats.editing,false);
         assert.equal(await page.locator('.stage-select-diorama-canvas').count(),1);
         await page.screenshot({path:path.join(out,'3d-brief.png')});
         const bounds=await page.locator('.stage-focus-panel').evaluate(el=>{const r=el.getBoundingClientRect(), b=el.querySelector('.stage-focus-enter').getBoundingClientRect();return {right:r.right,bottom:r.bottom,enterHeight:b.height,enterBottom:b.bottom,overflow:el.scrollHeight>el.clientHeight+1};});
         assert.ok(bounds.right<=1024&&bounds.bottom<=576&&bounds.enterBottom<=576&&bounds.enterHeight>=40&&!bounds.overflow,JSON.stringify(bounds));
-        report.checks.push('3D context focus keeps theater geometry and highlight on one canvas; fixed 60:40 detail and visible action at 1024x576');
+        report.checks.push('3D detail uses the authored camera without the overview tint on one canvas; fixed 60:40 detail and visible action at 1024x576');
         assert.equal(await page.locator('.stage-focus-pager').isVisible(),true);
         // This all-unlocked map now includes the underground research entrance. Keep
         // counting the configured focusable destinations, independently of the pager.

@@ -1,3 +1,5 @@
+import {managed} from './atlas/pool.js';
+import {installArt} from './atlas/assembly.js';
 // Adopted R8 rendering, adapted to the existing stage-focus/camera contract.
 import * as THREE from '../../assets/stage-diorama/base-gate/vendor/three.module.js';
 import {GLTFLoader} from '../../assets/stage-diorama/base-gate/vendor/GLTFLoader.js';
@@ -24,7 +26,7 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
     const masks=new Map(), oldMaterials=new Set();
     const nativeRender=pass.render.bind(pass);
     pass.render=(...args)=>{nativeRender(...args);calls=renderer.info.render.calls;triangles=renderer.info.render.triangles;};
-    composer.addPass(pass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(1024,576),.28,.14,.65));composer.addPass(new OutputPass());
+    composer.addPass(pass);composer.addPass(new UnrealBloomPass(new THREE.Vector2(1024,576),.206,.122,.883));composer.addPass(new OutputPass());
     function listen(target,name,fn){target.addEventListener(name,fn);listeners.push(()=>target.removeEventListener(name,fn));}
     listen(canvas,'webglcontextlost',e=>{e.preventDefault();if(!disposed)onLost();});
     if(signal){listen(signal,'abort',()=>abort.abort());if(signal.aborted)abort.abort();}
@@ -33,7 +35,7 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
         const geometries=new Set(),materials=new Set(),textures=new Set(),images=new Set();
         root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of [].concat(o.material||[])){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});
         geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
-        textures.forEach(t=>{if(t.source?.data)images.add(t.source.data);t.dispose();});images.forEach(i=>i.close?.());
+        textures.forEach(t=>{if(!managed(t)&&t.source?.data)images.add(t.source.data);t.dispose();});images.forEach(i=>i.close?.());
     }
     function dispose(){
         if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);listeners.forEach(off=>off());view?.dispose();
@@ -70,9 +72,10 @@ export async function createScene(config,onLost,onChange,onSelect,signal) {
         });
         if(masks.size!==11)throw Error('Incomplete HQ selections');
         Object.values(config.pins).forEach(p=>{if(!base.getObjectByName(p.labelAnchor))throw Error('Missing anchor '+p.labelAnchor);});
+        await installArt('I',base,config,abort.signal);
         view=createCameraView(config,scene,camera,renderer,render,onChange,{
             resize:(w,h)=>composer.setSize(w,h),
-            highlight:id=>{masks.forEach((m,key)=>{m.visible=key===id;});}
+            highlight:id=>{masks.forEach((m,key)=>{m.visible=key===id;const detail=!!view?.stats().focusId;m.material.opacity=detail?0:.11;for(const l of m.children)if(l.isLineSegments)l.material.opacity=detail?0:.92;});}
         });
         const ray=new THREE.Raycaster();
         function pick(e){

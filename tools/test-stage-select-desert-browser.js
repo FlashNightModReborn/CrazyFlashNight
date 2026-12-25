@@ -20,7 +20,13 @@ async function main() {
     const canvasFits = async (id) => {
         const size = await page.locator('.stage-select-diorama-canvas').evaluate(canvas => {
             const rect = node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
-            return { canvas: rect(canvas), viewport: rect(canvas.parentElement) };
+            const host = canvas.parentElement, viewport = rect(host);
+            const bar = host.querySelector('.obs-window');
+            if (bar) {
+                viewport.height -= 49 * viewport.width / host.clientWidth;
+                if (canvas.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) throw Error('Observation covers the scene');
+            }
+            return { canvas: rect(canvas), viewport };
         });
         for (const field of ['x', 'y', 'width', 'height']) {
             assert.ok(Math.abs(size.canvas[field] - size.viewport[field]) <= 1, id + ': canvas ' + field + ' must match its viewport: ' + JSON.stringify(size));
@@ -88,8 +94,10 @@ async function main() {
             if (index === 0) {
                 const contextPose = await page.evaluate(() => StageSelectDiorama.snapshotCamera());
                 const tourPose = await page.evaluate(stageId => StageSelectDiorama.getTourCamera(stageId), id);
-                assert.ok(contextPose.span >= 1.5 && tourPose.span >= 1.5 && tourPose.span < 5 && tourPose.span < contextPose.span,
-                    'Normal focus keeps context while the active tour retains the close range: ' + JSON.stringify({ contextPose, tourPose }));
+                const atlas=JSON.parse(fs.readFileSync(path.join(root,'launcher/web/assets/stage-diorama/atlas/manifest.json'),'utf8'));
+                assert.ok(Math.abs(contextPose.span - (atlas.entry[id] || atlas.cameras[id]).span) < 1e-7);
+                assert.ok(contextPose.span >= 1.5 && tourPose.span >= 1.5 && tourPose.span < 5,
+                    'Authored focus and landmark tour respect the minimum span: ' + JSON.stringify({ contextPose, tourPose }));
                 (report.smallLandmarkFocus ||= []).push({ id, context: contextPose, tour: tourPose });
             }
             if ([0, 1, 3, 4, 5, 7].includes(index)) await page.screenshot({ path: path.join(out, id + '-focus.png') });
