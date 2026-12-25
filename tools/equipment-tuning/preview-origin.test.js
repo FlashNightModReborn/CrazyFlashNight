@@ -45,21 +45,23 @@ function proof(stage, origin, call, operation, intent, eligible = true) {
     "panel.1", "view.1", "snap", call, operation, intent, eligible]));
 }
 
-function sequence(origin, tier = false, write = false) {
+function sequence(origin, tier = false, write = false, options = {}) {
+  const key = options.key || "tier.1";
+  const commitFid = options.commitFid || 4;
   const operation = tier ? "install_tier" : "enhance";
-  const intent = tier ? "install_tier|tier.1|" : "enhance|6";
-  const call = origin === auto ? "initial" : "manual";
+  const intent = tier ? "install_tier|" + key + "|" : "enhance|6";
+  const call = options.call || (origin === auto ? "initial" : "manual");
   const token = ref("token." + call);
-  const fid = origin === auto ? 2 : 3;
+  const fid = options.fid || (origin === auto ? 2 : 3);
   const tuple = ids + " sourceKeyRef=" + sourceKey + " operation=" + operation
-    + " candidateKey=" + (tier ? "tier.1" : "-") + " intentKeyRef=" + ref(intent);
+    + " candidateKey=" + (tier ? key : "-") + " intentKeyRef=" + ref(intent);
   const lines = [
-    tier ? diagnostic("candidate_hit", "other", intent, false)
+    tier ? diagnostic("candidate_hit", "other", intent, !!options.hasToken)
       : proof("scheduled", origin, "snap", operation, intent),
     proof("preview_issued", origin, call, operation, intent),
     diagnostic("preview_issued", call, intent, false),
     flash({ action: "equipmentTuningPreview", source, callId: fid, requestCallId: call,
-      operation, ...(tier ? { candidateKey: "tier.1" } : { targetLevel: 6 }) }),
+      operation, ...(tier ? { candidateKey: key } : { targetLevel: 6 }) }),
     "event=equipment_tuning_preview_settled webCallId=" + call + " flashCallId=" + fid
       + " requestCallId=" + call + " tokenRef=" + token + tuple + " outcome=success remainingPending=0",
     proof("preview_adopted", origin, call, operation, intent),
@@ -69,9 +71,9 @@ function sequence(origin, tier = false, write = false) {
   if (write) lines.push(
     proof("commit_issued", origin, "save", operation, intent),
     diagnostic("commit_issued", "save", intent, true),
-    flash({ action: "equipmentTuningCommit", callId: 4, requestCallId: "save",
+    flash({ action: "equipmentTuningCommit", callId: commitFid, requestCallId: "save",
       expectedTuningTokenRef: token, writeEpoch: 1 }),
-    "event=equipment_tuning_commit_settled webCallId=save flashCallId=4 requestCallId=save"
+    "event=equipment_tuning_commit_settled webCallId=save flashCallId=" + commitFid + " requestCallId=save"
       + " previewWebCallId=" + call + " tokenRef=" + token + tuple
       + " outcome=success writeEpoch=1 writeState=idle remainingPending=0 stateRef=" + ref("new")
       + " snapshotPresent=true transactionIdPresent=true",
@@ -286,6 +288,105 @@ test("a nonzero Host pending count requires an exact tooltip pair before the idl
       rejected(() => verify(bad));
     }
   }
+});
+
+// 2026-12-25 human trace, #571. Original event positions, Flash IDs, tier
+// order and token presence. Regenerate session IDs/references; pad unrelated
+// rows rather than checking in a player's log or save. Original failure: 8684.
+function recordedABA() {
+  const watermark = { ...anchor.watermark, total: 5575 };
+  const rows = Array(9220 - watermark.total).fill("noise");
+  function at(indices, lines) {
+    assert.equal(indices.length, lines.length);
+    indices.forEach((n, i) => { rows[n - watermark.total - 1] = lines[i]; });
+  }
+  at([8273,8274,8275,8279,8282,8283,8284],
+    sequence(user, true, false, { key: "tier.0", fid: 6, call: "preview.6" }));
+  at([8684,8685,8686,8690,8692,8693,8694],
+    sequence(user, true, false, { key: "tier.1", fid: 7, call: "preview.7", hasToken: true }));
+  at([8699,8700,8701,8705,8709,8710,8711,8717,8718,8722,8726,8728,8729,8740],
+    sequence(user, true, true, { key: "tier.0", fid: 8, call: "preview.8", hasToken: true, commitFid: 9 }));
+  at([8734], ["event=authority_flash_call_bound domain=inventory panel=workbench cmd=snapshot"]);
+  return { rows, live: { ...anchor, watermark } };
+}
+
+test("human A -> B -> A across 3645 lines signs only the final visit, regardless of poll boundaries", () => {
+  const { rows, live } = recordedABA();
+  const records = log(rows, live.watermark);
+  const result = commit.verifyCommitEvidence(records, live);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.supersededPreviews.map(p => [p.candidateKey, p.flashCallId]),
+    [["tier.0", 6], ["tier.1", 7]]);
+  assert.equal(result.exactTuple.previewWebCallId, "preview.8");
+  assert.equal(result.exactTuple.tokenRef, ref("token.preview.8"));
+  assert.equal(result.evidence.candidateHitLine, 8699);
+  assert.equal(result.evidence.hostCommitSettledLine, 8726);
+  assert.equal(result.evidence.inventoryRefreshSettledLine, 8740);
+  const state = interaction(live);
+  let partial;
+  for (const r of records) {
+    partial = commit.verifyCommitEvidence([r], live, state);
+    assert.equal(partial.ok, r.lineNumber >= 8740);
+  }
+  assert.deepEqual(partial, result);
+  // Host logs settlement after posting the response; Web adoption can arrive first.
+  const reversed = rows.slice();
+  for (const n of [8282, 8692, 8709]) {
+    const i = n - live.watermark.total - 1;
+    reversed.splice(i, 3, reversed[i + 1], reversed[i + 2], reversed[i]);
+  }
+  assert.deepEqual(commit.verifyCommitEvidence(log(reversed, live.watermark), live).exactTuple, result.exactTuple);
+  const previewOnly = records.filter(r => r.lineNumber < 8717);
+  const watched = preview.verifyPreviewEvidence(previewOnly, live);
+  assert.equal(watched.exactTuple.webCallId, "preview.8");
+  assert.equal(watched.supersededPreviews.length, 2);
+  rejected(() => preview.verifyPreviewEvidence(records, live));
+  rejected(() => init(initial.concat(rows)));
+});
+
+test("earlier A or B cannot authorize even a self-consistent stale request and response", () => {
+  const { rows, live } = recordedABA();
+  const idx = n => n - live.watermark.total - 1;
+  for (const old of ["preview.6", "preview.7"]) {
+    for (const changed of [[8722], [8726], [8722, 8726]]) {
+      const bad = rows.slice();
+      for (const n of changed) bad[idx(n)] = bad[idx(n)]
+        .replace(ref("token.preview.8"), ref("token." + old)).replace("preview.8", old);
+      assert.throws(() => commit.verifyCommitEvidence(log(bad, live.watermark), live),
+        { code: "tuning_origin_commit_not_latest" });
+    }
+  }
+  const wrongCall = rows.slice();
+  wrongCall[idx(8726)] = wrongCall[idx(8726)].replace("preview.8", "preview.6");
+  assert.throws(() => commit.verifyCommitEvidence(log(wrongCall, live.watermark), live),
+    { code: "tuning_origin_commit_not_latest" });
+});
+
+test("every retired candidate must close once, in order, without side effects or identity reuse", () => {
+  const { rows, live } = recordedABA();
+  const row = n => rows[n - live.watermark.total - 1];
+  for (const [line, replacement] of [
+    [8284, "noise"], [8692, "noise"], [8694, "noise"], [8711, "noise"],
+    [8282, row(8282).replace("success", "timeout")],
+    [8685, row(8274)], [8690, row(8690).replace("view.1","view.9")],
+    [8690, row(8690).replace(ref("old"), ref("changed"))],
+    [8650, row(8718)], [8650, row(8734)], [8650, "event=inventory_write"],
+    [8695, row(8686)], [8702, row(8284)], [8720, row(8273)], [8750, row(8273)],
+    [8705, row(8705).replace('"callId":8', '"callId":6')],
+    [8705, row(8705).replace("preview.8", "preview.6")],
+    [8709, row(8709).replace(ref("token.preview.8"), ref("token.preview.6"))],
+    [8722, row(8722).replace('"callId":9', '"callId":7')],
+  ]) {
+    const bad = rows.slice();
+    assert.notEqual(row(line), replacement);
+    bad[line - live.watermark.total - 1] = replacement;
+    assert.throws(() => commit.verifyCommitEvidence(log(bad, live.watermark), live), /tuning_origin_/);
+  }
+  const replay = rows.slice();
+  for (const i of [8709,8722,8726]) replay[i-live.watermark.total-1] =
+    row(i).replace(ref("token.preview.8"), ref("token.preview.6"));
+  assert.throws(() => commit.verifyCommitEvidence(log(replay, live.watermark), live),
+    { code: "tuning_origin_reused_preview_token" });
 });
 
 // The Windows job supplies only synthetic harness messages passed through

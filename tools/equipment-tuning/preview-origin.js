@@ -122,7 +122,7 @@ function pendingTooltips(settled, adopted, snapshot, preview, tooltips) {
   return pairs;
 }
 
-function readPreview(events, snapshot, origin, allowCommit, tooltips) {
+function readPreview(events, snapshot, origin, allowCommit, tooltips, retired) {
   const automatic = origin === AUTO;
   let editingLine;
   if (!automatic && events[0]?.kind === "origin") {
@@ -153,6 +153,7 @@ function readPreview(events, snapshot, origin, allowCommit, tooltips) {
     && call !== snapshot.initialCallId && Number.isSafeInteger(req.callId) && req.callId > 0
     && req.callId !== snapshot.flashCallId && req.writeEpoch === snapshot.writeEpoch
     && sameSource(req.source, snapshot.source), "request_mismatch", request);
+  check(!retired?.web.has(call) && !retired?.flash.has(req.callId), "reused_preview_call", request);
   let intent;
   if (enhance) {
     check((automatic || editingLine) && Number.isInteger(req.targetLevel) && req.targetLevel >= 1 && req.targetLevel <= 13
@@ -191,11 +192,25 @@ function readPreview(events, snapshot, origin, allowCommit, tooltips) {
     check(snapshot.initialTokenRef !== host.tokenRef && snapshot.initialFlashId !== req.callId,
       "replayed_preview", settled);
   }
+  check(!retired?.tokens.has(host.tokenRef), "reused_preview_token", settled);
   if (allowCommit && events.length >= 9) {
     const commit = events[8].data.callId;
     check(ID.test(commit || "") && ![call, snapshot.callId, snapshot.initialCallId].includes(commit),
       "commit_call", events[8]);
+    check(!retired.web.has(commit), "reused_commit_call", events[8]);
     proof(events[7], snapshot, USER, "commit_issued", commit, operation, intent);
+    if (events.length >= 10) {
+      const write = events[9].data;
+      check(Number.isSafeInteger(write.callId) && write.callId > 0
+        && write.requestCallId === commit && write.expectedTuningTokenRef === host.tokenRef
+        && ![req.callId, snapshot.flashCallId, snapshot.initialFlashId].includes(write.callId)
+        && !retired.flash.has(write.callId), "commit_not_latest", events[9]);
+    }
+    if (events.length >= 11) {
+      const result = events[10].data;
+      check(result.previewWebCallId === call && result.tokenRef === host.tokenRef,
+        "commit_not_latest", events[10]);
+    }
     if (events.length >= 12) proof(events[11], snapshot, USER, "commit_adopted", commit, operation, intent);
   }
   if (!complete) return null;
@@ -255,7 +270,10 @@ function initialization(records, gate) {
 function interaction(anchor) {
   const mark = anchor.watermark;
   check(mark?.generation && anchor.initialization?.snapshot, "interaction_missing");
-  return { line: mark.total, offset: mark.byteOffset, events: [], transaction: [], tooltips: new Map() };
+  return {
+    line: mark.total, offset: mark.byteOffset, events: [], transaction: [], tooltips: new Map(),
+    superseded: [], retired: { web: new Set(), flash: new Set(), tokens: new Set() },
+  };
 }
 
 function manual(records, anchor, commit, state = interaction(anchor)) {
@@ -286,6 +304,20 @@ function manual(records, anchor, commit, state = interaction(anchor)) {
       state.refreshStarted = true;
       continue;
     }
+    if (item.kind === "candidate_hit" && events.length) {
+      // A new click immediately disarms the previous preview. Never skip an
+      // unfinished request, an intervening write, or a duplicate response.
+      check(events[0].kind === "candidate_hit", "candidate_during_edit", item);
+      const prior = readPreview(events, anchor.initialization.snapshot, USER, false,
+        state.tooltips, state.retired);
+      check(prior, "candidate_before_adoption", item);
+      state.superseded.push(prior);
+      state.retired.web.add(prior.webCallId);
+      state.retired.flash.add(prior.flashCallId);
+      state.retired.tokens.add(prior.tokenRef);
+      // The global byte/line cursor and tooltip identities deliberately survive.
+      events.length = transaction.length = 0;
+    }
     events.push(item);
     if (item.kind !== "origin") transaction.push(record);
   }
@@ -294,9 +326,9 @@ function manual(records, anchor, commit, state = interaction(anchor)) {
       code: "business_write_observed", phase: "preview",
     });
   }
-  const preview = readPreview(events, anchor.initialization.snapshot, USER, commit, state.tooltips);
+  const preview = readPreview(events, anchor.initialization.snapshot, USER, commit, state.tooltips, state.retired);
   if (!preview) return { ok: false, code: "manual_preview_incomplete" };
-  return { ok: true, preview, transaction };
+  return { ok: true, preview, transaction, supersededPreviews: state.superseded.slice() };
 }
 
 module.exports = { initialization, interaction, manual };

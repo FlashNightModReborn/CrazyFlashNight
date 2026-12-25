@@ -1046,10 +1046,11 @@ function verifyRedactedCommitEvidence(events, anchor, previewOrigin) {
     previewRequest.lineNumber);
   if (!hostPreview) return incomplete("host_preview_settled_missing", previewRequest);
   const previewAdopted = next((event) => event.kind === "web"
-    && event.redactedDiagnostic && event.event === "preview_adopted", hostPreview.lineNumber);
+    && event.redactedDiagnostic && event.event === "preview_adopted", previewRequest.lineNumber);
   if (!previewAdopted) return incomplete("preview_adopted_missing", hostPreview);
   const commitIssued = next((event) => event.kind === "web"
-    && event.redactedDiagnostic && event.event === "commit_issued", previewAdopted.lineNumber);
+    && event.redactedDiagnostic && event.event === "commit_issued",
+    Math.max(previewAdopted.lineNumber, hostPreview.lineNumber));
   if (!commitIssued) return incomplete("commit_issued_missing", previewAdopted);
   const commitRequest = next((event) => event.kind === "host_commit_request",
     commitIssued.lineNumber);
@@ -1170,7 +1171,11 @@ function verifyCommitEvidence(records, anchor, state) {
   const checked = origin.manual(records, anchor, true, state);
   if (!checked.ok) return checked;
   const result = verifyTransaction(checked.transaction, anchor, checked.preview);
-  if (result.ok) result.previewOrigin = checked.preview;
+  if (result.ok) {
+    result.previewOrigin = checked.preview;
+    result.supersededPreviews = checked.supersededPreviews;
+    result.assertions.onlyLatestPreviewCommitted = true;
+  }
   return result;
 }
 

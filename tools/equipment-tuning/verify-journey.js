@@ -522,6 +522,7 @@ function verifyPreviewEvidence(records, anchor, state) {
   return {
     ok: true,
     exactTuple: p,
+    supersededPreviews: checked.supersededPreviews,
     evidence: {
       origin: p.origin, generation: anchor.watermark.generation,
       selection: { lineNumber: p.lines[0], kind: p.operation === "enhance" ? "level" : "candidate_hit" },
@@ -802,13 +803,17 @@ async function waitForPreview(cursor, anchor, timeoutMs, pollMs, settleMs) {
   let lastCheck = failedCheck("fresh_evidence_not_observed");
   let lastSnapshot = null;
   let validSince = null;
+  let latestCall = null;
   const state = origin.interaction(anchor);
   while (Date.now() <= deadline) {
     const batch = cursor.drain();
     lastSnapshot = batch.snapshot;
     lastCheck = verifyPreviewEvidence(batch.records, anchor, state);
     if (lastCheck.ok) {
-      if (validSince === null) validSince = Date.now();
+      if (validSince === null || latestCall !== lastCheck.exactTuple.webCallId) {
+        validSince = Date.now();
+        latestCall = lastCheck.exactTuple.webCallId;
+      }
       if (!lastSnapshot.pendingBytes && Date.now() - validSince >= settleMs) {
         return {
           result: lastCheck,
@@ -1318,7 +1323,11 @@ async function runJourney(args) {
     const afterPreview = exactLiveRuntime(anchor, "runtime_identity_after_preview");
     cursor.assertRuntime(opener.logRuntime(afterPreview.identity));
     const finalBatch = cursor.drain();
-    verifyPreviewEvidence(finalBatch.records, anchor, closed.state);
+    const finalCheck = verifyPreviewEvidence(finalBatch.records, anchor, closed.state);
+    if (!finalCheck.ok || finalCheck.exactTuple.webCallId !== closed.result.exactTuple.webCallId) {
+      fail("preview_changed_during_close", "preview", "preview changed after its quiet window");
+    }
+    receipt.supersededPreviews = finalCheck.supersededPreviews;
     receipt.logEvidence = cursor.finish();
     receipt.runtimeContinuity.afterPreview = afterPreview.identity;
     receipt.runtimeContinuity.fullIdentityReverified = true;

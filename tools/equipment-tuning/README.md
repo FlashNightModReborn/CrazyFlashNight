@@ -153,7 +153,11 @@ if ($LASTEXITCODE) { throw 'Edge harness failed' }
 ./tools/equipment-tuning/test-preview-matrix.ps1 -HarnessResult "$dir/tuning.json" -OutputDirectory $dir.FullName
 ```
 
-三档各测单击标记、滑条单击、普通进阶、快速改级、提示框迟到、键盘选择后悬停。18 组只证明测试页面与日志取证的一致性。实机仍需独立运行 OPEN、PREVIEW、E2E。
+三档各测单击标记、滑条单击、普通进阶、快速改级、提示框迟到、键盘选择后悬停，以及进阶 A → B → A 后单独确认。共 21 组，业务响应使用夹具。实机仍需独立运行 OPEN、PREVIEW、E2E。
+
+候选比较时，每次都要等预览完成后再选。每个新点击立即撤销上一轮确认资格。上一轮只有在同一会话、来源和快照上完整闭合，且没有任何写入时，才能归档到 `supersededPreviews`。回到相同候选也必须有新的 Web 调用号、Flash 调用号及令牌引用。最终请求、Host 结算和独立确认只认最后一次预览。禁止提前提交、跳过中间错误或在提交期间改选。
+
+`preview-origin.test.js` 保留 2026-12-25 真人案例的原始行序、间距和 Flash 调用号。原第 8684 行切换触发误拒。测试替换了会话与引用，使用空白占位流量代替不相关日志，不保存实际存档或完整日志。
 
 ## #247 取证判据
 

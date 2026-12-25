@@ -90,7 +90,8 @@ function respond(message){var result=base(message);
     if(__collateralPreview&&(operation==='replace_mod'||operation==='detach_mod')){__collateralPreview=false;removedMods.push('依赖配件');materials.push(plannedMaterial('依赖配件',0,1,1))}
     if(__longPreviewOnce&&operation!=='enhance'){__longPreviewOnce=false;for(var longIndex=0;longIndex<80;longIndex++)materials.push(plannedMaterial('长材料 '+longIndex,100+longIndex,-1,99+longIndex));for(var removedIndex=0;removedIndex<24;removedIndex++)removedMods.push('返还配件 '+removedIndex)}
     if(__noStatsOnce)__noStatsOnce=false;else{attachPreviewStats(beforeProjection,operation,'before');attachPreviewStats(afterProjection,operation,'after')}
-    Object.assign(result,{success:true,operation:operation,tuningToken:'token.'+operation+'.'+transaction,noOp:noOp,canCommit:true,before:beforeProjection,after:afterProjection,materials:materials,removedMods:removedMods});
+    // Each successful preview has its own token, including two visits to the same tier.
+    Object.assign(result,{success:true,operation:operation,tuningToken:'token.'+operation+'.'+message.callId,noOp:noOp,canCommit:true,before:beforeProjection,after:afterProjection,materials:materials,removedMods:removedMods});
   } else if(message.cmd==='commit'){
     if(__disconnectedCommit){__disconnectedCommit=false;Object.assign(result,{success:false,error:'disconnected',requiresReconcile:false});emit(result);return}
     if(__commitReconcileRequired){__commitReconcileRequired=false;Object.assign(result,{success:false,error:'reconcile_required',requiresReconcile:true,reconcileAfterCallId:'tune.host.previous.unknown.1'});emit(result);return}
@@ -199,6 +200,10 @@ function respond(message){var result=base(message);
     if (location.search === '?origin-regression') {
       await until(function(){return view.debugState().hasPreview});
       if (!view.debugState().hasPreview) throw new Error('initial preview missing');
+      var firstTier = view._snapshot.tierCandidates.find(function(c){return c.available});
+      view._snapshot.tierCandidates.push(Object.assign({},firstTier,{
+        candidateKey:'tier.test.1', itemName:'二阶进攻组件', displayName:'二阶进攻核心'
+      }));
       window.__originReady = __sent.length;
       return;
     }

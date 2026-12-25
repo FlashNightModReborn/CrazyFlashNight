@@ -10,6 +10,7 @@ const { cases } = require("./preview-browser");
 const opener = require("./run-unattended");
 const origin = require("./preview-origin");
 const verifier = require("./verify-journey");
+const commit = require("./verify-commit-journey");
 const ref = value => "sha256_" + crypto.createHash("sha256").update(value).digest("hex").slice(0, 24);
 
 function replay({ kind, cut, records }) {
@@ -24,7 +25,7 @@ function replay({ kind, cut, records }) {
     offset += Buffer.byteLength(line) + 2;
     lines.push({ generation: "fixture", lineNumber: lines.length + 1, byteStart, byteEnd: offset, line });
   }
-  let heldTooltip;
+  let heldTooltip, latest;
   function respondTooltip(id) {
     append("[XmlSocket:JSON] task=equipment_tuning_response command=tooltip callId="
       + id + " success=true payload=redacted len=128");
@@ -36,7 +37,7 @@ function replay({ kind, cut, records }) {
       return;
     }
     const { cmd, payload, callId } = message;
-    assert.ok(["snapshot", "preview", "tooltip"].includes(cmd), cmd);
+    assert.ok(["snapshot", "preview", "tooltip", "commit"].includes(cmd), cmd);
     const action = "equipmentTuning" + cmd[0].toUpperCase() + cmd.slice(1);
     const request = { ...payload, task: "cmd", action, panelInstanceId,
       writeEpoch: 0, requestCallId: callId, callId: ++fid };
@@ -44,18 +45,31 @@ function replay({ kind, cut, records }) {
       request.source = { ...payload.source, expectedLeaseRef: ref(payload.source.expectedLease) };
       delete request.source.expectedLease;
     }
+    if (cmd === "commit") {
+      request.writeEpoch = 1;
+      request.expectedTuningTokenRef = ref(request.expectedTuningToken);
+      delete request.expectedTuningToken;
+    }
     append("[EquipmentTuningTask] -> Flash: " + JSON.stringify(request));
     if (cmd === "snapshot") {
       append("event=equipment_tuning_snapshot_confirmed callId=" + callId + ids
         + " sourceKeyRef=" + sourceKey + " stateRef=" + ref("fixture-state") + " writeEpoch=0");
+    } else if (cmd === "commit") {
+      assert.equal(request.expectedTuningTokenRef, latest.token);
+      append("event=equipment_tuning_commit_settled webCallId=" + callId + " flashCallId=" + fid
+        + " requestCallId=" + callId + " previewWebCallId=" + latest.callId + " tokenRef=" + latest.token
+        + ids + " sourceKeyRef=" + sourceKey + " operation=install_tier candidateKey=" + latest.key
+        + " intentKeyRef=" + latest.intent + " outcome=success writeEpoch=1 writeState=idle remainingPending=0"
+        + " stateRef=" + ref("after") + " snapshotPresent=true transactionIdPresent=true");
     } else if (cmd === "tooltip") {
       if (kind === "late-tooltip") heldTooltip = fid;
       else respondTooltip(fid);
     } else {
       const op = payload.operation;
       const intent = op === "enhance" ? "enhance|" + payload.targetLevel : op + "|" + payload.candidateKey + "|";
+      latest = { callId, key: payload.candidateKey, intent: ref(intent), token: ref("token." + op + "." + callId) };
       append("event=equipment_tuning_preview_settled webCallId=" + callId + " flashCallId=" + fid
-        + " requestCallId=" + callId + " tokenRef=" + ref("fixture-token." + callId) + ids
+        + " requestCallId=" + callId + " tokenRef=" + latest.token + ids
         + " sourceKeyRef=" + sourceKey + " operation=" + op + " candidateKey=" + (payload.candidateKey || "-")
         + " intentKeyRef=" + ref(intent) + " outcome=success remainingPending=" + (heldTooltip ? 1 : 0));
       if (heldTooltip) respondTooltip(heldTooltip);
@@ -72,6 +86,21 @@ function replay({ kind, cut, records }) {
   const fresh = lines.slice(anchor.watermark.total);
   const state = origin.interaction(anchor);
   let result;
+  if (kind === "tier-aba") {
+    for (const row of fresh) result = commit.verifyCommitEvidence([row], anchor, state);
+    assert.equal(result.ok, true, result.code);
+    assert.deepEqual(commit.verifyCommitEvidence(fresh, anchor), result);
+    assert.deepEqual(result.supersededPreviews.map(x => x.candidateKey), ["tier.test.0", "tier.test.1"]);
+    assert.equal(result.exactTuple.previewWebCallId, latest.callId);
+    assert.equal(result.exactTuple.tokenRef, latest.token);
+    for (const earlier of result.supersededPreviews) {
+      const stale = fresh.map(r => ({ ...r, line: r.line.replace(
+        '"expectedTuningTokenRef":"' + latest.token + '"',
+        '"expectedTuningTokenRef":"' + earlier.tokenRef + '"') }));
+      assert.throws(() => commit.verifyCommitEvidence(stale, anchor), { code: "tuning_origin_commit_not_latest" });
+    }
+    return;
+  }
   for (const row of fresh) result = verifier.verifyPreviewEvidence([row], anchor, state);
   assert.equal(result.ok, true, result.code);
   assert.deepEqual(verifier.verifyPreviewEvidence(fresh, anchor), result);
