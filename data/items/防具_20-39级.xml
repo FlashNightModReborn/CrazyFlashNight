@@ -3218,7 +3218,7 @@
     <use>头部装备</use>
     <price>83200</price>
     <description>黑铁会刺客装备，加装热感应仪器。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启热成像功能辅助作战，有白热目标高亮效果，开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启热成像功能辅助作战，有白热目标高亮效果，开启亮度等级为0~3。</description>
     <hairAbove>true</hairAbove>
     <data>
       <level>20</level>
@@ -3239,7 +3239,7 @@
           <initParam>
             <visual>浅蓝夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -3247,7 +3247,7 @@
           <cycleParam>
             <visual>浅蓝夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -3271,7 +3271,7 @@
       <marketPrice>83200</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:befe8a94</inputDigest>
-      <sourceDigest>sha256:4f29bb6661d57a5925f31cf97efb4f2e9632a2ef8a1beaaffeb84d5084d76117</sourceDigest>
+      <sourceDigest>sha256:523388a999904739f509e7955ca916a46ee9731d3a24e34f889ea93da02badc2</sourceDigest>
       <auditRef>armor:黑铁刺客目镜头装</auditRef>
     </balance>
   </item>
@@ -8430,7 +8430,7 @@
     <price>91000</price>
     <description>战前配发到诺亚方舟计划组的安保人员用防护头盔。
     能够有效防护生物武器攻击，并尽可能将可能的致命攻击非致命化，从而为使用者提供反击的机会。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~3。</description>
     <helmet>true</helmet>
     <data>
       <level>35</level>
@@ -8453,7 +8453,7 @@
           <initParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -8461,7 +8461,7 @@
           <cycleParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -8485,7 +8485,7 @@
       <marketPrice>91000</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:493d1105</inputDigest>
-      <sourceDigest>sha256:978f10569e70859ceb99c7e43a75ed414df30d2dc419be05d4a754aea1fea344</sourceDigest>
+      <sourceDigest>sha256:998f2bd14a0caa62f1dee39712d0bd52a70aa67e3a6645d68a50185713486b67</sourceDigest>
       <auditRef>armor:诺亚安保服头盔</auditRef>
     </balance>
   </item>
@@ -9576,7 +9576,7 @@
     <setId>xf3_spec</setId>
     <price>166400</price>
     <description>闪客快打4。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有进阶绿色结构夜视效果，开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有进阶绿色结构夜视效果，开启亮度等级为0~3。</description>
     <helmet>true</helmet>
     <data>
       <level>25</level>
@@ -9600,7 +9600,7 @@
           <initParam>
             <visual>浅绿夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -9608,7 +9608,7 @@
           <cycleParam>
             <visual>浅绿夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>

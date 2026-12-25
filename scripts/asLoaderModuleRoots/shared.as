@@ -72,6 +72,7 @@ org.flashNight.naki.RandomNumberEngine.SeededLinearCongruentialEngine;
 org.flashNight.arki.render.VisualRandom;
 org.flashNight.arki.render.FrameBroadcaster;
 org.flashNight.arki.weather.NightVisionUnitTint;
+org.flashNight.arki.weather.UnitMaskBridge;
 org.flashNight.arki.render.WeatherParticleRenderer;
 org.flashNight.arki.weather.NightVisionManager;
 org.flashNight.arki.weather.WeatherSystem;

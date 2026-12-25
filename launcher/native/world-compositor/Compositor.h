@@ -208,6 +208,15 @@ __declspec(dllexport) int __cdecl ProbeGetPresentationDiagStats(void* handle, Pr
 __declspec(dllexport) int __cdecl ProbeSetMapAtlas(void* handle,const uint8_t* pixels,int width,int height,int length);
 __declspec(dllexport) int __cdecl ProbeSetMapPose(void* handle,const float* items,int count,uint64_t scene,int epoch,int frame);
 __declspec(dllexport) int __cdecl ProbeReadMapStats(void* handle,uint64_t* values,int count);
+// Optional additive ABI 13 night-vision unit mask. 8 floats per unit (world xmin,ymin,
+// xmax,ymax, class 0..3, heat 0..1, 0, 0), at most 64; pending until the next F5/F8
+// BulletFrame with the same identity, then drawn only for a source tag match.
+__declspec(dllexport) int __cdecl ProbeSetUnitMask(void* handle,const float* items,int count,uint64_t scene,int epoch,int frame);
+// style[8] = separation 0..1 (0 disables units), feather 0.5..8 stage px, unit chroma tag 0/1, white-hot floor 0..1,
+// exposure key 0..1 (0 disables), exposure floor .3..1, grain 0..0.15, vignette 0..0.5.
+__declspec(dllexport) int __cdecl ProbeSetNightVisionUnits(void* handle,const float* style,int count);
+// values[8] = nvFrames, syncFrames, armedFrames, unitPasses, attached, identityMiss, latchedFrames, lastUnits.
+__declspec(dllexport) int __cdecl ProbeReadUnitMaskStats(void* handle,uint64_t* values,int count);
 // Required scene-light-v1 extension; existing ABI12 record layouts are unchanged.
 // Up to 128 cached world lights, rendered in bounded batches of 16. No camera
 // in this snapshot: panning/zooming samples the existing world-space field.

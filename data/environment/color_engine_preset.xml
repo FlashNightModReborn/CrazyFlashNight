@@ -150,13 +150,16 @@
     <!-- 成像增强只作用于已激活的夜视；单位染色保留透明度与遮挡。 -->
     <VisionEffects>
       <Version>1</Version>
-      <Title>低干扰轮廓型</Title>
-      <EdgeStrength>0.22</EdgeStrength>
+      <Title>绿磷单色型</Title>
+      <!-- Phosphor：曝光→单色色带（位置:R,G,B）。支持的 Host 用它替代矩阵着色且不再叠加 ShadowLift；旧 Host 忽略此项。 -->
+      <Phosphor>0:2,6,3;0.035:10,29,13;0.10:21,56,26;0.25:38,98,46;0.5:65,145,73;0.75:106,186,106;0.9:140,210,134;1:180,230,170</Phosphor>
+      <ShadowLift>0.6</ShadowLift>
+      <EdgeStrength>0</EdgeStrength>
       <EdgeWidth>0.8</EdgeWidth>
-      <EdgeHalo>0.05</EdgeHalo>
+      <EdgeHalo>0</EdgeHalo>
       <EdgeRadius>1.4</EdgeRadius>
-      <EdgeSuppression>0.95</EdgeSuppression>
-      <Retention>0.9</Retention>
+      <EdgeSuppression>0</EdgeSuppression>
+      <Retention>1</Retention>
       <UnitStrength>0</UnitStrength>
       <UnitRed>0.45</UnitRed>
       <UnitGreen>1</UnitGreen>
@@ -166,81 +169,87 @@
       <EdgeBlue>0.49</EdgeBlue>
       <GlareStrength>0.95</GlareStrength>
       <GlareThreshold>0.85</GlareThreshold>
-      <GainFloor>0.4</GainFloor>
-      <RecoverySeconds>0.8</RecoverySeconds>
-      <AttackSeconds>0.045</AttackSeconds>
-      <UnitOutlineStrength>1.15</UnitOutlineStrength>
-      <UnitOutlineWidth>1.8</UnitOutlineWidth>
+      <GainFloor>0.96</GainFloor>
+      <RecoverySeconds>0.48</RecoverySeconds>
+      <AttackSeconds>0.11</AttackSeconds>
+      <UnitOutlineStrength>0.5</UnitOutlineStrength>
+      <UnitOutlineWidth>1.2</UnitOutlineWidth>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <UnitSeparation>0.2</UnitSeparation>
+      <ExposureKey>0.42</ExposureKey>
+      <ExposureFloor>0.72</ExposureFloor>
+      <Grain>0</Grain>
+      <Vignette>0.10</Vignette>
     </VisionEffects>
     <Preset>
       <level>0</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>1</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>2</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>3</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>4</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>5</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
-      <greenMultiplier>1</greenMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
     </Preset>
     <Preset>
       <level>6</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
-      <greenMultiplier>1</greenMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
     </Preset>
     <Preset>
       <level>7</level>
@@ -251,23 +260,23 @@
     </Preset>
     <Preset>
       <level>8</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
     <Preset>
       <level>9</level>
-      <Brightness>16</Brightness>
+      <Brightness>4</Brightness>
       <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.45</redMultiplier>
+      <greenMultiplier>0.9</greenMultiplier>
+      <blueMultiplier>0.5</blueMultiplier>
     </Preset>
   </PresetSet>
   <PresetSet>
@@ -276,31 +285,39 @@
     <VisionEffects>
       <Version>1</Version>
       <Title>白热目标型</Title>
+      <!-- Phosphor：曝光→单色色带（位置:R,G,B）。支持的 Host 用它替代矩阵着色且不再叠加 ShadowLift；旧 Host 忽略此项。 -->
+      <Phosphor>0:4,3,3;0.055:40,31,30;0.225:85,69,65;0.47:116,96,91;0.52:156,130,121;0.68:213,190,174;0.86:253,243,230;1:255,249,241</Phosphor>
+      <UnitOutlineWidth>1.0</UnitOutlineWidth>
       <EdgeStrength>0</EdgeStrength>
       <EdgeWidth>1</EdgeWidth>
       <EdgeHalo>0</EdgeHalo>
       <EdgeRadius>1</EdgeRadius>
-      <EdgeSuppression>0.9</EdgeSuppression>
-      <Retention>0.96</Retention>
-      <UnitStrength>1</UnitStrength>
+      <EdgeSuppression>0</EdgeSuppression>
+      <Retention>1</Retention>
+      <UnitStrength>0.67</UnitStrength>
       <UnitRed>1</UnitRed>
       <UnitGreen>1</UnitGreen>
       <UnitBlue>1</UnitBlue>
-      <EdgeRed>1</EdgeRed>
-      <EdgeGreen>1</EdgeGreen>
-      <EdgeBlue>1</EdgeBlue>
+      <EdgeRed>0.06</EdgeRed>
+      <EdgeGreen>0.06</EdgeGreen>
+      <EdgeBlue>0.06</EdgeBlue>
       <GlareStrength>0.9</GlareStrength>
       <GlareThreshold>0.95</GlareThreshold>
-      <GainFloor>0.44</GainFloor>
-      <RecoverySeconds>0.72</RecoverySeconds>
-      <AttackSeconds>0.045</AttackSeconds>
+      <GainFloor>0.96</GainFloor>
+      <RecoverySeconds>0.46</RecoverySeconds>
+      <AttackSeconds>0.10</AttackSeconds>
       <UnitStyle>whitehot</UnitStyle>
-      <UnitOutlineStrength>0</UnitOutlineStrength>
+      <UnitOutlineStrength>0.86</UnitOutlineStrength>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <UnitSeparation>0.52</UnitSeparation>
+      <UnitFeather>4</UnitFeather>
+      <Grain>0</Grain>
+      <Vignette>0.08</Vignette>
     </VisionEffects>
     <Preset>
       <level>0</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -314,8 +331,8 @@
     </Preset>
     <Preset>
       <level>1</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -329,8 +346,8 @@
     </Preset>
     <Preset>
       <level>2</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -344,8 +361,8 @@
     </Preset>
     <Preset>
       <level>3</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -359,8 +376,8 @@
     </Preset>
     <Preset>
       <level>4</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -374,8 +391,8 @@
     </Preset>
     <Preset>
       <level>5</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -389,8 +406,8 @@
     </Preset>
     <Preset>
       <level>6</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -419,8 +436,8 @@
     </Preset>
     <Preset>
       <level>8</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -434,8 +451,8 @@
     </Preset>
     <Preset>
       <level>9</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -453,13 +470,16 @@
     <!-- 成像增强只作用于已激活的夜视；单位染色保留透明度与遮挡。 -->
     <VisionEffects>
       <Version>1</Version>
-      <Title>绿色结构型</Title>
-      <EdgeStrength>0.18</EdgeStrength>
+      <Title>青绿单色型</Title>
+      <!-- Phosphor：曝光→单色色带（位置:R,G,B）。支持的 Host 用它替代矩阵着色且不再叠加 ShadowLift；旧 Host 忽略此项。 -->
+      <Phosphor>0:2,6,5;0.035:9,31,23;0.10:17,58,44;0.25:32,98,76;0.5:57,147,119;0.75:101,193,165;0.9:140,217,193;1:180,236,216</Phosphor>
+      <ShadowLift>0.6</ShadowLift>
+      <EdgeStrength>0</EdgeStrength>
       <EdgeWidth>0.8</EdgeWidth>
-      <EdgeHalo>0.04</EdgeHalo>
+      <EdgeHalo>0</EdgeHalo>
       <EdgeRadius>1.4</EdgeRadius>
-      <EdgeSuppression>0.95</EdgeSuppression>
-      <Retention>0.92</Retention>
+      <EdgeSuppression>0</EdgeSuppression>
+      <Retention>1</Retention>
       <UnitStrength>0</UnitStrength>
       <UnitRed>0.5</UnitRed>
       <UnitGreen>1</UnitGreen>
@@ -469,21 +489,27 @@
       <EdgeBlue>0.49</EdgeBlue>
       <GlareStrength>0.8</GlareStrength>
       <GlareThreshold>1.05</GlareThreshold>
-      <GainFloor>0.48</GainFloor>
-      <RecoverySeconds>0.65</RecoverySeconds>
-      <AttackSeconds>0.04</AttackSeconds>
-      <UnitOutlineStrength>1.05</UnitOutlineStrength>
-      <UnitOutlineWidth>1.6</UnitOutlineWidth>
+      <GainFloor>0.96</GainFloor>
+      <RecoverySeconds>0.44</RecoverySeconds>
+      <AttackSeconds>0.10</AttackSeconds>
+      <UnitOutlineStrength>0.45</UnitOutlineStrength>
+      <UnitOutlineWidth>1.2</UnitOutlineWidth>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <UnitSeparation>0.2</UnitSeparation>
+      <ExposureKey>0.42</ExposureKey>
+      <ExposureFloor>0.72</ExposureFloor>
+      <Grain>0</Grain>
+      <Vignette>0.10</Vignette>
     </VisionEffects>
     <Preset>
       <level>0</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>0.0</redOffset>
       <greenOffset>50.0</greenOffset>
@@ -492,13 +518,13 @@
     </Preset>
     <Preset>
       <level>1</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>0.0</redOffset>
       <greenOffset>45.0</greenOffset>
@@ -507,13 +533,13 @@
     </Preset>
     <Preset>
       <level>2</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>6.0</redOffset>
       <greenOffset>34.8</greenOffset>
@@ -522,13 +548,13 @@
     </Preset>
     <Preset>
       <level>3</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>4.0</redOffset>
       <greenOffset>31.0</greenOffset>
@@ -537,13 +563,13 @@
     </Preset>
     <Preset>
       <level>4</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>2.0</redOffset>
       <greenOffset>28.0</greenOffset>
@@ -552,13 +578,13 @@
     </Preset>
     <Preset>
       <level>5</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>0.0</redOffset>
       <greenOffset>25.0</greenOffset>
@@ -567,13 +593,13 @@
     </Preset>
     <Preset>
       <level>6</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>0.0</redOffset>
       <greenOffset>18.8</greenOffset>
@@ -597,13 +623,13 @@
     </Preset>
     <Preset>
       <level>8</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>-6.0</redOffset>
       <greenOffset>3.3</greenOffset>
@@ -612,13 +638,13 @@
     </Preset>
     <Preset>
       <level>9</level>
-      <Brightness>16</Brightness>
-      <Contrast>4</Contrast>
-      <Saturation>-25</Saturation>
+      <Brightness>2</Brightness>
+      <Contrast>2</Contrast>
+      <Saturation>-100</Saturation>
       <Hue>0</Hue>
-      <redMultiplier>0.25</redMultiplier>
-      <greenMultiplier>1</greenMultiplier>
-      <blueMultiplier>0.25</blueMultiplier>
+      <redMultiplier>0.4</redMultiplier>
+      <greenMultiplier>0.95</greenMultiplier>
+      <blueMultiplier>0.6</blueMultiplier>
       <alphaMultiplier>1.0</alphaMultiplier>
       <redOffset>0.0</redOffset>
       <greenOffset>0.0</greenOffset>
@@ -632,31 +658,39 @@
     <VisionEffects>
       <Version>1</Version>
       <Title>白热目标型 II</Title>
+      <!-- Phosphor：曝光→单色色带（位置:R,G,B）。支持的 Host 用它替代矩阵着色且不再叠加 ShadowLift；旧 Host 忽略此项。 -->
+      <Phosphor>0:3,4,7;0.055:29,36,46;0.225:63,77,94;0.47:91,106,124;0.52:121,145,167;0.68:190,211,228;0.86:241,248,254;1:249,253,255</Phosphor>
+      <UnitOutlineWidth>1.0</UnitOutlineWidth>
       <EdgeStrength>0</EdgeStrength>
       <EdgeWidth>1</EdgeWidth>
       <EdgeHalo>0</EdgeHalo>
       <EdgeRadius>1</EdgeRadius>
-      <EdgeSuppression>0.85</EdgeSuppression>
-      <Retention>0.98</Retention>
-      <UnitStrength>0.96</UnitStrength>
+      <EdgeSuppression>0</EdgeSuppression>
+      <Retention>1</Retention>
+      <UnitStrength>0.67</UnitStrength>
       <UnitRed>1</UnitRed>
       <UnitGreen>1</UnitGreen>
       <UnitBlue>1</UnitBlue>
-      <EdgeRed>1</EdgeRed>
-      <EdgeGreen>1</EdgeGreen>
-      <EdgeBlue>1</EdgeBlue>
+      <EdgeRed>0.06</EdgeRed>
+      <EdgeGreen>0.06</EdgeGreen>
+      <EdgeBlue>0.06</EdgeBlue>
       <GlareStrength>0.75</GlareStrength>
       <GlareThreshold>1.15</GlareThreshold>
-      <GainFloor>0.5</GainFloor>
-      <RecoverySeconds>0.6</RecoverySeconds>
-      <AttackSeconds>0.04</AttackSeconds>
+      <GainFloor>0.965</GainFloor>
+      <RecoverySeconds>0.42</RecoverySeconds>
+      <AttackSeconds>0.10</AttackSeconds>
       <UnitStyle>whitehot</UnitStyle>
-      <UnitOutlineStrength>0</UnitOutlineStrength>
+      <UnitOutlineStrength>0.86</UnitOutlineStrength>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <UnitSeparation>0.52</UnitSeparation>
+      <UnitFeather>4</UnitFeather>
+      <Grain>0</Grain>
+      <Vignette>0.08</Vignette>
     </VisionEffects>
     <Preset>
       <level>0</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -670,8 +704,8 @@
     </Preset>
     <Preset>
       <level>1</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -685,8 +719,8 @@
     </Preset>
     <Preset>
       <level>2</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -700,8 +734,8 @@
     </Preset>
     <Preset>
       <level>3</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -715,8 +749,8 @@
     </Preset>
     <Preset>
       <level>4</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -730,8 +764,8 @@
     </Preset>
     <Preset>
       <level>5</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -745,8 +779,8 @@
     </Preset>
     <Preset>
       <level>6</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -775,8 +809,8 @@
     </Preset>
     <Preset>
       <level>8</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -790,8 +824,8 @@
     </Preset>
     <Preset>
       <level>9</level>
-      <Brightness>-12</Brightness>
-      <Contrast>10</Contrast>
+      <Brightness>0</Brightness>
+      <Contrast>0</Contrast>
       <Saturation>-100</Saturation>
       <Hue>0</Hue>
       <redMultiplier>1</redMultiplier>
@@ -815,8 +849,8 @@
       <EdgeWidth>0.8</EdgeWidth>
       <EdgeHalo>0</EdgeHalo>
       <EdgeRadius>1</EdgeRadius>
-      <EdgeSuppression>0.35</EdgeSuppression>
-      <Retention>0.96</Retention>
+      <EdgeSuppression>0</EdgeSuppression>
+      <Retention>1</Retention>
       <UnitStrength>0</UnitStrength>
       <UnitRed>1</UnitRed>
       <UnitGreen>1</UnitGreen>
@@ -826,12 +860,15 @@
       <EdgeBlue>0.78</EdgeBlue>
       <GlareStrength>0.72</GlareStrength>
       <GlareThreshold>1.25</GlareThreshold>
-      <GainFloor>0.52</GainFloor>
-      <RecoverySeconds>0.55</RecoverySeconds>
-      <AttackSeconds>0.04</AttackSeconds>
+      <GainFloor>0.96</GainFloor>
+      <RecoverySeconds>0.40</RecoverySeconds>
+      <AttackSeconds>0.09</AttackSeconds>
       <UnitStyle>natural</UnitStyle>
       <UnitOutlineStrength>0.14</UnitOutlineStrength>
       <UnitOutlineWidth>1</UnitOutlineWidth>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <ExposureKey>0.45</ExposureKey>
+      <ExposureFloor>0.75</ExposureFloor>
     </VisionEffects>
     <Preset>
       <level>0</level>
@@ -990,8 +1027,8 @@
     <VisionEffects>
       <Version>1</Version>
       <Title>冷青扫描型</Title>
-      <ShadowLift>0.85</ShadowLift>
-      <ScanStrength>0.035</ScanStrength>
+      <ShadowLift>0.7</ShadowLift>
+      <ScanStrength>0.012</ScanStrength>
       <EdgeStrength>0</EdgeStrength>
       <EdgeWidth>0.8</EdgeWidth>
       <EdgeHalo>0</EdgeHalo>
@@ -1007,12 +1044,15 @@
       <EdgeBlue>0.94</EdgeBlue>
       <GlareStrength>0.58</GlareStrength>
       <GlareThreshold>1.45</GlareThreshold>
-      <GainFloor>0.6</GainFloor>
-      <RecoverySeconds>0.44</RecoverySeconds>
-      <AttackSeconds>0.035</AttackSeconds>
+      <GainFloor>0.97</GainFloor>
+      <RecoverySeconds>0.36</RecoverySeconds>
+      <AttackSeconds>0.09</AttackSeconds>
       <UnitStyle>natural</UnitStyle>
       <UnitOutlineStrength>0.18</UnitOutlineStrength>
       <UnitOutlineWidth>1</UnitOutlineWidth>
+      <!-- UnitSeparation：原生语义单位遮罩外的环境曝光压低比例（0 关闭）；单位包围体区保持原曝光。UnitFeather：遮罩软边（逻辑像素）。旧 Host 忽略。 -->
+      <ExposureKey>0.45</ExposureKey>
+      <ExposureFloor>0.75</ExposureFloor>
     </VisionEffects>
     <Preset>
       <level>0</level>

@@ -76,6 +76,8 @@ struct MapAtlas { UINT width=0,height=0; std::vector<uint8_t> pixels; };
 struct MapPose { uint64_t scene=0; int epoch=-1,frame=-1; std::vector<float> values; };
 struct BulletFrameSnapshot {
     std::shared_ptr<const MapPose> decor;
+    // Semantic unit volumes for this exact F5/F8 identity (night-vision unit mask).
+    std::shared_ptr<const MapPose> units;
     int ordinaryEpoch=-1,ordinaryFrame=-1,chainEpoch=-1,chainFrame=-1;
     uint64_t version=0;
     double submittedQpcMs=0;
@@ -1083,6 +1085,23 @@ public:
         out[3]=mapStats_.visible.load();out[4]=mapStats_.gpuUs.load();out[5]=mapStats_.errors.load();
         mapStats_.requested=true;
     }
+    // Pending until the following BulletFrame with the same F5/F8 identity; an
+    // empty pose is a valid frame with no visible units (clears the mask on match).
+    bool SetUnitMask(const float* src,int count,uint64_t scene,int epoch,int frame) {
+        if(!scene||epoch<0||frame<0||!NightVisionStage::ValidUnitValues(src,count))return false;
+        auto pose=std::make_shared<MapPose>();
+        pose->scene=scene;pose->epoch=epoch;pose->frame=frame;
+        if(count>0)pose->values.assign(src,src+8*count);
+        std::lock_guard guard(mutex_);
+        unitPending_=std::move(pose);return true;
+    }
+    bool NightVisionUnits(const float* style,int count) {
+        if(!NightVisionStage::ValidUnitStyle(style,count))return false;
+        std::lock_guard guard(mutex_);
+        std::memcpy(nightVisionUnits_,style,sizeof(nightVisionUnits_));
+        return true;
+    }
+    void UnitMaskStats(uint64_t* out) {for(size_t i=0;i<unitStats_.size();++i)out[i]=unitStats_[i].load();}
     bool BulletFrame(const float* items,int count,float cameraX,float cameraY,float cameraScale,
         int ordinaryEpoch=-1,int ordinaryFrame=-1,int chainEpoch=-1,int chainFrame=-1) {
         if (count<0 || count>BulletItemCap || (count>0 && !items)) return false;
@@ -1116,6 +1135,13 @@ public:
                     && chainEpoch>=0 && chainFrame==ordinaryFrame) snapshot->decor=std::move(mapPending_);
             mapPending_.reset();
             mapScene_=snapshot->decor?snapshot->decor->scene:0;
+            if(unitPending_) {
+                if(ordinaryEpoch==unitPending_->epoch && ordinaryFrame==unitPending_->frame
+                        && chainEpoch>=0 && chainFrame==ordinaryFrame) {
+                    snapshot->units=std::move(unitPending_);++unitStats_[4];
+                } else ++unitStats_[5];
+                unitPending_.reset();
+            }
             bulletLatest_=snapshot;
             if(ordinaryEpoch<0 || chainEpoch<0) bulletHistory_.clear();
             else {
@@ -1598,11 +1624,12 @@ private:
                 casStrength=casSharpness_;casStage=casStage_;postprocessVersion=postprocessVersion_;}
             uint64_t settingsVersion; bool custom; Settings settings; WeatherState weather; WeatherCameraState weatherCamera; uint64_t weatherVersion;
             uint64_t lutVersion; bool lutEnabled;
-            float vision[16];uint64_t visionVersion;
+            float vision[16];uint64_t visionVersion;float visionUnits[8];int64_t visionScene;
             AtmosphereState atmosphere; AtmosphereStyleState atmosphereStyle; uint64_t atmosphereVersion;
             WeatherStyleState weatherStyle; uint64_t bulletVersion,bulletAtlasObserved,fxVersion,fxAtlasVersion,rayVersion;
             { std::lock_guard guard(mutex_); settingsVersion=settingsVersion_; custom=custom_; settings=customSettings_;
                 std::memcpy(vision,nightVisionSettings_,64);visionVersion=nightVisionVersion_;
+                std::memcpy(visionUnits,nightVisionUnits_,sizeof(visionUnits));visionScene=nightVisionScene_;
                 lutVersion=lutVersion_;lutEnabled=lutEnabled_;
                 if(lutEnabled && lutVersion!=lutCopiedVersion) {
                     std::memcpy(lutWork.get(),lutData_,LutBytes);lutCopiedVersion=lutVersion;
@@ -2233,8 +2260,29 @@ private:
                 // supplied by Flash's actual actor art, preserving its alpha/occlusion.
                 auto grade=constants.get();context->PSSetConstantBuffers(0,1,&grade);
                 context->PSSetShaderResources(1,1,&lutResource);context->PSSetSamplers(1,1,&lutSamp);
+                // Unit rows follow the FrameSync camera-history order (newest first);
+                // b8 still describes this source frame and history.
+                NightVisionUnitInput unitInput;
+                unitInput.source=srv.get();unitInput.syncActive=syncActive;
+                std::memcpy(unitInput.style,visionUnits,sizeof(visionUnits));
+                bool anyUnits=false;uint64_t lastUnits=0;
+                for(size_t i=0;i<bulletHistory.size() && i<BulletHistoryCap;++i) {
+                    const auto& shot=*bulletHistory[bulletHistory.size()-1-i];
+                    if(!shot.units || visionScene<=0 || shot.units->scene!=static_cast<uint64_t>(visionScene)
+                        || shot.ordinaryFrame!=shot.chainFrame)continue;
+                    int count=static_cast<int>(shot.units->values.size()/8);
+                    unitInput.rows[i]={shot.version,count?shot.units->values.data():nullptr,count};
+                    if(!anyUnits)lastUnits=static_cast<uint64_t>(count);
+                    anyUnits=true;
+                }
+                uint64_t passesBefore=nightVision.UnitPassesForDiagnostics();
                 nightVision.Apply(device.get(),context.get(),worldTexture,target,contentViewport,vision,
-                    visionVersion,nightVisionEpoch_.load(),QpcMs(),lutActive);
+                    visionVersion,nightVisionEpoch_.load(),QpcMs(),lutActive,&unitInput);
+                ++unitStats_[0];
+                if(syncActive)++unitStats_[1];
+                if(nightVision.UnitsArmedForDiagnostics()){++unitStats_[2];unitStats_[7]=lastUnits;}
+                if(nightVision.UnitPassesForDiagnostics()!=passesBefore)++unitStats_[3];
+                if(nightVision.AllocationLatched())++unitStats_[6];
             } else if(!proof) nightVision.Reset();
             context->PSSetShaderResources(1,1,&empty);
             if(measureHudGpu)hudCostSampler.BeforeShakeBlit(context.get());
@@ -2595,6 +2643,10 @@ private:
     std::shared_ptr<const MapPose> mapPending_;
     uint64_t mapScene_=0;
     MapForegroundStats mapStats_;
+    std::shared_ptr<const MapPose> unitPending_;
+    float nightVisionUnits_[8]{};
+    // nvFrames, syncFrames, armedFrames, unitPasses, attached, identityMiss, latchedFrames, lastUnits.
+    std::array<std::atomic<uint64_t>,8> unitStats_{};
     uint64_t bulletSnapshotVersion_=0;ProbeBulletSyncStats bulletSyncStats_{sizeof(ProbeBulletSyncStats)};
     ProbeBulletSourceStats bulletSourceStats_{sizeof(ProbeBulletSourceStats)};
     std::atomic<bool> sourceTagRequested_{false};
@@ -2619,6 +2671,18 @@ int __cdecl ProbeSetMapPose(void* handle,const float* items,int count,uint64_t s
 int __cdecl ProbeReadMapStats(void* handle,uint64_t* values,int count) {
     if(!handle||!values||count!=6)return 0;
     static_cast<Capture*>(handle)->MapStats(values);return 1;
+}
+int __cdecl ProbeSetUnitMask(void* handle,const float* items,int count,uint64_t scene,int epoch,int frame) {
+    try { return handle && static_cast<Capture*>(handle)->SetUnitMask(items,count,scene,epoch,frame) ? 1 : 0; }
+    catch(...) { return 0; }
+}
+int __cdecl ProbeSetNightVisionUnits(void* handle,const float* style,int count) {
+    try { return handle && static_cast<Capture*>(handle)->NightVisionUnits(style,count) ? 1 : 0; }
+    catch(...) { return 0; }
+}
+int __cdecl ProbeReadUnitMaskStats(void* handle,uint64_t* values,int count) {
+    if(!handle||!values||count!=8)return 0;
+    static_cast<Capture*>(handle)->UnitMaskStats(values);return 1;
 }
 int __cdecl ProbeSetWorldShakeProfiles(void* handle,const float* profiles,int32_t count,float maxTotalOffsetStagePx) {
     return handle && static_cast<Capture*>(handle)->SetWorldShakeProfiles(profiles,count,maxTotalOffsetStagePx)?1:0;

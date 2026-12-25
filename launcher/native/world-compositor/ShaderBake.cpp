@@ -45,7 +45,9 @@ int wmain(int argc, wchar_t** argv) {
         {NightVisionShader,"NAPS","ps_4_0"},{NightVisionShader,"NHPS","ps_4_0"},
         {NightVisionShader,"NVPS","ps_4_0"},{NightVisionShader,"NJPS","ps_4_0"},
         {NightVisionShader,"NBPS","ps_4_0"},{NightVisionShader,"NMPS","ps_4_0"},
-        {NightVisionShader,"NFPS","ps_4_0"}
+        {NightVisionShader,"NFPS","ps_4_0"},
+        {NightVisionShader,"NUVS","vs_4_0"},{NightVisionShader,"NUPS","ps_4_0"},
+        {NightVisionShader,"NUCVS","vs_4_0"},{NightVisionShader,"NUCPS","ps_4_0"}
     };
     std::ofstream output(std::filesystem::path(argv[2]),std::ios::binary|std::ios::trunc);
     if (!output) { FreeLibrary(compiler);return 1; }

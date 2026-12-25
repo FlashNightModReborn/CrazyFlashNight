@@ -8,6 +8,13 @@ Texture2D nvGain : register(t4);
 Texture2D nvHalo : register(t5);
 Texture2D nvGuide : register(t7);
 Texture2D nvFeatures : register(t8);
+// Semantic unit mask (outside the generated laboratory subset): VS reads the
+// captured source tag (t10) and immutable per-frame unit rows (t11); NFPS
+// samples the low-resolution mask (t12, R=weight, G=(class+1)/4).
+Texture2D nvUnitSource : register(t10);
+Texture2D<float4> nvUnitRows : register(t11);
+Texture2D nvUnits : register(t12);
+cbuffer NvUnitHistory : register(b9) { float4 nvUnitSlot[8]; }; // row, count, present per camera-history index
 SamplerState nvLinear : register(s0);
 SamplerState nvLutLinear : register(s1);
 cbuffer NvGrade : register(b0) { float4 nvRed; float4 nvGreen; float4 nvBlue; float4 nvOffset; };
@@ -18,7 +25,9 @@ cbuffer NvSettings : register(b7) {
     float4 nvD; // gain floor, recovery seconds, attack seconds, scan strength
     float4 nvE; // logical pixel UV step XY, delta seconds, LUT active
     float4 nvF; // world viewport origin XY and extent XY in backbuffer UV
-    float4 nvG; // scan phase (0..1, shared seven-second cycle), padding
+    float4 nvG; // scan phase (0..1, shared seven-second cycle), unit chroma tag, exposure key, exposure floor
+    float4 nvH; // unit separation, unit feather (stage px), white-hot floor, units armed
+    float4 nvI; // grain strength, vignette strength, grain seed seconds, padding
 };
 struct NvVertex {
     float4 pos:SV_POSITION; float2 uv:TEXCOORD0;
@@ -179,15 +188,20 @@ float nvLightWeight(float2 uv) {
     return max(weight,0)*pointControl.y;
 }
 float4 NMPS(NvVertex v):SV_TARGET {
-    // Actual HDR illumination drives adaptation; a white painted wall or a
+    // Actual HDR illumination drives glare adaptation; a white painted wall or a
     // white inventory icon never qualifies as a lamp from its RGB alone.
-    float total=0,peak=0;
+    float total=0,peak=0,luma=0;
     [loop] for(int y=0;y<9;y++) [loop] for(int x=0;x<16;x++) {
-        float w=nvLightWeight((float2(x,y)+.5)/float2(16,9));
+        float2 cell=(float2(x,y)+.5)/float2(16,9);
+        float w=nvLightWeight(cell);
         total+=w;peak=max(peak,w);
+        [branch] if(nvG.z>0.0) luma+=dot(nvRaw(cell),float3(.2126,.7152,.0722));
     }
     float pressure=(total/144*3+peak*.06)/nvC.w;
     float target=max(nvD.x,1/(1+pressure*nvB.w));
+    // Optional scene exposure is separate from glare: only a bright frame average
+    // (snow, white interiors) lowers the camera, never below its own floor.
+    [branch] if(nvG.z>0.0) target*=clamp(pow(max(nvG.z/max(luma/144,.001),0.0),.6),nvG.w,1.0);
     float old=nvGain.Load(int3(0,0,0)).r;
     float seconds=target<old?nvD.z:nvD.y;
     float gain=lerp(old,target,1-exp(-nvE.z/max(seconds,.01)));
@@ -224,10 +238,107 @@ float3 nvInstrument(float3 color,float2 uv,float strength,float phase) {
     return color*(1.0+strength*(0.5*rows+2.0*front+0.85*trail));
 }
 // END NV_INSTRUMENT
+)hlsl" R"hlsl(
+// MSVC limits one raw literal piece; adjacent pieces form the same shader source.
+// Unit volumes: the same exact source-tag/history match as MapVS. Nothing is
+// drawn for a capture frame whose identity is not retained with unit rows.
+struct NvUnitVertex {
+    float4 pos:SV_POSITION;
+    float2 stage:TEXCOORD0;
+    nointerpolation float4 box:TEXCOORD1; // center XY, half extent XY in stage pixels
+    nointerpolation float2 unit:TEXCOORD2; // class, heat
+};
+int nvUnitMatch(FrameTag tag,uint unit,out float3 camera) {
+    int row=-1;camera=float3(0,0,1);
+    [unroll] for(int i=0;i<8;++i) {
+        if(bCamIdentity[i].z>=0.5 && (uint)bCamIdentity[i].x==tag.epoch && (uint)bCamIdentity[i].y==tag.frame
+                && nvUnitSlot[i].z>=0.5 && unit<(uint)nvUnitSlot[i].y) {
+            row=(int)nvUnitSlot[i].x;camera=bCamTransform[i].xyz;
+        }
+    }
+    return row;
+}
+NvUnitVertex NUVS(uint vertex:SV_VertexID,uint unit:SV_InstanceID) {
+    NvUnitVertex v=(NvUnitVertex)0;
+    v.pos=float4(-4,-4,0,1);
+    FrameTag tag=ReadFrameTag(nvUnitSource,bFrameSize.xy);
+    if(!tag.valid || bView.z<0.5) return v;
+    float3 camera;
+    int row=nvUnitMatch(tag,unit,camera);
+    if(row<0) return v;
+    float4 a=nvUnitRows.Load(int3(int(unit)*2,row,0)),b=nvUnitRows.Load(int3(int(unit)*2+1,row,0));
+    float2 p0=a.xy*camera.z+camera.xy,p1=a.zw*camera.z+camera.xy;
+    float2 lo=min(p0,p1),hi=max(p0,p1);
+    float feather=max(nvH.y,.5);
+    float2 q=float2(vertex==1 || vertex==2 || vertex==4,vertex==2 || vertex==4 || vertex==5);
+    float2 p=lerp(lo-feather,hi+feather,q);
+    v.pos=float4(p*float2(2.0/1024,-2.0/576)+float2(-1,1),.5,1);
+    v.stage=p;v.box=float4((lo+hi)*.5,(hi-lo)*.5);v.unit=b.xy;
+    return v;
+}
+float4 NUPS(NvUnitVertex v):SV_TARGET {
+    // Soft rounded rectangle: full weight inside the actor box, fading to zero
+    // one feather outside it. Max blending merges overlapping actors.
+    float2 extent=max(v.box.zw,.5);
+    float radius=.35*min(extent.x,extent.y);
+    float2 q=abs(v.stage-v.box.xy)-(extent-radius);
+    float outside=length(max(q,0))+min(max(q.x,q.y),0)-radius;
+    float weight=(1-smoothstep(0,max(nvH.y,.5),outside))*saturate(v.unit.y);
+    if(weight<.004) discard;
+    return float4(weight,(v.unit.x+1)*.25,0,0);
+}
+// Full-target replace pass. A matched source frame (even one with zero units)
+// clears the previous mask; an unmatched presentation keeps the last matched
+// mask instead of flashing the whole scene between separated and plain.
+float4 NUCVS(uint id:SV_VertexID):SV_POSITION {
+    float2 uv=float2((id<<1u)&2u,id&2u);
+    FrameTag tag=ReadFrameTag(nvUnitSource,bFrameSize.xy);
+    bool matched=false;
+    [unroll] for(int i=0;i<8;++i)
+        if(bCamIdentity[i].z>=0.5 && (uint)bCamIdentity[i].x==tag.epoch && (uint)bCamIdentity[i].y==tag.frame
+            && nvUnitSlot[i].z>=0.5) matched=true;
+    if(!tag.valid || bView.z<0.5 || !matched) return float4(-4,-4,0,1);
+    return float4(uv*float2(2,-2)+float2(-1,1),0,1);
+}
+float4 NUCPS(float4 position:SV_POSITION):SV_TARGET { return float4(0,0,0,0); }
+// Environment exposure drops before grading; unit volumes keep exposure. Inside a
+// volume, monochrome profiles keep only pixels carrying the AS2 luminance-neutral
+// chroma tag (min(R,B) above G); otherwise the white-hot floor narrows the volume.
+float nvUnitExposure(float2 uv,float3 source) {
+    float weight=nvUnits.SampleLevel(nvLinear,uv,0).r;
+    [branch] if(nvG.y>=.5) weight*=smoothstep(.03,.09,min(source.r,source.b)-source.g);
+    else if(nvH.z>0.0) weight*=smoothstep(nvH.z-.1,nvH.z,dot(source,float3(.2126,.7152,.0722)));
+    return lerp(1.0-nvH.x,1.0,saturate(weight));
+}
+// Device signature: logical-pixel grain that is stronger in shadows, and a soft
+// corner falloff. Applied after grading, before glare gain, never to the HUD.
+uint nvHash(uint3 v) {
+    v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;
+    v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;
+    return v.x^v.y^v.z;
+}
+float3 nvSignature(float3 color,float2 uv) {
+    [branch] if(nvI.x>0.0) {
+        uint3 cell=uint3(uint2(uv*float2(1024,576)),(uint)(nvI.z*30.0));
+        uint h=nvHash(cell);
+        float n=((float)(h&1023u)+(float)((h>>10)&1023u)+(float)((h>>20)&1023u))/3069.0;
+        n=(n*2.0-1.0)*3.0;
+        float y=saturate(dot(color,float3(.2126,.7152,.0722)));
+        float sigma=nvI.x*sqrt(1.0-y)*(.6+.4*sqrt(y));
+        color=color*(1.0+n*sigma*1.4)+n*sigma*.25;
+    }
+    [branch] if(nvI.y>0.0) {
+        float r=length((uv-.5)*2.0)*.70710678;
+        color*=1.0-nvI.y*pow(saturate((r-.35)/.65),1.6);
+    }
+    return color;
+}
 float4 NFPS(NvVertex v):SV_TARGET {
     float3 raw=nvRaw(v.uv);
+    float3 source=raw;
     [branch] if(nvB.z<1.0 && nvA.w>0.0)
         raw=nvUnderlayBlend(raw,nvGuide.SampleLevel(nvLinear,v.uv,0).rgb,nvA.w);
+    [branch] if(nvH.w>=.5) raw*=nvUnitExposure(v.uv,source);
     float3 color=nvGrade(raw)*nvB.z;
     float edge=0,halo=0;
     [branch] if(nvA.y>0) {
@@ -249,6 +360,7 @@ float4 NFPS(NvVertex v):SV_TARGET {
     // Horizontal blur is t5, vertical convolution finishes the halo here.
     color+=nvC.rgb*(edge+halo*nvB.x)*nvA.y;
     color=nvInstrument(color,v.uv,nvD.w,nvG.x);
+    color=nvSignature(color,v.uv);
     float gain=nvGain.Load(int3(0,0,0)).r;
     float glare=max(0,nvLightWeight(v.uv)/nvC.w-1);
     float wash=1-exp(-glare*.65*nvB.w);

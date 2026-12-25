@@ -15,6 +15,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal readonly int SnapshotSequence, OfferId, ChainEpoch, ChainFrame;
         internal readonly bool IsQ2;
         internal readonly bool NativeOwned;
+        // Same-packet semantic unit volumes (F section 0x0B), attached only by the
+        // projectile dispatcher before the composed frame is published. Optional.
+        internal UnitMaskFrame Units;
         private BulletVisualInstance[] _instances;
         private readonly BulletVisualInstance[] _ordinary, _chains;
         internal int InstanceCount => NormalCount + ChainCount;

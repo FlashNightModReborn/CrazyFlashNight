@@ -126,6 +126,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _mapAtlas=TryExport<CombatFxAtlasDelegate>("ProbeSetMapAtlas");
                 _mapPose=TryExport<MapPoseDelegate>("ProbeSetMapPose");
                 _mapStats=TryExport<MapStatsDelegate>("ProbeReadMapStats");
+                _unitMask=NativeUnitMaskBinding.Resolve(TryExportAddress);
                 _session = sharedWorldVisual == IntPtr.Zero
                     ? Export<StartDelegate>("ProbeStartWorld")(source,pid,output,vendor,borderless ? 1 : 0)
                     : Export<StartVisualDelegate>("ProbeStartWorldVisual")(source,pid,output,vendor,borderless ? 1 : 0,sharedWorldVisual);

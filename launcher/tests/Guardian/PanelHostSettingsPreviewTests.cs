@@ -9,6 +9,23 @@ namespace CF7Launcher.Tests.Guardian
 {
     public sealed class PanelHostSettingsPreviewTests
     {
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NightVisionBackdropIsOpaqueAndNeverEncodesTheFlashSource(bool settings)
+        {
+            using var host = new PanelHostController(a => a(), a => a());
+            int decisions = 0;
+            host.SuppressFlashBackdrop = () => { ++decisions; return true; };
+            using var image = host.CaptureBackdrop(new Rectangle(10, 20, 160, 90), settings,
+                out string preview, out int width, out int height);
+            Assert.Equal(1, decisions);
+            Assert.Null(preview);
+            Assert.Equal((0, 0), (width, height));
+            Assert.Equal(new Size(160, 90), image.Size);
+            Assert.Equal(Color.FromArgb(255, 8, 8, 12), image.GetPixel(159, 89));
+        }
+
         [Fact]
         public void EntrySnapshot_PreservesCroppedOriginalResolutionInBoundedDataUri()
         {

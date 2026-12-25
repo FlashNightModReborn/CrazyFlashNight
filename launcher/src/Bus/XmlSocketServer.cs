@@ -595,7 +595,8 @@ namespace CF7Launcher.Bus
                     string uiState = sections.Ui;
                     _frameTask.ObserveShakePauseUi(uiState, connectionGen);
                     _frameTask.HandleRaw(sections.Camera, sections.HitNumbers, sections.Fps, sections.Input,
-                        sections.Bullets, connectionGen, sections.Combat, sections.Rays, sections.Chains, sections.Lights, workerAdmissionChecked:true);
+                        sections.Bullets, connectionGen, sections.Combat, sections.Rays, sections.Chains, sections.Lights, workerAdmissionChecked:true,
+                        unitMaskPayload: sections.Units);
                     // UI 状态段透传到 WebView2（与帧渲染同步）
                     if (uiState != null && uiState.Length > 0)
                     {

@@ -1371,7 +1371,7 @@ class org.flashNight.neur.Server.ServerManager {
         }
         // 每连接代由配套 Host 确认原生天气绘制；未确认时仅保留天气选择状态。
         if (response.task == "weather_caps") {
-            org.flashNight.arki.render.WeatherParticleRenderer.setNativeEnabled(response.native === true);
+            org.flashNight.arki.render.WeatherParticleRenderer.setHostCapabilities(response.native === true, response.unitMaskVersion);
             org.flashNight.arki.weather.WorldLightingBridge.publish(
                 org.flashNight.arki.weather.WeatherSystem.getInstance(), true);
             return;

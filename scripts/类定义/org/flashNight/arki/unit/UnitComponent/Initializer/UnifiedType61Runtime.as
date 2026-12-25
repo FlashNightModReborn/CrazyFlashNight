@@ -127,7 +127,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime {
         if (target._name !== _root.控制目标) return true;
         weather = WeatherSystem.getInstance();
         if (!weather || typeof weather.registerNightVision != "function") return false;
-        nightOwner = {视觉情况:"浅绿夜视仪", 最小启动亮度:0, 最大启动亮度:4,
+        nightOwner = {视觉情况:"浅绿夜视仪", 最小启动亮度:0, 最大启动亮度:3,
             启用装备:ref.装备名称, 装备类型:ref.装备类型};
         previousNight = target.红外夜视仪;
         target.红外夜视仪 = nightOwner;

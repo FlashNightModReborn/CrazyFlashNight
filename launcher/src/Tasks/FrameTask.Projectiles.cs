@@ -193,8 +193,31 @@ namespace CF7Launcher.Tasks
             lock(_projectileLock) {
                 var composed=BulletVisualFrame.ComposeOwned(ordinary,_chainVisualItems,
                     _chainVisualEngine.Epoch,_chainVisualEngine.Tick);
+                composed.Units=TakePacketUnitMask(ordinary.Frame);
                 BulletVisualObserved?.Invoke(composed,camera.OffsetX,camera.OffsetY,camera.Scale);
             }
+        }
+        // F section 0x0B travels with the F5 snapshot of the same packet. A source
+        // frame mismatch or malformed text drops only the optional unit mask.
+        private string _packetUnitMask;
+        // Test seam for the same single-packet slot HandleRaw fills before F5 dispatch.
+        internal void StagePacketUnitMask(string payload) { lock(_projectileLock) _packetUnitMask=payload; }
+        internal long UnitMaskAccepted, UnitMaskRejected, UnitMaskFrameMismatch;
+        internal string LastUnitMaskRejection;
+        private UnitMaskFrame TakePacketUnitMask(int sourceFrame)
+        {
+            string payload=_packetUnitMask;
+            _packetUnitMask=null;
+            if(payload==null)return null;
+            if(!UnitMaskFrame.TryParse(payload,out var units,out string reason)) {
+                if(UnitMaskRejected++==0 || LastUnitMaskRejection!=reason)
+                    LogManager.Log("event=unit_mask_rejected reason="+reason+" chars="+payload.Length);
+                LastUnitMaskRejection=reason;
+                return null;
+            }
+            if(units.Frame!=sourceFrame) { UnitMaskFrameMismatch++;return null; }
+            UnitMaskAccepted++;
+            return units;
         }
         private int _lastOrdinaryCount;
         internal bool HasCleanWorkerProjections()

@@ -3851,7 +3851,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:1a3e8a2c</inputDigest>
-      <sourceDigest>sha256:bbe1a7e3ef73e52ac770b5db34b2291f16af9e93e2627b678c18c61a959271e8</sourceDigest>
+      <sourceDigest>sha256:79fd09e90ae38694aa895695feb2892a6cba92f5e0a70354ca983cd556d706dc</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -6620,7 +6620,7 @@
         <entry code="acquisition.gold-standard" delta="0" ruleRef="ABR-LAYER-006" evidenceRef="data/shops/npcs/Andy Law.json#catalog.18" />
       </budgetBreakdown>
       <inputDigest>fnv1a32:34c79fae</inputDigest>
-      <sourceDigest>sha256:00671a85963ac6a1176aa2a37789292d358a7f70f648b779fa76406b18187f82</sourceDigest>
+      <sourceDigest>sha256:bc79f10e4d53e3907a6663217f61215014aa26e2b1e40f76b477cbf86e7eb630</sourceDigest>
       <note>#227：普通金币购买M=0/E=0；夜视生命周期特效按ABR-PRICE-001取种类系数1.5，不另给属性层。公式价50700，保留原整万价50000（-1.3807%）；2026-11-11维护者确认。原data/lifecycle及其他战斗配置保留；得分280/270（+3.7037%）。夜视证据为本物品lifecycle及scripts/逻辑/装备函数/红外夜视仪.as；无K点购买渠道，不伪造K点实售价。</note>
     </record>
     <record>
@@ -6939,7 +6939,7 @@
         <entry code="acquisition.crafting" delta="1" ruleRef="ABR-LAYER-001" evidenceRef="data/crafting/黑白契约.json#craft.black-white.001" />
       </budgetBreakdown>
       <inputDigest>fnv1a32:9ec03a1c</inputDigest>
-      <sourceDigest>sha256:e6a18b5936eba17a6c142bd22683c54e572b6fa3b63e9425fd402dc85274869a</sourceDigest>
+      <sourceDigest>sha256:f0f928744fd76a91f4c318932b6dd4577313c4eb0d3980839b455bbb937c922c</sourceDigest>
       <note>#227：M=1仅为合成层，E=0；无成品直售，2026-11-11维护者确认本件按ABR-PRICE-001无购买途径0.5优先于夜视特效1.5，两系数不相乘，不改全局公式。公式价19500，按整万取20000（+2.5641%）。原data/lifecycle及其他战斗配置保留；重新计算偏科惩罚后得分390/390。配方改用透镜1、围巾1、帆布2、增效剂2及工费1100；按合成表成本D33取1层、种类0.5，3900+6000+4000+1100=15000，与目标15000一致；复算入口models/black-iron-scarf/acquisition.ts。</note>
     </record>
     <record>
@@ -7548,7 +7548,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:0a05de7d</inputDigest>
-      <sourceDigest>sha256:ef126b36f79b4a155bad6e0ffba3ca271ac2a56b7baea187ee7bec6c2825b26a</sourceDigest>
+      <sourceDigest>sha256:0cb0fc207c9176cdf358d0c5f999b9b173da20b5d85878110166324c6fee2b5a</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -7809,7 +7809,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:017e6232</inputDigest>
-      <sourceDigest>sha256:228dee04f502b2cb2e7a69cd0d10c65065b02658371d107c405e6c876bc1f517</sourceDigest>
+      <sourceDigest>sha256:02cab5a43ff26122e95de0acb74d51215588976187172bf8d8d097309e5748fa</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -9665,7 +9665,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:befe8a94</inputDigest>
-      <sourceDigest>sha256:4f29bb6661d57a5925f31cf97efb4f2e9632a2ef8a1beaaffeb84d5084d76117</sourceDigest>
+      <sourceDigest>sha256:523388a999904739f509e7955ca916a46ee9731d3a24e34f889ea93da02badc2</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>
@@ -12739,7 +12739,7 @@
       <budgetBreakdown>
       </budgetBreakdown>
       <inputDigest>fnv1a32:493d1105</inputDigest>
-      <sourceDigest>sha256:978f10569e70859ceb99c7e43a75ed414df30d2dc419be05d4a754aea1fea344</sourceDigest>
+      <sourceDigest>sha256:998f2bd14a0caa62f1dee39712d0bd52a70aa67e3a6645d68a50185713486b67</sourceDigest>
       <note>存量数值低于公式基线，待裁定改值或改层数口径</note>
     </record>
     <record>

@@ -3,7 +3,10 @@ import flash.filters.GlowFilter;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
 import org.flashNight.arki.weather.NightVisionManager;
 import org.flashNight.arki.weather.WeatherSystem;
-/** Unit-owned visual layer. Never uses RGB keying, saves, Buff reset or health writes. */
+/** Unit-owned visual layer. Never uses saves, Buff reset or health writes. RGB is never
+ * keyed to *find* units; for monochrome (Phosphor) profiles with unit separation the
+ * matrix adds a luminance-neutral chroma tag that the native camera reads only inside
+ * AS2-sent unit volumes (the phosphor LUT discards chroma, so the tag is invisible). */
 class org.flashNight.arki.weather.NightVisionUnitTint {
     private static var _entries:Array = [];
     private static var _profile:Object = null;
@@ -12,28 +15,47 @@ class org.flashNight.arki.weather.NightVisionUnitTint {
     private static var _glow:GlowFilter = null;
     private static var _glowSignature:Array = null;
     private static var _frame:Number = 0;
+    private static var _maskEnabled:Boolean = false;
 
+    /** Tag offset (0..255) on R and B; G drops by TAG*.2848/.7152 so Rec.709 luminance is unchanged. */
+    public static var TAG:Number = 36;
+    public static function isTagged(p:Object):Boolean {
+        if (!org.flashNight.arki.render.WeatherParticleRenderer.supportsUnitMask()) return false;
+        var separation:Number = Number(p.UnitSeparation);
+        return p.Phosphor != undefined && String(p.Phosphor).length > 0
+            && !isNaN(separation) && separation > 0 && separation <= 1;
+    }
     public static function makeMatrix(p:Object):Array {
         var s:Number = Number(p.UnitStrength);
-        if (isNaN(s) || !isFinite(s) || s <= 0 || s > 1) return null;
+        var tagged:Boolean = isTagged(p);
+        if (isNaN(s) || !isFinite(s) || s < 0 || s > 1) return null;
+        if (s == 0 && !tagged) return null;
         var colors:Array = [Number(p.UnitRed),Number(p.UnitGreen),Number(p.UnitBlue)];
         var out:Array = [];
         var whiteHot:Boolean=p.UnitStyle=="whitehot";
         for (var c:Number=0; c<3; c++) {
             var tint:Number = colors[c];
             if (isNaN(tint) || !isFinite(tint) || tint < 0 || tint > 1) return null;
-            if(whiteHot) {
+            if(s == 0) {
+                // Tag-only layer: identity colour, offsets added below.
+                out.push(c==0?1:0);out.push(c==1?1:0);out.push(c==2?1:0);out.push(0);out.push(0);
+            } else if(whiteHot) {
                 // White-hot is a neutral luminance shape, with a bright floor
                 // even for black clothing. Material detail remains above it.
+                // A tagged profile keeps headroom so R/B offsets do not clip.
                 var detail:Number=1-s*.90;
-                out.push(detail*.2126);out.push(detail*.7152);out.push(detail*.0722);
-                out.push(0);out.push(s*.90*255);
+                var room:Number=tagged?(255-TAG)/255:1;
+                out.push(detail*.2126*room);out.push(detail*.7152*room);out.push(detail*.0722*room);
+                out.push(0);out.push(s*.90*255*room);
             } else {
                 out.push(s*tint*.35*.2126+(c==0?1-s:0));
                 out.push(s*tint*.35*.7152+(c==1?1-s:0));
                 out.push(s*tint*.35*.0722+(c==2?1-s:0));
                 out.push(0);out.push(s*tint*.65*255);
             }
+        }
+        if(tagged) {
+            out[4]+=TAG;out[9]-=TAG*.2848/.7152;out[14]+=TAG;
         }
         out.push(0);out.push(0);out.push(0);out.push(1);out.push(0);
         return out;
@@ -133,8 +155,10 @@ class org.flashNight.arki.weather.NightVisionUnitTint {
         _entries.push({body:body,token:token,matrix:_matrix,glowSignature:_glowSignature,unit:unit});
     }
     public static function syncUnits(profile:Object, units:Array, hero:MovieClip):Void {
-        if (profile !== _profile) {
-            clear(); _profile=profile;
+        // A reconnect can change the tag contract without changing the profile.
+        var maskEnabled:Boolean = org.flashNight.arki.render.WeatherParticleRenderer.supportsUnitMask();
+        if (profile !== _profile || maskEnabled != _maskEnabled) {
+            clear(); _profile=profile; _maskEnabled=maskEnabled;
             _matrix=profile != null ? makeMatrix(profile) : null;
             if (_matrix != null) _filter=new ColorMatrixFilter(_matrix);
             _glow=profile!=null?makeGlow(profile):null;
@@ -169,7 +193,7 @@ class org.flashNight.arki.weather.NightVisionUnitTint {
             p=_root.色彩引擎.视觉增强映射表[cfg.视觉情况];
             if (Number(p.Version) !== 1) p=null;
         }
-        if (p == null || !(Number(p.UnitStrength) > 0 || Number(p.EdgeStrength) > 0 || Number(p.UnitOutlineStrength) > 0)) { if (_profile != null) clear(); return; }
+        if (p == null || !(Number(p.UnitStrength) > 0 || Number(p.EdgeStrength) > 0 || Number(p.UnitOutlineStrength) > 0 || isTagged(p))) { if (_profile != null) clear(); return; }
         // Existing indexed roster, no full-world for-in scan or per-frame filter allocation.
         syncUnits(p,TargetCacheManager.getCachedAll(hero,4),hero);
     }
