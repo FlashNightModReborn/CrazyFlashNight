@@ -971,7 +971,23 @@ async function discoverPort(root) {
   activeLegacyHttpContext = null;
   if (!fs.existsSync(portsFile)) return null;
 
-  const ports = LegacyHttpClient.readExactLauncherPorts(root);
+  let ports;
+  try {
+    ports = LegacyHttpClient.readExactLauncherPorts(root);
+  } catch (error) {
+    if (error.message !== "legacy_http_ports_pid_not_running") throw error;
+    // A clean exit can leave a valid descriptor. Distinguish ESRCH from
+    // access denial and PID reuse. Never connect using this stale descriptor.
+    const stale = LegacyHttpClient.readExactLauncherPorts(root, { skipProcessCheck: true });
+    try {
+      process.kill(stale.pid, 0);
+    } catch (probe) {
+      if (probe.code !== "ESRCH") throw error;
+      assertExclusiveLauncherProcess(queryLauncherCoreProcesses(), null);
+      return null; // start.ps1 owns removal and the new authenticated endpoint.
+    }
+    throw error;
+  }
   if (!await testPort(ports.httpPort)) return null;
   activeLegacyHttpContext =
     LegacyHttpClient.readExactLauncherHttpContext(root);

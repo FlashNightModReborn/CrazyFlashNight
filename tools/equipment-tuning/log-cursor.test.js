@@ -28,6 +28,30 @@ function fixture(t) {
   return { root, file, cursor, start, append, open, runtime };
 }
 
+test("a stale descriptor permits cold start only after ESRCH and an empty Core inventory", async t => {
+  const { root } = fixture(t);
+  const file = path.join(root, "launcher_ports.json");
+  const ports = JSON.stringify({ pid: 111, httpPort: 1222, socketPort: 1223 });
+  fs.writeFileSync(file, ports);
+  let reason = "ESRCH";
+  let owners = [];
+  t.mock.method(process, "kill", (pid, signal) => {
+    assert.equal(pid, 111);
+    assert.equal(signal, 0);
+    throw Object.assign(new Error(reason), { code: reason });
+  });
+  t.mock.method(require("child_process"), "spawnSync", () => ({ status: 0, stdout: JSON.stringify(owners) }));
+  assert.equal(await guards.discoverPort(root), null);
+  assert.equal(fs.readFileSync(file, "utf8"), ports);
+  owners = [{ pid: 222 }];
+  await assert.rejects(guards.discoverPort(root), { code: "unverified_launcher_process_present" });
+  owners = [];
+  reason = "EPERM";
+  await assert.rejects(guards.discoverPort(root), /legacy_http_ports_pid_not_running/);
+  fs.writeFileSync(file, "{}");
+  await assert.rejects(guards.discoverPort(root), /legacy_http_ports_shape_invalid/);
+});
+
 test("read only new bytes, including a burst above the old window", t => {
   const { file, cursor, start, append } = fixture(t);
   assert.equal(start.total, 2);
