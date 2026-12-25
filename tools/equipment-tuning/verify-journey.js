@@ -2,7 +2,6 @@
 "use strict";
 
 const fs = require("fs");
-const http = require("http");
 const path = require("path");
 const LegacyHttpClient = require("../lib/legacy-http-client");
 const {
@@ -11,9 +10,9 @@ const {
   verifyRuntimeIdentity,
 } = require("../lib/runtime-process-identity");
 const opener = require("./run-unattended");
+const origin = require("./preview-origin");
 
 const root = path.resolve(__dirname, "../..");
-const LOG_TAIL_LIMIT = 2000;
 const TOKEN = /^[A-Za-z0-9._-]{1,160}$/;
 const HASH = /^[A-Fa-f0-9]{64}$/;
 const WEB_EVENTS = new Set([
@@ -329,10 +328,7 @@ function validateOpenReport(report) {
       httpPort: identity.httpPort,
       verified: true,
     },
-    watermark: {
-      total: watermark.total,
-      capturedAt: watermark.capturedAt,
-    },
+    watermark: { ...watermark },
     panelInstanceId: active.panelInstanceId,
     viewSessionId: snapshot.viewSessionId,
     sourceKey: snapshot.sourceKey,
@@ -519,7 +515,35 @@ function failedCheck(code, observed) {
   return { ok: false, code, observed: observed || {} };
 }
 
-function verifyPreviewEvidence(records, anchor) {
+function verifyPreviewEvidence(records, anchor, state) {
+  const checked = origin.manual(records, anchor, false, state);
+  if (!checked.ok) return checked;
+  const p = checked.preview;
+  return {
+    ok: true,
+    exactTuple: p,
+    supersededPreviews: checked.supersededPreviews,
+    evidence: {
+      origin: p.origin, generation: anchor.watermark.generation,
+      selection: { lineNumber: p.lines[0], kind: p.operation === "enhance" ? "level" : "candidate_hit" },
+      previewIssued: { lineNumber: p.lines[2] }, requestLine: p.lines[3],
+      hostSettled: { lineNumber: p.hostSettledLine },
+      previewAdopted: { lineNumber: p.adoptedLine },
+    },
+    assertions: {
+      eventsAfterOpenWatermark: true, eventsAfterInitialSnapshot: true,
+      exactPanelAndView: true, exactSourceCandidateOperationIntent: true,
+      exactWebCallIdAcrossWebAndHost: true, hostOutcomeSuccess: true,
+      adoptedPendingCountZero: true, adoptedTokenPresent: true, adoptedCommitReady: true,
+      confirmationModeSafe: true, autoCommitPendingFalse: true,
+      adoptedWriteStateIdle: true, adoptedNeedsReconcileFalse: true,
+    },
+  };
+}
+
+// Historical JSON fixtures predate the Host's redacted projection. They are
+// regression checks only; neither live verifier calls this path.
+function verifyLegacyFixture(records, anchor) {
   const evidenceFloor = Math.max(
     anchor.watermark.total,
     Number.isInteger(anchor.snapshotLineNumber)
@@ -687,58 +711,6 @@ function verifyPreviewEvidence(records, anchor) {
   });
 }
 
-function requestLogs(context) {
-  const pathname = "/logs?lines=" + LOG_TAIL_LIMIT;
-  const headers = LegacyHttpClient.authorizationHeadersFor(context, pathname);
-  return new Promise((resolve, reject) => {
-    const request = http.request({
-      hostname: "localhost",
-      port: context.httpPort,
-      path: pathname,
-      method: "GET",
-      timeout: 5000,
-      headers,
-    }, (response) => {
-      const chunks = [];
-      response.on("data", (chunk) => chunks.push(chunk));
-      response.on("end", () => {
-        const text = Buffer.concat(chunks).toString("utf8");
-        let parsed;
-        try {
-          parsed = JSON.parse(text);
-        } catch (_error) {
-          reject(new JourneyError(
-            "logs_non_json",
-            "logs",
-            "/logs returned non-JSON HTTP " + response.statusCode
-          ));
-          return;
-        }
-        if (response.statusCode !== 200
-            || parsed.success !== true
-            || !Number.isInteger(parsed.total)
-            || !Array.isArray(parsed.lines)) {
-          reject(new JourneyError(
-            "logs_unavailable",
-            "logs",
-            "/logs did not return a usable snapshot",
-            { statusCode: response.statusCode }
-          ));
-          return;
-        }
-        resolve({
-          total: parsed.total,
-          lines: parsed.lines.map((line) => String(line)),
-          capturedAt: new Date().toISOString(),
-        });
-      });
-    });
-    request.on("timeout", () => request.destroy(new Error("/logs timed out")));
-    request.on("error", reject);
-    request.end();
-  });
-}
-
 function assertContextMatchesAnchor(context, anchor) {
   if (context.pid !== anchor.pid || context.httpPort !== anchor.httpPort) {
     fail(
@@ -826,23 +798,26 @@ function sleep(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function waitForPreview(context, anchor, timeoutMs, pollMs, settleMs) {
+async function waitForPreview(cursor, anchor, timeoutMs, pollMs, settleMs) {
   const deadline = Date.now() + timeoutMs;
   let lastCheck = failedCheck("fresh_evidence_not_observed");
   let lastSnapshot = null;
   let validSince = null;
+  let latestCall = null;
+  const state = origin.interaction(anchor);
   while (Date.now() <= deadline) {
-    lastSnapshot = await requestLogs(context);
-    const records = opener.freshLogRecords(anchor.watermark, lastSnapshot);
-    lastCheck = verifyPreviewEvidence(records, anchor);
-    if (lastCheck.fatal) {
-      fail(lastCheck.code, "preview", "preview-only boundary was violated", lastCheck.observed);
-    }
+    const batch = cursor.drain();
+    lastSnapshot = batch.snapshot;
+    lastCheck = verifyPreviewEvidence(batch.records, anchor, state);
     if (lastCheck.ok) {
-      if (validSince === null) validSince = Date.now();
-      if (Date.now() - validSince >= settleMs) {
+      if (validSince === null || latestCall !== lastCheck.exactTuple.webCallId) {
+        validSince = Date.now();
+        latestCall = lastCheck.exactTuple.webCallId;
+      }
+      if (!lastSnapshot.pendingBytes && Date.now() - validSince >= settleMs) {
         return {
           result: lastCheck,
+          state,
           finalLogTotal: lastSnapshot.total,
           capturedAt: lastSnapshot.capturedAt,
           settleMs,
@@ -926,7 +901,7 @@ function formatMarkdown(receipt) {
   }
   if (receipt.evidence) {
     lines.push("## Fresh evidence lines", "");
-    lines.push("- candidate_hit: `" + receipt.evidence.candidateHit.lineNumber + "`");
+    lines.push("- " + receipt.evidence.selection.kind + ": `" + receipt.evidence.selection.lineNumber + "`");
     lines.push("- preview_issued: `" + receipt.evidence.previewIssued.lineNumber + "`");
     lines.push("- Host preview_settled: `" + receipt.evidence.hostSettled.lineNumber + "`");
     lines.push("- preview_adopted: `" + receipt.evidence.previewAdopted.lineNumber + "`", "");
@@ -1061,7 +1036,7 @@ function validFixture() {
 }
 
 function expectFixtureRejected(name, records) {
-  const result = verifyPreviewEvidence(records, fixtureAnchor());
+  const result = verifyLegacyFixture(records, fixtureAnchor());
   if (result.ok) throw new Error(name + " fixture was accepted");
   return result.code;
 }
@@ -1083,7 +1058,7 @@ function expectCallRejected(name, callback, expectedCode) {
 function runOfflineChecks() {
   const identity = fixtureAnchor().runtimeIdentity;
   assertIdentityFields(identity, JSON.parse(JSON.stringify(identity)), "check_identity");
-  const valid = verifyPreviewEvidence(validFixture(), fixtureAnchor());
+  const valid = verifyLegacyFixture(validFixture(), fixtureAnchor());
   if (!valid.ok
       || valid.exactTuple.webCallId !== "tune.fixture.1"
       || valid.exactTuple.flashCallId !== 17) {
@@ -1096,7 +1071,7 @@ function runOfflineChecks() {
     fixtureHost(103, { intentKey: maxIntent }),
     fixtureWeb(104, "preview_adopted", { intentKey: maxIntent }),
   ];
-  if (!verifyPreviewEvidence(maxIntentFixture, fixtureAnchor()).ok) {
+  if (!verifyLegacyFixture(maxIntentFixture, fixtureAnchor()).ok) {
     throw new Error("384-character intent fixture failed");
   }
   const cleanInteractionWatermark = opener.establishInteractionLogWatermark(100, {
@@ -1318,11 +1293,15 @@ async function runJourney(args) {
       afterPreview: null,
       fullIdentityReverified: false,
     };
-    const interactionSnapshot = await requestLogs(beforePreview.context);
+    const cursor = opener.resumeLogCursor(root, beforePreview.identity, source);
+    const interactionSnapshot = cursor.poll();
     const interactionWatermark = opener.establishInteractionLogWatermark(
       anchor.snapshotLineNumber,
-      interactionSnapshot
+      interactionSnapshot,
+      source
     );
+    cursor.advance(interactionWatermark);
+    anchor.initialization = interactionWatermark.initialization;
     anchor.watermark = interactionWatermark;
     receipt.opener.interactionLogWatermark = interactionWatermark;
     process.stderr.write(JSON.stringify({
@@ -1335,21 +1314,29 @@ async function runJourney(args) {
       coverage: "preview_only",
     }) + "\n");
     const closed = await waitForPreview(
-      beforePreview.context,
+      cursor,
       anchor,
       args.timeoutMs,
       args.pollMs,
       args.settleMs
     );
     const afterPreview = exactLiveRuntime(anchor, "runtime_identity_after_preview");
+    cursor.assertRuntime(opener.logRuntime(afterPreview.identity));
+    const finalBatch = cursor.drain();
+    const finalCheck = verifyPreviewEvidence(finalBatch.records, anchor, closed.state);
+    if (!finalCheck.ok || finalCheck.exactTuple.webCallId !== closed.result.exactTuple.webCallId) {
+      fail("preview_changed_during_close", "preview", "preview changed after its quiet window");
+    }
+    receipt.supersededPreviews = finalCheck.supersededPreviews;
+    receipt.logEvidence = cursor.finish();
     receipt.runtimeContinuity.afterPreview = afterPreview.identity;
     receipt.runtimeContinuity.fullIdentityReverified = true;
     receipt.freshness = {
       eventsAfterOpenWatermark: true,
       openWatermarkTotal: openerWatermark.total,
       interactionWatermarkTotal: interactionWatermark.total,
-      finalLogTotal: closed.finalLogTotal,
-      capturedAt: closed.capturedAt,
+      finalLogTotal: receipt.logEvidence.total,
+      capturedAt: receipt.logEvidence.capturedAt,
       noWriteQuietWindowMs: closed.settleMs,
     };
     receipt.exactTuple = closed.result.exactTuple;

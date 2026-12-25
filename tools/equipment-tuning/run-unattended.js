@@ -7,6 +7,7 @@ const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const { performance } = require("perf_hooks");
+const { isDeepStrictEqual } = require("util");
 const LegacyHttpClient = require("../lib/legacy-http-client");
 const {
   buildLauncherStartArguments,
@@ -27,7 +28,8 @@ const HANDOFF_MARKER = "[BootstrapAS] event=handoff";
 const TITLE_FRAME_MARKER = "[LaunchFlow] bootstrap_reveal_ready: Flash reveal cleared";
 const REVEAL_WATCHDOG_MARKER = "[LaunchFlow] Flash reveal watchdog fired";
 const AGENT_ENTER_COMMAND = "#func:_root.agentEnterResolvedSave()";
-const LOG_TAIL_LIMIT = 2000;
+const origin = require("./preview-origin");
+const { createCursor } = require("./log-cursor");
 const CLONE_BASELINE_STABLE_MS = 1000;
 const CLONE_BASELINE_TIMEOUT_MS = 10000;
 let activeLegacyHttpContext = null;
@@ -901,7 +903,7 @@ function queryLauncherCoreProcesses() {
     "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)",
     "$ErrorActionPreference = 'Stop'",
     "$records = @(Get-CimInstance Win32_Process -Filter \"Name = 'CRAZYFLASHER7MercenaryEmpire.Core.exe'\" | ForEach-Object {",
-    "  [pscustomobject]@{ pid = [int]$_.ProcessId; processPath = $_.ExecutablePath; parentPid = [int]$_.ParentProcessId; commandLine = $_.CommandLine }",
+    "  [pscustomobject]@{ pid = [int]$_.ProcessId; startTicks = $_.CreationDate.ToUniversalTime().Ticks.ToString(); processPath = $_.ExecutablePath; parentPid = [int]$_.ParentProcessId; commandLine = $_.CommandLine }",
     "})",
     "ConvertTo-Json -InputObject $records -Compress",
   ].join("\n");
@@ -969,7 +971,23 @@ async function discoverPort(root) {
   activeLegacyHttpContext = null;
   if (!fs.existsSync(portsFile)) return null;
 
-  const ports = LegacyHttpClient.readExactLauncherPorts(root);
+  let ports;
+  try {
+    ports = LegacyHttpClient.readExactLauncherPorts(root);
+  } catch (error) {
+    if (error.message !== "legacy_http_ports_pid_not_running") throw error;
+    // A clean exit can leave a valid descriptor. Distinguish ESRCH from
+    // access denial and PID reuse. Never connect using this stale descriptor.
+    const stale = LegacyHttpClient.readExactLauncherPorts(root, { skipProcessCheck: true });
+    try {
+      process.kill(stale.pid, 0);
+    } catch (probe) {
+      if (probe.code !== "ESRCH") throw error;
+      assertExclusiveLauncherProcess(queryLauncherCoreProcesses(), null);
+      return null; // start.ps1 owns removal and the new authenticated endpoint.
+    }
+    throw error;
+  }
   if (!await testPort(ports.httpPort)) return null;
   activeLegacyHttpContext =
     LegacyHttpClient.readExactLauncherHttpContext(root);
@@ -1097,31 +1115,41 @@ async function waitForAgentControl(port, timeoutMs, pollMs) {
   );
 }
 
-async function readLogSnapshot(port) {
-  const response = await httpRequest(
-    port,
-    "GET",
-    "/logs?lines=" + LOG_TAIL_LIMIT,
-    null,
-    5000
-  );
-  const parsed = parseJsonResponse(response, "/logs");
-  if (parsed.success !== true || !Number.isInteger(parsed.total) || !Array.isArray(parsed.lines)) {
-    fail(
-      "logs_unavailable",
-      "logs",
-      "/logs did not return a usable watermark: " + JSON.stringify(parsed),
-      parsed
-    );
+// Call only after verifyRuntimeIdentity. Query Win32_Process for creation
+// time in the same exclusive inventory that binds the canonical executable.
+function logRuntime(identity) {
+  if (!identity || identity.verified === false) {
+    fail("log_runtime_unverified", "logs", "refusing an unverified process");
   }
-  return {
-    total: parsed.total,
-    lines: parsed.lines.map((line) => String(line)),
-    capturedAt: new Date().toISOString(),
-  };
+  const owners = queryLauncherCoreProcesses();
+  assertExclusiveLauncherProcess(owners, identity.pid);
+  const owner = owners[0];
+  if (!owner.processPath || !samePath(owner.processPath, identity.processPath)) {
+    fail("log_process_mismatch", "logs", "process path does not match the runtime");
+  }
+  return { ...identity, verified: true, startTicks: owner.startTicks };
+}
+
+function openLogCursor(root, identity, previous) {
+  return createCursor(root, logRuntime(identity), {
+    assertRegularFileLstat, assertCanonicalDirectoryChain,
+  }, previous);
+}
+
+function resumeLogCursor(root, identity, report) {
+  const cursor = openLogCursor(root, identity);
+  const baseline = report.savePreparation && report.savePreparation.gateBaseline;
+  if (!baseline || !report.logEvidence || report.logEvidence.sealed !== false
+      || report.shutdownResponse != null) {
+    fail("log_opener_incomplete", "logs", "a live opener with cursor evidence is required");
+  }
+  cursor.start([report.startLogWatermark, report.openLogWatermark,
+    baseline.postCaptureLogWatermark, report.logEvidence]);
+  return cursor;
 }
 
 function logWatermark(snapshot) {
+  if (snapshot.checkpoint) return snapshot.checkpoint();
   return {
     total: snapshot.total,
     capturedAt: snapshot.capturedAt || new Date().toISOString(),
@@ -1129,6 +1157,11 @@ function logWatermark(snapshot) {
 }
 
 function freshLogRecords(watermark, snapshot) {
+  if (snapshot && snapshot.after) return snapshot.after(watermark);
+  // Plain arrays are offline fixtures only. Never downgrade a live boundary.
+  if ((watermark && watermark.generation) || (snapshot && snapshot.generation)) {
+    fail("log_watermark_mismatch", "logs", "live cursor required");
+  }
   if (!watermark || !Number.isInteger(watermark.total)) {
     fail("invalid_log_watermark", "logs", "log watermark is missing or malformed");
   }
@@ -1149,8 +1182,7 @@ function freshLogRecords(watermark, snapshot) {
     fail(
       "log_gap_after_watermark",
       "logs",
-      "more than " + LOG_TAIL_LIMIT
-        + " launcher log lines arrived after the watermark; freshness evidence was lost",
+      "fixture does not cover the requested log interval",
       { watermarkTotal: watermark.total, oldestAvailable: oldestZeroBased }
     );
   }
@@ -1220,38 +1252,48 @@ function parseStartupArchiveReceipt(record, slot, targetPath) {
   };
 }
 
-function isEquipmentTuningBusinessRecord(record) {
-  const line = record && typeof record.line === "string" ? record.line : "";
-  if (/event=equipment_tuning_(?:preview|commit|reconcile)_settled(?:\s|$)/.test(line)) {
-    return true;
+function readInitialization(report, snapshot) {
+  const history = freshLogRecords(report.startLogWatermark, snapshot);
+  const handoff = findFreshHandoff(history);
+  const title = findFreshTitleFrame(history);
+  assertRuntimeEvidenceOrder(report.startLogWatermark, handoff, title);
+  if (handoff.lineNumber !== report.runtime.handoffEvidence.lineNumber
+      || title.lineNumber !== report.runtime.titleFrameEvidence.lineNumber
+      || title.lineNumber > report.openLogWatermark.total || findFreshRevealWatchdog(history)) {
+    fail("log_runtime_evidence_mismatch", "logs", "startup evidence disagrees with the log");
   }
-  const marker = "[WebDebug] ";
-  const index = line.indexOf(marker);
-  if (index < 0) return false;
-  let message;
-  try {
-    message = JSON.parse(line.slice(index + marker.length).trim());
-  } catch (_error) {
-    return line.includes("equipment_tuning");
-  }
-  return message && message.scope === "equipment_tuning"
-    && /^(?:candidate_hit|preview_|commit_|inventory_refresh_|reconcile_)/.test(
-      String(message.event || "")
-    );
+  const records = freshLogRecords(report.openLogWatermark, snapshot);
+  return origin.initialization(records, report.snapshotGate.evidence);
 }
 
-function establishInteractionLogWatermark(snapshotLineNumber, snapshot) {
+function establishInteractionLogWatermark(snapshotLineNumber, snapshot, report) {
+  if (snapshot.after) {
+    const gate = report.savePreparation.gateBaseline;
+    const init = readInitialization(report, snapshot);
+    if (!init || snapshotLineNumber !== report.snapshotGate.evidence.tuningSnapshot.lineNumber
+        || !isDeepStrictEqual(init, gate.initialization)
+        || gate.postCaptureLogWatermark.total < snapshotLineNumber) {
+      fail("initialization_mismatch", "interaction_watermark", "opener preview evidence changed");
+    }
+    return { ...logWatermark(snapshot), initialization: init };
+  }
+  // Legacy synthetic checks have no origin evidence. No business record is
+  // admissible in this representation.
   const records = freshLogRecords({ total: snapshotLineNumber }, snapshot);
-  const premature = records.find(isEquipmentTuningBusinessRecord);
-  if (premature) {
-    fail(
-      "business_action_before_verifier",
-      "interaction_watermark",
-      "equipment-tuning business input occurred before the verifier interaction watermark",
-      { lineNumber: premature.lineNumber }
-    );
+  if (records.some(record => /equipment_tuning_(?:preview|commit|reconcile)|\[WebDebug\].*equipment_tuning|equipmentTuning(?:Preview|Commit)/.test(record.line))) {
+    fail("business_action_before_verifier", "interaction_watermark", "unexpected business event");
   }
   return logWatermark(snapshot);
+}
+
+async function waitForInitialization(cursor, report, timeoutMs, pollMs) {
+  const deadline = Date.now() + timeoutMs;
+  do {
+    const snapshot = cursor.poll();
+    if (readInitialization(report, snapshot)) return;
+    await sleep(pollMs);
+  } while (Date.now() < deadline);
+  fail("initialization_incomplete", "snapshot_gate", "initial preview has not settled");
 }
 
 function completeCloneGateBaseline(root, report, baseline, snapshot) {
@@ -1292,17 +1334,9 @@ function completeCloneGateBaseline(root, report, baseline, snapshot) {
     );
   }
   const records = freshLogRecords(report.startLogWatermark, snapshot);
-  const postSnapshotBusiness = records.find((record) => (
-    record.lineNumber > tuningSnapshot.lineNumber
-      && isEquipmentTuningBusinessRecord(record)
-  ));
-  if (postSnapshotBusiness) {
-    fail(
-      "business_action_before_clone_baseline",
-      "clone_baseline",
-      "equipment-tuning business input occurred before the opener baseline closed",
-      { lineNumber: postSnapshotBusiness.lineNumber }
-    );
+  baseline.initialization = readInitialization(report, snapshot);
+  if (!baseline.initialization) {
+    fail("initialization_incomplete", "clone_baseline", "missing initial preview evidence");
   }
   const targetPath = cloneBaselineTarget(root, report.savePreparation);
   const archiveReceipt = records
@@ -1483,7 +1517,7 @@ function assertRuntimeReadyStatus(status, expectedSlot, expectedAttemptId) {
   }
 }
 
-async function waitForRuntimeReady(port, args, startWatermark, startResponse, timeline) {
+async function waitForRuntimeReady(port, args, startWatermark, startResponse, timeline, cursor) {
   const deadline = Date.now() + args.readyTimeoutMs;
   let status = startResponse;
   // A launcher created by this run can prewarm the requested slot before the explicit
@@ -1520,7 +1554,7 @@ async function waitForRuntimeReady(port, args, startWatermark, startResponse, ti
       state.expectedAttemptId = candidateAttempt;
     }
 
-    lastLogSnapshot = await readLogSnapshot(port);
+    lastLogSnapshot = cursor.poll();
     const freshRecords = freshLogRecords(startWatermark, lastLogSnapshot);
     if (!state.handoffEvidence && state.expectedAttemptId) {
       state.handoffEvidence = findFreshHandoff(freshRecords);
@@ -1664,11 +1698,11 @@ async function waitForRuntimeReady(port, args, startWatermark, startResponse, ti
   );
 }
 
-async function waitForWorkbenchSnapshotGate(port, watermark, timeoutMs, pollMs) {
+async function waitForWorkbenchSnapshotGate(cursor, watermark, timeoutMs, pollMs) {
   const deadline = Date.now() + timeoutMs;
   let lastSnapshot = null;
   while (Date.now() <= deadline) {
-    lastSnapshot = await readLogSnapshot(port);
+    lastSnapshot = cursor.poll();
     const records = freshLogRecords(watermark, lastSnapshot);
     const evidence = selectWorkbenchSnapshotGate(records);
     if (evidence) {
@@ -2358,8 +2392,8 @@ async function runUnattended(args) {
       );
     }
 
-    const startLog = await readLogSnapshot(port);
-    report.startLogWatermark = logWatermark(startLog);
+    const cursor = openLogCursor(root, report.runtimeIdentity);
+    report.startLogWatermark = cursor.start();
     report.timeline.push({
       phase: "pre_start_log_watermark",
       at: new Date().toISOString(),
@@ -2386,7 +2420,8 @@ async function runUnattended(args) {
       args,
       report.startLogWatermark,
       report.startResponse,
-      report.timeline
+      report.timeline,
+      cursor
     );
     report.timeline.push({
       phase: "runtime_ready",
@@ -2394,7 +2429,7 @@ async function runUnattended(args) {
       attemptId: report.runtime.expectedAttemptId,
     });
 
-    const openLog = await readLogSnapshot(port);
+    const openLog = cursor.poll();
     report.openLogWatermark = logWatermark(openLog);
     report.timeline.push({
       phase: "pre_open_log_watermark",
@@ -2418,7 +2453,7 @@ async function runUnattended(args) {
     });
 
     report.snapshotGate = await waitForWorkbenchSnapshotGate(
-      port,
+      cursor,
       report.openLogWatermark,
       args.panelTimeoutMs,
       args.pollMs
@@ -2442,11 +2477,12 @@ async function runUnattended(args) {
       pid: snapshotIdentity.pid,
       coreSha256: snapshotIdentity.coreSha256,
     });
+    await waitForInitialization(cursor, report, args.panelTimeoutMs, args.pollMs);
     let cloneBaseline = await captureStableCloneBaseline(
       root,
       report.savePreparation
     );
-    const baselineLogSnapshot = await readLogSnapshot(port);
+    const baselineLogSnapshot = cursor.poll();
     cloneBaseline = completeCloneGateBaseline(
       root,
       report,
@@ -2480,7 +2516,15 @@ async function runUnattended(args) {
       (observed) => recordObservedRuntimeIdentity(report.runtimeIdentity, observed)
     );
     recordVerifiedRuntimeIdentity(report.runtimeIdentity, finalIdentity);
-    assertExclusiveLauncherProcess(queryLauncherCoreProcesses(), finalIdentity.pid);
+    cursor.assertRuntime(logRuntime(finalIdentity));
+    // Identity verification can take seconds. Close the same read-only interval
+    // once more to catch selections made while those probes were running.
+    const finalSnapshot = cursor.poll();
+    if (!isDeepStrictEqual(readInitialization(report, finalSnapshot),
+      cloneBaseline.initialization)) {
+      fail("initialization_changed", "clone_baseline", "initialization changed before handoff");
+    }
+    report.logEvidence = cursor.finish();
     report.timeline.push({
       phase: "runtime_identity_reverified_after_clone_baseline",
       at: new Date().toISOString(),
@@ -2551,6 +2595,7 @@ module.exports = {
   assertSafeArgs,
   assertTargetSlotNotInUse,
   captureStableCloneBaseline,
+  completeCloneGateBaseline,
   cloneSemanticSha256,
   discoverPort,
   ensureLauncherPort,
@@ -2571,7 +2616,9 @@ module.exports = {
   parseStartupArchiveReceipt,
   queryLauncherCoreProcesses,
   readCloneBaselineSample,
-  readLogSnapshot,
+  logRuntime,
+  openLogCursor,
+  resumeLogCursor,
   readRegularFileSnapshot,
   resolveExpectedRuntimeIdentity,
   runCheck,

@@ -1,0 +1,69 @@
+name: Equipment tuning evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/equipment-tuning/**'
+      - 'launcher/web/modules/equipment-tuning*.js'
+      - 'launcher/web/modules/equipment-tuning/dev/**'
+      - 'tools/*equipment-tuning*.js'
+      - 'launcher/src/Guardian/AuthorityLogFormatter.cs'
+      - '.github/workflows/equipment-tuning.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/equipment-tuning/
+            /tools/*.js
+            /tools/arena-calibration/run-unattended.js
+            /tools/lib/
+            /tools/workbench-live-e2e/
+            /scripts/通信/通信_lsy_原版存档系统.as
+            /scripts/类定义/org/flashNight/arki/item/EquipmentTuningService*.as
+            /scripts/asLoaderManifest/
+            /scripts/展现/UI交互/UI交互_lsy_UI管理.as
+            /scripts/类定义/org/flashNight/neur/Server/CharacterCreationService.as
+            /CRAZYFLASHER7MercenaryEmpire/DOMDocument.xml
+            /launcher/src/Guardian/AuthorityLogFormatter.cs
+            /launcher/web/
+            /launcher/perf/package*.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Windows file and journey contracts
+        run: |
+          git rev-parse HEAD
+          node -p "process.version + ' ' + process.platform + ' ' + process.arch"
+          node tools/equipment-tuning/run-checks.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Avoid the runner account’s 8.3 TEMP alias. Keep strict realpath checks.
+          $env:TEMP = $env:TMP = $env:RUNNER_TEMP
+          node tools/equipment-tuning/verify-inventory-mutation-journey.js --check
+      - name: Web contracts
+        if: success() || failure()
+        run: |
+          Get-ChildItem tools/test-equipment-tuning-*.js | ForEach-Object {
+            node $_.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Edge equipment tuning harness
+        if: success() || failure()
+        run: |
+          npm --prefix launcher/perf ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tools/run-equipment-tuning-harness.js --origins > "$env:RUNNER_TEMP/tuning.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
+          $result.runs | Select-Object viewport,passed,total
+          $result.motionProof.pass
+      - name: Replay Edge diagnostics through the production log formatter
+        run: |
+          ./tools/equipment-tuning/test-preview-matrix.ps1 -HarnessResult "$env:RUNNER_TEMP/tuning.json" -OutputDirectory $env:RUNNER_TEMP

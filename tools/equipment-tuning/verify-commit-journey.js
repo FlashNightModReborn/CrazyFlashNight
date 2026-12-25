@@ -3,7 +3,6 @@
 
 const crypto = require("crypto");
 const fs = require("fs");
-const http = require("http");
 const path = require("path");
 const LegacyHttpClient = require("../lib/legacy-http-client");
 const {
@@ -12,12 +11,12 @@ const {
   verifyRuntimeIdentity,
 } = require("../lib/runtime-process-identity");
 const opener = require("./run-unattended");
+const origin = require("./preview-origin");
 const previewGate = require("./verify-journey");
 
 const root = path.resolve(__dirname, "../..");
 const GATE = "PG-TUNE-E2E";
 const SLOT = opener.DEFAULT_AGENT_SLOT;
-const LOG_TAIL_LIMIT = 2000;
 const TOKEN = /^[A-Za-z0-9._-]{1,160}$/;
 const HASH = /^[A-Fa-f0-9]{64}$/;
 const STATE_REF = /^sha256_[a-f0-9]{24}$/;
@@ -544,7 +543,8 @@ function assertCloneMatchesBaseline(baseline, phase) {
 function validateGateLogHistory(report, anchor, baseline, snapshot) {
   const interactionWatermark = opener.establishInteractionLogWatermark(
     anchor.snapshotLineNumber,
-    snapshot
+    snapshot,
+    report
   );
   const gateBaseline = baseline.gateBaseline;
   if (snapshot.total < gateBaseline.postCaptureLogWatermark.total) {
@@ -633,53 +633,6 @@ function verifyLiveIdentity(anchor, expectedPid, expectedPort, phase) {
     actual.pid
   );
   return { context, identity: publicRuntimeIdentity(actual) };
-}
-
-function httpRequest(context, method, pathname, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    let headers;
-    try {
-      headers = LegacyHttpClient.authorizationHeadersFor(context, pathname);
-    } catch (error) {
-      reject(error);
-      return;
-    }
-    const request = http.request({
-      hostname: "localhost",
-      port: context.httpPort,
-      method,
-      path: pathname,
-      headers,
-      timeout: timeoutMs,
-    }, (response) => {
-      let text = "";
-      response.setEncoding("utf8");
-      response.on("data", (chunk) => { text += chunk; });
-      response.on("end", () => resolve({ statusCode: response.statusCode, text }));
-    });
-    request.on("timeout", () => request.destroy(new Error(pathname + " timed out")));
-    request.on("error", reject);
-    request.end();
-  });
-}
-
-async function requestLogs(context) {
-  const response = await httpRequest(context, "GET", "/logs?lines=2000", 5000);
-  let parsed;
-  try {
-    parsed = JSON.parse(response.text);
-  } catch (_error) {
-    fail("logs_invalid_json", "logs", "/logs returned invalid JSON");
-  }
-  if (response.statusCode !== 200 || parsed.success !== true
-      || !Number.isInteger(parsed.total) || !Array.isArray(parsed.lines)) {
-    fail("logs_unavailable", "logs", "/logs did not return a usable snapshot", parsed);
-  }
-  return {
-    total: parsed.total,
-    lines: parsed.lines.map((line) => String(line)),
-    capturedAt: new Date().toISOString(),
-  };
 }
 
 function decodeField(value) {
@@ -1075,7 +1028,7 @@ function fatal(code, observed) {
   return { ok: false, fatal: true, code, observed: observed || null };
 }
 
-function verifyRedactedCommitEvidence(events, anchor) {
+function verifyRedactedCommitEvidence(events, anchor, previewOrigin) {
   function next(predicate, afterLine) {
     return events.find((event) => event.lineNumber > afterLine && predicate(event)) || null;
   }
@@ -1093,10 +1046,11 @@ function verifyRedactedCommitEvidence(events, anchor) {
     previewRequest.lineNumber);
   if (!hostPreview) return incomplete("host_preview_settled_missing", previewRequest);
   const previewAdopted = next((event) => event.kind === "web"
-    && event.redactedDiagnostic && event.event === "preview_adopted", hostPreview.lineNumber);
+    && event.redactedDiagnostic && event.event === "preview_adopted", previewRequest.lineNumber);
   if (!previewAdopted) return incomplete("preview_adopted_missing", hostPreview);
   const commitIssued = next((event) => event.kind === "web"
-    && event.redactedDiagnostic && event.event === "commit_issued", previewAdopted.lineNumber);
+    && event.redactedDiagnostic && event.event === "commit_issued",
+    Math.max(previewAdopted.lineNumber, hostPreview.lineNumber));
   if (!commitIssued) return incomplete("commit_issued_missing", previewAdopted);
   const commitRequest = next((event) => event.kind === "host_commit_request",
     commitIssued.lineNumber);
@@ -1135,7 +1089,8 @@ function verifyRedactedCommitEvidence(events, anchor) {
       || previewRequest.candidateKey !== hostCommit.candidateKey
       || hostPreview.webCallId !== previewIssued.webCallId
       || previewAdopted.webCallId !== previewIssued.webCallId
-      || hostPreview.outcome !== "success" || hostPreview.remainingPending !== 0
+      || hostPreview.outcome !== "success"
+      || hostPreview.remainingPending !== (previewOrigin ? previewOrigin.tooltipEvidence.length : 0)
       || previewIssued.tokenPresent !== false || previewAdopted.tokenPresent !== true) {
     return fatal("preview_contract_mismatch", {
       previewIssued, previewRequest, hostPreview, previewAdopted,
@@ -1212,7 +1167,19 @@ function verifyRedactedCommitEvidence(events, anchor) {
   };
 }
 
-function verifyCommitEvidence(records, anchor) {
+function verifyCommitEvidence(records, anchor, state) {
+  const checked = origin.manual(records, anchor, true, state);
+  if (!checked.ok) return checked;
+  const result = verifyTransaction(checked.transaction, anchor, checked.preview);
+  if (result.ok) {
+    result.previewOrigin = checked.preview;
+    result.supersededPreviews = checked.supersededPreviews;
+    result.assertions.onlyLatestPreviewCommitted = true;
+  }
+  return result;
+}
+
+function verifyTransaction(records, anchor, previewOrigin) {
   const events = [];
   for (const record of records) {
     const parsed = parseWeb(record) || parseHostPreviewRequest(record)
@@ -1233,7 +1200,7 @@ function verifyCommitEvidence(records, anchor) {
     return fatal("unexpected_reconcile_path", reconciles[0]);
   }
   if (events.some((event) => event.kind === "web" && event.redactedDiagnostic)) {
-    return verifyRedactedCommitEvidence(events, anchor);
+    return verifyRedactedCommitEvidence(events, anchor, previewOrigin);
   }
   function next(predicate, afterLine) {
     return events.find((event) => event.lineNumber > afterLine && predicate(event)) || null;
@@ -1382,25 +1349,27 @@ function sleep(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function waitForCommit(context, anchor, baseline, timeoutMs, pollMs, settleMs) {
+async function waitForCommit(cursor, anchor, baseline, timeoutMs, pollMs, settleMs) {
   const deadline = Date.now() + timeoutMs;
   let last = incomplete("fresh_commit_evidence_not_observed");
   let validSince = null;
   let snapshot = null;
+  const state = origin.interaction(anchor);
   while (Date.now() <= deadline) {
     assertCloneMatchesBaseline(baseline, "commit_journey_clone_guard");
-    snapshot = await requestLogs(context);
-    const records = opener.freshLogRecords(anchor.watermark, snapshot);
-    last = verifyCommitEvidence(records, anchor);
+    const batch = cursor.drain();
+    snapshot = batch.snapshot;
+    last = verifyCommitEvidence(batch.records, anchor, state);
     if (last.fatal) {
       fail(last.code, "commit_journey", "commit journey violated the exact gate", last.observed);
     }
     if (last.ok) {
       if (validSince === null) validSince = Date.now();
-      if (Date.now() - validSince >= settleMs) {
+      if (!snapshot.pendingBytes && Date.now() - validSince >= settleMs) {
         assertCloneMatchesBaseline(baseline, "commit_journey_clone_guard");
         return {
           result: last,
+          logWatermark: snapshot.checkpoint(),
           finalLogTotal: snapshot.total,
           capturedAt: snapshot.capturedAt,
           settleMs,
@@ -1501,26 +1470,16 @@ function findArchiveEvidence(records, afterLine, expectedPath) {
   return latest;
 }
 
+// Offline archive parser fixtures. A partial line cannot be a receipt.
 function logSnapshotFromText(text) {
-  const clean = String(text || "").split("\n").map((line) => (
-    line.endsWith("\r") ? line.slice(0, -1) : line
-  )).filter((line) => line.length > 0);
-  return {
-    total: clean.length,
-    lines: clean.slice(Math.max(0, clean.length - LOG_TAIL_LIMIT)),
-    capturedAt: new Date().toISOString(),
-  };
+  const lines = text.split(/\r?\n/).slice(0, -1);
+  return { total: lines.length, lines };
 }
 
-function readFinalLogSnapshotFromDisk() {
-  const logPath = path.join(root, "logs", "launcher.log");
-  opener.assertCanonicalDirectoryChain(root, path.dirname(logPath), "clone_persistence");
-  const snapshot = opener.readRegularFileSnapshot(
-    logPath,
-    true,
-    "clone_persistence"
-  );
-  return snapshot ? logSnapshotFromText(snapshot.raw.toString("utf8")) : null;
+function readFinalLogSnapshotFromDisk(cursor) {
+  // No implicit reopen on a different generation, even if HTTP went away.
+  opener.assertExclusiveLauncherProcess(opener.queryLauncherCoreProcesses(), null);
+  return cursor.drain();
 }
 
 function processExists(pid) {
@@ -1532,40 +1491,18 @@ function processExists(pid) {
   }
 }
 
-async function waitForSaveAndExit(context, anchor, baseline, commit, timeoutMs, pollMs) {
+async function waitForSaveAndExit(cursor, anchor, baseline, commit, timeoutMs, pollMs) {
   const deadline = Date.now() + timeoutMs;
   let archiveEvidence = null;
   let currentRaw = null;
   let lastSnapshot = null;
   while (Date.now() <= deadline) {
     const processAlive = processExists(anchor.pid);
-    if (processAlive) {
-      try {
-        lastSnapshot = await requestLogs(context);
-        const records = opener.freshLogRecords(anchor.watermark, lastSnapshot);
-        archiveEvidence = findArchiveEvidence(
-          records,
-          commit.evidence.hostCommitSettledLine,
-          baseline.path
-        ) || archiveEvidence;
-      } catch (_error) {
-        // The process may be between archive acknowledgement and final exit.
-      }
-    }
-    const diskSnapshot = !processAlive ? readFinalLogSnapshotFromDisk() : null;
-    if (diskSnapshot) {
-      lastSnapshot = diskSnapshot;
-      const diskRecords = opener.freshLogRecords(anchor.watermark, diskSnapshot);
-      const diskArchive = findArchiveEvidence(
-        diskRecords,
-        commit.evidence.hostCommitSettledLine,
-        baseline.path
-      );
-      if (diskArchive && (!archiveEvidence
-          || diskArchive.lineNumber > archiveEvidence.lineNumber)) {
-        archiveEvidence = diskArchive;
-      }
-    }
+    const { snapshot, records } = processAlive ? cursor.drain() : readFinalLogSnapshotFromDisk(cursor);
+    lastSnapshot = snapshot;
+    archiveEvidence = findArchiveEvidence(
+      records, commit.evidence.hostCommitSettledLine, baseline.path
+    ) || archiveEvidence;
     currentRaw = readCloneBytes(baseline.path, true, "clone_persistence");
     const exited = !processAlive;
     if (currentRaw) {
@@ -1581,7 +1518,8 @@ async function waitForSaveAndExit(context, anchor, baseline, commit, timeoutMs, 
           fail(check.code, "clone_persistence", "clone persistence gate failed", check.observed);
         }
       } else if (check.ok) {
-        return check;
+        const logEvidence = cursor.finish(true);
+        return { ...check, logEvidence };
       }
     }
     if (exited && !archiveEvidence) {
@@ -1668,11 +1606,11 @@ function parseReloadEvidence(records, expected) {
   };
 }
 
-async function waitForReloadReadback(context, watermark, expected, timeoutMs, pollMs) {
+async function waitForReloadReadback(cursor, watermark, expected, timeoutMs, pollMs) {
   const deadline = Date.now() + timeoutMs;
   let last = incomplete("persisted_state_readback_missing");
   while (Date.now() <= deadline) {
-    const snapshot = await requestLogs(context);
+    const snapshot = cursor.poll();
     const records = opener.freshLogRecords(watermark, snapshot);
     last = parseReloadEvidence(records, expected);
     if (last.fatal) {
@@ -1689,7 +1627,7 @@ async function waitForReloadReadback(context, watermark, expected, timeoutMs, po
   );
 }
 
-async function restartAndReadback(anchor, args, commit) {
+async function restartAndReadback(anchor, args, commit, previous) {
   const candidateRoot = candidateRootFor(anchor);
   let expected;
   try {
@@ -1738,11 +1676,8 @@ async function restartAndReadback(anchor, args, commit) {
     "reload_identity"
   );
   await opener.waitForAgentControl(port, args.restartTimeoutMs, args.pollMs);
-  const startSnapshot = await opener.readLogSnapshot(port);
-  const startWatermark = {
-    total: startSnapshot.total,
-    capturedAt: startSnapshot.capturedAt,
-  };
+  const cursor = opener.openLogCursor(root, actual, previous);
+  const startWatermark = cursor.start();
   const startResponse = await opener.agent(port, "start", {
     slot: SLOT,
     fresh: false,
@@ -1757,7 +1692,8 @@ async function restartAndReadback(anchor, args, commit) {
     launcherArgs,
     startWatermark,
     startResponse,
-    timeline
+    timeline,
+    cursor
   );
   const identityAfterReady = verifyRuntimeIdentity(root, port, expected);
   if (identityAfterReady.pid !== actual.pid) {
@@ -1768,11 +1704,8 @@ async function restartAndReadback(anchor, args, commit) {
     actual.pid,
     "reload_ready"
   );
-  const openSnapshot = await opener.readLogSnapshot(port);
-  const openWatermark = {
-    total: openSnapshot.total,
-    capturedAt: openSnapshot.capturedAt,
-  };
+  cursor.assertRuntime(opener.logRuntime(identityAfterReady));
+  const openWatermark = opener.logWatermark(cursor.poll());
   const openResponse = await opener.agent(port, "openEquipmentTuning", {
     expectedSlot: SLOT,
     expectedAttemptId: runtime.expectedAttemptId,
@@ -1783,7 +1716,7 @@ async function restartAndReadback(anchor, args, commit) {
     "agent_control openEquipmentTuning"
   );
   const panelGate = await opener.waitForWorkbenchSnapshotGate(
-    port,
+    cursor,
     openWatermark,
     args.panelTimeoutMs,
     args.pollMs
@@ -1799,7 +1732,10 @@ async function restartAndReadback(anchor, args, commit) {
     viewSessionId: view,
   }) + "\n");
   const context = LegacyHttpClient.readExactLauncherHttpContext(root);
-  const readback = await waitForReloadReadback(context, openWatermark, {
+  if (context.pid !== actual.pid || context.httpPort !== port) {
+    fail("reload_process_changed", "reload_identity", "reload context drifted");
+  }
+  const readback = await waitForReloadReadback(cursor, openWatermark, {
     panelInstanceId: panel,
     viewSessionId: view,
     source: {
@@ -1817,7 +1753,10 @@ async function restartAndReadback(anchor, args, commit) {
     actual.pid,
     "reload_readback"
   );
+  cursor.assertRuntime(opener.logRuntime(finalIdentity));
   return {
+    startWatermark,
+    logEvidence: cursor.finish(),
     runtimeIdentity: publicRuntimeIdentity(finalIdentity),
     oldPid: anchor.pid,
     newPid: actual.pid,
@@ -1971,7 +1910,8 @@ async function runJourney(args) {
       "runtime_identity_before_commit"
     );
     receipt.runtimeContinuity.beforeCommit = before.identity;
-    const interactionSnapshot = await requestLogs(before.context);
+    const cursor = opener.resumeLogCursor(root, before.identity, report);
+    const interactionSnapshot = cursor.poll();
     const interactionWatermark = validateGateLogHistory(
       report,
       anchor,
@@ -1979,6 +1919,8 @@ async function runJourney(args) {
       interactionSnapshot
     );
     assertCloneMatchesBaseline(baseline, "interaction_watermark_clone_guard");
+    cursor.advance(interactionWatermark);
+    anchor.initialization = interactionWatermark.initialization;
     anchor.watermark = interactionWatermark;
     receipt.opener.interactionLogWatermark = interactionWatermark;
     process.stderr.write(JSON.stringify({
@@ -1991,7 +1933,7 @@ async function runJourney(args) {
       interactionWatermarkTotal: interactionWatermark.total,
     }) + "\n");
     const closed = await waitForCommit(
-      before.context,
+      cursor,
       anchor,
       baseline,
       args.interactionTimeoutMs,
@@ -2004,9 +1946,11 @@ async function runJourney(args) {
       anchor.httpPort,
       "runtime_identity_after_commit"
     );
+    cursor.assertRuntime(opener.logRuntime(afterCommitIdentity.identity));
     receipt.runtimeContinuity.afterCommit = afterCommitIdentity.identity;
     receipt.runtimeContinuity.fullIdentityReverified = true;
     receipt.commit = Object.assign({}, closed.result, {
+      logWatermark: closed.logWatermark,
       finalLogTotal: closed.finalLogTotal,
       capturedAt: closed.capturedAt,
       cleanNoReconcileQuietWindowMs: closed.settleMs,
@@ -2022,7 +1966,7 @@ async function runJourney(args) {
       commitStateRef: closed.result.exactTuple.stateRef,
     }) + "\n");
     receipt.persistence = await waitForSaveAndExit(
-      afterCommitIdentity.context,
+      cursor,
       anchor,
       baseline,
       closed.result,
@@ -2030,7 +1974,7 @@ async function runJourney(args) {
       args.pollMs
     );
     receipt.scope.clonePersistenceVerified = true;
-    receipt.reload = await restartAndReadback(anchor, args, closed.result);
+    receipt.reload = await restartAndReadback(anchor, args, closed.result, receipt.persistence.logEvidence);
     receipt.scope.restartReadbackVerified = true;
     receipt.status = "e2e_verified";
   } catch (error) {
@@ -2228,7 +2172,7 @@ function deepCopy(value) {
 function expectNegative(name, mutate, expectedCode, counters) {
   const records = fixtureRecords();
   mutate(records);
-  const result = verifyCommitEvidence(records, fixtureAnchor());
+  const result = verifyTransaction(records, fixtureAnchor());
   if (result.ok || result.code !== expectedCode) {
     throw new Error(name + " expected " + expectedCode + " but got " + JSON.stringify(result));
   }
@@ -2238,7 +2182,7 @@ function expectNegative(name, mutate, expectedCode, counters) {
 function expectRedactedNegative(name, mutate, expectedCode, counters) {
   const records = fixtureRedactedRecords();
   mutate(records);
-  const result = verifyCommitEvidence(records, fixtureAnchor());
+  const result = verifyTransaction(records, fixtureAnchor());
   if (result.ok || result.code !== expectedCode) {
     throw new Error(name + " expected " + expectedCode + " but got " + JSON.stringify(result));
   }
@@ -2380,13 +2324,13 @@ function expectCloneContractNegative(name, mutate, counters) {
 function runOfflineChecks() {
   const counters = { positive: 0, negative: 0 };
   [fixtureRecords(), fixtureRecords(384)].forEach((records) => {
-    const result = verifyCommitEvidence(records, fixtureAnchor());
+    const result = verifyTransaction(records, fixtureAnchor());
     if (!result.ok || result.exactTuple.stateRef !== "sha256_bbbbbbbbbbbbbbbbbbbbbbbb") {
       throw new Error("positive commit fixture failed: " + JSON.stringify(result));
     }
     counters.positive += 1;
   });
-  const redactedResult = verifyCommitEvidence(
+  const redactedResult = verifyTransaction(
     fixtureRedactedRecords(), fixtureAnchor()
   );
   if (!redactedResult.ok
@@ -2913,6 +2857,7 @@ module.exports = {
   parseWeb,
   runOfflineChecks,
   validateClonePreparationContract,
+  validateGateLogHistory,
   verifyCommitEvidence,
   verifyPersistedClone,
   parseReloadEvidence,

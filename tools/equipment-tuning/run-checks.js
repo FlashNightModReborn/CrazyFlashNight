@@ -582,13 +582,16 @@ function main(argv) {
   checkSyntaxAndSelfCheck();
   checkArgumentSafety();
   checkLogWatermarks();
+  const evidence = runNode(["--test", "--test-reporter=tap", path.join(__dirname, "log-cursor.test.js"),
+    path.join(__dirname, "preview-origin.test.js")], "equipment tuning evidence");
   checkCorrelatedSnapshotGate();
   checkRuntimeWatermarks();
   checkCloneFilesystemSafety();
   checkNoUiBusinessControlBackdoor();
   console.log(JSON.stringify({
     ok: true,
-    suites: 9,
+    suites: 11,
+    evidenceTests: Number((evidence.match(/# pass (\d+)/) || [])[1]),
     runnerScope: "open_snapshot_gate_only",
     journeyGate: "PG-TUNE-PREVIEW",
     journeyScope: "preview_only",
