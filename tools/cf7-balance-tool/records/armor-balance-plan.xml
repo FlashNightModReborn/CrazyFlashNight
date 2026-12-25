@@ -846,5 +846,30 @@
     </budgetBreakdown>
   </record>
 
+    <record itemName="3XF特勤头盔" sourceFile="data/items/防具_20-39级.xml" weightLayers="2" priceLayers="0" category="0.5" damageTypeFactor="1" adoptedGoldPrice="166400" status="confirmed" note="2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵头盔、特战队员头部装备）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。">
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.016" />
+      </budgetBreakdown>
+    </record>
+    <record itemName="3XF特勤上装" sourceFile="data/items/防具_20-39级.xml" weightLayers="2" priceLayers="0" category="0.5" damageTypeFactor="1" adoptedGoldPrice="166400" status="confirmed" note="2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵上装、特战队员战术背心）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。">
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.017" />
+      </budgetBreakdown>
+    </record>
+    <record itemName="3XF特勤下装" sourceFile="data/items/防具_20-39级.xml" weightLayers="2" priceLayers="0" category="0.5" damageTypeFactor="1" adoptedGoldPrice="166400" status="confirmed" note="2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵下装、特战队员战术裤）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。">
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.018" />
+      </budgetBreakdown>
+    </record>
+    <record itemName="3XF特勤手套" sourceFile="data/items/防具_20-39级.xml" weightLayers="2" priceLayers="0" category="0.5" damageTypeFactor="1" adoptedGoldPrice="166400" status="confirmed" note="2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵手套、特战队员手套）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。">
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.019" />
+      </budgetBreakdown>
+    </record>
+    <record itemName="3XF特勤军靴" sourceFile="data/items/防具_20-39级.xml" weightLayers="2" priceLayers="0" category="0.5" damageTypeFactor="1" adoptedGoldPrice="166400" status="confirmed" note="2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵军靴、特战队员鞋子）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。">
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.020" />
+      </budgetBreakdown>
+    </record>
 </records>
 </armorBalancePlan>

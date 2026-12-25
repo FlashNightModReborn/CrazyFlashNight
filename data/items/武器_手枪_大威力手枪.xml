@@ -1513,7 +1513,6 @@
       <split>1</split>
       <diffusion>3</diffusion>
       <interval>125</interval>
-      <singleshoot>true</singleshoot>
       <velocity>35</velocity>
       <bullet>加强普通子弹</bullet>
       <sound>SW3_WEP_Revolver_Fire_Body_02.wav</sound>
@@ -1521,7 +1520,7 @@
       <bullethit>火花</bullethit>
       <clipname>马格南手枪弹药</clipname>
       <bulletsize>20</bulletsize>
-      <power>3050</power>
+      <power>2750</power>
       <impact>10</impact>
       <reloadPenalty>17</reloadPenalty>
     </data>
@@ -1536,12 +1535,12 @@
             <damageType>1</damageType>
             <shotgun>1</shotgun>
             <magPrice>300</magPrice>
-            <weightLayers>1</weightLayers>
+            <weightLayers>0</weightLayers>
             <category>1</category>
             <formula>1</formula>
-            <status>unresolved</status>
-            <displayEligible>false</displayEligible>
-            <inputDigest>fnv1a32:c1dab14c</inputDigest>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:a5a2f429</inputDigest>
             <auditRef>weapon:法外狂徒:data</auditRef>
           </data>
         </profiles>

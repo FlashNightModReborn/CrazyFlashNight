@@ -38365,25 +38365,19 @@
       <damageType>1</damageType>
       <shotgun>1</shotgun>
       <magPrice>300</magPrice>
-      <weightLayers>1</weightLayers>
+      <weightLayers>0</weightLayers>
       <category>1</category>
       <formula>1</formula>
-      <status>unresolved</status>
-      <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:c1dab14c</inputDigest>
-      <sourceDigest>sha256:d5e78309bde2f64826f6bb21f966a46cf68c2c248e7e7fa12201840b2109d81f</sourceDigest>
+      <status>confirmed</status>
+      <displayEligible>true</displayEligible>
+      <inputDigest>fnv1a32:a5a2f429</inputDigest>
+      <sourceDigest>sha256:19309544b52c5a641c4f2cc1c705965bedee6e57d87680d28e2f9168cd870c67</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
           <delta>0</delta>
           <ruleRef>WBR-WL-003</ruleRef>
           <evidenceRef>data/shops/npcs/King.json#catalog.79</evidenceRef>
-        </entry>
-        <entry>
-          <code>mechanic.semi-auto</code>
-          <delta>1</delta>
-          <ruleRef>WBR-WL-013</ruleRef>
-          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/data;singleshoot=true;capacity=6</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -38415,7 +38409,7 @@
         <ref>
           <id>WBR-WL-003</id>
           <target>input.weightLayers</target>
-          <evidenceRef>data/shops/npcs/King.json#catalog.79;普通金币购买默认0层</evidenceRef>
+          <evidenceRef>data/shops/npcs/King.json#catalog.79</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAT-001</id>
@@ -38428,24 +38422,19 @@
           <evidenceRef>0.说明文件与教程/武器-技能数值-价格-合成表填写的参考公式（修改后请勿上传git）.xlsx#枪械!Q1;formula=1</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-FIRE-002</id>
+          <id>WBR-FIRE-001</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/data;singleshoot=true（面板显示半自动），capacity=6>1，interval=125 仍进入公式</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/data;自动射击，interval=125，capacity=6</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-FIRE-003</id>
-          <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/data;singleshoot=true 且 interval=125ms&lt;200ms，低于手枪玩家侧半自动基础间隔≥200ms（具名例外仅武器_长枪_特殊.xml 双面雷神168ms）</evidenceRef>
-        </ref>
-        <ref>
-          <id>WBR-WL-013</id>
-          <target>input.weightLayers</target>
-          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/data;singleshoot=true 且 capacity=6>1 → mechanic.semi-auto +1</evidenceRef>
+          <id>WBR-PL-001</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>data/shops/npcs/King.json#catalog.79</evidenceRef>
         </ref>
         <ref>
           <id>WBR-LAYER-003</id>
           <target>mechanic.skills</target>
-          <evidenceRef>data/items/武器_手枪_大威力手枪.xml#item=法外狂徒/description;【爆炸客】击杀爆炸1000冲伤害+【战意激昂】连续命中6枪额外2000热伤害，脚本/生命周期层未量化</evidenceRef>
+          <evidenceRef>scripts/类定义/CfxAncientTurretPatch.as#SKILL_STREAK_HITS;同目标每6次连中追加2000热伤，击杀时对半径160内敌人各造成1000冲伤。独立结算，不改主弹发射和威力。</evidenceRef>
         </ref>
         <ref>
           <id>WBR-DPS-001</id>
@@ -38463,7 +38452,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>45级大威力手枪（短枪）。已设置 singleshoot=true（面板显示“半自动”，点击单发）。按WBR-WL-013（singleshoot=true且capacity=6>1）计mechanic.semi-auto +1 → weightLayers=1；priceLayers仍为0，price=117000不变（金币价45×3900×1.6^0×1×1.6^0÷1.5）。重算：power=3050，interval=125（面板射速8.0/s），impact=10（显示冲击力50），avgDPS=12468.63 vs weightedDPS=12425.36（weightLayers=1,category=1,damageType=1,shotgun=1,pierce=1,magPrice=300），残差+0.35%已落回±5%内（WBR-DPS-002通过）。仍判黄unresolved的唯一原因：singleshoot=true 且 interval=125ms 低于WBR-FIRE-003 手枪玩家侧半自动基础间隔≥200ms（具名例外仅双面雷神168ms），需改 interval≥200ms/去singleshoot 或裁定例外。技能【爆炸客】【战意激昂】仍属未量化脚本机制层（WBR-LAYER-003）。</note>
+      <note>2026-12-25 按维护者确认方案保留 125 ms、6 发，改全自动，威力 2750。移除半自动补偿，普通金币购买计 0 层。基础平均 DPS 11465.41，加权目标 11456.21，偏差 +0.08%。价格层独立为 0，金币价 45×3900÷1.5=117000。战意激昂仅在同一目标六连中时每轮追加 2000 热伤，爆炸客按击杀时范围内目标数各计 1000 冲伤，两者不计入主弹基础 DPS。</note>
     </record>
     <record>
       <auditRef>weapon:超级跟班:data</auditRef>

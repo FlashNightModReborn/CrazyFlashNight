@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { XMLParser } from "fast-xml-parser";
+import { dualArmorPriceBasis, loadDualArmorEvidence } from "./armor-dual-price.js";
 import {
   armorCraftingRecipeRef,
   armorItemScope,
@@ -77,6 +78,7 @@ interface ItemSnapshot {
 }
 
 interface AuditRecord extends ArmorBalancePlanRecord, ItemSnapshot {
+  dualArmorPriceBasis?: number;
   auditRef: string;
 }
 
@@ -141,6 +143,8 @@ function buildAuditRecords(plan: ArmorBalancePlan): AuditRecord[] {
   const fileCache = new Map<string, Map<string, string>>();
   const kshopCache = new Map<string, Map<string, number>>();
   const craftingCache = new Map<string, unknown>();
+  let dualEvidence: ReturnType<typeof loadDualArmorEvidence> | undefined;
+  const loadEvidence = () => dualEvidence ??= loadDualArmorEvidence(REPO_ROOT);
   const nameCounts = new Map<string, number>();
   for (const record of plan.records) {
     nameCounts.set(record.itemName, (nameCounts.get(record.itemName) ?? 0) + 1);
@@ -155,9 +159,10 @@ function buildAuditRecords(plan: ArmorBalancePlan): AuditRecord[] {
     const itemBlock = blocks.get(record.itemName);
     if (!itemBlock) throw new Error(`${record.sourceFile}: 找不到 ${record.itemName}`);
     const snapshot = createItemSnapshot(record, itemBlock);
+    const priceBasis = dualArmorPriceBasis(record, loadEvidence);
     if (record.balanceMode !== "exception") {
       verifyScoreFit(record, snapshot);
-      verifyGoldPrice(record, snapshot);
+      verifyGoldPrice(record, snapshot, priceBasis);
       verifyKPointPrice(record, snapshot, kshopCache);
       verifyCraftingKPointCost(record, craftingCache);
     }
@@ -165,7 +170,8 @@ function buildAuditRecords(plan: ArmorBalancePlan): AuditRecord[] {
       (nameCounts.get(record.itemName) ?? 0) > 1
         ? `armor:${record.itemName}@${path.basename(record.sourceFile, ".xml")}`
         : `armor:${record.itemName}`;
-    return { ...record, ...snapshot, auditRef };
+    return { ...record, ...snapshot, auditRef,
+      ...(priceBasis === undefined ? {} : { dualArmorPriceBasis: priceBasis }) };
   });
 }
 
@@ -280,16 +286,20 @@ function verifyScoreFit(record: ArmorBalancePlanRecord, snapshot: ItemSnapshot):
   });
 }
 
-function verifyGoldPrice(record: ArmorBalancePlanRecord, snapshot: ItemSnapshot): void {
+function verifyGoldPrice(
+  record: ArmorBalancePlanRecord,
+  snapshot: ItemSnapshot,
+  priceBasis = snapshot.priceOutput.recommendedGoldPrice,
+): void {
   if (snapshot.marketPrice !== record.adoptedGoldPrice) {
     throw new Error(
       `${record.itemName}: marketPrice ${snapshot.marketPrice} 与 adoptedGoldPrice ${record.adoptedGoldPrice} 不一致`,
     );
   }
-  const ratio = record.adoptedGoldPrice / snapshot.priceOutput.recommendedGoldPrice;
+  const ratio = record.adoptedGoldPrice / priceBasis;
   if (ratio < ADOPTED_PRICE_BAND.min || ratio > ADOPTED_PRICE_BAND.max) {
     throw new Error(
-      `${record.itemName}: adoptedGoldPrice/recommendedGoldPrice=${formatNumber(ratio)} 超出 [${ADOPTED_PRICE_BAND.min}, ${ADOPTED_PRICE_BAND.max}] 带`,
+      `${record.itemName}: adoptedGoldPrice/priceBasis=${formatNumber(ratio)} 超出 [${ADOPTED_PRICE_BAND.min}, ${ADOPTED_PRICE_BAND.max}] 带`,
     );
   }
 }
@@ -399,6 +409,9 @@ function buildAuditXml(plan: ArmorBalancePlan, records: AuditRecord[]): string {
       `      <balanceMode>${record.balanceMode ?? "formula"}</balanceMode>`,
       ...(record.exceptionCode === undefined ? [] : [
         `      <exceptionCode>${escapeXml(record.exceptionCode)}</exceptionCode>`,
+      ]),
+      ...(record.dualArmorPriceBasis === undefined ? [] : [
+        `      <dualArmorPriceBasis>${formatNumber(record.dualArmorPriceBasis)}</dualArmorPriceBasis>`,
       ]),
       `      <marketPrice>${formatNumber(record.marketPrice)}</marketPrice>`,
       `      <currentScore>${formatNumber(record.scoreOutput.currentScore)}</currentScore>`,

@@ -19515,5 +19515,155 @@
       <sourceDigest>sha256:7090a31489597b8c55327d09406447f8491526d4eafa298841f4c0ba1d1e328a</sourceDigest>
       <note>#419（2026-12-06确认）：M=3（合成表成本D33低价合成1+高价合成1+配方K点1）；无直购途径，按装备价格D27取E=0；category=1金币公式价104000整十万取100000（-3.85%）；配方60000金+400K+61式+橡胶×2+传感器×2，合成表成本N=3/R=1折算205450≈204800（+0.32%），主线累计4300K（低于钛合金61直购6000K）。公式通过不代表实战定档。</note>
     </record>
+    <record>
+      <auditRef>armor:3XF特勤头盔</auditRef>
+      <itemName>3XF特勤头盔</itemName>
+      <sourceFile>data/items/防具_20-39级.xml</sourceFile>
+      <armorType>standard</armorType>
+      <weightLayers>2</weightLayers>
+      <priceLayers>0</priceLayers>
+      <category>0.5</category>
+      <damageTypeFactor>1</damageTypeFactor>
+      <adoptedGoldPrice>166400</adoptedGoldPrice>
+      <status>confirmed</status>
+      <balanceMode>formula</balanceMode>
+      <dualArmorPriceBasis>161200</dualArmorPriceBasis>
+      <marketPrice>166400</marketPrice>
+      <currentScore>828</currentScore>
+      <balanceScore>530</balanceScore>
+      <weightedScore>828.125</weightedScore>
+      <magicDefAvgCap>15</magicDefAvgCap>
+      <magicDefMaxCap>30</magicDefMaxCap>
+      <maxSingleMagicDefence>30</maxSingleMagicDefence>
+      <recommendedGoldPrice>32500</recommendedGoldPrice>
+      <recommendedKPointPrice>2250</recommendedKPointPrice>
+      <inputs level="25" defence="180" hp="50" mp="28" damage="60" weaponBonus="60" weight="3" punch="0" magicDefence="30" />
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.016" />
+      </budgetBreakdown>
+      <inputDigest>fnv1a32:5b6664d0</inputDigest>
+      <sourceDigest>sha256:5fdcda3d66d3bd9e5d066e3306bb181b972ca3d20683769973300a9c93e19a7a</sourceDigest>
+      <note>2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵头盔、特战队员头部装备）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。</note>
+    </record>
+    <record>
+      <auditRef>armor:3XF特勤上装</auditRef>
+      <itemName>3XF特勤上装</itemName>
+      <sourceFile>data/items/防具_20-39级.xml</sourceFile>
+      <armorType>standard</armorType>
+      <weightLayers>2</weightLayers>
+      <priceLayers>0</priceLayers>
+      <category>0.5</category>
+      <damageTypeFactor>1</damageTypeFactor>
+      <adoptedGoldPrice>166400</adoptedGoldPrice>
+      <status>confirmed</status>
+      <balanceMode>formula</balanceMode>
+      <dualArmorPriceBasis>161200</dualArmorPriceBasis>
+      <marketPrice>166400</marketPrice>
+      <currentScore>843</currentScore>
+      <balanceScore>550</balanceScore>
+      <weightedScore>859.375</weightedScore>
+      <magicDefAvgCap>15</magicDefAvgCap>
+      <magicDefMaxCap>30</magicDefMaxCap>
+      <maxSingleMagicDefence>15</maxSingleMagicDefence>
+      <recommendedGoldPrice>32500</recommendedGoldPrice>
+      <recommendedKPointPrice>2250</recommendedKPointPrice>
+      <inputs level="25" defence="210" hp="80" mp="43" damage="40" weaponBonus="50" weight="5" punch="0" magicDefence="30" />
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.017" />
+      </budgetBreakdown>
+      <inputDigest>fnv1a32:727939f6</inputDigest>
+      <sourceDigest>sha256:5303f22aea87b4ef517954b8a216f2374a0a8f789837826be9527880e87630a9</sourceDigest>
+      <note>2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵上装、特战队员战术背心）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。</note>
+    </record>
+    <record>
+      <auditRef>armor:3XF特勤下装</auditRef>
+      <itemName>3XF特勤下装</itemName>
+      <sourceFile>data/items/防具_20-39级.xml</sourceFile>
+      <armorType>standard</armorType>
+      <weightLayers>2</weightLayers>
+      <priceLayers>0</priceLayers>
+      <category>0.5</category>
+      <damageTypeFactor>1</damageTypeFactor>
+      <adoptedGoldPrice>166400</adoptedGoldPrice>
+      <status>confirmed</status>
+      <balanceMode>formula</balanceMode>
+      <dualArmorPriceBasis>161200</dualArmorPriceBasis>
+      <marketPrice>166400</marketPrice>
+      <currentScore>843</currentScore>
+      <balanceScore>540</balanceScore>
+      <weightedScore>843.75</weightedScore>
+      <magicDefAvgCap>15</magicDefAvgCap>
+      <magicDefMaxCap>30</magicDefMaxCap>
+      <maxSingleMagicDefence>15</maxSingleMagicDefence>
+      <recommendedGoldPrice>32500</recommendedGoldPrice>
+      <recommendedKPointPrice>2250</recommendedKPointPrice>
+      <inputs level="25" defence="200" hp="53" mp="30" damage="60" weaponBonus="50" weight="4" punch="0" magicDefence="30" />
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.018" />
+      </budgetBreakdown>
+      <inputDigest>fnv1a32:20e1abbd</inputDigest>
+      <sourceDigest>sha256:f81636e7a7124d9d9f6f6a446be6a3c412bc799c2067a22abb5421ea444f6cc1</sourceDigest>
+      <note>2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵下装、特战队员战术裤）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。</note>
+    </record>
+    <record>
+      <auditRef>armor:3XF特勤手套</auditRef>
+      <itemName>3XF特勤手套</itemName>
+      <sourceFile>data/items/防具_20-39级.xml</sourceFile>
+      <armorType>glove</armorType>
+      <weightLayers>2</weightLayers>
+      <priceLayers>0</priceLayers>
+      <category>0.5</category>
+      <damageTypeFactor>1</damageTypeFactor>
+      <adoptedGoldPrice>166400</adoptedGoldPrice>
+      <status>confirmed</status>
+      <balanceMode>formula</balanceMode>
+      <dualArmorPriceBasis>161200</dualArmorPriceBasis>
+      <marketPrice>166400</marketPrice>
+      <currentScore>785</currentScore>
+      <balanceScore>510</balanceScore>
+      <weightedScore>796.875</weightedScore>
+      <magicDefAvgCap>15</magicDefAvgCap>
+      <magicDefMaxCap>30</magicDefMaxCap>
+      <maxSingleMagicDefence>10</maxSingleMagicDefence>
+      <recommendedGoldPrice>32500</recommendedGoldPrice>
+      <recommendedKPointPrice>2250</recommendedKPointPrice>
+      <inputs level="25" defence="150" hp="50" mp="30" damage="75" weaponBonus="50" weight="1" punch="0" magicDefence="30" />
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.019" />
+      </budgetBreakdown>
+      <inputDigest>fnv1a32:2c44ae83</inputDigest>
+      <sourceDigest>sha256:0dec2f959d4665793f361b04aa343235164c5e3cf2136bd3a44cc35801b8bc57</sourceDigest>
+      <note>2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵手套、特战队员手套）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。</note>
+    </record>
+    <record>
+      <auditRef>armor:3XF特勤军靴</auditRef>
+      <itemName>3XF特勤军靴</itemName>
+      <sourceFile>data/items/防具_20-39级.xml</sourceFile>
+      <armorType>standard</armorType>
+      <weightLayers>2</weightLayers>
+      <priceLayers>0</priceLayers>
+      <category>0.5</category>
+      <damageTypeFactor>1</damageTypeFactor>
+      <adoptedGoldPrice>166400</adoptedGoldPrice>
+      <status>confirmed</status>
+      <balanceMode>formula</balanceMode>
+      <dualArmorPriceBasis>161200</dualArmorPriceBasis>
+      <marketPrice>166400</marketPrice>
+      <currentScore>825</currentScore>
+      <balanceScore>530</balanceScore>
+      <weightedScore>828.125</weightedScore>
+      <magicDefAvgCap>15</magicDefAvgCap>
+      <magicDefMaxCap>30</magicDefMaxCap>
+      <maxSingleMagicDefence>15</maxSingleMagicDefence>
+      <recommendedGoldPrice>32500</recommendedGoldPrice>
+      <recommendedKPointPrice>2250</recommendedKPointPrice>
+      <inputs level="25" defence="200" hp="75" mp="25" damage="50" weaponBonus="50" weight="3" punch="0" magicDefence="25" />
+      <budgetBreakdown>
+        <entry code="acquisition.crafting" delta="2" ruleRef="ABR-PRICE-005" evidenceRef="data/crafting/公社防具.json#craft.commune-armor.020" />
+      </budgetBreakdown>
+      <inputDigest>fnv1a32:ce92f544</inputDigest>
+      <sourceDigest>sha256:59abc4388b5aa5387b4031959ee9bdb8f030b017e2a6f846ab0d995c8720f2af</sourceDigest>
+      <note>2026-12-25 维护者确认保留战斗属性与原价。按 ABR-LAYER-001 合成与高成本合计两层，价格层为零。双前置防具（3XF士兵军靴、特战队员鞋子）合计 116200，材料 40000，工费 5000，沿用原价比投入标价合计 161200 高 3.23%。</note>
+    </record>
   </records>
 </armorBalanceAudit>
