@@ -454,6 +454,8 @@ NPC 的 UI 仍只投影背包 50 格与战备箱前 40 格；取证 receipt 必�
 
 **NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。#536 直结出售固定覆盖未知售价和报价漂移：主界面保留权威报价与“确认出售”，仅草稿 epoch/revision 未变时允许用对应 `tradeToken` 提交；增删物品或修改数量作废旧报价并重新核价，禁止只刷新快照却不给提交出口。普通单卖、双击快卖、混合买卖、购买/取消/焦点切换、异常恢复及零重放均须覆盖。#537 交易保护固定覆盖购买/出售独立本机偏好默认开启与重开保留：购买保护禁止右键/双击请求并在完成交易前列出物品和数量，取消零请求、确认仅提交一次；出售保护禁止单件快捷出售，关闭后右键/双击未知售价单卖及多件清单均一步成交，但真实报价漂移仍须确认，底栏调量时开关不得横向溢出。
 用真实浏览器 `locator.dblclick()` 或完整两轮按下、抬起、单击加双击重放。断言保护拦截前后清单、数量、焦点、待确认报价及请求数不变，无选中与拒绝双重反馈。
+#580 从无布局偏好的紧凑视图开始。真实鼠标选中非首格普通装备，在底栏切至全售再切回。核对槽位、凭据及报价失效，整理后失效的原格不得改卖其他副本。完整布局另验悬停入口。核价前分别断言普通行件数和全售组数，核价后核对展开数量。实机在隔离档核验砍刀、十文字光剑、MP7 的实际去留及强化件重启读回。
+
 同名全售后受保护双击整叠药剂再结算，预览只能带全售起始格。主动加入普通药剂则仍须核对未知售价、身份、数量及可比行改价。新核价失败也不得重用先前令牌，双击“完成交易”不能接受刚出现的确认报价。
 Host 定向门使用用户态 SDK 执行 `dotnet test launcher/tests/Launcher.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~NpcShopTaskTests|FullyQualifiedName~AuthorityLogFormatterTests"`，至少证明合法非空材料/情报 snapshot 可采用、非法小数被拒绝且所有日志不泄漏名称/原值。
 AS2 必须运行 `powershell -ExecutionPolicy Bypass -File scripts/run-item-panel-tests.ps1 -Suite Npc -TimeoutSeconds 240` 并取得 fresh `NpcShopPanelServiceTest` 现役钉值 + `Compiler 0/0 + 32K retry=0`；`-SkipCompile` 仍只属静态门。

@@ -283,4 +283,29 @@ test('bulk sale keeps explicit protected equipment and never adopts a stale exac
     assert.strictEqual(sales['bag:0'].scope, 'slot');
 });
 
+test('using the second plain slot as the bulk origin preserves the exact slot and lease on return', () => {
+    const slots = [0, 5].map(i => ({occupied:true, physicalSlot:i, slotLease:'r1.' + i,
+        item:{name:'MP7', itemKind:'equipment', quantity:1, enhancementLevel:1}}));
+    const line = {identity:'bag:5', scope:'slot', quantity:1, maxQuantity:1, item:slots[1].item,
+        source:{containerId:'背包', slot:5, expectedLease:'r1.5'}};
+    for (const target of [slots[1], line]) {
+        const next = Runtime.withBulkSale({'bag:5':line}, target, slots).sales;
+        assert.deepStrictEqual(Object.keys(next), ['bag:5']);
+        assert.strictEqual(next['bag:5'].scope, 'same_name');
+        assert(Runtime.selectSingleSale(next['bag:5']));
+        assert.deepStrictEqual(next['bag:5'], line);
+        assert(Runtime.withBulkSale({}, target, [slots[0], {...slots[1], slotLease:'new'}]).error);
+        assert(Runtime.withBulkSale({}, target, [slots[0]]).error);
+    }
+});
+
+test('only ordinary bag equipment can switch sale scope', () => {
+    const sale = {scope:'slot', source:{containerId:'背包'}, item:{name:'砍刀', itemKind:'equipment'}};
+    assert(Runtime.canChangeSaleScope(sale));
+    assert(!Runtime.canChangeSaleScope({...sale,source:{viewId:'material'}}));
+    for (const change of [{itemKind:'stack'}, {modSlotUsed:1}, {enhancementLevel:2}, {tierSlotUsed:true}]) {
+        assert(!Runtime.canChangeSaleScope({...sale,item:{...sale.item,...change}}));
+    }
+});
+
 console.log('NPCShop navigation runtime boundary ' + passed + '/' + passed + ' passed');

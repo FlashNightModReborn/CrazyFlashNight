@@ -117,8 +117,14 @@
         return '';
     }
 
+    function canChangeSaleScope(line) {
+        return !!(line && (line.scope === 'slot' || line.scope === 'same_name')
+            && line.source && line.source.containerId === '背包'
+            && line.item && line.item.itemKind === 'equipment' && isPlainProjectedItem(line.item));
+    }
+
     function selectSingleSale(line) {
-        if (!line || line.scope !== 'same_name' || !line.source || line.source.containerId !== '背包') return false;
+        if (!canChangeSaleScope(line) || line.scope !== 'same_name' || line.originLost) return false;
         line.scope = 'slot';
         return true;
     }
@@ -131,14 +137,19 @@
         });
     }
 
+    function matchesSaleSource(slot, source) {
+        return !!(slot && source && Number(slot.physicalSlot) === source.slot
+            && String(slot.slotLease) === source.expectedLease);
+    }
+
     function bulkSaleSeed(slots, name, previous, isPlain) {
         var plain = isPlain || isPlainProjectedItem;
         var first = null;
         for (var i = 0; slots && i < slots.length; i++) {
             var slot = slots[i];
-            if (!slot.occupied || !slot.item || slot.item.name !== name || !plain(slot.item)) continue;
-            if (previous && Number(slot.physicalSlot) === previous.slot
-                    && String(slot.slotLease) === previous.expectedLease) return slot;
+            if (!slot.occupied || !slot.item || slot.item.itemKind !== 'equipment'
+                    || slot.item.name !== name || !plain(slot.item)) continue;
+            if (matchesSaleSource(slot, previous)) return slot;
             if (!first || Number(slot.physicalSlot) < Number(first.physicalSlot)) first = slot;
         }
         return first;
@@ -148,23 +159,32 @@
     function withBulkSale(sales, target, slots) {
         var noSeed = {error:'当前背包视图中没有可作为全售起点的同名普通装备。'};
         if (!target || !target.item || target.item.itemKind !== 'equipment') return noSeed;
-        var name = target.item.name, existingSeed = null, next = {};
+        var name = target.item.name, existingGroup = null, next = {};
         Object.keys(sales).forEach(function(key) {
             var intent = sales[key];
             if (intent.source.containerId !== '背包' || intent.item.name !== name
                     || (intent.scope !== 'same_name' && !isPlainProjectedItem(intent.item))) {
                 next[key] = intent;
             } else if (intent.scope === 'same_name') {
-                existingSeed = intent.source;
+                existingGroup = intent;
             }
         });
-        var seed = bulkSaleSeed(slots, name, existingSeed);
+        // Pin a new group to the clicked card or focused line. An expired lease must
+        // never turn the player's selection into the first other copy in the bag.
+        var origin = existingGroup ? existingGroup.source : target.source || {
+            slot:Number(target.physicalSlot), expectedLease:target.slotLease
+        };
+        var seed = bulkSaleSeed(slots, name, origin);
         if (!seed) return noSeed;
+        if (!existingGroup && isPlainProjectedItem(target.item) && !matchesSaleSource(seed, origin)) {
+            return {error:'原选格已变化，请重新同步背包。'};
+        }
         var identity = 'bag:' + Number(seed.physicalSlot);
         // A protected intent can hold an expired lease for a now-plain slot.
         if (next[identity]) return {error:'该格的物品已变化，请重新同步背包。'};
         next[identity] = {identity:identity, quantity:1, maxQuantity:1, scope:'same_name', item:seed.item,
             source:{containerId:'背包', slot:Number(seed.physicalSlot), expectedLease:String(seed.slotLease)}};
+        if (existingGroup && (existingGroup.originLost || !matchesSaleSource(seed, origin))) next[identity].originLost = true;
         var count = Object.keys(next).length;
         if (count > MAX_SALE_INTENTS && count >= Object.keys(sales).length) {
             return {error:'待售组数已满，请先移除一组。'};
@@ -636,7 +656,7 @@
         MAX_PURCHASE_LINES:MAX_PURCHASE_LINES, MAX_SALE_INTENTS:MAX_SALE_INTENTS,
         canAddIntent:canAddIntent, tradeSizeError:tradeSizeError, selectSingleSale:selectSingleSale, includedInBulkSale:includedInBulkSale, withBulkSale:withBulkSale,
         tradeRequestError:tradeRequestError,
-        bulkSaleSeed:bulkSaleSeed,
+        bulkSaleSeed:bulkSaleSeed, canChangeSaleScope:canChangeSaleScope,
         canEditLiveQuantity:canEditLiveQuantity,
         setDraftQuantity:setDraftQuantity,
         isNavigationCallId:function(value) {

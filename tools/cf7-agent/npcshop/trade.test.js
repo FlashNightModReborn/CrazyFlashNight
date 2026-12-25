@@ -17,6 +17,13 @@ test('live writes require an agent seed and an explicit runtime', () => {
     assert.throws(() => validateSeed({0:[],inventory:{背包:{1:{name:'抗生素'}}}}));
 });
 
+test('scope journey reserves its full fixture and checks internal names', () => {
+    const seed = n => ({0:[], inventory:{背包:Array.from({length:n}, () => ({name:'other'}))}});
+    validateSeed(seed(34));
+    assert.throws(() => validateSeed(seed(35)), /16 free bag slots/);
+    for (const name of ['十文字大剑','MP7']) assert.throws(() => validateSeed({0:[], inventory:{背包:[{name}]}}));
+});
+
 test('cleanup validates the embedded SOL slot, not only its filename', () => {
     const slot = 'cf7_agent_npc_0123456789abcdef';
     const bytes = Buffer.alloc(18 + slot.length);

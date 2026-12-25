@@ -83,6 +83,21 @@ test('material cart keeps its key across a refreshed lease only while the same i
     assert.strictEqual(Pages.rebindSaleIntents(cart, {material}, Runtime.isPlainProjectedItem).dropped, 1);
 });
 
+test('a refreshed bulk group never falls back to selling a different slot as an exact sale', () => {
+    const slots = [0,1].map(i => ({occupied:true, physicalSlot:i, slotLease:'r1.' + i,
+        item:{name:'砍刀', itemKind:'equipment', quantity:1}}));
+    for (const fresh of [[slots[0]], [slots[0], {...slots[1], slotLease:'other'}]]) {
+        const sales = Runtime.withBulkSale({}, slots[1], slots).sales;
+        const result = Pages.rebindSaleIntents(sales, {bag:{slots:fresh}}, Runtime.isPlainProjectedItem);
+        assert.strictEqual(result.dropped, 0);
+        const [group] = Object.values(result.next);
+        assert.strictEqual(Runtime.selectSingleSale(group), false);
+        assert.strictEqual(group.scope, 'same_name');
+        assert.deepStrictEqual(Pages.selectionPayload('前治安官', {purchases:{}, sales:result.next}).sales,
+            [{source:group.source, scope:'same_name', policy:'plain_only'}]);
+    }
+});
+
 test('low-risk shortcut boundaries use only the reviewed sale lines', () => {
     const sc = {kind:'sale',intent:{item:{name:'石',itemKind:'stack'}}};
     const payload = {sales:[{scope:'slot',quantity:1}]};
