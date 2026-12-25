@@ -3,6 +3,7 @@ if (!_root.主角函数) _root.主角函数 = {};
 #include "逻辑/单位函数/单位函数_fs_装备生命周期配置.as"
 #include "逻辑/装备函数/统合61套装.as"
 _root.主角函数.攻击模式切换 = function(模式) {
+    if (模式 == "长枪" && !CfxAncientTurretPatch.canSwitchToLongGun(this)) return false;
     if (org.flashNight.arki.unit.Action.Huofeng.HuofengInput.locked(this)) return false;
     var previousAttackMode:String = this.攻击模式;
     var previousSwitchSerial:Number = this.__attackModeSwitchSerial | 0;
@@ -16,7 +17,8 @@ _root.主角函数.攻击模式切换 = function(模式) {
     }
     if (模式 === "空手") {
         this.攻击模式 = 模式;
-        this.状态改变("攻击模式切换");
+        // 主角-牛仔的切换攻击元件仅含长枪/双枪标签，空手与单持手枪直入对应站立帧避免串回长枪站立（#579）
+        this.状态改变(this.兵种 == "主角-牛仔" ? "空手站立" : "攻击模式切换");
     }
     if (模式 === "手雷" && this.手雷) {
         if (this.是否允许发送联机数据 != true) {
@@ -41,11 +43,11 @@ _root.主角函数.攻击模式切换 = function(模式) {
         } else if (this.手枪) {
             this.攻击模式 = "手枪";
             this.根据模式重新读取武器加成("手枪");
-            this.状态改变("攻击模式切换");
+            this.状态改变(this.兵种 == "主角-牛仔" ? "手枪站立" : "攻击模式切换");
         } else if (this.手枪2) {
             this.攻击模式 = "手枪2";
             this.根据模式重新读取武器加成("手枪2");
-            this.状态改变("攻击模式切换");
+            this.状态改变(this.兵种 == "主角-牛仔" ? "手枪2站立" : "攻击模式切换");
         }
     }
     // 手枪1 直选分支（键3长按切枪配套）：双持状态长按键3 可单独持握手枪1，
@@ -54,7 +56,7 @@ _root.主角函数.攻击模式切换 = function(模式) {
         if (this.手枪) {
             this.攻击模式 = "手枪";
             this.根据模式重新读取武器加成("手枪");
-            this.状态改变("攻击模式切换");
+            this.状态改变(this.兵种 == "主角-牛仔" ? "手枪站立" : "攻击模式切换");
         }
     }
     // 手枪2 直选分支（2026-11-27 键3切枪配套）：双持状态长按键3 可单独持握手枪2，
@@ -63,7 +65,7 @@ _root.主角函数.攻击模式切换 = function(模式) {
         if (this.手枪2) {
             this.攻击模式 = 模式;
             this.根据模式重新读取武器加成("手枪2");
-            this.状态改变("攻击模式切换");
+            this.状态改变(this.兵种 == "主角-牛仔" ? "手枪2站立" : "攻击模式切换");
         }
     }
     // AI DPS 缓存失效：攻击模式切换 → 跨模式毒合成 / 伤害类型等都变

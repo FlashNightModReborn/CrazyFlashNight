@@ -139,6 +139,111 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
                 }
                 check(selected.length==modeIndex+1 && selected[modeIndex]==modes[modeIndex],"virtual weapon key uses authored mode consumer "+modeIndex);
             }
+            // #579 键4同模式重入契约：常规主角允许已持长枪时单次/持续重进长枪切手技，主角-牛仔保留同模式拦截
+            AgentHarnessService.resetVirtualInput();
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"key4Reentry",act:"tap_key",key:"244",durationFrames:5});
+            modeHero.兵种="主角-男"; modeHero.攻击模式="长枪";
+            modeHero.按键控制攻击模式();
+            check(selected.length==6 && selected[5]=="长枪","standard hero same-mode key4 triggers switch strike");
+            modeHero.按键控制攻击模式();
+            check(selected.length==7 && selected[6]=="长枪","standard hero held key4 continuously re-enters on subsequent stand poll");
+            modeHero.兵种="主角-牛仔"; modeHero.攻击模式="长枪";
+            modeHero.按键控制攻击模式();
+            check(selected.length==7,"cowboy unified rig suppresses redundant same-mode key4 switch");
+            modeHero.攻击模式="双枪";
+            modeHero.按键控制攻击模式();
+            check(selected.length==8 && selected[7]=="长枪","cowboy non-longgun key4 still switches to longgun");
+
+            // #579 键3长按减半（8帧）与双持其他模式长按直切手枪1 + 单持副手兜底 + 牛仔单枪路由契约
+            check(_root.主角函数.键3长按阈值帧 == 8, "key3 long-press threshold halved to 8 frames");
+            modeHero.兵种="主角-男"; modeHero.手枪={}; modeHero.手枪2={};
+            // 1) 双持非手枪模式（长枪）下按住 7 帧 (<8) 松开 → 短按切双枪（传 "手枪" 合成双枪）
+            _root.主角函数.取消键3输入.call(modeHero);
+            AgentHarnessService.resetVirtualInput();
+            modeHero.攻击模式="长枪";
+            _root.帧计时器.当前帧数 = 300;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"k3Short7",act:"tap_key",key:"243",durationFrames:7});
+            modeHero.按键控制攻击模式();
+            _root.帧计时器.当前帧数 = 307;
+            modeHero.按键控制攻击模式();
+            check(selected.length==8,"7-frame hold (<8) does not fire long-press before release");
+            AgentHarnessService.resetVirtualInput();
+            _root.帧计时器.当前帧数 = 308;
+            modeHero.按键控制攻击模式();
+            check(selected.length==9 && selected[8]=="手枪","dual-wield short-press (<8f) from non-pistol selects dual-gun entry");
+
+            // 2) 双持非手枪模式（长枪）下按住满 8 帧 → 立即直切 "手枪1"，继续按住与松开均不重发
+            _root.主角函数.取消键3输入.call(modeHero);
+            AgentHarnessService.resetVirtualInput();
+            modeHero.攻击模式="长枪";
+            _root.帧计时器.当前帧数 = 320;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"k3Long8",act:"tap_key",key:"243",durationFrames:12});
+            modeHero.按键控制攻击模式();
+            _root.帧计时器.当前帧数 = 328;
+            modeHero.按键控制攻击模式();
+            check(selected.length==10 && selected[9]=="手枪1","dual-wield 8-frame hold from non-pistol directly selects pistol 1");
+            _root.帧计时器.当前帧数 = 330;
+            modeHero.按键控制攻击模式();
+            AgentHarnessService.resetVirtualInput();
+            _root.帧计时器.当前帧数 = 333;
+            modeHero.按键控制攻击模式();
+            check(selected.length==10,"latched key3 long-press does not repeat while held or on release");
+
+            // 3) 双持已在手枪系：手枪 -> 长按切手枪2；手枪2 -> 长按切手枪1
+            modeHero.攻击模式="手枪";
+            _root.帧计时器.当前帧数 = 340;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"k3Cycle2",act:"tap_key",key:"243",durationFrames:10});
+            modeHero.按键控制攻击模式();
+            _root.帧计时器.当前帧数 = 348;
+            modeHero.按键控制攻击模式();
+            check(selected.length==11 && selected[10]=="手枪2","dual-wield long-press from pistol 1 switches to pistol 2");
+            AgentHarnessService.resetVirtualInput();
+            _root.帧计时器.当前帧数 = 351;
+            modeHero.按键控制攻击模式();
+            modeHero.攻击模式="手枪2";
+            _root.帧计时器.当前帧数 = 360;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"k3Cycle1",act:"tap_key",key:"243",durationFrames:10});
+            modeHero.按键控制攻击模式();
+            _root.帧计时器.当前帧数 = 368;
+            modeHero.按键控制攻击模式();
+            check(selected.length==12 && selected[11]=="手枪1","dual-wield long-press from pistol 2 switches back to pistol 1");
+            AgentHarnessService.resetVirtualInput();
+            _root.帧计时器.当前帧数 = 371;
+            modeHero.按键控制攻击模式();
+
+            // 4) 单持仅副手（手枪为空、仅装备手枪2）长按 3 仍回落到唯一手枪，不因直调手枪1落空
+            delete modeHero.手枪; modeHero.手枪2={}; modeHero.攻击模式="长枪";
+            _root.帧计时器.当前帧数 = 380;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"k3SingleSub",act:"tap_key",key:"243",durationFrames:10});
+            modeHero.按键控制攻击模式();
+            _root.帧计时器.当前帧数 = 388;
+            modeHero.按键控制攻击模式();
+            check(selected.length==13 && selected[12]=="手枪","single offhand pistol long-press safely falls back to available pistol");
+
+            // 5) 主角-牛仔切入单持手枪/空手时绕过仅含长枪/双枪标签的切换攻击元件，直达对应站立帧
+            var cowboyStates:Array=[];
+            var cowboyProbe:Object={
+                兵种:"主角-牛仔", 攻击模式:"长枪", 长枪:{}, 手枪:{}, 手枪2:{},
+                根据模式重新读取武器加成:function(m:String):Void {},
+                状态改变:function(s:String):Void { cowboyStates.push(this.攻击模式+":"+s); },
+                攻击模式切换:_root.主角函数.攻击模式切换
+            };
+            cowboyProbe.攻击模式切换("手枪1");
+            cowboyProbe.攻击模式切换("手枪2");
+            cowboyProbe.攻击模式切换("手枪");
+            cowboyProbe.攻击模式切换("空手");
+            cowboyProbe.攻击模式切换("长枪");
+            check(cowboyStates.length==5
+                && cowboyStates[0]=="手枪:手枪站立"
+                && cowboyStates[1]=="手枪2:手枪2站立"
+                && cowboyStates[2]=="双枪:攻击模式切换"
+                && cowboyStates[3]=="空手:空手站立"
+                && cowboyStates[4]=="长枪:攻击模式切换",
+                "cowboy single-pistol and unarmed switches bypass 2-label switch timeline while dual/longgun keep draw transition");
+
+            modeHero.手枪={}; delete modeHero.手枪2; delete modeHero.兵种; delete modeHero.攻击模式;
+            _root.主角函数.取消键3输入.call(modeHero);
+            selected.length=5;
             AgentHarnessService.resetVirtualInput();
             _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"modeGuard",act:"tap_key",key:"241",durationFrames:5});
             _root._agentHarnessActive=false; modeHero.按键控制攻击模式();
