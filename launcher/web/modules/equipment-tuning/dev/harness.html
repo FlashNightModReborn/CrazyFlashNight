@@ -196,6 +196,12 @@ function respond(message){var result=base(message);
     view.mount(document.getElementById('host'));ok('opens Host-bound tuning session',view.openSession('panel.harness.1'));
     view.handleInventorySelection(slots[2]);ok('inspect entry stays disabled until authoritative snapshot arrives',document.querySelector('.equipment-tuning-inspect-trigger').disabled);
     await until(function(){return view.debugState().hasSnapshot&&!view.debugState().readPending&&!view.debugState().hasPreview});
+    if (location.search === '?origin-regression') {
+      await until(function(){return view.debugState().hasPreview});
+      if (!view.debugState().hasPreview) throw new Error('initial preview missing');
+      window.__originReady = __sent.length;
+      return;
+    }
     ok('queued automatic preview keeps inspect disabled so modal focus owner cannot be replaced',document.querySelector('.equipment-tuning-inspect-trigger').disabled&&!view.inspectCurrentEquipment());
     await until(function(){return view.debugState().hasPreview});
     var initOrigins=__sent.filter(function(x){return x.event==='preview_origin'});
@@ -381,10 +387,10 @@ function respond(message){var result=base(message);
     await until(function(){return !view.debugState().readPending&&view.debugState().hasPreview&&view.debugState().targetLevel===9},1500);
     var delayed=__sent.slice(delayedStart).filter(function(x){return x.event==='preview_origin'});
     ok('queued slider input keeps user origin and only the newest target is adopted',
-      delayed.map(function(x){return x.phase}).join(',')==='scheduled,preview_issued,scheduled,preview_issued,preview_adopted'
+      delayed.map(function(x){return x.phase}).join(',')==='editing,scheduled,preview_issued,editing,scheduled,preview_issued,preview_adopted'
       &&delayed.every(function(x){return x.previewOrigin==='user_selection'})
-      &&JSON.parse(delayed[4].intentKey)[8]==='enhance|9'&&delayed[4].webCallId===delayed[3].webCallId
-      &&delayed[4].webCallId!==delayed[1].webCallId);
+      &&JSON.parse(delayed[6].intentKey)[8]==='enhance|9'&&delayed[6].webCallId===delayed[5].webCallId
+      &&delayed[6].webCallId!==delayed[2].webCallId);
     var enhancePreviews=__sent.filter(function(x){return x.cmd==='preview'&&x.payload&&x.payload.operation==='enhance'});
     ok('enhance preview is latest-wins under rapid target changes',enhancePreviews.slice(-2).map(function(x){return x.payload.targetLevel}).join(',')==='8,9'&&document.querySelector('.equipment-tuning-commit').textContent.indexOf('强化至 +9')>=0);
     var tabs=document.querySelectorAll('.equipment-tuning-tab');tabs[1].click();await wait();

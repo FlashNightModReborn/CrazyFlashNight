@@ -1354,7 +1354,9 @@ var EquipmentTuningRender = (function() {
                     callback(response, entry);
                     var previewDiagnostic = self._previewDiagnostic;
                     if (self._preview && self._preview.tuningToken && previewDiagnostic
+                            && previewDiagnostic.waitingForTooltip
                             && self._mux.debugState().pendingCount === 0) {
+                        previewDiagnostic.waitingForTooltip = false;
                         self._recordDiagnostic('preview_adopted', previewDiagnostic);
                     }
                 });

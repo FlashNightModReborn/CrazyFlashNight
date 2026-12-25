@@ -140,6 +140,21 @@ node tools/equipment-tuning/run-checks.js
 - Web 用 `preview_origin` 记录来源，Host 仍只保留固定元数据与引用。验收器须重算 `tuning.origin.v1` 对应的 `intentKeyRef`，逐项匹配阶段、来源、panel/view、snapshot 与业务 callId、操作、意图和状态判据。单独的 `event=other` 没有证明力。发送给 Flash 的业务载荷不加字段。初始化、人工预览、明确提交相互独立。缺失或不匹配一律重做本轮。
 - `node tools/equipment-tuning/run-checks.js` 包含游标和预览来源两组专项测试。可用 `node --test tools/equipment-tuning/log-cursor.test.js tools/equipment-tuning/preview-origin.test.js` 查看逐例结果。Windows CI 另用现有 C# 格式化器处理 Edge harness 消息。模拟的结算、文件和进程数据不构成真实游戏验收。
 
+## 人工预览回归
+
+首次人工改级立即发出 `editing`。在同一会话、来源和快照内，滑条 input/change 与防抖期内连续选级只在实际发出请求时绑定一次最终等级。提示前的 editing、缺失来源、重复采纳、跨会话和未知写入仍会拒绝。若采纳时只有 tooltip 未结，页面只留内部观察，最后一个 tooltip 返回后才对外报告一次空闲采纳。人工预览的 Host pending 非零时，还须逐一匹配同源 tooltip 请求和采纳前的成功回执。初始化和提交结算仍须为零。
+
+在仓库根目录用 PowerShell 7、Edge 和已安装的 launcher/perf 依赖复跑 Windows 联检。仅在 dev harness 中使用模拟业务响应。脚本读取三档 Edge 真实发出的诊断，经过现役 C# 格式化器，再逐行及整批交给生产验证器。
+
+```powershell
+$dir = New-Item -ItemType Directory -Force -Path tmp/equipment-tuning/origin-checks
+node tools/run-equipment-tuning-harness.js --origins > "$dir/tuning.json"
+if ($LASTEXITCODE) { throw 'Edge harness failed' }
+./tools/equipment-tuning/test-preview-matrix.ps1 -HarnessResult "$dir/tuning.json" -OutputDirectory $dir.FullName
+```
+
+三档各测单击标记、滑条单击、普通进阶、快速改级、提示框迟到、键盘选择后悬停。18 组只证明测试页面与日志取证的一致性。实机仍需独立运行 OPEN、PREVIEW、E2E。
+
 ## #247 取证判据
 
 2026-12-24 接手基线 `bb6d22688ac7d7e4d1711e94bb1dd7df1ee892ce`，tree `24c24659ec410a6af8fcc2324f18cb7accfb879d`。原分支停在 `42b6c4ea`，没有独立修改。保留 [#247 原始观察](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/247) 与[既有专项实测边界](../../docs/evidence/equipment-plugin-b-runtime-release-2026-11-16.json)。历史失败不改签。

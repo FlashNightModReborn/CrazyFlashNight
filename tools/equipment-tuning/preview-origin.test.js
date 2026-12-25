@@ -65,6 +65,7 @@ function sequence(origin, tier = false, write = false) {
     proof("preview_adopted", origin, call, operation, intent),
     diagnostic("preview_adopted", call, intent, true),
   ];
+  if (!tier && origin === user) lines.unshift(proof("editing", user, "snap", "enhance", ""));
   if (write) lines.push(
     proof("commit_issued", origin, "save", operation, intent),
     diagnostic("commit_issued", "save", intent, true),
@@ -167,10 +168,10 @@ test("both opener and verifier replay the live log, never using the prompt as a 
   next.advance(mark);
   const { records } = next.drain();
   assert.equal(preview.verifyPreviewEvidence(records, active, state).ok, true);
-  assert.equal(state.events.length, 7);
+  assert.equal(state.events.length, 8);
   assert.equal(state.transaction.length, 4);
   assert.equal(next.drain().records.length, 0);
-  append([sequence(user)[6]]);
+  append([sequence(user).at(-1)]);
   assert.throws(() => preview.verifyPreviewEvidence(next.drain().records, active, state), /tuning_origin/);
 });
 
@@ -248,6 +249,42 @@ test("E2E requires a fresh user preview, separate safe confirmation, transaction
     valid.map(line => line.replace("transactionIdPresent=true", "transactionIdPresent=false")),
     valid.map(line => line.replace(ref("token.manual"), ref("token.initial")))]) {
     rejected(() => verify(bad));
+  }
+});
+
+test("an edit before the prompt and duplicate schedules or adoptions cannot sign", () => {
+  const edit = sequence(user);
+  rejected(() => init(initial.concat(edit[0])));
+  for (const bad of [edit.slice(1), [edit[0], ...edit], [edit[0], ...edit.slice(2)],
+    [edit[0], edit[1], ...edit.slice(1)], edit.concat(edit.at(-1)),
+    [proof("editing", user, "snap", "enhance", "", false), ...edit.slice(1)]]) {
+    rejected(() => preview.verifyPreviewEvidence(fresh(bad), anchor));
+  }
+});
+
+test("a nonzero Host pending count requires an exact tooltip pair before the idle adoption", () => {
+  const tooltip = flash({ action: "equipmentTuningTooltip", source, callId: 9, requestCallId: "tip" });
+  const reply = "[XmlSocket:JSON] task=equipment_tuning_response command=tooltip callId=9"
+    + " success=true payload=redacted len=128";
+  function overlap(write) {
+    const items = sequence(user, true, write);
+    items[4] = items[4].replace("remainingPending=0", "remainingPending=1");
+    items.splice(5, 0, reply);
+    return [tooltip, ...items];
+  }
+  for (const write of [false, true]) {
+    const verify = lines => (write ? commit.verifyCommitEvidence : preview.verifyPreviewEvidence)(fresh(lines), anchor);
+    const valid = overlap(write);
+    assert.equal(verify(valid).ok, true);
+    for (const bad of [valid.slice(1), valid.filter(x => x !== reply),
+      valid.concat(reply), valid.filter(x => x !== reply).concat(reply),
+      valid.map(x => x.replace("command=tooltip callId=9", "command=tooltip callId=10")),
+      valid.map(x => x.replace("success=true", "success=false")),
+      valid.map(x => x.replace("remainingPending=1", "remainingPending=2")),
+      [tooltip.replace("view.1", "other"), ...valid.slice(1)],
+      [tooltip.replace(ref("old"), ref("other")), ...valid.slice(1)]]) {
+      rejected(() => verify(bad));
+    }
   }
 });
 

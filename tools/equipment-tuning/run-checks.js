@@ -582,7 +582,7 @@ function main(argv) {
   checkSyntaxAndSelfCheck();
   checkArgumentSafety();
   checkLogWatermarks();
-  const evidence = runNode(["--test", path.join(__dirname, "log-cursor.test.js"),
+  const evidence = runNode(["--test", "--test-reporter=tap", path.join(__dirname, "log-cursor.test.js"),
     path.join(__dirname, "preview-origin.test.js")], "equipment tuning evidence");
   checkCorrelatedSnapshotGate();
   checkRuntimeWatermarks();

@@ -44,8 +44,13 @@ function parse(record) {
   if (body.startsWith(FLASH)) {
     const data = JSON.parse(body.slice(FLASH.length));
     check(data?.task === "cmd" && data.v === 1, "invalid_request", record);
-    if (data.action === "equipmentTuningTooltip") return null;
+    if (data.action === "equipmentTuningTooltip") {
+      return { kind: "tooltip", data, lineNumber: record.lineNumber };
+    }
     return { kind: data.action, data, lineNumber: record.lineNumber };
+  }
+  if (body.startsWith("[XmlSocket:JSON] task=equipment_tuning_response command=tooltip ")) {
+    return { kind: "tooltip_response", data: fields(body, record), lineNumber: record.lineNumber };
   }
   if (/^event=equipment_tuning_(panel_bound|snapshot_confirmed|preview_settled|commit_settled|reconcile\w*)\b/.test(body)) {
     const data = fields(body, record);
@@ -93,8 +98,40 @@ function prefix(events, kinds) {
   return events.length === kinds.length;
 }
 
-function readPreview(events, snapshot, origin, allowCommit) {
+// Host counts read-only tooltips in remainingPending as well. Never grant an
+// exception for an unexplained pending request. Require one exact Host request
+// and one successful, later response per outstanding tooltip before adoption.
+function pendingTooltips(settled, adopted, snapshot, preview, tooltips) {
+  const count = settled.data.remainingPending;
+  if (count === "0") return [];
+  check(/^[1-9]\d*$/.test(count) && tooltips, "settled_mismatch", settled);
+  const pairs = [];
+  for (const request of tooltips.values()) {
+    const { data, response } = request;
+    if (request.lineNumber >= settled.lineNumber
+        || (response && response.lineNumber < settled.lineNumber)) continue;
+    check(response && response.lineNumber < adopted.lineNumber && response.data.success === "true"
+      && response.data.payload === "redacted" && isSession(data, snapshot)
+      && data.writeEpoch === snapshot.writeEpoch && sameSource(data.source, snapshot.source)
+      && data.callId !== preview.callId && data.callId !== snapshot.flashCallId
+      && ID.test(data.requestCallId || "") && data.requestCallId !== preview.requestCallId,
+    "unproven_tooltip", request);
+    pairs.push({ flashCallId: data.callId, issuedLine: request.lineNumber, settledLine: response.lineNumber });
+  }
+  check(String(pairs.length) === count, "settled_mismatch", settled);
+  return pairs;
+}
+
+function readPreview(events, snapshot, origin, allowCommit, tooltips) {
   const automatic = origin === AUTO;
+  let editingLine;
+  if (!automatic && events[0]?.kind === "origin") {
+    proof(events[0], snapshot, USER, "editing", snapshot.callId, "enhance", "");
+    editingLine = events[0].lineNumber;
+    events = events.slice(1);
+    if (!events.length) return null;
+    check(events[0].kind === "origin", "editing_interrupted", events[0]);
+  }
   const kinds = [
     automatic || events[0]?.kind === "origin" ? "origin" : "candidate_hit",
     "origin", "preview_issued", "equipmentTuningPreview",
@@ -118,7 +155,7 @@ function readPreview(events, snapshot, origin, allowCommit) {
     && sameSource(req.source, snapshot.source), "request_mismatch", request);
   let intent;
   if (enhance) {
-    check(Number.isInteger(req.targetLevel) && req.targetLevel >= 1 && req.targetLevel <= 13
+    check((automatic || editingLine) && Number.isInteger(req.targetLevel) && req.targetLevel >= 1 && req.targetLevel <= 13
       && req.candidateKey == null && !allowCommit, "invalid_enhancement", request);
     intent = "enhance|" + req.targetLevel;
     proof(selection, snapshot, origin, "scheduled", snapshot.callId, operation, intent);
@@ -148,7 +185,8 @@ function readPreview(events, snapshot, origin, allowCommit) {
     && host.flashCallId === String(req.callId) && REF.test(host.tokenRef)
     && host.sourceKeyRef === snapshot.sourceKeyRef && host.intentKeyRef === ref(intent)
     && host.operation === operation && host.candidateKey === (enhance ? "-" : req.candidateKey)
-    && host.outcome === "success" && host.remainingPending === "0", "settled_mismatch", settled);
+    && host.outcome === "success", "settled_mismatch", settled);
+  const tooltipEvidence = pendingTooltips(settled, adopted, snapshot, req, tooltips);
   if (!automatic && snapshot.initialTokenRef) {
     check(snapshot.initialTokenRef !== host.tokenRef && snapshot.initialFlashId !== req.callId,
       "replayed_preview", settled);
@@ -162,7 +200,7 @@ function readPreview(events, snapshot, origin, allowCommit) {
   }
   if (!complete) return null;
   return {
-    origin, operation, webCallId: call, flashCallId: req.callId, tokenRef: host.tokenRef,
+    origin, operation, ...(editingLine ? { editingLine } : {}), tooltipEvidence, webCallId: call, flashCallId: req.callId, tokenRef: host.tokenRef,
     panelInstanceId: host.panelInstanceId, viewSessionId: host.viewSessionId,
     sourceKey: host.sourceKeyRef, candidateKey: enhance ? "" : host.candidateKey,
     intentKey: host.intentKeyRef, snapshotCallId: snapshot.callId,
@@ -175,6 +213,7 @@ function initialization(records, gate) {
   // Loading the initial inventory is allowed before the first authoritative
   // snapshot. A refresh after that point cannot be part of initialization.
   const events = records.map(parse).filter(item => item
+    && item.kind !== "tooltip" && item.kind !== "tooltip_response"
     && !(item.kind === "inventory_snapshot" && item.lineNumber < gate.tuningSnapshot.lineNumber));
   const [bound, request, confirmed, first] = events;
   check(bound?.kind === "panel_bound" && bound.lineNumber === gate.activeWorkbench.lineNumber
@@ -216,7 +255,7 @@ function initialization(records, gate) {
 function interaction(anchor) {
   const mark = anchor.watermark;
   check(mark?.generation && anchor.initialization?.snapshot, "interaction_missing");
-  return { line: mark.total, offset: mark.byteOffset, events: [], transaction: [] };
+  return { line: mark.total, offset: mark.byteOffset, events: [], transaction: [], tooltips: new Map() };
 }
 
 function manual(records, anchor, commit, state = interaction(anchor)) {
@@ -227,6 +266,20 @@ function manual(records, anchor, commit, state = interaction(anchor)) {
     state.offset = record.byteEnd;
     const item = parse(record);
     if (!item) continue;
+    if (item.kind === "tooltip") {
+      const id = item.data.callId;
+      check(Number.isSafeInteger(id) && id > 0 && !state.tooltips.has(String(id)), "tooltip_call", item);
+      state.tooltips.set(String(id), item);
+      continue;
+    }
+    if (item.kind === "tooltip_response") {
+      const request = state.tooltips.get(item.data.callId);
+      if (request) {
+        check(!request.response, "duplicate_tooltip", item);
+        request.response = item;
+      }
+      continue;
+    }
     if (item.kind === "inventory_snapshot" && commit) {
       check(events.at(-1)?.kind === "commit_adopted" && !state.refreshStarted,
         "premature_inventory_refresh", item);
@@ -241,7 +294,7 @@ function manual(records, anchor, commit, state = interaction(anchor)) {
       code: "business_write_observed", phase: "preview",
     });
   }
-  const preview = readPreview(events, anchor.initialization.snapshot, USER, commit);
+  const preview = readPreview(events, anchor.initialization.snapshot, USER, commit, state.tooltips);
   if (!preview) return { ok: false, code: "manual_preview_incomplete" };
   return { ok: true, preview, transaction };
 }

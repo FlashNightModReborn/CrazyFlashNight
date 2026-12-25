@@ -59,36 +59,11 @@ jobs:
         run: |
           npm --prefix launcher/perf ci --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tools/run-equipment-tuning-harness.js > "$env:RUNNER_TEMP/tuning.json"
+          node tools/run-equipment-tuning-harness.js --origins > "$env:RUNNER_TEMP/tuning.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
           $result.runs | Select-Object viewport,passed,total
           $result.motionProof.pass
       - name: Replay Edge diagnostics through the production log formatter
         run: |
-          $formatter = Get-Content -Raw launcher/src/Guardian/AuthorityLogFormatter.cs
-          $adapter = @'
-          public static class TuningProjection {
-              public static string Format(string json) {
-                  string line;
-                  if (!CF7Launcher.Guardian.AuthorityLogFormatter.TryFormatEquipmentTuningDebug(json, out line))
-                      throw new InvalidOperationException("diagnostic was not projected");
-                  return line;
-              }
-          }
-          '@
-          $refs = (Get-ChildItem "$PSHOME/ref/*.dll").FullName + "$PSHOME/Newtonsoft.Json.dll"
-          # pwsh ships its own Newtonsoft.Json built against an earlier System.Runtime.
-          Add-Type -TypeDefinition ($formatter + [Environment]::NewLine + $adapter) -ReferencedAssemblies $refs -CompilerOptions '/nowarn:1701'
-          $result = Get-Content -Raw "$env:RUNNER_TEMP/tuning.json" | ConvertFrom-Json
-          $projected = foreach ($run in $result.runs) {
-            $sample = ($run.checks | Where-Object name -Like 'first snapshot labels*').detail | ConvertFrom-Json
-            if ($sample.Count -ne 5) { throw "missing Edge origin sample" }
-            $lines = foreach ($event in $sample) {
-              [TuningProjection]::Format(($event | ConvertTo-Json -Depth 12 -Compress))
-            }
-            [pscustomobject]@{ tuple = $sample[0].intentKey; lines = $lines }
-          }
-          $env:CF7_TUNING_PROJECTION = "$env:RUNNER_TEMP/projected.json"
-          $projected | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8NoBOM $env:CF7_TUNING_PROJECTION
-          node --test tools/equipment-tuning/preview-origin.test.js
+          ./tools/equipment-tuning/test-preview-matrix.ps1 -HarnessResult "$env:RUNNER_TEMP/tuning.json" -OutputDirectory $env:RUNNER_TEMP

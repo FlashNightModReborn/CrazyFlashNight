@@ -1028,7 +1028,7 @@ function fatal(code, observed) {
   return { ok: false, fatal: true, code, observed: observed || null };
 }
 
-function verifyRedactedCommitEvidence(events, anchor) {
+function verifyRedactedCommitEvidence(events, anchor, previewOrigin) {
   function next(predicate, afterLine) {
     return events.find((event) => event.lineNumber > afterLine && predicate(event)) || null;
   }
@@ -1088,7 +1088,8 @@ function verifyRedactedCommitEvidence(events, anchor) {
       || previewRequest.candidateKey !== hostCommit.candidateKey
       || hostPreview.webCallId !== previewIssued.webCallId
       || previewAdopted.webCallId !== previewIssued.webCallId
-      || hostPreview.outcome !== "success" || hostPreview.remainingPending !== 0
+      || hostPreview.outcome !== "success"
+      || hostPreview.remainingPending !== (previewOrigin ? previewOrigin.tooltipEvidence.length : 0)
       || previewIssued.tokenPresent !== false || previewAdopted.tokenPresent !== true) {
     return fatal("preview_contract_mismatch", {
       previewIssued, previewRequest, hostPreview, previewAdopted,
@@ -1168,12 +1169,12 @@ function verifyRedactedCommitEvidence(events, anchor) {
 function verifyCommitEvidence(records, anchor, state) {
   const checked = origin.manual(records, anchor, true, state);
   if (!checked.ok) return checked;
-  const result = verifyTransaction(checked.transaction, anchor);
+  const result = verifyTransaction(checked.transaction, anchor, checked.preview);
   if (result.ok) result.previewOrigin = checked.preview;
   return result;
 }
 
-function verifyTransaction(records, anchor) {
+function verifyTransaction(records, anchor, previewOrigin) {
   const events = [];
   for (const record of records) {
     const parsed = parseWeb(record) || parseHostPreviewRequest(record)
@@ -1194,7 +1195,7 @@ function verifyTransaction(records, anchor) {
     return fatal("unexpected_reconcile_path", reconciles[0]);
   }
   if (events.some((event) => event.kind === "web" && event.redactedDiagnostic)) {
-    return verifyRedactedCommitEvidence(events, anchor);
+    return verifyRedactedCommitEvidence(events, anchor, previewOrigin);
   }
   function next(predicate, afterLine) {
     return events.find((event) => event.lineNumber > afterLine && predicate(event)) || null;

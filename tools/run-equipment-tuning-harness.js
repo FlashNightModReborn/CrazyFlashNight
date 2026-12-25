@@ -334,6 +334,11 @@ async function run(){
       runs.push({viewport:{width:viewport[0],height:viewport[1]},total:result.result.total,
         passed:result.result.passed,checks:checks.map(check=>({name:check.name,ok:check.ok,detail:check.detail}))});
       await page.close();
+      if (process.argv.includes('--origins')) {
+        const run = runs.at(-1);
+        const harnessUrl = 'http://127.0.0.1:'+s.address().port+'/modules/equipment-tuning/dev/harness.html';
+        run.originSamples = await require('./equipment-tuning/preview-browser').collect(browser, harnessUrl, run.viewport);
+      }
     }
     output={mode:'full',viewports:viewports.map(viewport=>({width:viewport[0],height:viewport[1]})),
       runs,motionProof,executablePath};

@@ -271,7 +271,18 @@ var EquipmentTuningView = (function() {
                         ? 'reconcile_required'
                         : this._readPending ? 'read_pending' : 'idle';
         record.commitReady = this.getInteractionProjection().commit === true;
+        // A tooltip is a read-only overlap. Retain the interim local observation,
+        // but publish exactly one adoption, once this preview owns an idle mux.
+        this._diagnosticEvents.push(record);
+        if (this._diagnosticEvents.length > 24) this._diagnosticEvents.shift();
         var plan = event.plan;
+        if (plan && record.event === 'preview_adopted' && this._previewDiagnostic
+                && this._previewDiagnostic.webCallId === record.webCallId
+                && record.pendingCount > 0 && muxState.pendingKinds && muxState.pendingKinds.length
+                && muxState.pendingKinds.every(function(kind) { return kind === 'tooltip'; })) {
+            this._previewDiagnostic.waitingForTooltip = true;
+            return true;
+        }
         if (plan) {
             record.previewOrigin = plan.origin;
             record.snapshotCallId = plan.snapshot;
@@ -284,8 +295,6 @@ var EquipmentTuningView = (function() {
             this._recordOrigin(record.event, plan, record.webCallId,
                 record.operation, record.intentKey, eligible);
         }
-        this._diagnosticEvents.push(record);
-        if (this._diagnosticEvents.length > 24) this._diagnosticEvents.shift();
         try {
             this._send({
                 type:'debug',
@@ -1147,10 +1156,21 @@ var EquipmentTuningView = (function() {
         if (!isFinite(level)) level = current + 1;
         this._targetLevel = level;
         var plan = this._previewPlan(origin);
+        var previous = this._queuedEnhancement;
         this._queuedEnhancement = {level:level, plan:plan};
         this._previewIntentKey = 'enhance|' + level;
-        this._recordOrigin('scheduled', plan, plan.snapshot, 'enhance',
-            this._previewIntentKey, !this._needsReconcile && !this._inventoryWriteHandle);
+        // input/change and rapid level changes share one debounce interval.
+        // Announce the first human intent immediately (including before a prompt).
+        // Bind the final level only when the queue actually drains.
+        if (plan.origin !== 'user_selection') {
+            this._recordOrigin('scheduled', plan, plan.snapshot, 'enhance',
+                this._previewIntentKey, !this._needsReconcile && !this._inventoryWriteHandle);
+        } else if (!previous || previous.plan.origin !== plan.origin
+                || previous.plan.panel !== plan.panel || previous.plan.view !== plan.view
+                || previous.plan.snapshot !== plan.snapshot || previous.plan.source !== plan.source) {
+            this._recordOrigin('editing', plan, plan.snapshot, 'enhance', '',
+                !this._needsReconcile && !this._inventoryWriteHandle);
+        }
         if (this._enhancePreviewTimer) clearTimeout(this._enhancePreviewTimer);
         var self = this;
         this._enhancePreviewTimer = setTimeout(function() {
@@ -1169,6 +1189,10 @@ var EquipmentTuningView = (function() {
         if (queued.plan.panel !== this._panelInstanceId || queued.plan.view !== this._viewSessionId
                 || queued.plan.snapshot !== this._snapshotCallId
                 || queued.plan.source !== diagnosticAuthoritySourceKey(this._source)) return false;
+        if (queued.plan.origin === 'user_selection') {
+            this._recordOrigin('scheduled', queued.plan, queued.plan.snapshot, 'enhance',
+                'enhance|' + queued.level, !this._needsReconcile && !this._inventoryWriteHandle);
+        }
         if (!this.requestPreview('enhance', {targetLevel:queued.level, plan:queued.plan})) {
             this._queuedEnhancement = queued;
             return false;
