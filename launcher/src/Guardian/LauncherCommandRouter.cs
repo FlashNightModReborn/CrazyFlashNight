@@ -3152,11 +3152,11 @@ namespace CF7Launcher.Guardian
                     break;
                 case "SKILLS":
                     LogManager.Log("[Router] SKILLS clicked");
-                    LogManager.Log("event=skill_panel_open_requested source=notch");
+                    LogManager.Log("event=skill_panel_open_requested source=hud");
                     string skillOpenRequestId;
                     int skillOpenGeneration;
                     if (!TryBeginSkillOpenWait(
-                            "notch",
+                            "hud",
                             true,
                             out skillOpenGeneration,
                             out skillOpenRequestId))
@@ -3232,10 +3232,6 @@ namespace CF7Launcher.Guardian
                     break;
                 case "ARENA_TEST":
                     OpenPanel("arena", "{\"mode\":\"dev\",\"source\":\"runtime\",\"debug\":true}");
-                    break;
-                case "CUTSCENE_TEST":
-                    // issue #7 bug2：动画测试面板（Ruffle 预览 flashswf/movies/ 过场）
-                    OpenPanel("cutscene-test", "{\"mode\":\"dev\",\"source\":\"runtime\",\"debug\":true}");
                     break;
                 case "LUT_LAB_TEST":
                     // LUT 实验室面板（tmp/lut-lab 样品预览 + 抓帧 + XML 烘焙），刘海「其他 ▸ 工具」入口。

@@ -28,7 +28,7 @@ com_ptr<ID3D11Buffer> Buffer(ID3D11Device* d,const float* p,UINT bytes) {
 }
 std::vector<uint8_t> Read(ID3D11Device* d,ID3D11DeviceContext* c,ID3D11Texture2D* t) {
     D3D11_TEXTURE2D_DESC td{};t->GetDesc(&td);
-    UINT bytes=td.Format==DXGI_FORMAT_R32G32B32A32_FLOAT?16:(td.Format==DXGI_FORMAT_R8_UNORM?1:4);
+    UINT bytes=td.Format==DXGI_FORMAT_R32G32B32A32_FLOAT?16:(td.Format==DXGI_FORMAT_R8_UNORM?1:(td.Format==DXGI_FORMAT_R8G8_UNORM?2:4));
     td.Usage=D3D11_USAGE_STAGING;td.BindFlags=0;td.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
     com_ptr<ID3D11Texture2D> staging;check_hresult(d->CreateTexture2D(&td,nullptr,staging.put()));c->CopyResource(staging.get(),t);
     D3D11_MAPPED_SUBRESOURCE m{};check_hresult(c->Map(staging.get(),0,D3D11_MAP_READ,0,&m));
@@ -125,13 +125,13 @@ struct Harness {
         D3D11_SUBRESOURCE_DATA data{bytes.data(),32*4,32*32*4};
         check_hresult(device->CreateTexture3D(&t,&data,lut.put()));check_hresult(device->CreateShaderResourceView(lut.get(),nullptr,lutView.put()));useLut=true;
     }
-    void Frame() {
+    void Frame(const NightVisionUnitInput* units=nullptr) {
         context->OMSetRenderTargets(0,nullptr,nullptr);context->CopyResource(output.get(),original.get());
         auto g=grade.get(),p=point.get(),s=scene.get();context->PSSetConstantBuffers(0,1,&g);context->PSSetConstantBuffers(4,1,&p);context->PSSetConstantBuffers(6,1,&s);
         auto fieldResource=fieldView.get();context->PSSetShaderResources(3,1,&fieldResource);auto samp=sampler.get();context->PSSetSamplers(3,1,&samp);
         auto ls=lutView.get();context->PSSetShaderResources(1,1,&ls);context->PSSetSamplers(1,1,&samp);
         now+=1000.0/30;
-        stage.Apply(device.get(),context.get(),output.get(),target.get(),viewport,profile.data(),version,epoch,now,useLut);
+        stage.Apply(device.get(),context.get(),output.get(),target.get(),viewport,profile.data(),version,epoch,now,useLut,units);
     }
     float Gain() {auto data=Read(device.get(),context.get(),stage.GainForDiagnostics());float value;std::memcpy(&value,data.data(),4);return value;}
 };
@@ -686,6 +686,199 @@ void InstrumentTests() {
     Check(Read(h.device.get(),h.context.get(),h.output.get())==h.pixels,"even the stronger scan front preserves pure black ink");
     std::printf("Instrument fixture peak=%d y=%d trail=%.2f ahead=%.2f drift=%d wrap=%d\n",peak,peakY,trail,ahead,drift,wrapDifference);
 }
+// Semantic unit mask: exact source-tag/history match, hold on unmatched
+// presentation, environment-only exposure drop, white-hot floor and latch.
+void UnitMaskTests() {
+    Harness h(512,288);h.viewport={0,0,512,288,0,1};
+    auto* dev=h.device.get();auto* ctx=h.context.get();
+    // Snow scene: bright environment, a slightly brighter actor, and a dark
+    // environment strip inside the actor volume (white-hot floor fixture).
+    auto paint=[&](uint8_t snow,uint8_t actor,uint8_t pocket) {
+        for(int y=0;y<h.height;y++)for(int x=0;x<h.width;x++) {
+            size_t at=(static_cast<size_t>(y)*h.width+x)*4;uint8_t v=snow;
+            if(x>=200 && x<240 && y>=100 && y<180)v=x<228?actor:pocket;
+            h.pixels[at]=h.pixels[at+1]=h.pixels[at+2]=v;h.pixels[at+3]=255;
+        }
+        h.Upload();
+    };
+    paint(215,232,232);
+    h.profile={1,0,1,0,0,1,1,0,1,1,1,1,.4f,.8f,.04f,0};
+    h.Frame();auto plain=Read(dev,ctx,h.output.get());auto plainBytes=h.stage.TextureBytes();
+    // Captured source with the AS2 tag; camera maps world (x,y) to stage (x+100,y+50).
+    D3D11_VIEWPORT srcStage=FrameSyncParameters::ResolveSourceStageViewport(1024,576,0,0,1024,576);
+    com_ptr<ID3D11Texture2D> srcTex;com_ptr<ID3D11ShaderResourceView> srcSrv;
+    auto source=[&](int epoch,int frame) {
+        std::vector<uint8_t> bgra(1024*576*4,40);
+        StampNativeFrameTag(bgra,1024,576,srcStage,epoch,frame);
+        D3D11_TEXTURE2D_DESC sd{};sd.Width=1024;sd.Height=576;sd.MipLevels=1;sd.ArraySize=1;sd.SampleDesc.Count=1;
+        sd.Format=DXGI_FORMAT_B8G8R8A8_UNORM;sd.Usage=D3D11_USAGE_DEFAULT;sd.BindFlags=D3D11_BIND_SHADER_RESOURCE;
+        D3D11_SUBRESOURCE_DATA init{bgra.data(),1024*4,0};
+        srcSrv=nullptr;srcTex=nullptr;
+        check_hresult(dev->CreateTexture2D(&sd,&init,srcTex.put()));
+        check_hresult(dev->CreateShaderResourceView(srcTex.get(),nullptr,srcSrv.put()));
+    };
+    FrameSyncParameters sync;sync.Prepare(dev);
+    auto history=[&](std::initializer_list<int> frames,bool enabled=true) {
+        std::vector<FrameCameraHistoryEntry> entries;
+        for(int f:frames)entries.push_back({7,f,7,f,100.f,50.f,1.f});
+        sync.SetCameraHistory(entries.data(),entries.size());
+        const int id[4]{7,*frames.begin(),7,*frames.begin()};
+        sync.UpdateParams(ctx,id,1024,576,h.viewport,enabled,true,0,0,1024,576);
+    };
+    const float actor[8]{300,150,380,310,2,1,0,0}; // stage 400..480 x 200..360 -> output 200..240 x 100..180
+    NightVisionUnitInput input;input.syncActive=true;
+    input.style[0]=.6f;input.style[1]=3.f;
+    source(7,500);input.source=srcSrv.get();
+    input.rows[0]={11,actor,1};
+    history({500});
+    Check(NightVisionStage::ValidUnitStyle(input.style,8),"unit style accepted");
+    Check(NightVisionStage::ValidUnitValues(actor,1),"unit volume accepted");
+    const float flipped[8]{380,150,300,310,2,1,0,0},badClass[8]{300,150,380,310,4,1,0,0};
+    Check(!NightVisionStage::ValidUnitValues(flipped,1) && !NightVisionStage::ValidUnitValues(badClass,1)
+        && !NightVisionStage::ValidUnitValues(actor,65),"invalid unit volumes rejected");
+    const float badStyle[8]{.6f,.2f,0,0},offStyle[8]{0,3,0,0},badTag[8]{.6f,3,.5f,0},
+        badKey[8]{0,0,0,0,.4f,0},badGrain[8]{0,0,0,0,0,0,.2f,0},extras[8]{0,0,0,0,.42f,.72f,.035f,.15f};
+    Check(!NightVisionStage::ValidUnitStyle(badStyle,8) && !NightVisionStage::ValidUnitStyle(offStyle,8)
+        && !NightVisionStage::ValidUnitStyle(badTag,8) && !NightVisionStage::ValidUnitStyle(badKey,8)
+        && !NightVisionStage::ValidUnitStyle(badGrain,8) && !NightVisionStage::ValidUnitStyle(input.style,4),"invalid unit styles rejected");
+    Check(NightVisionStage::ValidUnitStyle(extras,8),"camera extras without units accepted");
+    h.Frame(&input);
+    Check(h.stage.UnitsArmedForDiagnostics() && h.stage.UnitPassesForDiagnostics()==1,"retained unit rows arm one mask pass");
+    auto mask=Read(dev,ctx,h.stage.UnitsForDiagnostics());
+    auto maskAt=[&](const std::vector<uint8_t>& m,int x,int y,int c){return m[(static_cast<size_t>(y)*512+x)*2+c];};
+    Check(maskAt(mask,220,140,0)>=250,"matched slot rasterizes full unit weight at the actor");
+    Check(maskAt(mask,220,140,1)>=188 && maskAt(mask,220,140,1)<=194,"class channel encodes enemy");
+    Check(maskAt(mask,20,20,0)==0 && maskAt(mask,300,140,0)==0,"environment outside the volume stays unmasked");
+    Check(maskAt(mask,199,140,0)>0 && maskAt(mask,199,140,0)<255,"feathered edge is soft outside the actor box");
+    auto split=Read(dev,ctx,h.output.get());
+    size_t env=(20*512+20)*4,unit=(140*512+214)*4;
+    std::printf("Unit mask fixture: plainEnv=%u splitEnv=%u plainUnit=%u splitUnit=%u\n",plain[env],split[env],plain[unit],split[unit]);
+    Check(std::abs(int(split[env])-int(std::round(plain[env]*.4)))<=2,"snow environment exposure drops by the separation amount");
+    Check(std::abs(int(split[unit])-int(plain[unit]))<=1,"actor keeps its original exposure on snow");
+    Check(h.stage.TextureBytes()==plainBytes+512ull*288*2+NightVisionUnitLimit*2*8*16,"unit mask and rows are accounted in texture bytes");
+    // Unmatched presentation keeps the last matched mask; a matched empty frame clears it.
+    source(7,501);input.source=srcSrv.get();
+    h.Frame(&input);
+    Check(maskAt(Read(dev,ctx,h.stage.UnitsForDiagnostics()),220,140,0)>=250,"unmatched source frame holds the last matched mask");
+    input.rows[0]={12,nullptr,0};history({501});
+    h.Frame(&input);
+    Check(maskAt(Read(dev,ctx,h.stage.UnitsForDiagnostics()),220,140,0)==0,"matched frame without units clears the held mask");
+    // Wrong identity on a fresh stage never draws another frame's units.
+    {
+        Harness fresh(512,288);fresh.viewport=h.viewport;fresh.pixels=h.pixels;fresh.Upload();fresh.profile=h.profile;
+        NightVisionUnitInput wrong=input;wrong.rows[0]={13,actor,1};
+        FrameSyncParameters freshSync;freshSync.Prepare(fresh.device.get());
+        FrameCameraHistoryEntry e{7,500,7,500,100.f,50.f,1.f};freshSync.SetCameraHistory(&e,1);
+        const int id[4]{7,500,7,500};freshSync.UpdateParams(fresh.context.get(),id,1024,576,fresh.viewport,true,true,0,0,1024,576);
+        std::vector<uint8_t> bgra(1024*576*4,40);StampNativeFrameTag(bgra,1024,576,srcStage,7,499);
+        D3D11_TEXTURE2D_DESC sd{};sd.Width=1024;sd.Height=576;sd.MipLevels=1;sd.ArraySize=1;sd.SampleDesc.Count=1;
+        sd.Format=DXGI_FORMAT_B8G8R8A8_UNORM;sd.Usage=D3D11_USAGE_DEFAULT;sd.BindFlags=D3D11_BIND_SHADER_RESOURCE;
+        D3D11_SUBRESOURCE_DATA init{bgra.data(),1024*4,0};com_ptr<ID3D11Texture2D> t;com_ptr<ID3D11ShaderResourceView> v;
+        check_hresult(fresh.device->CreateTexture2D(&sd,&init,t.put()));check_hresult(fresh.device->CreateShaderResourceView(t.get(),nullptr,v.put()));
+        wrong.source=v.get();fresh.Frame(&wrong);
+        auto wrongMask=Read(fresh.device.get(),fresh.context.get(),fresh.stage.UnitsForDiagnostics());
+        Check(std::all_of(wrongMask.begin(),wrongMask.end(),[](uint8_t b){return b==0;}),"wrong source tag draws no unit mask");
+        auto wrongEpoch=bgra;StampNativeFrameTag(wrongEpoch,1024,576,srcStage,8,500);
+        fresh.context->UpdateSubresource(t.get(),0,nullptr,wrongEpoch.data(),1024*4,0);fresh.Frame(&wrong);
+        wrongMask=Read(fresh.device.get(),fresh.context.get(),fresh.stage.UnitsForDiagnostics());
+        Check(std::all_of(wrongMask.begin(),wrongMask.end(),[](uint8_t b){return b==0;}),"wrong source epoch draws no unit mask");
+    }
+    // Disarmed paths are exactly the previous camera.
+    source(7,500);input.source=srcSrv.get();input.rows[0]={14,actor,1};history({500});
+    NightVisionUnitInput noRows=input;noRows.rows={};h.Frame(&noRows);
+    Check(Read(dev,ctx,h.output.get())==plain && !h.stage.UnitsArmedForDiagnostics(),"no retained unit rows keeps the exact old camera");
+    NightVisionUnitInput unsynced=input;unsynced.syncActive=false;h.Frame(&unsynced);
+    Check(Read(dev,ctx,h.output.get())==plain,"inactive frame sync keeps the exact old camera");
+    NightVisionUnitInput off=input;off.style[0]=0;off.style[1]=0;h.Frame(&off);
+    Check(Read(dev,ctx,h.output.get())==plain && h.stage.TextureBytes()==plainBytes && h.stage.UnitsForDiagnostics()==nullptr,
+        "zero separation releases the unit mask and restores the exact old camera");
+    // White-hot floor: dark environment inside the volume is not treated as heat.
+    paint(215,232,60);h.Frame();auto pocketPlain=Read(dev,ctx,h.output.get());
+    h.Frame(&input);auto noFloor=Read(dev,ctx,h.output.get());
+    NightVisionUnitInput hot=input;hot.style[3]=.675f;hot.rows[0]={15,actor,1};h.Frame(&hot);auto floor=Read(dev,ctx,h.output.get());
+    size_t pocket=(140*512+234)*4,body=(140*512+214)*4;
+    std::printf("White-hot floor fixture: pocketPlain=%u noFloor=%u floor=%u body=%u/%u\n",pocketPlain[pocket],noFloor[pocket],floor[pocket],pocketPlain[body],floor[body]);
+    Check(std::abs(int(noFloor[pocket])-int(pocketPlain[pocket]))<=1,"without a floor the whole volume keeps exposure");
+    Check(std::abs(int(floor[pocket])-int(std::round(pocketPlain[pocket]*.4)))<=2,"white-hot floor darkens cold pixels inside the volume");
+    Check(std::abs(int(floor[body])-int(pocketPlain[body]))<=1,"white-hot actor above the floor keeps exposure");
+    // Chroma tag: inside the volume only luminance-neutral tagged pixels stay hot,
+    // so bright snow inside the actor box is darkened like the rest of the scene.
+    paint(215,232,232);
+    for(int y=100;y<180;y++)for(int x=200;x<228;x++){size_t at=(static_cast<size_t>(y)*h.width+x)*4;h.pixels[at]=252;h.pixels[at+1]=224;h.pixels[at+2]=252;}
+    h.Upload();h.Frame();auto tagPlain=Read(dev,ctx,h.output.get());
+    NightVisionUnitInput tagged=input;tagged.style[2]=1;tagged.style[3]=.675f;tagged.rows[0]={16,actor,1};h.Frame(&tagged);
+    auto tagSplit=Read(dev,ctx,h.output.get());
+    std::printf("Unit chroma tag fixture: bodyPlain=%u body=%u snowInBox=%u/%u\n",tagPlain[body+1],tagSplit[body+1],tagPlain[pocket],tagSplit[pocket]);
+    Check(std::abs(int(tagSplit[body+1])-int(tagPlain[body+1]))<=1,"tagged actor pixels keep exposure");
+    Check(std::abs(int(tagSplit[pocket])-int(std::round(tagPlain[pocket]*.4)))<=2,"untagged bright snow inside the volume is darkened");
+    // Camera extras work without units: exposure key lowers gain only for a bright frame;
+    // grain and vignette change the image; zero extras stay byte-identical.
+    {
+        Harness bright(256,144);bright.viewport={0,0,256,144,0,1};
+        std::fill(bright.pixels.begin(),bright.pixels.end(),static_cast<uint8_t>(225));
+        for(size_t n=3;n<bright.pixels.size();n+=4)bright.pixels[n]=255;
+        bright.Upload();bright.profile={1,0,1,0,0,1,1,0,1,1,1,1,.88f,.4f,.04f,0};
+        NightVisionUnitInput zero;bright.Frame(&zero);for(int n=0;n<40;n++)bright.Frame(&zero);
+        float plainGain=bright.Gain();auto zeroOut=Read(bright.device.get(),bright.context.get(),bright.output.get());
+        bright.Frame();Check(Read(bright.device.get(),bright.context.get(),bright.output.get())==zeroOut,"zero camera extras equal the old camera");
+        NightVisionUnitInput key;key.style[4]=.42f;key.style[5]=.72f;for(int n=0;n<60;n++)bright.Frame(&key);
+        float keyed=bright.Gain();
+        std::printf("Exposure key fixture: plainGain=%.3f keyedGain=%.3f\n",plainGain,keyed);
+        Check(plainGain>.999f && keyed<.85f && keyed>=.719f,"bright frame lowers camera gain down to the exposure floor");
+        std::fill(bright.pixels.begin(),bright.pixels.end(),static_cast<uint8_t>(60));
+        for(size_t n=3;n<bright.pixels.size();n+=4)bright.pixels[n]=255;
+        bright.Upload();++bright.epoch;for(int n=0;n<60;n++)bright.Frame(&key);
+        Check(bright.Gain()>.999f,"dark frame keeps full gain with an exposure key");
+        NightVisionUnitInput sig;sig.style[6]=.035f;sig.style[7]=.15f;bright.Frame(&sig);
+        auto grain=Read(bright.device.get(),bright.context.get(),bright.output.get());
+        size_t centre=(72*256+128)*4,corner=(2*256+2)*4;int differ=0;
+        for(size_t n=0;n<grain.size();n+=4)if(grain[n+1]!=60)++differ;
+        std::printf("Signature fixture: centre=%u corner=%u varied=%d\n",grain[centre+1],grain[corner+1],differ);
+        Check(differ>256*144/4,"grain varies many dark pixels");
+        Check(grain[corner+1]<grain[centre+1] || grain[corner+1]<55,"vignette darkens the corner");
+    }
+    // Allocation failure latches with zero leaked unit bytes, then recovers on resize.
+    {
+        NightVisionStage latched;latched.InjectAllocationFaultForTests(1);
+        D3D11_VIEWPORT vp{0,0,512,288,0,1};
+        latched.Apply(dev,ctx,h.output.get(),h.target.get(),vp,h.profile.data(),1,1,100.0,false,&input);
+        Check(latched.TextureBytes()==0 && latched.UnitsForDiagnostics()==nullptr && latched.AllocationLatched(),
+            "unit mask allocation fault degrades with zero leaked bytes");
+        latched.Apply(dev,ctx,h.output.get(),h.target.get(),vp,h.profile.data(),1,1,133.0,false,&input);
+        Check(latched.TextureBytes()==0 && latched.UnitPassesForDiagnostics()==0,"unit mask allocation fault latches the failed resolution");
+        latched.Apply(dev,ctx,h.output.get(),h.target.get(),vp,h.profile.data(),2,1,166.0,false,nullptr);
+        latched.Reset(true);
+        latched.Apply(dev,ctx,h.output.get(),h.target.get(),vp,h.profile.data(),3,1,200.0,false,&input);
+        Check(latched.UnitsForDiagnostics()!=nullptr && latched.TextureBytes()>0,"reset clears the latch and restores the unit mask");
+    }
+    // Explicit fixture timing for the optional pass, not live WGC evidence.
+    {
+        Harness large(2048,1184);large.viewport={0,16,2048,1152,0,1};large.profile=h.profile;
+        FrameSyncParameters largeSync;largeSync.Prepare(large.device.get());
+        std::vector<FrameCameraHistoryEntry> entries;for(int f=500;f<508;f++)entries.push_back({7,f,7,f,0.f,0.f,1.f});
+        largeSync.SetCameraHistory(entries.data(),entries.size());
+        const int id[4]{7,500,7,500};largeSync.UpdateParams(large.context.get(),id,1024,576,large.viewport,true,true,0,0,1024,576);
+        std::vector<uint8_t> bgra(1024*576*4,40);StampNativeFrameTag(bgra,1024,576,srcStage,7,500);
+        D3D11_TEXTURE2D_DESC sd{};sd.Width=1024;sd.Height=576;sd.MipLevels=1;sd.ArraySize=1;sd.SampleDesc.Count=1;
+        sd.Format=DXGI_FORMAT_B8G8R8A8_UNORM;sd.Usage=D3D11_USAGE_DEFAULT;sd.BindFlags=D3D11_BIND_SHADER_RESOURCE;
+        D3D11_SUBRESOURCE_DATA init{bgra.data(),1024*4,0};com_ptr<ID3D11Texture2D> t;com_ptr<ID3D11ShaderResourceView> v;
+        check_hresult(large.device->CreateTexture2D(&sd,&init,t.put()));check_hresult(large.device->CreateShaderResourceView(t.get(),nullptr,v.put()));
+        std::vector<float> crowd(64*8,0.f);
+        for(int i=0;i<64;i++){float* p=crowd.data()+i*8;p[0]=float(i*15);p[1]=200;p[2]=float(i*15+30);p[3]=330;p[4]=float(i%4);p[5]=1;}
+        NightVisionUnitInput many;many.source=v.get();many.syncActive=true;many.style[0]=.6f;many.style[1]=4;
+        for(int i=0;i<8;i++)many.rows[i]={static_cast<uint64_t>(100+i),crowd.data(),64};
+        auto timed=[&](const NightVisionUnitInput* u) {
+            large.Frame(u);(void)Read(large.device.get(),large.context.get(),large.output.get());
+            auto start=std::chrono::steady_clock::now();for(int n=0;n<60;n++)large.Frame(u);
+            (void)Read(large.device.get(),large.context.get(),large.output.get());
+            return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()/60;
+        };
+        double without=timed(nullptr),with=timed(&many);
+        std::printf("Unit mask GPU fixture 2048x1184 64 units: plain=%.3fms units=%.3fms bytes=%llu\n",without,with,
+            static_cast<unsigned long long>(large.stage.TextureBytes()));
+        Check(large.stage.UnitsArmedForDiagnostics(),"64-unit full history arms the mask pass");
+    }
+}
 void Replay(const char* inputPath,const char* outputPath,const char* cameraPath=nullptr,bool useCameraLut=false,const char* lutPath=nullptr,double seconds=0) {
     std::ifstream input(inputPath,std::ios::binary);uint32_t dimensions[2]{};
     input.read(reinterpret_cast<char*>(dimensions),8);
@@ -773,6 +966,7 @@ int main(int argc,char** argv) {
         UnderlayTests();
         InstrumentTests();
         CompositorReliabilityTests();
+        UnitMaskTests();
         std::printf("NightVision GPU Tests Passed: %d\nNightVision GPU Tests Failed: %d\n",passed,failed);
         return failed?1:0;
     } catch(const winrt::hresult_error& e) {std::printf("D3D failure 0x%08lx\n",static_cast<unsigned long>(e.code().value));return 2;}

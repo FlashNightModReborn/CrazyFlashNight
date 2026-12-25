@@ -109,7 +109,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
         _root.完成Web清场 = function(fade:Object):Boolean { return org.flashNight.arki.ui.SceneTransitionService.cleanupCompleted(fade); };
         _root.完成Web场景初始化 = function(fade:Object):Void { org.flashNight.arki.ui.SceneTransitionService.initializationCompleted(fade); };
         _root.显示Web加载失败 = function(fade:Object):Void { org.flashNight.arki.ui.SceneTransitionService.failed(fade); };
-        _root.清理Web过场 = function():Void { org.flashNight.arki.ui.SceneTransitionService.clear(); };
+        _root.清理Web过场 = function():Void { org.flashNight.arki.ui.SceneTransitionService.clearEmptyFrame(_root.淡出动画); };
         EventBus.getInstance().subscribe("SceneReady", onSceneReady, null);
         _pump = _root.createEmptyMovieClip("SceneTransitionFrameClip", _root.getNextHighestDepth());
         _pump.onEnterFrame = function():Void { org.flashNight.arki.ui.SceneTransitionService.tick(); };
@@ -148,7 +148,10 @@ class org.flashNight.arki.ui.SceneTransitionService {
         install();
         // An accepted jump can publish while the map still owns its pause lease.
         // Frame 2 re-enters this same cover without replacing its receipt or one-shot image.
-        if (owns(_session,fade) && _session.phase == "cover") return;
+        if (owns(_session,fade) && _session.phase == "cover") {
+            fade.__returnFadeActive = true;
+            return;
+        }
         clear();
         _retired = null;
         _boardAfterHide = null;
@@ -535,6 +538,14 @@ class org.flashNight.arki.ui.SceneTransitionService {
         }
         if (s.doorCarry != null) { payload.version=4;payload.doorCarry=s.doorCarry; }
         send(payload);
+    }
+    /** 淡出动画第 36 帧（空帧）回调：同帧新转场已跳离空帧时，忽略迟到的旧空帧清理。 */
+    public static function clearEmptyFrame(fade:Object):Void {
+        var s:Object = _session;
+        if (s != null && owns(s,fade) && fade._currentframe != 36 && fade._currentframe != 1) {
+            return;
+        }
+        clear();
     }
     public static function clear():Void {
         var s:Object = _session;

@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using CF7Launcher.AgentHarness;
 using CF7Launcher.Guardian;
+using CF7Launcher.Guardian.WorldCompositor;
 using Newtonsoft.Json.Linq;
+using SkiaSharp;
 using Xunit;
 
 namespace CF7Launcher.Tests.AgentRuntime
@@ -394,6 +396,114 @@ namespace CF7Launcher.Tests.AgentRuntime
 
             await Task.Delay(50);
             Assert.Equal(1, Volatile.Read(ref callbackCount));
+        }
+
+        [Fact]
+        public void WorldScreenshotEnforcesTmpRootAndNegotiatesCompositeAndRawFrames()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), "cf7_ah_wshot_" + Guid.NewGuid().ToString("N"));
+            string projectRoot = Path.Combine(tempRoot, "repo");
+            string stateRoot = Path.Combine(projectRoot, "tmp", "agent-harness", "sessions", "s1");
+            Directory.CreateDirectory(stateRoot);
+            try
+            {
+                Assert.True(AgentHarnessController.IsPathUnderAllowedRoots(
+                    Path.Combine(projectRoot, "tmp", "nv", "a.png"), projectRoot, stateRoot));
+                Assert.False(AgentHarnessController.IsPathUnderAllowedRoots(
+                    Path.Combine(projectRoot, "tmp_evil", "a.png"), projectRoot, stateRoot));
+                Assert.False(AgentHarnessController.IsPathUnderAllowedRoots(
+                    Path.Combine(projectRoot, "saves", "a.png"), projectRoot, stateRoot));
+
+                // Reject outside tmp/
+                JObject rejected = AgentHarnessController.CaptureWorldScreenshotCore(
+                    projectRoot,
+                    stateRoot,
+                    new JObject { ["outputPath"] = Path.Combine(projectRoot, "saves", "leak.png") },
+                    (_, _) => new WorldCompositorController.LutLabGrabResult(NativeCompositorSession.GrabOk, 2, 2),
+                    null);
+                Assert.False(rejected.Value<bool>("ok"));
+                Assert.Equal("screenshot_path_must_be_under_tmp", rejected.Value<string>("error"));
+
+                // Negotiate size on GrabBufferTooSmall and verify exact opaque RGB roundtrip + Replay BGRA
+                bool? observedComposite = null;
+                int calls = 0;
+                WorldCompositorController.LutLabGrabResult MockGrab(bool composite, byte[] buf)
+                {
+                    observedComposite = composite;
+                    calls++;
+                    const int w = 2, h = 2;
+                    if (buf == null || buf.Length < w * h * 4)
+                        return new WorldCompositorController.LutLabGrabResult(NativeCompositorSession.GrabBufferTooSmall, w, h);
+                    // Pixel (0,0): B=10,G=200,R=40,A=0 -> alpha ignored by SKAlphaType.Opaque => (40,200,10,255)
+                    byte[] sample = {
+                        10, 200, 40, 0,
+                        250, 20, 15, 255,
+                        0, 0, 255, 128,
+                        255, 255, 255, 255
+                    };
+                    Buffer.BlockCopy(sample, 0, buf, 0, sample.Length);
+                    return new WorldCompositorController.LutLabGrabResult(NativeCompositorSession.GrabOk, w, h);
+                }
+
+                JObject okComposite = AgentHarnessController.CaptureWorldScreenshotCore(
+                    projectRoot,
+                    stateRoot,
+                    new JObject { ["outputPath"] = "tmp/nv/comp.png", ["composite"] = true, ["saveRawBgra"] = true },
+                    MockGrab,
+                    () => new JObject { ["nightVisionActive"] = true, ["nightVisionProfile"] = "夜视仪" });
+
+                Assert.True(okComposite.Value<bool>("ok"));
+                Assert.Equal(true, observedComposite);
+                Assert.Equal(2, calls);
+                Assert.Equal(2, okComposite.Value<int>("width"));
+                Assert.Equal(2, okComposite.Value<int>("height"));
+                Assert.Equal("夜视仪", okComposite["visualState"]?.Value<string>("nightVisionProfile"));
+
+                string pngPath = okComposite.Value<string>("outputPath");
+                Assert.True(File.Exists(pngPath));
+                using (var decoded = SKBitmap.Decode(pngPath))
+                {
+                    Assert.NotNull(decoded);
+                    Assert.Equal(2, decoded.Width);
+                    Assert.Equal(2, decoded.Height);
+                    SKColor p00 = decoded.GetPixel(0, 0);
+                    Assert.Equal(40, p00.Red);
+                    Assert.Equal(200, p00.Green);
+                    Assert.Equal(10, p00.Blue);
+                    Assert.Equal(255, p00.Alpha);
+                    SKColor p10 = decoded.GetPixel(1, 0);
+                    Assert.Equal(15, p10.Red);
+                    Assert.Equal(20, p10.Green);
+                    Assert.Equal(250, p10.Blue);
+                }
+
+                string bgraPath = okComposite.Value<string>("rawBgraPath");
+                Assert.True(File.Exists(bgraPath));
+                byte[] bgraFile = File.ReadAllBytes(bgraPath);
+                Assert.Equal(8 + 16, bgraFile.Length);
+                Assert.Equal(2u, BitConverter.ToUInt32(bgraFile, 0));
+                Assert.Equal(2u, BitConverter.ToUInt32(bgraFile, 4));
+                Assert.Equal(200, bgraFile[8 + 1]);
+
+                // Raw source frame mode + error mapping
+                JObject noViewport = AgentHarnessController.CaptureWorldScreenshotCore(
+                    projectRoot,
+                    stateRoot,
+                    new JObject { ["composite"] = false },
+                    (c, _) =>
+                    {
+                        observedComposite = c;
+                        return new WorldCompositorController.LutLabGrabResult(NativeCompositorSession.GrabNoWorldViewport, 0, 0);
+                    },
+                    null);
+                Assert.False(noViewport.Value<bool>("ok"));
+                Assert.Equal(false, observedComposite);
+                Assert.Equal("no_world_viewport", noViewport.Value<string>("error"));
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
         }
     }
 }

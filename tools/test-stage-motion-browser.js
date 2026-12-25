@@ -5,7 +5,11 @@ const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const repo = path.resolve(__dirname,'..');
-const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright'));
+const browserHost = require('./stage-motion/browser-test-host.cjs');
+// Software GL plus per-pixel assertions can exceed the Edge harness wall time.
+// This explicit harness-only budget does not change any Host/player deadline.
+const testTimeout = Number(process.env.CFN_STAGE_TEST_TIMEOUT_MS || 30000);
+assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=180000);
 (async () => {
     // Match authored map numbers, including two unit-death hooks and the unpaused calls.
     const routes=[
@@ -49,23 +53,45 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
         return [key,frames];
     });
     assert(!tails.includes('FakeStageClear') && !host.includes('"FakeStageClear"'));
+    const {readCatalog,verifyTimeline}=await import('./stage-motion/catalog.mjs');
+    const {createHash}=require('node:crypto');
+    const admitted=readCatalog();
+    for (const row of admitted) {
+        const bytes=fs.readFileSync(path.join(repo,'flashswf/movies',row.key+'.swf'));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256,'movie identity: '+row.key);
+        verifyTimeline(bytes,row);
+    }
+    const budgets=Object.fromEntries(cases);
+    budgets['前线基地过场动画_AS3']=674;
+    assert.deepEqual(Object.fromEntries(admitted.map(r=>[r.key,r.frames])),budgets,
+        'admission must match the AVM1 routes, isolated sample and frontline film');
     cases.push(['movie_gk_11_4',191,true]);
     console.log('PASS 18 motion routes, 1 legacy FakeStageClear, 16 AS2/Host frame budgets');
-    const browser = await chromium.launch({channel:'msedge',headless:true,
-        args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+    const browser = await browserHost.launch();
     try {
         const page=await browser.newPage({viewport:{width:1024,height:576}});
+        const errors=[], movieRequests=[];
+        let corruptMovie=false;
+        page.on('pageerror',e=>errors.push(e.message));
         page.on('console',m=>{ if(m.type()==='error'||m.text().includes('GL_INVALID')) console.log(m.text().slice(0,190)); });
         await page.route('**/*',async route=>{
             const u=new URL(route.request().url()), name=decodeURIComponent(u.pathname);
             if (u.host==='overlay.local' && name==='/') return route.fulfill({contentType:'text/html',body:
                 '<!doctype html><body><input autofocus><script>var hooks={},packets=[],released=0;' +
-                'window.chrome.webview={addEventListener:(k,f)=>hooks[k]=f,releaseBuffer:()=>released++};' +
+                'window.chrome=window.chrome||{};window.chrome.webview={addEventListener:(k,f)=>hooks[k]=f,releaseBuffer:()=>released++};' +
                 'var Bridge={on:(k,f)=>hooks[k]=f,send:m=>packets.push(m)};</script><script src="/stage-swf.js"></script>'});
             if (u.host==='overlay.local' && name==='/stage-swf.js')
                 return route.fulfill({path:path.join(repo,'launcher/web/modules/stage-swf.js')});
+            if (u.host==='cfn-assets.local' && name.startsWith('/movies/')) {
+                movieRequests.push(name);
+                if (corruptMovie && name==='/movies/movie_gk_9_4.swf') {
+                    const bytes=fs.readFileSync(path.join(repo,'flashswf',name));
+                    bytes[bytes.length-1]^=1;
+                    return route.fulfill({body:bytes,headers:{'Access-Control-Allow-Origin':'*'}});
+                }
+            }
             if (u.host==='cfn-assets.local' && /^\/(movies|_swf2es)\/[^/]+\.(swf|js|wasm|html)$/.test(name))
-                return route.fulfill({path:path.join(repo,'flashswf',name),headers:{'Access-Control-Allow-Origin':'*'}});
+                return route.fulfill({path:name.startsWith('/_swf2es/') ? path.join(browserHost.runtime,path.basename(name)) : path.join(repo,'flashswf',name),headers:{'Access-Control-Allow-Origin':'*'}});
             return route.abort();
         });
         await page.goto('https://overlay.local/');
@@ -91,7 +117,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
         let shadowOff;
         for (const [movie,total,shadow=false] of cases) {
             await page.waitForTimeout(280);
-            const stats=await page.evaluate(async({movie,total,shadow})=>{
+            const stats=await page.evaluate(async({movie,total,shadow,testTimeout})=>{
                 const buffer=new ArrayBuffer(1024*576*4), data=new Uint8Array(buffer);
                 const order=released+1, instance='test-'+movie+'-'+order, start=performance.now();
                 const result={movie,partial:0,clear:0,ink:0,count:0};
@@ -101,13 +127,21 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
                 hooks.stageMotion({instance,order,event:'play'});
                 hooks.stageMotion({instance,order,event:'play'});
                 for (let frame=1;frame<=total;frame++) {
-                    while (!packets.length && performance.now()-start<30000) await new Promise(resolve=>setTimeout(resolve,2));
+                    while (!packets.length && performance.now()-start<testTimeout) await new Promise(resolve=>setTimeout(resolve,2));
                     const m=packets.shift();
                     if (!m || m.instance!==instance || m.frame!==frame || m.event!==(frame===total?'ended':'frame'))
                         throw Error(movie+' at '+frame+': '+JSON.stringify(m));
                     if (document.activeElement.tagName!=='INPUT') throw Error('keyboard focus changed');
                     if (m.event==='ended') break;
                     if (frame===1) result.first=Math.round(performance.now()-start);
+                    // The real host controls the AVM1 clock. Withhold a tick, let
+                    // the next one through, and hold again after exactly one frame.
+                    if (movie==='movie_gk_15_5' && frame<=2) {
+                        hooks.stageMotion({instance,order,event:'tick',target:frame});
+                        hooks.stageMotion({instance:'stale',order,event:'tick',target:frame+1});
+                        await new Promise(resolve=>setTimeout(resolve,240));
+                        if (packets.length) throw Error('advanced without a fresh tick');
+                    }
                     result.count++;
                     // The two original Rock Park shots leave very different areas of HUD/dialogue exposed.
                     const alpha=(x,y)=>data[(y*1024+x)*4+3];
@@ -147,7 +181,7 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
                 hooks.stageMotion({instance,order,event:'stop'});
                 result.ms=Math.round(performance.now()-start);
                 return result;
-            },{movie,total,shadow});
+            },{movie,total,shadow,testTimeout});
             console.log(movie,shadow,stats.count,stats.first,stats.ms,stats.mixed,stats.signature?.join(','));
             if (movie==='movie_gk_11_4') {
                 if (!shadow) shadowOff=stats.signature;
@@ -163,6 +197,30 @@ const {chromium} = require(path.join(repo,'launcher/perf/node_modules/playwright
             assert.equal(await page.locator('iframe[inert]').count(),1); // next idle sandbox, no player
         }
         assert.equal(await page.evaluate(()=>released),cases.length+3);
+        // Exercise the actual sandbox even when a caller bypasses the Host's
+        // allowlist. A rejected clip cannot present a frame or complete a scene.
+        for (const [movie,reason] of [['FakeStageClear','request'],['movie_gk_9_4','digest']]) {
+            corruptMovie=reason==='digest';
+            const before=movieRequests.filter(name=>name==='/movies/'+movie+'.swf').length;
+            const order=await page.evaluate(movie=>{
+                const order=released+1, instance='denied-'+order;
+                hooks.sharedbufferreceived({additionalData:{type:'stageMotion',order,instance,movie,volume:40},
+                    getBuffer:()=>new ArrayBuffer(1024*576*4)});
+                hooks.stageMotion({instance,order,event:'play'});
+                return order;
+            },movie);
+            await page.waitForFunction(()=>packets.length>=2,null,{timeout:testTimeout});
+            assert.deepEqual(await page.evaluate(order=>{
+                const instance='denied-'+order;
+                hooks.stageMotion({instance,order,event:'stop'});
+                hooks.stageMotion({instance,order,event:'stop'});
+                return [released,packets.splice(0).map(m=>[m.instance,m.event,m.frame,m.error])];
+            },order),[order,[['denied-'+order,'bound',0,''],['denied-'+order,'failed',0,reason]]]);
+            assert.equal(movieRequests.filter(name=>name==='/movies/'+movie+'.swf').length-before,
+                corruptMovie ? 1 : 0, 'unexpected fetch or replay: '+movie);
+        }
+        assert.deepEqual(errors,[]);
+        console.log('PASS host hold/step, unlisted movie denied before fetch, corrupt movie denied before presentation');
         console.log('PASS AVM1 16 movies, shadow on/off, authored unloads, alpha, premultiplication, focus, stale cancellation and buffer release');
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

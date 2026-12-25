@@ -19,7 +19,8 @@ const prefs = ['cf7.wb.pref.npcshop.purchaseProtection','cf7.wb.pref.npcshop.sal
     'cf7.npcshop.guide.v1.inventory_full'];
 const items = [
     {name:'抗生素',value:5}, {name:'普通hp药剂',value:7}, {name:'普通mp药剂',value:8},
-    ...['砍刀','破旧的军刀'].flatMap(name => [1,1,3].map(level => ({name,value:{level,mods:[]}})))
+    ...['砍刀','破旧的军刀','十文字大剑','MP7'].flatMap(name =>
+        (name === 'MP7' ? [1,1,1,3] : [1,1,3]).map(level => ({name,value:{level,mods:[]}})))
 ];
 
 function parse(args) {
@@ -54,7 +55,7 @@ function cleanupSlot(slot) {
 
 function validateSeed(data) {
     const bag = Object.values(data.inventory?.['背包'] || {});
-    assert(Array.isArray(data['0']) && data.inventory && bag.length <= 41, 'seed needs nine free bag slots');
+    assert(Array.isArray(data['0']) && data.inventory && bag.length + items.length <= 50, 'seed needs ' + items.length + ' free bag slots');
     assert(!bag.some(s => items.some(x => x.name === s.name)), 'seed already contains a test item');
 }
 

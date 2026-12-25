@@ -383,6 +383,7 @@ namespace CF7Launcher.Guardian
         private readonly WebOverlayForm _web;
         private readonly NativeHudOverlay _hud;
         private readonly NativePanelBackdrop _backdrop;
+        internal Func<bool> SuppressFlashBackdrop;
         private readonly InputShieldForm _shield;
         private readonly HitNumberOverlay _hitNumber;
         private readonly INativeCursor _cursor;
@@ -2458,7 +2459,7 @@ namespace CF7Launcher.Guardian
         /// FlashSnapshot.Capture + ComposeBackdrop。失败/无 flashHwnd 时降级纯暗 dim 占位。
         /// 黑帧检测命中 → 提高 dim 强度兜底，避免玩家看到全黑无对比。
         /// </summary>
-        private Bitmap CaptureBackdrop(
+        internal Bitmap CaptureBackdrop(
             Rectangle anchor,
             bool captureSettingsPreview,
             out string settingsPreviewDataUrl,
@@ -2468,6 +2469,13 @@ namespace CF7Launcher.Guardian
             settingsPreviewDataUrl = null;
             settingsPreviewWidth = 0;
             settingsPreviewHeight = 0;
+            // The Flash client contains ungraded actor tags. Do not turn those pixels
+            // into either a persistent dim backdrop or a settings preview.
+            if (SuppressFlashBackdrop?.Invoke() == true)
+            {
+                LogManager.Log("event=panel_backdrop source=opaque reason=night_vision");
+                return ComposePlaceholderBackdrop(anchor);
+            }
             IntPtr flashHwnd = (_flashHwndProvider != null) ? _flashHwndProvider() : IntPtr.Zero;
             if (flashHwnd == IntPtr.Zero)
             {

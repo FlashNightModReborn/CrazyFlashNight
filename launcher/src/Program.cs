@@ -2283,7 +2283,11 @@ class Program
             shakeCatalog:worldShakeCatalog);
         if (r1 == null && harnessPolicy != null) worldCompositor.ConfigureArenaLogicProbe(harnessPolicy);
         worldCompositor.PresentationContextRetired = reason => commandRouter.CancelAllPanelNavigationIntents(reason);
-        if(panelHost!=null) panelHost.PanelChanged += (_, _) => worldCompositor.SynchronizePresentationOwnership();
+        if (panelHost != null) {
+            worldCompositor.PanelTakingOver = () => panelHost.HasPresentationHandoff || panelHost.IsPanelOpen;
+            panelHost.SuppressFlashBackdrop = () => worldCompositor.NightVisionSourceSensitive;
+            panelHost.PanelChanged += (_, _) => worldCompositor.SynchronizePresentationOwnership();
+        }
         windowManager.CaptureOwnsLayout = () => worldCompositor.OwnsFlashLayout;
         captureKeyboardReady = () => !worldCompositor.KeyboardBlockRequested;
         var physicalHook=form.GetPanelEscapeSource() as KeyboardHook;
@@ -2563,9 +2567,7 @@ class Program
             Interlocked.CompareExchange(ref weatherCapsGeneration,0,generation);
         worldCompositor.WeatherCapabilityChanged = available => {
             int generation=Volatile.Read(ref weatherCapsGeneration);
-            return generation>0 && socketServer.TrySendIfGen(
-                available ? "{\"task\":\"weather_caps\",\"native\":true}\0"
-                          : "{\"task\":\"weather_caps\",\"native\":false}\0",generation);
+            return generation>0 && socketServer.TrySendIfGen(worldCompositor.WeatherCapabilities(available),generation);
         };
 
         // LUT 实验室（dev 面板）：桥命令 lutlab.grabFrame/bakeXml 与 cf7-lutlab vhost 无条件注册
@@ -4682,6 +4684,10 @@ class Program
 
             harnessController.ObservePause = ObservePause;
             harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");
+            harnessController.GrabWorldFrame = (composite, buffer) => composite
+                ? worldCompositor.GrabCompositeFrameBgra(buffer)
+                : worldCompositor.GrabLatestFrameBgra(buffer);
+            harnessController.ObserveVisualState = worldCompositor.SnapshotVisualState;
             bookshelfTask.SetAutomationSlotAdmission(AgentHarnessPolicy.IsValidAgentSlot);
             commandRouter.EnableRegressionAutomation();
             panelHost.EnableHeadlessHarnessGeometryFallback();

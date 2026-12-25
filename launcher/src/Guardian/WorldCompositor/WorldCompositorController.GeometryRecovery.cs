@@ -28,6 +28,12 @@ internal sealed partial class WorldCompositorController
         presentedExtent=_presentedView?.Extent, capture=_capturePause?.Diagnostics()
     };
 
+    // An admitted open withdraws world presentation before the panel pump runs.
+    // Keep only the existing opaque recovery visual, never a live world or input grant.
+    internal Func<bool> PanelTakingOver;
+    internal bool NightVisionSourceSensitive => _appliedNightVision?.Enabled == true
+        || _lighting.NightVisionRequested || _frame?.NightVisionRequested == true;
+
     private bool SynchronizePresentationDemand()
     {
         bool demand=CanShow();
@@ -63,7 +69,10 @@ internal sealed partial class WorldCompositorController
             _pendingGeneration=0;
             _freshItemRequested=false;
             _wakeCommittedSource=false;
-            SetCaptureActive(false);
+            bool coverPanel = _active && _surface?.Visible == true && _compositionScene != null
+                && !_owner.IsDisposed && _owner.Visible && _owner.WindowState != FormWindowState.Minimized
+                && _anchor.Visible && PanelTakingOver?.Invoke() == true;
+            SetCaptureActive(false, coverPanel);
         } else if(_native!=null || CaptureInputBlocked) {
             BeginCaptureWait(PendingPresentationReason(),true);
         }
@@ -72,12 +81,22 @@ internal sealed partial class WorldCompositorController
             +" waitReason="+_waitReason+" scene="+(_frame?.Scene ?? 0));
     }
 
-    private void SetCaptureActive(bool active)
+    private void SetCaptureActive(bool active, bool coverPanel = false)
     {
         if(active==_active) return;
         if(!active) {
             _captureRepaint?.Cancel();
             lock(_weatherCameraLock) _worldShake.ResetCapture();
+            if (coverPanel) {
+                SetRecoveryCover(true, _surface.Bounds);
+                // The window remains visible, so OnVisibleChanged cannot do this for us.
+                _surface.CancelPointer("hidden");
+            }
+        } else if (_recoveryCover && NightVisionSourceSensitive && _frame?.Ready == true
+            && !_lighting.Pending && !_lighting.WaitingForCapture && _lighting.ReadyScene == _frame.Scene) {
+            // A helmet may have been equipped/removed while capture was stopped.
+            // Install its grade before the first fresh presentation can lift the cover.
+            ApplyWorldCamera();
         }
         _native?.Active(active);
         _active=active;
@@ -86,7 +105,7 @@ internal sealed partial class WorldCompositorController
         if(active) BeginCaptureWait(CaptureWaitReason.Initial,true);
         else {
             _revealedWorld=false;
-            _surface?.Hide();
+            if (!coverPanel || !_recoveryCover) _surface?.Hide();
             RefreshHudPresentations();
         }
     }
@@ -146,6 +165,7 @@ internal sealed partial class WorldCompositorController
         if(enabled==_recoveryCover && (!enabled || _coverSize==bounds.Size)) return;
         _compositionScene.Presentation(enabled,false,bounds.Width,bounds.Height);
         _recoveryCover=enabled;
+        LogManager.Log("event=world_recovery_cover visible=" + enabled + " transaction=" + _recovery.Revision);
         _coverSize=bounds.Size;
         if(enabled && !_surface.Visible && CanShow()) {
             _surface.Show();

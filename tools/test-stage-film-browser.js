@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const repo = path.resolve(__dirname, '..');
-const { chromium } = require(path.join(repo, 'launcher/perf/node_modules/playwright'));
+const browserHost = require('./stage-motion/browser-test-host.cjs');
 const root = path.join(repo,'launcher/web');
 const xml = fs.readFileSync(path.join(repo,'data/stages/基地房顶/军阀前线基地.xml'),'utf8');
 assert.match(xml, /<EventName>Pickup<\/EventName>\s*<Parameter>资料<\/Parameter>\s*<Animation>\s*(?:<!--[^>]*-->\s*)?<Film>frontline-record<\/Film>\s*<\/Animation>/);
@@ -26,14 +26,18 @@ var Icons={load:cb=>cb()};
     assert(movie.tags.some(t=>t.code===82)); // AVM2 DoABC
     assert.equal(movie.tags.filter(t=>t.code===19).length,674);
     assert(!movie.tags.some(t=>t.code===60 || t.code===61)); // no embedded video
-    const browser=await chromium.launch({headless:true, executablePath:path.join(process.env['ProgramFiles(x86)'],'Microsoft/Edge/Application/msedge.exe'),
-        args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+    const browser=await browserHost.launch();
     try {
         const page=await browser.newPage({viewport:{width:1024,height:576}});
         let fail=false;
         await page.addInitScript(()=>{
             const start=AudioBufferSourceNode.prototype.start;
             window.audioTrace=[];
+            window.gainTrace=[];
+            const descriptor=Object.getOwnPropertyDescriptor(AudioParam.prototype,'value');
+            Object.defineProperty(AudioParam.prototype,'value',{...descriptor,set(value) {
+                window.gainTrace.push(value);return descriptor.set.call(this,value);
+            }});
             AudioBufferSourceNode.prototype.start=function(...args) {
                 const data=this.buffer?.getChannelData(0);
                 let peak=0;
@@ -51,7 +55,7 @@ var Icons={load:cb=>cb()};
             if(u.host==='cfn-assets.local' && (name==='/movies/前线基地过场动画_AS3.swf' || /^\/_swf2es\/(runner\.(js|html)|codegen\.wasm)$/.test(name))) {
                 const headers={'Access-Control-Allow-Origin':'*'};
                 if(fail && name.endsWith('.swf')) return route.fulfill({status:404,headers});
-                return route.fulfill({path:path.join(repo,'flashswf',name),headers});
+                return route.fulfill({path:name.startsWith('/_swf2es/') ? path.join(browserHost.runtime,path.basename(name)) : path.join(repo,'flashswf',name),headers});
             }
             if(u.host!=='overlay.local')return route.abort();
             if(name==='/')return route.fulfill({contentType:'text/html',body:pageHtml});
@@ -60,6 +64,16 @@ var Icons={load:cb=>cb()};
             return route.fulfill({path:file});
         });
         await page.goto('https://overlay.local/');
+        // Keep a reference to the callback from the real first session. Deliver
+        // late packets after the actual iframe has been torn down and replaced.
+        await page.evaluate(()=>{
+            const create=StageSwf.create;
+            StageSwf.create=function(...args) {
+                window.firstReceive=args[3];
+                StageSwf.create=create;
+                return create(...args);
+            };
+        });
         const request=n=>page.evaluate(n=>handlers.panel_cmd({cmd:'open',panel:'stage-film',initData:{
             v:1,film:'frontline-record',panelInstanceId:'p'+n,presentationId:'film:'+n,sceneId:'ni.scene.1.1',keyCode:70,volume:31}}),n);
         const open=async n=>{
@@ -88,7 +102,13 @@ var Icons={load:cb=>cb()};
         await close(1);
         await open(2);
         await close(1,true);
-        await page.evaluate(()=>prevPlayer.dispatchEvent(new Event('load')));
+        await page.evaluate(()=>{
+            prevPlayer.dispatchEvent(new Event('load'));
+            firstReceive({event:'failed',error:'cancelled previous instance'});
+            firstReceive({event:'ended',frame:674});
+        });
+        assert.deepEqual(await reasons(1),['presented','skip']);
+        assert.deepEqual(await reasons(2),['presented']);
         assert.equal(await page.locator('iframe').count(),1);
         await page.evaluate(()=>handlers.panel_esc({reason:'escape'}));
         assert.deepEqual(await reasons(2),['presented','skip']);
@@ -111,6 +131,8 @@ var Icons={load:cb=>cb()};
         const sound=await child.evaluate(()=>audioTrace);
         console.log('AVM2 MP3',sound.slice(0,2));
         assert(sound.some(([state,duration,peak])=>state==='running' && duration>20 && peak>0.01));
+        const gains=await child.evaluate(()=>gainTrace);
+        assert(gains.filter(value=>Math.abs(value-0.31)<0.00001).length>=2,'master gain must reach both audio channels');
         const first=await page.screenshot();
         await page.waitForTimeout(1800);
         const second=await page.screenshot();
@@ -130,6 +152,7 @@ var Icons={load:cb=>cb()};
         assert.deepEqual(await reasons(8),['presented','failed']);
         await close(8,true);
         assert.equal(await page.evaluate(()=>Panels.getActive()),null);
+        assert.equal(await page.evaluate(()=>sent.some(m=>['commit','settle'].includes(m.cmd))),false);
         assert.deepEqual(errors,[]);
         console.log('PASS real AS3 SWF natural end, remap/repeat, ESC, click, stale callback, exact teardown, unavailable media, stalled clock, 3 viewports');
     } finally { await browser.close(); }

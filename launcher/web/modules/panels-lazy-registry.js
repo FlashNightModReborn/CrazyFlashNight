@@ -278,12 +278,6 @@
 
     Panels.registerLazy('stage-film', ['modules/stage-film.js'], noop);
 
-    // ── cutscene-test（动画测试 · beta，issue #7 bug2）──
-    // Ruffle 运行时（cfn-assets.local/_ruffle/，约 29MB）由 panel 内部首次播放时懒加载，不在 deps 里。
-    Panels.registerLazy('cutscene-test',
-        ['modules/cutscene-test.js'],
-        noop);
-
     // ── lut-lab（LUT 实验室 v2 · dev）──
     // cube 解析器 → WebGL2 渲染器（双集合双档）→ 桥封装 → 内置 fixture → 面板壳；
     // A|B 联动检视为面板内自写共享相机实现，不依赖 workbench-inspection-viewport。

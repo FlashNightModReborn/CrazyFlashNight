@@ -154,7 +154,6 @@ namespace CF7Launcher.Guardian.Hud
             Action("战备箱", "WAREHOUSE", true),
             Action("情报", "INTELLIGENCE"),
             Action("材料", "MATERIALS"),
-            Action("技能", "SKILLS"),
             Action("商城", "SHOP")
         };
 
@@ -255,18 +254,27 @@ namespace CF7Launcher.Guardian.Hud
                 PreparationNavigationCatalog.Project(
                     gameReady,
                     questProgress);
-            NotchToolbarAction[] actions =
-                new NotchToolbarAction[source.Length];
+            List<NotchToolbarAction> actions =
+                new List<NotchToolbarAction>(source.Length);
             for (int i = 0; i < source.Length; i++)
             {
-                actions[i] = new NotchToolbarAction(
+                // #573：技能已提升为右上常驻一级入口，刘海屏不再重复保留技能按钮；
+                // FrozenRoutes 仍保留 skills 项以维持整备目录与装备页跳转契约。
+                if (string.Equals(
+                        source[i].Route.CommandKey,
+                        "SKILLS",
+                        StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                actions.Add(new NotchToolbarAction(
                     source[i].Route.Label,
                     source[i].Route.CommandKey,
                     source[i].Visible,
                     source[i].Enabled,
-                    source[i].Reason);
+                    source[i].Reason));
             }
-            return actions;
+            return actions.ToArray();
         }
 
         private static NotchToolbarAction Action(

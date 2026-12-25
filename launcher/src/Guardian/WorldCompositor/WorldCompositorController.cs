@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using CF7Launcher.Guardian.InputOwnership;
+using Newtonsoft.Json.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -30,6 +31,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private long _appliedNightVisionScene;
         private double[] _lastNightMatrix;
         private double _lastNightShadowLift = double.NaN;
+        private double[] _lastNightPhosphor;
         private string _lutOwner;
         private readonly WorldPresentationCatalog _presentationCatalog;
         private readonly BulletVisualCatalog _bulletCatalog;
@@ -377,6 +379,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             {
                 if (!_bulletCapabilityAdvertised || !_bulletStylesReady || _native == null) return;
                 StageMapLocked(frame,cameraX,cameraY,cameraScale);
+                StageUnitMaskLocked(frame);
                 try {
                     _native.BulletFrame(frame,cameraX,cameraY,cameraScale);
                     if (frame.NativeOwned && frame.InstanceCount > 0) {
@@ -540,20 +543,59 @@ namespace CF7Launcher.Guardian.WorldCompositor
             internal readonly int Code, Width, Height;
         }
         internal double LightingGamma => _preset.Gamma;
-        // dev-only LUT 实验室抓帧桥：返回最近捕获帧（未调色 BGRA）。_native 生命周期归 UI 线程，
-        // 跨线程调用经 owner.Invoke 排队；合成器未运行/导出缺失/无有效帧时透传原生错误码。
+        // dev-only 抓帧桥：返回最近捕获源帧（composite=false，未调色 BGRA）或完整最终合成帧
+        // （composite=true，SwapChain Present 前的 BGRA，含光照/夜视/灯光/天气/HUD）。
+        // _native 生命周期归 UI 线程，跨线程调用经 owner.Invoke 排队；无有效视口或帧时透传原生码。
         internal LutLabGrabResult GrabLatestFrameBgra(byte[] buffer)
+            => GrabFrameBgra(buffer, composite: false);
+
+        internal LutLabGrabResult GrabCompositeFrameBgra(byte[] buffer)
+            => GrabFrameBgra(buffer, composite: true);
+
+        private LutLabGrabResult GrabFrameBgra(byte[] buffer, bool composite)
         {
             if (_owner.IsDisposed) return new LutLabGrabResult(NativeCompositorSession.GrabNoFrame,0,0);
             if (_owner.InvokeRequired)
-                return (LutLabGrabResult)_owner.Invoke(new Func<LutLabGrabResult>(() => GrabLatestFrameBgra(buffer)));
+                return (LutLabGrabResult)_owner.Invoke(new Func<LutLabGrabResult>(() => GrabFrameBgra(buffer, composite)));
             var session=_native;
             if (_disposed || session==null) return new LutLabGrabResult(NativeCompositorSession.GrabNoFrame,0,0);
             // 缺陷 X（2026-09-24）：合成器未呈现（含面板遮挡挂起）或世界视口裁剪尚未建立时，
             // 原生侧 crop 为空会退化为整窗回读（含标题栏）。仅世界视口已建立才允许抓帧。
             if (!CanGrabWorldViewport(_active,_crop)) return new LutLabGrabResult(NativeCompositorSession.GrabNoWorldViewport,0,0);
             int width,height;
-            return new LutLabGrabResult(session.GrabLatestFrame(buffer,out width,out height),width,height);
+            int code = composite
+                ? session.GrabCompositeFrame(buffer,out width,out height)
+                : session.GrabLatestFrame(buffer,out width,out height);
+            return new LutLabGrabResult(code,width,height);
+        }
+
+        internal JObject SnapshotVisualState()
+        {
+            if (_owner.IsDisposed) return new JObject { ["active"] = false, ["disposed"] = true };
+            if (_owner.InvokeRequired)
+                return (JObject)_owner.Invoke(new Func<JObject>(SnapshotVisualState));
+            if (_disposed) return new JObject { ["active"] = false, ["disposed"] = true };
+            double now = NowMs();
+            var night = _appliedNightVision;
+            return new JObject
+            {
+                ["active"] = _active,
+                ["canGrab"] = CanGrabWorldViewport(_active, _crop),
+                ["cropWidth"] = _crop.Width,
+                ["cropHeight"] = _crop.Height,
+                ["lightingMode"] = _lighting.CurrentMode ?? "",
+                ["lightingLevel"] = _lighting.HasValidState ? (JToken)_lighting.SampleLight(now) : JValue.CreateNull(),
+                ["lightingPending"] = _lighting.Pending,
+                ["waitingForCapture"] = _lighting.WaitingForCapture,
+                ["scene"] = _frame?.Scene ?? 0,
+                ["sceneReady"] = _frame?.Ready == true,
+                ["nightVisionRequested"] = _lighting.NightVisionRequested,
+                ["nightVisionActive"] = night?.Enabled == true,
+                ["nightVisionProfile"] = night?.Name ?? "",
+                ["nightVisionTitle"] = night?.Title ?? "",
+                ["lutActive"] = _lutActive,
+                ["lutOwner"] = _lutOwner ?? ""
+            };
         }
         internal static bool CanGrabWorldViewport(bool active, System.Drawing.Rectangle crop)
         {
@@ -815,7 +857,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     LogManager.Log("event=world_compositor_identity S=0x"+_owner.Handle.ToString("X")+" P=0x"+_surface.Handle.ToString("X")
                         +" F=0x"+_flash.ToString("X")+" hostPid="+Environment.ProcessId+" inputSession="+_pointerBridge.SessionIdentity);
                     _crop=Rectangle.Empty; _lastClientOffset=Point.Empty; _lastFullClientSize=Size.Empty; _lastCaptureSize=Size.Empty; _lastAnchorClientSize=_anchor.ClientSize; _geometryChangedAtMs=double.NaN; _startedMs=NowMs(); _lastSettings=null; _active=true; _appliedSharpness=float.NaN;
-                    _lastLut=null; _lutActive=false; _lutOwner=null; _lastNightMatrix=null; _lastNightShadowLift=double.NaN; _appliedNightVision=null;
+                    _lastLut=null; _lutActive=false; _lutOwner=null; _lastNightMatrix=null; _lastNightShadowLift=double.NaN; _lastNightPhosphor=null; _appliedNightVision=null;
+                    ResetUnitSeparation();
                     _appliedWeatherType=-1;
                     _appliedWeatherStyleType=-1;
                     _appliedAtmospherePreset=-1;
@@ -979,36 +1022,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     if(ApplySceneLightsLocked() && _native!=null)
                         _worldLightSubmissions.Submit(_worldLights.Compose(_weatherCameraX,_weatherCameraY,_weatherCameraScale),_weatherCameraX,_weatherCameraY,_weatherCameraScale,false);
                 }
-                double cameraNow=NowMs();
-                var night=ResolveNightVision(_nightVisionProfiles,_lighting.CurrentMode,_lighting.NightVisionRequested,
-                    _frame?.Ready==true && !_lighting.Pending && !_lighting.WaitingForCapture && _lighting.ReadyScene==_frame.Scene);
-                long visionScene=_frame?.Scene??0;
-                var matrix=_lighting.Sample(cameraNow);
-                var settings=_preset.ShaderSettings(matrix);
-                byte[] upload=null;
-                bool useLut=night.Enabled || _preset.UsesLut(_lighting.CurrentMode);
-                string owner=night.Enabled?"night":useLut?"ambient":null;
-                double lutLight=useLut && !night.Enabled?WorldLutSet.ClampLight(_lighting.SampleLight(cameraNow)):0;
-                double shadowLift=night.Enabled && _lighting.SampleLight(cameraNow)!=7?night.ShadowLift:0;
-                if(night.Enabled) {
-                    if(_lutOwner!=owner || NightLutChanged(matrix,shadowLift,_lastNightMatrix,_lastNightShadowLift))
-                        upload=WorldLutBaker.BakeMatrix(matrix,_preset.Gamma,shadowLift);
-                } else if(useLut) {
-                    if(_lutOwner!=owner || _lastLut==null || Math.Abs(lutLight-_lastLutLight)>1e-6)
-                        upload=_preset.LutSet.BlendLevel(lutLight);
-                }
-                bool profileChanged=!ReferenceEquals(night,_appliedNightVision) || _appliedNightVisionScene!=visionScene;
-                bool cameraChanged=profileChanged || upload!=null || useLut!=_lutActive || _lastSettings==null;
-                for(int i=0;!cameraChanged && i<settings.Length;i++)
-                    if(Math.Abs(settings[i]-_lastSettings[i])>1e-6f)cameraChanged=true;
-                if(cameraChanged) {
-                    _native.NightVision(night,visionScene,settings,useLut,upload);
-                    _appliedNightVision=night;_appliedNightVisionScene=visionScene;_lastSettings=settings;
-                    _lutOwner=owner;_lutActive=useLut;
-                    if(night.Enabled){_lastNightMatrix=matrix;_lastNightShadowLift=shadowLift;}
-                    else if(useLut){if(upload!=null)_lastLut=upload;_lastLutLight=lutLight;}
-                    if(profileChanged)LogManager.Log("event=night_vision_profile mode="+night.Name+" title="+night.Title+" active="+night.Enabled+" scene="+visionScene);
-                }
+                ApplyWorldCamera();
                 // Read can still report the pre-paint capture while Synchronize
                 // releases our held viewport. Keep the submitted target during
                 // that wait; clearing weather here would invalidate the fence.
@@ -1087,6 +1101,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 if (NowMs()-_lastLogMs>1000) {
                     _lastLogMs=NowMs();
                     LogHudCosts(stats);
+                    LogUnitMaskDiagnostics();
                     var bulletSync=_native.ReadBulletSync();
                     if(bulletSync.SubmittedVersion!=0) {
                         double bulletAge=bulletSync.PresentedVersion==0 ? -1
@@ -1257,6 +1272,45 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     }
                 }
         }
+        // Also used before resuming a covered world after a panel equipment change.
+        private void ApplyWorldCamera()
+        {
+            double cameraNow=NowMs();
+            var night=ResolveNightVision(_nightVisionProfiles,_lighting.CurrentMode,_lighting.NightVisionRequested,
+                _frame?.Ready==true && !_lighting.Pending && !_lighting.WaitingForCapture && _lighting.ReadyScene==_frame.Scene);
+            long visionScene=_frame?.Scene??0;
+            var matrix=_lighting.Sample(cameraNow);
+            var settings=_preset.ShaderSettings(matrix);
+            byte[] upload=null;
+            bool useLut=night.Enabled || _preset.UsesLut(_lighting.CurrentMode);
+            string owner=night.Enabled?"night":useLut?"ambient":null;
+            double lutLight=useLut && !night.Enabled?WorldLutSet.ClampLight(_lighting.SampleLight(cameraNow)):0;
+            double shadowLift=night.Enabled && _lighting.SampleLight(cameraNow)!=7?night.ShadowLift:0;
+            double[] phosphor=night.Enabled && _lighting.SampleLight(cameraNow)!=7?night.Phosphor:null;
+            if(night.Enabled) {
+                // Profiles with equal matrices may still differ in their phosphor ramp.
+                if(_lutOwner!=owner || !ReferenceEquals(night,_appliedNightVision) || !ReferenceEquals(phosphor,_lastNightPhosphor)
+                        || NightLutChanged(matrix,shadowLift,_lastNightMatrix,_lastNightShadowLift))
+                    upload=WorldLutBaker.BakeMatrix(matrix,_preset.Gamma,shadowLift,phosphor);
+            } else if(useLut) {
+                if(_lutOwner!=owner || _lastLut==null || Math.Abs(lutLight-_lastLutLight)>1e-6)
+                    upload=_preset.LutSet.BlendLevel(lutLight);
+            }
+            bool profileChanged=!ReferenceEquals(night,_appliedNightVision) || _appliedNightVisionScene!=visionScene;
+            bool cameraChanged=profileChanged || upload!=null || useLut!=_lutActive || _lastSettings==null;
+            for(int i=0;!cameraChanged && i<settings.Length;i++)
+                if(Math.Abs(settings[i]-_lastSettings[i])>1e-6f)cameraChanged=true;
+            if(cameraChanged) {
+                _native.NightVision(night,visionScene,settings,useLut,upload);
+                _appliedNightVision=night;_appliedNightVisionScene=visionScene;_lastSettings=settings;
+                _lutOwner=owner;_lutActive=useLut;
+                if(night.Enabled){_lastNightMatrix=matrix;_lastNightShadowLift=shadowLift;_lastNightPhosphor=phosphor;}
+                else if(useLut){if(upload!=null)_lastLut=upload;_lastLutLight=lutLight;}
+                if(profileChanged)LogManager.Log("event=night_vision_profile mode="+night.Name+" title="+night.Title+" active="+night.Enabled+" scene="+visionScene);
+                if(profileChanged)ApplyNightVisionUnits(night,visionScene);
+            }
+        }
+
         private bool CanShow() => !_owner.IsDisposed && _owner.Visible && _owner.WindowState!=FormWindowState.Minimized && _anchor.Visible && _canPresent();
         private bool Synchronize(NativeCompositorSession.CaptureStatus status)
         {

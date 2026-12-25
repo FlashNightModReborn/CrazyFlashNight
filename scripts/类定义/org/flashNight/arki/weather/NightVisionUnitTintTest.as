@@ -52,6 +52,22 @@ class org.flashNight.arki.weather.NightVisionUnitTintTest {
         check(NightVisionUnitTint.makeMatrix({UnitStrength:.5,UnitRed:-1,UnitGreen:1,UnitBlue:1})==null,"bad tint rejected");
         var m:Array=NightVisionUnitTint.makeMatrix(p);
         check(m.length==20 && m[18]===1 && m[19]===0,"alpha stays identity");
+        var caps=org.flashNight.arki.render.WeatherParticleRenderer;
+        var previousNative:Boolean=caps.hasNativeHost(),previousMask:Boolean=caps.supportsUnitMask();
+        caps.setNativeEnabled(true);
+        check(!NightVisionUnitTint.isTagged({Phosphor:"ramp",UnitSeparation:.2}),"legacy weather caps do not enable chroma tags");
+        caps.setHostCapabilities(true,1);
+        // Chroma tag: only monochrome (Phosphor) profiles with separation; Rec.709 luminance unchanged.
+        check(!NightVisionUnitTint.isTagged({UnitSeparation:.2}) && !NightVisionUnitTint.isTagged({Phosphor:"0:0,0,0;1:9,9,9"})
+            && NightVisionUnitTint.isTagged({Phosphor:"0:0,0,0;1:9,9,9",UnitSeparation:.2}),"tag needs phosphor and separation");
+        var tagOnly:Array=NightVisionUnitTint.makeMatrix({UnitStrength:0,UnitRed:.5,UnitGreen:1,UnitBlue:.5,Phosphor:"0:0,0,0;1:9,9,9",UnitSeparation:.2});
+        var tagLuma:Number=.2126*tagOnly[4]+.7152*tagOnly[9]+.0722*tagOnly[14];
+        check(tagOnly.length==20 && tagOnly[0]==1 && tagOnly[6]==1 && tagOnly[12]==1 && tagOnly[4]>30 && tagOnly[9]<0
+            && Math.abs(tagLuma)<.001,"tag-only layer keeps colour and luminance");
+        var hotTag:Array=NightVisionUnitTint.makeMatrix({UnitStrength:.75,UnitRed:1,UnitGreen:1,UnitBlue:1,UnitStyle:"whitehot",Phosphor:"0:0,0,0;1:9,9,9",UnitSeparation:.45});
+        var whiteR:Number=hotTag[0]*255+hotTag[1]*255+hotTag[2]*255+hotTag[4];
+        check(whiteR<=255.01 && hotTag[9]<hotTag[4],"tagged white-hot keeps R/B headroom");
+        caps.setHostCapabilities(previousNative,previousMask ? 1 : 0);
         var world:MovieClip=_root.createEmptyMovieClip("nightTintTestWorld",76548);
         var a:MovieClip=unit(world,"a",1);
         a.man.filters=[new GlowFilter(0x3366FF,.5,2,2,1)];
@@ -177,6 +193,13 @@ class org.flashNight.arki.weather.NightVisionUnitTintTest {
         pixels=new BitmapData(64,64,true,0);pixels.draw(c.man);
         check(((pixels.getPixel(10,10)>>16)&255)>220,"white-hot production fill makes black clothing bright");pixels.dispose();
         check(weather.getWeatherType()=="none" && weather.getWeatherIntensity()==0,"night assist leaves weather selection unchanged");
+        red.Phosphor="ramp";red.UnitSeparation=.45;
+        weather.setHostCapabilities(true,1);NightVisionUnitTint.tick();
+        var tagMatrix:Array=c.man.filters[0].matrix;
+        check(tagMatrix[4]>tagMatrix[9],"negotiating U1 rebuilds same profile with tag");
+        weather.setNativeEnabled(true);NightVisionUnitTint.tick();
+        var cleanMatrix:Array=c.man.filters[0].matrix;
+        check(c.man.filters.length==1 && cleanMatrix[4]==cleanMatrix[9],"legacy reconnect drops cached tag but preserves white-hot tint");
         manager.register({视觉情况:"fusion",最小启动亮度:0,最大启动亮度:4});manager.validate(0,c);
         NightVisionUnitTint.tick();
         check(c.man.filters.length==2 && c.man.filters[0] instanceof ColorMatrixFilter && c.man.filters[1] instanceof GlowFilter,"production fusion tick owns fill and silhouette");
@@ -192,7 +215,7 @@ class org.flashNight.arki.weather.NightVisionUnitTintTest {
         _root.server.isSocketConnected=false;NightVisionUnitTint.tick();
         check(c.man.filters.length==0 && b.man.filters.length==0,"production disconnect cleans hero and roster");
         manager.register(priorCfg);rosterClass.getCachedAll=oldRoster;
-        weather.setWeather(oldWeather,oldIntensity);weather.setNativeEnabled(oldNative);
+        weather.setWeather(oldWeather,oldIntensity);weather.setHostCapabilities(oldNative,previousMask ? 1 : 0);
         _root.gameworld=oldWorld;_root.控制目标=oldTarget;_root.server=oldServer;_root.色彩引擎=oldColor;
         delete _root.__nightTintTestRoster;delete _root.__nightTintRosterCalls;
         NightVisionUnitTint.clear();

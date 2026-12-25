@@ -1026,8 +1026,32 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var compactBadgesSeparated=compactOwnedQtyRect&&compactOwnedValueRect&&(compactOwnedQtyRect.bottom<=compactOwnedValueRect.top||compactOwnedQtyRect.left>=compactOwnedValueRect.right);
   var compactOwnedDebug={cardHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack).height,iconHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height,qty:compactOwnedQtyRect&&{top:compactOwnedQtyRect.top,bottom:compactOwnedQtyRect.bottom,left:compactOwnedQtyRect.left,right:compactOwnedQtyRect.right},value:compactOwnedValueRect&&{top:compactOwnedValueRect.top,bottom:compactOwnedValueRect.bottom,left:compactOwnedValueRect.left,right:compactOwnedValueRect.right},separated:compactBadgesSeparated};
   ok('compact owned card keeps full icon target with quantity badge and top-right X',compactSelectedOwnedStack&&compactSelectedOwnedStack.classList.contains('item-card-selected')&&parseFloat(getComputedStyle(compactSelectedOwnedStack).height)>=40&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height==='34px'&&compactOwnedQty&&!compactOwnedQty.hidden&&compactOwnedRemove&&!compactOwnedRemove.hidden&&getComputedStyle(compactOwnedRemove).opacity==='1'&&compactOwnedMarkerStyle&&compactOwnedMarkerStyle.display==='none'&&compactBadgesSeparated,JSON.stringify(compactOwnedDebug));
+  var scopeBtn=document.querySelector('[data-live-sale-scope]');
+  ok('a stack never exposes equipment sale scope',scopeBtn&&scopeBtn.hidden);
   compactSelectedOwnedStack.querySelector('.npcshop-intent-remove').click();
+  var protectedTile=document.querySelector('.npcshop-bag-view [data-physical-slot="2"].inventory-slot-card');
+  protectedTile.click();
+  ok('enhanced equipment has neither a card shortcut nor a footer scope switch',
+    !protectedTile.querySelector('.npcshop-same-name-btn')&&scopeBtn.hidden);
+  protectedTile.querySelector('.npcshop-intent-remove').click();
+  var plainTile=document.querySelector('.npcshop-bag-view [data-physical-slot="1"].inventory-slot-card');
+  var scopeStart=__sent.length;
+  plainTile.click();
+  ok('compact selection exposes the footer action while the four-character card shortcut stays hidden',
+    !scopeBtn.hidden&&scopeBtn.textContent==='同名全售'&&scopeBtn.offsetWidth>0
+      &&plainTile.querySelector('.npcshop-same-name-btn').offsetWidth===0);
+  scopeBtn.click();
+  var bulkSummary=document.querySelector('[data-live-trade-summary]').textContent;
+  ok('compact bulk counts groups before quoting and keeps the selected seed',
+    NpcShop.debugState().focusedIntent.key==='bag:1'&&scopeBtn.textContent==='只售此格'
+      &&bulkSummary.includes('同名全售 1 组')&&!bulkSummary.includes('件'));
   npcFullDensityOption.click();
+  scopeBtn.click();
+  ok('switching back in full mode retains the same slot and performs no trade',
+    plainTile.classList.contains('selected')&&scopeBtn.textContent==='同名全售'
+      &&document.querySelector('[data-live-qty-fixed]').textContent==='×1'
+      &&!__sent.slice(scopeStart).some(function(m){return /^trade/.test(m.cmd)}));
+  plainTile.querySelector('.npcshop-intent-remove').click();
   ok('full mode restores grid density',!document.querySelector('.npcshop-catalog-grid').classList.contains('item-grid-compact')&&!document.querySelector('.npcshop-owned-grid').classList.contains('item-grid-compact')&&npcFullDensityOption.getAttribute('aria-pressed')==='true');
   var catalogSections=Array.prototype.map.call(document.querySelectorAll('.npcshop-catalog-grid [data-workbench-section]'),function(node){return node.getAttribute('data-workbench-section')});
   ok('catalog renders all categories in one view separated by divider headers in canonical order',
@@ -1291,6 +1315,9 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   await wait(110);await wait();
   var fullBagRebind=__sent.filter(function(m){return m.domain==='inventory'&&m.cmd==='snapshot'&&m.payload.requests&&m.payload.requests.length===1&&m.payload.requests[0].containerId==='背包'&&m.payload.requests[0].filterKey==='all'}).pop();
   ok('returning from organizer uses a full bag snapshot and preserves sales',fullBagRebind&&NpcShop.debugState().saleCount===1&&!NpcShop.debugState().organizingSpace);
+
+  ok('organizer rebinding preserves the group but never offers another slot as the original',
+    !scopeBtn.hidden&&scopeBtn.textContent==='取消全售'&&scopeBtn.title.includes('原选格已变化'));
 
   // Direct trade commit with in-flight lock + 3-batch physical read post-trade.
   var postCommitInventoryStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;

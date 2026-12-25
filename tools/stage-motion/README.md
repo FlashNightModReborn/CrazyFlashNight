@@ -24,7 +24,7 @@ AVM1 待机时先初始化独立画布，验证三份固定资源，并在画面
 
 AS2 负责暂停、对白优先、改键、按键边沿、换场和退场。stage-motion 协议 v2 用场景和播放编号绑定 open、hint 与 cancel。对白活动时撤掉跳过提示并拒绝 AVP 点击。AVP 按钮按原 DefineButton2 的命中区映射，按下与点击必须属于同一次播放。宿主不直接释放暂停。Host 总时限为片长加 5 秒，另有 3.5 秒停滞保护。AS2 接纳前等待 3.5 秒，接纳后按片长加 6.5 秒兜底。首帧前不可用可尝试原壳，已显示后中断不能重播。教学提示不能因取消、超时、换片、换场或重复通知而多发。
 
-电子战接入设备间第四图的 FakeStageClear 操作波次和角色等游戏状态，继续走原 Flash 入口。章节、未登记文件和别名路径同样不进入 stage-motion。刘海屏旧“动画测试”使用独立的 Ruffle 测试页，不能用来验证游戏里的合成与输入。
+电子战接入设备间第四图的 FakeStageClear 操作波次和角色等游戏状态，继续走原 Flash 入口。章节、未登记文件和别名路径同样不进入 stage-motion。“其他 → 工具 → 动画测试”已退役。书架原版仍使用 Ruffle。旧测试列表中的影片不随入口删除。
 
 资料单独使用现有 stage-film 面板。真实文件直接来自 Animate 2024 的 AS3 时间轴和嵌入式流音轨。播放器读取根时间轴到达第 674 帧且已停止才自然结束。按互动键、Enter、Esc 或点击按钮可以跳过。子页解码、自动播放或心跳失败会释放面板。没有视频元素或 MP4 回退。
 
@@ -51,6 +51,6 @@ powershell.exe -ExecutionPolicy Bypass -File scripts/run-cutscene-tests.ps1 -Tim
 powershell.exe -ExecutionPolicy Bypass -File launcher/tests/run_tests.ps1 -Filter "FullyQualifiedName~StageMotion|FullyQualifiedName~StageFilm|FullyQualifiedName~NativeHud"
 ```
 
-浏览器回归需要 launcher/perf 的 Playwright 和本机 Edge。故意请求一次缺失的 SWF 验证失败清理。Host 日志中 received 表示收到的帧数，paints 是绘制次数，均不等同于显示器实际呈现。webFocusFrames 仅统计收到帧时的 WebView 焦点状态。
+浏览器回归需要 launcher/perf 的 Playwright 和本机 Edge。AS2 测试核对 18 个关卡入口、16 部登记影片和独立的 FakeStageClear 路径，逐帧检查透明度、暂停单步和缓冲释放。AS3 测试核对资料影片、自然结束、按键、强关、迟到回调及音轨增益。两套测试使用正式播放器和模拟的宿主桥，不依赖工具菜单。故意请求一次缺失的 SWF 验证失败清理。Host 日志中 received 表示收到的帧数，paints 是绘制次数，均不等同于显示器实际呈现。webFocusFrames 仅统计收到帧时的 WebView 焦点状态。
 
 隔离测试可在已绑定的 cf7_agent_ 槽位使用 world.act，指定 act 为 preview_cutscene，expectedSlot 为完全匹配的当前槽名，target 限上述 16 个登记名（不含目录及后缀），或 general、rock、glitch、glitch_live。前三个别名分别对应将军、摇滚和暂停故障，最后一个复现不暂停调用。走同一个加载入口，不代替关卡事件。暂停、对白、面板状态、退场后移动和真键盘失焦恢复应分别验收。

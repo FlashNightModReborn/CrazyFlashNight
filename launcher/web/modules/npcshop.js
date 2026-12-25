@@ -132,7 +132,7 @@ var NpcShop = (function() {
         _liveTradeBar = new NpcShopSecondaryPages.LiveTradeBar({
             document:document, host:root,
             onClear:clearAllIntents, onDirectTrade:quickDirectTrade,
-            onToggleProtection:toggleTradeProtection,
+            onToggleProtection:toggleTradeProtection, onToggleSaleScope:toggleSaleScope,
             onSetQuantity:function(kind, id, qty) { setIntentQuantity(kind, id, qty, 'live'); }
         });
         switchRightView(_activeRight); refreshControls();
@@ -329,6 +329,18 @@ var NpcShop = (function() {
         _purchaseIntents = {}; _saleIntents = {}; _focusedIntent = null; _draftRevision++;
         syncAllIntentCards(); refreshControls(); cue('back');
     }
+    function toggleSaleScope(key) {
+        if (_materialNavigation.isReturning() || _busy || _previewBusy || _owner.needsReconcile
+                || inventoryWriteUnavailable() || _shell.hasModal()) return;
+        var line = _saleIntents[key];
+        if (!NpcShopRuntime.canChangeSaleScope(line)) return;
+        if (line.scope === 'slot') { applyBulkSale(line); return; }
+        if (line.originLost) { removeIntentOnMain('sale', key); return; }
+        if (!NpcShopRuntime.selectSingleSale(line)) return;
+        _draftRevision++;
+        syncAllIntentCards(); refreshControls(); cue('activate');
+    }
+
     function quickBulkSale(slot) { applyBulkSale(slot); }
     function applyBulkSale(slot) {
         var sales = _saleIntents;
@@ -369,7 +381,7 @@ var NpcShop = (function() {
         var identity = saleIdentity(viewId, slot);
         if (_saleIntents[identity]) { selectCard(event, 'sale', identity); return; }
         if (viewId === 'bag' && NpcShopRuntime.includedInBulkSale(_saleIntents, slot)) {
-            toast('此格已包含在同名全售中。要逐格选择，请先关闭全售。'); return;
+            toast('此格已包含在同名全售中。请先选中标有“全售”的装备，在底栏切换或取消。'); return;
         }
         if (!NpcShopRuntime.canAddIntent(_saleIntents, identity, NpcShopRuntime.MAX_SALE_INTENTS)) {
             toast('本单最多出售 ' + NpcShopRuntime.MAX_SALE_INTENTS + ' 组，请先移除一组。', 'warning'); return;

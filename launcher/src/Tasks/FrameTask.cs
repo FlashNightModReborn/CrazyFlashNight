@@ -321,11 +321,12 @@ namespace CF7Launcher.Tasks
         /// <summary>
         /// 快车道入口：由 XmlSocketServer 前缀检测直接调用，跳过 JObject 构造。
         /// 格式为 F{cam}\x01{hn}[\x02{fps}][\x04{inputPayload}][\x05{bulletVisual}]
-        /// [\x06{combatFx}][\x07{rayVisual}][\x08{chainVisual}]。
+        /// [\x06{combatFx}][\x07{rayVisual}][\x08{chainVisual}][\x09{sceneLight}][\x0B{unitMask}]。
         /// </summary>
         public void HandleRaw(string cam, string hn, string fps, string inputPayload,
             string bulletVisualPayload = null, int connectionGeneration = 0,string combatFxPayload=null,
-            string rayVisualPayload=null,string chainVisualPayload=null,string sceneLightPayload=null, bool workerAdmissionChecked=false)
+            string rayVisualPayload=null,string chainVisualPayload=null,string sceneLightPayload=null, bool workerAdmissionChecked=false,
+            string unitMaskPayload=null)
         {
             Issue205Probe.Current?.Hit(Issue205Counter.ConsumerEnter);
             if (_stopped) { Issue205Probe.Current?.Hit(Issue205Counter.ConsumerStopped); return; }
@@ -356,9 +357,13 @@ namespace CF7Launcher.Tasks
                         else LogManager.Log("event=scene_light_state_ignored reason=invalid_frame");
                     }
                     if(combatFxPayload!=null) ObserveCombatFx(combatFxPayload,connectionGeneration,weatherCamera);
-                    ObserveProjectileVisuals(rayVisualPayload,chainVisualPayload,connectionGeneration,weatherCamera);
-                    if (bulletVisualPayload != null && _bulletVisualShadow != null)
-                        ObserveOrdinaryBulletVisuals(bulletVisualPayload, connectionGeneration, weatherCamera);
+                    // Consumed only by this packet's F5 dispatch; never carried to a later frame.
+                    lock(_projectileLock) _packetUnitMask=unitMaskPayload;
+                    try {
+                        ObserveProjectileVisuals(rayVisualPayload,chainVisualPayload,connectionGeneration,weatherCamera);
+                        if (bulletVisualPayload != null && _bulletVisualShadow != null)
+                            ObserveOrdinaryBulletVisuals(bulletVisualPayload, connectionGeneration, weatherCamera);
+                    } finally { lock(_projectileLock) _packetUnitMask=null; }
                 } finally { VisualFrameCompleted?.Invoke(); }
                 Issue205Probe.Current?.Hit(Issue205Counter.ConsumerVisualDone);
 

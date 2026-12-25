@@ -56,6 +56,86 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Theory]
+        [InlineData("denied")]
+        [InlineData("throw")]
+        [InlineData("unavailable")]
+        public void DeniedBookRunDeletionPreservesRecoveryFilesUntilRetry(string mode)
+        {
+            const string run = "bookrun_0123456789abcdef01234567";
+            JObject parent = BuildValidMydata(), child = BuildValidMydata();
+            parent["ext"] = new JObject { ["bookshelf"] = new JObject { ["lastRun"] = run, ["active"] = null } };
+            child["ext"] = new JObject { ["bookRun"] = new JObject {
+                ["slot"] = run, ["originSlot"] = "origin", ["outcome"] = "victory" } };
+            string dir = Path.Combine(_projectRoot, "saves");
+            string origin = Path.Combine(dir, "origin.json"), shadow = Path.Combine(dir, run + ".json");
+            string backup = shadow + ".previous-" + new string('a', 32), temp = shadow + ".tmp-" + new string('b', 32);
+            string maps = Directory.CreateDirectory(Path.Combine(dir, "book-checkpoints", run)).FullName;
+            string checkpoint = Path.Combine(maps, "A07.ckpt"), foreign = Path.Combine(maps, "keep.txt");
+            File.WriteAllText(origin, parent.ToString());
+            File.WriteAllText(shadow, child.ToString());
+            File.WriteAllText(backup, "backup"); File.WriteAllText(temp, "temp");
+            File.WriteAllText(checkpoint, "first copy"); File.WriteAllText(foreign, "unrelated");
+            var gate = new CF7Launcher.Save.SettingsRecoveryGate(null, null, _projectRoot, "test.swf", "unavailable");
+            int calls = 0;
+            _archive.SettingsWriteAdmission = slot => {
+                if (slot != run) return true;
+                calls++;
+                if (mode == "throw") throw new IOException("unavailable");
+                return mode == "unavailable" && gate.MayWrite(slot);
+            };
+            bool retired = _archive.TryRetireSettledBookRun("origin");
+            Assert.Equal((false, false, true, true, true, true),
+                (retired, _archive.IsTombstoned(run), File.Exists(shadow), File.Exists(backup),
+                    File.Exists(temp), File.Exists(checkpoint)));
+            Assert.True(calls > 0);
+            Assert.False(_archive.IsTombstoned(run));
+            Assert.Equal(child.ToString(), File.ReadAllText(shadow));
+            Assert.Equal("backup", File.ReadAllText(backup));
+            Assert.Equal("temp", File.ReadAllText(temp));
+            Assert.Equal("first copy", File.ReadAllText(checkpoint));
+            _archive.SettingsWriteAdmission = _ => true;
+            Assert.True(_archive.TryRetireSettledBookRun("origin"));
+            Assert.True(_archive.IsTombstoned(run));
+            foreach (string path in new[] { shadow, backup, temp, checkpoint }) Assert.False(File.Exists(path));
+            Assert.Equal("unrelated", File.ReadAllText(foreign));
+            Assert.Equal(parent.ToString(), File.ReadAllText(origin));
+            Assert.False(SendShadow(run, child).Value<bool>("success"));
+        }
+
+        [Fact]
+        public void PendingRunDeletionDoesNotBlockAnotherSettledRunOrCommittedCleanup()
+        {
+            const string book = "bookrun_0123456789abcdef01234567", recruit = "bookrun_0123456789abcdef01234568";
+            JObject parent = BuildValidMydata();
+            parent["ext"] = new JObject {
+                ["bookshelf"] = new JObject { ["lastRun"] = book, ["active"] = null },
+                ["wastelandRecruit"] = new JObject { ["lastRun"] = recruit, ["active"] = null }
+            };
+            string dir = Path.Combine(_projectRoot, "saves");
+            File.WriteAllText(Path.Combine(dir, "origin.json"), parent.ToString());
+            foreach (string run in new[] { book, recruit })
+            {
+                JObject child = BuildValidMydata();
+                child["ext"] = new JObject { ["bookRun"] = new JObject {
+                    ["slot"] = run, ["originSlot"] = "origin", ["outcome"] = "retreat" } };
+                File.WriteAllText(Path.Combine(dir, run + ".json"), child.ToString());
+            }
+            _archive.SettingsWriteAdmission = slot => slot != book;
+            Assert.True(_archive.TryRetireSettledBookRun("origin"));
+            Assert.False(_archive.IsTombstoned(book));
+            Assert.True(File.Exists(Path.Combine(dir, book + ".json")));
+            Assert.True(_archive.IsTombstoned(recruit));
+            Assert.False(File.Exists(Path.Combine(dir, recruit + ".json")));
+            string late = Path.Combine(dir, recruit + ".json.previous-" + new string('c', 32));
+            File.WriteAllText(late, "leftover");
+            _archive.SettingsWriteAdmission = _ => false;
+            Assert.True(_archive.TryRetireSettledBookRun("origin"));
+            Assert.False(File.Exists(late));
+            Assert.True(File.Exists(Path.Combine(dir, book + ".json")));
+            Assert.False(_archive.IsTombstoned(book));
+        }
+
+        [Theory]
         [InlineData("victory")]
         [InlineData("failure")]
         [InlineData("retreat")]
@@ -145,6 +225,48 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(File.Exists(owned));Assert.Equal("unrelated",File.ReadAllText(foreign));
             Assert.Throws<InvalidDataException>(()=>_archive.StoreCf6Checkpoint(new CF7Launcher.Save.Cf6CheckpointStore(_projectRoot),
                 new JObject { ["slot"]=slot },new JObject()));
+        }
+
+        [Fact]
+        public void QueuedCleanupRechecksTheChildJournalAfterEarlierAdmission()
+        {
+            const string slot = "bookrun_0123456789abcdef01234567";
+            JObject parent = BuildValidMydata(), child = BuildValidMydata();
+            parent["ext"] = new JObject { ["bookshelf"] = new JObject { ["lastRun"] = slot, ["active"] = null } };
+            child["ext"] = new JObject { ["bookRun"] = new JObject {
+                ["slot"] = slot, ["originSlot"] = "origin", ["outcome"] = "victory" } };
+            string saves = Path.Combine(_projectRoot, "saves"), shadow = Path.Combine(saves, slot + ".json");
+            File.WriteAllText(Path.Combine(saves, "origin.json"), parent.ToString());
+            File.WriteAllText(shadow, child.ToString());
+
+            string dir = Path.Combine(_projectRoot, "journal");
+            using var journal = new CF7Launcher.Save.SettingsWriteJournal(dir);
+            var gate = new CF7Launcher.Save.SettingsRecoveryGate(journal, null, _projectRoot, "test.swf");
+            var context = gate.Context(slot);
+            journal.Prepare(new CF7Launcher.Save.SettingsWriteIntent(context, "owner", "vm", "op", "base", 7,
+                new string('a', 64)), "save.1");
+            // Prepared-only recovery needs no SOL reader. Preflight once while both slots are writable.
+            Assert.Equal("NotSent", (string)gate.Inspect(slot).Record["rootOperationState"]);
+            Assert.True(gate.MayWrite(slot));
+            string record = Path.Combine(dir, CF7Launcher.Save.SettingsCanonical.Digest(context.ContextId) + ".json");
+            File.Move(record, record + ".offline");
+            Assert.True(gate.MayWrite("origin"));
+            Assert.False(gate.MayWrite(slot));
+            int checks = 0;
+            _archive.SettingsWriteAdmission = key => { if (key == slot) checks++; return gate.MayWrite(key); };
+            _archive.QueueSettledBookRunCleanup("origin");
+            // A valid, absent origin drains the same FIFO without retrying the tested slot.
+            Assert.False(_archive.TryRetireSettledBookRun("absent"));
+            Assert.True(checks > 0);
+            Assert.False(_archive.IsTombstoned(slot));
+            Assert.Equal(child.ToString(), File.ReadAllText(shadow));
+
+            File.Move(record + ".offline", record);
+            Assert.True(gate.MayWrite(slot));
+            _archive.QueueSettledBookRunCleanup("origin");
+            Assert.False(_archive.TryRetireSettledBookRun("absent"));
+            Assert.True(_archive.IsTombstoned(slot));
+            Assert.False(File.Exists(shadow));
         }
 
         private JObject SendShadow(string slot, JObject data)

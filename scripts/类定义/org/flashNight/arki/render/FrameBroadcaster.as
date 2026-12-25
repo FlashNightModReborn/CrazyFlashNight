@@ -5,7 +5,7 @@
  * 在 frameEnd 管线中作为最后一步调用，确保每帧恰好发送一条 frame 消息。
  *
  * 传输协议（快车道）：
- *   send() 使用前缀协议 "F{cam}\x01{hn}[\x05{bulletVisual}]" 直达 C# 端 FrameTask.HandleRaw()，
+ *   send() 使用前缀协议 "F{cam}\x01{hn}[\x05{bulletVisual}]...[\x0B{unitMask}]" 直达 C# 端 FrameTask.HandleRaw()，
  *   绕过 MessageRouter 的 JObject.Parse，消除每帧 JSON 解析开销。
  *   - 前缀 "F" 标识 frame 快车道消息（C# 按首字节分发）
  *   - cam 格式: "gw._x|gw._y|scale"（管道符分隔）
@@ -13,6 +13,7 @@
  *   - hn 格式: "value|x|y|packed|efText|efEmoji|lifeSteal|shieldAbsorb|unitId|burstId|expectedHitCount;..."
  *     （分号分条目；C# 按严格 11 字段解析）
  *   - bulletVisual 为配套 Host 协商后才发送的有界影子快照，旧 Host 无此段
+ *   - unitMask（\x0B，避开 \n）仅在夜视单位分离启用且帧标签可见时发送，见 UnitMaskBridge
  *
  * 架构：
  *   frameEnd pipeline:
@@ -299,11 +300,17 @@ class org.flashNight.arki.render.FrameBroadcaster {
         if (chainPayload != null) msg += "\x08" + chainPayload;
         var sceneLightPayload:String = org.flashNight.arki.render.SceneLightBridge.flush();
         if (sceneLightPayload != null) msg += "\x09" + sceneLightPayload;
+        // Semantic unit volumes are only useful when this frame carries a visible source tag.
+        var tagFrame:Number = Number(_root.帧计时器.当前帧数);
+        if (chainPayload != null) {
+            var unitPayload:String = org.flashNight.arki.weather.UnitMaskBridge.flush(tagFrame);
+            if (unitPayload != null) msg += "\x0B" + unitPayload;
+        }
         // SFX 优先发送：音效对延迟敏感，必须在 F 消息（含伤害 reducer/绘制）之前到达 C# 端。
         org.flashNight.arki.audio.AudioBridge.flush();
         org.flashNight.arki.render.NativeFrameTag.update(_root,
             chainPayload != null ? org.flashNight.arki.render.BulletVisualProbe.nativeEpoch() : -1,
-            Number(_root.帧计时器.当前帧数));
+            tagFrame);
 
         org.flashNight.neur.Server.Issue205SourceProbe.mark(6);
         var sendAttempted:Boolean = sm.sendSocketMessage(msg);

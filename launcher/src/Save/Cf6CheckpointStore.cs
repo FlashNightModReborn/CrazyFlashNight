@@ -48,10 +48,12 @@ namespace CF7Launcher.Save
         private static bool Valid(JObject active, string map, JObject body)
         {
             var snapshot = body?["snapshot"] as JObject;
-            var run = snapshot?["ext"]?["bookRun"] as JObject;
+            var run = (snapshot?["ext"] as JObject)?["bookRun"] as JObject;
             var entry = body?["entry"] as JObject;
             if (!Enrollment(active) || !IsMap(map) || run == null || entry == null
                 || !Integer(entry["v"], 1, 1) || Str(entry["mapId"]) != map
+                // The shared validator converts both fields to strings and expects scalar tokens.
+                || snapshot["version"] is JContainer || (snapshot["0"] as JArray)?.First is JContainer
                 || !SaveMigrator.ValidateResolvedSnapshot(snapshot) || run["started"]?.Type != JTokenType.Boolean
                 || !(bool)run["started"] || Str(run["outcome"]) != "active" || !Integer(run["clockVersion"], 1, 1)
                 || !Integer(run["playTimeMs"], 0, 9007199254740991L)
@@ -75,8 +77,10 @@ namespace CF7Launcher.Save
             var emergency = entry["emergency"];
             if (emergency?.Type != JTokenType.Null && (emergency is not JObject e || e["used"]?.Type != JTokenType.Boolean
                 || !Resource(e["lastHp"], false))) return false;
-            return !(bool)entry["taurusActive"] || (keys.Contains("weapon:shared")
-                && Str(snapshot["inventory"]?["装备栏"]?["刀"]?["name"]) == "光斧金牛");
+            if (!(bool)entry["taurusActive"]) return true;
+            var gear = (snapshot["inventory"] as JObject)?["装备栏"] as JObject;
+            var blade = gear?["刀"] as JObject;
+            return keys.Contains("weapon:shared") && Str(blade?["name"]) == "光斧金牛";
         }
 
         private string MapFile(JObject active, string map)
@@ -90,7 +94,7 @@ namespace CF7Launcher.Save
             string map = Str(body?["entry"]?["mapId"]);
             if (!Valid(active, map, body)) throw new InvalidDataException("Invalid CF6 checkpoint");
             string path = MapFile(active, map);
-            if (File.Exists(path)) { Read(active, map); return false; }
+            if (File.Exists(path)) { ReadPublished(active, map); return false; }
             byte[] payload = Utf8.GetBytes(body.ToString(Formatting.None));
             if (payload.Length > MaxBytes) throw new InvalidDataException("Oversize CF6 checkpoint");
             byte[] header = Encoding.ASCII.GetBytes(Convert.ToHexString(SHA256.HashData(payload)) + "\n");
@@ -98,15 +102,22 @@ namespace CF7Launcher.Save
             Buffer.BlockCopy(header, 0, file, 0, header.Length);
             Buffer.BlockCopy(payload, 0, file, header.Length, payload.Length);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            // Move without overwrite even if another process published since File.Exists.
-            try { DurableFileWriter.WriteAllBytes(path, file, (source, dest) => File.Move(source, dest)); }
-            catch (IOException) when (File.Exists(path)) { Read(active, map); return false; }
-            return true;
+            if (DurableFileWriter.TryCreateNewBytes(path, file)) return true;
+            // A conflicting file is only a candidate. Validate it before reporting retention.
+            ReadPublished(active, map);
+            return false;
         }
 
-        internal JObject Read(JObject active, string map)
+        // During publication the name can be visible before the rename handle closes.
+        // Only the two first-write checks share delete access. Restore and list keep read sharing.
+        private void ReadPublished(JObject active, string map) =>
+            ReadImage(active, map, FileShare.Read | FileShare.Delete);
+
+        internal JObject Read(JObject active, string map) => ReadImage(active, map, FileShare.Read);
+
+        private JObject ReadImage(JObject active, string map, FileShare share)
         {
-            using var stream = File.OpenRead(MapFile(active, map));
+            using var stream = new FileStream(MapFile(active, map), FileMode.Open, FileAccess.Read, share);
             if (stream.Length < 67 || stream.Length > MaxBytes + 65) throw new InvalidDataException("Invalid CF6 checkpoint length");
             using var buffer = new MemoryStream();
             stream.CopyTo(buffer);

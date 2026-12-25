@@ -18,7 +18,7 @@ namespace CF7Launcher.Tests.Guardian
                 "skills", "map-workbench", "asset-workbench", "settings", "warlord",
                 "team", "blackmarket", "gym", "map", "meridians", "stage-select",
                 "tablet", "garage", "sleep", "bookshelf", "surgery", "subway",
-                "egg-stage-select", "dressup", "cutscene-test", "lut-lab", "ragchat",
+                "egg-stage-select", "dressup", "lut-lab", "ragchat",
                 "lockbox", "pinalign", "gobang", "arena", "tasks", "jukebox", "help",
                 "intelligence" }) yield return new object[] { panel };
         }
@@ -108,7 +108,7 @@ namespace CF7Launcher.Tests.Guardian
         public void ReentrantOpenDuringForcedCloseInheritsThePause()
         {
             using var h = new Harness();
-            h.Open("cutscene-test");
+            h.Open("bookshelf");
             h.Host.SetBeforeDoCloseForTests(() => h.Host.OpenPanel("tasks", "{}"));
             h.Host.ClosePanel();
             h.Pump();

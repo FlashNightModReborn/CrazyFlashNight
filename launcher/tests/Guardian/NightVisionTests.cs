@@ -90,12 +90,47 @@ namespace CF7Launcher.Tests.Guardian {
         [InlineData("GainFloor","2")] [InlineData("UnitRed","-1")] [InlineData("Version","2")]
         [InlineData("ShadowLift","NaN")] [InlineData("ShadowLift","-0.1")] [InlineData("ShadowLift","2.1")]
         [InlineData("ScanStrength","NaN")] [InlineData("ScanStrength","-0.001")] [InlineData("ScanStrength","0.081")]
+        [InlineData("Phosphor","0:0,0,0")] [InlineData("Phosphor","0.1:0,0,0;1:255,255,255")]
+        [InlineData("Phosphor","0:0,0,0;0.5:256,0,0;1:1,1,1")] [InlineData("Phosphor","0:0,0,0;0.6:1,1,1;0.5:2,2,2;1:3,3,3")]
+        [InlineData("Phosphor","0:0,0;1:255,255,255")] [InlineData("Phosphor","0:0,0,0;1:255,255,NaN")]
         public void ProfileRejectsMalformedVisualData(string field,string value) {
             var doc=XDocument.Load(Xml);
             foreach(var set in doc.Root.Elements("PresetSet")) if((string)set.Element("name")=="夜视仪")set.Element("VisionEffects").SetElementValue(field,value);
             string path=Path.GetTempFileName();
             try {doc.Save(path);Assert.Throws<FormatException>(()=>NightVisionProfile.Load(path));}
             finally {File.Delete(path);}
+        }
+        [Fact] public void PhosphorRampMapsEveryHueOntoOneMonochromeCurve() {
+            var stops=NightVisionProfile.ReadPhosphor(new XElement("VisionEffects",new XElement("Phosphor","0:0,0,0; 0.5:40,120,50; 1:220,255,210")));
+            Assert.Equal(12,stops.Length);
+            // Legacy green tint multipliers stay in the table; exposure is normalized by the matrix white gain.
+            var m=WorldColorMatrix.Generate(new double[]{.45,.9,.5,1,0,0,-100,0});
+            var lut=WorldLutBaker.BakeMatrix(m,1,0,stops);
+            int Node(int r,int g,int b)=>((b*32+g)*32+r)*4;
+            Assert.Equal(new byte[]{0,0,0},lut[0..3]);
+            int white=Node(31,31,31);Assert.Equal(new byte[]{220,255,210},lut[white..(white+3)]);
+            foreach(var (r,g,b) in new[]{(31,0,0),(0,31,0),(0,0,31),(31,16,2),(8,20,30),(12,12,12)}) {
+                double y=(.2126*r+.7152*g+.0722*b)/31;
+                WorldLutBaker.Ramp(stops,y,out double er,out double eg,out double eb);
+                int at=Node(r,g,b);
+                Assert.InRange(lut[at],Math.Round(er*255)-1,Math.Round(er*255)+1);
+                Assert.InRange(lut[at+1],Math.Round(eg*255)-1,Math.Round(eg*255)+1);
+                Assert.InRange(lut[at+2],Math.Round(eb*255)-1,Math.Round(eb*255)+1);
+            }
+            Assert.Throws<ArgumentException>(()=>WorldLutBaker.BakeMatrix(m,1,0,new double[]{.1,0,0,0,1,1,1,1}));
+            var doc=XDocument.Load(Xml);
+            foreach(var set in doc.Root.Elements("PresetSet")) if((string)set.Element("name")=="夜视仪")
+                set.Element("VisionEffects").SetElementValue("Phosphor","0:0,0,0;1:220,255,210");
+            string path=Path.GetTempFileName();
+            try {
+                doc.Save(path);string resolved;
+                Assert.NotNull(NightVisionProfile.Load(path)["夜视仪"].Phosphor);
+                Assert.Equal(WorldLutBaker.BakeMatrix(WorldColorMatrix.Identity(),1),WorldLutBaker.BakeFromXml(path,"夜视仪",7,1,out resolved));
+                var ramped=WorldLutBaker.BakeFromXml(path,"夜视仪",0,1,out resolved);
+                int red=Node(31,0,0),blue=Node(0,0,31);
+                Assert.True(ramped[red+1]>=ramped[red] && ramped[red+1]>=ramped[red+2],"red material reads as phosphor, not brown");
+                Assert.True(ramped[blue+1]>=ramped[blue] && ramped[blue+1]>=ramped[blue+2],"blue material reads as phosphor");
+            } finally {File.Delete(path);}
         }
         [Fact] public void ModeNamesAloneCannotEnableNightVisionOnLegacyOrUnreadyScenes() {
             var p=NightVisionProfile.Load(Xml);

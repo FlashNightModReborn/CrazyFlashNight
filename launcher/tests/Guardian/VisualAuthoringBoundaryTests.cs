@@ -46,6 +46,10 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.Equal((string)effects.Element("Title"), profile.Title);
                 Assert.Equal(Field("UnitStrength"), profile.UnitStrength);
                 Assert.Equal(Field("ShadowLift"), profile.ShadowLift);
+                Assert.Equal(NightVisionProfile.ReadPhosphor(effects), profile.Phosphor);
+                Assert.Equal(Field("UnitSeparation"), profile.UnitSeparation);
+                Assert.Equal(effects.Element("UnitFeather") == null ? NightVisionProfile.DefaultUnitFeather : Field("UnitFeather"), profile.UnitFeather);
+                Assert.True(NightVisionProfile.ValidUnitStyle(profile.UnitStyle()));
                 Assert.Equal(16, profile.Native.Length);
                 Assert.Equal(1f, profile.Native[0]);
                 Assert.Equal(slots.Select(Field), profile.Native.Skip(1));

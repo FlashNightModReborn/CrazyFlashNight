@@ -161,6 +161,60 @@ public sealed class WorldRecoveryLifecycleTests
         Assert.True(pause.AwaitsHoldAck);
     }
 
+    [Fact]
+    public void PendingAndLastAppliedNightProfilesBothProtectTheSource() => Sta(() => {
+        using var f = new Fixture();
+        var world = f.Controller;
+        Assert.False(world.NightVisionSourceSensitive);
+        WorldLightingFrame Frame(long seq, long scene, bool night) => new() {
+            Sequence=seq, Scene=scene, Ready=true, Mode=night ? "夜视仪" : "光照",
+            Light=1, NightVisionRequested=night, Parameters=new double[] {1,1,1,1,0,0,0,0}
+        };
+        world.Adopt(Frame(1, 1, false));
+        Assert.False(world.NightVisionSourceSensitive);
+        world.Adopt(Frame(2, 2, true)); // lighting for the new scene is still pending
+        Assert.True(world.NightVisionSourceSensitive);
+        var applied = typeof(WorldCompositorController).GetField("_appliedNightVision", BindingFlags.NonPublic|BindingFlags.Instance);
+        applied.SetValue(world, new NightVisionProfile { Native = new float[] { 1 } });
+        world.Adopt(Frame(3, 2, false));
+        Assert.True(world.NightVisionSourceSensitive);
+        applied.SetValue(world, NightVisionProfile.None);
+        Assert.False(world.NightVisionSourceSensitive);
+    });
+
+    private sealed class PointerSink : IWorldPointerSink
+    {
+        public PointerPostStatus Send(in PointerPacket packet, System.Drawing.Point point) => PointerPostStatus.Posted;
+        public bool RaiseMinEpoch(uint epoch) => true;
+        public long EndpointConsumedSeq => 0;
+    }
+
+    [SharedWorldGpuFact]
+    public void OnlyPanelWithdrawalKeepsTheOpaqueSurfaceWhileCaptureIsRetired() => Sta(() => {
+        string module = Path.Combine(Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE"),
+            "runtime", NativeCompositorSession.ModuleName);
+        using var f = new Fixture();
+        var world = f.Controller;
+        var surface = new WorldCompositionSurface(() => f.Owner.Handle, new PointerSink()) { Owner=f.Owner };
+        surface.Bounds = f.Owner.RectangleToScreen(f.Owner.ClientRectangle);
+        surface.Show();
+        FieldInfo Field(string name) => typeof(WorldCompositorController).GetField(name, BindingFlags.NonPublic|BindingFlags.Instance);
+        Field("_surface").SetValue(world, surface);
+        Field("_compositionScene").SetValue(world, CompositionSceneHost.Create(surface.Handle, module));
+        Field("_active").SetValue(world, true);
+        world.PanelTakingOver = () => true;
+        f.Suppress();
+        Assert.True(surface.Visible);
+        Assert.True((bool)Field("_recoveryCover").GetValue(world));
+        Assert.False((bool)Field("_active").GetValue(world));
+        f.Resume();
+        Assert.True((bool)Field("_recoveryCover").GetValue(world)); // demand alone is not a frame
+        world.PanelTakingOver = () => false;
+        Field("_active").SetValue(world, true);
+        f.Suppress();
+        Assert.False(surface.Visible);
+    });
+
     private static T Finish<T>(Task<T> task)
     {
         var clock=Stopwatch.StartNew();

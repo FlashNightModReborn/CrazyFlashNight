@@ -679,7 +679,7 @@ orchestration without requiring desktop Computer Use:
   only `cf7_agent_*` slots (`^cf7_agent_[A-Za-z0-9_-]{1,64}$`) may be written, cloned, entered, or
   deleted; real player saves and `crazyflasher7_saves*.sol` remain untouched.
 - **Persistent Host control plane (`launcher/src/AgentHarness/`)**:
-  in-process `CoreWebView2` DOM snapshot/action/capture bridge, native `ModifierOverlay` semantic snapshot/action bridge,
+  in-process `CoreWebView2` DOM snapshot/action/capture bridge, live D3D11 WorldCompositor capture (`cf7_world_screenshot` with `composite: true` final backbuffer or `composite: false` ungraded source + optional Replay `.bgra`, plus read-only `visualState` in `session.status`), native `ModifierOverlay` semantic snapshot/action bridge,
   monotonic watermarked `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
   `ModifierOverlay` / AS2 panels, durable `save_and_exit` fence, and headless `SceneTransition`
   fence support under locked desktops.

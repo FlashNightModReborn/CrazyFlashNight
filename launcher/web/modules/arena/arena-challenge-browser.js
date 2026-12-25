@@ -126,6 +126,7 @@
         S._bloodProgressEl.id = 'arena-blood-progress';
         S._bloodProgressEl.className = 'arena-blood-progress';
         S._bloodProgressEl.hidden = true;
+        S._bloodProgressEl.addEventListener('click', onBloodProgressClick);
         S._catalogBodyEl.appendChild(S._bloodProgressEl);
 
         S._catalogGridEl = document.createElement('div');
@@ -229,13 +230,18 @@
         gridEl.classList.toggle('arena-grid-scroll', S._activeCards.length > 8);
         if (S._customGridEl) S._customGridEl.innerHTML = '';
         var recIdx = (S._activeMode === 'standard') ? recommendedStandardCardIdx(S._activeCards) : -1;
-        var previousBloodTier = 0;
+        var previousBloodSection = '';
 
         for (var i = 0; i < S._activeCards.length; i++) {
             var card = S._activeCards[i];
-            if (S._activeMode === 'standard' && card.progressTier !== previousBloodTier) {
-                gridEl.appendChild(buildBloodTierSeparator(card.progressTier));
-                previousBloodTier = card.progressTier;
+            if (S._activeMode === 'standard') {
+                var bloodSection = card.bloodSection || (card.mode === 'hidden' ? 'hidden' : String(card.progressTier));
+                if (bloodSection !== previousBloodSection) {
+                    gridEl.appendChild(bloodSection === 'hidden'
+                        ? buildHiddenTierSeparator(S._activeCards)
+                        : buildBloodTierSeparator(card.progressTier));
+                    previousBloodSection = bloodSection;
+                }
             }
             var diff = ArenaCore.difficultyOf(card);
             if (card.isCustom) {
@@ -258,10 +264,13 @@
                 (isRecommended ? ' arena-card-recommended' : '') +
                 (i === S._selectedCardIdx ? ' arena-card-selected' : '');
             cardEl.dataset.index = i;
-            if (Number(card.progressTier) > 0 && isFinite(Number(card.progressTier))) {
+            if (isHidden) {
+                cardEl.dataset.bloodTier = 'hidden';
+            } else if (Number(card.progressTier) > 0 && isFinite(Number(card.progressTier))) {
                 cardEl.dataset.bloodTier = String(Math.floor(Number(card.progressTier)));
             }
             if (S._activeMode === 'standard') {
+                cardEl.dataset.bloodSection = card.bloodSection || (isHidden ? 'hidden' : String(card.progressTier));
                 cardEl.dataset.bloodEligible = card.grantsBloodWin ? '1' : '0';
             }
             // P2（P0 裁决 2）：卡片 = 纯选中语义。click 选中、方向键移动选择、
@@ -449,12 +458,13 @@
             card.grantsBloodWin = (typeof card.grantsBloodWin === 'boolean')
                 ? card.grantsBloodWin
                 : (card.progressTier >= progression.highestUnlockedTier);
+            card.bloodSection = (card.mode === 'hidden') ? 'hidden' : String(card.progressTier);
             card.bloodSequence = i;
             cards.push(card);
         }
         cards.sort(function(a, b) {
-            return (a.progressTier - b.progressTier)
-                || (Number(a.mode === 'hidden') - Number(b.mode === 'hidden'))
+            return (Number(a.mode === 'hidden') - Number(b.mode === 'hidden'))
+                || (a.progressTier - b.progressTier)
                 || (a.bloodSequence - b.bloodSequence);
         });
         return cards;
@@ -526,9 +536,9 @@
 
     var BLOOD_TIER_ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'];
 
-    function bloodFillPercent(progression) {
+    function bloodFillPercentForWins(progression, rawWins) {
         var tiers = progression && progression.tiers ? progression.tiers : [];
-        var wins = Number(progression && progression.wins) || 0;
+        var wins = Math.max(0, Number(rawWins) || 0);
         var maxWins = Number(progression && progression.maxWins) || 0;
         if (tiers.length <= 1) return wins >= maxWins ? 100 : 0;
         var segments = tiers.length - 1;
@@ -544,6 +554,34 @@
             }
         }
         return 100;
+    }
+
+    function bloodFillPercent(progression) {
+        return bloodFillPercentForWins(progression, progression ? progression.wins : 0);
+    }
+
+    function onBloodProgressClick(e) {
+        if (S._activeMode !== 'standard' || !S._catalogGridEl) return;
+        var tick = e.target && e.target.closest ? e.target.closest('.arena-blood-tick[data-tier]') : null;
+        if (!tick || tick.disabled || !S._bloodProgressEl || !S._bloodProgressEl.contains(tick)) return;
+        var tier = tick.getAttribute('data-tier');
+        if (!tier) return;
+        var targetSep = S._catalogGridEl.querySelector('.arena-blood-tier-separator[data-tier="' + tier + '"]');
+        if (!targetSep) return;
+        if (typeof targetSep.scrollIntoView === 'function') {
+            targetSep.scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
+        if (S._bloodFlashTimer) {
+            clearTimeout(S._bloodFlashTimer);
+            S._bloodFlashTimer = null;
+        }
+        var prev = S._catalogGridEl.querySelectorAll('.arena-blood-tier-flash');
+        for (var i = 0; i < prev.length; i++) prev[i].classList.remove('arena-blood-tier-flash');
+        targetSep.classList.add('arena-blood-tier-flash');
+        S._bloodFlashTimer = setTimeout(function() {
+            S._bloodFlashTimer = null;
+            targetSep.classList.remove('arena-blood-tier-flash');
+        }, 720);
     }
 
     function buildBloodTierSeparator(index) {
@@ -579,6 +617,40 @@
         return separator;
     }
 
+    function buildHiddenTierSeparator(activeCards) {
+        var progression = bloodProgression();
+        var total = 0;
+        var eligible = 0;
+        var list = activeCards || [];
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i] || list[i].mode !== 'hidden') continue;
+            total++;
+            if (list[i].grantsBloodWin) eligible++;
+        }
+        var isBloodActive = eligible > 0;
+        var bloodChipHtml = isBloodActive
+            ? '<span class="arena-blood-tier-charge-chip">' + (eligible === total ? '积血槽' : '部分积血槽') + '</span>'
+            : '<span class="arena-blood-tier-done-chip">不计血槽</span>';
+        var separator = document.createElement('div');
+        separator.className = 'arena-blood-tier-separator arena-blood-tier-separator-hidden';
+        separator.dataset.tier = 'hidden';
+        separator.dataset.hiddenGate = '1';
+        separator.dataset.bloodActive = isBloodActive ? '1' : '0';
+        separator.setAttribute('role', 'presentation');
+        separator.innerHTML =
+            '<span class="arena-blood-tier-label">' +
+                '<i class="arena-blood-tier-stamp" aria-hidden="true"></i>' +
+                '<em class="arena-blood-tier-tag">隐藏档</em>' +
+                '<span class="arena-blood-tier-ranks">机密合约</span>' +
+            '</span>' +
+            '<span class="arena-blood-tier-rule" aria-hidden="true"></span>' +
+            '<b class="arena-blood-tier-unlock">' +
+                '<span>' + progression.hiddenRequiredWins + ' 胜解锁</span>' +
+                bloodChipHtml +
+            '</b>';
+        return separator;
+    }
+
     function renderBloodProgress() {
         var el = S._bloodProgressEl;
         if (!el) return;
@@ -594,12 +666,24 @@
         var percent = bloodFillPercent(progression);
         var isFull = !next;
         var hiddenUnlocked = progression.wins >= progression.hiddenRequiredWins;
+        var selectedCard = (S._selectedCardIdx >= 0 && S._activeCards) ? S._activeCards[S._selectedCardIdx] : null;
+        var canPreviewGain = !isFull && !!selectedCard && !selectedCard.isCustom && selectedCard.grantsBloodWin !== false;
+        var nextWinPercent = canPreviewGain
+            ? bloodFillPercentForWins(progression, Math.min(progression.maxWins, progression.wins + 1))
+            : percent;
+        var previewHeight = canPreviewGain
+            ? Math.max(0, Math.round((nextWinPercent - percent) * 100) / 100)
+            : 0;
+        var previewUnlockTier = (canPreviewGain && next && (progression.wins + 1) >= next.requiredWins)
+            ? next.index
+            : 0;
         var tierRoman = BLOOD_TIER_ROMAN[current.index - 1] || ('T' + current.index);
         var status = next
             ? ('第 ' + current.index + ' 档 · 再 ' + Math.max(0, next.requiredWins - progression.wins) + ' 胜解锁第 ' + next.index + ' 档')
             : '第 5 档 · 全部档次已解锁';
         var segments = Math.max(0, progression.tiers.length - 1);
         var ticksHtml = '';
+        var collarsHtml = '';
         for (var tIdx = 0; tIdx < progression.tiers.length; tIdx++) {
             var t = progression.tiers[tIdx];
             var tickPercent = segments > 0 ? Math.round((tIdx / segments) * 10000) / 100 : 100;
@@ -607,15 +691,38 @@
                 ? 'reached'
                 : (next && next.index === t.index ? 'next' : 'locked');
             var isHiddenGate = t.index === progression.hiddenUnlockTier;
-            ticksHtml += '<span class="arena-blood-tick" data-tier="' + t.index + '" data-state="' + tickState +
-                '" data-hidden-gate="' + (isHiddenGate ? '1' : '0') + '" style="top:' + tickPercent + '%">' +
-                '<i class="arena-blood-tick-pin"></i><em>' + t.requiredWins + '</em></span>';
+            var isPreviewHit = previewUnlockTier === t.index;
+            var isReached = tickState === 'reached';
+            var tickLabel = isReached
+                ? ('定位到第 ' + t.index + ' 档（' + (t.requiredWins > 0 ? (t.requiredWins + ' 胜解锁') : '初始开放') +
+                    (isHiddenGate ? ' · 隐藏档开放' : '') + '）')
+                : ('第 ' + t.index + ' 档未解锁：需 ' + t.requiredWins + ' 胜（还差 ' +
+                    Math.max(1, t.requiredWins - progression.wins) + ' 胜' +
+                    (isHiddenGate ? '，同步开放隐藏档' : '') + '）');
+            ticksHtml += '<button type="button" class="arena-blood-tick" data-tier="' + t.index +
+                '" data-state="' + tickState +
+                '" data-hidden-gate="' + (isHiddenGate ? '1' : '0') +
+                '" data-preview-hit="' + (isPreviewHit ? '1' : '0') +
+                '" style="top:' + tickPercent + '%"' +
+                (isReached ? '' : ' disabled') +
+                ' title="' + ArenaCore.escapeAttr(tickLabel) + '"' +
+                ' aria-label="' + ArenaCore.escapeAttr(tickLabel) + '">' +
+                '<i class="arena-blood-tick-pin" aria-hidden="true"></i><em>' + t.requiredWins + '</em></button>';
+            if (tIdx > 0 && tIdx < segments) {
+                collarsHtml += '<i class="arena-blood-collar" data-tier="' + t.index +
+                    '" data-state="' + tickState +
+                    '" data-hidden-gate="' + (isHiddenGate ? '1' : '0') +
+                    '" data-preview-hit="' + (isPreviewHit ? '1' : '0') +
+                    '" style="top:' + tickPercent + '%"></i>';
+            }
         }
         el.dataset.wins = String(progression.wins);
         el.dataset.tier = String(current.index);
         el.dataset.full = isFull ? '1' : '0';
         el.dataset.hiddenUnlocked = hiddenUnlocked ? '1' : '0';
         el.dataset.fillPercent = String(percent);
+        el.dataset.previewGain = (canPreviewGain && previewHeight > 0) ? '1' : '0';
+        el.dataset.previewUnlockTier = String(previewUnlockTier);
         el.title = '仅当前存档 · ' + progression.wins + ' / ' + progression.maxWins + ' 胜 · ' + status +
             ' · 仅第 ' + progression.highestUnlockedTier + ' 档（及同档以上隐藏）胜场计入血槽' +
             (hiddenUnlocked ? '（隐藏档已开放）' : ('（' + progression.hiddenRequiredWins + ' 胜开放隐藏档）'));
@@ -630,9 +737,15 @@
                 '<b>血槽</b>' +
                 '<span class="arena-blood-tier-badge">' + tierRoman + '</span>' +
             '</div>' +
-            '<div class="arena-blood-gauge-body" aria-hidden="true">' +
-                '<div class="arena-blood-rail">' +
-                    '<span class="arena-blood-fill" style="height:' + percent + '%"></span>' +
+            '<div class="arena-blood-gauge-body">' +
+                '<div class="arena-blood-tube-wrap" aria-hidden="true">' +
+                    '<span class="arena-blood-nozzle arena-blood-nozzle-top"></span>' +
+                    '<div class="arena-blood-rail">' +
+                        '<span class="arena-blood-fill" style="height:' + percent + '%"></span>' +
+                        '<span class="arena-blood-preview" style="top:' + percent + '%;height:' + previewHeight + '%"></span>' +
+                        '<span class="arena-blood-collars">' + collarsHtml + '</span>' +
+                    '</div>' +
+                    '<span class="arena-blood-nozzle arena-blood-nozzle-bottom"></span>' +
                 '</div>' +
                 '<div class="arena-blood-ticks">' + ticksHtml + '</div>' +
             '</div>' +
@@ -825,6 +938,7 @@
         if (S._selectedCardIdx === idx) return;  // 重复选中：右栏已是该卡 preview，幂等
         S._selectedCardIdx = idx;
         updateCardSelection();
+        if (S._activeMode === 'standard') renderBloodProgress();
         renderDecisionForCard(idx);
     }
 

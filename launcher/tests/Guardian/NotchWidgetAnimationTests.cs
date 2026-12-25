@@ -91,7 +91,9 @@ namespace CF7Launcher.Tests.Guardian
                 widget.OpenOtherMenuForTest(1);
                 Assert.Equal(9, widget.OtherMenuItemCountForTest);
                 widget.OpenOtherMenuForTest(2);
-                Assert.Equal(4, widget.OtherMenuItemCountForTest); // 工具组：动画测试 + LUT 实验室 + 两个工作台
+                Assert.Equal(3, widget.OtherMenuItemCountForTest);
+                Assert.Equal(new[] { "LUT_LAB_TEST", "ASSET_WORKBENCH", "MAP_WORKBENCH" },
+                    widget.OtherMenuRoutesForTest());
 
                 widget.BeginCollapseForTest();
                 Assert.False(widget.IsOtherMenuOpenForTest);
@@ -101,12 +103,13 @@ namespace CF7Launcher.Tests.Guardian
 
 
         [Fact]
-        public void GameToolbar_ExposesSevenRoutesIncludingMaterialsAndSkills()
+        public void GameToolbar_ExposesSixRoutesIncludingMaterialsWithoutSkills()
         {
             string[] modern = NotchWidget.ToolbarRoutesForTest();
             Assert.Equal(
-                new[] { "TEAM", "TABLET", "WAREHOUSE", "INTELLIGENCE", "MATERIALS", "SKILLS", "SHOP" },
+                new[] { "TEAM", "TABLET", "WAREHOUSE", "INTELLIGENCE", "MATERIALS", "SHOP" },
                 modern);
+            Assert.DoesNotContain("SKILLS", modern);
         }
 
         [Fact]

@@ -133,6 +133,23 @@ test('Type61 return proof refuses a historical record for the same run',()=>{
     assert.throws(()=>A.assertReturned(before,after,book,'type61'));
 });
 async function clientFixture(){
+    test('legacy dictionary metadata may disappear without masking task or inventory changes',()=>{
+        const {assertCharacterPreserved}=require('./checkpoint-journey');
+        const seed={tasks:{task_chains_progress:{story:21,__dictUID:-365},tasks_finished:{21:1}}};
+        const clean={tasks:{task_chains_progress:{story:21},tasks_finished:{21:1}}};
+        assert.equal(assertCharacterPreserved(seed,clean).legacyDictionaryIdRemoved,true);
+        assert.equal(assertCharacterPreserved(seed,seed).legacyDictionaryIdRemoved,false);
+        for (const change of [
+            v=>v.tasks.task_chains_progress.story=20,v=>v.tasks.tasks_finished[21]=0,
+            v=>v.tasks.task_chains_progress.__dictUID=-1,v=>v.tasks.tasks_finished.__dictUID=-365,
+            v=>v.inventory=['changed']
+        ]) {
+            const other=structuredClone(clean);change(other);
+            assert.throws(()=>assertCharacterPreserved(seed,other));
+        }
+        assert.throws(()=>assertCharacterPreserved(clean,seed));
+        assert.equal(seed.tasks.task_chains_progress.__dictUID,-365);
+    });
     const parent=fs.realpathSync.native(os.tmpdir()),tmp=fs.mkdtempSync(path.join(parent,'cf7-cf6-e2e-fixture-'));
     try{
         fs.writeFileSync(path.join(tmp,'launcher_ports.json'),JSON.stringify({pid:7001,httpPort:18080,socketPort:18081}));

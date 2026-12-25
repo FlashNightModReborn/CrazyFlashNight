@@ -681,7 +681,7 @@
             + '<div class="npcshop-help-grid">'
             + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数。对应保护关闭时，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
             + helpCard('02','调数与交易保护','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','购买保护开启时会先确认物品；出售保护关闭时可一步售出。报价变化仍需确认，可在底栏分别开关保护。','滑块 / 输入调数','完成交易')
-            + helpCard('03','同名全售','点击背包基础装备上的“同名全售”即可加入待售。点该组的“×”可取消全售。','只出售未强化且无插件的同名装备；强化、进阶和带插件装备自动保护。','同名匹配','保护特殊装备')
+            + helpCard('03','同名全售','选中背包普通装备，点底栏“同名全售”。点“只售此格”可切回原格。完整布局也可悬停点选。','全售跳过强化、进阶和带插件的装备。核价前显示组数，点“×”可取消该组。','同名匹配','保护特殊装备')
             + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后请核对清单，点击“完成交易”重新核价。商品不会直接购买到战备箱。','整理背包','返回重算')
             + '</div><footer class="npcshop-help-rules"><b>记住三件事</b><span>选择 ≠ 交易</span><span>最大数量会动态变化</span><span>移动后的待售项可能被安全移除</span>'
             + '<small>关键提示只自动出现一次；本页可随时从标题栏“？”重新打开。</small></footer>';
@@ -1141,6 +1141,7 @@
             onClear:requirePort(options, 'onClear'),
             onDirectTrade:requirePort(options, 'onDirectTrade'),
             onToggleProtection:requirePort(options, 'onToggleProtection'),
+            onToggleSaleScope:requirePort(options, 'onToggleSaleScope'),
             onSetQuantity:requirePort(options, 'onSetQuantity')
         };
         this._focusState = null;
@@ -1161,6 +1162,7 @@
             + '<span class="npcshop-live-qty-cap" data-live-qty-cap></span>'
             + '</div>'
             + '<span class="npcshop-live-qty-fixed" data-live-qty-fixed hidden></span>'
+            + '<button type="button" class="workbench-mode-btn npcshop-sale-scope-btn" data-live-sale-scope hidden></button>'
             + '</div>'
             + '</div>'
             + '<div class="npcshop-live-trade-summary" data-live-trade-summary hidden></div>'
@@ -1181,6 +1183,7 @@
         this._qtySlider = this.root.querySelector('[data-live-qty-slider]');
         this._qtyCap = this.root.querySelector('[data-live-qty-cap]');
         this._qtyFixed = this.root.querySelector('[data-live-qty-fixed]');
+        this._saleScope = this.root.querySelector('[data-live-sale-scope]');
         this._summary = this.root.querySelector('[data-live-trade-summary]');
         this._purchaseProtectionBtn = this.root.querySelector('[data-purchase-protection]');
         this._saleProtectionBtn = this.root.querySelector('[data-sale-protection]');
@@ -1237,6 +1240,11 @@
         this._qtyInput.addEventListener('compositionend', this._onCompEnd);
         this._qtyInput.addEventListener('blur', this._onInputBlur);
         this._qtyInput.addEventListener('keydown', this._onInputKeydown);
+        this._onToggleSaleScope = function() {
+            var st = self._focusState;
+            if (st && !st.disabled && st.kind === 'sale' && !self._saleScope.hidden) self._ports.onToggleSaleScope(st.key);
+        };
+        this._saleScope.addEventListener('click', this._onToggleSaleScope);
         this._onTogglePurchaseProtection = function() { self._ports.onToggleProtection('purchase'); };
         this._onToggleSaleProtection = function() { self._ports.onToggleProtection('sale'); };
         this._purchaseProtectionBtn.addEventListener('click', this._onTogglePurchaseProtection);
@@ -1247,6 +1255,7 @@
     }
 
     LiveTradeBar.prototype._renderFocus = function(focused, purchases, sales, balance, rate, disabled) {
+        this._saleScope.hidden = true;
         if (!focused) {
             this._focusState = null;
             this._qtyInput.value = '';
@@ -1279,6 +1288,14 @@
         this._focusKind.className = 'npcshop-live-focus-kind ' + (buying ? 'is-buy' : 'is-sell');
         this._focusName.textContent = name;
         this._focusName.title = name;
+        if (!buying && runtime.canChangeSaleScope(line)) {
+            var bulk = line.scope === 'same_name';
+            this._saleScope.hidden = false;
+            this._saleScope.disabled = disabled;
+            this._saleScope.textContent = !bulk ? '同名全售' : line.originLost ? '取消全售' : '只售此格';
+            this._saleScope.title = !bulk ? '将背包内所有同名普通装备加入待售'
+                : line.originLost ? '原选格已变化，请取消全售后重新选择' : '改为只售背包第 ' + (line.source.slot + 1) + ' 格';
+        }
 
         if (!editable) {
             this._qtyInput.value = '';
@@ -1445,7 +1462,7 @@
         var purchases = state.purchases || {};
         var sales = state.sales || {};
         var buyLines = Object.keys(purchases), sellLines = Object.keys(sales);
-        var buyCount = 0, buyTotal = 0, sellCount = 0, sellTotal = 0, hasBulk = false, hasUnknownSellPrice = false;
+        var buyCount = 0, buyTotal = 0, sellCount = 0, sellTotal = 0, bulkCount = 0, hasUnknownSellPrice = false;
         for (var i = 0; i < buyLines.length; i++) {
             var p = purchases[buyLines[i]];
             var pq = Math.max(1, Number(p && p.quantity) || 1);
@@ -1455,12 +1472,13 @@
         for (var j = 0; j < sellLines.length; j++) {
             var s = sales[sellLines[j]];
             var sq = Math.max(1, Number(s && s.quantity) || 1);
-            if (s && s.scope === 'same_name') hasBulk = true;
+            if (s && s.scope === 'same_name') { bulkCount++; continue; }
             sellCount += sq;
             var unitSell = projectedSaleUnitPrice(s && s.item);
             if (unitSell == null) hasUnknownSellPrice = true;
             else sellTotal += Math.floor(sq * unitSell);
         }
+        var hasBulk = bulkCount > 0;
         var totalLines = buyLines.length + sellLines.length;
         var blocked = !!state.disabled;
         var hasBalance = state.balance != null && isFinite(Number(state.balance));
@@ -1491,8 +1509,13 @@
         } else {
             var parts = [];
             if (buyLines.length) parts.push('<span class="npcshop-live-buy">购 ' + buyCount + ' 件 (-$' + buyTotal.toLocaleString() + ')</span>');
-            if (sellLines.length) parts.push('<span class="npcshop-live-sell">售 ' + sellCount + ' 件'
-                + (hasBulk ? ' · 含全售' : '') + (!authTrade && (hasBulk || hasUnknownSellPrice) ? '（核价）' : ' (+$' + sellTotal.toLocaleString() + ')') + '</span>');
+            if (hasBulk && !(authTrade && Array.isArray(authTrade.saleLines))) {
+                parts.push('<span class="npcshop-live-sell">' + (sellCount ? '售 ' + sellCount + ' 件 + ' : '')
+                    + '同名全售 ' + bulkCount + ' 组（数量待核定）</span>');
+            } else if (sellLines.length) {
+                parts.push('<span class="npcshop-live-sell">售 ' + sellCount + ' 件'
+                    + (hasBulk ? ' · 含全售' : '') + (!authTrade && hasUnknownSellPrice ? '（核价）' : ' (+$' + sellTotal.toLocaleString() + ')') + '</span>');
+            }
             if (effectiveNet != null && (authTrade || (!buyLines.length ? sellTotal > 0 : true))) {
                 var netSign = effectiveNet >= 0 ? '+' : '−';
                 var netCls = 'npcshop-live-net ' + (effectiveNet < 0 ? 'negative' : 'positive') + (insufficientFunds ? ' over-budget' : '');
@@ -1512,6 +1535,7 @@
             : (state.pendingConfirmation ? '按游戏核定的最新报价交易' : '');
     };
     LiveTradeBar.prototype.destroy = function() {
+        this._saleScope.removeEventListener('click', this._onToggleSaleScope);
         this._qtyMinus.removeEventListener('click', this._onMinus);
         this._qtyPlus.removeEventListener('click', this._onPlus);
         this._qtySlider.removeEventListener('input', this._onSliderInput);
@@ -1916,7 +1940,11 @@
                 if (intent.scope === 'same_name') {
                     var name = intent.item && intent.item.name;
                     if (!bulkNames[name]) slot = runtime.bulkSaleSeed(slots, name, intent.source, isPlainFn);
-                    if (slot) bulkNames[name] = true;
+                    if (slot) {
+                        bulkNames[name] = true;
+                        // Rebinding a group is safe. Rebinding the original single item is not.
+                        if (slot.physicalSlot !== intent.source.slot || slot.slotLease !== previousLease) intent.originLost = true;
+                    }
                 } else for (var i = 0; i < slots.length; i++) {
                     if (!slots[i].occupied || String(slots[i].item && slots[i].item.name) !== String(intent.item && intent.item.name)) continue;
                     if (Number(slots[i].physicalSlot) === Number(intent.source.slot)

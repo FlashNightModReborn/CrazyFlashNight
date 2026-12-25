@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 // The native shader is the authored algorithm. Translate only its deliberately
 // small shared subset; a new native construct must be supported here explicitly.
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const shader=readFileSync(resolve(root,'launcher/native/world-compositor/NightVisionShader.h'),'utf8');
+const shader=readFileSync(resolve(root,'launcher/native/world-compositor/NightVisionShader.h'),'utf8').replace(/\r\n/g,'\n');
 const target=resolve(root,'launcher/web/modules/lut-lab/lut-lab-renderer.js');
 const stage=readFileSync(resolve(root,'launcher/native/world-compositor/NightVisionStage.h'),'utf8');
 const scanCycle=Number(stage.match(/constexpr double NightVisionScanCycleSeconds=([0-9.]+);/)?.[1]);

@@ -153,15 +153,26 @@ namespace CF7Launcher.Tests.Guardian
             Rectangle tools = new Rectangle(724, 0, 294, 32);
             float scale = 1f;
 
-            Assert.Equal(50, RightHudLayout.ActionButtonRectFromTools(tools, scale, 0).Width);
-            Assert.Equal(50, RightHudLayout.ActionButtonRectFromTools(tools, scale, 2).Width);
-            Assert.Equal(36, RightHudLayout.ActionButtonRectFromTools(tools, scale, 3).Width);
-            Assert.Equal(36, RightHudLayout.ActionButtonRectFromTools(tools, scale, 5).Width);
+            Assert.Equal(42, RightHudLayout.ActionButtonRectFromTools(tools, scale, 0).Width);
+            Assert.Equal(42, RightHudLayout.ActionButtonRectFromTools(tools, scale, 3).Width);
+            Assert.Equal(31, RightHudLayout.ActionButtonRectFromTools(tools, scale, 4).Width);
+            Assert.Equal(31, RightHudLayout.ActionButtonRectFromTools(tools, scale, 6).Width);
+            Assert.Equal(33, RightHudLayout.ActionButtonRectFromTools(tools, scale, 7).Width);
+            Assert.Equal(724, RightHudLayout.ActionButtonRectFromTools(tools, scale, 0).Left);
+            Assert.Equal(766, RightHudLayout.ActionButtonRectFromTools(tools, scale, 1).Left);
+            Assert.Equal(808, RightHudLayout.ActionButtonRectFromTools(tools, scale, 2).Left);
+            Assert.Equal(850, RightHudLayout.ActionButtonRectFromTools(tools, scale, 3).Left);
+            Assert.Equal(892, RightHudLayout.ActionButtonRectFromTools(tools, scale, 4).Left);
+            Assert.Equal(923, RightHudLayout.ActionButtonRectFromTools(tools, scale, 5).Left);
+            Assert.Equal(954, RightHudLayout.ActionButtonRectFromTools(tools, scale, 6).Left);
+            Assert.Equal(985, RightHudLayout.ActionButtonRectFromTools(tools, scale, 7).Left);
+            Assert.Equal(1018, RightHudLayout.ActionButtonRectFromTools(tools, scale, 7).Right);
             Assert.Equal(0, RightHudLayout.ActionButtonIndexAt(tools, scale, 724));
-            Assert.Equal(2, RightHudLayout.ActionButtonIndexAt(tools, scale, 824));
-            Assert.Equal(3, RightHudLayout.ActionButtonIndexAt(tools, scale, 874));
-            Assert.Equal(5, RightHudLayout.ActionButtonIndexAt(tools, scale, 975));
-            Assert.Equal(6, RightHudLayout.ActionButtonIndexAt(tools, scale, 1017));
+            Assert.Equal(2, RightHudLayout.ActionButtonIndexAt(tools, scale, 808));
+            Assert.Equal(3, RightHudLayout.ActionButtonIndexAt(tools, scale, 850));
+            Assert.Equal(4, RightHudLayout.ActionButtonIndexAt(tools, scale, 892));
+            Assert.Equal(6, RightHudLayout.ActionButtonIndexAt(tools, scale, 954));
+            Assert.Equal(7, RightHudLayout.ActionButtonIndexAt(tools, scale, 1017));
             Assert.Equal(-1, RightHudLayout.ActionButtonIndexAt(tools, scale, 1018));
         }
 

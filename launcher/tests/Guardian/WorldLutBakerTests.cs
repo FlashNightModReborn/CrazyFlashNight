@@ -130,9 +130,31 @@ namespace CF7Launcher.Tests.Guardian
             // 光照 level 2：Brightness -27.1 / Contrast 35.7 / Saturation -30 / Hue 0，乘数缺省 1。
             Assert.Equal(new double[] { 1, 1, 1, 1, -27.1, 35.7, -30, 0 },
                 WorldLutBaker.Interpolate(tables["光照"], 2));
-            // 夜视仪 level 0：压低高频底图的调色放大，仍精确使用整数档数据。
-            Assert.Equal(new double[] { 0.25, 1, 0.25, 1, 16, 4, -25, 0 },
+            // 夜视仪 level 0：先完全去饱和再按绿磷色向着色（单色，无色相泄漏），仍精确使用整数档数据。
+            Assert.Equal(new double[] { 0.45, 0.9, 0.5, 1, 4, 4, -100, 0 },
                 WorldLutBaker.Interpolate(tables["夜视仪"], 0));
+        }
+
+        [Theory]
+        [InlineData("夜视仪")]
+        [InlineData("浅绿夜视仪")]
+        [InlineData("浅红夜视仪")]
+        [InlineData("浅蓝夜视仪")]
+        public void MonochromeHeadgearKeepsInkAndShadowDetailWithoutAnimatedGrain(string mode)
+        {
+            var profile = NightVisionProfile.Load(PresetXmlPath())[mode];
+            Assert.Equal(0f, profile.UnitStyle()[6]); // Native grain, independent of vignette.
+            var lut = WorldLutBaker.BakeFromXml(PresetXmlPath(), mode, 1, 1, out string resolved);
+            Assert.Equal(mode, resolved);
+            double Luma(int gray)
+            {
+                int at = ((gray * WorldLutBaker.LutSize + gray) * WorldLutBaker.LutSize + gray) * 4;
+                return .2126 * lut[at] + .7152 * lut[at + 1] + .0722 * lut[at + 2];
+            }
+            // The first nonzero gray sample should lift fabric without bleaching ink.
+            Assert.InRange(Luma(0), 0d, 8d);
+            Assert.True(Luma(1) - Luma(0) >= 10d);
+            Assert.True(Luma(2) > Luma(1));
         }
 
         [Fact]

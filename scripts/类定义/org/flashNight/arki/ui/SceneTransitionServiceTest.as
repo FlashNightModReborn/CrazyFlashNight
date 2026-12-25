@@ -260,6 +260,7 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         testWarlordCombatReveal();
         testBackgroundPresentation();
         testLoadingDeadline();
+        testStaleEmptyFrameClearDoesNotDropDoor();
         HorizontalScroller.releaseScene(_root.gameworld,_root.gameworld.__stageReturnWorldIdentity,
             HorizontalScroller.sceneScope(_root.gameworld,_root.gameworld.__stageReturnWorldIdentity));
         cameraHolder.removeMovieClip();
@@ -394,6 +395,41 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         var rev:Number=sent[sent.length-1].revision;SceneTransitionService.tick();
         check(sent[sent.length-1].revision==rev,"stalled failure is reported once");
         SceneTransitionService.clear();
+    }
+    private static function testStaleEmptyFrameClearDoesNotDropDoor():Void {
+        var oldWorld:Object=_root.gameworld, oldFade:Object=_root.淡出动画, oldEntry=_root.场景进入位置名;
+        SceneTransitionService.clear();
+        var fade:Object=fixture(36); _root.淡出动画=fade;
+        var prevWorld:MovieClip=cameraWorld(undefined,true);
+        _root.场景进入位置名="门4";
+        fade.跳转帧="基地车库";
+        fade.__returnFadeActive=true;
+        fade.__sceneDoorRequest={frame:"基地车库",entrance:"门1",source:prevWorld.__stageReturnWorldIdentity,movement:null};
+        SceneTransitionService.begin(fade);
+        var cover:Object=sent[sent.length-1];
+        fade.gotoAndPlay(2);
+        // Simulate stale frame-36 DoAction running in the same tick after gotoAndPlay(2).
+        fade.__returnFadeActive=false;
+        _root.清理Web过场();
+        check(SceneTransitionService.isPresentationPending()
+            && sent[sent.length-1].requestId==cover.requestId && sent[sent.length-1].phase=="cover",
+            "stale frame-36 empty-frame clear cannot kill a newly started door cover");
+        // Frame 2 re-enters begin(fade) without replacing the cover and restores fade lock.
+        SceneTransitionService.begin(fade);
+        check(sent[sent.length-1].requestId==cover.requestId && fade.__returnFadeActive===true,
+            "frame-2 re-entry keeps the exact door session and restores returnFadeActive");
+        SceneTransitionService.presented({requestId:cover.requestId,revision:cover.revision,kind:"covered"});
+        _root.gameworld=undefined;
+        SceneTransitionService.applyDoorArrival(fade,"基地车库");
+        check(_root.场景进入位置名=="门1",
+            "preserved door arrival updates 场景进入位置名 instead of keeping stale entrance");
+        // Genuine frame-36 callback still retires the session normally.
+        fade._currentframe=36;
+        _root.清理Web过场();
+        check(!SceneTransitionService.isPresentationPending()
+            && sent[sent.length-1].requestId==cover.requestId && sent[sent.length-1].phase=="hide",
+            "genuine frame-36 empty-frame clear still hides and retires the transition");
+        _root.gameworld=oldWorld; _root.淡出动画=oldFade; _root.场景进入位置名=oldEntry;
     }
     private static function testBackgroundPresentation():Void {
         backgroundLoads=[];rejectBackground=false;

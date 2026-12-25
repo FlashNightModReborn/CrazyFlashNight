@@ -215,6 +215,71 @@ async function probeReducedSecondaryPages(page, origin, contractQuantity) {
   await page.emulateMedia({reducedMotion:'no-preference'});
   return results;
 }
+// Exercise the actual compact footer before any density preference has been set.
+async function probeSaleScope(page,origin,quantity){
+  const viewport=page.viewportSize(), results=[];
+  const check=(name,ok,detail)=>results.push({name,ok:!!ok,detail:ok?'':JSON.stringify(detail)});
+  const card=i=>page.locator('.npcshop-bag-view .inventory-slot-card[data-physical-slot="'+i+'"]');
+  const scope=page.locator('[data-live-sale-scope]'), commit=page.locator('[data-live-commit]');
+  const summary=()=>page.locator('[data-live-trade-summary]').innerText();
+  async function geometry(){
+    return page.evaluate(()=>{
+      const bar=document.querySelector('.npcshop-live-trade-bar');
+      const sections=Array.from(bar.children).filter(el=>el.offsetWidth).map(el=>el.getBoundingClientRect());
+      const safe=sections.every((r,i)=>!i||sections[i-1].right<=r.left+1);
+      return {fits:safe&&bar.scrollWidth<=bar.clientWidth+1&&Array.from(bar.children)
+          .every(el=>el.scrollWidth<=el.clientWidth+1),width:bar.clientWidth,
+        scroll:bar.scrollWidth,content:Array.from(bar.children).map(el=>[el.clientWidth,el.scrollWidth])};
+    });
+  }
+  await page.setViewportSize({width:1024,height:576});
+  try{
+    await page.goto(origin+'/modules/npcshop/dev/harness.html?visual=keeper&contractQuantity='+quantity);
+    await page.waitForFunction(()=>window.__visualReady);
+    await card(1).click();
+    const compact=await page.locator('.item-grid-mode-toggle [data-layout-mode="compact"]').getAttribute('aria-pressed');
+    check('compact footer is clickable on the first equipment selection',compact==='true'&&await scope.isVisible()
+      &&await scope.innerText()==='同名全售');
+    await commit.click();
+    await page.waitForFunction(()=>document.querySelector('[data-live-commit]').textContent==='确认出售');
+    await scope.click();
+    const group=await summary();
+    check('scope invalidates an exact quote and distinguishes group count from item count',
+      await commit.innerText()==='完成交易'&&group.includes('同名全售 1 组')&&!group.includes('件'),group);
+    await card(3).click();
+    const mixed=await summary(), layout=await geometry();
+    check('compact mixed sale displays the exact quantity and pending group count separately',
+      mixed.includes('售 5 件')&&mixed.includes('同名全售 1 组')&&await scope.isHidden(),mixed);
+    check('minimum canvas fits group count, stack editor, and protection switches',layout.fits,layout);
+    await card(1).click();
+    await page.evaluate(()=>{window.__nextTradePreviewDelay=120;});
+    await commit.click();
+    check('sale scope is locked while the quote is in flight',await scope.isDisabled());
+    await page.waitForFunction(()=>document.querySelector('[data-live-commit]').textContent==='确认出售');
+    const quoted=await summary();
+    check('authoritative mixed quote counts expanded items',quoted.includes('售 7 件')&&!quoted.includes('待核定'),quoted);
+    await scope.press('Enter');
+    check('keyboard return to one slot discards the mixed quote',
+      await scope.innerText()==='同名全售'&&await commit.innerText()==='完成交易'&&(await summary()).includes('售 6 件'));
+    await commit.click();
+    await page.waitForFunction(()=>document.querySelector('[data-live-commit]').textContent==='确认出售');
+    const requests=await page.evaluate(()=>__sent.filter(m=>/^trade/.test(m.cmd)).map(m=>m.payload.sales));
+    const seed=requests.map(list=>list&&list.find(x=>x.source.slot===1));
+    check('native second-slot toggle sends slot, same_name, slot with one lease and zero commits',
+      requests.length===3&&seed.every(Boolean)&&seed[0].scope==='slot'&&seed[1].scope==='same_name'
+      &&seed[1].policy==='plain_only'&&seed[2].scope==='slot'&&seed[2].quantity===1
+      &&seed.every(s=>s.source.expectedLease===seed[0].source.expectedLease),requests);
+    await page.locator('[data-live-clear]').click();
+    await page.locator('.item-grid-mode-toggle [data-layout-mode="full"]').click();
+    await card(1).hover();
+    await card(1).locator('.npcshop-same-name-btn').click();
+    await page.locator('.item-grid-mode-toggle [data-layout-mode="compact"]').click();
+    await scope.press('Space');
+    check('full hover shortcut can return to the original slot from compact mode',
+      await card(1).getAttribute('aria-selected')==='true'&&await scope.innerText()==='同名全售');
+  }finally{await page.setViewportSize(viewport);}
+  return results;
+}
 // Exercise the browser's own click counts, targeting and event ordering.
 async function probeTradeGestures(page,origin,quantity){
   await page.goto(origin+'/modules/npcshop/dev/harness.html?visual=keeper&contractQuantity='+quantity);
@@ -310,7 +375,8 @@ async function run(){
     if(result.error)throw new Error(result.error+'\npartial='+JSON.stringify({result:result.result,
       debug:result.debug,sent:result.sent,toasts:result.toasts}));
     if(!MATERIAL_NAVIGATION_ONLY&&result.result){
-      const gestures=await probeTradeGestures(page,origin,contractQuantity);
+      const gestures=(await probeSaleScope(page,origin,contractQuantity)).concat(
+        await probeTradeGestures(page,origin,contractQuantity));
       result.result.checks.push(...gestures);
       result.result.total+=gestures.length;
       result.result.passed+=gestures.filter(c=>c.ok).length;

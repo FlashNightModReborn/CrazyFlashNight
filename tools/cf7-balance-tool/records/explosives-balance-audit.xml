@@ -54,7 +54,7 @@
       <recommendedKPointPrice>120</recommendedKPointPrice>
       <inputs level="1" magPrice="4000" magSize="1" power="100" />
       <inputDigest>fnv1a32:5be75110</inputDigest>
-      <sourceDigest>sha256:9c5b6186196e84ca0b6c24aefd18044da5c59aeb1c4eb85869b4aebeba4fb644</sourceDigest>
+      <sourceDigest>sha256:f223f96aeced7cc2c05751f8870cd53f34773cc79770558cda1a1cfb95277769</sourceDigest>
       <exceptionCode>summon-projection</exceptionCode>
     </record>
     <record>
@@ -458,12 +458,12 @@
       <status>unresolved</status>
       <marketPrice>300</marketPrice>
       <recommendedPower>428.601665</recommendedPower>
-      <powerResidual>-0.300049</powerResidual>
+      <powerResidual>-0.066733</powerResidual>
       <recommendedGoldPrice>117000</recommendedGoldPrice>
       <recommendedKPointPrice>3600</recommendedKPointPrice>
-      <inputs level="30" magPrice="300" magSize="1" power="300" />
-      <inputDigest>fnv1a32:0d002d29</inputDigest>
-      <sourceDigest>sha256:3b72df370ac0e0405a052820ad0278c5c6069d6b08fea06d91354ef21fc3706c</sourceDigest>
+      <inputs level="30" magPrice="300" magSize="1" power="400" />
+      <inputDigest>fnv1a32:aba31034</inputDigest>
+      <sourceDigest>sha256:5f45264304131a71ad9fe25253a5ba67d9ff64c97bb5cfab17d523313deedc7d</sourceDigest>
       <exceptionCode>non-explosive-projectile</exceptionCode>
     </record>
     <record>
@@ -475,12 +475,12 @@
       <status>unresolved</status>
       <marketPrice>800</marketPrice>
       <recommendedPower>1234.513889</recommendedPower>
-      <powerResidual>-0.797491</powerResidual>
+      <powerResidual>-0.716488</powerResidual>
       <recommendedGoldPrice>136500</recommendedGoldPrice>
       <recommendedKPointPrice>4200</recommendedKPointPrice>
-      <inputs level="35" magPrice="800" magSize="1" power="250" />
-      <inputDigest>fnv1a32:9186c51e</inputDigest>
-      <sourceDigest>sha256:f67bcb508f7cb78d17a2991f91edf592bb8180ee87ae13b6a263d490881fe337</sourceDigest>
+      <inputs level="35" magPrice="800" magSize="1" power="350" />
+      <inputDigest>fnv1a32:c2a55cfd</inputDigest>
+      <sourceDigest>sha256:f90164e9e4fb5cffa7c9c70b0d4d48f2fcdcb07288e6c664bef43decaa601192</sourceDigest>
       <exceptionCode>non-explosive-projectile</exceptionCode>
     </record>
     <record>
@@ -490,14 +490,14 @@
       <weightLayers>0</weightLayers>
       <balanceMode>exception</balanceMode>
       <status>unresolved</status>
-      <marketPrice>800</marketPrice>
-      <recommendedPower>1319.750861</recommendedPower>
+      <marketPrice>1200</marketPrice>
+      <recommendedPower>1979.626291</recommendedPower>
       <powerResidual>-0.924228</powerResidual>
       <recommendedGoldPrice>156000</recommendedGoldPrice>
       <recommendedKPointPrice>4800</recommendedKPointPrice>
-      <inputs level="40" magPrice="800" magSize="1" power="100" />
-      <inputDigest>fnv1a32:7ef887ae</inputDigest>
-      <sourceDigest>sha256:a6dedfcc73ea0026f98376581abaaecca52fb299dc473c65a0e7f4d78f427bd0</sourceDigest>
+      <inputs level="40" magPrice="1200" magSize="1" power="150" />
+      <inputDigest>fnv1a32:1426d021</inputDigest>
+      <sourceDigest>sha256:6d348e8b126eb5d471f71cc4762dcb6e4210cefa42c75e824548eab47f792f80</sourceDigest>
       <exceptionCode>non-explosive-projectile</exceptionCode>
     </record>
     <record>
@@ -507,14 +507,14 @@
       <weightLayers>0</weightLayers>
       <balanceMode>exception</balanceMode>
       <status>unresolved</status>
-      <marketPrice>600</marketPrice>
-      <recommendedPower>925.885417</recommendedPower>
-      <powerResidual>0.080047</powerResidual>
+      <marketPrice>500</marketPrice>
+      <recommendedPower>771.571181</recommendedPower>
+      <powerResidual>0.555268</powerResidual>
       <recommendedGoldPrice>136500</recommendedGoldPrice>
       <recommendedKPointPrice>4200</recommendedKPointPrice>
-      <inputs level="35" magPrice="600" magSize="1" power="1000" />
-      <inputDigest>fnv1a32:e71658b1</inputDigest>
-      <sourceDigest>sha256:7aaa2b96d75d11e7f93da80c81da7f9229f040c90108d2c8236fca140e873681</sourceDigest>
+      <inputs level="35" magPrice="500" magSize="1" power="1200" />
+      <inputDigest>fnv1a32:55015c8f</inputDigest>
+      <sourceDigest>sha256:99650098f6dd460dac2e37293e509d817476ebb3201d0dfc9c8995b0a4d68e46</sourceDigest>
       <exceptionCode>non-explosive-projectile</exceptionCode>
     </record>
     <record>

@@ -5264,7 +5264,7 @@
     <use>头部装备</use>
     <price>19800</price>
     <description>你永远不知道末日的夜晚与暗处会藏着什么&lt;font color="#b22222"&gt;阴险&lt;/font&gt;&lt;font color="#D3D3D3"&gt;可怖&lt;/font&gt;之物，因此红外夜视仪成为了你外出探险的保命符。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有低级别的夜视效果，开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有低级别的夜视效果，开启亮度等级为0~3。</description>
     <data>
       <level>1</level>
       <weight>0.5</weight>
@@ -5282,7 +5282,7 @@
           <initParam>
             <visual>夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -5290,7 +5290,7 @@
           <cycleParam>
             <visual>夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -5314,7 +5314,7 @@
       <marketPrice>19800</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:1a3e8a2c</inputDigest>
-      <sourceDigest>sha256:bbe1a7e3ef73e52ac770b5db34b2291f16af9e93e2627b678c18c61a959271e8</sourceDigest>
+      <sourceDigest>sha256:79fd09e90ae38694aa895695feb2892a6cba92f5e0a70354ca983cd556d706dc</sourceDigest>
       <auditRef>armor:红外夜视仪</auditRef>
     </balance>
   </item>
@@ -9605,7 +9605,7 @@
     <description>在末日的黑暗废土中，夜晚的降临带来了更大的威胁和挑战。
     在这个世界里，能够在黑暗中看清敌人的存在，意味着生存的可能性。
     锐刻幻影夜视仪成为了&lt;font color="#000000"&gt;黑铁会的死士们&lt;/font&gt;所珍爱的制式面罩，毕竟在黑夜中迅速定位并歼灭敌人始终是&lt;font color="#000000"&gt;死士们&lt;/font&gt;肩负的责任。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~3。</description>
     <data>
       <level>13</level>
       <weight>1</weight>
@@ -9623,7 +9623,7 @@
           <initParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -9631,7 +9631,7 @@
           <cycleParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -9654,7 +9654,7 @@
       <marketPrice>50000</marketPrice>
       <status>confirmed</status>
       <inputDigest>fnv1a32:34c79fae</inputDigest>
-      <sourceDigest>sha256:00671a85963ac6a1176aa2a37789292d358a7f70f648b779fa76406b18187f82</sourceDigest>
+      <sourceDigest>sha256:bc79f10e4d53e3907a6663217f61215014aa26e2b1e40f76b477cbf86e7eb630</sourceDigest>
       <auditRef>armor:锐刻幻影夜视仪</auditRef>
     </balance>
   </item>
@@ -10110,7 +10110,7 @@
     <setId>black_iron_ranger</setId>
     <price>20000</price>
     <description>黑色的围巾加上改装目镜，成了堕落城内黑铁会最为标志性的武力象征。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有进阶绿色结构夜视效果，开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有进阶绿色结构夜视效果，开启亮度等级为0~3。</description>
     <hairAbove>true</hairAbove>
     <data>
       <level>15</level>
@@ -10131,7 +10131,7 @@
           <initParam>
             <visual>浅绿夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -10139,7 +10139,7 @@
           <cycleParam>
             <visual>浅绿夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -10162,7 +10162,7 @@
       <marketPrice>20000</marketPrice>
       <status>confirmed</status>
       <inputDigest>fnv1a32:9ec03a1c</inputDigest>
-      <sourceDigest>sha256:e6a18b5936eba17a6c142bd22683c54e572b6fa3b63e9425fd402dc85274869a</sourceDigest>
+      <sourceDigest>sha256:f0f928744fd76a91f4c318932b6dd4577313c4eb0d3980839b455bbb937c922c</sourceDigest>
       <auditRef>armor:黑铁游侠围巾</auditRef>
     </balance>
   </item>
@@ -11055,7 +11055,7 @@
     其内置图像感知功能，可以帮助佩戴者在人群中快速识别目标人物。
     这副典藏款眼镜额外装配了夜视仪功能，映射着影片中觉醒了自我意识的特工。
     由于其不菲的造价，A国的杀人团伙们选择了更为廉价的全红款式作为替代。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，效果为黑白热成像（白热），开启亮度等级为0~3。</description>
     <helmet>false</helmet>
     <hairAbove>true</hairAbove>
     <data>
@@ -11075,7 +11075,7 @@
           <initParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -11083,7 +11083,7 @@
           <cycleParam>
             <visual>浅红夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -11107,7 +11107,7 @@
       <marketPrice>150000</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:0a05de7d</inputDigest>
-      <sourceDigest>sha256:ef126b36f79b4a155bad6e0ffba3ca271ac2a56b7baea187ee7bec6c2825b26a</sourceDigest>
+      <sourceDigest>sha256:0cb0fc207c9176cdf358d0c5f999b9b173da20b5d85878110166324c6fee2b5a</sourceDigest>
       <auditRef>armor:觉醒者.L33T墨镜</auditRef>
     </balance>
   </item>
@@ -11454,7 +11454,7 @@
     <setId>xf3_soldier</setId>
     <price>54000</price>
     <description>3XF士兵使用的制式头盔，针对据点防守战情景对毒气防护进行强化。三眼夜视仪，面罩型防毒面具加上全覆式头盔的设计构成了臭名昭著的3XF组织士兵的视觉象征。
-    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有低级别的夜视效果，开启亮度等级为0~4。</description>
+    &lt;font color="#66cc66"&gt;【夜视】&lt;/font&gt;装备后可在亮度较低时开启夜视功能辅助作战，有低级别的夜视效果，开启亮度等级为0~3。</description>
     <helmet>true</helmet>
     <data>
       <level>13</level>
@@ -11476,7 +11476,7 @@
           <initParam>
             <visual>夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </initParam>
         </init>
         <cycle>
@@ -11484,7 +11484,7 @@
           <cycleParam>
             <visual>夜视仪</visual>
             <min>0</min>
-            <max>4</max>
+            <max>3</max>
           </cycleParam>
         </cycle>
       </attr_0>
@@ -11508,7 +11508,7 @@
       <marketPrice>54000</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:017e6232</inputDigest>
-      <sourceDigest>sha256:228dee04f502b2cb2e7a69cd0d10c65065b02658371d107c405e6c876bc1f517</sourceDigest>
+      <sourceDigest>sha256:02cab5a43ff26122e95de0acb74d51215588976187172bf8d8d097309e5748fa</sourceDigest>
       <auditRef>armor:3XF士兵头盔</auditRef>
     </balance>
   </item>

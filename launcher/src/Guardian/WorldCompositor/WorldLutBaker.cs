@@ -89,13 +89,19 @@ namespace CF7Launcher.Guardian.WorldCompositor
             return BakeMatrix(WorldColorMatrix.Generate(parameters), gamma);
         }
 
-        internal static byte[] BakeMatrix(double[] m, double gamma, double shadowLift = 0)
+        internal static byte[] BakeMatrix(double[] m, double gamma, double shadowLift = 0, double[] phosphor = null)
         {
             if (m == null || m.Length != 20 || !double.IsFinite(gamma) || gamma < .25 || gamma > 4
-                || !double.IsFinite(shadowLift) || shadowLift < 0 || shadowLift > 2)
-                throw new ArgumentException("Finite 4x5 matrix, bounded gamma and shadow lift required");
+                || !double.IsFinite(shadowLift) || shadowLift < 0 || shadowLift > 2
+                || (phosphor != null && !NightVisionProfile.ValidPhosphor(phosphor)))
+                throw new ArgumentException("Finite 4x5 matrix, bounded gamma, shadow lift and phosphor ramp required");
             foreach (double value in m) if (!double.IsFinite(value)) throw new ArgumentException("Nonfinite matrix");
             double inverseGamma = 1.0 / Math.Max(gamma, 1e-3);
+            // A phosphor ramp reads the matrix output as a single exposure value. Divide by
+            // the matrix's own white gain so tint multipliers (kept for the legacy AS2
+            // matrix path) do not darken the ramp input.
+            double whiteGain = .2126 * (m[0] + m[1] + m[2]) + .7152 * (m[5] + m[6] + m[7]) + .0722 * (m[10] + m[11] + m[12]);
+            if (!(whiteGain > 1e-6)) whiteGain = 1;
             var rgba = new byte[RgbaBytes];
             int offset = 0;
             for (int b = 0; b < LutSize; b++)
@@ -113,7 +119,14 @@ namespace CF7Launcher.Guardian.WorldCompositor
                             m[5] * cr + m[6] * cg + m[7] * cb + m[8] + m[9] / 255.0), inverseGamma);
                         double blue = Math.Pow(Saturate(
                             m[10] * cr + m[11] * cg + m[12] * cb + m[13] + m[14] / 255.0), inverseGamma);
-                        if (shadowLift > 0)
+                        if (phosphor != null)
+                        {
+                            double exposure = Saturate((.2126 * red + .7152 * green + .0722 * blue) / whiteGain);
+                            Ramp(phosphor, exposure, out red, out green, out blue);
+                        }
+                        // The ramp authors its own toe. ShadowLift stays in the XML for Hosts
+                        // without phosphor support, so it is not applied a second time here.
+                        else if (shadowLift > 0)
                         {
                             // Lift shadows by a shared luminance gain. Preserve channel ratios,
                             // black ink and saturated highlights rather than adding a gray offset.
@@ -144,11 +157,27 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (parameters == null) return null;
             var document = XDocument.Load(xmlPath);
             double shadowLift = 0;
+            double[] phosphor = null;
             foreach (var set in document.Root.Elements("PresetSet"))
                 if (((string)set.Element("name"))?.Trim() == resolvedMode)
+                {
                     shadowLift = NightVisionProfile.ReadShadowLift(set.Element("VisionEffects"));
+                    phosphor = NightVisionProfile.ReadPhosphor(set.Element("VisionEffects"));
+                }
             // Preserve the AS2 light=7 identity short circuit for every profile.
-            return BakeMatrix(WorldColorMatrix.Generate(parameters), gamma, level == 7 ? 0 : shadowLift);
+            return BakeMatrix(WorldColorMatrix.Generate(parameters), gamma, level == 7 ? 0 : shadowLift, level == 7 ? null : phosphor);
+        }
+
+        internal static void Ramp(double[] stops, double x, out double red, out double green, out double blue)
+        {
+            int last = stops.Length - 4, at = 0;
+            while (at < last && x > stops[at + 4]) at += 4;
+            if (at >= last) { red = stops[last + 1]; green = stops[last + 2]; blue = stops[last + 3]; return; }
+            double t = (x - stops[at]) / (stops[at + 4] - stops[at]);
+            t = t < 0 ? 0 : t > 1 ? 1 : t;
+            red = stops[at + 1] + (stops[at + 5] - stops[at + 1]) * t;
+            green = stops[at + 2] + (stops[at + 6] - stops[at + 2]) * t;
+            blue = stops[at + 3] + (stops[at + 7] - stops[at + 3]) * t;
         }
 
         private static double Saturate(double value) { return value < 0 ? 0 : value > 1 ? 1 : value; }

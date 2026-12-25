@@ -7,6 +7,7 @@ class org.flashNight.arki.render.WeatherParticleRenderer {
     private static var _intensity:Number = 0;
     private static var _performanceLevel:Number = 0;
     private static var _nativeEnabled:Boolean = false;
+    private static var _unitMaskEnabled:Boolean = false;
 
     public static function dispose():Void {
         _type = "none";
@@ -23,8 +24,15 @@ class org.flashNight.arki.render.WeatherParticleRenderer {
     // Capability is scoped to the current Host connection. A lost capability
     // leaves the selected weather state intact for a later native recovery.
     public static function setNativeEnabled(enabled:Boolean):Void {
-        _nativeEnabled = enabled;
+        setHostCapabilities(enabled, 0);
     }
+    // An older Host accepts weather but folds unknown F sections into the
+    // preceding chain or light payload. Only negotiate U1 on this connection.
+    public static function setHostCapabilities(enabled:Boolean, unitMaskVersion:Number):Void {
+        _nativeEnabled = enabled;
+        _unitMaskEnabled = enabled && unitMaskVersion === 1;
+    }
+    public static function supportsUnitMask():Boolean { return _unitMaskEnabled; }
     private static function _isNativeType(type:String):Boolean {
         return type == "rain" || type == "snow" || type == "dust"
             || type == "fog" || type == "slash";
