@@ -544,7 +544,194 @@
             || error === 'malformed_response' || error === 'reconcile_required';
     }
 
+    // Install alongside the other tuning features. The view owns the session,
+    // the runtime owns the diagnostic envelope and its correlation with requests.
+    function installDiagnostics(TuningView, Model) {
+        var diagnosticAuthoritySourceKey = Model.diagnosticAuthoritySourceKey;
+        var isOperation = Model.isOperation;
+
+        // The Host retains callId, sourceKeyRef and intentKeyRef only. Send an
+        // additional, versioned intent for the formatter to hash. Never change the
+        // business payload, original reference or mux callId to carry provenance.
+        TuningView.prototype._recordOrigin = function(phase, plan, callId, operation, intent, eligible) {
+            if (!plan) return;
+            var tuple = ['tuning.origin.v1', phase, plan.origin, plan.panel, plan.view,
+                plan.snapshot, callId, operation, intent, eligible === true];
+            try {
+                this._send({
+                    type:'debug', scope:'equipment_tuning', event:'preview_origin',
+                    cmd:'equipmentTuningPreview', webCallId:callId,
+                    previewOrigin:plan.origin, phase:phase, snapshotCallId:plan.snapshot,
+                    sourceKey:plan.source, intentKey:JSON.stringify(tuple)
+                });
+            } catch (_) {}
+        };
+
+        TuningView.prototype._previewPlan = function(origin) {
+            this._hadPreviewIntent = true;
+            return {
+                origin:origin === 'user_selection' || origin === 'snapshot_initialization'
+                    ? origin : 'unknown',
+                panel:this._panelInstanceId, view:this._viewSessionId,
+                snapshot:this._snapshotCallId || '', source:diagnosticAuthoritySourceKey(this._source)
+            };
+        };
+
+        TuningView.prototype._recordDiagnostic = function(event, detail) {
+            if (typeof event === 'string') {
+                detail = detail || {};
+                detail.event = event;
+                event = detail;
+            }
+            event = event && typeof event === 'object' ? event : {};
+            var eventName = String(event.event || '');
+            if (!/^(candidate_hit|lock_denied|intrinsic_unavailable|preview_issued|response_tuple_mismatch|preview_adopted|commit_issued|commit_adopted|inventory_refresh_settled|reconcile_issued|reconcile_adopted)$/.test(eventName)) {
+                return false;
+            }
+            var record = {sequence:++this._diagnosticSequence, event:eventName};
+            ['cmd', 'operation', 'capability', 'phase'].forEach(function(key) {
+                var value = String(event[key] || '');
+                if (/^[a-z_]{1,40}$/.test(value)) record[key] = value;
+            });
+            if (!record.operation && isOperation(this._operation)) {
+                record.operation = this._operation;
+            }
+            if (event.mismatchFields instanceof Array) {
+                record.mismatchFields = event.mismatchFields.filter(function(value) {
+                    return /^(type|domain|callId|cmd|panelInstanceId|viewSessionId)$/.test(String(value));
+                }).slice(0, 6);
+            }
+            var muxState = this._mux ? this._mux.debugState() : {pendingCount:0};
+            var sourceKey = event.sourceKey != null
+                ? String(event.sourceKey) : diagnosticAuthoritySourceKey(this._source);
+            var candidateKey = event.candidateKey != null
+                ? String(event.candidateKey)
+                : this._modIntent ? String(this._modIntent.candidateKey || '')
+                    : this._commitDiagnostic ? String(this._commitDiagnostic.candidateKey || '')
+                        : this._previewDiagnostic ? String(this._previewDiagnostic.candidateKey || '') : '';
+            var intentKey = event.intentKey != null
+                ? String(event.intentKey)
+                : this._commitDiagnostic ? String(this._commitDiagnostic.intentKey || '')
+                    : this._previewDiagnostic ? String(this._previewDiagnostic.intentKey || '')
+                        : String(this._previewIntentKey || '');
+            function bounded(value, limit) {
+                return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, limit);
+            }
+            record.webCallId = safeToken(event.webCallId
+                || event.event === 'inventory_refresh_settled'
+                    && this._commitDiagnostic && this._commitDiagnostic.webCallId || '');
+            record.panelInstanceId = safeToken(this._panelInstanceId);
+            record.viewSessionId = safeToken(this._viewSessionId);
+            record.sourceKey = bounded(sourceKey, 180);
+            record.candidateKey = bounded(candidateKey, 180);
+            record.intentKey = bounded(intentKey, 384);
+            record.reconcileAfterCallId = safeToken(
+                event.reconcileAfterCallId || ''
+            );
+            record.pendingCount = Math.max(0, Number(event.pendingCount != null
+                ? event.pendingCount : muxState.pendingCount) || 0);
+            ['success', 'tokenPresent', 'transactionIdPresent', 'requiresReconcile',
+                'currentLeasePresent', 'needsReconcile', 'reconciled', 'noOp'].forEach(function(key) {
+                if (typeof event[key] === 'boolean') record[key] = event[key];
+            });
+            if (typeof record.tokenPresent !== 'boolean') {
+                record.tokenPresent = !!(this._preview && this._preview.tuningToken);
+            }
+            if (typeof record.needsReconcile !== 'boolean') {
+                record.needsReconcile = this._needsReconcile === true;
+            }
+            record.confirmationMode = this._modConfirmationMode === 'fast' ? 'fast' : 'safe';
+            record.autoCommitPending = !!this._quickCommitIntent
+                && (this._quickCommitIntent.direct === true || record.confirmationMode === 'fast');
+            record.writeState = this._refreshRetryPending ? 'refresh_pending'
+                : this._refreshRetryRequired ? 'refresh_required'
+                    : this._inventoryWriteHandle ? 'write_pending'
+                        : this._needsReconcile || this._loadoutBarrier
+                            ? 'reconcile_required'
+                            : this._readPending ? 'read_pending' : 'idle';
+            record.commitReady = this.getInteractionProjection().commit === true;
+            // A tooltip is a read-only overlap. Retain the interim local observation,
+            // but publish exactly one adoption, once this preview owns an idle mux.
+            this._diagnosticEvents.push(record);
+            if (this._diagnosticEvents.length > 24) this._diagnosticEvents.shift();
+            var plan = event.plan;
+            if (plan && record.event === 'preview_adopted' && this._previewDiagnostic
+                    && this._previewDiagnostic.webCallId === record.webCallId
+                    && record.pendingCount > 0 && muxState.pendingKinds && muxState.pendingKinds.length
+                    && muxState.pendingKinds.every(function(kind) { return kind === 'tooltip'; })) {
+                this._previewDiagnostic.waitingForTooltip = true;
+                return true;
+            }
+            if (plan) {
+                record.previewOrigin = plan.origin;
+                record.snapshotCallId = plan.snapshot;
+                var readOnly = !record.autoCommitPending && !record.needsReconcile
+                    && (plan.origin === 'snapshot_initialization' || record.confirmationMode === 'safe');
+                var eligible = record.event === 'preview_issued'
+                    ? readOnly && record.writeState === 'read_pending' && record.pendingCount >= 1
+                    : readOnly && record.writeState === 'idle' && record.pendingCount === 0
+                        && record.tokenPresent && record.commitReady;
+                this._recordOrigin(record.event, plan, record.webCallId,
+                    record.operation, record.intentKey, eligible);
+            }
+            try {
+                this._send({
+                    type:'debug',
+                    scope:'equipment_tuning',
+                    sequence:record.sequence,
+                    event:record.event,
+                    previewOrigin:record.previewOrigin,
+                    snapshotCallId:record.snapshotCallId,
+                    cmd:record.cmd || '',
+                    operation:record.operation || '',
+                    capability:record.capability || '',
+                    phase:record.phase || '',
+                    webCallId:record.webCallId,
+                    panelInstanceId:record.panelInstanceId,
+                    viewSessionId:record.viewSessionId,
+                    sourceKey:record.sourceKey,
+                    candidateKey:record.candidateKey,
+                    intentKey:record.intentKey,
+                    reconcileAfterCallId:record.reconcileAfterCallId,
+                    pendingCount:record.pendingCount,
+                    tokenPresent:record.tokenPresent,
+                    commitReady:record.commitReady,
+                    confirmationMode:record.confirmationMode,
+                    autoCommitPending:record.autoCommitPending,
+                    writeState:record.writeState,
+                    success:typeof record.success === 'boolean' ? record.success : null,
+                    transactionIdPresent:typeof record.transactionIdPresent === 'boolean'
+                        ? record.transactionIdPresent : null,
+                    requiresReconcile:typeof record.requiresReconcile === 'boolean'
+                        ? record.requiresReconcile : null,
+                    currentLeasePresent:typeof record.currentLeasePresent === 'boolean'
+                        ? record.currentLeasePresent : null,
+                    needsReconcile:typeof record.needsReconcile === 'boolean'
+                        ? record.needsReconcile : null,
+                    reconciled:typeof record.reconciled === 'boolean'
+                        ? record.reconciled : null,
+                    noOp:typeof record.noOp === 'boolean' ? record.noOp : null,
+                    mismatchFields:record.mismatchFields || []
+                });
+            } catch (_) {}
+            if (this._diagnosticSink) this._diagnosticSink(record);
+            return true;
+        };
+
+        TuningView.prototype._bindCommitDiagnostic = function(operation, callId) {
+            var preview = this._previewDiagnostic || {};
+            this._commitDiagnostic = {
+                webCallId:safeToken(callId),
+                operation:String(operation || ''),
+                candidateKey:String(preview.candidateKey || ''),
+                intentKey:String(preview.intentKey || this._previewIntentKey || '')
+            };
+            return this._commitDiagnostic;
+        };
+    }
+
     return {RequestMux:RequestMux, isAmbiguous:isAmbiguous, safeToken:safeToken,
+        installDiagnostics:installDiagnostics,
         validateSuccessResponse:validateSuccessResponse,
         identityText:identityText};
 });
