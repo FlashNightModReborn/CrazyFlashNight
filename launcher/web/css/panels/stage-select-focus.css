@@ -604,6 +604,6 @@
 .obs-window.obs-load { cursor: progress; }
 .stage-detail-retry { top: 8px; left: 8px; }
 @media (prefers-reduced-motion: no-preference) {
-    .obs-reveal { animation: stage-observation-reveal 160ms ease-out; }
+    .obs-reveal { animation: stage-observation-reveal var(--wb-motion-standard) var(--ss-ease-out); }
     @keyframes stage-observation-reveal { from { opacity: 0.65; } to { opacity: 1; } }
 }
