@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {spawnSync,execFileSync}=require('node:child_process');
 const {randomBytes,createHash}=require('node:crypto');
 const {fixture,loadouts,select}=require('./kit.cjs');
-function open(root,group,spec,checkOnly=false,setting=1){
+function open(root,group,spec,checkOnly=false,setting=1,custom=null){
   const load=p=>require(path.join(root,'tools',p));
   const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
   const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -28,12 +28,13 @@ function open(root,group,spec,checkOnly=false,setting=1){
   assert(fs.lstatSync(seed).isFile()&&sha(seed)===spec.seedHash,'测试模板变化');
   const slot='cf7_agent_cfn520_normal_'+randomBytes(4).toString('hex');
   assertAgentSlot(slot);assert.equal(slot.length,32);
-  const role=fixture(read(seed),group,setting);
-  role[0][0]=spec.batch===32 ? (group>5 ? '试枪32组'+(group-5) : (group===4?'试枪双格洛克':'试枪混合双持')) : '试枪R2组'+group;
+  const role=custom ? require('./trial.cjs').fixture(read(seed),custom) : fixture(read(seed),group,setting);
+  role[0][0]=custom ? '试枪'+custom.code : spec.batch===32 ? (group>5 ? '试枪32组'+(group-5) : (group===4?'试枪双格洛克':'试枪混合双持')) : '试枪R2组'+group;
   role.lastSaved=G.formatLocalSaveTimestamp();
   assert(G.isValidSaveData(role)&&!role.ext?.bookRun?.active);
   const display=spec.batch===32 ? (group>5 ? group-5 : (group===4 ? 9 : 0)) : group;
-  console.log('启动组 '+display+'　'+select(group,setting).map(v=>v[0]+(v[2]||'')).join(' / '));
+  if(custom)console.log('试枪 '+custom.code+'　'+custom.display);
+  else console.log('启动组 '+display+'　'+select(group,setting).map(v=>v[0]+(v[2]||'')).join(' / '));
   if(checkOnly){console.log('候选及配装核对通过。');return;}
   const guard=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
     "$ErrorActionPreference='Stop'; $m=$null; if([Threading.Mutex]::TryOpenExisting('Global\\CF7ME_Guardian',[ref]$m)){$m.Dispose();exit 3};exit 0"],{windowsHide:true});

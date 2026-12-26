@@ -1,6 +1,6 @@
 # 枪械战斗演出与分组试玩
 
-仅在玩家常驻持枪姿态按当前装扮代次绑定。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。其他外观、旧姿态和非玩家 AI 保留原表现。静态图标、纸娃娃和原生美术库不随试点改写。
+仅在玩家常驻持枪姿态按当前装扮代次绑定。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。再按 series.json 接入 347 款，图谱共覆盖 386 款。旧姿态和非玩家 AI 仍走原有表现。静态图标、纸娃娃与原生美术库不改写。
 
 ## 数据与画面
 
@@ -8,7 +8,7 @@
 2. 使用同一外观首帧 PNG 的像素坐标在 build_pilot.py 描述移动轮廓。pilot-sources.json 固定美术摘要和注册点。换图应重审轮廓。生成器统一变换到装扮空间并检查方向，生成 GunAtlasPilot.as 与 GunAtlasWaveA 至 D。运行时不加载这些 PNG。
 3. GunPartRig 只为匹配的装扮创建同级图层，从本机正在显示的原生影片剪辑取得两倍纹理。运动时用反向轮廓在原画开孔，以同一纹理填充活动件并露出补画的内构。静止时摘除遮罩并隐藏活动件画稿。插件可固定在枪身、弹匣或顶盖。动态余弹和弹链在动作开始时重新采样。装扮更换按持有者身份清理。
 4. GunMechanismPose 按原版换弹位置采样每只手的位移、转动和抓放。击发位移只跟随持枪系统的真实提交。单持沿用副手触碰轨。双 Glock 交替以枪柄下压腰侧备匣，闲手警戒。双持中的前置盒匣、P90、Mossberg500 先把非装填枪暂挂于侧面，再腾出手操作。手动下挂换弹不播放主弹匣动作。原版弹药、提交帧、射速、射线与打断仍由现役驱动决定。
-5. ShellSystem 按持枪实例将抛壳窗和可见端面投射到游戏空间。Mossberg500 以三游戏帧延迟跟随泵动，P90 下抛使用 AS2 弹壳池。保留原发射点、弹种和无壳策略。光束继续走原有照明控制器。
+5. ShellSystem 按持枪实例将抛壳窗和可见端面投射到游戏空间。Mossberg500 以三游戏帧延迟跟随泵动，P90 下抛使用 AS2 弹壳池。常规枪口按下文进行可逆校准，保留弹种与无壳策略。光束继续走原有照明控制器。
 
 ## R2 运动与落地
 
@@ -26,15 +26,28 @@ batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓
 
 双持引用首帧上身基准，进出仍走 GunPoseTransition。每手沿真实换弹段推进。握把供弹的武器单手斜收、下压腰夹并提回警戒，另一只手保持朝前。前置弹匣和顶置、管仓武器临时挂低另一把枪，由腾出的手跟随装填。提前换弹避免多做一遍拉柄动作。混合双持沿用异枪的原有补弹规则，若两手均有余弹，须等第一手完成后再次请求换弹。
 
+## 全图谱演出
+
+- 以原生装扮 ID 为分件单位。trial.cjs 维护 329 款基础外观和 57 款涂装，试用列表还收录 trial-aliases.json 的 8 条同外观异物品。装备实际槽位取 slotUse，部分装扮名中的“长枪”和实际槽位不同。
+- build-series.py 依据 series.json 的轮廓、锚点、各部件行程、活动帧与注册点生成 GunSeries 和分页数据。四种冲突来源按游戏实际装备包与注册边界绑定。多帧长光束外遮罩取可见范围并集，纹理仍只申请切件所需的局部区域。原生射击、原生枪口、仅换弹时显示分件由三个独立字段控制。进入变形或技能专用帧后，分件和手臂动作一并让出控制。
+- 活动玩家首次绑定时比对原点、外观和装扮代次。满足校准条件时，枪口标记跟随可见端面。枪口件按自身局部轴投射末端。回收时只复原同一装扮代次的同一个标记。nativeBore 款由原生脚本或时间轴负责，避免再画一截延长口。原始标记仅用于身份检查和恢复。两类都保留射速、散布、弹药提交和弹道逻辑，校准款的弹体出生位置随端面改变。
+- GunSeriesAction 负责逐发、弹鼓、转轮、折开、杠杆、发射筒和能源件。GunSupplyArt 处理特定供弹结构。只在实际抽匣阶段呈现匣唇和被遮住的匣身。逐发跳转、共享尾段、双鼓别名以及拒绝帧单独测试。带原生弹体的发射筒沿用自身画面。
+- 实机检查按发射时刻记录枪口世界投影、传入生成位置、生成后的弹体和枪火。诊断仅在隔离工具运行时开启。采样为 0 不代表无误差，尤其是专属开火路径。逐帧手腕、受控投影与实机之间的单位和条件不同，应分别报告。
+
 ## 生成与验证
 
-从仓库根执行。去掉 build_pilot.py 的 --check 参数可重新生成全部 39 个外观的配置。
+从仓库根执行。去掉两个生成命令的 --check 参数可分别重建前 39 款和新增 347 款配置。原生像素、动作测试和三个加载包分别验收。
 
 ```powershell
 python -X utf8 -B tools/gun-atlas/compile_atlas_deliverables.py --check
 python -X utf8 -B tools/gun-atlas/test_atlas_integrity.py
 python -X utf8 -B tools/gun-performance/build_pilot.py --check
-python -X utf8 -B tools/gun-performance/build-pixel-probes.py
+python -X utf8 -B tools/gun-performance/build-series.py --check
+python -X utf8 -B tools/gun-performance/build-pixel-probes.py --series
+node tools/gun-performance/test-series-motion.cjs
+node tools/gun-performance/test-series-projection.cjs
+node tools/gun-performance/test-series-transitions.cjs
+node tools/gun-performance/test-series-kits.cjs
 node tools/gun-performance/test-motion.js
 node tools/gun-performance/test-wave-motion.cjs
 node tools/gun-performance/test-paired-motion.cjs --json
@@ -44,11 +57,11 @@ node tools/gun-performance/test-mods.cjs
 node tools/cfn-107/persistent-tests.js
 node tools/cfn-107/reload-tests.js
 node tools/cfn-107/test-tactical-fire.js
-powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-gun-part-pixels.ps1
+powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-gun-part-pixels.ps1 -Series
 powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/publish-asloader-modules.ps1 -TimeoutSeconds 900 -QuitFlashAfterPublish
 ```
 
-原生测试使用真实共享资源，验证六个基础外观的 14 个移动轮廓、原位开孔、移位图色、复原、动态子件和换装释放，还检查 7 次实际掉匣贴地、管仓拒绝及跨世界清理，再运行原姿态、指针与持续持枪夹具。32 款新增武器另用三包原始资源检查 82 处轮廓和 6 次掉匣。狱火来自另一资源包，在隔离游戏里单独验证。前后证据分别保留。
+原生测试使用真实共享资源，验证六个基础外观的 14 个移动轮廓、原位开孔、移位图色、复原、动态子件和换装释放，还检查 7 次实际掉匣贴地、管仓拒绝及跨世界清理，再运行原姿态、指针与持续持枪夹具。32 款新增武器另用三包原始资源检查 82 处轮廓和 6 次掉匣。狱火来自另一资源包，在隔离游戏里单独验证。前后证据分别保留。-Series 增加五个资源包里的可稳定采样项，自动列出不属于这些资源包、动态帧或没有安全像素的排除项。测试失败的像素不会被自动略过。
 
 ## 试玩与回归
 
@@ -64,3 +77,16 @@ node tools/gun-performance/journey.cjs . <测试模板名> 6 7 8 9 10 11 12 13
 扩展测试 6–13 分别对应试玩菜单 1–8。每组从第一款长枪开始，通过装备界面依次切换第二和第三款，再实际使用双持。试玩组号 9 和 0 分别为原 4、5 组。分组与器材取自 kit.cjs 的 racks。每组第二级选项 1–3 为三款长枪加双持，4–6 为同样长枪加单持。其余同组长枪保留在背包里。
 
 open-pilot.cjs 是同配装的人验入口。需要绑定明文候选清单、组号及本机测试模板。它使用启动器已经支持的 normal 交互测试槽，每次启动新建隔离档，保留已经试玩过的测试角色。不提供自动签收或正式发布。
+
+
+### 全图谱验收
+
+先跑 test-series-kits.cjs 验证编号、槽位和所需弹药。series-trials.json 为 73 个隔离测试组，包含首轮三把长枪与双 P99 改的左右朝向。仅在当前开发候选已核对、游戏关闭且有可用测试模板时运行。可将数组的子集保存到本地临时文件进行单组补测。
+
+```powershell
+node tools/gun-performance/journey.cjs . <测试模板名> --series tools/gun-performance/series-trials.json --continue
+```
+
+同机串行调用。--continue 在一组失败后保留记录，每组独立检查进程和存档保护。通过记录要求相同候选、资源摘要、保存退出、影子确认、其他存档完整及克隆清理。退路与 Killer 7 的模板没有独立货币弹药堆，检查真实击发、换弹拒绝和零落匣，不能计入成功装填。
+
+play-series.cjs 接受绑定候选的 cf7.series-play.v1 本地清单，--check 只预检。交互时 0 是枪口复查，字母可选主题，三位数字选择一款，用加号组合一把长枪和最多两把手枪。组号或编号前加 ! 可去掉样例插件，如 !0。清单绑定当前检出、测试模板、运行包和美术库。成功打开欢迎页只表示具备试玩条件，正式验收与发布另行确认。

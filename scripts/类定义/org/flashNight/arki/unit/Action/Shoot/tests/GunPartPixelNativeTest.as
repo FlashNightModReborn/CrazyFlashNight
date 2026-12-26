@@ -21,6 +21,14 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     private static var callback:Function;
     private static var batchFixture:Array;
     private static var batchMode:Boolean;
+    private static var seriesFixture:Array;
+    private static var seriesMode:Boolean;
+    private static var mechanisms:Object;
+    private static var kinds:Number;
+    private static var hidden:Number;
+    private static var calibrated:Number;
+    private static var boreRestored:Number;
+    private static var boreErrors:Number;
 
     private static function check(ok:Boolean,what:String):Void {
         if(ok) {passed++;return;}
@@ -32,7 +40,10 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         callback=_root.gunPartPixelsComplete;
         batchFixture=_root.__gunBatch32Fixture;
         delete _root.__gunBatch32Fixture;
-        batchMode=false;
+        batchMode=seriesMode=false;
+        seriesFixture=_root.__gunSeriesFixture;
+        delete _root.__gunSeriesFixture;
+        calibrated=boreRestored=boreErrors=0;
         label="host";
         check(_root.__appearanceEquipmentRsl!=undefined && _root.__cadenceRsl!=undefined,"missing RSL imports");
         // Columns: linkage, unmoved body reference, probes (role, x, y), optional live clip, frame count.
@@ -82,7 +93,8 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
             if(src==resetPixel && pixel(after,px,py+176)==0) restored++;
         }
         var key:String=row[0];
-        trace("[GunPartPixels] "+label+" "+key+" src="+opaque+" hole="+clearCount+" moved="+present+" match="+colour+" restored="+restored);
+        if(!seriesMode || opaque<5 || clearCount!=opaque || present<opaque-1 || colour<Math.ceil(opaque*0.55) || restored!=9)
+            trace("[GunPartPixels] "+label+" "+key+" src="+opaque+" hole="+clearCount+" moved="+present+" match="+colour+" restored="+restored);
         check(opaque>=5,key+" native sample missing");
         check(clearCount==opaque && opaque>0,key+" residue in aperture");
         check(present>=opaque-1 && colour>=Math.ceil(opaque*0.55) && opaque>0,key+" moving bitmap missing or different");
@@ -104,33 +116,85 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         composite.dispose();
     }
 
+    // The original R3 fifth rifle group. These expectations are independent
+    // of the runtime-converted profiles and the placement's output fields.
+    private static function referenceBore(id:String):Array {
+        if(id=="枪-长枪-M1A1SMG") return [166.05,-68.4,166.8,-42];
+        if(id=="枪-长枪-MP40BLACK") return [185.55,-68.4,191.3,-44];
+        if(id=="枪-长枪-PP1901") return [179.55,-67.4,181.1,-39.5];
+        return null;
+    }
+    private static function verifyBore(marker:MovieClip,bore:Array,offset:Number,phase:String):Void {
+        if(bore==null) return;
+        var ok:Boolean=skin.枪口位置===marker && marker._parent===skin &&
+            Math.abs(marker._x-bore[offset])<=0.06 && Math.abs(marker._y-bore[offset+1])<=0.06;
+        if(!ok && !seriesMode) boreErrors++;
+        check(ok,phase+" marker at "+marker._x+","+marker._y+" expected "+bore[offset]+","+bore[offset+1]);
+    }
+    private static function checkColumn(p:Object,length:Number):Void {
+        check(p.column!=null && !p.column._visible && p.profile.hiddenLength==length,"hidden magazine not parked");
+        if(p.column==null) return;
+        // Probe the independent stem in the moving subtree. It is intentionally
+        // absent from the native skin and must not count as a cut in that skin.
+        var view:Matrix=new Matrix(1,0,0,1,120,120);
+        var before:BitmapData=new BitmapData(240,240,true,0);
+        before.draw(p.mag,view);
+        p.column._visible=true;
+        var after:BitmapData=new BitmapData(240,240,true,0);
+        after.draw(p.mag,view);
+        var range:Object=bounds(after);
+        var extra:Number=0;
+        for(var y:Number=range.y;y<range.y+range.height;y+=2)
+            for(var x:Number=range.x;x<range.x+range.width;x+=2)
+                if((before.getPixel32(x,y)>>>24)<20 && (after.getPixel32(x,y)>>>24)>140) extra++;
+        check(extra>=4,"hidden magazine failed to extend "+extra);
+        before.dispose();after.dispose();
+        hidden++;
+    }
     private static function exercise(job:Array):Void {
         var slot:String=label.indexOf("枪-长枪-")==0 ? "长枪" : "手枪";
+        if(seriesMode) slot=job[4];
         owner[slot+"_引用"]=skin;
         skin.__dressupPlacementIdentity={};skin.__gunAtlasId=label;
         var marker:MovieClip=skin.枪口位置;
+        var bore:Array=seriesMode ? job[7] : referenceBore(label);
+        verifyBore(marker,bore,0,"native");
         var sub:MovieClip;
-        if(job.length>3) {
+        if(!seriesMode && job.length>3) {
             sub=skin[job[3]];
             check(sub!=null && sub._totalframes==job[4],"native child timeline "+job[3]);
         }
         var p:Object=GunPartRig.bind(owner,slot,skin);
         check(p!=null && p.texture!=null && p.skin===skin,"native bind and texture");
         if(p==null || p.texture==null) return;
+        verifyBore(marker,bore,2,"calibrated");
         check(GunPartRig.bind(owner,slot,skin)===p,"bind should reuse the same placement");
+        verifyBore(marker,bore,2,"repeat bind");
+        if(!seriesMode && bore!=null) {
+            calibrated++;
+            trace("[GunBorePixels] "+label+" native="+p.nativeX+","+p.nativeY+" calibrated="+marker._x+","+marker._y);
+        }
+        if(seriesMode) {
+            check(p.profile.series && p.profile.mechanism==job[5],"wrong mechanism "+p.profile.mechanism);
+            if(mechanisms[job[5]]!=true) {mechanisms[job[5]]=true;kinds++;}
+        }
         var probes:Array=job[2];
-        check(p.profile.cuts.length==probes.length,"missing/extra cut");
+        check(p.profile.cuts.length==(seriesMode ? job[3] : probes.length),"missing/extra cut");
         if(sub!=null) sub.gotoAndStop(2);
         var before:BitmapData=capture();
         GunPartRig.pose(p,true);
         check(p.active && p.inside._visible,"active production pose");
-        if(job.length>3) check(skin[job[3]]===sub && sub._currentframe==2,"live clip replaced or rewound");
+        if(!seriesMode && job.length>3) check(skin[job[3]]===sub && sub._currentframe==2,"live clip replaced or rewound");
         // A recess legitimately fills part of the original hole. Isolate the skin's mask
         // for one capture only. Keep all plates enabled and do not modify the mask itself.
         p.inside._visible=false;
         var i:Number;
+        var movedRoles:Object={};
         for(i=0;i<probes.length;i++) {
-            var clip:MovieClip=p[probes[i][0]];
+            var role:String=probes[i][0];
+            if(movedRoles[role]===true) continue;
+            movedRoles[role]=true;
+            var clip:MovieClip=p[role];
             check(clip.plate._visible,"plate hidden "+probes[i][0]);
             clip._y+=176;
         }
@@ -152,7 +216,9 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         }
         p.inside._visible=true;
         if(batchMode) checkInterior(probes,cx,cy,ctrl);
+        if(seriesMode && job[6]>0) checkColumn(p,job[6]);
         GunPartRig.pose(p,false);
+        if(seriesMode && job[6]>0) check(!p.column._visible,"hidden column survived neutral reset");
         var after:BitmapData=capture();
         check(!p.active && !p.inside._visible && pixel(after,cx,cy)==ctrl,"neutral state lost");
         if(pump) check(pixel(after,70,98)==0,"cartridge remains");
@@ -162,14 +228,18 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         // Release an active mask, then reuse the same skin with a distinct placement token.
         GunPartRig.pose(p,true);
         GunPartRig.release(skin);
+        verifyBore(marker,bore,0,"active release");
         check(skin.__gunParts==undefined && p.texture==null && holder.__gunPartsLayer==undefined,"release retained layer or bitmap");
         skin.__dressupPlacementIdentity={};
         var next:Object=GunPartRig.bind(owner,slot,skin);
         check(next!=null && next!==p && next.owner!==p.owner,"could not rebind after release");
+        verifyBore(marker,bore,2,"new placement");
         GunPartRig.pose(next,true);
         GunPartRig.pose(p,false);
         check(next.active && next.inside._visible && skin.__gunParts===next,"old reference interfered");
         GunPartRig.release(skin);
+        verifyBore(marker,bore,0,"final release");
+        if(!seriesMode && bore!=null) boreRestored++;
         var finalPixels:BitmapData=capture();
         check((pixel(finalPixels,probes[0][1],probes[0][2])>>>24)>185 && pixel(finalPixels,cx,cy)==ctrl,"active release left a mask");
         finalPixels.dispose();
@@ -386,8 +456,15 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
                     check(settled==6 && refused==0 && swapped==0,"batch drop coverage incomplete");
                     trace("[GunBatchDrops] SUMMARY settled="+settled+" rejected="+refused+" swaps="+swapped+" passed="+passed+" failed="+failed);
                 }
-                delete driver.onEnterFrame;driver.removeMovieClip();
-                batchFixture=null;callback();return;
+                if(seriesFixture!=null) {
+                    seriesMode=true;batchMode=false;batchFixture=null;
+                    label="series";jobs=seriesFixture[0];
+                    mechanisms={};passed=failed=tested=seen=kinds=hidden=0;
+                    check(_root.__gunBatchRsl6!=undefined,"missing series RSL");
+                    check(jobs.length==seriesFixture[1] && jobs.length>=104,"missing series jobs");
+                    return;
+                }
+                finish();return;
             }
             var row:Array=dropJobs[0];
             label=row[0]+"/"+row[1]+"/"+row[2]+"/"+row[5];
@@ -415,11 +492,25 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         _root.gameworld=saved.world;
     }
 
+    private static function finish():Void {
+        delete driver.onEnterFrame;driver.removeMovieClip();
+        batchFixture=seriesFixture=null;mechanisms=null;callback();
+    }
+
     public static function tick():Void {
         if(dropJobs!=null) {dropTick();return;}
         if(owner==undefined) {
             if(jobs.length==0) {
+                if(seriesMode) {
+                    check(seen==seriesFixture[1] && tested==seriesFixture[2] &&
+                          kinds==seriesFixture[3] && hidden==seriesFixture[4],"incomplete series coverage");
+                    trace("[GunSeriesPixels] SUMMARY guns="+seen+" cuts="+tested+" mechanisms="+kinds+
+                          " hidden="+hidden+" passed="+passed+" failed="+failed);
+                    finish();return;
+                }
                 if(batchMode) {
+                    check(calibrated==3 && boreRestored==3 && boreErrors==0,"incomplete R3 marker coverage");
+                    trace("[GunBorePixels] SUMMARY calibrated="+calibrated+" restored="+boreRestored+" failed="+boreErrors);
                     check(seen==32 && tested==batchFixture[2],"incomplete batch coverage");
                     trace("[GunBatchPixels] SUMMARY guns="+seen+" cuts="+tested+" passed="+passed+" failed="+failed);
                 } else {

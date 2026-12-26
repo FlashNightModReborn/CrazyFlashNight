@@ -1,6 +1,7 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.tests.*;
 trace("FocusedTestRunId gun-part-pixels Start: __FOCUSED_RUN_ID__");
 // __GUN_BATCH32_FIXTURE__
+// __GUN_SERIES_FIXTURE__
 _root.gunPartPixelsComplete=function():Void {
     delete _root.gunPartPixelsComplete;
     org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest.runAllTests();

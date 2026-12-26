@@ -310,6 +310,23 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             _mechanisms[i]=GunMechanismPose.attach(_unit,slot,skin,_index,i,_mode);
     }
 
+    // Native deployment may initially expose a different outlet. Retry a
+    // missed admission at the next stable frame, without rebinding the hands.
+    private function readySkin(i:Number,slot:String,skin:MovieClip):Void {
+        if (_skins[i]!==skin || _skinTokens[i]!==skin.__dressupPlacementIdentity) {
+            adoptSkin(i,slot,skin);
+            return;
+        }
+        if (_mechanisms[i]!=null) return;
+        var pending:Object=skin.__pendingGunArt;
+        if (pending==null || pending.owner!==_skinTokens[i]) return;
+        var clock:MovieClip=pending.profile.childClock ? skin.动画 : skin;
+        if (clock==null || clock._currentframe==pending.frame) return;
+        pending.frame=clock._currentframe;
+        if (pending.frame==pending.profile.idleFrame || pending.frame==pending.profile.otherFrame)
+            _mechanisms[i]=GunMechanismPose.attach(_unit,slot,skin,_index,i,_mode);
+    }
+
     /** Exact flat paths and canonical slot refs, including same-path skin refresh. */
     private function bindCurrentParts(dx:Number,dy:Number):Boolean {
         _basis.valid=false; _probe.ready=false;
@@ -331,9 +348,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             var tip:MovieClip=skin.枪口位置;
             if (_unit[slot] == null || tip == null || tip._parent !== skin
                     || skin.__dressupPlacementIdentity == null) return false;
-            if (_skins[i] !== skin || _skinTokens[i] !== skin.__dressupPlacementIdentity) {
-                adoptSkin(i,slot,skin);
-            }
+            readySkin(i,slot,skin);
             {
                 var basis:Object=i==0 ? _basis : _basis.second;
                 _mouth.x=0;_mouth.y=0;
@@ -410,9 +425,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             var skin:MovieClip=gunClip.枪.装扮;
             if (skin==null || skin!==_unit[slot+"_引用"] || skin.__dressupPlacementIdentity==null) {
                 if (_skinTokens[n]!=null) adoptSkin(n,slot,null);
-            } else if (skin!==_skins[n] || _skinTokens[n]!==skin.__dressupPlacementIdentity) {
-                adoptSkin(n,slot,skin);
-            }
+            } else readySkin(n,slot,skin);
         }
         if (!_reload.sample(_write,dx,dy)) return false;
         for (var i:Number=0;i<_names.length;i++) {

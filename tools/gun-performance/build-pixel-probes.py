@@ -1,4 +1,5 @@
 """Derive independent native pixel checks from pinned batch geometry and original alpha."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -36,6 +37,10 @@ def raster(coords, shape):
     return inside
 
 
+class NoVisibleSample(ValueError):
+    """Physical raster limitation. Not an assertion or a failed run."""
+
+
 def select_point(mask, image, origin, label):
     """Find an opaque square deep inside the cut, preferring locally uniform colour."""
     # The AS2 fixture moves every part down by 176 local units at 2x.
@@ -51,7 +56,7 @@ def select_point(mask, image, origin, label):
     # Erode a tightly cropped support. Keep at least the 3x3 probe patch.
     ys, xs = np.nonzero(mask)
     if not len(xs):
-        raise ValueError(f"No opaque pixels: {label}")
+        raise NoVisibleSample(f"No opaque pixels: {label}")
     left, top = xs.min(), ys.min()
     current = mask[top:ys.max()+1, left:xs.max()+1]
     depth = 0
@@ -66,7 +71,7 @@ def select_point(mask, image, origin, label):
         current = eroded
         depth += 1
     if depth < 1:
-        raise ValueError(f"No 3x3 opaque sample: {label}")
+        raise NoVisibleSample(f"No 3x3 opaque sample: {label}")
     yy, xx = np.nonzero(current)
     yy += top
     xx += left
@@ -80,7 +85,82 @@ def select_point(mask, image, origin, label):
     return [round((int(xx[best]) - ox) / scale, 3), round((int(yy[best]) - oy) / scale, 3)]
 
 
-def build(root=ROOT):
+SERIES_LIBRARIES = ("公共素材位0", "偷吃屑鱼坟头贡品")
+SERIES_PACKAGES = PACKAGES + tuple(f"flashswf/arts/new/{name}.swf" for name in SERIES_LIBRARIES)
+SERIES_MECHANISMS = set("bolt box break canister cylinder drum energy gate grip internal lever pump rear rock top topbreak tube up".split())
+
+
+def series_jobs(root, read, inputs, atlas):
+    """Static placements from five real RSLs. Record omissions, never skip a failed point."""
+    rows = json.loads(read("tools/gun-performance/series.json"))["profiles"]
+    for path in SERIES_PACKAGES:
+        if path not in inputs:
+            read(path)
+    jobs, omitted, kinds = [], {}, set()
+    for name, row in sorted(rows.items()):
+        skin = atlas[name]
+        source = skin["provenance"]
+        reason = None
+        if row["library"] not in SERIES_PACKAGES:
+            reason = "outside_selected_rsl"
+        elif source["sourceConflict"]:
+            reason = "ambiguous_linkage"
+        elif row.get("liveTexture") or row.get("nativeBore") or row.get("nativeFire"):
+            reason = "native_timeline_or_emitter"
+        if reason:
+            omitted[name] = reason
+            continue
+        origin = [source["originX"], source["originY"], source["zoom"]]
+        uri = source["pngUri"]
+        read(uri)
+        if not (source["swf"] == row["library"] and
+                row["librarySha256"] == inputs[source["swf"]] == source["swfSha256"] and
+                origin == row["registration"] and inputs[uri] == row["sha256"] and
+                source["existingMarkers"]["枪口位置"] == row["marker"]):
+            raise ValueError(f"Stale native series fixture: {name}")
+        with Image.open(root / uri) as frame:
+            image = np.asarray(frame.convert("RGBA"))
+        union = np.zeros(image.shape[:2], dtype=bool)
+        parts = []
+        for role, coords in row["paths"].items():
+            if not coords and role == "mag" and row.get("hiddenLength", 0) > 0:
+                continue  # no visible area to punch; test the drawn column separately
+            shape = raster(coords, union.shape)
+            if (shape & union).any():
+                raise ValueError(f"Overlapping contours: {name} {role}")
+            union |= shape
+            try:
+                point = select_point(shape, image, origin, f"{name} {role}")
+            except NoVisibleSample as exc:
+                omitted[name] = f"no_safe_3x3_probe: {role}: {exc}"
+                break
+            parts.append([role.rstrip("23"), *point])
+        if name in omitted:
+            continue
+        if not parts:
+            omitted[name] = "no_visible_cut: emitter or entirely hidden part"
+            continue
+        try:
+            control = select_point(~union, image, origin, f"{name} body")
+        except NoVisibleSample as exc:
+            omitted[name] = f"no_static_3x3_control: {exc}"
+            continue
+        kind = row["mechanism"]
+        kinds.add(kind)
+        pin = row["marker"]
+        ox, oy, zoom = origin
+        tx, ty = row["tipPx"]
+        bore = [pin["x"], pin["y"], round((tx-ox)/zoom, 3), round((ty-oy)/zoom, 3)]
+        jobs.append([name, control, parts, len(row["paths"]), skin["identity"]["slotUse"],
+                     kind, row.get("hiddenLength", 0), bore])
+    if not SERIES_MECHANISMS <= kinds or len(jobs) < 104:
+        raise ValueError(f"Series coverage regressed: {len(jobs)} cases, missing {sorted(SERIES_MECHANISMS-kinds)}")
+    stats = {"guns": len(jobs), "cuts": sum(len(job[2]) for job in jobs), "mechanisms": len(kinds),
+             "hidden": sum(bool(job[6]) for job in jobs), "kinds": sorted(kinds), "omitted": omitted}
+    return jobs, stats
+
+
+def build(root=ROOT, series=False):
     inputs = {}
 
     def read(path):
@@ -134,8 +214,23 @@ def build(root=ROOT):
         raise ValueError("Expected one batch-probe injection point")
     payload = json.dumps([jobs, drops, counts["cuts"]], ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = template.replace(marker, "_root.__gunBatch32Fixture=" + payload + ";")
+    if series:
+        series_rows, stats = series_jobs(root, read, inputs, atlas)
+        counts["series"] = stats
+        # Keep literal sizes bounded in the AS2 frame script.
+        cases = json.dumps([[], stats["guns"], stats["cuts"], stats["mechanisms"], stats["hidden"]])
+        lines = ["_root.__gunSeriesFixture=" + cases + ";"]
+        for row in series_rows:
+            literal = json.dumps(row, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            lines.append("_root.__gunSeriesFixture[0].push(" + literal + ");")
+        marker = "// __GUN_SERIES_FIXTURE__"
+        if template.count(marker) != 1:
+            raise ValueError("Expected one series injection point")
+        template = template.replace(marker, "\n".join(lines))
     return template.encode("utf-8-sig"), inputs, counts
 
 
 if __name__ == "__main__":
-    print(json.dumps(build()[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--series", action="store_true")
+    print(json.dumps(build(series=parser.parse_args().series)[2], ensure_ascii=False))

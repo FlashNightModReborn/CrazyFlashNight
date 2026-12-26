@@ -130,6 +130,8 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     var flashAngle:Number = isFinite(Obj.__tacticalMuzzle) ? Obj.__tacticalMuzzle : Obj.角度偏移;
     var artTip:Object = Obj.发射效果 !== "" && shooter.man.__gunPoseToken != null
         ? ShellSystem.flashPoint(shooter,Obj,shotReceipt) : null;
+    if (_root._agentHarnessActive && shooter.man.__gunPoseToken != null)
+        ShellSystem.observeBore(shooter,Obj,shotReceipt,bulletInstance,artTip);
     var flashX:Number = artTip == null ? shootX : artTip.x;
     var flashY:Number = artTip == null ? shootY : artTip.y;
     if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, flashX, flashY, xscale, flashAngle)) {
@@ -260,8 +262,3 @@ _root.子弹系统.发射暗器 = function(relayClip:MovieClip, weaponKind:Strin
 
 
 */
-
-
-
-
-

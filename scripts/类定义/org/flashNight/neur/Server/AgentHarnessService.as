@@ -319,24 +319,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 // Read-only snapshots of the currently bound visual components.
                 // No MovieClip escapes the harness and no driver is advanced.
                 heroObj.magazineDrops=org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop.inspect(gw);
-                var pilotSlots:Array = hero.攻击模式=="双枪" ? ["手枪","手枪2"] : [hero.攻击模式];
-                for (var gi:Number=0;gi<pilotSlots.length;gi++) {
-                    var gunSkin:MovieClip=hero[pilotSlots[gi]+"_引用"];
-                    var rig:Object=gunSkin.__gunParts;
-                    if (!rig || rig.owner!==gunSkin.__dressupPlacementIdentity || rig.root.__atlasOwner!==rig.owner) continue;
-                    if (heroObj.gunArt==undefined) heroObj.gunArt=[];
-                    var art:Object={id:rig.id,slot:pilotSlots[gi],moving:rig.active===true,texture:rig.texture.width>0,
-                        ports:rig.portSamples|0,down:Number(rig.portDown)||0,flashes:rig.flashSamples|0,
-                        grip:rig.grip!=null,sight:rig.modLayer.sight!=null || rig.modCover.sight!=null,
-                        lamp:rig.modLayer.illuminator!=null,under:rig.modLayer.lower!=null,
-                        muzzle:rig.modLayer.muzzleDevice!=null,cooler:rig.modLayer.cooler!=null,extension:rig.modExtra!=null,
-                        atWaist:rig.atWaist===true,fresh:rig.newMag===true,discarded:rig.discarded===true,
-                        magVisible:rig.mag._visible===true,rack:rig.caddy._visible===true,
-                        magX:Number(rig.mag._x)||0,magY:Number(rig.mag._y)||0,tilt:Number(rig.mag._rotation)||0,
-                        bolt:Number(rig.bolt._x)||0,slide:Number(rig.port._x)||0,pump:Number(rig.pump._x)||0,
-                        shell:rig.shell._visible===true,cover:Number(rig.cover._rotation)||0,belt:Number(rig.belt._y)||0};
-                    heroObj.gunArt.push(art);
-                }
+                org.flashNight.arki.unit.Action.Shoot.GunPartRig.inspect(hero,heroObj);
                 var pose:Object = hero.man.__gunPoseProbe;
                 var aim:Object = hero.__tacticalAimSession;
                 heroObj.gunPose = {

@@ -109,7 +109,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
                 sight(part, tags.瞄具, accent, compact);
             }
         }
-        if (s.muzzleDevice.supported && !s.muzzleDevice.builtInSuppressor &&
+        if (!profile.nativeBore && s.muzzleDevice.supported && !s.muzzleDevice.builtInSuppressor &&
                 (tags.枪口 == "KM型消声器" || tags.枪口 == "霰弹枪口收束器" || tags.枪口 == "脉冲式惯性阻尼器")) {
             point = s.muzzleDevice.mountPoint;
             part = layer(main,"muzzleDevice",point.x,point.y);
@@ -268,6 +268,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         var vent:Boolean = model == "脉冲式惯性阻尼器";
         var w:Number = sil ? 67 : (vent ? 35 : 25);
         var h:Number = sil ? 8 : (vent ? 10 : 7);
+        g.__boreLength=w+1;
         box(g,-5,-6,11,12,1,ink);
         box(g,-3,-5,8,3,0,steel);
         box(g,1,-h,w,2*h,2,ink);

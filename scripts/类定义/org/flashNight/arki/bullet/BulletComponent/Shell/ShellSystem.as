@@ -143,13 +143,74 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         return skin;
     }
 
-    /** Only visual fire effects move to the bore or device tip. The bullet,
-     * recoil receipt and hit logic keep the original published muzzle. */
+    // Harness-only comparison of emitted coordinates against independently
+    // projected artwork. Do not move any display object or resample input.
+    public static function observeBore(owner:MovieClip,props:Object,receipt:Object,bullet:Object,fx:Object):Void {
+        if (!_root._agentHarnessActive) return;
+        var skin:MovieClip=locateSkin(owner,props,receipt);
+        if (skin==null) return;
+        var rig:Object=skin.__gunParts;
+        var device:MovieClip=rig.modLayer.muzzleDevice;
+        var expected:Object=rig.profile.anchors.muzzle.visualTip;
+        var pt:Object={x:expected.x,y:expected.y};
+        var ext:Boolean=device!=null && device._parent===rig.modLayer && device.__boreLength>0;
+        if (ext) {
+            pt.x=device.__boreLength;pt.y=0;device.localToGlobal(pt);
+        } else skin.localToGlobal(pt);
+        _root.gameworld.globalToLocal(pt);
+        var pin:Object={x:rig.nativeX,y:rig.nativeY};
+        skin.localToGlobal(pin);_root.gameworld.globalToLocal(pin);
+        var dx:Number=pt.x-props.shootX;var dy:Number=pt.y-props.shootY;
+        var err:Number=Math.sqrt(dx*dx+dy*dy);
+        var q:Object=rig.bore;
+        if (q==null) q=rig.bore={samples:0,instances:0,peak:0,birth:0,flash:0,native:0,bad:0,marked:0,livePin:0,liveBirth:0};
+        q.samples++;
+        q.device=ext;q.left=owner._xscale<0;
+        q.dx=dx;q.dy=dy;
+        if (!isFinite(err)) {q.bad++;return;}
+        // The reference PNG may show a collapsed barrel. Keep its error
+        // separate from the live, script-owned mark on an animated gun.
+        var socket:MovieClip=skin.枪口位置;
+        if (socket!=null && socket._parent===skin) {
+            var liveSite:Object={x:0,y:0};
+            socket.localToGlobal(liveSite);
+            _root.gameworld.globalToLocal(liveSite);
+            if (isFinite(liveSite.x+liveSite.y)) {
+                q.marked++;
+                var mx:Number=liveSite.x-props.shootX;
+                var my:Number=liveSite.y-props.shootY;
+                q.livePin=Math.max(q.livePin,Math.sqrt(mx*mx+my*my));
+                if (bullet!=null && isFinite(bullet.shootX) && isFinite(bullet.shootY)) {
+                    mx=liveSite.x-bullet.shootX;my=liveSite.y-bullet.shootY;
+                    q.liveBirth=Math.max(q.liveBirth,Math.sqrt(mx*mx+my*my));
+                }
+            }
+        }
+        q.peak=Math.max(q.peak,err);
+        q.native=Math.max(q.native,Math.abs(pin.y-pt.y));
+        if (bullet!=null && isFinite(bullet.shootX) && isFinite(bullet.shootY)) {
+            dx=bullet.shootX-pt.x;dy=bullet.shootY-pt.y;
+            q.birth=Math.max(q.birth,Math.sqrt(dx*dx+dy*dy));q.instances++;
+        }
+        if (fx==null) q.flash=Math.max(q.flash,err);
+        else {
+            dx=fx.x-pt.x;dy=fx.y-pt.y;
+            q.flash=Math.max(q.flash,Math.sqrt(dx*dx+dy*dy));
+        }
+    }
+
+    /** A bound placement publishes the calibrated bore to both emission
+     * and effects. Older placements may only provide an art reference. */
     public static function flashPoint(owner:MovieClip, props:Object, receipt:Object):Object {
         var skin:MovieClip=locateSkin(owner,props,receipt);
         if (skin==null) return null;
         var rig:Object=skin.__gunParts;
         var tip:Object=rig.profile.anchors.muzzle.visualTip;
+        if (rig.profile.nativeBore) return null;
+        if (rig.outlet!=null) {
+            if (_root._agentHarnessActive) rig.flashSamples=(rig.flashSamples|0)+1;
+            return {x:props.shootX,y:props.shootY};
+        }
         var point:Object={x:tip.x,y:tip.y};
         var device:MovieClip=rig.modLayer.muzzleDevice;
         if (device!=null && device._parent===rig.modLayer) {
@@ -208,6 +269,21 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         return point;
     }
 
+    /** Charge one ejection per committed shot. Opening is authorized by
+     * the existing reload section; a repeated render cannot eject twice. */
+    public static function releaseHeld(owner:MovieClip,rig:Object):Void {
+        if (!_root.gameworld || _root.暂停 || owner[rig.modSlot]!==rig.modOwner
+                || rig.skin.__gunParts!==rig || owner[rig.modSlot+"_引用"]!==rig.skin) return;
+        var info:Object=shellMap[rig.caseKind];
+        var count:Number=Math.min(rig.cases,8);
+        rig.cases=0;
+        if (info==null || !(count>0) || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
+        var src:Object=rig.profile.anchors.magazine.wellCenter;
+        var pt:Object={x:src.x,y:src.y};
+        rig.skin.localToGlobal(pt);_root.gameworld.globalToLocal(pt);
+        for (var n:Number=0;n<count;n++) emitShell(info,pt.x,pt.y,owner._xscale,1,false,pt);
+    }
+
     public static function launchShell(bullet:MovieClip, myX:Number, myY:Number, xscale:Number, 必然触发:Boolean,
                                       owner:MovieClip, props:Object, receipt:Object):Void {
         if (bullet == null || bullet.noShell) return;
@@ -220,8 +296,14 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         var port:Object = null;
         if (skin != null) {
             var rig:Object = skin.__gunParts;
-            if (rig.modOwner.name == "Mossberg500") {
-                var task:Number = EnhancedCooldownWheel.I().addGameFrameTask(pumpEject, 3,
+            if (rig.profile.holdCase) {
+                rig.cases=Math.min((rig.cases|0)+1,rig.profile.rounds);
+                rig.caseKind=kind;
+                return;
+            }
+            var delay:Number=rig.modOwner.name=="Mossberg500" ? 3 : rig.profile.delayEject;
+            if (delay>0) {
+                var task:Number = EnhancedCooldownWheel.I().addGameFrameTask(pumpEject, delay,
                     [owner, skin, rig, rig.modOwner, kind, count, 必然触发]);
                 if (task != null) return;
             }

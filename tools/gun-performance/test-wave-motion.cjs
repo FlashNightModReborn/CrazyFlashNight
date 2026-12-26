@@ -31,6 +31,8 @@ function verifyRest(p) {
 function ports(e, enabled=true) {
     const {c,rt}=e, drops=[];
     for(const letter of 'ABCD') rt.load(shoot+'GunAtlasWave'+letter+'.as');
+    for(const letter of 'ABCDEFGHIJKLMN')rt.load(shoot+'GunSeriesPage'+letter+'.as');
+    rt.load(shoot+'GunSeries.as');
     rt.load(shoot+'GunAtlasPilot.as');
     const api=c.GunAtlasPilot;
     const expose=(name,value)=>{

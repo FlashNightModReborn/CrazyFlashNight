@@ -1,5 +1,6 @@
 ﻿import flash.geom.Matrix;
 import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
+import org.flashNight.arki.unit.Action.Shoot.GunSeriesAction;
 import org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 
@@ -10,6 +11,10 @@ import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
  * There is no ammo, sound, scheduling, muzzle or projectile authority here.
  */
 class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
+    private var _series:GunSeriesAction;
+    private var _kind:String;
+    private var _column:Number;
+    private var _rawArt:Boolean;
     private var _skin:MovieClip;
     private var _identity:Object;
     private var _parts:Object;
@@ -63,10 +68,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _id={pelvis:index.pelvis,other:index[hand==0 ? "枪2" : "枪"],first:hand==0,
             gun:index[hand==0 ? "枪" : "枪2"],nearUpper:index.nearUpper,nearFore:index.nearFore,
             nearHand:index.nearHand,farUpper:index.farUpper,farFore:index.farFore,farHand:index.farHand};
+        _kind=parts.profile.mechanism;
+        _rawArt=parts.profile.nativeFire==true;
+        _column=parts.profile.hiddenLength>0 ? parts.profile.hiddenLength : 0;
         _dual=mode=="双枪"; _ak=parts.id=="枪-长枪-AK47" || parts.profile.mechanism=="rock";
         _top=parts.id=="枪-手枪-P90"; _belt=parts.id=="枪-长枪-M249";
         _pump=parts.id=="枪-手枪-Mossberg500"; _slide=parts.id=="枪-手枪-Glock 18" || parts.profile.mechanism=="grip";
-        _front=_dual && (parts.profile.mechanism=="box" || parts.profile.mechanism=="rock");
+        _front=_dual && parts.profile.series==true && !_slide;
+        if (_kind=="top" || _kind=="up") _top=true;
         _cycle=parts.profile.reciprocates==true || parts.id=="枪-长枪-AK47" || _belt || parts.id=="枪-手枪-Glock 18";
         _travel=_anchor.chargingHandle.pullTravelPx;
         _solution={}; _motion=[]; _shot=-1; _active=false;
@@ -80,6 +89,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _mag=part(parts.mag); _bolt=part(parts.bolt); _port=part(parts.port);
         _lid=part(parts.cover); _links=part(parts.belt);
         _slideGrip=part(parts.pump); _round=part(parts.shell);
+        if (parts.profile.series && parts.profile.noDrop) {
+            _series=new GunSeriesAction(parts,{shell:_round,bolt:_bolt,port:_port,pump:_slideGrip,mag:_mag,cover:_lid,
+                lever:part(parts.lever),cylinder:part(parts.cylinder),secondary:part(parts.cylinder2),hammer:part(parts.hammer),barrel:part(parts.barrel)});
+        }
         // One calibrated affine for each placement. Handgun 1 and handgun 2
         // have DIFFERENT holders. World facing/zoom cancel in this mapping.
         var gun:MovieClip=skin._parent._parent;
@@ -122,6 +135,22 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             clip._x=m.ox+m.x;clip._y=m.oy+m.y;clip._rotation=m.angle;
             clip._visible=m.visible;
         }
+        if (_parts.lips!=null) _parts.lips._visible=enabled && _mag.visible && (Math.abs(_mag.x)+Math.abs(_mag.y)>2);
+        if (_parts.column!=null) {
+            var exposed:Number=Math.min(_column,Math.sqrt(_mag.x*_mag.x+_mag.y*_mag.y));
+            _parts.column._visible=enabled && _mag.visible && exposed>0.3;
+            _parts.column._yscale=100*exposed/_column;
+        }
+        if (_parts.beltArt!=null && _skin.动画===_parts.beltArt) {
+            // The native ammo timeline keeps its own visibility, frame and scale.
+            // Only offset the live strip around its original registration point.
+            var bm:Matrix=_parts.beltBind;
+            var amount:Number=enabled ? Math.min(1,Math.abs(_lid.angle)/40) : 0;
+            var ang:Number=amount*0.23;
+            var c:Number=Math.cos(ang);var s:Number=Math.sin(ang);
+            _parts.beltArt.transform.matrix=new Matrix(c*bm.a-s*bm.b,s*bm.a+c*bm.b,
+                c*bm.c-s*bm.d,s*bm.c+c*bm.d,bm.tx-amount*4,bm.ty-amount*9);
+        }
         _active=enabled;
     }
 
@@ -162,9 +191,18 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     public function showFire(frame:Number):Void {
         if (_shot<0) return;
         var age:Number=frame-_shot;
-        if (age<0 || age>=(_pump ? 7 : 3) || _top) {clearMechanics();return;}
+        if (age<0 || age>=(_kind=="bolt" ? 13 : (_pump || _series!=null ? 7 : 3))
+            || _rawArt || _parts.profile.reloadOnly || (_top && !_parts.profile.series)) {clearMechanics();return;}
         clearOffsets();
-        if (_pump) {
+        if (_series!=null) {
+            _series.cycle(age);
+        } else if (_kind=="bolt") {
+            // Unlock, straight pull, forward stroke and lock. Offset from the
+            // original pivot; the hand does not oscillate with the bolt.
+            _bolt.angle=-20*stroke(age,1,3,10);
+            _bolt.x=-_travel*stroke(age,2,5,9);
+            _port.x=-12*stroke(age,2,5,9);
+        } else if (_pump) {
             _slideGrip.x=-_anchor.chargingHandle.pullTravelPx*stroke(age,0,3,7);
         } else {
             // Non-reciprocating T-handle stays in place. The port, not the
@@ -172,7 +210,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             var kick:Number=age<1 ? 1 : (age<2 ? 0.48 : 0.1);
             if (_cycle) _bolt.x=-_travel*kick;
             _port.x=-14*kick;
-            if (_belt) {
+            if (_belt || _kind=="belt" || _kind=="rotary") {
                 _links.x=age<1 ? -2 : 1;
                 _links.y=-5*kick;
                 _links.angle=-4*kick;
@@ -239,6 +277,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         // 左手.xml offsets the palm carrier by 20. Fingers wrap the
         // target just beyond it. Aim the heel from the shoulder to the part.
         var pitch:Number=Math.atan2(cy-shoulder.ty,cx-shoulder.tx)-0.23;
+        // Reach over a high latch without folding through the shoulder.
+        if (_series!=null && _parts.profile.latchPitch>0)
+            pitch+=_parts.profile.latchPitch*ease((_series.transfer-0.57)/0.16);
         var grip:Number=34*Math.sqrt(hand.a*hand.a+hand.b*hand.b);
         reachArm(rows,false,cx-grip*Math.cos(pitch),cy-grip*Math.sin(pitch),pitch,_reach);
     }
@@ -251,7 +292,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _preparedAt=preparing ? frame : -1;
         _rawBack=back; _rawPitch=pitch;
         _parts.displayDx=_parts.displayDy=0;
-        if ((_belt || _pump) && preparing) {
+        // The calibrated sight, projectile and visible stock use the same
+        // solved gun. Legacy owners keep the original post-shot preview.
+        if (_parts.outlet!=null) _preparedAt=-1;
+        if ((_belt || _pump) && preparing && _parts.outlet==null) {
             displacement(rows,frame,true);
             return;
         }
@@ -340,7 +384,16 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
 
     private function display(rows:Array,frame:Number):Boolean {
         var moved:Boolean=displacement(rows,frame,false);
-        if (_pump) {
+        if (_kind=="bolt" && !_dual && _shot>=0 && frame-_shot<13) {
+            _targetX=_bolt.ox-_travel*stroke(frame-_shot,2,5,9);
+            _targetY=_bolt.oy;
+            _reach=ease((frame-_shot)/3)*(1-ease((frame-_shot-8)/5));
+            _soft=true;contact(rows);_soft=false;
+            return true;
+        } else if (_kind=="pump" && _parts.pump!=null) {
+            _targetX=_slideGrip.ox-_travel*(_shot<0 ? 0 : stroke(frame-_shot,0,3,7));
+            _targetY=_slideGrip.oy;
+        } else if (_pump) {
             // Keep the single pistol-slot shotgun shouldered BETWEEN shots.
             // At frame 3 the hand is at the rear stop, then rides the return.
             var phase:Number=_shot<0 ? 0 : stroke(frame-_shot,0,3,7);
@@ -493,6 +546,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _outX=_top ? -29 : (_ak ? 12 : (_belt ? 0 : -Math.cos(direction)*15));
         _outY=_top ? -37 : (_ak ? 23 : (_belt ? 14 : -Math.sin(direction)*15));
         _outAngle=_top ? 16 : (_ak ? -24 : (_belt ? 4 : 0));
+        if (_column>0) {
+            _outX=-Math.cos(direction)*(_column+5);
+            _outY=-Math.sin(direction)*(_column+5);
+        }
+        if (_kind=="up") {_outX=0;_outY=-27;_outAngle=-6;}
+        if (_kind=="top" && _anchor.magazine.insertDirDeg==180) {_outX=36;_outY=-5;_outAngle=0;}
+        if (_kind=="drum") {_outX=-4;_outY=24;_outAngle=12;}
+        if (_kind=="rear") {_outX=-10;_outY=20;_outAngle=8;}
         _mag.visible=t<gate || t>=_takeAt;
         // Inspecting an interpolated pose has no side effects. Birth is
         // deferred until the owner accepts and writes all display matrices.
@@ -502,14 +563,41 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         var inX:Number=_top ? -35 : (_ak ? -41 : (_belt ? -27 : (_slide ? -44 : -34)));
         var inY:Number=_top ? -46 : (_ak ? 61 : (_belt ? 48 : (_slide ? 51 : 63)));
         var inAngle:Number=_top ? -13 : (_ak ? -24 : (_belt ? 6 : 16));
+        if (_kind=="up") {inX=-16;inY=-57;inAngle=-6;}
+        if (_kind=="top" && _anchor.magazine.insertDirDeg==180) {inX=51;inY=-9;inAngle=3;}
+        if (_kind=="drum") {inX=18;inY=71;inAngle=12;}
+        if (_kind=="rear") {inX=-22;inY=49;inAngle=-7;}
         var curve:Number=stroke(t,_takeAt,0.555,0.685);
         var newX:Number=inX*loose+(_top ? 29 : (_slide ? 9 : 21))*curve;
         var newY:Number=inY*loose+(_top ? -14 : 6)*curve+(_top ? 2 : -2)*seat;
         _mag.x=_outX*draw*(1-toSpare)+toSpare*newX;
         _mag.y=_outY*draw*(1-toSpare)+toSpare*newY;
         _mag.angle=_outAngle*draw*(1-toSpare)+toSpare*(inAngle*loose+(_ak ? -9 : 0)*curve);
+        if (_kind=="top" && _anchor.magazine.insertDirDeg==180) {
+            _mag.x-=29*curve;
+            _mag.y+=14*curve;
+        }
+        if (_kind=="rear") _mag.x-=20*curve;
+        if (_kind=="up") _mag.x-=28*curve;
         if (_dual && _slide) dualDock(rows,t);
         follow(_mag,target.x,target.y);
+        if (_column>0) {
+            var stem:Number=0.38*Math.min(_column,Math.sqrt(_mag.x*_mag.x+_mag.y*_mag.y));
+            _targetX+=Math.cos(direction)*stem;_targetY+=Math.sin(direction)*stem;
+        }
+        if (_kind=="belt" || _kind=="rotary") {
+            var open:Number=ease((t-0.04)/0.15)-ease((t-0.72)/0.12);
+            _lid.angle=_parts.profile.coverAngle*open;
+            _links.x=_mag.x;_links.y=_mag.y+11*open;_links.angle=_mag.angle;
+            _links.visible=_mag.visible;
+            if (_parts.cover!=null) {
+                var lidBlend:Number=1-ease((t-0.11)/0.15)+ease((t-0.60)/0.14);
+                var slotX:Number=_targetX;var slotY:Number=_targetY;
+                follow(_lid,_lid.ox+(_parts.profile.coverAngle>0 ? -16 : 16),_lid.oy);
+                _targetX=slotX+(_targetX-slotX)*lidBlend;
+                _targetY=slotY+(_targetY-slotY)*lidBlend;
+            }
+        }
         if (_belt) {
             var opened:Number=ease((t-0.08)/0.13)-ease((t-0.765)/0.095);
             _lid.angle=57*opened;
@@ -533,6 +621,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         var pull:Number=_belt ? stroke(t,0.86,0.92,0.96) : stroke(t,0.76,0.85,0.91);
         // With a round left, a paired gun can lift straight back to guard.
         if (_dual && !_empty) pull=0;
+        if (_kind=="bolt") _bolt.angle=-16*pull;
         _bolt.x=-_travel*pull;
         _port.x=-14*pull;
         var grab:Number=_belt ? ease((t-0.82)/0.06) : ease((t-0.69)/0.09);
@@ -590,11 +679,35 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         }
     }
 
-    public function sampleReload(rows:Array,p:Number,section:Object,perRound:Boolean,allowHands:Boolean,empty:Boolean):Void {
+    public function sampleReload(rows:Array,p:Number,section:Object,perRound:Boolean,allowHands:Boolean,empty:Boolean,ticket:Object):Void {
         clearOffsets();
         _reloadT=-1;_pouch=false;
         if (!live()) return;
         if (_dual) guardPair(rows);
+        if (_parts.profile.series && _parts.profile.tube && _series==null && perRound) {
+            // XM25 / TTI: a paid round gate is not a box swap. Never issue a
+            // drop on the jump straight to the shared tail, including empty holds.
+            if (p<section.gate) {
+                loadRound((p-section.loop)/(section.gate-section.loop));
+                if (_dual) twoHandLoad(rows,0.45);
+                else contact(rows);
+            } else if (_dual && p>=101 && p<107) {
+                loadRound(1);
+                twoHandLoad(rows,0.45+0.55*(p-101)/6);
+            } else if (!_dual && p>=section.limit) {
+                _targetX=_round.ox;_targetY=_round.oy;
+                _reach=1-ease((p-section.limit+1)*0.25);
+                contact(rows);
+            }
+            return;
+        }
+        if (_series!=null) {
+            _series.reload(p,section,perRound,ticket);
+            _targetX=_series.tx;_targetY=_series.ty;_reach=_series.reach;
+            if (_dual) twoHandLoad(rows,_series.transfer);
+            else if (allowHands || perRound) contact(rows);
+            return;
+        }
         if (p<section.start || !(p<section.commit)) {
             // Tube replenishment can jump straight from its last insertion
             // to the shared return track. Keep the shell hidden and unwind the
@@ -624,11 +737,41 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     /** Called once the owning rig has accepted its final matrices. The
      * release ticket belongs to the hand's section, not the transient skin.
      * Re-sampling an authored track cannot mint an extra magazine. */
+    public function allowReload(unit:MovieClip,slot:String):Boolean {
+        return live() && (!_rawArt || GunSeriesAction.permitted(unit,slot,_parts));
+    }
+
+    private function observe():Void {
+        if (!_root._agentHarnessActive) return;
+        var p:Object=_parts;
+        if (_round.visible && _round.clip!=null) p.loadedFrames=(p.loadedFrames|0)+1;
+        if (_mag.clip!=null && !_mag.visible) p.unseatedFrames=(p.unseatedFrames|0)+1;
+        if (p.newMag) p.entryFrames=(p.entryFrames|0)+1;
+        if (Math.abs(_lid.angle)>3 || Math.abs(p.barrel._rotation)>3 || Math.abs(p.lever._rotation)>3)
+            p.hingeFrames=(p.hingeFrames|0)+1;
+        for (var n:Number=0;n<_motion.length;n++) {
+            var step:Object=_motion[n];
+            if (step.visible && (Math.abs(step.x)+Math.abs(step.y)+Math.abs(step.angle)>0.25 || step===_round)) {
+                p.shiftFrames=(p.shiftFrames|0)+1;
+                break;
+            }
+        }
+    }
+
     public function showReload(unit:MovieClip,slot:String,ticket:Object):Void {
         if (!live()) return;
         _shot=-1;
+        if (_rawArt && !GunSeriesAction.permitted(unit,slot,_parts)) {
+            clearMechanics();return;
+        }
+        if (_series!=null) {
+            show(true);
+            _series.approved(unit,ticket);
+            observe();
+            return;
+        }
         var t:Number=_reloadT;
-        if (!_pump && t>=_releaseAt && ticket!=null && !ticket.consumed) {
+        if (!_pump && t>=0 && t>=_releaseAt && ticket!=null && !ticket.consumed) {
             ticket.consumed=true;
             if (ticket.value===unit[slot].value && unit[slot+"_引用"]===_skin) {
                 GunPartRig.pose(_parts,true);
@@ -636,6 +779,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
                 old._visible=true;old._x=_mag.ox+_outX;old._y=_mag.oy+_outY;old._rotation=_outAngle;
                 if (_top && _parts.window!=null) GunPartRig.windowLoad(_parts,unit,slot,false);
                 if (_parts.follower!=null) _parts.follower._visible=false;
+                if (_parts.lips!=null) _parts.lips._visible=true;
+                if (_parts.column!=null) {_parts.column._yscale=100;_parts.column._visible=true;}
                 GunMagazineDrop.release(unit,_parts,slot);
             }
         }
@@ -643,9 +788,15 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         if (_parts.caddy!=null) {
             var rack:MovieClip=_parts.caddy;
             rack._visible=_pouch;
-            if (_pouch) {rack._x=_dockX;rack._y=_dockY;rack._rotation=_dockAngle;}
+            if (_pouch) {
+                var offset:Number=_column>0 ? -22 : 0;
+                rack._x=_dockX-offset*Math.sin(_dockAngle*0.01745329252);
+                rack._y=_dockY+offset*Math.cos(_dockAngle*0.01745329252);
+                rack._rotation=_dockAngle;
+            }
         }
-        if (_parts.follower!=null) _parts.follower._visible=t>=_takeAt && t<0.635;
+        if (_parts.follower!=null) _parts.follower._visible=t>=_takeAt && t<0.635
+                && (_column==0 || _parts.column._yscale>94);
         if (_top && _parts.window!=null) {
             if (t>=_takeAt && t<0.73) GunPartRig.windowLoad(_parts,unit,slot,true);
             else _parts.window._visible=false;
@@ -653,5 +804,6 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _parts.atWaist=_pouch && t>=_takeAt && t<=0.65;
         _parts.newMag=t>=_takeAt && !_pump && t<0.695;
         _parts.discarded=ticket!=null && ticket.consumed;
+        observe();
     }
 }

@@ -19,7 +19,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--gun-batch32", action="store_true", help="Include the batch-only equipment RSLs and pixel fixture")
+    parser.add_argument("--series", action="store_true", help="Also exercise the static GunSeries skins")
     args = parser.parse_args()
+    args.gun_batch32 = args.gun_batch32 or args.series
     spec = importlib.util.spec_from_file_location("cfn107_native_host_recipe", RECIPE)
     recipe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(recipe)
@@ -47,6 +49,8 @@ def main():
     libraries = [(2, "素材库-牛仔支线"), (3, "公共素材位0")]
     if args.gun_batch32:
         libraries.extend([(4, "原体融合生物"), (5, "3XD的素材")])
+    if args.series:
+        libraries.append((6, "偷吃屑鱼坟头贡品"))
     for index, library in libraries:
         name = f"Import{index}"
         xml = (template.replace("Import1", name).replace("加载MC库0", library)
@@ -65,7 +69,7 @@ def main():
         spec = importlib.util.spec_from_file_location("gun_batch_pixel_probes", probe_script)
         probes = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(probes)
-        runner, probe_inputs, counts = probes.build(ROOT)
+        runner, probe_inputs, counts = probes.build(ROOT, series=args.series)
         inputs.update(probe_inputs)
         inputs[probe_script.relative_to(ROOT).as_posix()] = hashlib.sha256(probe_script.read_bytes()).hexdigest()
         mapped[DEST / "GunPartPixels.as.template"] = runner

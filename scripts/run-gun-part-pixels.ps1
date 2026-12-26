@@ -1,7 +1,8 @@
 ﻿[CmdletBinding()]
 param(
     [ValidateRange(1,3600)][int]$TimeoutSeconds=600,
-    [switch]$SkipCompile
+    [switch]$SkipCompile,
+    [switch]$Series
 )
 $ErrorActionPreference='Stop'
 $ProjectDir=Split-Path -Parent $PSScriptRoot
@@ -9,7 +10,9 @@ $scripts=Join-Path $ProjectDir 'scripts'
 . (Join-Path $scripts 'flash-toolchain/host-binding.ps1')
 $mutex=Enter-Cf7RunnerPreparation $ProjectDir
 try {
-    & python -X utf8 -B (Join-Path $ProjectDir 'tools/cfn-107/prepare-native-host.py') --gun-batch32
+    $options=@('--gun-batch32')
+    if($Series){$options+='--series'}
+    & python -X utf8 -B (Join-Path $ProjectDir 'tools/cfn-107/prepare-native-host.py') @options
     if($LASTEXITCODE -ne 0){throw "Native host preparation failed: $LASTEXITCODE"}
     $shoot='scripts/类定义/org/flashNight/arki/unit/Action/Shoot'
     $hostManifest=Join-Path $scripts 'tmp-cfn107-gun-pose-host/source-manifest.json'
@@ -27,6 +30,7 @@ try {
         '(?m)^\[GunMagazinePixels\] SUMMARY settled=7 rejected=1 swaps=1 passed=[1-9][0-9]* failed=0\r?$',
         ('(?m)^\[GunBatchPixels\] SUMMARY guns=32 cuts='+$batch.cuts+' passed=[1-9][0-9]* failed=0\r?$'),
         '(?m)^\[GunBatchDrops\] SUMMARY settled=6 rejected=0 swaps=0 passed=[1-9][0-9]* failed=0\r?$',
+        '(?m)^\[GunBorePixels\] SUMMARY calibrated=3 restored=3 failed=0\r?$',
         '(?m)^--- GunPoseContractTest: (?<pose>[1-9][0-9]*)/\k<pose> passed, 0 failed ---\r?$',
         '(?m)^\[CFN107Pointer\] SUMMARY passed=[1-9][0-9]* failed=0\r?$',
         '(?m)^\[CFN107-NATIVE\] persistent passed=[1-9][0-9]* failed=0 pending=real-fire/reload-governance/visual/FP20-perf\r?$')
@@ -34,6 +38,23 @@ try {
         AsyncBehaviorTimeoutSeconds=120
         TimeoutSeconds=$TimeoutSeconds
         SkipCompile=$SkipCompile
+    }
+    if($Series){
+        $stats=$batch.series
+        if($stats.guns -lt 104 -or $stats.cuts -lt 219 -or $stats.hidden -lt 28 -or $stats.mechanisms -lt 18){
+            throw 'Insufficient static series coverage'
+        }
+        foreach($row in $stats.omitted.PSObject.Properties){
+            if($row.Value -like 'no_*'){Write-Host ("[NOT SAMPLED] {0}: {1}" -f $row.Name,$row.Value)}
+        }
+        $run.AdditionalAsRelativePaths+=@("$shoot/GunSeries.as","$shoot/GunSeriesAction.as","$shoot/GunSupplyArt.as")
+        foreach($letter in [char[]]'ABCDEFGHIJKLMN'){
+            $run.AdditionalAsRelativePaths+="$shoot/GunSeriesPage$letter.as"
+        }
+        $run.ExpectedTracePatterns+=('(?m)^\[GunSeriesPixels\] SUMMARY guns='+$stats.guns+' cuts='+$stats.cuts+
+            ' mechanisms='+$stats.mechanisms+' hidden='+$stats.hidden+' passed=[1-9][0-9]* failed=0\r?$')
+        $run.SuccessSummary+=' Static GunSeries placements: '+$stats.guns+' across '+$stats.mechanisms+' mechanisms.'
+        Write-Host ('[INFO] GunSeries: '+$stats.guns+' guns, '+$stats.cuts+' cuts, '+$stats.hidden+' hidden columns; omitted IDs in '+$hostManifest)
     }
     & (Join-Path $scripts 'test-runners/run-focused-testloader.ps1') @run
 } finally {

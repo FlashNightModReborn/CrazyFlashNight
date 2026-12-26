@@ -161,8 +161,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
         if (r == null) return false;
         if (!place(r,parts.mag,world)) { r.image.dispose(); return false; }
         if (scene == null) scene = newScene({world:identity});
-        var top:Boolean = parts.id == "枪-手枪-P90";
-        var heavy:Boolean = parts.id == "枪-长枪-M249";
+        var top:Boolean = parts.id == "枪-手枪-P90" || (parts.profile!=null && (parts.profile.mechanism=="top" || parts.profile.mechanism=="up"));
+        var heavy:Boolean = parts.id == "枪-长枪-M249" || (parts.profile!=null && parts.profile.heavy==true);
         var pistol:Boolean = parts.id == "枪-手枪-Glock 18" || (parts.profile!=null && parts.profile.mechanism=="grip");
         var side:Number = (unit._xscale < 0 ? -1 : 1) * (slot == "手枪2" ? -1 : 1);
         // A lifted P90 box clears the bridge, the belt box falls close to the

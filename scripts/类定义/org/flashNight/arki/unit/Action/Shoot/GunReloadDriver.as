@@ -114,7 +114,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         // refresh. Tactical and empty magazine changes use the same path.
         var slot:String=_dual ? (index==0 ? "手枪" : "手枪2") : _mode;
         var item:Object=_man._parent[slot].value;
-        _magTicket={value:item,slot:slot,consumed:false,
+        var skin:MovieClip=_man._parent[slot+"_引用"];
+        _magTicket={value:item,slot:slot,consumed:false,loops:0,casesDone:false,
+            rearFirst:skin.枪口位置1!=null && skin.枪口位置===skin.枪口位置1,
             empty:item!=null && item.shot>=_man._parent[slot+"弹匣容量"]};
     }
 
@@ -126,6 +128,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         _carry=0;
         _priming=false;
         _limited=destination==_section.loop;
+        if (_limited && _magTicket!=null) _magTicket.loops++;
         position=frameIndex=destination=="换弹结束" ? _plan.tail : Number(destination);
         _man.__gunPoseProbe.reloadPosition=position;
     }
@@ -233,7 +236,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         if (_tracks==null || _tracks.length!=out.length || !active()) return false;
         // One guard pose for both hands. The original two-arm dip would
         // otherwise play a second time underneath the individual hand motion.
-        var paired:Boolean=_dual && _mechanisms!=null && _mechanisms[_hand]!=null;
+        // Gate the arm target as well as the moving artwork. A transformed
+        // or skill-owned native gun must retain its own authored body track.
+        var motion:GunMechanismPose=_mechanisms==null ? null : _mechanisms[_hand];
+        var activeHand:Boolean=motion!=null && motion.allowReload(_man._parent,_magTicket.slot)
+            && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man));
+        var paired:Boolean=_dual && activeHand;
         var poseAt:Number=paired ? _plan.sections[0].start : position;
         for (var i:Number=0;i<out.length;i++) {
             var r:Array=_tracks[i];
@@ -260,11 +268,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         }
         // Keep sampling repeatable, including the guide-track oracle. The render
         // owner publishes the parts only after approving the whole upper pose.
-        if (_mechanisms!=null) {
-            var motion:GunMechanismPose=_mechanisms[_hand];
-            if (motion!=null && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man)))
-                motion.sampleReload(out,position,_section,_man.perRoundReload==true,elapsed>=8,_magTicket.empty);
-        }
+        // Blend towards the final working wrist from the entry frame.
+        // Delaying IK until the blend expires creates a large one-frame jump.
+        if (activeHand) motion.sampleReload(out,position,_section,_man.perRoundReload==true,true,_magTicket.empty,_magTicket);
         return true;
     }
 
