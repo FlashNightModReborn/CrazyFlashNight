@@ -54,6 +54,8 @@ class org.flashNight.arki.scene.StageManager {
     private var lastWarlordActionBinding:Object;
     private var lastWarlordActionTerminal:Object;
     private var combatAdmission:Object = null;
+    private static var ARENA_PREPARE_MS:Number = 800;
+    private var arenaOpening:Object = null;
     private var focusScope:Object;
 
     public var gameworld:MovieClip; // 当前gameworld
@@ -134,6 +136,7 @@ class org.flashNight.arki.scene.StageManager {
             preparedStageDropName = String(stageDropName || "");
         }
         var initialized:Boolean = false;
+        cancelArenaOpening();
         var previousTimePool:StageTimePoolController = timePoolController;
         var previousWarlordRunner:WarlordSubStageRunner = warlordRunner;
         // 先从权威 manager 脱钩旧投影；清 HUD 或 Host socket 抛错不得留下
@@ -531,6 +534,9 @@ class org.flashNight.arki.scene.StageManager {
             }
         }
 
+        if (!isWarlordAction && basicInfo.CallbackFunction.Name == "角斗场加载"
+                && _root.当前关卡名 == "DEATH MATCH角斗场") beginArenaOpening();
+
         // 调用回调函数
         if(!isWarlordAction && basicInfo.CallbackFunction.Name){
             if(basicInfo.CallbackFunction.Parameter){
@@ -691,11 +697,88 @@ class org.flashNight.arki.scene.StageManager {
         }
     }
 
+    // 玩家角斗场的首批对手由 XML 回调直接创建，不经过 WaveSpawner。
+    // 保持场景、装扮、相机与撤幕推进，只冻结战斗。斗兽标定在回调前已分流。
+    private function beginArenaOpening():Void {
+        cancelArenaOpening();
+        var owner:Object = StageReturnFlow.worldIdentity(gameworld);
+        if (owner == null || !org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()) {
+            throw new Error("arena entry requires a live scene transition");
+        }
+        arenaOpening = {owner:owner, stage:currentStage, gate:null, released:false,
+            remaining:ARENA_PREPARE_MS, projection:_root.淡出动画.__transitionProjectionIdentity};
+        arenaOpening.lease = org.flashNight.arki.pause.PauseManager.lease(true, "arena_opening");
+        EventBus.getInstance().subscribe("SceneTransitionReleased", this.onArenaReleased, this);
+    }
+
+    private function currentArenaOpening(s:Object):Boolean {
+        return s != null && s === arenaOpening && isActive && !isFailed && !isFinished
+            && currentStage === s.stage && gameworld != null && gameworld === _root.gameworld
+            && gameworld.__stageReturnWorldIdentity === s.owner;
+    }
+
+    private function onArenaReleased(world:Object, token:String, identity:Object):Void {
+        var s:Object = arenaOpening;
+        if (!currentArenaOpening(s) || s.released || world !== gameworld || s.owner !== identity
+                || s.projection !== _root.淡出动画.__transitionProjectionIdentity) return;
+        s.released = true;
+        s.lastFrame = _root.server.currentFrame;
+        if (s.gate != null && !org.flashNight.arki.pause.PauseManager.isPausedExcept(s.lease)) {
+            s.lastMs = getTimer();
+            ArenaOpening.showPreparation(s, ARENA_PREPARE_MS);
+        }
+    }
+
+    private function cancelArenaOpening():Void {
+        if (gameworld != null && gameworld.__arenaFirstTurn != null) delete gameworld.__arenaFirstTurn;
+        var s:Object = arenaOpening;
+        if (s == null) return;
+        arenaOpening = null;
+        if (s.cue != null) s.cue.removeMovieClip();
+        EventBus.getInstance().unsubscribe("SceneTransitionReleased", this.onArenaReleased, this);
+        org.flashNight.arki.pause.PauseManager.releaseLease(s.lease);
+    }
+
+    // StageManager.tick 在暂停期间仍按画面帧调用。只豁免自己的租约，其他暂停不消耗准备期。
+    private function tickArenaOpening():Void {
+        var s:Object = arenaOpening;
+        if (!currentArenaOpening(s)) {
+            cancelArenaOpening();
+            return;
+        }
+        if (!s.released || s.lastFrame === _root.server.currentFrame) return;
+        s.lastFrame = _root.server.currentFrame;
+        if (s.gate == null || org.flashNight.arki.pause.PauseManager.isPausedExcept(s.lease)
+                || !org.flashNight.arki.scene.PlayerSceneLifecycle.isReady(s.gate)) {
+            s.lastMs = null;
+            if (s.cue != null) s.cue._visible = false;
+            return;
+        }
+        // 低帧率下按实际时间计，单次卡顿不能耗完整个准备期。面板恢复后重新取时间基准。
+        var now:Number = getTimer();
+        if (s.lastMs != null) s.remaining -= Math.min(ARENA_PREPARE_MS / 2, Math.max(0, now - s.lastMs));
+        s.lastMs = now;
+        if (s.remaining > 0) {
+            ArenaOpening.showPreparation(s, ARENA_PREPARE_MS);
+            return;
+        }
+        var gate:Object = s.gate;
+        cancelArenaOpening();
+        if (gate.world !== gameworld.__stageReturnWorldIdentity || gate !== gameworld.__playerSceneGate
+                || !isActive || isFailed || isFinished) return;
+        ArenaOpening.armFirstTurn(gameworld, s.owner);
+        onPlayerReady(gate);
+    }
+
     /** 只接受本次世界/关卡的完成闩锁；事件重入后再次检查身份。 */
     public function onPlayerReady(gate:Object):Void {
         var bridge:Object=org.flashNight.arki.scene.PlayerSceneLifecycle;
         if(gate.manager!==this || !bridge.isReady(gate) || gate.published!==true || gate.wavesStarted===true
                 || gate.startDispatching===true) return;
+        if (arenaOpening != null) {
+            if (gate.world === arenaOpening.owner && gate.stage === arenaOpening.stage) arenaOpening.gate = gate;
+            return;
+        }
         var admission:Object=this.combatAdmission;
         var cf6Gated:Boolean=admission!=null || gameworld.__combatAdmitted!==undefined;
         if(cf6Gated && this.isCombatAdmissionCurrent(admission)
@@ -1171,6 +1254,10 @@ class org.flashNight.arki.scene.StageManager {
 
     /** 每帧在 WaveSpawner.tick() 之后调用，使同帧通关优先于超时。 */
     public function tick():Void {
+        if (arenaOpening != null) tickArenaOpening();
+        if (gameworld != null && gameworld.__arenaFirstTurn != null) {
+            ArenaOpening.tickFirstTurn(this, gameworld.__arenaFirstTurn);
+        }
         if (org.flashNight.arki.dialogue.NativeDialogueService.isCompletingStage()) return;
         if (isActive && !isFinished && !isFailed && _root.暂停 !== true
                 && _root.server.gameFrameAdvanced !== false
@@ -1247,7 +1334,7 @@ class org.flashNight.arki.scene.StageManager {
     }
 
     public function clearStage():Void{
-        if(!isActive || isFinished || isFailed || gameworld.__stageIntroExecutionHeld === true
+        if(!isActive || isFinished || isFailed || arenaOpening != null || gameworld.__stageIntroExecutionHeld === true
                 || gameworld.__combatAdmitted === false) return;
         if (org.flashNight.arki.scene.LeeAssaultService.interceptClear(this, gameworld)) return;
         if (org.flashNight.arki.scene.BaseSiegeController.interceptClear(this, gameworld)) return;
@@ -1355,7 +1442,7 @@ class org.flashNight.arki.scene.StageManager {
     }
 
     public function finishStage():Void{
-        if(!isActive || isFinished || isFailed || gameworld.__stageIntroExecutionHeld === true
+        if(!isActive || isFinished || isFailed || arenaOpening != null || gameworld.__stageIntroExecutionHeld === true
                 || gameworld.__combatAdmitted === false) return;
         if (stageMode == "warlord") {
             trace("[StageManager] Warlord finishStage rejected; CompleteSubStage required");
@@ -1386,6 +1473,7 @@ class org.flashNight.arki.scene.StageManager {
             return;
         }
         isFailed = true;
+        cancelArenaOpening();
         destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
 
@@ -1565,6 +1653,7 @@ class org.flashNight.arki.scene.StageManager {
     }
 
     public function closeStage():Void{
+        cancelArenaOpening();
         destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
         focusScope = null;
@@ -1717,6 +1806,7 @@ class org.flashNight.arki.scene.StageManager {
      */
     private function handleInitStageFailure(calibrationFirstStage:Boolean,
             expectedToken:String, setupError):Void {
+        cancelArenaOpening();
         trace("[StageManager] initStage setup failed: " + setupError);
         clearPreparedStageRewardCache();
         if (calibrationFirstStage) {

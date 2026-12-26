@@ -262,7 +262,10 @@ test('the real close lifecycle preserves an unresolved exact enter callback', ()
 });
 
 test('real custom_pve parser and entry retain custom roster while sharing the exact enter lifecycle', () => {
-    const h = customPveHarness(); h.start();
+    const h = customPveHarness();
+    const notices = [];
+    h.context.ArenaCore.showToast = (message) => notices.push(message);
+    h.start();
     const request = h.sent[h.sent.length - 1];
     assert.strictEqual(request.cmd, 'enter');
     assert.strictEqual(request.mode, 'custom_pve');
@@ -276,6 +279,8 @@ test('real custom_pve parser and entry retain custom roster while sharing the ex
     assert.strictEqual(h.S._busy, false);
     assert.strictEqual(h.S._enterRequest, null);
     assert.strictEqual(h.closes.length, 1);
+    assert.ok(notices.includes('玩家对怪物挑战已确认'));
+    assert.ok(notices.every(text => !text.includes('已开始')), 'entry receipt must not announce combat before Start');
 });
 
 test('custom_pve timeout, Host unknown and malformed replies retain responsibility until exact late success', () => {
