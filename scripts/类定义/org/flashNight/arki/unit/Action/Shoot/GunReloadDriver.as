@@ -13,9 +13,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
     private var _plan:Object;
     private var _section:Object;
     private var _tracks:Array;
+    private var _mechanisms:Array;
     private var _cowboyRifle:Boolean;
     private var _dual:Boolean;
     private var _hand:Number;
+    private var _magTicket:Object;
     private var _last:Number;
     private var _serial:Number;
     private var _priming:Boolean;
@@ -47,6 +49,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         man.__reloadDriver=this;
     }
 
+    // The persistent rig owns these two slots. Cowboy rifle/legacy paths leave them absent.
+    public function useMechanisms(slots:Array):Void {
+        _mechanisms=slots;
+    }
+
     public function owns():Boolean {
         return _man!=null && _man.__reloadDriver===this && _man.__gunPoseToken===_token
             && _man._parent.man===_man && _man._parent.攻击模式==_mode && !_token.retired;
@@ -59,12 +66,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
     public function stop():Void {
         _serial++;
         _active=false;
+        _magTicket=null;
         _identity=null;
     }
 
     public function dispose():Void {
         stop();
         if (_man.__reloadDriver===this) delete _man.__reloadDriver;
+        _mechanisms=null;
         _man=null;
     }
 
@@ -101,6 +110,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         } else {
             ReloadManager.initReloadBurden(_man,position,_section.gate,_section.loop,_section.limit,_section.audio);
         }
+        // New only on a real hand boundary, never on a seek or a visual
+        // refresh. Tactical and empty magazine changes use the same path.
+        var slot:String=_dual ? (index==0 ? "手枪" : "手枪2") : _mode;
+        _magTicket={value:_man._parent[slot].value,slot:slot,consumed:false};
     }
 
     /** Synchronous destinations selected by the existing ammo rules. No target
@@ -239,6 +252,24 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
             m.d=sa*r[a+4]+ca*r[a+5]+sb*r[b+4]+cb*r[b+5];
             m.tx=dx+k*r[a+6]+t*r[b+6];m.ty=dy+k*r[a+7]+t*r[b+7];
         }
+        // Keep sampling repeatable, including the guide-track oracle. The render
+        // owner publishes the parts only after approving the whole upper pose.
+        if (_mechanisms!=null) {
+            var motion:GunMechanismPose=_mechanisms[_hand];
+            if (motion!=null && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man)))
+                motion.sampleReload(out,position,_section,_man.perRoundReload==true,elapsed>=8);
+        }
         return true;
+    }
+
+    public function showMechanisms():Void {
+        if (_mechanisms==null) return;
+        for (var i:Number=0;i<_mechanisms.length;i++) {
+            var motion:GunMechanismPose=_mechanisms[i];
+            if (motion==null) continue;
+            if (i==_hand && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man)))
+                motion.showReload(_man._parent,_magTicket.slot,_magTicket);
+            else motion.reset();
+        }
     }
 }

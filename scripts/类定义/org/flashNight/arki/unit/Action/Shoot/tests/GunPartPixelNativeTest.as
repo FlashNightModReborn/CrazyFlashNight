@@ -1,0 +1,398 @@
+﻿import flash.display.BitmapData;
+import flash.geom.Matrix;
+import org.flashNight.arki.corpse.DeathEffectRenderer;
+import org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop;
+import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
+
+/** Composite the actual RSL skin + sibling layers, never the moving plate in isolation.
+ * The displacements below deliberately exceed a reload stroke to isolate both apertures.
+ * No combat state, inventory, or game save is required. */
+class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
+    private static var passed:Number;
+    private static var failed:Number;
+    private static var seen:Number;
+    private static var tested:Number;
+    private static var jobs:Array;
+    private static var driver:MovieClip;
+    private static var owner:MovieClip;
+    private static var holder:MovieClip;
+    private static var skin:MovieClip;
+    private static var label:String;
+    private static var callback:Function;
+
+    private static function check(ok:Boolean,what:String):Void {
+        if(ok) {passed++;return;}
+        failed++;
+        trace("[FAIL] GunPartPixels "+label+" "+what);
+    }
+    public static function runAllTests():Void {
+        passed=failed=seen=tested=0;dropJobs=null;
+        callback=_root.gunPartPixelsComplete;
+        label="host";
+        check(_root.__appearanceEquipmentRsl!=undefined && _root.__cadenceRsl!=undefined,"missing RSL imports");
+        // Columns: linkage, unmoved body reference, probes (role, x, y), optional live clip, frame count.
+        // Probe positions are inside opaque source artwork, away from polygon edges and magazine lips.
+        jobs=[
+            ["枪-长枪-M4A1",[7.6,-39],[["mag",50.1,12.5],["port",43.1,-39.6],["bolt",-20.9,-48]]],
+            ["枪-长枪-AK47",[-103.4,-8.6],[["mag",47.1,-2.6],["bolt",49.1,-22.6]]],
+            ["枪-手枪-Glock 18",[-9.1,-4.1],[["mag",-20.1,47.4],["bolt",35.4,-28.6]]],
+            ["枪-手枪-Mossberg500",[76.8,-28.9],[["pump",151.8,-20.4]]],
+            ["枪-手枪-P90",[-80.3,-2.3],[["mag",-26.3,-33.8],["bolt",59.2,-19.8]],"弹匣",50],
+            ["枪-长枪-M249",[-153.1,-15.3],[["mag",51.9,25.2],["bolt",19.9,-36.8],["belt",50.4,-37.3],["cover",25.9,-59.3]],"动画",4]
+        ];
+        driver=_root.createEmptyMovieClip("__gunPixelsDriver",30310);
+        driver.onEnterFrame=function():Void {
+            org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest.tick();
+        };
+    }
+
+    private static function capture():BitmapData {
+        var image:BitmapData=new BitmapData(1100,760,true,0);
+        image.draw(holder,new Matrix(2,0,0,2,400,200));
+        return image;
+    }
+    private static function pixel(image:BitmapData,x:Number,y:Number):Number {
+        return image.getPixel32(Math.round(400+2*x),Math.round(200+2*y));
+    }
+    private static function similar(src:Number,dst:Number):Boolean {
+        return (dst>>>24)>=185 && Math.abs((src&255)-(dst&255))<=42
+            && Math.abs(((src>>8)&255)-((dst>>8)&255))<=42
+            && Math.abs(((src>>16)&255)-((dst>>16)&255))<=42;
+    }
+    private static function sample(row:Array,before:BitmapData,moved:BitmapData,after:BitmapData):Void {
+        var x:Number=row[1],y:Number=row[2];
+        var opaque:Number=0,clearCount:Number=0,present:Number=0,restored:Number=0,colour:Number=0;
+        for(var i:Number=-1;i<=1;i++) for(var j:Number=-1;j<=1;j++) {
+            var px:Number=x+i/2, py:Number=y+j/2;
+            var src:Number=pixel(before,px,py);
+            var gap:Number=pixel(moved,px,py);
+            var dst:Number=pixel(moved,px,py+176);
+            var resetPixel:Number=pixel(after,px,py);
+            if((src>>>24)>=185) {
+                opaque++;
+                if((gap>>>24)<=8) clearCount++;
+                if((dst>>>24)>=185) present++;
+                if(similar(src,dst)) colour++;
+            }
+            if(src==resetPixel && pixel(after,px,py+176)==0) restored++;
+        }
+        var key:String=row[0];
+        trace("[GunPartPixels] "+label+" "+key+" src="+opaque+" hole="+clearCount+" moved="+present+" match="+colour+" restored="+restored);
+        check(opaque>=5,key+" native sample missing");
+        check(clearCount==opaque && opaque>0,key+" residue in aperture");
+        check(present>=opaque-1 && colour>=Math.ceil(opaque*0.55) && opaque>0,key+" moving bitmap missing or different");
+        check(restored==9,key+" reset mismatch");
+        tested++;
+    }
+    private static function exercise(job:Array):Void {
+        var slot:String=label.indexOf("枪-长枪-")==0 ? "长枪" : "手枪";
+        owner[slot+"_引用"]=skin;
+        skin.__dressupPlacementIdentity={};skin.__gunAtlasId=label;
+        var marker:MovieClip=skin.枪口位置;
+        var sub:MovieClip;
+        if(job.length>3) {
+            sub=skin[job[3]];
+            check(sub!=null && sub._totalframes==job[4],"native child timeline "+job[3]);
+        }
+        var p:Object=GunPartRig.bind(owner,slot,skin);
+        check(p!=null && p.texture!=null && p.skin===skin,"native bind and texture");
+        if(p==null || p.texture==null) return;
+        check(GunPartRig.bind(owner,slot,skin)===p,"bind should reuse the same placement");
+        var probes:Array=job[2];
+        check(p.profile.cuts.length==probes.length,"missing/extra cut");
+        if(sub!=null) sub.gotoAndStop(2);
+        var before:BitmapData=capture();
+        GunPartRig.pose(p,true);
+        check(p.active && p.inside._visible,"active production pose");
+        if(job.length>3) check(skin[job[3]]===sub && sub._currentframe==2,"live clip replaced or rewound");
+        // A recess legitimately fills part of the original hole. Isolate the skin's mask
+        // for one capture only. Keep all plates enabled and do not modify the mask itself.
+        p.inside._visible=false;
+        var i:Number;
+        for(i=0;i<probes.length;i++) {
+            var clip:MovieClip=p[probes[i][0]];
+            check(clip.plate._visible,"plate hidden "+probes[i][0]);
+            clip._y+=176;
+        }
+        var pump:Boolean=label=="枪-手枪-Mossberg500";
+        if(pump) {
+            check(p.shell!=null && !p.shell._visible,"shell starts hidden");
+            p.shell._x=70;p.shell._y=98;p.shell._visible=true;
+        }
+        var moved:BitmapData=capture();
+        var cx:Number=job[1][0],cy:Number=job[1][1];
+        var ctrl:Number=pixel(before,cx,cy);
+        check((ctrl>>>24)>=185 && pixel(moved,cx,cy)==ctrl,"mask removed or covered the static receiver");
+        if(pump) {
+            var red:Number=pixel(moved,70,98);
+            var brass:Number=pixel(moved,61,96);
+            check((red>>>24)>200 && ((red>>16)&255)>(red&255)+75,"missing red cartridge body");
+            check((brass>>>24)>200 && ((brass>>8)&255)>(brass&255)+36,"missing brass cartridge rim");
+            p.shell._visible=false;
+        }
+        p.inside._visible=true;
+        GunPartRig.pose(p,false);
+        var after:BitmapData=capture();
+        check(!p.active && !p.inside._visible && pixel(after,cx,cy)==ctrl,"neutral state lost");
+        if(pump) check(pixel(after,70,98)==0,"cartridge remains");
+        for(i=0;i<probes.length;i++) sample(probes[i],before,moved,after);
+        before.dispose();moved.dispose();after.dispose();
+        check(skin.枪口位置===marker && owner[slot+"_引用"]===skin,"native references changed");
+        // Release an active mask, then reuse the same skin with a distinct placement token.
+        GunPartRig.pose(p,true);
+        GunPartRig.release(skin);
+        check(skin.__gunParts==undefined && p.texture==null && holder.__gunPartsLayer==undefined,"release retained layer or bitmap");
+        skin.__dressupPlacementIdentity={};
+        var next:Object=GunPartRig.bind(owner,slot,skin);
+        check(next!=null && next!==p && next.owner!==p.owner,"could not rebind after release");
+        GunPartRig.pose(next,true);
+        GunPartRig.pose(p,false);
+        check(next.active && next.inside._visible && skin.__gunParts===next,"old reference interfered");
+        GunPartRig.release(skin);
+        var finalPixels:BitmapData=capture();
+        check((pixel(finalPixels,probes[0][1],probes[0][2])>>>24)>185 && pixel(finalPixels,cx,cy)==ctrl,"active release left a mask");
+        finalPixels.dispose();
+        seen++;
+    }
+    // R2 uses a fresh synthetic world per case and live RSL weapons. The static
+    // map layer is inspected independently of the airborne MovieClips.
+    private static var saved:Object;
+    private static var dropJobs:Array;
+    private static var world:MovieClip;
+    private static var foreign:MovieClip;
+    private static var settled:Number;
+    private static var refused:Number;
+    private static var swapped:Number;
+    private static var rightX:Number;
+    private static var rightY:Number;
+    private static var rightEnd:Number;
+
+    private static function startDrops():Void {
+        saved={world:_root.gameworld,stamp:_root.add2map4,visual:_root.是否视觉元素,pause:_root.暂停,
+            enabled:DeathEffectRenderer.isEnabled};
+        _root.暂停=false;_root.是否视觉元素=true;
+        DeathEffectRenderer.isEnabled=true;
+        _root.add2map4=DeathEffectRenderer.renderExactCorpse;
+        passed=failed=settled=refused=swapped=0;
+        // Linkage, slot, signed facing, known R1 point, expected behaviour.
+        dropJobs=[
+            ["枪-长枪-M4A1","长枪",1,50.1,12.5,"land"],
+            ["枪-长枪-M4A1","长枪",-1,50.1,12.5,"land"],
+            ["枪-长枪-AK47","长枪",1,47.1,-2.6,"land"],
+            ["枪-手枪-Glock 18","手枪",1,-20.1,47.4,"land"],
+            ["枪-手枪-Glock 18","手枪2",-1,-20.1,47.4,"land"],
+            ["枪-手枪-P90","手枪",1,-26.3,-33.8,"land"],
+            ["枪-长枪-M249","长枪",-1,51.9,25.2,"land"],
+            ["枪-手枪-Mossberg500","手枪",1,0,0,"refuse"],
+            ["枪-长枪-AK47","长枪",-1,47.1,-2.6,"swap"]
+        ];
+    }
+
+    private static function makeWorld(key:String,depth:Number):MovieClip {
+        var w:MovieClip=_root.createEmptyMovieClip(key,depth);
+        w.__combatAdmitted=true;w.__stageReturnWorldIdentity={};
+        w._x=21;w._y=15;w._xscale=90;w._yscale=90;
+        w.createEmptyMovieClip("效果",1);
+        var layer:MovieClip=w.createEmptyMovieClip("deadbody",2);
+        layer.layers=[null,null,new BitmapData(800,600,true,0)];
+        return w;
+    }
+
+    private static function picture(mc:MovieClip):BitmapData {
+        var pic:BitmapData=new BitmapData(800,600,true,0);
+        pic.draw(mc);
+        return pic;
+    }
+    private static function bounds(pic:BitmapData):Object {
+        return pic.getColorBoundsRect(0xFF000000,0,false);
+    }
+    private static function inkHash(pic:BitmapData):Number {
+        var b:Object=bounds(pic);
+        var total:Number=0;
+        for(var y:Number=b.y;y<b.y+b.height;y+=2) for(var x:Number=b.x;x<b.x+b.width;x+=2)
+            total=(total*31+(pic.getPixel32(x,y)>>>0)+x+y*800)%1000000007;
+        return total;
+    }
+    private static function blankEffects(w:MovieClip):Boolean {
+        var pic:BitmapData=picture(w.效果);
+        var empty:Boolean=bounds(pic).width==0;
+        pic.dispose();
+        return empty;
+    }
+    private static function checkStamp(start:Object,job:Array):Void {
+        var map:BitmapData=world.deadbody.layers[2];
+        var flight:Object=GunMagazineDrop.inspect(world);
+        check(flight.active==1 && bounds(map).width==0,"airborne inventory or early stamp");
+        var baseFrame:Number=isFinite(_root.server.gameFrame) ? _root.server.gameFrame : 0;
+        _root.暂停=true;
+        GunMagazineDrop.step(world,baseFrame+1);
+        _root.暂停=false;
+        var idle:Object=GunMagazineDrop.inspect(world);
+        check(idle.x==start.x && idle.y==start.y && idle.angle==start.angle,"pause advanced drop");
+        for(var i:Number=1;i<=90;i++) {
+            GunMagazineDrop.step(world,baseFrame+i);
+            if(i==4) {
+                var state:Object=GunMagazineDrop.inspect(world);
+                check(state.active==1 && (Math.abs(state.x-start.x)>1 || Math.abs(state.y-start.y)>1),
+                    "released magazine did not move");
+                GunMagazineDrop.step(world,baseFrame+i);
+                var again:Object=GunMagazineDrop.inspect(world);
+                check(again.x==state.x && again.y==state.y && again.angle==state.angle,"same-frame double update");
+                check(!blankEffects(world) && bounds(map).width==0,"flight lost or prematurely baked");
+            }
+        }
+        var endState:Object=GunMagazineDrop.inspect(world);
+        var ink:Object=bounds(map);
+        var floorY:Number=ink.y+ink.height;
+        trace("[GunMagazinePixels] "+label+" floor="+floorY+" stamped="+endState.stamped+" ground="+endState.ground+
+            " start="+start.x+","+start.y+" end="+endState.x+","+endState.y+" ink="+ink.width+"x"+ink.height);
+        check(endState.active==0 && endState.landed==1 && endState.stamped==1 && endState.released==1 && endState.recycled==1,
+            "expected one landing and no live drops");
+        check(ink.width>=4 && ink.height>=4 && Math.abs(floorY-400)<=3.5,"stamp does not contact ground");
+        check(blankEffects(world),"airborne duplicate remained");
+        var signature:Number=inkHash(map);
+        GunMagazineDrop.step(world,baseFrame+91);
+        GunMagazineDrop.step(world,baseFrame+92);
+        check(signature!=0 && inkHash(map)==signature && GunMagazineDrop.inspect(world).stamped==1,"stamp changed after rest");
+        if(job[0]=="枪-长枪-M4A1") {
+            if(job[2]>0) rightEnd=endState.x-start.x;
+            else check((endState.x-start.x)*rightEnd<0,"mirrored throw drifted toward the same side");
+        }
+        settled++;
+    }
+    private static function crossWorld():Void {
+        foreign=makeWorld("__gunPixelOtherMap",30480);
+        _root.gameworld=foreign;
+        for(var i:Number=1;i<=90;i++) {
+            GunMagazineDrop.step(foreign,i);
+        }
+        var other:Object=GunMagazineDrop.inspect(foreign);
+        check(other.active==0 && other.stamped==0 && other.released==0,"old magazine entered fresh map state");
+        check(bounds(foreign.deadbody.layers[2]).width==0 && blankEffects(foreign),"old magazine rendered on new map");
+        check(bounds(world.deadbody.layers[2]).width==0 && blankEffects(world),"retired world retained airborne state");
+        swapped++;
+    }
+    private static function checkDrop(job:Array):Void {
+        var slot:String=job[1];
+        owner[slot]={name:job[0].substr(5),value:{mods:[]}};
+        owner[slot+"_引用"]=skin;
+        skin.__dressupPlacementIdentity={};skin.__gunAtlasId=job[0];
+        var rig:Object=GunPartRig.bind(owner,slot,skin);
+        check(rig!=null && rig.texture!=null,"drop bind");
+        if(rig==null) return;
+        GunPartRig.pose(rig,true);
+        if(job[5]=="refuse") {
+            check(!GunMagazineDrop.release(owner,rig,slot),"tube weapon spawned a magazine");
+            check(GunMagazineDrop.inspect(world).active==0 && blankEffects(world),"unsupported release left art");
+            refused++;
+            return;
+        }
+        var mag:MovieClip=rig.mag;
+        check(mag!=null && mag.plate._visible,"missing native magazine");
+        if(mag==null) return;
+        var pin:Object={x:job[3]-mag._x,y:job[4]-mag._y};
+        mag._x+=11;mag._y+=40;
+        mag._rotation=job[0]=="枪-长枪-M4A1" ? 0 : 9;
+        mag.localToGlobal(pin);
+        world.globalToLocal(pin);
+        var px:Number=Math.round(pin.x),py:Number=Math.round(pin.y);
+        var sourcePic:BitmapData=picture(world);
+        var colour:Number=sourcePic.getPixel32(px,py);
+        sourcePic.dispose();
+        check((colour>>>24)>=185,"bad native probe at "+px+","+py);
+        var released:Boolean=GunMagazineDrop.release(owner,rig,slot);
+        check(released,"release rejected");
+        if(!released) return;
+        var start:Object=GunMagazineDrop.inspect(world);
+        check(start.active==1 && start.released==1 && start.stamped==0,"unexpected birth counters");
+        check((slot=="长枪" ? start.rifle : (slot=="手枪2" ? start.secondary : start.primary))==1,"wrong hand owner");
+        if(job[0]=="枪-长枪-M4A1") {
+            if(job[2]>0) {rightX=start.x;rightY=start.y;}
+            else check(Math.abs(rightX+start.x-760)<1 && Math.abs(rightY-start.y)<1,"mirrored origin mismatch");
+        }
+        var airborne:BitmapData=picture(world.效果);
+        var b:Object=bounds(airborne);
+        check(b.x<=px+1 && b.y<=py+1 && px<=b.x+b.width+1 && py<=b.y+b.height+1,
+            "probe outside moving layer");
+        var branch:MovieClip=world.效果[start.clipName];
+        var transform:Matrix=branch.transform.matrix;
+        check(branch._parent===world.效果 && (transform.a*transform.d-transform.b*transform.c)*job[2]>0,
+            "reflection lost in image transform");
+        var hit:Boolean=false;
+        for(var iy:Number=-2;iy<=2;iy++) for(var ix:Number=-2;ix<=2;ix++)
+            if(similar(colour,airborne.getPixel32(px+ix,py+iy))) hit=true;
+        check(hit && b.width>=4 && b.height>=4,"detached texture missing at transformed release point");
+        var originalHash:Number=inkHash(airborne);
+        airborne.dispose();
+        // Remove every live source, including the bitmap held by the clipping rig.
+        GunPartRig.release(skin);
+        check(rig.texture==null && skin.__gunParts==undefined,"source texture not released");
+        owner.removeMovieClip();owner=undefined;skin=undefined;holder=undefined;
+        var detached:BitmapData=picture(world.效果);
+        check(originalHash!=0 && originalHash==inkHash(detached),"airborne bitmap depended on retired skin");
+        detached.dispose();
+        if(job[5]=="swap") crossWorld();
+        else checkStamp(start,job);
+    }
+    private static function dropTick():Void {
+        if(owner==undefined) {
+            if(dropJobs.length==0) {
+                delete driver.onEnterFrame;driver.removeMovieClip();
+                if(saved.world==undefined) delete _root.gameworld;else _root.gameworld=saved.world;
+                if(saved.visual==undefined) delete _root.是否视觉元素;else _root.是否视觉元素=saved.visual;
+                if(saved.pause==undefined) delete _root.暂停;else _root.暂停=saved.pause;
+                if(saved.stamp==undefined) delete _root.add2map4;else _root.add2map4=saved.stamp;
+                DeathEffectRenderer.isEnabled=saved.enabled;
+                check(settled==7 && refused==1 && swapped==1,"drop coverage incomplete");
+                trace("[GunMagazinePixels] SUMMARY settled="+settled+" rejected="+refused+" swaps="+swapped+" passed="+passed+" failed="+failed);
+                dropJobs=null;saved=null;callback();return;
+            }
+            var row:Array=dropJobs[0];
+            label=row[0]+"/"+row[1]+"/"+row[2]+"/"+row[5];
+            world=makeWorld("__gunPixelMap"+dropJobs.length,30400+dropJobs.length);
+            _root.gameworld=world;
+            owner=world.createEmptyMovieClip("carrier",3);
+            owner._x=380;owner._y=136;owner.Z轴坐标=400;owner._xscale=row[2]*100;
+            owner.方向=row[2]>0 ? "右" : "左";
+            holder=owner.createEmptyMovieClip("holder",1);
+            holder._x=12;holder._y=20;holder._xscale=holder._yscale=65;
+            skin=holder.attachMovie(row[0],"nativeSkin",1);
+            return;
+        }
+        var job:Array=dropJobs[0];dropJobs.shift();
+        try {
+            check(skin!=null,"RSL drop linkage");
+            if(skin!=null) checkDrop(job);
+        } catch(err) {check(false,"drop exception "+err);}
+        if(skin!=null && skin.__gunParts!=null) GunPartRig.release(skin);
+        _root.暂停=false;
+        GunMagazineDrop.reset();
+        if(foreign!=null) {foreign.deadbody.layers[2].dispose();foreign.removeMovieClip();foreign=undefined;}
+        world.deadbody.layers[2].dispose();world.removeMovieClip();world=undefined;
+        owner=undefined;holder=undefined;skin=undefined;
+        _root.gameworld=saved.world;
+    }
+
+    public static function tick():Void {
+        if(dropJobs!=null) {dropTick();return;}
+        if(owner==undefined) {
+            if(jobs.length==0) {
+                check(seen==6 && tested==14,"incomplete coverage");
+                trace("[GunPartPixels] SUMMARY guns="+seen+" cuts="+tested+" passed="+passed+" failed="+failed);
+                startDrops();return;
+            }
+            label=jobs[0][0];
+            owner=_root.createEmptyMovieClip("__gunPixelUnit"+jobs.length,30320+jobs.length);
+            holder=owner.createEmptyMovieClip("holder",1);
+            skin=holder.attachMovie(label,"nativeSkin",1);
+            return;
+        }
+        var job:Array=jobs[0];jobs.shift();
+        check(skin!=null && skin.枪口位置!=null,"linkage or muzzle missing");
+        try {
+            if(skin!=null) exercise(job);
+        } catch(err) {check(false,"exception "+err);}
+        if(skin!=null && skin.__gunParts!=null) GunPartRig.release(skin);
+        owner.removeMovieClip();owner=undefined;holder=undefined;skin=undefined;
+    }
+}

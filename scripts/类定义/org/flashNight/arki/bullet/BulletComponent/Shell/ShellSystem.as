@@ -124,24 +124,124 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         return existing;
     }
 
-    /**
-     * 发射弹壳接口
-     */
-    public static function launchShell(bullet:MovieClip, myX:Number, myY:Number, xscale:Number, 必然触发:Boolean):Void {
-        if (bullet == null || bullet.noShell) return;
-        var 子弹类型:String = bullet.子弹种类;
+    /** 只接收实际发射模板或本次姿态回执。副武器、技能、表演子弹继续走原偏移。 */
+    private static function locateSkin(owner:MovieClip, props:Object, receipt:Object):MovieClip {
+        var man:MovieClip = owner.man;
+        if (!man._parent || props == null) return null;
+        var mode:String = owner.攻击模式;
+        var dual:Boolean = mode == "双枪";
+        var token:Object = man.__gunPoseToken;
+        var second:Boolean = dual && (props === man.子弹属性2 || (receipt != null && receipt === token.手枪2));
+        var slot:String = dual ? (second ? "手枪2" : "手枪") : mode;
+        if (slot != "长枪" && slot != "手枪" && slot != "手枪2") return null;
+        if (!second && props !== man.子弹属性 && (receipt == null || receipt !== token[slot])) return null;
+        var skin:MovieClip = owner[slot + "_引用"];
+        var rig:Object = skin.__gunParts;
+        if (rig == null || rig.modOwner !== owner[slot] || rig.modSlot != slot
+                || skin !== (second ? man.枪2.枪.装扮 : man.枪.枪.装扮)
+                || rig.profile.anchors.ejectionPort == null || !skin._parent) return null;
+        return skin;
+    }
 
-        #include "../macros/FLAG_VERTICAL.as"
-        var nativeInfo:Object = shellMap[子弹类型];
-        if (nativeInfo != undefined) {
-            if (org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(nativeInfo.弹壳)) return;
-            var nativeScale:Number = xscale * 0.01;
-            var nativeX:Number = myX - nativeScale * nativeInfo.myX;
-            var nativeY:Number = myY + Math.abs(nativeScale) * nativeInfo.myY;
-            var nativeCount:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
-            if (org.flashNight.arki.render.CombatFxBridge.tryShell(nativeInfo.弹壳, nativeX, nativeY,
-                xscale, nativeCount, nativeY + 100)) return;
+    /** Only visual fire effects move to the bore or device tip. The bullet,
+     * recoil receipt and hit logic keep the original published muzzle. */
+    public static function flashPoint(owner:MovieClip, props:Object, receipt:Object):Object {
+        var skin:MovieClip=locateSkin(owner,props,receipt);
+        if (skin==null) return null;
+        var rig:Object=skin.__gunParts;
+        var tip:Object=rig.profile.anchors.muzzle.visualTip;
+        var point:Object={x:tip.x,y:tip.y};
+        var device:MovieClip=rig.modLayer.muzzleDevice;
+        if (device!=null && device._parent===rig.modLayer) {
+            var bounds:Object=device.getBounds(skin);
+            if (bounds.xMax>point.x && bounds.xMax<point.x+90) point.x=bounds.xMax;
         }
+        // A posed shot keeps the old analytical bore until its receipt.
+        // Only the display origin receives the precomputed visual offset.
+        if (rig.displayDx || rig.displayDy) {
+            point.x+=rig.displayDx;point.y+=rig.displayDy;
+        }
+        skin.localToGlobal(point);
+        _root.gameworld.globalToLocal(point);
+        if (!isFinite(point.x+point.y)) return null;
+        if (_root._agentHarnessActive) rig.flashSamples=(rig.flashSamples|0)+1;
+        return point;
+    }
+
+    /** 换图、换枪、同路径重建后旧任务失效。不得跨帧持有已入池的子弹。 */
+    private static function pumpEject(owner:MovieClip, skin:MovieClip, rig:Object, item:Object,
+                                      kind:String, count:Number, force:Boolean):Void {
+        if (skin.__gunParts !== rig || owner[rig.modSlot] !== item || !skin._parent
+                || owner[rig.modSlot + "_引用"] !== skin || !owner._parent || _root.暂停) return;
+        var info:Object = shellMap[kind];
+        if (info == null || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
+        var port:Object = projectPort(skin);
+        if (port != null) emitShell(info, port.x, port.y, owner._xscale, count, force, port);
+    }
+
+    /** 同一枪身局部坐标，含姿态旋转、镜像和当前世界缩放。P90 下抛也变换方向向量。 */
+    private static function projectPort(skin:MovieClip):Object {
+        var world:MovieClip = _root.gameworld;
+        var source:Object = skin.__gunParts.profile.anchors.ejectionPort;
+        if (!world || !isFinite(source.x + source.y)) return null;
+        var rig:Object=skin.__gunParts;
+        var point:Object = {x:source.x+(rig.displayDx||0), y:source.y+(rig.displayDy||0)};
+        skin.localToGlobal(point);
+        world.globalToLocal(point);
+        if (!isFinite(point.x + point.y)) return null;
+        if (source.ejectDirDeg == 90) {
+            var down:Object = {x:source.x, y:source.y + 50};
+            skin.localToGlobal(down);
+            world.globalToLocal(down);
+            var dx:Number = down.x - point.x;
+            var dy:Number = down.y - point.y;
+            var len:Number = Math.sqrt(dx * dx + dy * dy);
+            if (!(len > 0.001) || !isFinite(len)) return null;
+            point.dx = dx / len;
+            point.dy = dy / len;
+        }
+        if (_root._agentHarnessActive) {
+            var state:Object=skin.__gunParts;
+            state.portSamples=(state.portSamples|0)+1;
+            state.portDown=point.dy;
+        }
+        return point;
+    }
+
+    public static function launchShell(bullet:MovieClip, myX:Number, myY:Number, xscale:Number, 必然触发:Boolean,
+                                      owner:MovieClip, props:Object, receipt:Object):Void {
+        if (bullet == null || bullet.noShell) return;
+        var kind:String = bullet.子弹种类;
+        var info:Object = shellMap[kind];
+        if (info == null || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
+        #include "../macros/FLAG_VERTICAL.as"
+        var count:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
+        var skin:MovieClip = locateSkin(owner, props, receipt);
+        var port:Object = null;
+        if (skin != null) {
+            var rig:Object = skin.__gunParts;
+            if (rig.modOwner.name == "Mossberg500") {
+                var task:Number = EnhancedCooldownWheel.I().addGameFrameTask(pumpEject, 3,
+                    [owner, skin, rig, rig.modOwner, kind, count, 必然触发]);
+                if (task != null) return;
+            }
+            port = projectPort(skin);
+        }
+        emitShell(info, myX, myY, xscale, count, 必然触发, port);
+    }
+
+    private static function emitShell(info:Object, myX:Number, myY:Number, xscale:Number, shellCount:Number,
+                                      必然触发:Boolean, port:Object):Void {
+        var nativeScale:Number = xscale * 0.01;
+        var baseX:Number = port != null ? port.x : myX - nativeScale * info.myX;
+        var baseY:Number = port != null ? port.y : myY + Math.abs(nativeScale) * info.myY;
+        var directional:Boolean = port != null && port.dy !== undefined;
+        if (directional) {
+            // 原生协议没有下抛向量。仅该表现改用原有 AS2 弹壳池，不重复提交出生。
+            org.flashNight.arki.render.VisualRandom.eventSeed(2);
+            if (_root.暂停 || org.flashNight.arki.render.WorkerProjectionPolicy.isNone("combatDecoration")) return;
+        } else if (org.flashNight.arki.render.CombatFxBridge.tryShell(info.弹壳, baseX, baseY,
+                xscale, shellCount, baseY + 100)) return;
 
         if (!initialized) {
             // 如果未初始化，则尝试初始化
@@ -150,17 +250,6 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
                 return; // 初始化失败，直接返回
             }
         }
-        // 位掩码优化：使用宏展开避免属性索引开销
-
-        // 注入: var FLAG_VERTICAL:Number = 128;
-        
-        // 原始: bullet.纵向检测 ? bullet.霰弹值 : 1 - 需要属性哈希查找
-        // 优化: (bullet.flags & FLAG_VERTICAL) != 0 - 直接位运算检测
-        var shellCount:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
-        
-        // 性能优化：使用线性随机数引擎的直接方法调用替代 _root.成功率
-        // 原 _root.成功率 通过 Delegate.create 包装，增加了函数调用开销
-        // 直接调用 engine.successRate 避免了 Delegate 包装的性能损耗
         var engine:BaseRandomNumberEngine = org.flashNight.arki.render.VisualRandom.getEngine();
         
         // 视野渲染剔除：计算弹壳的屏幕坐标
@@ -169,8 +258,8 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
             return;
         
         var sx:Number = gameWorld._xscale * 0.01;
-        var locX:Number = gameWorld._x + myX * sx;
-        var locY:Number = gameWorld._y + myY * sx;
+        var locX:Number = gameWorld._x + (port != null ? baseX : myX) * sx;
+        var locY:Number = gameWorld._y + (port != null ? baseY : myY) * sx;
         
         // 视野外剔除
         if (locX < 0 || locX > Stage.width || locY < 0 || locY > Stage.height) {
@@ -178,11 +267,7 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         }
 
         if (activeShells.length < maxShellCount || engine.successRate(maxShellCount) || 必然触发) {
-            var 弹壳信息 = shellMap[子弹类型];
-            if (!弹壳信息)
-                return;
-
-            var 弹壳种类:String = 弹壳信息.弹壳;
+            var 弹壳种类:String = info.弹壳;
             if (!弹壳种类)
                 return;
 
@@ -191,11 +276,7 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
                 return; // 池不存在，避免重复初始化
             }
 
-            var scale = xscale / 100;
-            var ascale = Math.abs(scale);
-            var baseX:Number = myX - scale * 弹壳信息.myX;
-            var baseY:Number = myY + ascale * 弹壳信息.myY;
-            var yScale:Number = ascale * 100;
+            var yScale:Number = Math.abs(xscale);
             var hasMultipleShells:Boolean = shellCount > 1;
             
             // 根据shellCount生成对应数量的弹壳
@@ -221,10 +302,15 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
                 // 按 XML simulationMethod 选择物理模式：
                 //   原版 = 低成本快回收（纵向联弹系，避免极端吞吐撞活动上限）
                 //   其它(默认标准) = MPN 改编（抛物线+弹跳+滚动+烘焙）
-                弹壳.__simStandard = (弹壳信息.模拟方式 != "原版");
+                弹壳.__simStandard = (info.模拟方式 != "原版");
 
                 // 初始化物理状态并添加到活动列表
                 initializeShellPhysicsState(弹壳);
+                if (directional) {
+                    var speed:Number = engine.randomFloat(6, 10);
+                    弹壳.水平速度 = port.dx * speed + engine.randomFloatOffset(1.5);
+                    弹壳.垂直速度 = port.dy * speed;
+                }
                 activeShells.push(弹壳);
                 startUpdateLoop();
                 // _root.服务器.发布服务器消息("[ShellSystem] launchShell: 添加弹壳到活动列表, activeShells.length=" + activeShells.length + ", currentShellCount=" + currentShellCount);

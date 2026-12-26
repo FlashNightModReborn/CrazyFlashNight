@@ -143,7 +143,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         // AVM1 同名属性有时指向其他挂点，只移除本挂点的旧装扮。
         var previousSkin:MovieClip = mc[instanceName];
         var hadOwnedSkin:Boolean = previousSkin != undefined && previousSkin._parent === mc;
-        if (hadOwnedSkin) previousSkin.removeMovieClip();
+        if (hadOwnedSkin) {
+            if (previousSkin.__gunParts!=null) org.flashNight.arki.unit.Action.Shoot.GunPartRig.release(previousSkin);
+            previousSkin.removeMovieClip();
+        }
 
         var splitPart:Object = splitFistParts[baseRefName];
         var splitDressup:String = splitPart ? unit.手部装备数据.data.splitFistDressup[splitPart.side] : null;
@@ -230,6 +233,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             placement.identity = nextIdentity;
             placement.referenceValue = unit[referenceName];
             if (skin) skin.__dressupPlacementIdentity = placement.identity;
+            if (skin && (baseRefName=="长枪_引用" || baseRefName=="手枪_引用" || baseRefName=="手枪2_引用")) {
+                skin.__gunAtlasId=skinConfig;
+            }
             if (skin && baseRefName == "手枪_引用" && skinConfig == "枪-手枪-dominator") {
                 // 捕获 attach 时的实例。迟到的 load 不能重新认领后继装备或身体。
                 placement.identity.actor = unit;
@@ -393,6 +399,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         for (var key:String in unit.dressupRegistry) {
             var entry:Object = unit.dressupRegistry[key];
             if (entry.manToken !== expected) continue;
+            if (entry.referenceValue!=null && entry.referenceValue.__gunParts!=null && entry.referenceValue.__dressupPlacementIdentity===entry.identity)
+                org.flashNight.arki.unit.Action.Shoot.GunPartRig.release(entry.referenceValue);
             var current:Object = unit[entry.referenceName];
             if (current != null && (current.__dressupPlacementIdentity === entry.identity
                     || (entry.mc["__dressupOwner_" + entry.instanceName] === entry.owner
