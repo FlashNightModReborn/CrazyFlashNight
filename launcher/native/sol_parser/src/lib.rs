@@ -238,17 +238,10 @@ impl Ctx {
             Value::Null | Value::Undefined | Value::Unsupported => Json::Null,
             Value::Object(_, elems, _) => Json::Object(self.elements_to_map(elems, visiting)),
             Value::ECMAArray(_, dense, assoc, len_attr) => {
-                // AMF0 ECMAArray carries the AS2 Array's `.length` in
-                // `len_attr`. If the source was an AS2 Array, len_attr is its
-                // length and all pairs are `"0".."N-1"`. If the source was an
-                // AS2 Object, `.length` is 0 → len_attr == 0.
-                //
-                // C#-side ValidateResolvedSnapshot expects mydata[0..7] as
-                // JArray. Matching the AS2 encoding semantics: len_attr > 0
-                // → emit JSON Array (sparse-padded with nulls). Otherwise
-                // fall back to JSON Object. The dense vec is always empty
-                // for AMF0 but populated for AMF3, so include it too.
-                if *len_attr > 0 {
+                // Preserve empty AS2 arrays (e.g. mods and pending stages) as [].
+                // A zero length with named entries is still a map. Plain AMF0
+                // objects use a different marker and never enter this branch.
+                if *len_attr > 0 || (dense.is_empty() && assoc.is_empty()) {
                     let len = *len_attr as usize;
                     let mut arr: Vec<Json> = vec![Json::Null; len];
                     for e in assoc {

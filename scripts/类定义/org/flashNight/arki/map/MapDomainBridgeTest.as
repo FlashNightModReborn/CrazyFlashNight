@@ -255,7 +255,7 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
         var oldObserve:Function = bridge.observeScene, oldRefresh:Function = world.refresh;
         var oldCapture:Function = sampler.capture, oldTasks:Object = TaskUtil.tasks;
         var oldConnected:Boolean = server.isSocketConnected;
-        var rootFields:Array = ["taskAvailable", "GetTask"];
+        var rootFields:Array = ["taskAvailable", "GetTask", "tasks_to_do", "存档系统", "savePath"];
         var savedRoot:Object = snapshotFields(_root, rootFields);
         try {
             bridge.observeScene = function():Void {};
@@ -276,7 +276,22 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
                 return {ready:true,facts:{base:org.flashNight.arki.map.MapDomainBridgeTest._facts,available:available}};
             };
             _root.taskAvailable = function(id:String):Boolean { return true; };
-            _root.GetTask = function(id:String):Void { org.flashNight.arki.map.MapDomainBridgeTest._acceptedTasks.push(id); };
+            _root.tasks_to_do = [];
+            _root.savePath = "auto-accept-isolated";
+            var store:Object = {calls:0, dirtyMark:false, outcome:"success"};
+            store.flushDurableNow = function(reason:String):Boolean {
+                this.calls++;
+                this.reason = reason;
+                this.lastTask = _root.tasks_to_do[_root.tasks_to_do.length - 1].id;
+                this.dirtyMark = false;
+                if (this.outcome == "throw") throw new Error("isolated save failure");
+                return this.outcome == "success";
+            };
+            _root.存档系统 = store;
+            _root.GetTask = function(id:String):Void {
+                org.flashNight.arki.map.MapDomainBridgeTest._acceptedTasks.push(id);
+                _root.tasks_to_do.push({id:id});
+            };
 
             // 原事故反例：历史关注满额，已完成任务不在 activeOrder 补齐集合中。
             bridge._interests = interestIds(128, 0);
@@ -290,6 +305,36 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
                 "real auto-accept callback advances the chain after interest saturation");
             replyInterests(first);
             check(_acceptedTasks.length == 1, "duplicate completed projection cannot accept the next task twice");
+
+            check(store.calls == 1 && store.reason == "task.auto_accept" && store.lastTask == "201"
+                && !store.dirtyMark, "accepted once and saved the appended task before returning");
+            var accept:Function = _root.GetTask;
+            _root.GetTask = function(id:String):Boolean { return false; };
+            TaskUtil.requestAutoAcceptAfterFinish("200");
+            replyInterests(_wire.length - 1);
+            check(store.calls == 1, "rejected duplicate acceptance does not save again");
+            _root.GetTask = accept;
+            TaskUtil.requestAutoAcceptAfterFinish("201");
+            _root.savePath = "other-isolated";
+            replyInterests(_wire.length - 1);
+            check(store.calls == 1 && _acceptedTasks.length == 1, "changed slot drops the stale auto-accept reply");
+            _root.savePath = "auto-accept-isolated";
+            TaskUtil.requestAutoAcceptAfterFinish("201");
+            _root.存档系统 = {};
+            replyInterests(_wire.length - 1);
+            check(store.calls == 1 && _acceptedTasks.length == 1, "changed save owner drops the stale reply");
+            _root.存档系统 = store;
+            store.outcome = "unconfirmed";
+            TaskUtil.requestAutoAcceptAfterFinish("201");
+            replyInterests(_wire.length - 1);
+            check(store.calls == 2 && store.dirtyMark && store.lastTask == "202" && _acceptedTasks.length == 2,
+                "unconfirmed save keeps accepted task dirty without retry");
+            store.outcome = "throw";
+            TaskUtil.requestAutoAcceptAfterFinish("202");
+            replyInterests(_wire.length - 1);
+            check(store.calls == 3 && store.dirtyMark && store.lastTask == "203" && _acceptedTasks.length == 3,
+                "save exception leaves accepted task dirty without retry");
+            store.outcome = "success";
 
             // 长会话超过单包容量；每次只保留当前需要的任务事实。
             _acceptedTasks = [];

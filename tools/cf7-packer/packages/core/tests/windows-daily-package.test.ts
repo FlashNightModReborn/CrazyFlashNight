@@ -5,6 +5,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { stageFixture } from "./stage-motion-fixture.js";
 
 const tool = path.resolve(import.meta.dirname, "../../..");
 const repo = path.resolve(tool, "../..");
@@ -142,6 +143,7 @@ function auditFixture() {
   const target = path.join(root, "payload");
   payload(source);
   fs.cpSync(source, target, { recursive: true });
+  stageFixture(source, target);
   copyOfficial(source);
   // 生产审计必须在真实冻结 Git 输入上工作；fixture 同样建立完整小树，不按缺 .git 放宽门。
   fixtureGit(source, ["init", "--quiet"]);

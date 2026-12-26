@@ -100,6 +100,10 @@ layers:
       - "**/*.flv"
       - "**/*.html"
       - "portraits/**/*.xml"
+      # 过场播放器。runner.html 已由 HTML 规则收入，其余三件逐一登记。
+      - "_swf2es/runner.js"
+      - "_swf2es/codegen.wasm"
+      - "_swf2es/LICENSES.txt"
       # Ruffle 运行时（书架原版仍然使用）
       - "_ruffle/**"
     exclude:

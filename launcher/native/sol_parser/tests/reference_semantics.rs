@@ -168,3 +168,65 @@ fn reference_out_of_range_is_null() {
         obj.get("oob")
     );
 }
+
+/// Flash writes the shopping and pet arrays through both a direct value and a
+/// reference. Equality alone would also pass if both sides collapsed to {}.
+#[test]
+fn real_flash_empty_arrays_survive_json_projection() {
+    let data = sol_parser::parse_sol_path(&fixture("real_flash_v3.sol")).unwrap();
+    let test = &data["test"];
+    for key in ["商城购物车", "商城已购买物品"] {
+        assert_eq!(data[key], serde_json::json!([]));
+        assert_eq!(test["shop"][key], serde_json::json!([]));
+    }
+    for slot in 0..5 {
+        assert_eq!(test["pets"]["宠物信息"][slot], serde_json::json!([]));
+    }
+    let sources = &test["others"]["物品来源缓存"];
+    for key in ["completedChallengeQuests", "discoveredEnemies", "discoveredStages"] {
+        assert_eq!(sources[key], serde_json::json!([]));
+    }
+    assert_eq!(
+        test["tasks"]["tasks_to_do"][0]["requirements"]["stages"],
+        serde_json::json!([])
+    );
+}
+
+/// These cases test container shapes only. The real Flash fixture pins
+/// reference numbering independently.
+#[test]
+fn empty_ecma_array_is_not_an_empty_object() {
+    let mut body = Vec::new();
+    push_named(&mut body, "mods", |b| {
+        b.extend_from_slice(&[0x08, 0, 0, 0, 0, 0, 0, 9]);
+    });
+    push_named(&mut body, "object", |b| {
+        b.extend_from_slice(&[0x03, 0, 0, 9]);
+    });
+    push_named(&mut body, "strict", |b| {
+        b.extend_from_slice(&[0x0a, 0, 0, 0, 0]);
+    });
+    let data = sol_parser::parse_sol_bytes(&wrap_sol(&body)).unwrap();
+    assert_eq!(data, serde_json::json!({"mods": [], "object": {}, "strict": []}));
+}
+
+#[test]
+fn preserve_named_and_sparse_ecma_arrays() {
+    let mut body = Vec::new();
+    push_named(&mut body, "named", |b| {
+        b.extend_from_slice(&[0x08, 0, 0, 0, 0]);
+        push_str(b, "slot");
+        b.extend_from_slice(&[0x01, 1, 0, 0, 9]);
+    });
+    push_named(&mut body, "mods", |b| {
+        b.extend_from_slice(&[0x08, 0, 0, 0, 3]);
+        push_str(b, "1");
+        write_object_marker(b, "scope");
+        b.extend_from_slice(&[0, 0, 9]);
+    });
+    let data = sol_parser::parse_sol_bytes(&wrap_sol(&body)).unwrap();
+    assert_eq!(
+        data,
+        serde_json::json!({"named": {"slot": true}, "mods": [null, {"marker": "scope"}, null]})
+    );
+}

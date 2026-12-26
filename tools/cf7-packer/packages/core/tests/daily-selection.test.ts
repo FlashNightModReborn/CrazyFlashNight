@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { loadConfig } from '../src/config-loader.js';
 import { filterFiles } from '../src/filter.js';
+import { stageFixture } from './stage-motion-fixture.js';
+// @ts-expect-error The stage admission helper is also used directly by Node.
+import { verifyStageMotion } from '../../../../stage-motion/catalog.mjs';
 // @ts-expect-error Node audit helper intentionally has no separate generated declarations.
 import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from '../../../scripts/release-selection.mjs';
 
@@ -17,6 +20,7 @@ const runtime = [
   'launcher/web/modules/minigames/warlord/vendor/three.core.min.js',
   'launcher/web/modules/minigames/warlord/runtime-manifest.json',
   'flashswf/_ruffle/core.new.wasm', 'flashswf/arts/new/new-production.swf',
+  ...['runner.html', 'runner.js', 'codegen.wasm', 'LICENSES.txt'].map(name => 'flashswf/_swf2es/' + name),
   'flashswf/originals/crazy-flasher-1.swf', 'flashswf/backgrounds/cf6/preparation/CF6_Transport1868.swf',
   'data/stages/books/cowboy-test.json', 'data/stages/books/cf6-sting.runtime.json',
   'data/combat_visuals/bullet_styles.v2.json', 'data/combat_visuals/bullets-atlas.v2.png',
@@ -25,6 +29,7 @@ const runtime = [
   'launcher/web/assets/cursor/native/manifest.json',
 ];
 const development = [
+  'flashswf/_swf2es/private.mjs', 'flashswf/_swf2es/extra.js', 'flashswf/_swf2es/dev.wasm',
   'flashswf/arts/new/Codex素材源稿/new.png', 'flashswf/arts/new/Antigravity素材源稿/new.swf',
   'flashswf/UI/玩家信息界面.html', 'data/stages/books/cf6-sting-source/maps.fragment.json',
   'data/books/sources/guardian-index.json',
@@ -46,6 +51,32 @@ const development = [
 ];
 
 describe('每日发行目录归属与双向闭包', () => {
+  it.each(['missing', 'same-size', 'extra', 'movie', 'timeline', 'manifest'])('过场闭包拒绝 %s', fault => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cf7-stage-'));
+    const source = path.join(root, 'repo'), target = path.join(root, 'payload');
+    try {
+      stageFixture(source, target);
+      expect(verifyStageMotion(target, source).assets).toHaveLength(21);
+      const player = path.join(target, 'flashswf/_swf2es');
+      const tools = path.join(source, 'tools/stage-motion');
+      if (fault === 'missing') fs.unlinkSync(path.join(player, 'codegen.wasm'));
+      if (fault === 'same-size') fs.writeFileSync(path.join(player, 'runner.js'), 'Fixture-runner.js');
+      if (fault === 'extra') fs.writeFileSync(path.join(player, 'debug.html'), 'unexpected');
+      if (fault === 'movie') fs.copyFileSync(path.join(target, 'flashswf/movies/片段_3.swf'),
+        path.join(target, 'flashswf/movies/片段_2.swf'));
+      if (fault === 'timeline') {
+        const file = path.join(tools, 'runner.js');
+        fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('[2,"', '[99,"'));
+      }
+      if (fault === 'manifest') {
+        const file = path.join(tools, 'runtime-manifest.json');
+        const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+        data.assets.pop();
+        fs.writeFileSync(file, JSON.stringify(data));
+      }
+      expect(() => verifyStageMotion(target, source)).toThrow();
+    } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  });
   it('自动承接运行资产，保留名称含 test/preparation 的实际消费者', () => {
     expect(filterFiles([...runtime, ...development], config).included.map(e => e.path)).toEqual(runtime);
   });

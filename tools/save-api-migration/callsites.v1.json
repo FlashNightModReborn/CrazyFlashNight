@@ -87,9 +87,9 @@
     "publicationNote": "2026-09-05 实际发布过 11 个目标，复核归属后只交付 5 个更新；其余 6 个恢复接手时原字节，试编结果留 tmp。各 SWF 的 r1Disposition 为本轮处置，不代表删除或永久退役许可。"
   },
   "counts": {
-    "strictLogicalTotal": 25,
+    "strictLogicalTotal": 26,
     "debounceLogicalTotal": 14,
-    "scriptsStrictPhysical": 19,
+    "scriptsStrictPhysical": 20,
     "scriptsDebouncePhysical": 2,
     "xflStrictPhysical": 10,
     "xflDebouncePhysical": 12,
@@ -99,7 +99,7 @@
     "scriptsLocalSavePhysical": 0,
     "scriptsApiMarkDirtyPhysical": 9,
     "scriptsApiRequestSavePhysical": 2,
-    "scriptsApiFlushDurableNowPhysical": 12,
+    "scriptsApiFlushDurableNowPhysical": 13,
     "scriptsApiFlushBeforeTransitionPhysical": 6,
     "xflLocalSavePhysical": 0,
     "xflApiMarkDirtyPhysical": 0,
@@ -1310,6 +1310,30 @@
       "upstream": "v2 设置应用或只保存；setter 提交后或 exact 保存目标，消费同次保存确认",
       "migrateSlice": 3,
       "notes": "v2 新增共享物理保存点：setter 全部完成后保存；save 分支不调用 apply/键刷新。两种注册 reason 均消费 exact confirmation，通知异常不得降级。旧 B3/B4 只属于未握手的兼容/测试路径；Host v1 协商禁写。"
+    },
+    {
+      "callsiteId": "TaskAutoAccept",
+      "physicalId": "TaskAutoAccept.flushDurableNow",
+      "layer": "scripts",
+      "sourcePath": "scripts/类定义/org/flashNight/arki/task/TaskUtil.as",
+      "line": 289,
+      "frame": null,
+      "legacyEntry": "apiFlushDurableNow",
+      "legacyApi": "owner.flushDurableNow(\"task.auto_accept\")",
+      "targetApi": "flushDurableNow",
+      "reasonId": [
+        "task.auto_accept"
+      ],
+      "returnConsumed": true,
+      "duplicateGroup": null,
+      "pairRole": "sole",
+      "liveState": "live",
+      "dirtyGuard": false,
+      "expectedSwf": "scripts/asLoaderLogic.swf",
+      "wrapper": "requestAutoAcceptAfterFinish()",
+      "upstream": "任务奖励提交后，地图准入确认且成功追加下一任务",
+      "migrateSlice": "TaskAutoAccept",
+      "notes": "只保存新增活动任务。保存未确认保留脏标记，不重试发奖。"
     }
   ],
   "canonicalMarkDirty": [

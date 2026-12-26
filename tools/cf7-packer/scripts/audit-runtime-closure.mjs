@@ -26,6 +26,7 @@ import { createRequire } from "node:module";
 import { collect, loadConfig } from "../packages/core/dist/index.js";
 import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from "./release-selection.mjs";
 import { auditBookshelfLibrary, auditTooltipPackage } from "./release-byte-contracts.mjs";
+import { verifyStageMotion } from "../../stage-motion/catalog.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepo = path.resolve(here, "../../..");
@@ -236,6 +237,13 @@ const generated = payloadPaths.includes(producer.compilerPath)
 const selection = compareReleaseSelection(config, collected.files, payloadPaths, generated);
 for (const relative of selection.missing) fail("selector 应收未收", relative);
 for (const relative of selection.unexpected) fail("selector 应拒误收", relative);
+// A selector cannot detect a path absent from its own allowlist. The isolated
+// runner lives outside launcher/web, so the Web reference scan misses it too.
+try {
+    verifyStageMotion(payloadRoot, repoRoot);
+} catch (error) {
+    fail("过场播放器或影片清单", error.message);
+}
 const bookshelf = auditBookshelfLibrary(payloadRoot);
 for (const message of bookshelf.failures) fail("书架字节契约", message);
 const tooltip = auditTooltipPackage(payloadRoot);
