@@ -4,8 +4,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {spawnSync,execFileSync}=require('node:child_process');
 const {randomBytes,createHash}=require('node:crypto');
-const {fixture,loadouts}=require('./kit.cjs');
-function open(root,group,spec,checkOnly=false){
+const {fixture,loadouts,select}=require('./kit.cjs');
+function open(root,group,spec,checkOnly=false,setting=1){
   const load=p=>require(path.join(root,'tools',p));
   const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
   const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -28,11 +28,12 @@ function open(root,group,spec,checkOnly=false){
   assert(fs.lstatSync(seed).isFile()&&sha(seed)===spec.seedHash,'测试模板变化');
   const slot='cf7_agent_cfn520_normal_'+randomBytes(4).toString('hex');
   assertAgentSlot(slot);assert.equal(slot.length,32);
-  const role=fixture(read(seed),group);
-  role[0][0]='试枪R2组'+group;
+  const role=fixture(read(seed),group,setting);
+  role[0][0]=spec.batch===32 ? (group>5 ? '试枪32组'+(group-5) : (group===4?'试枪双格洛克':'试枪混合双持')) : '试枪R2组'+group;
   role.lastSaved=G.formatLocalSaveTimestamp();
   assert(G.isValidSaveData(role)&&!role.ext?.bookRun?.active);
-  console.log('配装 '+group+'　'+loadouts[group-1].map(v=>v[0]+(v[2]||'')).join(' / '));
+  const display=spec.batch===32 ? (group>5 ? group-5 : (group===4 ? 9 : 0)) : group;
+  console.log('启动组 '+display+'　'+select(group,setting).map(v=>v[0]+(v[2]||'')).join(' / '));
   if(checkOnly){console.log('候选及配装核对通过。');return;}
   const guard=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
     "$ErrorActionPreference='Stop'; $m=$null; if([Threading.Mutex]::TryOpenExisting('Global\\CF7ME_Guardian',[ref]$m)){$m.Dispose();exit 3};exit 0"],{windowsHide:true});
@@ -58,5 +59,5 @@ function open(root,group,spec,checkOnly=false){
 module.exports={open};
 if(require.main===module)try{
   const spec=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-  open(spec.root,Number(process.argv[3]),spec,process.argv[4]==='--check');
+  open(spec.root,Number(process.argv[3]),spec,process.argv.includes('--check'),Number(process.argv.find(x=>x.startsWith('--start='))?.slice(8)||1));
 }catch(e){console.error(e.message);process.exitCode=1;}

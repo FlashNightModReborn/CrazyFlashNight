@@ -1,16 +1,17 @@
 'use strict';
 // node tools/gun-performance/test-mods.cjs
-// Source-level checks for the six-gun pilot. This exercises the actual static
+// The six-gun pilot and the 32 R3 profiles use their production static
 // methods with drawing and shell sinks. It cannot test Flash load order, asset
 // linkage, pixels, actual AVM1 timing, or whether a loadout can be installed.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const atlas = require('../../data/gun-atlas/atlas.v1.json');
+const batch = require('./batch32.json');
 const scripts = path.resolve(__dirname, '../../scripts');
 const arki = path.join(scripts, '类定义/org/flashNight/arki');
 
-// This small reader only handles the syntax used by these three static classes.
+// This small reader only handles the syntax used by the static classes below.
 // Keep the macro in sync with production. Fail if unfamiliar includes appear.
 function source(name) {
     const folder = name === 'ShellSystem' ? 'bullet/BulletComponent/Shell' : 'unit/Action/Shoot';
@@ -34,7 +35,9 @@ class Clip {
     constructor(parent, name) {
         this._parent = parent;
         this._name = name;
-        this.depth = this._x = this._y = 0;
+        this.depth = this._x = this._y = this._rotation = 0;
+        this.minX = Infinity;
+        this.maxX = -Infinity;
         this._xscale = this._yscale = 100;
         this._visible = true;
     }
@@ -54,6 +57,8 @@ class Clip {
     moveTo(x, y) { this.lineTo(x, y); }
     lineTo(x, y) {
         assert(Number.isFinite(x) && Number.isFinite(y), this._name + ' non-finite vertex');
+        this.minX = Math.min(this.minX, x);
+        this.maxX = Math.max(this.maxX, x);
         vertices++;
     }
     localToGlobal(point) {
@@ -70,7 +75,13 @@ const records = Object.fromEntries(atlas.visualMods.map(m => [m.name, {tagValue:
 const registry = {getModDict: () => records, activeMods: (_, mods) => mods};
 const mods = new Function('BaseItem', 'ModRegistry', source('GunAtlasMods') + '\nreturn {sync, release};')(
     {readInstalledMods: Object.values}, registry);
-const pilot = new Function(source('GunAtlasPilot') + '\nreturn {get};')();
+const waveNames = ['GunAtlasWaveA', 'GunAtlasWaveB', 'GunAtlasWaveC', 'GunAtlasWaveD'];
+const waveClasses = waveNames.map((name, i) => {
+    assert.equal(batch.waves[i].length, 8);
+    const methods = batch.waves[i].map((_, index) => 'profile' + index);
+    return new Function(source(name) + '\nreturn {' + methods.join(',') + '};')();
+});
+const pilot = new Function(...waveNames, source('GunAtlasPilot') + '\nreturn {get};')(...waveClasses);
 const world = new Clip({}, 'gameworld');
 const nativeCalls = [];
 const pending = [];
@@ -248,5 +259,151 @@ shell.launchShell({子弹种类: '普通', flags: 128, 霰弹值: 4}, 500, 100, 
 assert.deepEqual(nativeCalls.at(-1), ['标准壳', 560, 100, -100, 4, 200]);
 assert.equal(samples, 60);
 assert.equal(pending.length, 0);
-console.log(JSON.stringify({scope: 'source-mock', samples, vertices, nativeCalls: nativeCalls.length,
+// Every R3 profile uses its own calibrated contour, foot and local width.
+// These checks exercise live rendering methods with both pistol slots; they
+// do not grant the synthetic conflict cases any in-game installation rights.
+const fixedGrips = new Set(['UMP', 'KRISS突击版', 'MK17', 'Mp5 pdw', 'TMP']);
+const near = (v, expected) => assert(Math.abs(v-expected) < 1e-6, v + ' vs ' + expected);
+function checkGrip(parts, support) {
+    assert(parts.grip);
+    near(parts.grip.x, support.x);
+    near(parts.grip.y, support.y);
+    assert(!parts.modLayer?.lower?._parent, 'must not stack a second grip or launcher');
+}
+function checkProfile(id, slot, spec) {
+    const entry = atlas.dressups[id];
+    const name = entry.identity.primaryItem;
+    const profile = pilot.get(id);
+    const {anchors, extensionHalfWidth, mechanism} = profile;
+    const {modSockets, hands, magazine} = anchors;
+    const authored = fixedGrips.has(name);
+    assert.equal(profile.dressupId, id);
+    assert.equal(profile.mechanism, spec.mechanism);
+    assert.equal(mechanism === 'grip', entry.classification.feedMechanism === 'detachable_pistol_grip_mag');
+    assert.equal(hands.offHandSupport.role === 'foregrip', authored);
+    assert.equal(extensionHalfWidth, spec.extensionHalfWidth);
+    assert(extensionHalfWidth >= 6 && extensionHalfWidth <= 18);
+    assert.equal(spec.sampleMods.length, 1);
+    assert(spec.sampleMods.length <= entry.gameplayFlags.effectiveModslot);
+    const example = spec.sampleMods[0];
+    const kind = records[example].tagValue;
+    const f = setup(name, slot, spec.sampleMods, false, slot === '手枪2' ? -80 : 80);
+    const {parts, skin, unit, props, installed, sync, shoot} = f;
+    assert.equal(parts.profile, profile);
+    assert.equal(parts.modOwner, unit[slot]);
+    assert.equal(parts.modSlot, slot);
+    if (authored) checkGrip(parts, hands.offHandSupport);
+    const main = parts.modLayer;
+    const previous = vertices;
+    sync();
+    assert.equal(parts.modLayer, main);
+    assert.equal(vertices, previous);
+    const before = nativeCalls.length;
+    assert.equal(shell.locateSkin(unit, props, null), skin);
+    shoot();
+    assert.equal(nativeCalls.length, before + 1);
+    near(nativeCalls.at(-1)[1], skin._x + anchors.ejectionPort.x * skin._xscale / 100);
+    near(nativeCalls.at(-1)[2], skin._y + anchors.ejectionPort.y);
+    switch (kind) {
+        case '枪口': {
+            const device = main.muzzleDevice;
+            assert(device && modSockets.muzzleDevice.supported && !modSockets.muzzleDevice.builtInSuppressor);
+            near(device._x, anchors.muzzle.visualTip.x);
+            near(device._y, anchors.muzzle.visualTip.y);
+            near(device._rotation, modSockets.muzzleDevice.angleDeg);
+            if (example === '霰弹枪口收束器') assert.equal(entry.identity.weaponType, '霰弹枪');
+            break;
+        }
+        case '侧导轨': {
+            assert(entry.gameplayFlags.inherentTags.includes('侧导轨挂点'));
+            const laser = example === '镭射瞄准具';
+            const pin = laser ? skin.激光发射器 : skin.手电口;
+            const lamp = main.illuminator;
+            assert(pin.__gunAtlasOutlet && lamp && modSockets.sideRail.supported);
+            near(lamp._x, modSockets.sideRail.mountPoint.x);
+            near(lamp._y, modSockets.sideRail.mountPoint.y);
+            near(Math.hypot(pin._x-lamp._x,pin._y-lamp._y), laser ? 16 : 20);
+            if (laser) assert.equal(pin.出光位置._parent, pin);
+            break;
+        }
+        case '下导轨':
+            assert.equal(example, '战术握把');
+            assert(entry.gameplayFlags.inherentTags.includes('下导轨挂点') && !authored);
+            assert(main.lower && parts.grip);
+            near(parts.grip.x, main.lower._x-2);
+            near(parts.grip.y, main.lower._y+22);
+            break;
+        case '弹匣':
+            assert.equal(parts.modExtra._parent, parts.mag);
+            break;
+        default: assert.fail('missing check for ' + example);
+    }
+    // Switch the mod without reallocating the item or replacing its array.
+    // The magazine is in flight, so a rebind cannot use its live pose as pivot.
+    installed.length = 0;
+    sync();
+    if (authored) checkGrip(parts, hands.offHandSupport);
+    else assert.equal(parts.grip, null);
+    assert(!skin.手电口._parent && !skin.激光发射器._parent);
+    near(parts.mag._x, magazine.topSeat.x);
+    near(parts.mag._y, magazine.topSeat.y);
+    parts.mag._x += 13;
+    parts.mag._y += 47;
+    parts.mag._rotation = 24;
+    installed.push('加长弹匣');
+    sync();
+    const extension = parts.modExtra;
+    const socket = modSockets.magExtension;
+    assert.equal(extension._parent, parts.mag);
+    near(extension._x + magazine.topSeat.x, socket.mountPoint.x);
+    near(extension._y + magazine.topSeat.y, socket.mountPoint.y);
+    near(extension._rotation, socket.extendDirDeg-90);
+    near(extension.minX, -extensionHalfWidth-1);
+    near(extension.maxX,  extensionHalfWidth+1);
+    // Stress the visual fallback even when normal install rules would reject it.
+    installed[0] = 'KM型消声器';
+    sync();
+    assert(!extension._parent);
+    const muzzle = modSockets.muzzleDevice;
+    const device = parts.modLayer.muzzleDevice;
+    assert.equal(Boolean(device), muzzle.supported && !muzzle.builtInSuppressor);
+    if (device && mechanism === 'grip') assert(device._xscale < 100);
+    if (authored) {
+        for (const lower of ['战术握把', 'M203榴弹发射器']) {
+            installed.splice(0, installed.length, '战术鱼骨零件', lower);
+            sync();
+            checkGrip(parts, hands.offHandSupport);
+        }
+    }
+    installed.splice(0, installed.length, '透镜');
+    sync();
+    if (name === 'WaltherP99C') {
+        assert.equal(parts.modCover._parent, parts.bolt);
+        near(parts.modCover._x + anchors.chargingHandle.x, 0);
+        near(parts.modCover._y + anchors.chargingHandle.y, 0);
+        assert.equal(parts.modCover.sight._xscale, 72);
+    } else if (modSockets.opticRail.builtInOptic) {
+        assert(!parts.modLayer.sight);
+    }
+    const movingSight = parts.modCover;
+    mods.release(skin);
+    assert(!movingSight?._parent);
+    assert.equal(parts.modOwner, null);
+    assert.equal(parts.grip, null);
+    assert.deepEqual(unit[slot].value.mods, ['透镜'], 'visual release must not edit installation');
+}
+const waveIds = batch.waves.flat();
+assert.equal(new Set(waveIds).size, 32);
+assert.equal(batch.waves.length, 4);
+let waveSlots = 0;
+for (const id of waveIds) {
+    const slot = atlas.dressups[id].identity.slotUse;
+    for (const hand of slot === '手枪' ? [slot, '手枪2'] : [slot]) {
+        checkProfile(id, hand, batch.profiles[id]);
+        waveSlots++;
+    }
+}
+assert.equal(waveSlots, 40);
+assert.equal(pending.length, 0);
+console.log(JSON.stringify({scope: 'source-mock', samples, waveProfiles: waveIds.length, waveSlots, vertices, nativeCalls: nativeCalls.length,
     p90Downward: shell.activeShells.length, result: 'PASS'}));

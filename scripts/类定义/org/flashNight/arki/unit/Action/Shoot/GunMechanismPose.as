@@ -22,6 +22,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     private var _belt:Boolean;
     private var _pump:Boolean;
     private var _slide:Boolean;
+    private var _cycle:Boolean;
+    private var _front:Boolean;
+    private var _empty:Boolean;
+    private var _travel:Number;
     private var _shot:Number;
     private var _active:Boolean;
     private var _solution:Object;
@@ -59,9 +63,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _id={pelvis:index.pelvis,other:index[hand==0 ? "枪2" : "枪"],first:hand==0,
             gun:index[hand==0 ? "枪" : "枪2"],nearUpper:index.nearUpper,nearFore:index.nearFore,
             nearHand:index.nearHand,farUpper:index.farUpper,farFore:index.farFore,farHand:index.farHand};
-        _dual=mode=="双枪"; _ak=parts.id=="枪-长枪-AK47";
+        _dual=mode=="双枪"; _ak=parts.id=="枪-长枪-AK47" || parts.profile.mechanism=="rock";
         _top=parts.id=="枪-手枪-P90"; _belt=parts.id=="枪-长枪-M249";
-        _pump=parts.id=="枪-手枪-Mossberg500"; _slide=parts.id=="枪-手枪-Glock 18";
+        _pump=parts.id=="枪-手枪-Mossberg500"; _slide=parts.id=="枪-手枪-Glock 18" || parts.profile.mechanism=="grip";
+        _front=_dual && (parts.profile.mechanism=="box" || parts.profile.mechanism=="rock");
+        _cycle=parts.profile.reciprocates==true || parts.id=="枪-长枪-AK47" || _belt || parts.id=="枪-手枪-Glock 18";
+        _travel=_anchor.chargingHandle.pullTravelPx;
         _solution={}; _motion=[]; _shot=-1; _active=false;
         _preparedAt=-1;_soft=false;
         _parts.displayDx=_parts.displayDy=0;
@@ -163,7 +170,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             // Non-reciprocating T-handle stays in place. The port, not the
             // handle, travels on a fired M4. P90 keeps its original live clip.
             var kick:Number=age<1 ? 1 : (age<2 ? 0.48 : 0.1);
-            if (_slide || _ak || _belt) _bolt.x=-_anchor.chargingHandle.pullTravelPx*kick;
+            if (_cycle) _bolt.x=-_travel*kick;
             _port.x=-14*kick;
             if (_belt) {
                 _links.x=age<1 ? -2 : 1;
@@ -206,7 +213,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         }
         var s:Object=_solution;
         if (!GunPoseMath.solveTwoBone(s,u.tx,u.ty,tx,ty,up,fore,near && uy*vx<ux*vy ? -1 : 1)
-                || (near && !s.reachable)) return false;
+                || (near && !_dual && !s.reachable)) return false;
         var ua:Number=Math.atan2(uy,ux);var fa:Number=Math.atan2(vy,vx);
         var du:Number=weight*turn(s.upperAngle-ua);
         var df:Number=weight*turn(s.lowerAngle-fa);
@@ -400,8 +407,18 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _dockAngle=(-0.17-Math.atan2(b,a))*57.29577951308232;
     }
 
-    // A loaded pistol magazine stands in a spring clip at the belt. The gun
-    // comes down onto it. The idle hand keeps its own gun pointing forward.
+    // The leading and trailing hands share one common return pose, including
+    // one-sided and early exits. Layer the two silhouettes in depth: only the
+    // working wrist comes down. Keep all offsets in the moving pelvis frame.
+    private function guardPair(rows:Array):Void {
+        var waist:Matrix=rows[_id.pelvis];
+        if (waist==null || _id.other==undefined) return;
+        var nearGun:Matrix=rows[_id.first ? _id.gun : _id.other];
+        var farGun:Matrix=rows[_id.first ? _id.other : _id.gun];
+        hold(rows,true,nearGun,waist.tx+112,waist.ty-103,0.055,1);
+        hold(rows,false,farGun,waist.tx+171,waist.ty-128,-0.025,1);
+    }
+
     private function dualDock(rows:Array,t:Number):Void {
         var waist:Matrix=rows[_id.pelvis];
         if (waist==null || _id.other==undefined) return;
@@ -412,39 +429,37 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         var m:Matrix=_toGun;
         var ax:Number=m.a*_mag.ox+m.c*_mag.oy+m.tx;
         var ay:Number=m.b*_mag.ox+m.d*_mag.oy+m.ty;
-        var sink:Number=ease((t-0.47)/0.17);
-        var lift:Number=38*(1-sink)-2*stroke(t,0.60,0.655,0.71);
-        var pitch:Number=-0.17;
+        // Tip out to clear the old box. Pull in, press once and lift directly
+        // to guard, keeping the spare fixed in space through the seating beat.
+        var sink:Number=ease((t-0.43)/0.20);
+        var lift:Number=36*(1-sink)-1.6*stroke(t,0.595,0.64,0.68);
+        var pitch:Number=-0.17+0.30*stroke(t,0,0.175,0.425);
         var ca:Number=Math.cos(pitch);var sa:Number=Math.sin(pitch);
-        var weight:Number=ease((t-0.18)/0.28)*(1-ease((t-0.69)/0.31));
-        var guard:Number=ease(t/0.26)*(1-ease((t-0.72)/0.28));
-        hold(rows,!near,rows[_id.other],near ? 175 : 110,near ? -108 : -97,0.08,guard);
+        var weight:Number=ease(t/0.43)*(1-ease((t-0.64)/0.36));
         hold(rows,near,gun,x-ca*ax+sa*ay,y-lift-sa*ax-ca*ay,pitch,weight);
         rackPoint(gun,x,y);
-        _pouch=t>=0.24 && t<0.80;
+        _pouch=t>=0.18 && t<0.78;
         if (t>=_takeAt && t<0.65) {
-            // The spare stays in the carrier until the grip seats it.
-            var join:Number=1-ease((t-0.605)/0.045);
+            var join:Number=1-ease((t-0.612)/0.038);
             _mag.x=(_dockX-_mag.ox)*join;
             _mag.y=(_dockY-_mag.oy)*join;
             _mag.angle=_dockAngle*join;
         }
     }
 
-    // Bulky off-pattern guns cannot use a pistol well. Sling the other piece
-    // at the side, free its hand and return to the authored pose on withdrawal.
+    // Place the inactive piece low with its muzzle forward. A near-vertical
+    // sling would sweep a shotgun barrel through the knee. Follow the spare
+    // with a released hand, leaving the *gun* parked until the hand returns.
     private function twoHandLoad(rows:Array,t:Number):Void {
         var waist:Matrix=rows[_id.pelvis];
         if (waist==null || _id.other==undefined) return;
         var near:Boolean=_id.first;
-        var busy:Number=ease(t/0.22)*(1-ease((t-0.76)/0.24));
+        var busy:Number=ease(t/0.315)*(1-ease((t-0.70)/0.30));
         var parked:Matrix=rows[_id.other];
         var gun:Matrix=rows[_id.gun];
-        hold(rows,!near,parked,waist.tx+(near ? -26 : -38),waist.ty-17,1.26,busy);
-        hold(rows,near,gun,55,-78,_pump ? -0.06 : 0.14,busy);
-        // Only the spare can be put away. It remains at the belt as its
-        // operator reaches for the top cartridge window or the shell loop.
-        var handoff:Number=ease((t-0.17)/0.14)*(1-ease((t-0.68)/0.15));
+        hold(rows,!near,parked,waist.tx+(near ? 76 : 31),waist.ty-48,0.54,busy);
+        hold(rows,near,gun,waist.tx+(near ? 114 : 128),waist.ty-(_top ? 43 : (_pump ? 75 : 98)),_top ? 0.055 : -0.105,busy);
+        var handoff:Number=ease((t-0.135)/0.23)*(1-ease((t-0.615)/0.235));
         if (!(handoff>0)) return;
         var m:Matrix=_toGun;
         var sx:Number=m.a*_targetX+m.c*_targetY+m.tx;
@@ -452,10 +467,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         var tx:Number=gun.a*sx+gun.c*sy+gun.tx;
         var ty:Number=gun.b*sx+gun.d*sy+gun.ty;
         var w:Matrix=rows[near ? _id.farHand : _id.nearHand];
-        var r:Number=Math.atan2(ty+138,tx+4)-0.19;
+        var u:Matrix=rows[near ? _id.farUpper : _id.nearUpper];
+        var dx:Number=tx-u.tx;
+        var dy:Number=ty-u.ty;
+        var r:Number=Math.atan2(dy,Math.max(45,dx))-0.19;
         var span:Number=34*Math.sqrt(w.a*w.a+w.b*w.b);
         var da:Number=turn(r-Math.atan2(w.b,w.a));
-        if (reachArm(rows,!near,tx-span*Math.cos(r),ty-span*Math.sin(r),r,handoff) && !near)
+        // Keep the elbow on its side of the body as the thumb crosses
+        // behind the top-feed window. The wrist cannot fold onto the shoulder.
+        var wx:Number=Math.max(u.tx+35,tx-span*Math.cos(r));
+        var wy:Number=Math.max(u.ty+16,ty-span*Math.sin(r));
+        if (reachArm(rows,!near,wx,wy,r,handoff) && !near)
             GunPoseMath.writeDelta(w,w,w.tx,w.ty,w.tx,w.ty,da*handoff);
     }
 
@@ -509,7 +531,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             }
         }
         var pull:Number=_belt ? stroke(t,0.86,0.92,0.96) : stroke(t,0.76,0.85,0.91);
-        _bolt.x=-_anchor.chargingHandle.pullTravelPx*pull;
+        // With a round left, a paired gun can lift straight back to guard.
+        if (_dual && !_empty) pull=0;
+        _bolt.x=-_travel*pull;
         _port.x=-14*pull;
         var grab:Number=_belt ? ease((t-0.82)/0.06) : ease((t-0.69)/0.09);
         _targetX+=(_anchor.chargingHandle.x+_bolt.x-_targetX)*grab;
@@ -566,15 +590,27 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         }
     }
 
-    public function sampleReload(rows:Array,p:Number,section:Object,perRound:Boolean,allowHands:Boolean):Void {
+    public function sampleReload(rows:Array,p:Number,section:Object,perRound:Boolean,allowHands:Boolean,empty:Boolean):Void {
         clearOffsets();
         _reloadT=-1;_pouch=false;
-        if (!live() || p<section.start || !(p<section.commit)) return;
+        if (!live()) return;
+        if (_dual) guardPair(rows);
+        if (p<section.start || !(p<section.commit)) {
+            // Tube replenishment can jump straight from its last insertion
+            // to the shared return track. Keep the shell hidden and unwind the
+            // borrowed hand there, without going back through the feed gate.
+            if (_dual && _pump && perRound && p>=101 && p<107) {
+                loadRound(1);
+                twoHandLoad(rows,0.45+0.55*(p-101)/6);
+            }
+            return;
+        }
+        _empty=empty==true;
         var t:Number=(p-section.start)/(section.commit-section.start);
         _reloadT=t;
         if (_pump) tube(rows,p,section,perRound,allowHands);
         else magazine(rows,t);
-        if (_dual && (_top || _pump)) {
+        if (_dual && (_top || _pump || _front)) {
             if (_pump && perRound && p<section.gate) {
                 // Keep the supporting gun parked while individual rounds
                 // cross the same authored gate repeatedly.

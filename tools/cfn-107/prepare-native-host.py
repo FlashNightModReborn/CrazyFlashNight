@@ -18,6 +18,7 @@ RECIPE = ROOT / "tools/cf6-scene-completion/build_actor_appearance_fixture.py"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--gun-batch32", action="store_true", help="Include the batch-only equipment RSLs and pixel fixture")
     args = parser.parse_args()
     spec = importlib.util.spec_from_file_location("cfn107_native_host_recipe", RECIPE)
     recipe = importlib.util.module_from_spec(spec)
@@ -43,7 +44,10 @@ def main():
         replace("PublishSettings.xml", old, new)
     # Exercise the exact cowboy library and exported revolver skins in CS6.
     template = mapped[DEST / "LIBRARY/Import1.xml"].decode("utf-8")
-    for index, library in ((2, "素材库-牛仔支线"), (3, "公共素材位0")):
+    libraries = [(2, "素材库-牛仔支线"), (3, "公共素材位0")]
+    if args.gun_batch32:
+        libraries.extend([(4, "原体融合生物"), (5, "3XD的素材")])
+    for index, library in libraries:
         name = f"Import{index}"
         xml = (template.replace("Import1", name).replace("加载MC库0", library)
                .replace("6af00000-16400002", f"6af00000-1640000{index+1}")
@@ -53,8 +57,18 @@ def main():
         mapped[DEST / "LIBRARY" / (name+".xml")] = xml.encode("utf-8")
         replace("DOMDocument.xml", "</symbols>", f'<Include href="{name}.xml" loadImmediate="false" /></symbols>')
         marker = 'name="__appearanceEquipmentRsl" />'
-        replace("DOMDocument.xml", marker, marker+f'<DOMSymbolInstance libraryItemName="{name}" name="__cowboyRsl{index}" />')
+        prefix = "__cowboyRsl" if index <= 3 else "__gunBatchRsl"
+        replace("DOMDocument.xml", marker, marker+f'<DOMSymbolInstance libraryItemName="{name}" name="{prefix}{index}" />')
     inputs = dict(source_manifest["inputs"])
+    if args.gun_batch32:
+        probe_script = ROOT / "tools/gun-performance/build-pixel-probes.py"
+        spec = importlib.util.spec_from_file_location("gun_batch_pixel_probes", probe_script)
+        probes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probes)
+        runner, probe_inputs, counts = probes.build(ROOT)
+        inputs.update(probe_inputs)
+        inputs[probe_script.relative_to(ROOT).as_posix()] = hashlib.sha256(probe_script.read_bytes()).hexdigest()
+        mapped[DEST / "GunPartPixels.as.template"] = runner
     adapter = Path(__file__).resolve()
     inputs[adapter.relative_to(ROOT).as_posix()] = hashlib.sha256(adapter.read_bytes()).hexdigest()
     manifest = {
@@ -68,6 +82,8 @@ def main():
             } for path, data in mapped.items()
         },
     }
+    if args.gun_batch32:
+        manifest["gunBatch32"] = counts
     mapped[DEST / "source-manifest.json"] = (
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     ).encode("utf-8")

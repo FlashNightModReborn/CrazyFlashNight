@@ -1,7 +1,7 @@
 ﻿import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.equipment.ModRegistry;
 
-/** 六枪试点。只读已装备物件，装配许可、发射、光束及弹量仍由原系统决定。 */
+/** 只读已装备物件，装配许可、发射、光束及弹量仍由原系统决定。 */
 class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     private static var ink:Number = 0x090B0E;
     private static var steel:Number = 0x373C41;
@@ -38,6 +38,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         p.modOwner = item;
         p.modSlot = slot;
         p.modSnapshot = list.slice();
+        var anchor:Object = profile.anchors;
+        var support:Object = anchor.hands.offHandSupport;
+        // 本批标注的前握把已画在枪上。即使无插件也要保留实际支撑点。
+        // P90 的一体式拇指孔沿用原有持枪姿势。
+        var fixedGrip:Boolean = profile.mechanism != undefined && support.role == "foregrip";
+        if (fixedGrip) p.grip = {x:support.x, y:support.y};
         if (list.length == 0) return;
         var registry:Object = ModRegistry.getModDict();
         if (registry == null) {
@@ -49,11 +55,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         // 历史存档出现同挂位重叠时不重复造件。
         for (i=0; i<active.length; ++i) {
             var record:Object = registry[active[i]];
+            if (record == null) continue;
             var tag:String = record.tagValue;
             if (tag && tags[tag] == undefined) tags[tag] = active[i];
         }
-        var anchor:Object = profile.anchors;
         var s:Object = anchor.modSockets;
+        var compact:Boolean = profile.mechanism == "grip" || item.name == "Glock 18";
         var name:String = item.name;
         var hot:Boolean = profile.dressupId == "枪-长枪-M4A1狱火";
         var accent:Number = hot ? 0xFF8831 : 0xCFA357;
@@ -62,6 +69,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         var upper:MovieClip = main;
         if (name == "M249" && p.cover._parent && (tags.瞄具 || tags.导轨基座)) {
             upper = layer(p.cover, "__gunSightMount", -77, 55);
+            p.modCover = upper;
+        } else if (name == "WaltherP99C" && tags.瞄具 && p.bolt._parent) {
+            // P99C 的拉机分件是整段套筒，镜座和小镜必须跟着它走。
+            // 使用未运动的图谱枢轴，避免后坐/换弹中原位换件时重复叠位移。
+            upper = layer(p.bolt, "__gunSlideSight", -anchor.chargingHandle.x, -anchor.chargingHandle.y);
             p.modCover = upper;
         }
         var base:Boolean = tags.导轨基座 == "战术鱼骨零件" || tags.导轨基座 == "战术导轨";
@@ -74,10 +86,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         var point:Object;
         var part:MovieClip;
         if (base && s.railBase.supported) {
-            point = optic.mountPoint;
-            drawRail(upper, point.x, point.y, optic.railSpan.x2 - optic.railSpan.x1);
-            point = rail.mountPoint;
-            drawRail(main, point.x, point.y+4, rail.railSpan.x2 - rail.railSpan.x1);
+            if (!optic.builtInOptic) {
+                point = optic.mountPoint;
+                drawRail(upper, point.x, point.y, optic.railSpan.x2 - optic.railSpan.x1);
+            }
+            if (!fixedGrip && !rail.hasBuiltInSubweapon) {
+                point = rail.mountPoint;
+                drawRail(main, point.x, point.y+4, rail.railSpan.x2 - rail.railSpan.x1);
+            }
             if (tags.导轨基座 == "战术鱼骨零件") fishbone(main, rail, side, accent);
         }
         if (tags.瞄具 == "透镜" || tags.瞄具 == "突击型光学瞄具" || tags.瞄具 == "小型液晶屏") {
@@ -89,22 +105,23 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             } else if (optic.supported && !optic.builtInOptic) {
                 point = optic.mountPoint;
                 part = layer(upper,"sight",point.x,point.y-(base?5:0));
-                if (name == "Glock 18") part._xscale = part._yscale = 72;
-                sight(part, tags.瞄具, accent, name == "Glock 18");
+                if (compact) part._xscale = part._yscale = 72;
+                sight(part, tags.瞄具, accent, compact);
             }
         }
         if (s.muzzleDevice.supported && !s.muzzleDevice.builtInSuppressor &&
                 (tags.枪口 == "KM型消声器" || tags.枪口 == "霰弹枪口收束器" || tags.枪口 == "脉冲式惯性阻尼器")) {
             point = s.muzzleDevice.mountPoint;
             part = layer(main,"muzzleDevice",point.x,point.y);
-            if (name == "Glock 18" || name == "P90") part._xscale = part._yscale = 82;
+            if (compact || name == "P90") part._xscale = part._yscale = 82;
+            if (s.muzzleDevice.angleDeg) part._rotation = s.muzzleDevice.angleDeg;
             muzzle(part, tags.枪口, accent);
         }
         if (tags.枪管外设 == "水冷机构" && s.barrelPeripheral.supported) {
             point = s.barrelPeripheral.mountPoint;
             cooler(layer(main,"cooler",point.x,point.y));
         }
-        if ((grip || launcher) && !rail.hasBuiltInSubweapon && (rail.supported || base)) {
+        if ((grip || launcher) && !fixedGrip && !rail.hasBuiltInSubweapon && (rail.supported || base)) {
             point = rail.mountPoint;
             part = layer(main,"lower",point.x,point.y+(base?3:-1));
             if (grip) {
@@ -121,7 +138,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             var laser:Boolean = tags.侧导轨 == "镭射瞄准具";
             part = layer(main,"illuminator",point.x,point.y);
             light(part,laser);
-            outlet(skin,laser,point.x+(laser?16:20),point.y);
+            var angle:Number = side.emitDirDeg ? side.emitDirDeg : 0;
+            var radius:Number = laser ? 16 : 20;
+            var rad:Number = angle*0.0174532925199433;
+            part._rotation = angle;
+            outlet(skin,laser,point.x+radius*Math.cos(rad),point.y+radius*Math.sin(rad),angle);
         }
         if (tags.弹匣 == "加长弹匣") magazine(p, main, name, s.magExtension, anchor.magazine.topSeat, accent);
         if (tags.挂饰 == "骨芯颅印" || tags.挂饰 == "骨誓铭牌" || tags.挂饰 == "骨约晨星") {
@@ -133,7 +154,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     /** 仅清除自己的空发光锚点。原画及原手电生命周期从未转移所有权。 */
     private static function clear(p:Object, skin:MovieClip):Void {
         if (p.modLayer && p.modLayer._parent === p.root) p.modLayer.removeMovieClip();
-        if (p.modCover && p.modCover._parent && p.modCover._parent === p.cover) p.modCover.removeMovieClip();
+        if (p.modCover && p.modCover._parent &&
+                (p.modCover._parent === p.cover || p.modCover._parent === p.bolt)) p.modCover.removeMovieClip();
         if (p.modExtra && p.modExtra._parent && p.modExtra._parent === p.mag) p.modExtra.removeMovieClip();
         var marker:MovieClip = skin.手电口;
         if (marker.__gunAtlasOutlet === true) marker.removeMovieClip();
@@ -142,12 +164,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         p.modLayer = p.modExtra = p.modCover = p.grip = null;
     }
 
-    private static function outlet(skin:MovieClip, laser:Boolean, x:Number, y:Number):Void {
+    private static function outlet(skin:MovieClip, laser:Boolean, x:Number, y:Number, angle:Number):Void {
         // 旧光源控制器检查装扮祖先。空标记不参与遮罩或图形，真正的灯体在分件层。
         var key:String = laser ? "激光发射器" : "手电口";
         if (skin[key]._parent) return;
         var marker:MovieClip = layer(skin,key,x,y);
         marker.__gunAtlasOutlet = true;
+        marker._rotation = angle;
         if (laser) layer(marker,"出光位置",0,0);
     }
 
@@ -372,13 +395,24 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             stroke(extra,-6,-6,2,-6,0xA7A68B,1);
         } else if (socket.supported) {
             extra._rotation = socket.extendDirDeg-90;
-            var h:Number = name=="Glock 18" ? 8 : 14;
+            // 底板宽由各外观沿延伸轴的垂直截面标定，不能用弯弹匣的外接框宽度。
+            var h:Number = p.profile.extensionHalfWidth;
+            if (!(h > 0) || !isFinite(h)) h = name=="Glock 18" ? 8 : 14;
             box(extra,-h,-3,2*h,16,1.5,ink);
             box(extra,1-h,-2,2*h-2,12,1,steel);
             box(extra,1-h,0,h-2,10,0,shade);
             box(extra,-h-1,10,2*h+2,5,1,ink);
             stroke(extra,-h+1,11,h-1,11,bright,0.8);
             stroke(extra,h-4,1,h-4,8,c,1.2);
+            if (p.profile.mechanism == "rock") {
+                // 弧形匣底两道加强筋延续原件转向。
+                stroke(extra,-h+4,0,-h+5,8,steel,1.3);
+                stroke(extra,-h+7,0,-h+8,8,ink,0.8);
+            } else if (p.profile.mechanism == "grip") {
+                // 窄握把匣使用带小卡槽的橡胶底托。
+                box(extra,-h,12,2*h,3,0.7,shade);
+                stroke(extra,-h+2,13,-h+5,13,bright,0.7);
+            }
         }
     }
 

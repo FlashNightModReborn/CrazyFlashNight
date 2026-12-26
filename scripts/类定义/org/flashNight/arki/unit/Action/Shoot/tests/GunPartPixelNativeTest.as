@@ -19,6 +19,8 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     private static var skin:MovieClip;
     private static var label:String;
     private static var callback:Function;
+    private static var batchFixture:Array;
+    private static var batchMode:Boolean;
 
     private static function check(ok:Boolean,what:String):Void {
         if(ok) {passed++;return;}
@@ -28,6 +30,9 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     public static function runAllTests():Void {
         passed=failed=seen=tested=0;dropJobs=null;
         callback=_root.gunPartPixelsComplete;
+        batchFixture=_root.__gunBatch32Fixture;
+        delete _root.__gunBatch32Fixture;
+        batchMode=false;
         label="host";
         check(_root.__appearanceEquipmentRsl!=undefined && _root.__cadenceRsl!=undefined,"missing RSL imports");
         // Columns: linkage, unmoved body reference, probes (role, x, y), optional live clip, frame count.
@@ -84,6 +89,21 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         check(restored==9,key+" reset mismatch");
         tested++;
     }
+    // Inspect the production composite separately from the mask-only sample.
+    // The bolt and port reveal dark receiver walls. The old magazine must be gone.
+    private static function checkInterior(probes:Array,cx:Number,cy:Number,ctrl:Number):Void {
+        var composite:BitmapData=capture();
+        check(pixel(composite,cx,cy)==ctrl,"recess overpainted the fixed body");
+        for(var i:Number=0;i<probes.length;i++) {
+            var probe:Array=probes[i];
+            var colour:Number=pixel(composite,probe[1],probe[2]);
+            if(probe[0]=="mag") check((colour>>>24)<=8,"old magazine covered by false backing");
+            else check((colour>>>24)>=230 && (colour&0xFFFFFF)==0x141519,
+                probe[0]+" interior absent or wrong colour "+colour.toString(16));
+        }
+        composite.dispose();
+    }
+
     private static function exercise(job:Array):Void {
         var slot:String=label.indexOf("枪-长枪-")==0 ? "长枪" : "手枪";
         owner[slot+"_引用"]=skin;
@@ -131,6 +151,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
             p.shell._visible=false;
         }
         p.inside._visible=true;
+        if(batchMode) checkInterior(probes,cx,cy,ctrl);
         GunPartRig.pose(p,false);
         var after:BitmapData=capture();
         check(!p.active && !p.inside._visible && pixel(after,cx,cy)==ctrl,"neutral state lost");
@@ -174,6 +195,11 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         DeathEffectRenderer.isEnabled=true;
         _root.add2map4=DeathEffectRenderer.renderExactCorpse;
         passed=failed=settled=refused=swapped=0;
+        if(batchMode) {
+            dropJobs=batchFixture[1];
+            check(dropJobs.length==6,"missing batch drops");
+            return;
+        }
         // Linkage, slot, signed facing, known R1 point, expected behaviour.
         dropJobs=[
             ["枪-长枪-M4A1","长枪",1,50.1,12.5,"land"],
@@ -337,15 +363,31 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     private static function dropTick():Void {
         if(owner==undefined) {
             if(dropJobs.length==0) {
-                delete driver.onEnterFrame;driver.removeMovieClip();
                 if(saved.world==undefined) delete _root.gameworld;else _root.gameworld=saved.world;
                 if(saved.visual==undefined) delete _root.是否视觉元素;else _root.是否视觉元素=saved.visual;
                 if(saved.pause==undefined) delete _root.暂停;else _root.暂停=saved.pause;
                 if(saved.stamp==undefined) delete _root.add2map4;else _root.add2map4=saved.stamp;
                 DeathEffectRenderer.isEnabled=saved.enabled;
-                check(settled==7 && refused==1 && swapped==1,"drop coverage incomplete");
-                trace("[GunMagazinePixels] SUMMARY settled="+settled+" rejected="+refused+" swaps="+swapped+" passed="+passed+" failed="+failed);
-                dropJobs=null;saved=null;callback();return;
+                dropJobs=null;saved=null;
+                if(!batchMode) {
+                    check(settled==7 && refused==1 && swapped==1,"drop coverage incomplete");
+                    trace("[GunMagazinePixels] SUMMARY settled="+settled+" rejected="+refused+" swaps="+swapped+" passed="+passed+" failed="+failed);
+                    if(batchFixture!=null && batchFixture.length==3) {
+                        batchMode=true;
+                        jobs=batchFixture[0];
+                        passed=failed=seen=tested=0;
+                        label="batch32";
+                        check(jobs.length==32 && batchFixture[2]>=64,"missing probe jobs");
+                        check(_root.__gunBatchRsl4!=undefined && _root.__gunBatchRsl5!=undefined,"missing batch imports");
+                        return;
+                    }
+                    check(false,"missing batch32 fixture");
+                } else {
+                    check(settled==6 && refused==0 && swapped==0,"batch drop coverage incomplete");
+                    trace("[GunBatchDrops] SUMMARY settled="+settled+" rejected="+refused+" swaps="+swapped+" passed="+passed+" failed="+failed);
+                }
+                delete driver.onEnterFrame;driver.removeMovieClip();
+                batchFixture=null;callback();return;
             }
             var row:Array=dropJobs[0];
             label=row[0]+"/"+row[1]+"/"+row[2]+"/"+row[5];
@@ -377,8 +419,13 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         if(dropJobs!=null) {dropTick();return;}
         if(owner==undefined) {
             if(jobs.length==0) {
-                check(seen==6 && tested==14,"incomplete coverage");
-                trace("[GunPartPixels] SUMMARY guns="+seen+" cuts="+tested+" passed="+passed+" failed="+failed);
+                if(batchMode) {
+                    check(seen==32 && tested==batchFixture[2],"incomplete batch coverage");
+                    trace("[GunBatchPixels] SUMMARY guns="+seen+" cuts="+tested+" passed="+passed+" failed="+failed);
+                } else {
+                    check(seen==6 && tested==14,"incomplete coverage");
+                    trace("[GunPartPixels] SUMMARY guns="+seen+" cuts="+tested+" passed="+passed+" failed="+failed);
+                }
                 startDrops();return;
             }
             label=jobs[0][0];

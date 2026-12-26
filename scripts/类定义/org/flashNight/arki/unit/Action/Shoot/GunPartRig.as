@@ -30,7 +30,18 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
     private static function interior(p:Object):Void {
         var b:MovieClip=p.inside;
         var k:String=p.id;
-        if (k=="枪-手枪-Mossberg500") {
+        if (p.profile.mechanism!=null) {
+            // Back the exact port and handle recess, never a generic M4 well.
+            var pieces:Array=p.profile.cuts;
+            for (var i:Number=0;i<pieces.length;i++) {
+                var contour:Array=pieces[i];
+                if (contour[0]!="mag") metal(b,0x141519,contour[3]);
+            }
+            var lip:Object=p.profile.anchors.magazine.topSeat;
+            var half:Number=p.profile.lipHalfWidth;
+            rect(b,0x111114,lip.x-half,lip.y-1,half*2,1.8);
+            rect(b,0x605b56,lip.x-half+1,lip.y-1,half*1.65,0.6);
+        } else if (k=="枪-手枪-Mossberg500") {
             rect(b,0x100f11,99,-26.5,72,6.8);
             rect(b,0x353337,100,-25.6,71,4);
             rect(b,0x716e70,100,-25.5,71,0.7);
@@ -92,8 +103,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
                 rect(plate,0x181f1e,-15,-2,30,4);
                 rect(plate,0x646b5f,-13,-2,25,1);
             } else {
-                var handgun:Boolean=p.id=="枪-手枪-Glock 18";
-                var w:Number=handgun ? 6 : 12;
+                var handgun:Boolean=p.id=="枪-手枪-Glock 18" || p.profile.mechanism=="grip";
+                var w:Number=p.profile.mechanism!=null ? p.profile.lipHalfWidth : (handgun ? 6 : 12);
                 var rear:Number=handgun ? 1.5 : -2;
                 metal(plate,0x111012,[-w,1,-w+rear,-6, w+rear,-8,w,1]);
                 metal(plate,0x494748,[1-w,0,1-w+rear,-5,w-1+rear,-7,w-1,0]);
@@ -139,8 +150,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
             return;
         }
         if (p.id=="枪-长枪-M249") return;
-        var pistol:Boolean=p.id=="枪-手枪-Glock 18";
-        var w:Number=pistol ? 5 : 10;
+        var pistol:Boolean=p.id=="枪-手枪-Glock 18" || p.profile.mechanism=="grip";
+        var w:Number=p.profile.mechanism!=null ? p.profile.lipHalfWidth*0.82 : (pistol ? 5 : 10);
         var q:MovieClip=p.mag.createEmptyMovieClip("fresh",2);
         p.follower=q;
         q._visible=false;
@@ -160,6 +171,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         rect(rack,0x967d58,-14,21,19,1.3);
         rect(rack,0x15181a,-11,25,6,17);
         rect(rack,0x968355,-10,29,4,4);
+        if (p.profile.mechanism=="grip") {
+            rack._xscale=100*(p.profile.lipHalfWidth+3)/11;
+        }
     }
 
 

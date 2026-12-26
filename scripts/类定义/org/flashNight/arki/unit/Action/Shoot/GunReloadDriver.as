@@ -113,7 +113,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         // New only on a real hand boundary, never on a seek or a visual
         // refresh. Tactical and empty magazine changes use the same path.
         var slot:String=_dual ? (index==0 ? "手枪" : "手枪2") : _mode;
-        _magTicket={value:_man._parent[slot].value,slot:slot,consumed:false};
+        var item:Object=_man._parent[slot].value;
+        _magTicket={value:item,slot:slot,consumed:false,
+            empty:item!=null && item.shot>=_man._parent[slot+"弹匣容量"]};
     }
 
     /** Synchronous destinations selected by the existing ammo rules. No target
@@ -229,18 +231,22 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
      * basis so a mirrored or skewed arm cannot collapse mid-turn. */
     public function sample(out:Array,dx:Number,dy:Number):Boolean {
         if (_tracks==null || _tracks.length!=out.length || !active()) return false;
+        // One guard pose for both hands. The original two-arm dip would
+        // otherwise play a second time underneath the individual hand motion.
+        var paired:Boolean=_dual && _mechanisms!=null && _mechanisms[_hand]!=null;
+        var poseAt:Number=paired ? _plan.sections[0].start : position;
         for (var i:Number=0;i<out.length;i++) {
             var r:Array=_tracks[i];
             var a:Number=0;
-            while (a+8<r.length && r[a+8]<=position) a+=8;
+            while (a+8<r.length && r[a+8]<=poseAt) a+=8;
             var b:Number=a+8;
             var m:Matrix=out[i];
-            if (b>=r.length || position<=r[a] || r[a+1]==2) {
+            if (b>=r.length || poseAt<=r[a] || r[a+1]==2) {
                 m.a=r[a+2]; m.b=r[a+3]; m.c=r[a+4]; m.d=r[a+5];
                 m.tx=dx+r[a+6]; m.ty=dy+r[a+7];
                 continue;
             }
-            var t:Number=(position-r[a])/(r[b]-r[a]);
+            var t:Number=(poseAt-r[a])/(r[b]-r[a]);
             t+=r[a+1]*t*(1-t);
             var k:Number=1-t;
             var delta:Number=Math.atan2(r[a+2]*r[b+3]-r[a+3]*r[b+2],r[a+2]*r[b+2]+r[a+3]*r[b+3]);
@@ -257,7 +263,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         if (_mechanisms!=null) {
             var motion:GunMechanismPose=_mechanisms[_hand];
             if (motion!=null && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man)))
-                motion.sampleReload(out,position,_section,_man.perRoundReload==true,elapsed>=8);
+                motion.sampleReload(out,position,_section,_man.perRoundReload==true,elapsed>=8,_magTicket.empty);
         }
         return true;
     }

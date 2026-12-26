@@ -2,7 +2,8 @@
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const {randomBytes,createHash}=require('node:crypto');
 const {setTimeout:delay}=require('node:timers/promises');
-const {fixture,loadouts}=require('./kit.cjs');
+const batch=require('./batch32.json');
+const {fixture,loadouts,racks}=require('./kit.cjs');
 async function run(root,seedSlot,group){
   assert(group>=1&&group<=loadouts.length&&Number.isInteger(group));
   root=path.resolve(root);
@@ -18,8 +19,8 @@ async function run(root,seedSlot,group){
   const candidateRoot=path.resolve(root,JSON.parse(fs.readFileSync(path.join(root,'tmp/runtime-dev/active.v1.json'),'utf8')).candidateRelativePath);
   assert.equal(path.dirname(candidateRoot),path.join(root,'tmp/runtime-candidates/v2'));
   assert.equal(candidateRoot,path.resolve(A.resolveRuntimeExecutable(root,'isolated_candidate').deploymentRoot));
-  const inputs=()=>Object.fromEntries(['scripts/asLoader.swf','scripts/asLoaderShared.swf','scripts/asLoaderLogic.swf','flashswf/arts/things.swf','flashswf/arts/new/变体武器.swf','flashswf/arts/things0.swf'].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
-  const report={version:'r2',group,slot,candidate:path.basename(candidateRoot),inputs:inputs(),passed:false,shots:[]};
+  const inputs=()=>Object.fromEntries(['scripts/asLoader.swf','scripts/asLoaderShared.swf','scripts/asLoaderLogic.swf','flashswf/arts/things.swf','flashswf/arts/new/变体武器.swf','flashswf/arts/things0.swf','flashswf/arts/new/3XD的素材.swf','flashswf/arts/new/原体融合生物.swf','tools/gun-performance/kit.cjs','tools/gun-performance/batch32.json'].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
+  const report={version:'wave32',group,slot,candidate:path.basename(candidateRoot),inputs:inputs(),passed:false,shots:[]};
   fs.mkdirSync(path.dirname(runDir),{recursive:true});fs.mkdirSync(runDir);
   const save=()=>fs.writeFileSync(path.join(runDir,'summary.json'),JSON.stringify(report,null,2));
   const client=load('cf7-agent/harness-mcp').createMcpServer({projectRoot:root});
@@ -54,7 +55,40 @@ async function run(root,seedSlot,group){
     try{await call('world_screenshot',{outputPath:path.join(runDir,name+'.png'),composite:true});}
     catch(e){(report.captureWarnings??=[]).push(String(e));}
   }
-  async function exercise(mode){
+  async function swap(from,to,cell){
+    // Use the normal workbench. Refuse an ambiguous selection or an old slot.
+    // Equipment UI uses translated labels, world_snapshot uses XML identifiers.
+    const label=n=>batch.profiles['枪-长枪-'+n].displayName;
+    const isSlot=e=>e.data?.['slot-id']==='长枪';
+    async function find(predicate,description){
+      const end=Date.now()+11500;
+      let view;
+      while(Date.now()<end){
+        view=await call('web_snapshot',{maxElements:400});
+        const hits=view.elements.filter(predicate);
+        if(hits.length===1)return hits[0];
+        await delay(65);
+      }
+      fs.writeFileSync(path.join(runDir,'equipment.json'),JSON.stringify(view.elements.filter(e=>isSlot(e)||e.tag==='article'||e.tag==='button'),null,2));
+      throw Error('equip UI '+description+' '+JSON.stringify(view.elements.filter(e=>isSlot(e)||e.tag==='article').map(e=>e.text?.slice(0,35)).slice(0,8)));
+    }
+    const click=e=>call('web_act',{action:'click',ref:e.ref});
+    await call('panel_open',{panel:'workbench',view:'build',profile:'battlebox'});
+    try{
+      const current=await find(e=>isSlot(e)&&e.data['candidate-count-state']==='known','current');
+      assert.equal(current.data['focus-name'],label(from));
+      await click(current);
+      // The visible tile only renders the level badge. The clone places
+      // the two remaining rifles in physical backpack cells 0 and 1.
+      const entry=await find(e=>e.data?.['candidate-key']?.startsWith('backpack:'+cell+':') && !e.disabled,to);
+      await click(entry);
+      await click(await find(e=>e.tag==='button' && (e.text==='装备'||e.text==='装备到长枪') && !e.disabled,'equip'));
+      await find(e=>isSlot(e)&&e.data['focus-name']===label(to),'receipt '+to);
+    }finally{await call('panel_close');}
+    await wait(w=>!w.paused&&w.hero.combatResources?.longGun?.name===to,'equipped '+to);
+    await delay(280);
+  }
+  async function exercise(mode,index=0){
     const rifle=mode==='长枪',dual=mode==='双枪',code=rifle?'key:52':'key:51';
     if((await world()).hero.attackMode!==mode)await key(code,5);
     const ready=w=>!w.paused&&w.hero.state===mode+'站立'&&w.hero.gunPose?.ready&&!w.hero.reloading;
@@ -65,12 +99,21 @@ async function run(root,seedSlot,group){
     const test={mode,initial,fire:[],reload:[]};report.shots.push(test);save();
     assert.equal(initial.art?.length,dual?2:1,JSON.stringify(initial));
     for(let i=0;i<initial.art.length;i++){
-      const gun=loadouts[group-1][rifle?0:i+1];
+      const gun=group>5&&rifle ? racks[group-6].rifles[index] : loadouts[group-1][rifle?0:i+1];
       assert(initial.art[i].texture&&initial.art[i].id.endsWith(gun[0]+(gun[2]||'')),JSON.stringify(initial.art));
     }
-    const prefix=rifle?'long':'side';
-    await snap(prefix+'-ready');
-    await act('hold_keys',{keys:dual?['attack','B']:['attack'],durationFrames:dual?14:rifle&&group===3?23:9});
+    if(group>5){
+      for(const art of initial.art){
+        const profile=batch.profiles[art.id];
+        assert(profile,art.id);
+        const field=({'加长弹匣':'extension','战术握把':'under','镭射瞄准具':'lamp','战术手电':'lamp',
+          'KM型消声器':'muzzle','脉冲式惯性阻尼器':'muzzle','霰弹枪口收束器':'muzzle'})[profile.sampleMods[0]];
+        assert(field&&art[field],art.id+' missing '+field+' '+JSON.stringify(art));
+      }
+    }
+    const prefix=group>5&&rifle?'rifle'+index:rifle?'long':'side';
+    test.prefix=prefix;await snap(prefix+'-ready');
+    await act('hold_keys',{keys:dual?['attack','B']:['attack'],durationFrames:group>5?(dual?9:7):dual?14:rifle&&group===3?23:9});
     const start=Date.now(); let gotShot=false,took=false;
     while(Date.now()-start<5000){
       const s=row(await world());test.fire.push(s);
@@ -100,7 +143,7 @@ async function run(root,seedSlot,group){
         let aim='';
         if(part.shell)aim=name+'-shell';
         else if(part.atWaist)aim=name+'-seat';
-        else if(s.drop.active && s.drop.released>prior.released)aim='fall-'+(s.drop.released-prior.released);
+        else if(s.drop.active && s.drop.released>prior.released && !(dual && (group===4 || batch.profiles[part.id]?.mechanism==='grip') && !captured.has(name+'-seat')))aim='fall-'+(s.drop.released-prior.released);
         else if(part.cover>49)aim='cover';
         else if(part.fresh)aim=name+'-new';
         if(aim && !captured.has(aim) && shotCount<5){
@@ -152,16 +195,23 @@ async function run(root,seedSlot,group){
       else assert.equal(last.drop.primary-prior.primary,1);
     }
     if(dual){
-      assert.equal(last.drop.secondary-prior.secondary,group===4?1:0);
+      assert.equal(last.drop.secondary-prior.secondary,group===5?0:1);
       if(group===5){
         assert.equal(test.reloadInputs,2);
         assert.equal(last.spent,test.firstReload.spent,'primary disturbed by tube refill');
         assert(test.reload.some(s=>s.frame>test.firstReload.frame&&s.art?.[1].shell),'missing mixed tube refill');
       }
-      if(group===4)for(const hand of [0,1]){
+      if(group===4 || batch.profiles[initial.art[0].id]?.mechanism==='grip')for(const hand of [0,1]){
         assert(test.reload.some(s=>s.art?.[hand].atWaist&&s.art[hand].fresh&&s.art[hand].rack),
           'missing dock hand '+hand);
       }
+    }
+    if(group>5){
+      for(let j=0;j<initial.art.length;j++){
+        assert(test.reload.some(s=>s.art[j].moving && (s.art[j].fresh || !s.art[j].magVisible || s.art[j].discarded)), 'unobserved magazine '+j);
+        assert(!last.art[j].moving && last.art[j].magVisible && !last.art[j].rack,'magazine did not return');
+      }
+      assert.equal(last.drop.limited,0);
     }
     if(rifle&&group===3)assert(test.reload.some(s=>s.art?.[0]?.cover>45),'belt cover');
     assert(last.spent<Math.max(...test.fire.map(s=>s.spent)),'ammo not restored');
@@ -177,7 +227,15 @@ async function run(root,seedSlot,group){
     for(const k of ['coreSha256','buildIdentity','payloadClosure']){assert.equal(start.runtimeIdentity[k]?.toUpperCase(),identity[k].toUpperCase());report[k]=identity[k];}
     const v=await world();report.stage=v.scene.stageFlag;console.log('entered',report.stage,start.corePid);save();
     assert.equal(report.stage,'房间');await wait(w=>!w.paused&&w.frame>v.frame+65,'initial admission',24000);
-    await exercise('长枪');await exercise(group>=4?'双枪':'手枪');
+    await exercise('长枪');
+    if(group>5){
+      const guns=racks[group-6].rifles;
+      for(let i=1;i<guns.length;i++){
+        await swap(guns[i-1][0],guns[i][0],i-1);
+        await exercise('长枪',i);
+      }
+    }
+    await exercise(group>=4?'双枪':'手枪');
     assert.deepEqual(inputs(),report.inputs);passed=true;
   }catch(e){report.failure=String(e).slice(0,1000);save();if(entered)await snap('stopped');throw e;}
   finally{
