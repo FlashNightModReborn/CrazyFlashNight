@@ -1,3 +1,5 @@
+import {managed} from './atlas/pool.js';
+import {installArt} from './atlas/assembly.js';
 import * as THREE from '../../assets/stage-diorama/base-gate/vendor/three.module.js';
 import { GLTFLoader } from '../../assets/stage-diorama/base-gate/vendor/GLTFLoader.js';
 import { createCameraView, StageSelectPresentation } from './stage-select-diorama-camera.js';
@@ -19,7 +21,7 @@ function release(root) {
     });
     geometries.forEach(value => value.dispose());
     materials.forEach(value => value.dispose());
-    textures.forEach(value => { if (value.source?.data) images.add(value.source.data); value.dispose(); });
+    textures.forEach(value => { if (!managed(value) && value.source?.data) images.add(value.source.data); value.dispose(); });
     images.forEach(value => value.close?.());
 }
 
@@ -86,11 +88,11 @@ function createFocusControls(config, subareaCameras, view, lifetime, prepare) {
     }
     function resize(apply) {
         if (!stageId || !hostNode || !bar.isConnected || view.stats().editing || !bar.offsetHeight) return;
-        const width = hostNode.clientWidth, height = hostNode.clientHeight;
-        const bottomInset = bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 6;
+        const width = hostNode.clientWidth, height = hostNode.clientHeight - (hostNode.classList.contains('obs-reserve') ? 49 : 0);
+        const bottomInset = bar.offsetHeight + 8 + 6;
         if (!width || !height || layout && layout.width === width && layout.height === height && layout.bottomInset === bottomInset) return;
         layout = { width, height, bottomInset }; prepare(stageId, width, height, bottomInset);
-        if (apply && view.stats().focusId === stageId) {
+        if (apply && !view.atlas?.way && view.stats().focusId === stageId) {
             view.resize(width, height);
             view.focus(stageId, selected === 'whole' ? config.focusCameras[stageId] : subareaCameras[stageId][selected], false);
         }
@@ -105,7 +107,7 @@ function createFocusControls(config, subareaCameras, view, lifetime, prepare) {
         const id = button.dataset.subarea;
         const camera = id === 'whole' ? config.focusCameras[stageId] : subareaCameras[stageId]?.[id];
         if (!camera) return;
-        selected = id; update(); view.focus(stageId, camera);
+        view.atlas?.leaveRoom(); selected = id; update(); view.focus(stageId, camera);
     });
     return {
         mount(host, id) {
@@ -175,6 +177,8 @@ export async function createScene(shellConfig, onLost, onChange, onSelect, signa
         const configResponse = await fetch(new URL('config.json', assetRoot), { signal: abort.signal, cache: 'no-store' });
         if (!configResponse.ok) throw new Error('Desert config HTTP ' + configResponse.status);
         const config = normalizeDesertConfig(await configResponse.json());
+        config.reportDetail = shellConfig.reportDetail;
+        config.clearDetailWarning = shellConfig.clearDetailWarning;
         live();
         const loaded = await loadDesertSceneBytes(config, assetRoot, abort.signal);
         const bytes = loaded.bytes; sceneHash = loaded.sceneHash; sceneTransport = loaded.transport;
@@ -238,16 +242,17 @@ export async function createScene(shellConfig, onLost, onChange, onSelect, signa
         scene.updateMatrixWorld(true);
         function highlight(id) {
             current = id || '';
-            const pin = config.pins[id]; ring.visible = !!pin;
+            const pin = config.pins[id]; ring.visible = !!pin && !view?.stats().focusId;
             if (!pin) return;
             const size = focusBoxes.get(id).getSize(new THREE.Vector3());
             ring.position.fromArray(pin.worldAnchor); ring.position.y += 0.025;
             ring.scale.set(Math.max(0.3, Math.min(3, size.x * 0.35)), Math.max(0.3, Math.min(3, size.z * 0.35)), 1);
         }
+        await installArt('D',root,config,abort.signal);
         const sharedView = createCameraView(config, scene, camera, renderer, render, onChange, { highlight });
         view = Object.assign({}, sharedView, {
             pins() {
-                const arranged = layoutDesertPins(sharedView.pins(), shellConfig.screenPins);
+                const arranged = layoutDesertPins(sharedView.pins(), shellConfig);
                 layoutFailures = arranged.failures;
                 return arranged.pins;
             }
@@ -262,6 +267,7 @@ export async function createScene(shellConfig, onLost, onChange, onSelect, signa
                     return { id: area.id, subStageIndex: area.subStageIndex, ...framed.framing };
                 }) };
         });
+        config.resetSubarea = () => focusControls.reset();
         const raycaster = new THREE.Raycaster();
         lifetime.listen(canvas, 'pointerdown', event => { down = [event.clientX, event.clientY]; });
         lifetime.listen(canvas, 'click', event => {

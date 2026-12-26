@@ -1,3 +1,5 @@
+import {bindMotion} from './atlas/stream.js';
+import {cameraFor} from './atlas/assembly.js';
 import * as THREE from '../../assets/stage-diorama/base-gate/vendor/three.module.js';
 
 export const StageSelectPresentation = Object.freeze({
@@ -67,19 +69,27 @@ export function createCameraView(config, root, camera, renderer, render, onChang
     document.addEventListener('focusin',focusInput);
     document.addEventListener('visibilitychange',stopWalk);
     window.addEventListener('blur',stopWalk);
+    bindMotion(config,renderer,render,onChange,hooks,()=>[width,height]);
     function project() {
         camera.left=-span/2; camera.right=span/2; camera.top=span*height/width/2; camera.bottom=-camera.top;
-        camera.lookAt(target); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+        camera.lookAt(target); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); config.artLayer?.(camera); config.artFrame?.(camera,span/camera.zoom);
     }
     function draw() { project(); render(); if (onChange) onChange(); }
     function resize(w,h) {
         width=Math.max(1,Math.round(w)); height=Math.max(1,Math.round(h));
         renderer.setSize(width,height,false); if(hooks.resize)hooks.resize(width,height); project();
     }
+    // A quick click during the camera move must still return to the authored entrance.
+    let focusDestination=null;
+    config.artSnapshot=()=>motion&&focusId&&focusDestination?focusDestination:snapshot();
+    config.artJump=(id,pose)=>{if(!disposed&&id===focusId)focus(id,pose,false);};
+    function lowerBound(){
+        return config.atlas?.way ? Math.min(minSpan, .78) : minSpan;
+    }
     function snapshot() { return {position:camera.position.toArray(),target:target.toArray(),span:span/camera.zoom}; }
     function valid(value) {
         return value && ['position','target'].every(key=>Array.isArray(value[key]) && value[key].length===3 && value[key].every(n=>Number.isFinite(n) && Math.abs(n)<10000))
-            && Number.isFinite(value.span) && value.span>=minSpan && value.span<=(config.camera.maxSpan || 240)
+            && Number.isFinite(value.span) && value.span>=lowerBound() && value.span<=(config.camera.maxSpan || 240)
             && new THREE.Vector3(...value.position).distanceTo(new THREE.Vector3(...value.target))>1;
     }
     function move(value, animate) {
@@ -99,14 +109,18 @@ export function createCameraView(config, root, camera, renderer, render, onChang
             if(disposed || token!==moveGeneration)return;
             if (t<1) motion=requestAnimationFrame(tick);
             else if(controls){
-                controls.target.copy(target);controls.minZoom=span/(config.camera.maxSpan || 240);controls.maxZoom=span/minSpan;
+                controls.target.copy(target);controls.minZoom=span/(config.camera.maxSpan || 240);controls.maxZoom=span/lowerBound();
                 controls.enabled=editWanted;if(editWanted)controls.update();
             }
         }
         tick(started);
     }
     function highlight(id) {
+        if(!disposed)config.artFocus?.(id,focusId);
         if(hooks.highlight) { highlighted=id || ''; hooks.highlight(highlighted); return; }
+        // A selected miniature keeps its original materials. Cloning them here
+        // would also hide later texture upgrades on the selected building.
+        if (focusId) id='';
         if (id===highlighted) return;
         materials.forEach(row=>{row.mesh.material=row.original; row.clones.forEach(m=>m.dispose());}); materials=[];
         highlighted=id || '';
@@ -120,9 +134,9 @@ export function createCameraView(config, root, camera, renderer, render, onChang
                 clone.onBeforeCompile=shader=>{
                     base.onBeforeCompile(shader);
                     shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>',
-                        `gl_FragColor.rgb=mix(gl_FragColor.rgb,${selectionVector},${StageSelectPresentation.selectionMix});\n#include <dithering_fragment>`);
+                        `gl_FragColor.rgb=mix(gl_FragColor.rgb,${selectionVector},${focusId ? .025 : StageSelectPresentation.selectionMix});\n#include <dithering_fragment>`);
                 };
-                clone.customProgramCacheKey=()=>base.customProgramCacheKey()+'-selected';
+                clone.customProgramCacheKey=()=>base.customProgramCacheKey()+(focusId?'-detail':'-selected');
                 return clone;
             });
             materials.push({mesh,original,clones}); mesh.material=Array.isArray(original) ? clones : clones[0];
@@ -153,6 +167,9 @@ export function createCameraView(config, root, camera, renderer, render, onChang
         focusId=id;highlight(id);
         const origin=valid(base)?base:snapshot();
         const destination=defaultFocus(id),blend=StageSelectPresentation.focusContextBlend;
+        const close=cameraFor(id,config.artCameras,minSpan,config.camera.maxSpan||240);
+        if(close&&valid(close)){focusDestination=close;move(close,animate);return;}
+        focusDestination=null;
         const position=origin.position.map((value,index)=>value+(destination.position[index]-value)*blend);
         const target=origin.target.map((value,index)=>value+(destination.target[index]-value)*blend);
         const nextSpan=Math.max(minSpan,Math.min(config.camera.maxSpan||240,origin.span+(destination.span-origin.span)*blend));
@@ -184,10 +201,10 @@ export function createCameraView(config, root, camera, renderer, render, onChang
             controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=false;
             controls.minPolarAngle=.15; controls.maxPolarAngle=Math.PI/2-.08;
             controls.addEventListener('change',()=>{
-                constrainPan();target.copy(controls.target); camera.updateMatrixWorld(true); render(); if(onChange)onChange();
+                constrainPan();target.copy(controls.target); camera.updateMatrixWorld(true); config.artLayer?.(camera); config.artFrame?.(camera,span/camera.zoom); render(); if(onChange)onChange();
             });
         }
-        controls.minZoom=span/(config.camera.maxSpan || 240); controls.maxZoom=span/minSpan;
+        controls.minZoom=span/(config.camera.maxSpan || 240); controls.maxZoom=span/lowerBound();
         controls.target.copy(target); controls.enabled=editWanted&&!motion; controls.update();
     }
     function pins() {
@@ -198,11 +215,11 @@ export function createCameraView(config, root, camera, renderer, render, onChang
         });
         return result;
     }
-    return {resize,focus,focusContext,defaultFocus,overview,zoomAt,edit,snapshot,valid,pins,stop,
+    return {atlas:config.atlas,resize,focus,focusContext,defaultFocus,overview,zoomAt,edit,snapshot,valid,pins,stop,
         setOverview(value) { if(!valid(value))throw new Error('镜头预设无效');home=value; },
         hover(id) { if (!focusId && !motion && !(controls && controls.enabled)) {highlight(id);draw();} },
         dispose() {
-            disposed=true;stop();if(controls)controls.dispose();highlight('');
+            disposed=true;stop();config.artFinish?.();config.artStopVisits?.();if(controls)controls.dispose();highlight('');
             document.removeEventListener('keydown',keyDown,true);document.removeEventListener('keyup',keyUp,true);
             document.removeEventListener('focusin',focusInput);document.removeEventListener('visibilitychange',stopWalk);window.removeEventListener('blur',stopWalk);
         },

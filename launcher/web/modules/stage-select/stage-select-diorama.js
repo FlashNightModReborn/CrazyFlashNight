@@ -18,7 +18,22 @@ var StageSelectDiorama = (function() {
         try{presets=JSON.parse(localStorage.getItem(presetKey())||'{}');}catch(_){presets={};}
         if(!presets||Array.isArray(presets)||typeof presets!=='object')presets={};
     }
+    var detailWarning=null;
+    function clearWarning(){
+        if(detailWarning)detailWarning.remove();
+        detailWarning=null;
+    }
+    function warnDetail(id,error,again){
+        StageSelectCore.logDev('diorama detail '+id+' '+error);
+        clearWarning();
+        var box=document.createElement('div');
+        box.className='stage-detail-retry';box.setAttribute('role','status');
+        box.innerHTML='<span>局部细节未载入</span><button type="button">重试</button>';
+        box.querySelector('button').onclick=function(e){e.stopPropagation();clearWarning();again();};
+        (focusHost||mount).appendChild(box);detailWarning=box;
+    }
     function discard(){
+        clearWarning();
         generation++;if(loadAbort)loadAbort.abort();loadAbort=null;pending=null;
         if(cache&&cache.focusControls)cache.focusControls.unmount();
         if(cache)cache.dispose();cache=null;focused='';focusHost=null;focusReturnCamera=null;
@@ -33,7 +48,7 @@ var StageSelectDiorama = (function() {
             var anchor=S._cardLayerEl.querySelector('[data-stage-id="'+node.dataset.stageId+'"]');
             place({id:node.dataset.stageId},node,anchor,parseFloat(node.style.getPropertyValue('--stage-card-height'))||240);
         });
-        if(S._navLayerEl)S._navLayerEl.querySelectorAll('[data-nav-id]').forEach(function(node){placeNav({id:node.dataset.navId},node);});
+        if(config.scene==='fallen'&&S._navLayerEl)S._navLayerEl.querySelectorAll('[data-nav-id]').forEach(function(node){placeNav({id:node.dataset.navId},node);});
     }
     function preset(key){return cache&&cache.view.valid(presets[key])?presets[key]:null;}
     function tourCamera(id){return cache&&(preset(id)||cache.view.defaultFocus(id));}
@@ -49,7 +64,7 @@ var StageSelectDiorama = (function() {
         updateComparison();
     }
     function useFallback(message){
-        if(cache)cache.dispose();cache=null;focused='';focusHost=null;focusReturnCamera=null;failed=true;
+        clearWarning();if(cache)cache.dispose();cache=null;focused='';focusHost=null;focusReturnCamera=null;failed=true;
         if(config.fallback){
             if(!fallbackImage){fallbackImage=document.createElement('img');fallbackImage.className='stage-select-diorama-fallback';fallbackImage.alt=config.frameLabel+'二维总览';fallbackImage.src=StageSelectCore.resolveAssetUrl(config.fallback);mount.prepend(fallbackImage);}
             S._visualStagePoints=config.fallbackPins||config.pins;status(message+' 已切换二维，可继续选关。',true,true);
@@ -59,9 +74,11 @@ var StageSelectDiorama = (function() {
     }
     function contextLost(){
         if(!active)return;
+        StageSelectCore.logDev('diorama context lost '+config.frameLabel);
         failed=true;if(cache)cache.view.stop();StageSelectCameraEditor.hide();
         if(!config.fallback){
             if(focused)StageSelectInspector.clearSelection();
+            discard();
             status((config.name||config.frameLabel)+'画面暂时中断，请重试。',true);return;
         }
         useFallback((config.name||config.frameLabel)+'画面暂时中断。');
@@ -72,7 +89,10 @@ var StageSelectDiorama = (function() {
         var url=new URL(config.scene==='desert'?'stage-select-desert-scene.js':config.scene==='fallen'?'stage-select-fallen-scene.js':config.scene==='blackiron'?'stage-select-blackiron-scene.js':'stage-select-diorama-scene.js',baseUrl).href;
         pending=import(url).then(function(module){
             if(token!==generation)return null;
-            return module.createScene(wanted,function(){if(token===generation)contextLost();},function(){if(token===generation)changed();},function(id){
+            var instance=Object.assign({},wanted,{clearDetailWarning:clearWarning,reportDetail:function(id,error,retryDetail){
+                if(active&&!failed&&token===generation)warnDetail(id,error,retryDetail);
+            }});
+            return module.createScene(instance,function(){if(token===generation)contextLost();},function(){if(token===generation)changed();},function(id){
                 if(!active||token!==generation||focused)return;
                 // 三维拾取等同指针单击：已解锁节点锁定快捷卡，其余保持原「选中→详情」语义。
                 var node=StageSelectRenderer.findNodeById(id);if(node&&!(window.StageSelectQuick&&StageSelectQuick.pointerActivate(id)))node.click();
@@ -142,7 +162,7 @@ var StageSelectDiorama = (function() {
         if(cache&&cache.focusControls)cache.focusControls.unmount();
         if(cache){cache.view.stop();cache.view.edit(false);}
         if(window.StageSelectCameraEditor)StageSelectCameraEditor.hide();
-        if(pending || config&&config.releaseOnHide){discard();failed=false;}
+        if(pending||cache||failed){discard();failed=false;}
         if(mount)mount.hidden=true;
         if(S._buttonLayerEl)S._buttonLayerEl.inert=false;if(S._cardLayerEl)S._cardLayerEl.inert=false;
     }
@@ -152,15 +172,20 @@ var StageSelectDiorama = (function() {
     function focus(id,host){
         if(!canFocus(id))return;
         var changedFocus=focused!==id;
+        if(changedFocus)clearWarning();
         if(changedFocus&&!focused)focusReturnCamera=cache.view.snapshot();
         focused=id;focusHost=host;
-        host.appendChild(cache.canvas);cache.view.resize(host.clientWidth,host.clientHeight);
+        host.appendChild(cache.canvas);
+        var gap=cache.view.atlas?.dock(id,host)||0;
+        cache.view.resize(host.clientWidth,Math.max(1,host.clientHeight-gap));
         if(cache.focusControls)cache.focusControls.mount(host,id);
-        if(changedFocus)cache.view.focusContext(id,focusReturnCamera,!S._el.classList.contains('is-camera-editing'));else cache.render();
+        if(changedFocus)cache.view.focusContext(id,focusReturnCamera,!S._el.classList.contains('is-camera-editing'));
+        else {cache.view.atlas?.syncRights?.(id);cache.render();}
     }
     function overview(){
         if(!focused){focusReturnCamera=null;return;}
         var restore=focusReturnCamera;
+        clearWarning();cache?.view.atlas?.undock?.();
         focused='';focusHost=null;focusReturnCamera=null;if(!cache)return;
         if(cache.focusControls)cache.focusControls.unmount();
         mount.prepend(cache.canvas);cache.view.resize(1024,576);
@@ -169,7 +194,7 @@ var StageSelectDiorama = (function() {
     function edit(enabled){
         if(!cache)return Promise.resolve();
         if(!failed&&focused&&focusHost&&focusHost.clientWidth&&focusHost.clientHeight){
-            cache.view.resize(focusHost.clientWidth,focusHost.clientHeight);
+            cache.view.resize(focusHost.clientWidth,focusHost.clientHeight-(focusHost.classList.contains('obs-reserve')?49:0));
             cache.render();
         }
         return cache.view.edit(enabled);
@@ -225,13 +250,20 @@ var StageSelectDiorama = (function() {
         leader.querySelectorAll('path').forEach(function(path){path.setAttribute('d',pathData);});
         if (anchor && window.StageSelectRenderer) StageSelectRenderer.placeCardAnchor(button, node, anchor, false);
     }
+    // Flash 的返回按钮使用旧素材原点。三维总览按按钮中心排版，保留原导航命令。
+    var baseNavPins={nav_0_0:{x:64,y:540,w:88,h:32}};
     function placeNav(nav,node){
-        if(active&&config.scene==='desert'){
-            var screen=config.navPins&&config.navPins[nav.id];
-            if(screen){node.style.left=screen.x+'px';node.style.top=screen.y+'px';}
+        if(!active)return;
+        var controls=config===StageSelectDioramaData?baseNavPins:config.navPins;
+        var screen=controls&&controls[nav.id];
+        if(screen){
+            node.classList.add('is-edge-nav');
+            node.classList.toggle('is-northwest',!!screen.northwest);
+            node.style.left=screen.x+'px';node.style.top=screen.y+'px';
+            node.style.width=screen.w+'px';node.style.height=screen.h+'px';
             return;
         }
-        if(!active||config.scene!=='fallen')return;
+        if(config.scene!=='fallen')return;
         var pin=S._visualStagePoints&&S._visualStagePoints[nav.id];
         if(!pin){node.style.left='912px';node.style.top=nav.id==='nav_11_2'?'536px':'488px';return;}
         node.classList.add('is-diorama-nav');node.style.left=(pin.x+pin.labelX)+'px';node.style.top=(pin.y+pin.labelY)+'px';node.style.width=pin.labelWidth+'px';
@@ -239,6 +271,8 @@ var StageSelectDiorama = (function() {
     window.addEventListener('pagehide',function(){active=false;discard();});
     return {bind:bind,hide:hide,place:place,placeNav:placeNav,retry:retry,focus:focus,overview:overview,edit:edit,
         canFocus:canFocus,
+        beginTour:function(){cache?.view.atlas?.beginTour?.();},
+        resumeTour:function(){cache?.view.atlas?.resumeTour?.();},
         getTourStageIds:function(){
             var frame=StageSelectData.getFrame(S._currentFrameLabel);
             var buttons=frame?StageSelectDiorama.orderButtons(frame):[];
@@ -278,6 +312,11 @@ var StageSelectDiorama = (function() {
             cache.view.overview(value,animate!==false);
         },
         resetCamera:function(){if(cache){if(focused)cache.view.focus(focused,null,false);else cache.view.overview(null,false);if(cache.focusControls)cache.focusControls.reset();}},
-        stats:function(){return Object.assign({active:active,pending:!!pending,failed:failed,frameLabel:config&&config.frameLabel||'',state:mount&&mount.dataset.state||'empty'},cache?cache.stats():{});}
+        stats:function(){
+            var a=cache?.view.atlas;
+            var observation=a?{ready:a.ready,way:a.way,busy:a.sceneBusy,pending:a.pending,ratio:a.ratio,
+                roomCount:a.roomCache.length,roomBytes:a.roomBytes,detailGroups:a.upgraded.slice(),error:a.sceneError,
+                faults:a.faults.slice(),episodes:a.eventVisible?.slice(),count:a.viewList.length}:null;
+            return Object.assign({observation:observation,moving:false,editing:false,active:active,pending:!!pending,failed:failed,frameLabel:config&&config.frameLabel||'',state:mount&&mount.dataset.state||'empty'},cache?cache.stats():{});}
     };
 })();

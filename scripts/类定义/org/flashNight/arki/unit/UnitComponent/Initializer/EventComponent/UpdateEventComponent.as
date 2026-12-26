@@ -102,7 +102,10 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.UpdateEv
         // _封印冻结 由「天启大封印」的封印领域（SealDomain）在控制期间置位，
         // 让新版状态机整段停摆；控制结束时由 SealDomain 还原原值。
         if (target._warlordActionAiHeld !== true && target._封印冻结 !== true) {
-            target.unitAI.update();
+            var turn:Object = _root.gameworld.__arenaFirstTurn;
+            if (turn == null || !org.flashNight.arki.scene.ArenaOpening.deferFirstTurn(turn, target)) {
+                target.unitAI.update();
+            }
         }
         target.buffManager.update(4);
         target.shield.update(4); // 护盾更新（与buff同步，每4帧驱动一次）

@@ -27,10 +27,11 @@ var StageSelectDesertData = (function() {
             'stage_34_5', 'stage_34_6', 'stage_34_7', 'stage_34_10'],
         twoDimensionalStageIds: ['stage_34_8', 'stage_34_9'],
         screenPins: screenPins,
+        // 1024 × 576 屏幕坐标。雪山接西北来水，虫洞与外围、洞口同排。
         navPins: {
-            nav_34_0: { x: 64, y: 540 },
-            nav_34_1: { x: 960, y: 500 },
-            nav_34_2: { x: 960, y: 104 }
+            nav_34_0: { x: 64, y: 540, w: 88, h: 32 },
+            nav_34_1: { x: 948, y: 500, w: 112, h: 44 },
+            nav_34_2: { x: 76, y: 84, w: 112, h: 44, northwest: true }
         }
     };
 })();

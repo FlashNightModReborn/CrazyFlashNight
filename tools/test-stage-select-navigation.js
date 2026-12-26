@@ -15,6 +15,11 @@ async function main(){
     const frames=()=>page.evaluate(()=>StageSelectDiorama.stats().frames);
     const near=(a,b)=>{for(const key of ['position','target'])a[key].forEach((n,i)=>assert.ok(Math.abs(n-b[key][i])<1e-7));assert.ok(Math.abs(a.span-b.span)<1e-7);};
     const idle=()=>page.waitForFunction(()=>StageSelectDiorama.stats().state==='ready'&&!StageSelectDiorama.stats().moving);
+    // Motion ends before the adaptive renderer restores the full resolution.
+    const fullResolution=()=>page.waitForFunction(()=>{
+        const s=StageSelectDiorama.stats();
+        return !s.moving && s.observation?.ratio===1 && !s.observation.pending;
+    },null,{timeout:6000});
     const movingMode=()=>page.waitForFunction(()=>StageSelectDiorama.stats().editing);
     try{
         await page.goto(origin+'/modules/stage-select/dev/harness.html?viewport=1024x576&fixture=allUnlocked');
@@ -32,7 +37,7 @@ async function main(){
         await page.keyboard.up('w');await page.keyboard.up('d');await page.mouse.up();
         const traveled=await pose();assert.notDeepEqual(traveled.target,original.target);
         const direction=p=>p.position.map((n,i)=>n-p.target[i]);assert.notDeepEqual(direction(traveled),direction(original));
-        await page.waitForTimeout(100);const stopped=await frames();await page.waitForTimeout(180);assert.equal(await frames(),stopped);
+        await fullResolution();const stopped=await frames();await page.waitForTimeout(180);assert.equal(await frames(),stopped);
         await page.evaluate(()=>StageSelectPanel._debugApplySnapshot({stageDetails:{'地铁站':{task:true,highestDifficulty:'修罗'}}}));
         assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().editing),true);near(await pose(),traveled);
         assert.equal(await page.locator('[data-camera="toggle-pins"]').isVisible(),true);
@@ -127,7 +132,7 @@ async function main(){
         });
         assert.ok(walkBounds.distance<=walkBounds.radius+1e-7,JSON.stringify(walkBounds));assert.ok(walkBounds.distance>walkBounds.radius-1e-5,JSON.stringify(walkBounds));
         nearArray(viewOffset(walkBoundaryEnd),viewOffset(walkBoundaryStart));
-        const boundaryFrames=await frames();await page.waitForTimeout(180);assert.equal(await frames(),boundaryFrames);
+        await fullResolution();const boundaryFrames=await frames();await page.waitForTimeout(180);assert.equal(await frames(),boundaryFrames);
         await page.locator('[data-camera="close"]').click();near(await pose(),original);
         assert.equal(await page.evaluate(()=>document.activeElement===window.__navigationTourOpener),true);
         assert.equal(await page.evaluate(()=>StageSelectCore.state._buttonLayerEl.inert||StageSelectCore.state._cardLayerEl.inert||StageSelectCore.state._navLayerEl.inert),false);
@@ -141,7 +146,7 @@ async function main(){
         });
         assert.equal(rapid.moving,true);await idle();near(await pose(),rapid.expected);
         assert.ok((await page.locator('.stage-camera-poi-title').textContent()).includes('3 /'));
-        const rapidSettled=await pose(),rapidFrames=await frames();await page.waitForTimeout(450);near(await pose(),rapidSettled);assert.equal(await frames(),rapidFrames);
+        await fullResolution();const rapidSettled=await pose(),rapidFrames=await frames();await page.waitForTimeout(450);near(await pose(),rapidSettled);assert.equal(await frames(),rapidFrames);
         await page.evaluate(()=>{document.querySelector('[data-camera="next-poi"]').click();document.querySelector('[data-camera="close"]').click();});near(await pose(),original);
         await page.waitForTimeout(450);near(await pose(),original);assert.equal(await page.evaluate(()=>StageSelectDiorama.stats().editing||StageSelectDiorama.stats().moving),false);
         await page.emulateMedia({reducedMotion:'reduce'});
@@ -152,7 +157,7 @@ async function main(){
             return {expected,pose:StageSelectDiorama.snapshotCamera(),moving:StageSelectDiorama.stats().moving};
         });
         assert.equal(reduced.moving,false);near(reduced.pose,reduced.expected);
-        const reducedFrames=await frames();await page.evaluate(()=>StageSelectCameraEditor.sync());assert.equal(await frames(),reducedFrames);
+        await fullResolution();const reducedFrames=await frames();await page.evaluate(()=>StageSelectCameraEditor.sync());assert.equal(await frames(),reducedFrames);
         await page.waitForTimeout(180);assert.equal(await frames(),reducedFrames);
         await page.locator('[data-camera="close"]').click();near(await pose(),original);await page.emulateMedia({reducedMotion:'no-preference'});
         report.checks.push('rapid next is latest-wins; exit cancels late transition callbacks; reduced-motion lands synchronously and sync/idle create no extra frames');

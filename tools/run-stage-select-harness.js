@@ -105,6 +105,7 @@ async function main() {
         const cancelledDiorama = request.resourceType() === 'fetch'
             && request.url().startsWith(origin + '/assets/stage-diorama/')
             && (new URL(request.url()).pathname.endsWith('.glb')
+                || /^\/assets\/stage-diorama\/atlas\/(manifest\.json|(?:artwork|overview|interiors)\/[\w.-]+\.glb\.gz)$/.test(new URL(request.url()).pathname)
                 || ['/assets/stage-diorama/desert-region/scene.glb.gz',
                     '/assets/stage-diorama/desert-region/config.json'].includes(new URL(request.url()).pathname));
         if ((request.resourceType() === 'image' || cancelledDiorama)

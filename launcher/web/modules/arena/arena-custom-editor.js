@@ -2886,7 +2886,7 @@
                     return;
                 }
                 cue('success');
-                ArenaCore.showToast('玩家对怪物挑战已开始', 'success', {
+                ArenaCore.showToast('玩家对怪物挑战已确认', 'success', {
                     silent: true, persistAfterClose: true
                 });
             }

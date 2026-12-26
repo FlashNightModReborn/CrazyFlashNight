@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <weaponBalanceAudit>
   <formulaFamily>weapon</formulaFamily>
   <schemaVersion>1</schemaVersion>
@@ -21128,7 +21128,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:0a6b6e24</inputDigest>
-      <sourceDigest>sha256:139bd81c30b1ecfeeacdf6c48d9c5c524857681eb761944b860d4c97165ee610</sourceDigest>
+      <sourceDigest>sha256:497633a2aeb4942c87d2b91d6f6517204107d110fe5098fee364cd895a763de3</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -21333,8 +21333,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:69c608ad</inputDigest>
-      <sourceDigest>sha256:378a227a2e0f2132aebc064e228dd1b3f6f84aa9bf23ea684a2fae99c9b70808</sourceDigest>
+      <inputDigest>fnv1a32:20c332c5</inputDigest>
+      <sourceDigest>sha256:1c2b3460c803a3221759a07b1878a0dad31552c117bf9deae6b83759391db831</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -21358,12 +21358,12 @@
         <ref>
           <id>WBR-PIERCE-001</id>
           <target>input.pierce</target>
-          <evidenceRef>scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as#bullet=精制普通子弹</evidenceRef>
+          <evidenceRef>data/items/bullets_cases.xml#bullet=反器材普通子弹</evidenceRef>
         </ref>
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_长枪_战斗步枪.xml#item=毛瑟98k/data;bullet=精制普通子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_战斗步枪.xml#item=毛瑟98k/data;bullet=反器材普通子弹;damagetype=物理默认</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -21540,7 +21540,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:3935e6f9</inputDigest>
-      <sourceDigest>sha256:fe74bc3e12ef27aa59e1a5391e3608bbb9e4e1486d1562c520427140962e8fdd</sourceDigest>
+      <sourceDigest>sha256:6a5d71a5abfd3a06e41d66125e5d13207bad2392cd1d1df831dda11635f3dba9</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -25982,8 +25982,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:4fdada7b</inputDigest>
-      <sourceDigest>sha256:4d1e25588116a1d8924e72f041e248087e54c5f4819a8c07466147e45674d9a7</sourceDigest>
+      <inputDigest>fnv1a32:d7a86df1</inputDigest>
+      <sourceDigest>sha256:080c8bfce1e37ee557e8e1abb0e52b21b6cf718ad1a58d9c3f5fe018c8818304</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26007,12 +26007,12 @@
         <ref>
           <id>WBR-PIERCE-001</id>
           <target>input.pierce</target>
-          <evidenceRef>scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as#bullet=普通子弹</evidenceRef>
+          <evidenceRef>data/items/bullets_cases.xml#bullet=反器材普通子弹</evidenceRef>
         </ref>
         <ref>
           <id>WBR-DMG-001</id>
           <target>input.damageType</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=53式步骑枪/data;bullet=普通子弹;damagetype=物理默认</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=53式步骑枪/data;bullet=反器材普通子弹;damagetype=物理默认</evidenceRef>
         </ref>
         <ref>
           <id>WBR-SHOT-001</id>
@@ -26086,7 +26086,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:7dbdafc6</inputDigest>
-      <sourceDigest>sha256:5edb7f71f379dc412df440e1b83a8f236dfbd81ef6c67ff3a23abc57547a476d</sourceDigest>
+      <sourceDigest>sha256:2dacbf756eb509a95c4a9eb70faf85d42b961ebf9a1f517a136d15d652c4e431</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26201,7 +26201,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:15ae623d</inputDigest>
-      <sourceDigest>sha256:3edf0c2c0eb0b8be30758c8cd19702738064f79e44fa98b529ac9acaff240abd</sourceDigest>
+      <sourceDigest>sha256:ade500a8a152163a49e0535a123d4c9ea1f6efac23b1430ecf91b6426dd5b863</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26310,7 +26310,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:57ab4c02</inputDigest>
-      <sourceDigest>sha256:4da71f8188fddc086973888551259211b1aa6117a5ecd69405e426920945d557</sourceDigest>
+      <sourceDigest>sha256:9cc1272674d8544ebc0ca9743ca33c08f504baf2c7d8766e0a0c74df65f4bd59</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38550,7 +38550,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>50级冲锋枪（短枪）。capacity=45->32，power=450->400->600->650，interval=65.7（显示射速15.2/s），impact=20（显示冲击力25），criticalhit=20->25（面板+25%暴击），无singleshoot（自动射击）、物理伤害（damageType=1）。重算：avgDPS=17685.30 vs weightedDPS=17642.41（cat=1,WL=0,damageType=1,shotgun=1,pierce=1,magPrice=1000），残差+0.24%，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=130000不变（50×3900×1.6^0×1×1.6^0÷1.5）。【雷电陷阱】（范围100、每秒500电、5s）【冲击弹梭】（暴击额外500电）属未量化脚本机制层。</note>
+      <note>50级冲锋枪（短枪）。capacity=45-&gt;32，power=450-&gt;400-&gt;600-&gt;650，interval=65.7（显示射速15.2/s），impact=20（显示冲击力25），criticalhit=20-&gt;25（面板+25%暴击），无singleshoot（自动射击）、物理伤害（damageType=1）。重算：avgDPS=17685.30 vs weightedDPS=17642.41（cat=1,WL=0,damageType=1,shotgun=1,pierce=1,magPrice=1000），残差+0.24%，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=130000不变（50×3900×1.6^0×1×1.6^0÷1.5）。【雷电陷阱】（范围100、每秒500电、5s）【冲击弹梭】（暴击额外500电）属未量化脚本机制层。</note>
     </record>
   </records>
 </weaponBalanceAudit>

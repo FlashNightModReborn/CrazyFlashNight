@@ -201,7 +201,11 @@ var StageSelectDioramaData = {
       "labelY": -45.0,
       "labelAnchor": "slot_metro_reserve_platform__label",
       "focusAnchor": "slot_metro_reserve_platform__focus",
-      "building": "facility_metro"
+      "building": "facility_metro",
+      "screenOffset": [
+        -12,
+        -18
+      ]
     }
   },
   "presetKey": "cf7.stage-camera.base-gate.refined-v1"

@@ -562,3 +562,48 @@
     font-size: var(--ss-font-xs);
     text-align: center;
 }
+
+/* Observation controls occupy their own strip below the WebGL viewport. */
+.stage-focus-viewport.obs-reserve canvas.stage-select-diorama-canvas {
+    height: calc(100% - 49px);
+    bottom: auto;
+    top: 0;
+}
+.obs-reserve .stage-desert-area-controls { bottom: 57px; }
+.stage-focus-viewport .obs-window,
+.stage-detail-retry {
+    position: absolute;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--wb-line);
+    background: var(--wb-panel);
+    color: var(--wb-text);
+    font-size: var(--ss-font-base);
+    padding: 3px 5px;
+}
+.stage-focus-viewport .obs-window { left: 8px; right: 8px; bottom: 7px; height: 36px; box-sizing: border-box; }
+.obs-window [hidden], .is-camera-editing .obs-window { display: none; }
+.obs-window button, .obs-window select, .stage-detail-retry button {
+    height: 28px;
+    min-width: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--wb-line);
+    background: rgb(var(--ss-header-rgb));
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.obs-window select { flex: 1; min-width: 0; color: rgb(var(--ss-accent-rgb)); }
+.obs-window option { color: var(--wb-text); background: rgb(var(--ss-header-rgb)); }
+.obs-window button:hover, .obs-window select:hover, .stage-detail-retry button:hover { border-color: var(--wb-accent); }
+.obs-window button:disabled { opacity: 0.55; cursor: default; }
+.obs-window .obs-place { max-width: 31%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--wb-muted); }
+.obs-window .obs-info { color: var(--wb-text); white-space: nowrap; }
+.obs-window.obs-load { cursor: progress; }
+.stage-detail-retry { top: 8px; left: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+    .obs-reveal { animation: stage-observation-reveal 160ms ease-out; }
+    @keyframes stage-observation-reveal { from { opacity: 0.65; } to { opacity: 1; } }
+}

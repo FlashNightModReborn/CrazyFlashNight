@@ -1,9 +1,11 @@
+import {managed} from './atlas/pool.js';
+import {installArt} from './atlas/assembly.js';
 // 废城固定镜头；Three r180 与交付使用同版本，独立本地加载，不改军阀依赖。
 import * as THREE from '../../assets/stage-diorama/base-gate/vendor/three.module.js';
 import { GLTFLoader } from '../../assets/stage-diorama/base-gate/vendor/GLTFLoader.js';
 import { createCameraView } from './stage-select-diorama-camera.js';
 
-export async function createScene(config, onLost, onChange) {
+export async function createScene(config, onLost, onChange, onSelect, signal) {
     const started = performance.now();
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
     // 固定逻辑分辨率，避免高 DPI 平板按物理像素倍增 GPU 工作。
@@ -39,7 +41,7 @@ export async function createScene(config, onLost, onChange) {
         geometries.forEach(value => value.dispose());
         materials.forEach(value => value.dispose());
         const images = new Set();
-        textures.forEach(value => { if (value.source && value.source.data) images.add(value.source.data); value.dispose(); });
+        textures.forEach(value => { if (!managed(value) && value.source && value.source.data) images.add(value.source.data); value.dispose(); });
         images.forEach(value => { if (typeof value.close === 'function') value.close(); });
         renderer.dispose();
         renderer.forceContextLoss();
@@ -47,7 +49,7 @@ export async function createScene(config, onLost, onChange) {
     }
     try {
         const asset = new URL('../../assets/stage-diorama/base-gate/city.glb', import.meta.url);
-        const response = await fetch(asset.href, { signal: AbortSignal.timeout(10000) });
+        const response = await fetch(asset.href, { signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
         if (!response.ok) throw new Error('City asset HTTP ' + response.status);
         const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), new URL('./', asset).href);
         root = gltf.scene;
@@ -73,6 +75,7 @@ export async function createScene(config, onLost, onChange) {
             };
             material.customProgramCacheKey = () => 'cf7-base-gate-c-fixed-v1';
         });
+        await installArt('B',root,config,signal);
         scene.add(root);
         scene.updateMatrixWorld(true);
         camera.updateMatrixWorld(true);
@@ -85,7 +88,7 @@ export async function createScene(config, onLost, onChange) {
         }
         let frames = 0;
         function render() {
-            if (renderer.getContext().isContextLost()) throw new Error('City graphics context lost');
+            if (renderer.getContext().isContextLost()) return; // webglcontextlost owns the retry path.
             renderer.render(scene, camera);
             frames++;
         }

@@ -21,8 +21,8 @@
     },
     {
       "path": "launcher/web/modules/stage-select/stage-select-diorama-data.js",
-      "bytes": 5820,
-      "sha256": "044e43ed36e9b6a108926ffa1c95548f05b7e08264b76cbf46445eabf3ab805e"
+      "bytes": 5878,
+      "sha256": "fd248b2fd03f69a0980010d9f68b41b34a01a69e2cf1efca05a740360e1d7753"
     },
     {
       "path": "launcher/web/assets/stage-diorama/base-gate/vendor/three.core.js",
@@ -57,7 +57,7 @@
   ],
   "cameraPreset": {
     "source": "config/stage-select-camera-presets.json",
-    "sha256": "6105c7a311ec055b90033557dcb621b3cb1a85cc2582a8b2bb0e1c1fe10d9279",
+    "sha256": "5c60b323e2c2cafb057c1381d233040c49d2e40c48e659e4d597375d0127c6ca",
     "candidateId": "base-overview-context"
   }
 }
