@@ -23,18 +23,38 @@ namespace TooltipEngine {
                 append(ctx, buffer, TooltipTextBuilder.buildBladeSkillMultipliers(ctx, item, baseItem));
                 var skillToDisplay: any = item.skill;
                 var subweaponToDisplay: any = item.subweapon;
+                var effectiveUse: any = item.use;
+                var effectiveWeapontype: any = item.weapontype;
                 var lightingItem: any = item;
                 var lightingMods: any[] = null;
                 if (baseItem && as2NotEqual(baseItem.getData, undefined)) {
                     var calculatedData: any = baseItem.getData();
-                    if (calculatedData)
+                    if (calculatedData) {
                         lightingItem = calculatedData;
+                        if (calculatedData.use !== undefined && as2NotEqual(calculatedData.use, "")) {
+                            effectiveUse = calculatedData.use;
+                        }
+                        if (calculatedData.weapontype !== undefined && as2NotEqual(calculatedData.weapontype, "")) {
+                            effectiveWeapontype = calculatedData.weapontype;
+                        }
+                    }
                     if (calculatedData && calculatedData.skill !== undefined) {
                         skillToDisplay = calculatedData.skill;
                     }
                     if (calculatedData && calculatedData.subweapon !== undefined) {
                         subweaponToDisplay = calculatedData.subweapon;
                     }
+                }
+                // 镜像 DressupInitializer.as:1458-1468：狙击步枪/反器材武器无自带战技与下挂副武器时默认挂载「潜行瞄准」。
+                if (!subweaponToDisplay && (!skillToDisplay || !skillToDisplay.skillname)
+                    && as2Equal(effectiveUse, "长枪")
+                    && (as2Equal(effectiveWeapontype, "狙击步枪") || as2Equal(effectiveWeapontype, "反器材武器"))) {
+                    skillToDisplay = {
+                        skillname: "潜行瞄准",
+                        cd: 12000,
+                        mp: 35,
+                        description: "「潜行瞄准」进入潜行瞄准状态：下一次单发狙击射击获得1.8倍战术暴击（装备消声器时强化为2.2倍并延长窗口，与满血暴击取较高倍率不连乘）；开火瞬间立即破隐。"
+                    };
                 }
                 if (baseItem && baseItem.value)
                     lightingMods = baseItem.value.mods;
