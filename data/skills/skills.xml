@@ -1401,4 +1401,102 @@
         <CD>60000</CD>
         <MP>100</MP>
     </Skill>
+    <Skill id="100">
+        <Name>进阶模组开关</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+启用后，已学习对应进阶模组解锁技能的冷兵器模组，其普通攻击将使用进阶普攻；关闭后所有冷兵器模组回到普通普攻。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗5SP解锁，上限1级。
+基础强度：功能开关，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>5</UnlockSP>
+        <UpgradeSP>5</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="101">
+        <Name>重斩进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;重斩模组&lt;/font&gt;的进阶普攻：启用后，使用重斩模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="102">
+        <Name>直剑进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;直剑模组&lt;/font&gt;的进阶普攻：启用后，使用直剑模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="103">
+        <Name>长枪进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;长枪模组&lt;/font&gt;的进阶普攻：启用后，使用长枪模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="104">
+        <Name>长柄进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;长柄模组&lt;/font&gt;的进阶普攻：启用后，使用长柄模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="105">
+        <Name>长棍进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;长棍模组&lt;/font&gt;的进阶普攻：启用后，使用长棍模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="106">
+        <Name>疾影进阶模组</Name>
+        <Type>被动</Type>
+        <Description>被动技能，&lt;font color="#00ff4c"&gt;不可装备至技能栏&lt;/font&gt;，点击可启用或停用。
+解锁&lt;font color="#ffee00"&gt;疾影模组&lt;/font&gt;的进阶普攻：启用后，使用疾影模组进行普通攻击时改为进阶连招。
+需在&lt;font color="#ffee00"&gt;武器大师&lt;/font&gt;处达到30级后学习，消耗100SP解锁，上限1级；需同时学习并启用「进阶模组开关」才会生效。
+基础强度：功能解锁，无升级收益。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>100</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
 </Skills>

@@ -683,6 +683,36 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
             "重武器月华DFA名称按武器类型归一化");
     }
 
+    /** 冷兵器进阶普攻解锁：每个模组独立解锁技能 + 全局进阶模组开关，不再依赖刀剑攻击20级。 */
+    private static function advancedBasicAttackUnlock():Void {
+        var exec:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        var modules:Array = ["重斩", "直剑", "长枪", "长柄", "长棍", "疾影"];
+        for (var i:Number = 0; i < modules.length; i++) {
+            var mod:String = modules[i];
+            check(exec.advancedBasicAttackSkill(mod) == mod + "进阶模组",
+                "模组对应独立解锁技能: " + mod);
+            var passive:Object = {进阶模组开关:{启用:true}};
+            passive[mod + "进阶模组"] = {启用:true};
+            var both:Object = {被动技能:passive};
+            check(exec.isAdvancedBasicAttackEnabled(both, mod) === true,
+                "开关与模组解锁均启用时可使用进阶普攻: " + mod);
+        }
+        check(exec.advancedBasicAttackSkill("狂野") == "" && exec.advancedBasicAttackSkill(null) == "",
+            "无进阶普攻模组不映射解锁技能");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{刀剑攻击:{启用:true, 等级:20}}}, "重斩") === false,
+            "仅有刀剑攻击20级不再解锁进阶普攻");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{进阶模组开关:{启用:true}, 重斩进阶模组:{启用:false}}}, "重斩") === false,
+            "模组解锁技能停用后回到普通平A");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{进阶模组开关:{启用:false}, 重斩进阶模组:{启用:true}}}, "重斩") === false,
+            "进阶模组开关关闭后回到普通平A");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{进阶模组开关:{启用:true}}}, "重斩") === false,
+            "未学习对应模组解锁技能时不可用进阶普攻");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{进阶模组开关:{启用:true}, 直剑进阶模组:{启用:true}}}, "重斩") === false,
+            "其他模组解锁技能不串用");
+        check(exec.isAdvancedBasicAttackEnabled(null, "重斩") === false && exec.isAdvancedBasicAttackEnabled({}, "重斩") === false,
+            "空单位安全返回未解锁");
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -701,6 +731,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         airStrikeExtraTargetDecay();
         swordQiSpread();
         basicAttackFacingGuard();
+        advancedBasicAttackUnlock();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }
