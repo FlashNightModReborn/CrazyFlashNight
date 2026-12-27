@@ -474,9 +474,9 @@
     对了，上述内容抄自csol官网。</description>
     <data>
       <level>28</level>
-      <weight>8</weight>
+      <weight>5.8</weight>
       <dressup>枪-长枪-芬兰之星</dressup>
-      <capacity>9</capacity>
+      <capacity>10</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>1</split>
       <diffusion>1</diffusion>
@@ -489,7 +489,7 @@
       <bullethit>火花</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>60</bulletsize>
-      <power>2127</power>
+      <power>2100</power>
       <impact>3</impact>
       <accuracy>20</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -511,7 +511,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:ea164f9c</inputDigest>
+          <inputDigest>fnv1a32:88acb653</inputDigest>
           <auditRef>weapon:芬兰之星:data</auditRef>
         </data>
       </profiles>
@@ -529,13 +529,13 @@
     它不但适合北极寒冷地域使用，在-40℃条件下仍可靠地工作，在炎热潮湿气候条件下的性能也相当优良。</description>
     <data>
       <level>35</level>
-      <weight>8</weight>
+      <weight>7</weight>
       <dressup>枪-长枪-AWM狙击步枪</dressup>
-      <capacity>9</capacity>
+      <capacity>5</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>1</split>
       <diffusion>1</diffusion>
-      <interval>1000</interval>
+      <interval>1100</interval>
       <singleshoot>true</singleshoot>
       <velocity>50</velocity>
       <bullet>穿刺子弹</bullet>
@@ -544,7 +544,7 @@
       <bullethit>火花</bullethit>
       <clipname>狙击步枪通用弹药</clipname>
       <bulletsize>65</bulletsize>
-      <power>3752</power>
+      <power>4400</power>
       <impact>2</impact>
       <accuracy>30</accuracy>
       <criticalhit>满血暴击</criticalhit>
@@ -566,7 +566,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:f7d47372</inputDigest>
+          <inputDigest>fnv1a32:31512b5b</inputDigest>
           <auditRef>weapon:AWM狙击步枪:data</auditRef>
         </data>
       </profiles>
@@ -583,9 +583,9 @@
     此枪械主要是为了参与SWE军方对新型狙击步枪需求的竞争，被列为北极作战系列是因为即便在严寒气候下AWP仍有稳定的效能。</description>
     <data>
       <level>35</level>
-      <weight>5</weight>
+      <weight>6.5</weight>
       <dressup>枪-长枪-AWP</dressup>
-      <capacity>9</capacity>
+      <capacity>10</capacity>
       <overload><chamber>1</chamber><ghost>0</ghost></overload>
       <split>1</split>
       <diffusion>1</diffusion>
@@ -620,7 +620,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:3a893399</inputDigest>
+          <inputDigest>fnv1a32:2ca9848e</inputDigest>
           <auditRef>weapon:AWP:data</auditRef>
         </data>
       </profiles>
