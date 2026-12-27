@@ -69,6 +69,7 @@ var EquipmentTuningLoadoutLifecycle = (function() {
                         self._setModIntentPhase('committed_syncing');
                         self._loadoutBarrier = {
                             kind:'known',
+                            modMessage:Model.modSuccessMessage(operation, response.removedMods),
                             callId:String(response.callId || ''),
                             changed:response.noOp !== true,
                             operation:operation,
@@ -280,7 +281,8 @@ var EquipmentTuningLoadoutLifecycle = (function() {
                     self._targetItem = null;
                     self._setConversionProjection(true);
                 }
-                self._toast(barrier.changed ? '当前装备调制已提交。' : '当前装备无需变化。', barrier.changed ? 'success' : 'info');
+                self._toast(barrier.changed ? barrier.modMessage || '当前装备调制已提交。'
+                    : '当前装备无需变化。', barrier.changed ? 'success' : 'info');
                 self._emit();
                 self.render();
             }, barrier.inventorySnapshots)) {

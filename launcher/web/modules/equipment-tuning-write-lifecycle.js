@@ -10,7 +10,6 @@ var EquipmentTuningWriteLifecycle = (function() {
         }
         var refKey = Model.refKey;
         var normalizeTuningSource = Model.normalizeTuningSource;
-        var quickCommitEligible = Model.quickCommitEligible;
         var nextEnhancementLevel = Model.nextEnhancementLevel;
         var enhancementAvailableMax = Model.enhancementAvailableMax;
 
@@ -21,10 +20,10 @@ var EquipmentTuningWriteLifecycle = (function() {
             intentKey
         ) {
             if (operation !== 'install_mod' && operation !== 'replace_mod'
-                    && operation !== 'detach_mod') return null;
+                    && operation !== 'detach_mod' && operation !== 'detach_all_mods') return null;
             return {
                 viewSessionId:this._viewSessionId,
-                sourceFence:refKey(this._source),
+                sourceFence:Model.diagnosticAuthoritySourceKey(this._source),
                 intentKey:intentKey,
                 operation:operation,
                 candidateKey:String(payload.candidateKey || ''),
@@ -44,7 +43,8 @@ var EquipmentTuningWriteLifecycle = (function() {
         TuningView.prototype._modIntentStatus = function(phase) {
             var intent = this._modIntent;
             if (!intent) return '';
-            var action = intent.operation === 'detach_mod'
+            var action = intent.operation === 'detach_all_mods' ? '卸下全部配件'
+                : intent.operation === 'detach_mod'
                 ? '卸下「' + (intent.candidateName || '当前配件') + '」'
                 : intent.operation === 'replace_mod'
                     ? '用「' + (intent.candidateName || '新配件') + '」替换「'
@@ -89,41 +89,34 @@ var EquipmentTuningWriteLifecycle = (function() {
 
         TuningView.prototype._tryQuickCommit = function(intentKey) {
             var intent = this._quickCommitIntent;
-            if (!intent || intent.intentKey !== intentKey
-                    || (!intent.direct && this._modConfirmationMode !== 'fast')
-                    || !this._preview
-                    || this._previewIntentKey !== intentKey) return false;
-            if (this._preview.noOp || !this._preview.tuningToken || this._busy
-                    || this._readPending || this._needsReconcile) {
-                this._quickCommitIntent = null;
-                this._setModIntentPhase('preview_ready');
+            this._quickCommitIntent = null;
+            if (!intent || intent !== this._modIntent || intent.intentKey !== intentKey
+                    || !this._preview || this._previewIntentKey !== intentKey
+                    || intent.viewSessionId !== this._viewSessionId
+                    || intent.sourceFence !== Model.diagnosticAuthoritySourceKey(this._source)
+                    || !Model.matchesModPlan(this._preview, intent, this._snapshot)) {
+                this._preview = this._previewDiagnostic = this._modIntent = null;
+                this._previewFocusIntent = null;
+                this._status = '配件预览与当前装备不一致，请重新选择装备。';
+                this._toast(this._status, 'warning');
                 return false;
             }
-            var eligible = quickCommitEligible(this._preview, intent);
-            this._quickCommitIntent = null;
-            if (!eligible) {
-                this._setModIntentPhase('preview_ready');
-                var removed = this._preview.removedMods instanceof Array
-                    ? this._preview.removedMods.length : 0;
-                var expectedRemoved =
-                    intent.operation === 'install_mod' ? 0 : 1;
-                var collateral = Math.max(0, removed - expectedRemoved);
-                var impact = collateral > 0
-                    ? '将额外卸下 ' + collateral + ' 个依赖插件'
-                    : '检测到额外联动';
-                this._status = impact + '，已停在预览';
-                this._toast(impact + '；请确认后再提交。', 'warning');
-                this._emit();
-                this.render({previewOnly:true, focusNext:true});
-                return true;
+            if (this._preview.noOp || !this._preview.tuningToken || this._busy
+                    || this._readPending || this._needsReconcile) return false;
+            if (Model.removalNeedsReview(this._snapshot, this._preview.removedMods)) {
+                this._status = EquipmentTuningConfirmation.REVIEW;
+                this._toast(this._status, 'warning');
+                return false;
             }
+            intent.direct = true;
             this._setModIntentPhase('write_pending');
             this._status = this._modIntentStatus('write_pending');
+            this._previewFocusIntent = null;
             if (this.commit()) return true;
-            this._setModIntentPhase('preview_ready');
-            this._emit();
-            this.render({previewOnly:true, focusNext:true});
-            return true;
+            // A refused write must not leave an old token armed in the footer.
+            this._preview = this._previewDiagnostic = this._modIntent = null;
+            this._status = '本次操作未能提交，请稍后重试。';
+            return false;
         };
 
         TuningView.prototype._afterInventoryRefresh = function(

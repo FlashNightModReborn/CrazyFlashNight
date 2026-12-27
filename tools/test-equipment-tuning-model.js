@@ -163,21 +163,38 @@ equal(Model.errorMessage('material_quantity_quarantined'),
     '材料数量超出可表示范围，已在存档中隔离保留原值；请备份存档并联系维护者修复。',
     'quarantined quantity has a specific player-facing message instead of a retry hint');
 
-equal(Model.quickCommitEligible({
-    materials:[{itemName:'导轨',delta:-1}],removedMods:[]
-}, {operation:'install_mod',candidateName:'导轨'}), true, 'simple install can fast commit');
-equal(Model.quickCommitEligible({
-    materials:[{itemName:'新导轨',delta:-1},{itemName:'旧导轨',delta:1}],removedMods:['旧导轨']
-}, {operation:'replace_mod',candidateName:'新导轨',replaceCandidateName:'旧导轨'}), true,
-    'one-for-one replacement can fast commit');
-equal(Model.quickCommitEligible({
-    materials:[{itemName:'新导轨',delta:-1},{itemName:'旧导轨',delta:1},{itemName:'副件',delta:1}],
-    removedMods:['旧导轨','副件']
-}, {operation:'replace_mod',candidateName:'新导轨',replaceCandidateName:'旧导轨'}), false,
-    'collateral replacement cannot fast commit');
-equal(Model.quickCommitEligible({
-    materials:[{itemName:'旧导轨',delta:1}],removedMods:['旧导轨']
-}, {operation:'detach_mod',candidateName:'旧导轨'}), true, 'single detach can fast commit');
+const baseSource = {sourceKind:'inventory',containerId:'背包',slot:3,expectedLease:'lease.3'};
+function modPlan(op, old, removed, next, added, chosen) {
+    const subject = mods => ({source:{source:baseSource,equipment:{name:'刀',lastUpdate:7,mods}}});
+    const intent = {operation:op,sourceFence:Model.diagnosticAuthoritySourceKey(baseSource),
+        candidateName:added||chosen,replaceCandidateName:chosen};
+    const materials = removed.map(itemName => ({itemName,delta:1}));
+    if (added) materials.push({itemName:added,delta:-1});
+    const before = subject(old), after = subject(next);
+    return [{operation:op,before,after,removedMods:removed,materials},intent,before.source];
+}
+const chain = ['导轨','副件','握把'];
+equal(Model.matchesModPlan(...modPlan('install_mod',[],[],['导轨'],'导轨')),true,'install consumes one');
+equal(Model.matchesModPlan(...modPlan('replace_mod',chain,['导轨','副件'],['握把','新导轨'],'新导轨','导轨')),true,'replacement returns direct dependents');
+equal(Model.matchesModPlan(...modPlan('detach_mod',chain,chain,[],null,'导轨')),true,'cascade returns the full set');
+equal(Model.matchesModPlan(...modPlan('detach_mod',chain,['副件'],['导轨','握把'],null,'导轨')),false,'cannot substitute another detach target');
+equal(Model.matchesModPlan(...modPlan('detach_all_mods',chain,['导轨'],['副件','握把'])),false,'partial detach all rejected');
+equal(Model.matchesModPlan(...modPlan('detach_all_mods',chain,chain,['副件'])),false,'nonempty final state rejected');
+equal(Model.matchesModPlan(...modPlan('detach_all_mods',[],[],[])),false,'empty detach all rejected');
+const batch = modPlan('detach_all_mods',chain,chain,[]);
+equal(Model.matchesModPlan(...batch),true,'full refund in one operation');
+batch[0].materials[1].delta=2;
+equal(Model.matchesModPlan(...batch),false,'excess refund rejected');
+batch[0].materials[1].delta=1;
+batch[1].sourceFence='inventory:背包:3:other';
+equal(Model.matchesModPlan(...batch),false,'stale inventory lease rejected');
+const loadout = {sourceKind:'loadout',slotKey:'手枪',sessionGeneration:2,expectedLoadoutRevision:3};
+batch[0].before.source.source=loadout;
+batch[0].after.source.source=loadout;
+batch[1].sourceFence=Model.diagnosticAuthoritySourceKey(loadout);
+equal(Model.matchesModPlan(...batch),true,'loadout batch authorized at exact revision');
+batch[0].after.source.source={...loadout,expectedLoadoutRevision:4};
+equal(Model.matchesModPlan(...batch),false,'stale loadout revision rejected');
 
 const snapshot = {
     equipment:{level:6,hardMaxLevel:13},

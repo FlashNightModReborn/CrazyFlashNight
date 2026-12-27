@@ -66,7 +66,6 @@ body[data-character-stats-fixture] .character-build-stats-profile::before {
 <script>
 (function() {
     'use strict';
-    try { localStorage.removeItem('cf7.equipmentTuning.modConfirmationMode'); } catch (_) {}
     var handlers = {};
     var dressup = CharacterBuildDressupFixture;
     var absentIconName = window.__characterBuildAbsentIcon = '__qa_icon_absent_from_manifest__';
@@ -4959,10 +4958,10 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
         document.querySelector('[data-header-action="help"]').click();
         var confirmationHelpModal = document.querySelector(
             '.workbench-modal[data-modal-kind="equipment-tuning-help"]');
-        check('Character HelpAction explains direct single-mod and R2+ boundary without changing capability',
+        check('Character HelpAction explains immediate mod changes without changing capability',
             confirmationHelpModal
             && confirmationHelpModal.textContent
-                .indexOf('批量、连锁与卸下全部始终需要确认') >= 0
+                .indexOf('卸下全部直接生效') >= 0
             && confirmationHelpModal.textContent
                 .indexOf('不会改变当前状态') >= 0
             && preparationTrigger.getAttribute('aria-expanded') === 'false'

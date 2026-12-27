@@ -45,8 +45,7 @@ var EquipmentTuningView = (function() {
 
     function TuningView(options) {
         var self = this;
-        if (!Confirmation || !Confirmation.shared || !Components
-                || !Components.ChoiceGroup || !Components.CommitBar
+        if (!Confirmation || !Confirmation.helpSpec || !Components || !Components.CommitBar
                 || !Interaction || !Interaction.interactionLockProjection) {
             throw new Error('EquipmentTuningView requires confirmation, interaction, and workbench component ports.');
         }
@@ -113,13 +112,6 @@ var EquipmentTuningView = (function() {
         this._replaceCandidateName = '';
         this._infoPanelOpen = false;
         this._infoSubject = null;
-        this._confirmationPort = options.confirmationPort || Confirmation.shared;
-        this._modConfirmationMode = this._confirmationPort.read();
-        this._confirmationControl = null;
-        this._confirmationChoice = null;
-        this._confirmationBoundary = null;
-        this._confirmationReason = null;
-        this._confirmationUnsubscribe = null;
         this._commitBar = null;
         this._previewFocusIntent = null;
         this._detailScrollAnchor = null;
@@ -148,9 +140,6 @@ var EquipmentTuningView = (function() {
             timeoutMs:options.timeoutMs,
             sessionNonce:options.sessionNonce,
             diagnostic:function(event) { self._recordDiagnostic(event); }
-        });
-        this._confirmationUnsubscribe = this._confirmationPort.subscribe(function(mode) {
-            self._applyModConfirmationMode(mode);
         });
     }
 
@@ -312,13 +301,6 @@ var EquipmentTuningView = (function() {
         this._customization = null;
         this._mux.destroy();
         if (this._modNavigator) { this._modNavigator.destroy(); this._modNavigator = null; }
-        if (this._confirmationUnsubscribe) this._confirmationUnsubscribe();
-        this._confirmationUnsubscribe = null;
-        if (this._confirmationChoice) this._confirmationChoice.destroy();
-        this._confirmationChoice = null;
-        this._confirmationControl = null;
-        this._confirmationBoundary = null;
-        this._confirmationReason = null;
         if (this._commitBar) this._commitBar.destroy();
         this._commitBar = null;
         this._previewFocusIntent = null;
@@ -634,14 +616,6 @@ var EquipmentTuningView = (function() {
             return false;
         }
         var self = this;
-        var directQuick = extra.directQuickCommit === true;
-        var quickCommit = (directQuick || extra.quickCommit === true && this._modConfirmationMode === 'fast')
-            && (operation === 'install_mod' || operation === 'replace_mod' || operation === 'detach_mod');
-        this._quickCommitIntent = quickCommit ? {
-            intentKey:intentKey, operation:operation, direct:directQuick,
-            candidateName:String(extra.candidateName || ''),
-            replaceCandidateName:String(extra.replaceCandidateName || '')
-        } : null;
         this._previewPendingOperation = operation;
         var requestGeneration = ++this._previewRequestGeneration;
         this._previewPendingGeneration = requestGeneration;
@@ -651,6 +625,9 @@ var EquipmentTuningView = (function() {
             extra,
             intentKey
         );
+        if (this._modIntent && extra.directQuickCommit === true && extra.origin === 'user_selection') {
+            this._quickCommitIntent = this._modIntent;
+        }
         this._status = this._modIntent
             ? this._modIntentStatus('preview_pending')
             : '正在核算调制结果';
@@ -702,6 +679,7 @@ var EquipmentTuningView = (function() {
                 self._modIntent = null;
                 self._status = errorMessage(response && response.error, response);
             }
+            if (!self._preview) self._quickCommitIntent = null;
             var quickIntentReady = !!self._preview
                 && self._quickCommitIntent
                 && self._quickCommitIntent.intentKey === intentKey;
@@ -760,7 +738,7 @@ var EquipmentTuningView = (function() {
         var self = this;
         var committedOperation = String(this._preview.operation || '');
         var preview = this._previewDiagnostic;
-        var manual = origin === 'user_confirmation' && this._modConfirmationMode === 'safe'
+        var manual = origin === 'user_confirmation'
             && preview && preview.plan && preview.plan.origin === 'user_selection';
         this._busy = true;
         this._status = this._modIntent
@@ -806,7 +784,9 @@ var EquipmentTuningView = (function() {
                         committedSnapshot
                     );
                 })) return;
-                self._toast(noOp ? '两件装备强化度相同，无需交换。' : '装备调制已提交。', noOp ? 'info' : 'success');
+                self._toast(noOp ? '两件装备强化度相同，无需交换。'
+                    : Model.modSuccessMessage(committedOperation, response.removedMods)
+                        || '装备调制已提交。', noOp ? 'info' : 'success');
                 return;
             }
             self._preview = null;
@@ -868,35 +848,13 @@ var EquipmentTuningView = (function() {
         return !!callId;
     };
 
-    TuningView.prototype._applyModConfirmationMode = function(mode) {
-        mode = mode === 'fast' ? 'fast' : 'safe';
-        if (this._modConfirmationMode === mode) return true;
-        this._modConfirmationMode = mode;
-        this._quickCommitIntent = null;
-        this._emit();
-        this.render();
-        return true;
-    };
-
-    TuningView.prototype.setModConfirmationMode = function(mode) {
-        if (!this._allowInteraction('confirmation')) return false;
-        return this._confirmationPort.set(mode) === (mode === 'fast' ? 'fast' : 'safe');
-    };
-
-    TuningView.prototype.getConfirmationState = function() {
-        return Confirmation.project(this._modConfirmationMode, {
-            interaction:this.getInteractionProjection()
-        });
-    };
-
     TuningView.prototype.openHelp = function(openModal) {
         if (!this._root) return false;
         if (typeof openModal === 'function') return !!openModal(Confirmation.helpSpec());
         this._infoSubject = {
             key:'confirmation-help',
-            title:'逐次确认与单件快捷',
-            detail:'逐次确认会停在预览等待提交；单件快捷只自动提交安全的单件配件操作。'
-                + Confirmation.BOUNDARY_TEXT + '。打开或收起说明不会改变可执行能力。'
+            title:'配件操作',
+            detail:Confirmation.MOD_HELP + '出现无法装回的风险提示时，请在下方确认。'
         };
         return this._openInfoPanel();
     };
@@ -915,7 +873,10 @@ var EquipmentTuningView = (function() {
         var wasConvert = this._operation === 'convert';
         var operationChanged = this._operation !== operation;
         this._operation = operation;
-        if (operationChanged) this._infoSubject = null;
+        if (operationChanged) {
+            this._infoSubject = null;
+            if (this._snapshot && !this._needsReconcile) this._status = '';
+        }
         this._preview = null;
         this._previewIntentKey = '';
         this._quickCommitIntent = null;
@@ -931,7 +892,8 @@ var EquipmentTuningView = (function() {
     };
 
     TuningView.prototype._resetReplacementAfterCommit = function(operation) {
-        if (operation !== 'replace_mod' && operation !== 'detach_mod') return false;
+        if (operation !== 'replace_mod' && operation !== 'detach_mod'
+                && operation !== 'detach_all_mods') return false;
         this._replaceCandidateKey = '';
         this._replaceCandidateName = '';
         this._operation = 'install_mod';
@@ -1080,7 +1042,7 @@ var EquipmentTuningView = (function() {
             replaceCandidateKey:this._replaceCandidateKey, replaceCandidateName:this._replaceCandidateName,
             infoPanelOpen:this._infoPanelOpen,
             infoSubjectKey:this._infoSubject ? String(this._infoSubject.key || '') : '',
-            modConfirmationMode:this._modConfirmationMode, quickCommitPending:!!this._quickCommitIntent,
+            quickCommitPending:!!this._quickCommitIntent,
             modIntent:this._modIntent ? {
                 intentKey:this._modIntent.intentKey,
                 operation:this._modIntent.operation,
@@ -1088,7 +1050,6 @@ var EquipmentTuningView = (function() {
                 replaceCandidateKey:this._modIntent.replaceCandidateKey,
                 phase:this._modIntent.phase
             } : null,
-            confirmationChoice:this.getConfirmationState(),
             interaction:this.getInteractionProjection(),
             sourceKind:this._source && this._source.sourceKind || '',
             loadoutBarrier:this._loadoutBarrier ? {

@@ -796,7 +796,9 @@ renderer adapter、`executeLegacy` 与 Host 的 `legacy_equipment_tuning/migrati
 必须把整份容量投影视为畸形。强化度只把本地最终目标交给 AS2 preview/token，动态上限与永久 `hardMaxLevel=13` 分开，封顶态不得构造 `+14`；交换候选由 inventory coordinator 按 source 精确 `majorType+use` 做独立只读
 projection，不改写左栏窗口/筛选/面包屑，AS2 继续保留 no-op 与 lease 二次防线。候选 tooltip 只接受 `introHTML/descHTML/itemType/itemUse/text` 分段，旧合并 `html` 兼容字段已删除，也不得与浏览器原生 `title` 竞争。
 
-配件目录复用“档级 / 用途 / 定位 / 状态”树；`replace_mod` 在一次 preview/commit 中原子返还旧件、扣新件并写最终配置，安全/快速偏好只能影响是否在严格无连带单件操作后自动提交，不能增加 wire 或绕过 `beginExternalWrite`。commit 的
+配件目录使用“持有 / 档级 / 用途 / 定位 / 状态”树。Web 不再读取配件确认偏好。玩家点击或拖放触发的安装、替换、卸下、连带拆卸与卸下全部，在当前会话、来源、插件列表和材料增减与预览相符时自动提交一次。
+普通预览不触发写入。遇到缺失分类、休眠或停用等风险提示时保留手动确认。当前协议不保证历史配件可重新安装。强化、交换与进阶仍需手动提交。
+`replace_mod` 在一次 preview/commit 中原子返还旧件、扣新件并写最终配置。全部卸下成功后和单拆、替换一样清除旧替换目标。Web 不能增加 wire 或绕过 `beginExternalWrite`。commit 的
 busy/write capability 必须覆盖 inventory refresh 整段；刷新 settle 前不得换装备或发新 snapshot。紧凑候选保持 `48px` 格、`40px` 图标、`4px` 间距，1024×576 下 25 项无需滚屏；决策区信息量固定，reduced-motion
 使用静态首帧。当前 Character Build 还能从已穿戴或候选装备进入同一 tuning writer，并由 loadout external-write/reconcile 门收束。自动门以 [testing-guide.md](testing-guide.md) 的当前 runner 为准，
 不在本文冻结早期 per-viewport case 数。数量字段（snapshot `materials[].count`、候选 `owned`、preview/commit `materials[]` 的 `before/delta/after`、`materialShortage` 的
@@ -889,7 +891,7 @@ attach 或跳回旧 Flash 仓库 MovieClip；真实仓库不得重新暴露给�
 战宠与佣兵迁移暴露过两类典型断链：Web cmd 没进 `HandlePanelMessage` 导致静默丢弃；AS2 委托其他 service 后回包 task 名不匹配导致 tooltip / 写操作永远收不到响应。新增 panel 时优先防这两类问题。
 
 Equipment Tuning 的 inventory 交换 preview 目标必须是 exact `{sourceKind:"inventory",containerId:"背包",slot,expectedLease}` 四键对象；缺键、多键、错误容器或 stale lease 一律 fail
-closed。单件快捷的即时反馈只允许先行投影 `aria-busy` 与 `preview_pending → write_pending → committed_syncing | uncertain` 阶段，不得乐观改写背包数量、snapshot、lease、token 或权威插件槽，也不得排队/重放
+closed。配件操作的即时反馈只允许先行投影 `aria-busy` 与 `preview_pending → write_pending → committed_syncing | uncertain` 阶段，不得乐观改写背包数量、snapshot、lease、token 或权威插件槽，也不得排队/重放
 mutation。commit 成功后先采用 Host 已验证的 `response.snapshot`，但 inventory external-write lock 必须持续到 fresh inventory refresh 完成；refresh source ref 与已提交 tuning
 snapshot 精确一致时直接收敛并省略冗余的第二次 tuning snapshot，否则进入 fresh read/retry/reconcile。该路径由 feature-local write-lifecycle 叶子封装，不扩成跨领域 optimistic store。
 

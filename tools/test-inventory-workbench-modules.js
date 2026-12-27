@@ -593,19 +593,9 @@ test('rejected storage commit resets history to the controller-reported view', (
     assert.strictEqual(navigation.returnPlan('escape'), null);
 });
 
-test('confirmation preference defaults safely and normalizes writes', () => {
-    const values = {};
-    const preference = new Config.ConfirmationPreference({
-        getItem:key => values[key],
-        setItem:(key, value) => { values[key] = value; }
-    });
-    assert.strictEqual(preference.read(), 'safe');
-    assert.strictEqual(preference.write('fast'), 'fast');
-    assert.strictEqual(preference.read(), 'fast');
-    assert.strictEqual(preference.write('unsafe'), 'safe');
-    const blocked = new Config.ConfirmationPreference({getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }});
-    assert.strictEqual(blocked.read(), 'safe');
-    assert.strictEqual(blocked.write('fast'), 'fast');
+test('the workbench has no legacy mod confirmation mode', () => {
+    assert.strictEqual(Config.ConfirmationPreference, undefined);
+    assert.strictEqual(Config.MOD_CONFIRMATION_STORAGE_KEY, undefined);
 });
 
 class FakeNode {
@@ -1163,7 +1153,7 @@ test('facade owns registration and delegates to the bounded storage controller',
     assert(source.includes('InventoryWorkbenchQuickTransfer.QuickTransferController'));
     assert(source.includes('InventoryWorkbenchOwnedView.createView'));
     assert(source.includes('new InventoryTuningScope.Transition'));
-    assert(source.includes('EquipmentTuningConfirmation.shared.read()'));
+    assert(!source.includes('EquipmentTuningConfirmation.shared.read()'));
     assert(!source.includes('new InventoryWorkbenchConfig.ConfirmationPreference'));
     assert(source.includes('function ensureTuningFeature()'));
     assert(source.includes('bindSourceTooltip:bindTuningSourceTooltip'));

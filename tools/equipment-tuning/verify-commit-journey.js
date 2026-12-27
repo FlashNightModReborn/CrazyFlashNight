@@ -1926,7 +1926,7 @@ async function runJourney(args) {
     process.stderr.write(JSON.stringify({
       state: "waiting_for_computer_use_safe_commit",
       gate: GATE,
-      instruction: "保持逐次确认：点一个可用候选，等待权威预览，再单独点击提交",
+      instruction: "点一个可用的进阶候选，等待预览，再单独点击确认进阶。请避开直接提交的配件操作。",
       panelInstanceId: anchor.panelInstanceId,
       viewSessionId: anchor.viewSessionId,
       cloneSlot: SLOT,

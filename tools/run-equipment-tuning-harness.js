@@ -69,7 +69,7 @@ function audit(){
       ||loadoutLifecycle.includes('self._snapshot = response.snapshot')
       ||!hasAll(tuningHarness,['mod.N remap invalidates the cached body and binds the new inventory lease identity','tier.0 remap refetches the next progression material instead of reusing the prior tier body','unchanged candidate identity refetches stats after an equipment revision change','loadout tooltip authority follows expectedLoadoutRevision and refetches after rebind','late old-epoch tooltip response cannot write the new cache or overwrite the current overlay','reopening Equipment Tuning starts an empty tooltip authority session','loadout detach clears stale replacement state and immediately restores install intent']))
       throw new Error('Equipment Tuning tooltip authority epoch or remap regression gate missing');
-  if(!hasAll(model,['function quickCommitEligible','enhance|convert|install_tier|install_mod|replace_mod|detach_mod|detach_all_mods'])
+  if(!hasAll(model,['function matchesModPlan','function removalNeedsReview','enhance|convert|install_tier|install_mod|replace_mod|detach_mod|detach_all_mods'])
       ||!hasAll(view,['expectedTuningToken',"requestPreview('convert'","if (operation === 'replace_mod')"])
       ||!hasAll(render,["replacementMode ? 'replace_mod' : 'install_mod'","requestPreview('detach_all_mods'","_mux.request('tooltip'"]))throw new Error('seven-operation preview/token/tooltip flow missing');
   if(render.includes('item.displayName || item.name')
@@ -112,10 +112,10 @@ function audit(){
       ||!openInventory.includes('else maybeSelectFirstTunable();')
       ||!hasAll(close,['_tuningView.canClose()','_tuningView.detachSession']))throw new Error('workbench view/rebind/direct-open/detach gate contract missing');
 
-  if(!hasAll(config,['function resolveProfile','function resolveLaunchContext','function ConfirmationPreference'])
+  if(!hasAll(config,['function resolveProfile','function resolveLaunchContext','function WorkbenchViewStack'])
       ||!hasAll(ownedView,['function createView','function createToolbar','new Components.OwnedInventoryPane'])
       ||!hasAll(quickTransfer,['function QuickTransferController','QuickTransferController.prototype.acceptClick','QuickTransferController.prototype.isBusy'])
-      ||!hasAll(workbench,['EquipmentTuningConfirmation.shared.read()','InventoryWorkbenchOwnedView.createView','InventoryWorkbenchOwnedView.createToolbar','new InventoryWorkbenchQuickTransfer.QuickTransferController','_quickTransfer.acceptClick']))throw new Error('inventory workbench split-module composition missing');
+      ||!hasAll(workbench,['InventoryWorkbenchOwnedView.createView','InventoryWorkbenchOwnedView.createToolbar','new InventoryWorkbenchQuickTransfer.QuickTransferController','_quickTransfer.acceptClick']))throw new Error('inventory workbench split-module composition missing');
   if(!inventoryRuntime.includes('readProjection')||!hasAll(workbench,['_coordinator.readProjection','loadTuningConversionCandidates','loadConversionCandidates:loadTuningConversionCandidates'])
       ||!view.includes('selectConversionTarget')||!render.includes('equipment-tuning-conversion-candidates'))throw new Error('isolated right-pane conversion projection missing');
   if(!hasAll(model,['function modOwnership','function defaultModFilterPath',"return ['ownership', 'owned']","{id:'ownership', label:'持有'"])
@@ -153,20 +153,16 @@ function audit(){
       ||!interaction.includes('function interactionLockProjection')
       ||!sourceMarker.includes('function projectInventory'))
       throw new Error('tuning leaf composition or explicit browser load-order diagnosis missing');
-  if(!hasAll(confirmation,['function ConfirmationPort','function disabledReason',
-        '逐次确认','单件快捷','批量、连锁与卸下全部始终需要确认'])
-      ||!hasAll(render,['new Components.ChoiceGroup','data-confirmation-mode',
-        'equipment-tuning-confirmation-reason'])
-      ||!hasAll(view,['Confirmation.project','this._confirmationPort.subscribe',
-         'TuningView.prototype.openHelp','var quickIntentReady',
-         'quickIntentReady && self._tryQuickCommit(intentKey)'])
-      ||!hasAll(writeLifecycle,[
-         "intent.operation === 'install_mod' ? 0 : 1",
+  if(!hasAll(confirmation,['function helpSpec','卸下全部直接生效','可能无法装回'])
+      ||!hasAll(render,["intent.operation === 'detach_all_mods'","directQuickCommit:true"])
+      ||!hasAll(view,['TuningView.prototype.openHelp','var quickIntentReady',
+         'quickIntentReady && self._tryQuickCommit(intentKey)',"extra.origin === 'user_selection'"])
+      ||!hasAll(writeLifecycle,['Model.matchesModPlan','Model.removalNeedsReview',
          "this._setModIntentPhase('write_pending')"])
-      ||render.includes('equipment-tuning-detach-selected')
-      ||header.includes('confirmationRoot')
-      ||workbench.includes('new InventoryWorkbenchConfig.ConfirmationPreference'))
-      throw new Error('shared confirmation preference, ChoiceGroup, or help projection missing');
+      ||!hasAll(tuningHarness,['detach all commits exactly once','known collateral detach commits once'])
+      ||render.includes('equipment-tuning-detach-selected') || header.includes('confirmationRoot')
+      ||(inventorySource+tuningSource).includes('modConfirmationMode'))
+      throw new Error('mod direct-commit, risk review or retired preference regression');
   if(!hasAll(render,['function focusRestoreVisible','this._renderFocusDeferred','root.addEventListener(\'pointerdown\''])
       ||!hasAll(tuningHarness,
         ['blank pointer intent cancels deferred focus','mod preview acknowledges the clicked intent in-frame',

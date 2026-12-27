@@ -104,24 +104,73 @@
         return normalized ? {source:normalized} : null;
     }
 
-    function quickCommitEligible(preview, intent) {
-        var materials = preview && preview.materials instanceof Array ? preview.materials : [];
-        var removed = preview && preview.removedMods instanceof Array ? preview.removedMods : [];
-        if (intent.operation === 'install_mod') {
-            return removed.length === 0 && materials.length === 1
-                && materialDeltaEquals(materials[0], intent.candidateName, -1);
+    // Only the current, exact UI selection may consume this Host-validated preview.
+    // A changed source, unexpected removal or incorrect refund invalidates the action.
+    function matchesModPlan(preview, intent, snapshot) {
+        var before = preview && preview.before && preview.before.source;
+        var after = preview && preview.after && preview.after.source;
+        var equipment = snapshot && snapshot.equipment;
+        if (!intent || !equipment || !before || !after || !before.equipment || !after.equipment
+                || !intent.sourceFence || preview.operation !== intent.operation
+                || diagnosticAuthoritySourceKey(snapshot.source) !== intent.sourceFence
+                || diagnosticAuthoritySourceKey(before.source) !== intent.sourceFence
+                || diagnosticAuthoritySourceKey(after.source) !== intent.sourceFence
+                || before.equipment.name !== equipment.name || after.equipment.name !== equipment.name
+                || before.equipment.lastUpdate !== equipment.lastUpdate) return false;
+        var mods = equipment.mods, removed = preview.removedMods, rows = preview.materials;
+        var op = intent.operation;
+        var adding = op === 'install_mod' || op === 'replace_mod';
+        var target = op === 'replace_mod' ? intent.replaceCandidateName : intent.candidateName;
+        if (!Array.isArray(mods) || !Array.isArray(removed) || !Array.isArray(rows)
+                || !sameMods(mods, before.equipment.mods)
+                || rows.length !== removed.length + (adding ? 1 : 0)) return false;
+        if (op === 'detach_all_mods') {
+            if (!mods.length || !sameMods(mods, removed)) return false;
+        } else if (op === 'detach_mod' || op === 'replace_mod') {
+            if (!target || removed.indexOf(target) < 0) return false;
+        } else if (op !== 'install_mod' || removed.length) return false;
+
+        var remaining = mods.slice();
+        for (var i = 0; i < removed.length; i++) {
+            var index = remaining.indexOf(removed[i]);
+            if (index < 0 || !hasMaterialDelta(rows, removed[i], 1)) return false;
+            remaining.splice(index, 1);
         }
-        if (intent.operation === 'replace_mod') {
-            return removed.length === 1 && removed[0] === intent.replaceCandidateName
-                && materials.length === 2
-                && hasMaterialDelta(materials, intent.candidateName, -1)
-                && hasMaterialDelta(materials, intent.replaceCandidateName, 1);
+        if (adding) {
+            if (!intent.candidateName || mods.indexOf(intent.candidateName) >= 0
+                    || !hasMaterialDelta(rows, intent.candidateName, -1)) return false;
+            remaining.push(intent.candidateName);
         }
-        if (intent.operation === 'detach_mod') {
-            return removed.length === 1 && removed[0] === intent.candidateName
-                && materials.length === 1 && materialDeltaEquals(materials[0], intent.candidateName, 1);
+        return sameMods(remaining, after.equipment.mods);
+    }
+
+    function sameMods(expected, actual) {
+        return Array.isArray(actual) && expected.length === actual.length
+            && expected.every(function(name, index) { return name === actual[index]; });
+    }
+
+    // The wire has no guaranteed re-install flag. Protect unclassified items and
+    // explicit warnings, without treating every installed (unavailable) mod as unsafe.
+    function removalNeedsReview(snapshot, removed) {
+        var candidates = snapshot.modCandidates || [];
+        return removed.some(function(name) {
+            return !candidates.some(function(row) {
+                return row.installed === true && row.itemName === name
+                    && row.grade && row.grade !== 'unknown' && row.scope && row.scope !== 'unknown'
+                    && !/休眠|停用|无法装回/.test(row.reason || '');
+            });
+        });
+    }
+
+    function modSuccessMessage(operation, removed) {
+        var count = Array.isArray(removed) ? removed.length : 0;
+        if (operation === 'detach_all_mods' || operation === 'detach_mod') {
+            return '已卸下 ' + count + ' 个配件，已返还材料栏。';
         }
-        return false;
+        if (operation === 'replace_mod' && count > 1) {
+            return '已替换配件，另有 ' + (count - 1) + ' 个配件一同卸下，已返还材料栏。';
+        }
+        return '';
     }
 
     function hasMaterialDelta(materials, itemName, delta) {
@@ -546,7 +595,9 @@
         tuningSourceSupports:tuningSourceSupports,
         tuningSnapshotRequest:tuningSnapshotRequest,
         loadoutSlotKeys:Object.keys(LOADOUT_SLOT_KEYS),
-        quickCommitEligible:quickCommitEligible,
+        matchesModPlan:matchesModPlan,
+        removalNeedsReview:removalNeedsReview,
+        modSuccessMessage:modSuccessMessage,
         hasMaterialDelta:hasMaterialDelta,
         materialDeltaEquals:materialDeltaEquals,
         evaluateModDropTarget:evaluateModDropTarget,

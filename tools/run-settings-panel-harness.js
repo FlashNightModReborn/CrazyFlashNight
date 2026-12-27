@@ -321,7 +321,10 @@ test("central Web preferences reuse shipped storage keys and reject unknown valu
   assert(!rows.some(row => row.key === "cf7.skills.loadoutConfirmationMode"));
   storage.setItem("cf7.skills.loadoutConfirmationMode", "safe");
   assert.strictEqual(preferences.read("cf7.skills.loadoutConfirmationMode", storage), null);
-  assert(rows.some(row => row.key === "cf7.equipmentTuning.modConfirmationMode"));
+  assert(!rows.some(row => row.key === "cf7.equipmentTuning.modConfirmationMode"));
+  storage.setItem("cf7.equipmentTuning.modConfirmationMode", "safe");
+  assert.strictEqual(preferences.read("cf7.equipmentTuning.modConfirmationMode", storage), null);
+  assert.strictEqual(storage.getItem("cf7.equipmentTuning.modConfirmationMode"), "safe");
   assert(rows.some(row => row.key === "cf7.dialogueMode"));
   assert(rows.some(row => row.key === "cf7-jukebox-theme"));
   assert(rows.some(row => row.key === "cf7.itemgrid.mode.arena"));
