@@ -589,6 +589,7 @@ namespace CF7Launcher.Guardian
         }
 
         private Panel _worldCaptureError;
+        internal bool HasWorldCaptureError => _worldCaptureError != null;
         internal void ShowWorldCaptureError(string detail,Action retry)
         {
             ClearWorldCaptureError();

@@ -16,12 +16,13 @@ public sealed class SceneTransitionResumeTests
         internal readonly Form Owner=new();
         internal readonly SceneTransitionController Controller;
         internal readonly List<bool> Held=new();
-        internal bool Presented=true, Current=true;
+        internal bool Presented=true, Current=true, CaptureError;
         internal int FreshRequests, FocusCalls;
         internal Rig() {
             string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..",".."));
             Controller=new SceneTransitionController(Owner,Owner,root,a=>a(),_=>true,()=>false,
-                _=>Presented,_=>{FocusCalls++;return true;},Array.Empty<OverlayBase>(),Held.Add);
+                _=>Presented,_=>{FocusCalls++;return true;},Array.Empty<OverlayBase>(),Held.Add,
+                captureErrorVisible:()=>CaptureError);
             Set(Controller,"_preparing",true); // This logic fixture never starts WebView2.
             Set(Controller,"_retainedScene",2L);
             Set(Controller.SettlementSurface,"_panelInstance","loot.resume");
@@ -90,6 +91,47 @@ public sealed class SceneTransitionResumeTests
         Assert.Empty(r.Controller.SettlementSurface.SettlementInstance);Assert.False(r.Held[^1]);
         Assert.Equal(1,tails);Assert.Equal(0,r.FocusCalls);
         r.Tick();Assert.Equal(1,tails);
+    }
+    [Fact] public void CaptureErrorYieldsBeforeComicPolicyAndPreservesTheSameReveal() {
+        using var r=new Rig();
+        Set(r.Controller.SettlementSurface,"_panelInstance","");
+        int comicChecks=0;
+        r.Controller.ConfigureExclusivePresentation(()=>{comicChecks++;return true;});
+        r.CaptureError=true;
+        Call(r.Controller,"Present",Projection("reveal",2));
+        r.Tick();
+        Call(r.Controller,"Present",Projection("reveal",2));
+        Assert.Equal(0,comicChecks);
+        Assert.True(r.Controller.OwnsCurtain);
+        Assert.True(r.Controller.BlocksOrdinaryPanelOpen);
+        Assert.All(r.Held,held=>Assert.True(held));
+        Assert.Equal(1,r.FreshRequests);
+        r.CaptureError=false;
+        r.Tick();
+        Assert.Equal(1,comicChecks);
+        Assert.Equal(1,r.FreshRequests);
+        Assert.True(r.Held[^1]);
+        Assert.Equal(0,r.FocusCalls);
+    }
+    [Fact] public void CaptureErrorCannotReleasePendingResumeOrReplayItsTail() {
+        using var r=new Rig();
+        r.Close();
+        int tails=0;
+        Assert.True(r.Controller.DeferSettlementResumeTail(()=>tails++));
+        r.CaptureError=true;
+        r.Presented=true;
+        r.Tick();
+        Assert.Equal(0,tails);
+        Assert.True(r.Controller.SettlementResumePending);
+        Assert.True(r.Held[^1]);
+        r.CaptureError=false;
+        r.Presented=false;
+        r.Tick();
+        Assert.Equal(0,tails);
+        r.Presented=true;
+        r.Tick();r.Tick();
+        Assert.Equal(1,tails);
+        Assert.False(r.Held[^1]);
     }
     [Fact] public void FrameFromAnotherSceneCannotReleaseClosedSettlement() {
         using var r=new Rig();r.Close();r.Current=false;r.Presented=true;r.Tick();

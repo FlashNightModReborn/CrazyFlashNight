@@ -29,6 +29,7 @@ namespace CF7Launcher.Guardian
         private readonly Action<bool> _holdWorldInput;
         private readonly SceneTransitionPresentationPolicy _presentationPolicy;
         private readonly Func<bool> _characterCreateEntryPending;
+        private readonly Func<bool> _captureErrorVisible;
         private readonly CompositionHelpSurface _surface;
         private readonly SceneTransitionBackingForm _fallback;
         private readonly OverlayBase[] _overlays;
@@ -144,10 +145,11 @@ namespace CF7Launcher.Guardian
             Action<Action> dispatch, Func<string,bool> send, Func<bool> admitted,
             Func<long,bool> scenePresented, Func<IntPtr,bool> handoffFocus, IEnumerable<OverlayBase> overlays, Action<bool> holdWorldInput,
             string profileRoot = null, SceneTransitionPresentationPolicy presentationPolicy = null,
-            Func<bool> characterCreateEntryPending = null)
+            Func<bool> characterCreateEntryPending = null, Func<bool> captureErrorVisible = null)
         {
             _presentationPolicy=presentationPolicy ?? SceneTransitionPresentationPolicy.Interactive;
             _characterCreateEntryPending=characterCreateEntryPending;
+            _captureErrorVisible=captureErrorVisible;
             _owner=owner; _anchor=anchor; _admitted=admitted; _scenePresented=scenePresented; _handoffFocus=handoffFocus;
             _holdWorldInput=holdWorldInput;
             _overlays=overlays.Where(o=>o!=null).Distinct().ToArray();
@@ -275,6 +277,7 @@ namespace CF7Launcher.Guardian
         private void Tick() {
             using var latency = InputLatencyProbe.Measure("transition_tick");
             if(_disposed || _owner.IsDisposed || _anchor.IsDisposed) return;
+            if(YieldToCaptureError()) return;
             if(_resumeScene>0) {
                 if(Task.Connected && _currentScene(_resumeScene) && _scenePresented(_resumeScene)) {
                     FinishSettlementResume();
@@ -391,7 +394,7 @@ namespace CF7Launcher.Guardian
             }
         }
         private void OnMessage(JObject p) {
-            if(_disposed || _resumeScene>0 || _latest==null || !Task.Connected) return;
+            if(_disposed || _resumeScene>0 || _latest==null || !Task.Connected || _captureErrorVisible?.Invoke()==true) return;
             string type=p["type"]?.Type==JTokenType.String?p.Value<string>("type"):null;
             if(type=="scene_transition_action" ? !Task.MatchesWebAction(p) : !Task.MatchesWeb(p)) return;
             if(type=="scene_transition_report_view") {
@@ -431,23 +434,36 @@ namespace CF7Launcher.Guardian
             } catch(InvalidOperationException) { _orderQueued=false; }
         }
         private void RestoreWindowOrder() {
-            if (_exclusivePresentation() || _bookshelfReturn?.Active == true) return;
+            if (_captureErrorVisible?.Invoke()==true || _exclusivePresentation() || _bookshelfReturn?.Active == true) return;
             bool showSurface=_surface.Active && !_recovering;
             if(_fallback.Visible) SceneTransitionWindowOrder.RaiseIfCovered(_fallback,_owner,
                 showSurface && _surface.Visible ? _surface.Handle : IntPtr.Zero,
                 preserveForeignOrder:_presentationPolicy.NonActivating);
             if(showSurface) _surface.RaiseTransition();
         }
-        private void HidePresentation(bool handoff) {
+        private bool YieldToCaptureError() {
+            if(_captureErrorVisible?.Invoke()!=true) return false;
+            // Retry lives inside the owner. Yield both top-level windows without
+            // retiring the projection, acknowledging reveal or releasing input.
+            if(!_presentationPolicy.NonActivating && (_fallback.Visible || _surface.Visible) && _admitted())
+                HandoffCurtainForeground();
+            if(_fallback.Visible) _fallback.Hide();
+            _surface.SuppressTransition();
+            return true;
+        }
+        private void HandoffCurtainForeground() {
             // Hiding the active curtain first lets another application become foreground.
             // Pin the live foreground and hand it to the game root before any Hide call.
             // The existing primitive checks that exact HWND again and never retries against
             // a foreign foreground window; an intentional Alt+Tab remains untouched.
+            IntPtr foreground=_surface.CaptureGameForeground();
+            if (foreground != IntPtr.Zero && !_handoffFocus(foreground))
+                LogManager.Log("event=scene_transition_root_handoff_failed id="+_identity);
+        }
+        private void HidePresentation(bool handoff) {
             if(!_presentationPolicy.NonActivating
                 && AllowsFocusHandoff(handoff, _admitted(), _exclusivePresentation() || _bookshelfReturn?.Active == true)) {
-                IntPtr foreground=_surface.CaptureGameForeground();
-                if (foreground != IntPtr.Zero && !_handoffFocus(foreground))
-                    LogManager.Log("event=scene_transition_root_handoff_failed id="+_identity);
+                HandoffCurtainForeground();
             }
             _surface.HideTransition(); _fallback.Hide();
             _holdWorldInput(false);
