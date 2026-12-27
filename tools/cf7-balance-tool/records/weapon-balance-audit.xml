@@ -27060,8 +27060,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:ea164f9c</inputDigest>
-      <sourceDigest>sha256:8069a26d9e47772b0e23803cd032edb6292f03c9ca5dc834fa09fd7d43fc4560</sourceDigest>
+      <inputDigest>fnv1a32:88acb653</inputDigest>
+      <sourceDigest>sha256:e0ada31c183804e36deb3215c165cc6891f204ba545875ab0b571f154db14af8</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -27120,12 +27120,12 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=芬兰之星/data;singleshoot=true;interval=700;capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=芬兰之星/data;singleshoot=true;interval=700;capacity=10</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
           <target>mechanic.capacity</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=芬兰之星/data/capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=芬兰之星/data/capacity=10</evidenceRef>
         </ref>
         <ref>
           <id>WBR-LAYER-001</id>
@@ -27163,8 +27163,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:f7d47372</inputDigest>
-      <sourceDigest>sha256:f9053160c23d2d5e729b1607658b0ee4e1588f119095e42d7799f876de9c0038</sourceDigest>
+      <inputDigest>fnv1a32:31512b5b</inputDigest>
+      <sourceDigest>sha256:143e6903cf2a5e31abbae8c690d7d74596af363a838455434d1d2cdc615d760e</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -27223,12 +27223,12 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWM狙击步枪/data;singleshoot=true;interval=1000;capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWM狙击步枪/data;singleshoot=true;interval=1100;capacity=5</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
           <target>mechanic.capacity</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWM狙击步枪/data/capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWM狙击步枪/data/capacity=5</evidenceRef>
         </ref>
         <ref>
           <id>WBR-LAYER-001</id>
@@ -27266,8 +27266,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:3a893399</inputDigest>
-      <sourceDigest>sha256:090eabf24b7782e0f3daa6ce0c12c7450e1abf1fb565205ec6e6bd5cae53e3a3</sourceDigest>
+      <inputDigest>fnv1a32:2ca9848e</inputDigest>
+      <sourceDigest>sha256:402f15c3c5b8b0fe39ceac29bea1bd7db5a26f1092816a39843baad422a4371d</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -27326,12 +27326,12 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWP/data;singleshoot=true;interval=1000;capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWP/data;singleshoot=true;interval=1000;capacity=10</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
           <target>mechanic.capacity</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWP/data/capacity=9</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=AWP/data/capacity=10</evidenceRef>
         </ref>
         <ref>
           <id>WBR-LAYER-001</id>

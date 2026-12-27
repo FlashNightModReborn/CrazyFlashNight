@@ -32,7 +32,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         u.存储当前飞行状态=function():Void {};
         u.读取当前飞行状态=function():Void {};
         u.攻击模式="长枪";u.状态="长枪站立";u.方向="右";u.hp=100;u.Z轴坐标=0;
-        u.长枪={name:current.weaponName||"53式步骑枪",value:{shot:current.awpNative ? (current.seedRounds==9 ? 0 : Number(weapon.capacity)-1) : (current.prior?0:2),level:1}};u.长枪弹匣容量=weapon.capacity;
+        u.长枪={name:current.weaponName||"53式步骑枪",value:{shot:current.awpNative ? Number(weapon.capacity)-current.seedRounds : (current.prior?0:2),level:1}};u.长枪弹匣容量=weapon.capacity;
         u.长枪属性={};for(var key:String in weapon)u.长枪属性[key]=weapon[key];u.长枪属性.singleshoot=current.semi;
         if (current.coupled) {
             u.长枪.value.shot = current.primaryFirst ? weapon.capacity-1 : 0;
@@ -229,7 +229,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
                 if(_root.__cadenceAwpOnly)test.loadWeapon("AWP","data/items/武器_长枪_狙击步枪.xml");
                 else test.loadWeapon("战术巴雷特","data/items/武器_长枪_反器材武器.xml");
             } else if(test.loadingWeapon=="AWP") {
-                test.check(data.capacity==9&&data.overload.chamber==1&&data.overload.ghost==0
+                test.check(data.capacity==10&&data.overload.chamber==1&&data.overload.ghost==0
                     &&data.reloadPenalty==33&&data.reloadType!="tube","exact AWP item facts");
                 test.nextCase();
             } else {
@@ -353,8 +353,8 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
     /** Native control dispatch on an empty magazine, including all three shooting return frames. */
     private static function buildAwpCases():Array {
         return [
-            {name:"awp-nine-rounds-R-control-before",awpNative:true,weaponName:"AWP",semi:true,gs:false,
-                seedRounds:9,input:"R",phase:"control-before",delay:0,angle:0,limit:480},
+            {name:"awp-full-magazine-R-control-before",awpNative:true,weaponName:"AWP",semi:true,gs:false,
+                seedRounds:10,input:"R",phase:"control-before",delay:0,angle:0,limit:480},
             {name:"awp-last-round-J-control-before",awpNative:true,weaponName:"AWP",semi:true,gs:false,
                 seedRounds:1,input:"J",phase:"control-before",delay:0,angle:0,limit:200},
             {name:"awp-last-round-R-control-after",awpNative:true,weaponName:"AWP",semi:true,gs:false,

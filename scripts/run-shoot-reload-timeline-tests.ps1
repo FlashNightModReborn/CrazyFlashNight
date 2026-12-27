@@ -113,7 +113,7 @@ if ($Awp) {
     $focusedRun.SuiteFqns = @('org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest')
     $focusedRun.ExpectedTracePatterns = @(
         '(?m)^--- ShootReloadTimelineTest: (?<n>[1-9][0-9]*)/\k<n> passed, 0 failed ---\r?$',
-        '(?m)^\[AWP_CASE\] case=awp-nine-rounds-R-control-before .*debit=1 .*result=observed\r?$',
+        '(?m)^\[AWP_CASE\] case=awp-full-magazine-R-control-before .*debit=1 .*result=observed\r?$',
         '(?m)^\[AWP_CASE\] case=awp-last-round-J-control-before .*debit=1 .*result=observed\r?$',
         '(?m)^\[AWP_CASE\] case=awp-last-round-R-control-after .*debit=1 .*result=observed\r?$',
         '(?m)^\[AWP_CASE\] case=awp-up-return-R-wheel-before .*debit=1 .*result=observed\r?$',
