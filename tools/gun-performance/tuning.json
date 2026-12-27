@@ -587,6 +587,9 @@
     "枪-长枪-AK47": {
       "legacy": "rock"
     },
+    "枪-长枪-AMML3": {
+      "fit": {"stock": {"x": -119, "y": -4}}
+    },
     "枪-长枪-Antigravity-SBC大炮": {
       "fit": {
         "roll": -6.5,
@@ -628,9 +631,16 @@
         "lift": 10
       }
     },
+    "枪-长枪-M202FLASH": {
+      "fit": {
+        "brace": {"lean": -12, "drop": 15, "nearDrop": 15, "headLift": 8, "headPitch": -15, "triggerPitch": -22, "gripPitch": -15},
+        "trigger": {"x": -13, "y": 3},
+        "grip": {"x": 76, "y": 4}
+      }
+    },
     "枪-长枪-M202火箭发射器": {
       "fit": {
-        "roll": -6.5,
+        "brace": {"lean": -7, "drop": 10, "nearDrop": 10, "headLift": 12, "headPitch": -17, "triggerPitch": -20, "gripPitch": -22},
         "trigger": {"x": -14, "y": 2},
         "grip": {"x": 61, "y": 13}
       }
@@ -641,6 +651,7 @@
     },
     "枪-长枪-M3 Rocket Launcher": {
       "fit": {
+        "stock": {"x": -73, "y": -12},
         "rest": 54,
         "trigger": {
           "x": -4,
@@ -659,15 +670,20 @@
     "枪-长枪-M4A1狱火": {
       "legacy": "boltCatch"
     },
+    "枪-长枪-NLAW": {
+      "fit": {"stock": {"x": -119, "y": 14}}
+    },
     "枪-长枪-PF98A": {
       "fit": {
-        "roll": -6.5,
+        "roll": -6.75,
+        "stock": {"x": -119, "y": -15, "carry": {"x": -111, "y": -89}},
         "trigger": {"x": -17, "y": 20},
         "grip": {"x": 50, "y": -26}
       }
     },
     "枪-长枪-RPG": {
       "fit": {
+        "stock": {"x": -91, "y": -6},
         "rest": 36,
         "trigger": {
           "x": 57,
@@ -680,8 +696,12 @@
         }
       }
     },
+    "枪-长枪-RPG28": {
+      "fit": {"stock": {"x": -119, "y": 3, "headLift": 12}}
+    },
     "枪-长枪-RPG7V2": {
       "fit": {
+        "stock": {"x": -91, "y": -11},
         "rest": 36,
         "trigger": {
           "x": 36,
@@ -741,9 +761,13 @@
         }
       }
     },
+    "枪-长枪-战术版FIM92": {
+      "fit": {"stock": {"x": -119, "y": -25}}
+    },
     "枪-长枪-王国毁灭者": {
       "fit": {
         "roll": -9,
+        "stock": {"x": -141, "y": -16, "carry": {"x": -105, "y": -111}, "headLift": 10},
         "trigger": {"x": -2, "y": 10},
         "grip": {"x": 91, "y": 2}
       }

@@ -143,6 +143,48 @@ var DressupDollRenderer = (function() {
         });
     }
 
+    // build-web-mods.cjs records GunAtlasMods.drawStatic in skin-local units.
+    // Resolve the display list once when the equipment snapshot changes. Never
+    // deduplicate by item name: identical pistols can have different hardware.
+    function gunAssembly(data, key, names) {
+        if (!data || data.schema !== 'cf7-gun-mods-v1' || !data.skins || !data.models ||
+                !data.shapes || !data.placements || !data.paths || !data.palette ||
+                !Array.isArray(names) || !names.length) return null;
+        var row = data.skins[key];
+        if (!Array.isArray(row)) return null;
+        var selected = [], layers = [], backing = [];
+        names.forEach(function(name) {
+            if (typeof name !== 'string') return;
+            var model = data.models[name];
+            if (Array.isArray(model) && selected[model[1]] === undefined) selected[model[1]] = model[0];
+        });
+        var rail = selected[0] !== undefined;
+        var bounds = {minX:Infinity, minY:Infinity, maxX:-Infinity, maxY:-Infinity};
+        selected.forEach(function(index) {
+            var choice = row[index];
+            var placement = data.placements[Array.isArray(choice) ? choice[rail ? 1 : 0] : choice];
+            if (!Array.isArray(placement)) return;
+            placement.forEach(function(part) {
+                if (!Array.isArray(part)) return;
+                var shape = data.shapes[Math.abs(part[0])-1];
+                if (!Array.isArray(shape) || shape.length < 7) return;
+                var scale = part.length > 3 ? part[3] / 100 : 1;
+                var angle = (part[4] || 0) * Math.PI / 180;
+                var c = scale * Math.cos(angle), s = scale * Math.sin(angle);
+                var x = part[1], y = part[2];
+                if (!(scale > 0) || !isFinite(c+s+x+y)) return;
+                // Parent clip fills precede the kit, sight and other children.
+                (part[0] < 0 ? backing : layers).push({shape:shape, c:c, s:s, x:x, y:y});
+                for (var j = 0; j < 4; ++j) {
+                    var u = shape[(j & 1) ? 2 : 0], v = shape[(j & 2) ? 3 : 1];
+                    expandBounds(bounds, x+c*u-s*v, y+s*u+c*v);
+                }
+            });
+        });
+        if (!layers.length && !backing.length) return null;
+        return {key:key, layers:backing.concat(layers), bounds:bounds};
+    }
+
     function buildStateFromEquipment(manifest, options) {
         options = options || {};
         var gender = options.gender || '男';
@@ -165,6 +207,20 @@ var DressupDollRenderer = (function() {
             gender: gender,
             keyMap: keyMap
         };
+        if (manifest.gunMods) {
+            ['长枪','手枪','手枪2'].forEach(function(slot) {
+                var field = WEAPON_SLOT_FIELDS[slot][0];
+                var key = keyMap[field], record = equipmentAppearance[slot];
+                var skin = key && manifest.skinKeys && manifest.skinKeys[key];
+                if (!record || !skin || !equipment[slot] || record.dressup !== key ||
+                        (Array.isArray(skin.items) && skin.items.indexOf(equipment[slot]) < 0)) return;
+                var assembly = gunAssembly(manifest.gunMods, key, record.gunMods);
+                if (assembly) {
+                    if (!state.gunMods) state.gunMods = {};
+                    state.gunMods[field] = assembly;
+                }
+            });
+        }
         var activeRear = rearAttachments.filter(function(part) {
             var required = part.requiredKeys || {};
             return Object.keys(required).length > 0 && Object.keys(required).every(function(field) {
@@ -355,10 +411,16 @@ var DressupDollRenderer = (function() {
         var skinKey = keyMap ? keyMap[holder.field] : null;
         var skin = skinKey && manifest.skinKeys ? manifest.skinKeys[skinKey] : null;
         if (skin && skin.export) {
+            var gear = stateContext && stateContext.gunMods && stateContext.gunMods[holder.field];
+            if (!manifest.gunMods || !gear || gear.key !== skinKey) gear = null;
+            // A UI symbol may share a linkage with a different equipped gun.
+            // Only the equipped holder can select the verified alternate PNG.
+            var alternate = gear && manifest.gunMods.frames && manifest.gunMods.frames[skinKey];
             return {
                 kind: 'skin',
                 key: skinKey,
-                entry: entryWithRuntimeVariant(skin, stateContext),
+                entry: alternate && alternate.export ? alternate : entryWithRuntimeVariant(skin, stateContext),
+                gear: gear,
                 innerMatrix: null,
                 covered: skin.covered
             };
@@ -435,6 +497,14 @@ var DressupDollRenderer = (function() {
                     expandNestedLayerBounds(bounds, layer, m);
                 });
                 expandEntryBounds(bounds, renderable.entry, m);
+                if (renderable.gear) {
+                    var box = renderable.gear.bounds;
+                    for (var i = 0; i < 4; ++i) {
+                        var x = (i & 1) ? box.maxX : box.minX;
+                        var y = (i & 2) ? box.maxY : box.minY;
+                        expandBounds(bounds, m.a*x+m.c*y+m.tx, m.b*x+m.d*y+m.ty);
+                    }
+                }
                 return;
             }
             var frames = renderable.entry && renderable.entry.frames && renderable.entry.frames.length
@@ -513,6 +583,31 @@ var DressupDollRenderer = (function() {
         return out;
     }
 
+    // Baked standing poses belong to the held skin only. Both arms and the
+    // launcher move together. Keep the source rig untouched for holsters,
+    // swaps and the other poses used to measure the camera envelope.
+    var shoulderCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+    function shoulderHolders(holders, data, key) {
+        var rows = key && data && data.schema === 'cf7-gun-mods-v1' && data.poses && data.poses[key];
+        if (!Array.isArray(rows) || !rows.length) return holders;
+        var cached = shoulderCache && shoulderCache.get(rows);
+        if (cached && cached.source === holders) return cached.holders;
+        var result = holders.slice();
+        for (var i = 0; i < rows.length; ++i) {
+            var row = rows[i];
+            if (!Array.isArray(row) || row.length !== 8 || !holders[row[0]]
+                    || holders[row[0]].field !== row[1]) return holders;
+            for (var j = 2; j < 8; ++j) {
+                if (typeof row[j] !== 'number' || !isFinite(row[j])) return holders;
+            }
+            result[row[0]] = Object.assign({}, holders[row[0]], {matrix:{
+                a:row[2], b:row[3], c:row[4], d:row[5], tx:row[6], ty:row[7]
+            }});
+        }
+        if (shoulderCache) shoulderCache.set(rows, {source:holders, holders:result});
+        return result;
+    }
+
     function resolveRigState(manifest, gender, state, options) {
         manifest = manifest || {};
         state = state || {};
@@ -536,10 +631,14 @@ var DressupDollRenderer = (function() {
             var stateLabel = state.stateLabel || options.stateLabel || (namedRig && namedRig.defaultState) || '';
             var namedState = namedGender && namedGender.states && namedGender.states[stateLabel];
             if (namedState) {
+                var holders = namedState.holders || [];
+                if (rigName === 'battle' && stateLabel === '长枪站立') {
+                    holders = shoulderHolders(holders, manifest.gunMods, state.keyMap && state.keyMap['长枪_装扮']);
+                }
                 return {
                     rig: rigName,
                     stateLabel: stateLabel,
-                    holders: namedState.holders || []
+                    holders: holders
                 };
             }
         }
@@ -833,6 +932,51 @@ var DressupDollRenderer = (function() {
         ctx.drawImage(image, -origin.x, -origin.y, drawSize.width, drawSize.height);
     }
 
+    // All geometry is immutable. A WeakMap lets a discarded manifest release
+    // its native paths. Canvas mocks and older webviews use the direct path.
+    var gunPaths = typeof Path2D === 'function' && typeof WeakMap === 'function' ? new WeakMap() : null;
+    function traceGunPath(target, path, x, y) {
+        target.moveTo(x, y);
+        for (var i = 2; i < path.length; i += 2) target.lineTo(x + path[i], y + path[i+1]);
+        if (!path[1]) target.closePath();
+    }
+
+    function drawGunAssembly(ctx, data, gear) {
+        for (var n = 0; n < gear.layers.length; n++) {
+            var layer = gear.layers[n], shape = layer.shape;
+            var cache = gunPaths && gunPaths.get(shape);
+            if (!cache && gunPaths) {
+                cache = [];
+                gunPaths.set(shape, cache);
+            }
+            ctx.save();
+            ctx.transform(layer.c, layer.s, -layer.s, layer.c, layer.x, layer.y);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            for (var i = 4; i < shape.length; i += 3) {
+                var path = data.paths[shape[i]];
+                if (!Array.isArray(path) || !data.palette[path[0]]) continue;
+                var compiled = cache && cache[i];
+                if (!compiled) {
+                    if (cache) compiled = cache[i] = new Path2D();
+                    else ctx.beginPath();
+                    traceGunPath(compiled || ctx, path, shape[i+1], shape[i+2]);
+                }
+                if (path[1]) {
+                    ctx.lineWidth = path[1];
+                    ctx.strokeStyle = data.palette[path[0]];
+                    if (compiled) ctx.stroke(compiled);
+                    else ctx.stroke();
+                } else {
+                    ctx.fillStyle = data.palette[path[0]];
+                    if (compiled) ctx.fill(compiled);
+                    else ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+    }
+
     function create(canvas, options) {
         options = options || {};
         var ctx = canvas.getContext('2d');
@@ -1045,6 +1189,7 @@ var DressupDollRenderer = (function() {
                 }
                 if (renderable.entry && image && image.complete && image.naturalWidth > 0) {
                     drawFrameImage(ctx, renderable.entry, frame, image);
+                    if (renderable.gear) drawGunAssembly(ctx, manifest.gunMods, renderable.gear);
                     drawnImages++;
                 } else if (debugPlaceholders) {
                     drawPlaceholder(ctx, holder, renderable.key, renderable.covered);

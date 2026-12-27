@@ -640,9 +640,10 @@
             if (typeof record.needsReconcile !== 'boolean') {
                 record.needsReconcile = this._needsReconcile === true;
             }
-            record.confirmationMode = this._modConfirmationMode === 'fast' ? 'fast' : 'safe';
-            record.autoCommitPending = !!this._quickCommitIntent
-                && (this._quickCommitIntent.direct === true || record.confirmationMode === 'fast');
+            // Keep the existing diagnostic vocabulary, derived from the actual action.
+            record.autoCommitPending = !!this._quickCommitIntent;
+            record.confirmationMode = record.autoCommitPending
+                || (this._modIntent && this._modIntent.direct) ? 'fast' : 'safe';
             record.writeState = this._refreshRetryPending ? 'refresh_pending'
                 : this._refreshRetryRequired ? 'refresh_required'
                     : this._inventoryWriteHandle ? 'write_pending'

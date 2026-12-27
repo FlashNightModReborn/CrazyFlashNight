@@ -664,6 +664,10 @@
     /* 纯绘制件：不接指针，杜绝二次 hover 绑定 */
     pointer-events: none;
 }
+.flash-tt-rail-block:nth-child(3),
+.ntt-rail-block:nth-child(3) {
+    background-color: #a2ece5;
+}
 .flash-tt-rail-block,
 .ntt-rail-block {
     box-sizing: border-box;

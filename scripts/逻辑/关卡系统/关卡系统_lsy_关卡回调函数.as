@@ -318,6 +318,7 @@ _root.角斗场爬升轮询 = function(){
 	var st = _root.角斗场爬升;
 	if(st == undefined || !st.active) return;
 	if(st.phase != "combat") return;
+	if (_root.暂停 === true) return; // 独立 onEnterFrame 也要尊重开场与面板暂停
 	st.pollFrame++;
 	if(st.pollFrame < 6) return;
 	st.pollFrame = 0;

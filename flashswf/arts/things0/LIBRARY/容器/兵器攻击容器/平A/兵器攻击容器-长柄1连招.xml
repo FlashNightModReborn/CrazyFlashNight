@@ -362,7 +362,7 @@ function 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击
 	_parent.刀口位置生成子弹(_parent, 子弹参数);
 }
 
-if (_parent.被动技能.刀剑攻击 && _parent.被动技能.刀剑攻击.启用 && _parent.被动技能.刀剑攻击.等级 >= 20)
+if (_root.技能函数 && _root.技能函数.进阶普攻已启用 && _root.技能函数.进阶普攻已启用(_parent, "长柄"))
 	{
 	gotoAndPlay("进阶长柄1连招");
 	}]]></script>

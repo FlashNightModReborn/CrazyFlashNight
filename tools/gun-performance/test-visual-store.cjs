@@ -84,6 +84,37 @@ function testInstall() {
     assert.equal(requests.length,0);
 }
 
+function testSubRules() {
+    const {store,rt} = environment();
+    const pack = ext => sample.replace('\n','\t'+JSON.stringify(ext)+'\n');
+    const base = {mode:'reload',bullet:'榴弹',reserve:'榴弹弹药',casing:'榴弹弹壳'};
+    const fixed = {...base,skin:'枪-长枪-固定',x:-1.2,y:7};
+    const silent = {mode:'none',bullet:'射线',reserve:'电池'};
+    assert.equal(store.subweapon('下挂'),null);
+    assert.ok(store.install(pack({sub:{下挂:base,固定:fixed,射线:silent}})));
+    assert.equal(rt.allocation.JSON,1);
+    const saved = store.subweapon('下挂');
+    assert.deepEqual({...saved},base);
+    assert.deepEqual({...store.subweapon('固定')},fixed);
+    assert.equal(store.subweapon('射线').mode,'none');
+    assert.equal(store.subweapon('constructor'),null);
+    for (const ext of [null,'',[],{}, {sub:[]},{sub:{}},{sub:{下挂:base},bad:{}},
+        ...[null,[],{}, {...base,mode:'none'}, {...base,mode:'launch'}, {...base,reserve:0},
+            {...base,bullet:''},{...base,casing:''},{...base,x:4},{...base,skin:fixed.skin},
+            {...fixed,x:'7'}, {...fixed,skin:7}, {...fixed,y:null}].map(rule=>({sub:{下挂:rule}}))]) {
+        assert.equal(store.install(pack(ext)),false,JSON.stringify(ext));
+        assert.equal(store.subweapon('下挂'),saved);
+    }
+    assert.equal(store.install(pack({sub:{下挂:base}}).replace('{"sub":','{bad:')),false);
+    assert.equal(store.install(pack({sub:{下挂:silent}}).replace('box|','|')),false);
+    assert.equal(store.subweapon('下挂'),saved);
+    assert.ok(store.install(pack({sub:{下挂:silent}}).replaceAll('\n','\r\n')));
+    assert.equal(store.subweapon('下挂').mode,'none');
+    assert.equal(store.subweapon('固定'),null);
+    assert.ok(store.install(sample));
+    assert.equal(store.subweapon('下挂'),null);
+}
+
 function testFailure(reason) {
     const {store,requests,messages,loads,advance} = environment({badPath:reason==='path',rejected:reason==='rejected'});
     store.preload();
@@ -175,7 +206,10 @@ function testProduction() {
     requests[0].deliver(raw);
     assert.ok(store.settled() && store.ready());
     assert.equal(store.inspect().count,405);
-    assert.equal(rt.allocation.JSON || 0,0,'no eager decoding of JSON objects');
+    assert.equal(rt.allocation.JSON,1,'only the short header extension is decoded eagerly');
+    const {sub} = JSON.parse(raw.split('\n')[0].split('\t')[2]);
+    assert.equal(Object.keys(sub).length,21);
+    for (const [name,rule] of Object.entries(sub)) assert.deepEqual({...store.subweapon(name)},rule);
     const counts = {L:0,S:0};
     for (const line of raw.trimEnd().split(/\r?\n/).slice(1)) {
         const [id,kind,body,mount,cases,tuning] = line.split('\t');
@@ -189,6 +223,7 @@ function testProduction() {
 }
 
 testInstall();
+testSubRules();
 for (const reason of ['path','rejected','read','format','timeout']) testFailure(reason);
 testLateCallback();
 testBoot(true);

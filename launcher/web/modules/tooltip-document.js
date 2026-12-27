@@ -11,7 +11,7 @@
  *   sections[].kind=="attachments"/"acquisition"/"modinfo"（role:"sub"）：
  *   已安装配件/来源/插件物品信息子框，rows 优先于 runs（旧端回退，同源不叠加）；
  *   kind=="upgrades"（role:"description"）：升阶分组与 22px 物品图标行；
- *   modinfo 纯效果子行允许空 name；rail（≤2 个武器类别名）渲染为图标左侧
+ *   modinfo 纯效果子行允许空 name；rail（≤3 个武器分类与装填标识）渲染为图标左侧
  *   自上下排的白色书签块；magazine 渲染为 intro 面板底部白线隔开的弹夹框
  *   （第一行图标+弹夹名，第二行子弹类型 ammo）。结构部件缺失即不占位。
  *   run 扩展样式（document v1 可选字段，缺省即无样式）：italic/underline 布尔、
@@ -64,7 +64,7 @@
     // 结构部件上限（对齐 C# TooltipDocumentSanitizer.MaxRailTexts 等同名常量）。
     // 语义差异是故意的：正文超长截断，结构部件超长/非纯文本【整项丢弃】——
     // 半截武器类别名比没有更难读。
-    var MAX_RAIL_TEXTS = 2;
+    var MAX_RAIL_TEXTS = 3;
     var MAX_RAIL_TEXT_CHARS = 24;
     var MAX_MAGAZINE_NAME_CHARS = 64;
     var MAX_MAGAZINE_AMMO_CHARS = 64;

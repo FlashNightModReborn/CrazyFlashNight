@@ -222,7 +222,9 @@ namespace CF7Launcher.Guardian
                     LogManager.Log("event=stage_motion_presented movie="+s.Data["movie"]+" delayMs="+(s.Start-s.Requested)
                         +" paused="+s.Data["paused"]+" shadow="+s.Data["shadow"]+" panel="+_panelMode+" webFocus="+_webView.ContainsFocus);
                 }
-                TickMotion(s);
+                // Only the Forms timer requests the next frame. Chaining another
+                // WebView reply here can starve the compositor's WM_TIMER while
+                // the posted HUD paint is slower than the 30 Hz timeline.
             } catch (Exception e) {
                 LogManager.Log("[StageMotion] frame "+e.Message);
                 EndMotion(s.Frames==0 ? "unavailable":"interrupted");

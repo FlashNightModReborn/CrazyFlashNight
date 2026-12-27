@@ -67,7 +67,7 @@ for(const code of Object.keys(menu.presets)){
  for(const t of [...p.long,...p.side,p.off].filter(Boolean))assert.deepEqual(t.mods,[]);
  role(s);
 }
-assert.equal(Object.keys(kit.inspection).length,10);
+assert.equal(Object.keys(kit.inspection).length,17);
 for(const [code,set] of Object.entries(kit.inspection)){
  const spec=menu.choose(code),plan=kit.plan(spec);
  const slots=[...plan.long,...plan.side,plan.off].filter(Boolean);

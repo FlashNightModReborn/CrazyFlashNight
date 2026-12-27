@@ -348,3 +348,52 @@ test('current authored lighting and bullet names reach consumers without fixed c
         }
     }
 });
+
+test('Issue #588/#589/#590: early snipers classify as 狙击步枪, expose 潜行瞄准, and unify 75% pierce display', () => {
+    const current = JSON.parse(catalogText());
+    const sniperDefaults = [
+        { name: '53式步骑枪', ammo: '狙击弹' },
+        { name: 'SteyrScout', ammo: '常规穿甲弹' },
+        { name: 'SteyrScout10', ammo: '常规穿甲弹' },
+        { name: '毛瑟98k', ammo: '狙击弹' }
+    ];
+    for (const spec of sniperDefaults) {
+        const item = current.items[spec.name];
+        assert.ok(item, 'missing item: ' + spec.name);
+        assert.equal(item.weapontype, '狙击步枪', spec.name + ' weapontype');
+        assert.equal(item.data.reloadPenalty, 33, spec.name + ' reloadPenalty');
+        for (const presentation of ['native', 'inventory', 'web']) {
+            const res = E.buildProjection(input(current, spec.name, { presentation }), current);
+            assert.equal(res.document.magazine.ammo, spec.ammo, spec.name + ' / ' + presentation + ' ammo');
+            assert.ok(res.introHTML.includes('子弹类型：' + spec.ammo), spec.name + ' / ' + presentation + ' introHTML ammo');
+            assert.ok(!res.introHTML.includes('反器材普通子弹'), spec.name + ' / ' + presentation + ' leaks raw bullet');
+            assert.ok(res.descHTML.includes('【主动战技】'), spec.name + ' / ' + presentation + ' active skill label');
+            assert.ok(res.descHTML.includes('潜行瞄准'), spec.name + ' / ' + presentation + ' stealth snipe name');
+            assert.ok(res.descHTML.includes('1.8倍战术暴击'), spec.name + ' / ' + presentation + ' stealth snipe mult');
+            assert.ok(res.descHTML.includes('冷却12秒'), spec.name + ' / ' + presentation + ' stealth snipe cd');
+            assert.ok(res.descHTML.includes('消耗35MP'), spec.name + ' / ' + presentation + ' stealth snipe mp');
+        }
+    }
+
+    for (const name of ['HKSL8', 'HKG3']) {
+        const res = E.buildProjection(input(current, name, { presentation: 'native' }), current);
+        assert.ok(!res.descHTML.includes('潜行瞄准'), name + ' battle rifle should not show implicit stealth snipe');
+    }
+
+    // 自带 skill 或 subweapon 的狙击/反器材武器不得被默认「潜行瞄准」覆盖。
+    const withSkill = Object.values(current.items).find(
+        it => it.use === '长枪' && (it.weapontype === '狙击步枪' || it.weapontype === '反器材武器') && it.skill && it.skill.skillname
+    );
+    assert.ok(withSkill, 'expected at least one sniper/anti-materiel weapon with explicit skill');
+    const skillRes = E.buildProjection(input(current, withSkill.name, { presentation: 'native' }), current);
+    assert.ok(!skillRes.descHTML.includes('潜行瞄准'), withSkill.name + ' explicit skill must win over implicit default');
+    assert.ok(skillRes.descHTML.includes(withSkill.skill.skillname), withSkill.name + ' explicit skill must remain visible');
+
+    const synthSub = JSON.parse(JSON.stringify(current));
+    synthSub.items.SteyrScout = {
+        ...synthSub.items.SteyrScout,
+        subweapon: { power: 500, capacity: 4, interval: 400, bullet: '次级穿刺子弹' }
+    };
+    const subRes = E.buildProjection(input(synthSub, 'SteyrScout', { presentation: 'native' }), synthSub);
+    assert.ok(!subRes.descHTML.includes('潜行瞄准'), 'subweapon must suppress implicit default stealth snipe');
+});

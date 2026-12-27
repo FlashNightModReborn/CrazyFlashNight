@@ -3010,8 +3010,7 @@
       "tubeReloadCount": 0,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "狙击步枪": 8,
-        "战斗步枪": 2
+        "狙击步枪": 10
       },
       "representativeDressups": [
         "枪-长枪-AWM狙击步枪",
@@ -3061,7 +3060,7 @@
         {
           "dressupId": "枪-长枪-Scout",
           "primaryItem": "SteyrScout",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -3070,7 +3069,7 @@
         {
           "dressupId": "枪-长枪-Scout10",
           "primaryItem": "SteyrScout10",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -3255,8 +3254,8 @@
       "tubeReloadCount": 8,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "战斗步枪": 8,
-        "狙击步枪": 1
+        "狙击步枪": 7,
+        "战斗步枪": 2
       },
       "representativeDressups": [
         "枪-长枪-53式步骑枪",
@@ -3270,7 +3269,7 @@
         {
           "dressupId": "枪-长枪-53式步骑枪",
           "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -3279,7 +3278,7 @@
         {
           "dressupId": "枪-长枪-53式步骑枪墨冰",
           "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "static_variant",
@@ -3288,7 +3287,7 @@
         {
           "dressupId": "枪-长枪-53式步骑枪狱火",
           "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "static_variant",
@@ -3297,7 +3296,7 @@
         {
           "dressupId": "枪-长枪-Codex-53式步骑枪圣骸",
           "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "static_variant",
@@ -3306,7 +3305,7 @@
         {
           "dressupId": "枪-长枪-Codex-53式步骑枪黑爪",
           "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "static_variant",
@@ -3342,7 +3341,7 @@
         {
           "dressupId": "枪-长枪-毛瑟98k",
           "primaryItem": "毛瑟98k",
-          "weaponType": "战斗步枪",
+          "weaponType": "狙击步枪",
           "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "base",

@@ -8,6 +8,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunVisualData {
     private static var sourcePath:String = "data/weapon-animations/gun-performance.txt";
     private static var state:String = "idle";
     private static var entries:Object;
+    private static var subRules:Object;
     private static var request:LoadVars;
     private static var started:Number;
     private static var count:Number = 0;
@@ -98,16 +99,50 @@ class org.flashNight.arki.unit.Action.Shoot.GunVisualData {
         return second > first && body.indexOf("|",second + 1) > second;
     }
 
+    // Only the short secondary-weapon dictionary is decoded at startup.
+    // Prefix keys so an unlisted name cannot resolve to a prototype method.
+    private static function parseSubRules(text:String):Object {
+        var ext:Object = json(text);
+        if (ext == null || ext.sub == null || typeof ext.sub != "object" || ext.sub instanceof Array) return null;
+        for (var field:String in ext) if (field != "sub") return null;
+        var result:Object = {};
+        var n:Number = 0;
+        for (var name:String in ext.sub) {
+            var rule:Object = ext.sub[name];
+            if (!name.length || ++n > 1024 || rule == null || typeof rule != "object" || rule instanceof Array
+                    || typeof rule.bullet != "string" || !rule.bullet.length
+                    || typeof rule.reserve != "string" || !rule.reserve.length) return null;
+            var size:Number = 0;
+            for (var key:String in rule) size++;
+            if (rule.mode === "none") {
+                if (size != 3) return null;
+            } else {
+                if ((rule.mode !== "shot" && rule.mode !== "reload") ||
+                        typeof rule.casing != "string" || !rule.casing.length) return null;
+                if (size != 4 && (size != 7 || typeof rule.skin != "string" || rule.skin.indexOf("枪-长枪-") != 0
+                        || typeof rule.x != "number" || typeof rule.y != "number" || !isFinite(rule.x + rule.y)))
+                    return null;
+            }
+            result["$" + name] = rule;
+        }
+        return n > 0 ? result : null;
+    }
+
     /** 包结构整体验收，数值与 JSON 语义由生成器和首次绑定校验。失败保留有效代次。 */
     public static function install(raw:String):Boolean {
         if (typeof raw != "string" || raw.length == 0 || raw.charAt(raw.length - 1) != "\n") return false;
         var lines:Array = raw.split("\n");
         if (lines[lines.length - 1] === "") lines.pop();
         var header:Array = trimCR(lines[0]).split("\t");
-        if (header.length != 2 || header[0] != "CF7GUN1") return false;
+        if ((header.length != 2 && header.length != 3) || header[0] != "CF7GUN1") return false;
         var size:Number = Number(header[1]);
         if (!(size > 0 && size <= 65535 && size == Math.floor(size)) || String(size) !== header[1]
                 || lines.length != size + 1) return false;
+        var nextRules:Object = null;
+        if (header.length == 3) {
+            nextRules = parseSubRules(header[2]);
+            if (nextRules == null) return false;
+        }
         var pending:Object = {};
         var lastId:String = "";
         for (var i:Number = 1; i <= size; i++) {
@@ -137,6 +172,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunVisualData {
         }
         detach();
         entries = pending;
+        subRules = nextRules;
         count = size;
         generation++;
         parseMs = 0;
@@ -150,6 +186,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunVisualData {
         if (state != "ready" || typeof id != "string" || id.indexOf("枪-") != 0) return null;
         var item:Object = entries[id];
         return item == undefined ? null : item;
+    }
+
+    public static function subweapon(name:String):Object {
+        if (subRules == null || typeof name != "string") return null;
+        var rule:Object = subRules["$" + name];
+        return rule == undefined ? null : rule;
     }
 
     public static function json(text:String):Object {

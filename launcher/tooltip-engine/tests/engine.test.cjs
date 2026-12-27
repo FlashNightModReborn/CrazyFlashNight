@@ -87,6 +87,18 @@ test('stackable consumable quantity remains complete in the item and HUD drug in
     }
 });
 
+test('resolved motion belongs to the gun and respects both presentations', () => {
+    const c = catalog();
+    for (const presentation of ['native','web']) {
+        const x = input(c, 'gun', { presentation });
+        x.projection.gunMotion = '直插弹匣';
+        assert.deepEqual(plain(E.buildProjection(x,c).document.rail), ['长枪','突击步枪','直插弹匣']);
+        for(const bad of ['突击步枪', '直插弹匣<', 11, '']) {
+            x.projection.gunMotion = bad;
+            assert.deepEqual(plain(E.buildProjection(x,c).document.rail), ['长枪','突击步枪']);
+        }
+    }
+});
 test('native rails and magazine replace only their repeated introductory lines', () => {
     const c = catalog(); const r = E.buildProjection(input(c, 'gun', { presentation: 'native' }), c);
     assert.deepEqual(plain(r.document.rail), ['长枪', '突击步枪']);

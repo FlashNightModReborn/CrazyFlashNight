@@ -249,8 +249,118 @@ const inspection={
       ]
     ],
     "off": "枪-手枪-M1911"
+  },
+  "M11": {
+    "ids": [
+      "枪-长枪-M4A1",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "下挂镇暴装置"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "透镜"
+      ]
+    ]
+  },
+  "M12": {
+    "ids": [
+      "枪-长枪-AK47",
+      "枪-手枪-m9"
+    ],
+    "mods": [
+      [
+        "下挂喷火器"
+      ],
+      [
+        "矢量偏转枪盾"
+      ]
+    ]
+  },
+  "M13": {
+    "ids": [
+      "枪-长枪-HK416",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "下挂微型导弹发射器"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "透镜"
+      ]
+    ]
+  },
+  "M14": {
+    "ids": [
+      "枪-长枪-雷明登870",
+      "枪-手枪-MK23手枪"
+    ],
+    "mods": [
+      [
+        "战术鱼骨零件",
+        "下挂转轮霰弹枪"
+      ],
+      [
+        "矢量偏转枪盾"
+      ]
+    ]
+  },
+  "M15": {
+    "ids": [
+      "枪-长枪-M16A1",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "下挂金属风暴榴弹发射器"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "透镜"
+      ]
+    ]
+  },
+  "M16": {
+    "ids": [
+      "枪-长枪-AK74",
+      "枪-手枪-WaltherP99"
+    ],
+    "mods": [
+      [
+        "战术鱼骨零件",
+        "下挂铁血肩炮"
+      ],
+      [
+        "矢量偏转枪盾"
+      ]
+    ]
+  },
+  "M17": {
+    "ids": [
+      "枪-长枪-M4A1",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "矢量偏转枪盾"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "透镜"
+      ]
+    ]
   }
 };
+// Feed the exact installed or intrinsic secondary on the isolated test role.
+const secondaryRules=require('./subweapon-cases.json');
+function secondary(g){
+  const key=g.mods.find(n=>Object.hasOwn(secondaryRules,n));
+  return secondaryRules[key||g.name];
+}
 function plan(spec){
   if(spec.blade!==undefined){
     assert(blades.includes(spec.blade) && !spec.machine && !spec.bladeControl,'invalid independent blade');
@@ -273,7 +383,11 @@ function plan(spec){
   if(spec.off)assert(off&&off.slot==='手枪'&&side.length);
   if(off)assert(side.length===1);
   const required=new Set([...rows,off].filter(Boolean).map(g=>g.ammo).filter(s=>s&&!['无','K点','金币'].includes(s)));
-  if([...rows,off].some(g=>g?.mods.includes('M203榴弹发射器')))required.add('榴弹弹药');
+  for(const gun of [...rows,off]){
+    if(!gun)continue;
+    const sub=secondary(gun);
+    if(sub?.reserve)required.add(sub.reserve);
+  }
   assert(queue.length+required.size<=48);
   return {long,side,off,queue,required};
 }
@@ -283,7 +397,7 @@ function fixture(d,spec){
   if(spec.lastRound)assert(spec.bare&&!rack.off,'empty test uses a single unmodified slot');
   const item=g=>({name:g.name,value:{level:1,shot:spec.lastRound&&spec.ids.some(id=>guns[id].n===g.n)?
     Math.max(0,g.capacity-1):0,reloadCount:0,mods:g.mods.slice(),...(g.tier?{tier:g.tier,certUnlocked:true,certKills:400}:{}),
-    ...(g.mods.includes('M203榴弹发射器')?{subweaponShot:0,subweaponReloadCount:0}:{})},lastUpdate:t});
+    ...(secondary(g)?{subweaponShot:0,subweaponReloadCount:0}:{})},lastUpdate:t});
   const eq=d.inventory.装备栏;
   if(spec.blade)eq.刀={name:spec.blade,value:{level:1,mods:[],tier:'圣骸',certUnlocked:true,certKills:400},lastUpdate:t};
   for(const [slot,g] of [['长枪',rack.long[0]],['手枪',rack.side[0]],['手枪2',rack.off]]){

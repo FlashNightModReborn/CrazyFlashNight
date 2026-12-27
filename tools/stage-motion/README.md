@@ -36,7 +36,9 @@ AS2 负责暂停、对白优先、改键、按键边沿、换场和退场。stag
 
 ## 构建和验证
 
-运行包随 flashswf/_swf2es 本地分发。构建使用 npm 锁定的 @swf2es/player、@swf2es/codegen 0.1.63 和 esbuild 0.25.12。更换 SWF 后检查脚本、帧数、画幅、音轨及导出结果，更新 runner.js 的摘要与各端的结束条件，再重新构建。运行包内 LICENSES.txt 保留上游许可。构建会刷新 runtime-manifest.json，记录四份运行文件及 AS3 影片的体积、SHA-256 与合计字节数。提交前审阅清单差异。正式发布校验只读清单，无须安装构建依赖。
+运行包随 flashswf/_swf2es 本地分发。构建使用 npm 锁定的 @swf2es/player、@swf2es/codegen 0.1.63 和 esbuild 0.25.12。更换 SWF 后检查脚本、帧数、画幅、音轨及导出结果，更新 runner.js 的摘要与各端的结束条件，再重新构建。运行包内 LICENSES.txt 保留上游许可。构建会刷新 runtime-manifest.json，记录四份运行文件及全部 17 部登记影片的体积、SHA-256 与合计字节数。提交前审阅清单差异。
+
+只读校验可直接运行 `node tools/stage-motion/verify.mjs`，无须安装构建依赖。每日 ZIP 在暂存和解压后还会用同一逻辑核对包内实际文件。播放器目录仅允许清单中的四件，影片逐份核对准入摘要、帧数和帧率。此检查不代替下列浏览器播放和游戏内验收。
 
 ```powershell
 Push-Location tools/stage-motion

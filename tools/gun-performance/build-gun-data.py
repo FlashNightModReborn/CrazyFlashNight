@@ -10,6 +10,8 @@ import build_pilot
 from gun_coatings import append_coatings, base_atlas, expand
 from gun_source import HERE, ROOT, field, read_json
 from gun_tuning import load_tuning
+from gun_motion import apply_motions
+from subweapon_cases import load_subweapon_cases
 
 
 TARGET = Path("data/weapon-animations/gun-performance.txt")
@@ -91,7 +93,8 @@ def main():
     cli.add_argument("--java", type=Path, help="Java executable for headless export (tested with 17)")
     args = cli.parse_args()
     root = args.root.resolve()
-    atlas = base_atlas(root, read_json(root / "data/gun-atlas/atlas.v1.json")["dressups"])
+    catalog = read_json(root / "data/gun-atlas/atlas.v1.json")
+    atlas = base_atlas(root, catalog["dressups"])
     source = read_json(root / "tools/gun-performance/series.json")
     if source["schema"] != 1:
         raise ValueError("unexpected gun series schema")
@@ -108,7 +111,11 @@ def main():
     rows = series["compile_series"](root, atlas, profiles)
     policy = cases["collect"](root, atlas)
     tuning = load_tuning(root)
+    apply_motions(root, catalog, legacy, profiles, tuning)
     image = append_coatings(root, encode(legacy, rows, sockets, policy, tuning))
+    header, rows_bytes = image.split(b"\n", 1)
+    meta = field(compact({"sub": load_subweapon_cases(root)})).encode("utf-8")
+    image = header + b"\t" + meta + b"\n" + rows_bytes
     write_table(root / TARGET, image, args.check)
     profiles = expand(root, profiles, profiles=True)
     sockets, policy, tuning = (expand(root, mapping) for mapping in (sockets, policy, tuning))

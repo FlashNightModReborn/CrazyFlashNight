@@ -136,7 +136,7 @@ def crosses_magazine(case, magazines):
 
 def blocked_outlet(case, magazines):
     """Trace forward in skin space from the center of the drawn barrel face."""
-    if case["key"] not in ("M203榴弹发射器", "下挂霰弹枪", "下挂冲锋枪"):
+    if case["tag"] != "下导轨" or case["key"] in ("战术握把", "矢量偏转枪盾"):
         return False
     points = [point for ring in case["fills"] for point in ring]
     tip = max(x for x, _ in points)

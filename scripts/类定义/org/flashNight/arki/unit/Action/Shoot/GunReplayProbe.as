@@ -67,6 +67,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunReplayProbe {
         var vx:Number=mark.fx-pt.x;
         var vy:Number=mark.fy-pt.y;
         if (!isFinite(dx+dy+vx+vy)) {q.bad++;return;}
+        if (q.launchDeg!=null && isFinite(q.launchDeg)) {
+            var start:Object={x:0,y:0}; var end:Object={x:256,y:0};
+            skin.localToGlobal(start);skin.localToGlobal(end);
+            _root.gameworld.globalToLocal(start);_root.gameworld.globalToLocal(end);
+            q.visualDeg=Math.atan2(end.y-start.y,Math.abs(end.x-start.x))*57.29577951308232;
+            q.axisGap=Math.abs(q.visualDeg-q.launchDeg);
+            q.axisCount=(q.axisCount|0)+1;
+        }
         q.painted=(q.painted|0)+1;
         q.postPin=Math.max(q.postPin||0,Math.sqrt(dx*dx+dy*dy));
         q.postFlash=Math.max(q.postFlash||0,Math.sqrt(vx*vx+vy*vy));
@@ -89,6 +97,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReplayProbe {
                 farWrist:Math.sqrt(j.fh.peak),farElbow:Math.sqrt(j.ff.peak),nearAt:j.nf.at,farAt:j.ff.at};
         }
         row.gunData=GunVisualData.inspect();
+        row.gunSub=org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem.inspectSubweapon(unit);
         var audio:Object=unit.man.__gunPoseProbe;
         row.gunRack={played:audio.rackSounds|0,muted:audio.rackSkips|0};
         var parts:Array=[];

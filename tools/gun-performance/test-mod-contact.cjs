@@ -30,6 +30,8 @@ const rails = ['战术导轨','战术鱼骨零件','手枪卡宾转换套件'];
 const candidates = [
     '透镜','小型液晶屏','突击型光学瞄具',
     '战术握把','M203榴弹发射器','下挂霰弹枪','下挂冲锋枪',
+    '下挂镇暴装置','下挂喷火器','下挂微型导弹发射器','下挂转轮霰弹枪',
+    '下挂金属风暴榴弹发射器','下挂铁血肩炮','矢量偏转枪盾',
     '骨芯颅印','骨誓铭牌','骨约晨星','加长弹匣',
     '战术手电','镭射瞄准具','水冷机构',
     'KM型消声器','脉冲式惯性阻尼器','霰弹枪口收束器',...rails
@@ -144,6 +146,12 @@ function draw(item,profile,names) {
             }
         }
         assert.ok(hardware.length,profile.dressupId+' missing '+key+' rail');
+        if(key==='手枪卡宾转换套件') {
+            const frame=geometry(main.carbineFrame,root);
+            assert.ok(frame && frame.length>=8,profile.dressupId+' open carbine frame');
+            assert.equal(upper._parent,root,profile.dressupId+' fixed conversion rail');
+            hardware.push(frame);
+        }
         return {key,tag,fills:hardware.flat(),hardware};
     }
     switch (tag) {
@@ -154,9 +162,15 @@ function draw(item,profile,names) {
         else if (names.length>1) base=upper;
         break;
     case '下导轨':
-        node=lower?.lower||lower?.gripPad||lower?.aheadOfGrip;
+        node=main?.lower||lower?.lower||lower?.gripPad||lower?.aheadOfGrip||lower?.deflector;
         if (names.length>1) base=lower;
         assert.ok(!node || !sockets.underbarrelRail.hasBuiltInSubweapon,'covered integrated launcher');
+        if(node && key!=='战术握把' && key!=='矢量偏转枪盾') {
+            assert.equal(main.__subWeapon,key);
+            assert.equal(main.__subStamp,parts.modStamp);
+            assert.equal(main.__subPort?._parent,node,profile.dressupId+' module ejection parent');
+            assert.equal(node._parent.__gunGearOwner,parts.modStamp);
+        } else assert.ok(!main?.__subPort);
         break;
     case '弹匣': node=parts.modExtra; break;
     case '枪口':

@@ -1149,12 +1149,15 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
             var doc = NativeTooltipDocument.FromDocument(JObject.Parse(@"{
                 'version':1,'title':'x','profile':'dense',
                 'icon':{'name':'i'},
-                'rail':['',  '  ', '长枪', '突击步枪', '第三段丢弃'],
+                'rail':['',  '  ', '长枪', '突击步枪', '直插弹匣', '第四段丢弃'],
                 'magazine':{'icon':'no_name'},
                 'sections':[{'role':'intro','runs':[{'text':'正文'}]}]}"));
             Assert.NotNull(doc);
-            // 空串/空白被跳过，最多 2 项，第三项丢弃
-            Assert.Equal("长枪|突击步枪", string.Join("|", doc.Rail.Texts));
+            // Empty strings are ignored. Preserve the third gun-motion tag.
+            Assert.Equal("长枪|突击步枪|直插弹匣", string.Join("|", doc.Rail.Texts));
+            var plan = NativeTooltipLayout.ComputePlan(doc, FixedMeasure, 15, 1f, 1024, 576);
+            Assert.Equal(3, plan.RailBlocks.Count);
+            Assert.True(plan.RailBlocks[2].Rect.Top >= plan.RailBlocks[1].Rect.Bottom);
             // magazine 无 name = 整键丢弃（弹夹名是行的存在条件）
             Assert.Null(doc.Magazine);
             Assert.Equal("正文", doc.Sections[0].PlainText);

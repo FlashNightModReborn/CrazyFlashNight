@@ -524,7 +524,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
         }
 
         /// <summary>
-        /// rail 键：字符串数组（也容忍单字符串）。只保留非空纯文本，最多 2 项、
+        /// rail 键：字符串数组（也容忍单字符串）。只保留非空纯文本，最多 3 项、
         /// 每项 24 字符；超限或类型异常一律丢弃该键（正文不受影响）。
         /// </summary>
         private void ParseRail(JToken railNode)
@@ -535,7 +535,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
             {
                 foreach (JToken t in railNode)
                 {
-                    if (texts.Count >= 2) break;
+                    if (texts.Count >= 3) break;
                     AddRailText(texts, t);
                 }
             }

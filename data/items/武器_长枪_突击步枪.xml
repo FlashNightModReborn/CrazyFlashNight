@@ -55,6 +55,7 @@
   </item>
   <item weapontype="突击步枪">
     <name>AK47</name>
+    <gunMotion ref="ar_rock_in_mag"/>
     <displayname>AK47</displayname>
     <icon>AK47</icon>
     <type>武器</type>
@@ -211,6 +212,7 @@
   </item>
   <item weapontype="突击步枪">
     <name>M4A1</name>
+    <gunMotion ref="ar_straight_mag" travel="6.4"/>
     <displayname>M4A1</displayname>
     <icon>M4A1</icon>
     <type>武器</type>

@@ -818,7 +818,7 @@ namespace CF7Launcher.Guardian
             return CompareStatsProjection.IsValidOptional(item["compareStats"], itemKind == "equipment")
                 && (!hasBalance || IsBalanceSummary(item["balanceSummary"] as JObject))
                 && (!hasAppearance || (EquipmentSlotSet.Contains(use)
-                    && IsEquipmentAppearance(item["appearance"] as JObject)))
+                    && IsEquipmentAppearance(item["appearance"] as JObject, use == "长枪" || use == "手枪")))
                 && (!hasEmergencyInjection
                     || (itemKind == "equipment"
                         && use == "上装装备"
@@ -826,11 +826,18 @@ namespace CF7Launcher.Guardian
                         && IsEmergencyInjectionProjection(item["emergencyInjection"] as JObject)));
         }
 
-        internal static bool IsEquipmentAppearance(JObject appearance)
+        internal static bool IsEquipmentAppearance(JObject appearance, bool allowGunMods = false)
         {
-            if (!IsExactObject(appearance, Set(
-                    "dressup", "dressup1", "dressup2", "dressup3", "helmet", "hairAbove")))
-                return false;
+            var keys = Set("dressup", "dressup1", "dressup2", "dressup3", "helmet", "hairAbove");
+            if (allowGunMods && appearance != null && appearance["gunMods"] != null)
+            {
+                JArray mods = appearance["gunMods"] as JArray;
+                if (mods == null || mods.Count == 0 || mods.Count > 8) return false;
+                foreach (JToken mod in mods)
+                    if (!IsIdentityText(mod, 64)) return false;
+                keys.Add("gunMods");
+            }
+            if (!IsExactObject(appearance, keys)) return false;
             foreach (string key in new[] { "dressup", "dressup1", "dressup2", "dressup3" })
             {
                 if (!IsBoundedText(appearance[key], 256, true)) return false;

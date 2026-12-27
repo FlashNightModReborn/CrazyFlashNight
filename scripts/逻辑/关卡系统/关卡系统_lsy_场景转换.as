@@ -434,6 +434,7 @@ _root.角斗场roster启动补刷时钟 = function():Void{
 			this.removeMovieClip();
 			return;
 		}
+		if (_root.暂停 === true) return; // 独立 onEnterFrame 也要尊重开场与面板暂停
 		state.pollFrame++;
 		if(state.pollFrame < 10) return;
 		state.pollFrame = 0;

@@ -1206,7 +1206,7 @@ namespace CF7Launcher.Tests.Guardian
                 AssertExactKeys(
                     flash,
                     "task", "action", "callId", "v", "panelInstanceId",
-                    "requestCallId", "writeEpoch", "appearanceVersion", "emergencyInjectionVersion");
+                    "requestCallId", "writeEpoch", "appearanceVersion", "gunModsVersion", "emergencyInjectionVersion");
                 Assert.Equal(1, flash.Value<int>("emergencyInjectionVersion"));
                 Assert.Equal("cmd", flash.Value<string>("task"));
                 Assert.Equal(
@@ -3645,6 +3645,9 @@ namespace CF7Launcher.Tests.Guardian
         [InlineData("object", false)]
         [InlineData("flag", false)]
         [InlineData("null", false)]
+        [InlineData("gunMods", true)]
+        [InlineData("longMod", false)]
+        [InlineData("nestedMod", false)]
         public void ProductionSnapshotValidatesResolvedAppearanceWithoutChangingItemIdentity(
             string mutation, bool expectedSuccess)
         {
@@ -3654,6 +3657,7 @@ namespace CF7Launcher.Tests.Guardian
                     "snapshot", "prod.appearance." + mutation, new JObject { ["v"] = 1 }));
                 JObject flash = Assert.Single(harness.Flash);
                 Assert.Equal(1, flash.Value<int>("appearanceVersion"));
+                Assert.Equal(1, flash.Value<int>("gunModsVersion"));
                 JObject response = SuccessResponse(flash, "snapshot", Generation,
                     3, 3, InitialDrugRevision, false);
                 JObject item = CandidateItem("长枪", "equipment", 1);
@@ -3671,6 +3675,9 @@ namespace CF7Launcher.Tests.Guardian
                     case "long": appearance["dressup"] = new string('x', 257); break;
                     case "object": appearance["dressup"] = new JObject(); break;
                     case "flag": appearance["helmet"] = "true"; break;
+                    case "gunMods": appearance["gunMods"] = new JArray("战术导轨", "M203榴弹发射器"); break;
+                    case "longMod": appearance["gunMods"] = new JArray(new string('x', 65)); break;
+                    case "nestedMod": appearance["gunMods"] = new JArray(new JObject()); break;
                     case "null": item["appearance"] = JValue.CreateNull(); break;
                 }
                 JObject row = (JObject)response["payload"]["equipment"][6];

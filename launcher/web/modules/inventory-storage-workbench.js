@@ -947,9 +947,6 @@ var InventoryStorageWorkbench = (function() {
                 loadoutTuning:_loadoutTuning ? _loadoutTuning.debugState() : null,
                 equipmentInspector:_equipmentInspector && _equipmentInspector.debugState
                     ? _equipmentInspector.debugState() : null,
-                modConfirmationMode:typeof EquipmentTuningConfirmation !== 'undefined'
-                    && EquipmentTuningConfirmation.shared
-                    ? EquipmentTuningConfirmation.shared.read() : 'safe',
                 page:_pager ? _pager.getState() : null,
                 quickTransfer:_quickTransfer.debugState()
             };

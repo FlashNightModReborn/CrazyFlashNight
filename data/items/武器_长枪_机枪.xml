@@ -54,6 +54,7 @@
   </item>
   <item weapontype="机枪">
     <name>M249</name>
+    <gunMotion ref="lmg_top_cover_belt"/>
     <displayname>M249</displayname>
     <icon>M249</icon>
     <type>武器</type>

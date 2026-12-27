@@ -162,3 +162,26 @@ node tools/gun-performance/journey.cjs . <测试模板名> --series tools/gun-pe
 同机串行调用。--continue 在一组失败后保留记录，每组独立检查进程和存档保护。通过记录要求相同候选、资源摘要、保存退出、影子确认、其他存档完整及克隆清理。退路与 Killer 7 的模板没有独立货币弹药堆，检查真实击发、换弹拒绝和零落匣，不能计入成功装填。
 
 play-series.cjs 接受绑定候选的 cf7.series-play.v1 本地清单，--check 只预检。交互时 0 是枪口复查，字母可选主题，三位数字选择一款，用加号组合一把长枪和最多两把手枪。组号或编号前加 ! 可去掉样例插件，如 !0。清单绑定当前检出、测试模板、运行包和美术库。成功打开欢迎页只表示具备试玩条件，正式验收与发布另行确认。
+
+## R3 与 P3
+
+### 装备作者入口
+
+在武器 `item` 下与 `name` 同级写 `<gunMotion ref="ar_straight_mag" travel="6.4"/>`。可参考 M4A1、AK47、M249、P99 改、M202 和勃朗宁 725。省略此节点时沿用机构默认方案。装备提示框第三侧签取当前装扮的有效中文名，表未就绪或无对应装扮时不补猜测文字。
+
+* `data/equipment/gun_motions.xml` 中 Profile 定义 ref、允许的机构 kinds、最多 8 字的 label 与可选默认值。Skin 为单个装扮指定独立方案。每个装扮只允许一个有效方案，同一装扮的装备别名不能作相互矛盾的配置。独立 Skin 优先。同源涂装随基础装备，圣骸沿用对应黑爪。
+* 在投影前叠加演出参数。travel 为后坐行程 0 至 64，climb 为抬升角 −20 至 20 度，decay 为累积衰减系数 0 至 1，rest 与 lift 分别为前后、上下基准偏移，范围 ±256、±192。位置按装扮局部单位，双枪还会受持姿上限约束。专用原画轨道禁止覆盖通用数值。
+* 改标签或数值后运行下方构建，重启游戏生效。枪械分件、轴心、运动轨迹、肩托接点仍由 series、tuning 和既有专用美术源维护。跨机构换动作需制作对应分件。XML 不能替换弹道、伤害、装填时长或整套美术。
+* `subweapon-cases.json` 按副武器身份、弹种与储备绑定。即时抛壳按实际发射事务计数，留膛型在换弹成功后一次退壳，未成功则保留。无壳类型不套用主枪抛壳规则。第三列表头承载副武器规则，新读取器仍可读旧双列表头。
+* 枪盾、完整卡宾套件及六种高级下挂与现有配件共用 GunAtlasMods 和安装点。调整轮廓、安装点或绘制后同时重建 Web 包，保留 gun-equipment 下的两张同源图。角色构筑只接收有效配件名，左右手分别绘制。静态纸娃娃仅预览装配。
+
+```powershell
+python -B -X utf8 tools/gun-performance/build-gun-data.py
+node tools/gun-performance/build-web-mods.cjs
+python -B -X utf8 tools/gun-performance/test-gun-motion.py
+node tools/gun-performance/test-subweapon-cases.cjs
+node tools/gun-performance/test-shoulder-stock.cjs
+node tools/gun-performance/test-web-mods.cjs
+```
+
+构建命令加 `--check` 可核对产物。试玩选择 V 进入双 P99 改、M202、725、M16 战术版和 M4A1 战术版的对照组。M1 复查带镜折管。M9 试 M203。M11 至 M16 依次试镇暴、喷火、微型导弹、转轮霰弹、金属风暴、铁血肩炮。M17 试长枪盾与手枪卡宾套件。按键以玩家当前映射为准。

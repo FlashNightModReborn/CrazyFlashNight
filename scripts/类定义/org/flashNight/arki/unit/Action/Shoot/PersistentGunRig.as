@@ -26,6 +26,13 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     private var _arms:Array;
     private var _recoil:Array;
     private var _angles:Array;
+    // The pose clip angles and the keyboard shot angles have different origins.
+    private var _keyBore:Number=0;
+    private var _keySample:Boolean;
+    private var _followUntil:Number=-1;
+    private var _returnAt:Number=-1;
+    private var _heldPose:Number;
+    private var _heldAxis:Number;
     private var _fit:Object;
     private var _solveFrame:Number;
     private var _parts:Array;
@@ -174,6 +181,25 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         DressupReferenceManager.retirePersistentMan(_unit,_token);
     }
 
+    // Only a committed, discrete shoulder shot may outlive a key release.
+    // Hold through the flash, then relax both the authored pose and its
+    // visual correction together. A new prepare never waits for this tail.
+    private function relaxShoulder(frame:Number):Void {
+        if (_followUntil>=0 && !_man.换弹标签 && !_unit.副武器射击中
+                && _unit.长枪_引用===_skins[0] && _skins[0].__dressupPlacementIdentity===_skinTokens[0]) {
+            if (_returnAt<0) _returnAt=Math.max(_followUntil,frame-1);
+            var t:Number=(frame-_returnAt)/6;
+            if (t<1) {
+                var w:Number=t<=0 ? 1 : 1-t*t*(3-2*t);
+                _angles[0]=_heldPose*w;
+                _keyBore=_heldAxis*w;
+                return;
+            }
+        }
+        _followUntil=-1;
+        _angles[0]=0;_keyBore=0;
+    }
+
     public function tick():Void {
         if (!live() || _root.暂停 === true || _root.gameworld.__combatAdmitted === false) return;
         var frame:Number=Number(_root.帧计时器.当前帧数);
@@ -194,7 +220,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         GunRecoilState(_recoil[1]).advance(frame,false);
         _probe.advances++;
         _probe.lastAdvanceFrame=frame;
-        if (!_unit.动作A && !_unit.主手射击中) _angles[0]=0;
+        if (!_unit.动作A && !_unit.主手射击中) {
+            if (_followUntil>=0) relaxShoulder(frame);
+            else {_angles[0]=0;_keyBore=0;}
+        }
         if (!_unit.动作B && !_unit.副手射击中) _angles[1]=0;
         syncPose();
         if (_unit.__tacticalAimSession!=null && (_unit.__tacticalAimSession.trigger || _unit.__tacticalAimSession.secondary) && _probe.ready)
@@ -208,7 +237,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         }
         var hand:Number = label.charAt(length(label)-1)=="2" && _mode=="双枪" ? 1 : 0;
         var direction:Number=label.indexOf("上")==0 ? 1 : (label.indexOf("下")==0 ? 2 : 0);
+        _followUntil=-1;_keySample=false;
         _angles[hand]=_profile.keyboardAngles[hand][direction];
+        if (_mode=="长枪") _keyBore=direction==0 ? 0 : (direction==1 ? -30 : 30);
         samples++;
         _probe.samples=samples;
         // Resample the final muzzle every shot; no recoil/stride integration here.
@@ -238,6 +269,14 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         if (GunRecoilState(_recoil[hand]).commit(Number(_root.帧计时器.当前帧数),count)) {
             var motion:GunMechanismPose=_mechanisms[hand];
             var now:Number=Number(_root.帧计时器.当前帧数);
+            if (_keySample && _keyBore!=0 && _mode=="长枪" && motion!=null && _samplePending) {
+                var art:Object=skin.__gunParts;
+                if (art!=null && !art.profile.nativeBore && art.outlet!=null &&
+                        GunAtlasPilot.tuning(art.id).family=="shoulder") {
+                    _heldPose=_angles[0];_heldAxis=_keyBore;
+                    _followUntil=now+5;_returnAt=-1;
+                }
+            }
             if (motion!=null) motion.fire(now);
             if (_samplePending) finishPresentation(now);
             if (_root.__gunReplaySlot && _root.__gunReplaySlot===_root.savePath) GunReplayProbe.painted(skin);
@@ -293,7 +332,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         resetMechanisms();
         _reload.stop();
         _wasReloading=false;
-        _angles[0]=_angles[1]=0;
+        _angles[0]=_angles[1]=0;_keyBore=0;
         var frame:Number=Number(_root.帧计时器.当前帧数);
         if (_reload.betweenGrips() && (_mechanisms[0]!=null || _mechanisms[1]!=null)) _transition.recoverAfterReload(frame);
         else _transition.leaveReload(frame);
@@ -360,6 +399,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     }
 
     private function resetMechanisms():Void {
+        _followUntil=-1;_keySample=false;
         for (var i:Number=0;i<_mechanisms.length;i++) {
             var motion:GunMechanismPose=_mechanisms[i];
             if (motion!=null) motion.reset();
@@ -369,6 +409,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     // Identity is captured before touching a replaced clip. AVM1 may rebind
     // an old MovieClip reference to another skin at the very same path.
     private function adoptSkin(i:Number,slot:String,skin:MovieClip):Void {
+        if (i==0 && _followUntil>=0) {
+            _followUntil=-1;_angles[0]=0;_keyBore=0;
+        }
         var previous:GunMechanismPose=_mechanisms[i];
         if (previous!=null) {previous.reset();previous.retire();}
         _mechanisms[i]=null;
@@ -705,8 +748,17 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         var preparing:Boolean=_basis.preparing===true;
         // Supply the new destination before the transition blends it, or a
         // support grip would snap in one frame just after a raise/reload.
-        if (motion!=null)
+        if (motion!=null) {
+            if (_mode=="长枪") {
+                // Tactical solutions have their own projected vector. Never
+                // substitute a discrete keyboard direction into these shots.
+                var keyboard:Boolean=plan==null && first==null && (sampled-sampled)!=0;
+                if (preparing) _keySample=keyboard;
+                if (!keyboard) _followUntil=-1;
+                motion.setBoreCorrection(_bind[_index["枪"]],keyboard ? (_keyBore-mainAngle)*rad : NaN);
+            }
             motion.support(_write,frame,preparing,r0.back,(plan!=null || first!=null) && preparing ? 0 : r0.pitch);
+        }
         if (dual && _mechanisms[1]!=null)
             _mechanisms[1].support(_write,frame,preparing,r1.back,second!=null && preparing ? 0 : r1.pitch);
         if (!commitPose()) {rejectPose();return;}

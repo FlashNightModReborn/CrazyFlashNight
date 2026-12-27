@@ -64,7 +64,7 @@ namespace TooltipEngine {
                 return;
             if (Array.isArray(extras.rail)) {
                 var rail: any[] = [];
-                for (var i: number = 0; i < extras.rail.length && i < 2; i++) {
+                for (var i: number = 0; i < extras.rail.length && i < 3; i++) {
                     var text: string = safeText(extras.rail[i]);
                     if (text == null)
                         continue;

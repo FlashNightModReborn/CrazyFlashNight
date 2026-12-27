@@ -73,6 +73,7 @@ namespace CF7Launcher.Guardian
                 ?? _surface.CanRestoreGameFocus));
         private void PresentIntroCover()
         {
+            if(YieldToCaptureError()) return;
             if(_intro==null || !IntroCanPresent) { _fallback.Hide(); _surface.SuppressTransition(); return; }
             Rectangle bounds=Bounds();
             bool failed=_intro.State=="failed";

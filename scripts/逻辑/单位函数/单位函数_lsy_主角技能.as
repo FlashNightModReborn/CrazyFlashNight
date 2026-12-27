@@ -6,6 +6,7 @@ _root.技能函数.连携层级 = org.flashNight.arki.unit.Action.Skill.BladeCom
 _root.技能函数.连携额外次数 = org.flashNight.arki.unit.Action.Skill.BladeCombo.tierBonus;
 _root.技能函数.连携满层 = org.flashNight.arki.unit.Action.Skill.BladeCombo.isMaxTier;
 _root.技能函数.连携复读上限 = org.flashNight.arki.unit.Action.Skill.BladeCombo.repeatLimit;
+_root.技能函数.进阶普攻已启用 = org.flashNight.arki.unit.Action.Skill.ComboExecution.isAdvancedBasicAttackEnabled;
 _root.技能函数.演奏属性 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.perform;
 _root.技能函数.暴走速度 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.rageSpeed;
 _root.技能函数.聚气内力 = org.flashNight.arki.unit.Action.Skill.CombatAttributeEffects.concentrate;

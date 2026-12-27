@@ -17,7 +17,7 @@ def point(v):
 
 
 def validate_fit(k, fit):
-    require(type(fit) is dict and fit and fit.keys() <= {"rest", "lift", "trigger", "grip", "deployed", "roll"}, k)
+    require(type(fit) is dict and fit and fit.keys() <= {"rest", "lift", "trigger", "grip", "deployed", "roll", "stock", "brace"}, k)
     for name, value in fit.items():
         if name in ("trigger", "grip"):
             require(point(value), k + "." + name)
@@ -25,6 +25,21 @@ def validate_fit(k, fit):
             require(scalar(value, -12, 12), k + "." + name)
         elif name == "deployed":
             require(type(value) is bool, k + "." + name)
+        elif name == "brace":
+            limits = {"lean": (-12, 8), "drop": (0, 15), "nearDrop": (0, 15),
+                      "headLift": (0, 12), "headPitch": (-24, 12),
+                      "triggerPitch": (-36, 18), "gripPitch": (-45, 25)}
+            require(type(value) is dict and value.keys() == limits.keys()
+                    and all(scalar(value[n], *span) for n, span in limits.items()), k + ".brace")
+            require("trigger" in fit and "grip" in fit and not {"stock", "roll", "deployed"} & fit.keys(),
+                    k + ".brace contacts")
+        elif name == "stock":
+            require(type(value) is dict and value.keys() <= {"x", "y", "carry", "headLift"}
+                    and scalar(value.get("x")) and scalar(value.get("y"))
+                    and scalar(value.get("headLift", 0), 0, 12), k + ".stock")
+            if "carry" in value:
+                require(point(value["carry"]) and fit.get("roll") and "trigger" in fit and "grip" in fit,
+                        k + ".stock.carry")
         else:
             require(scalar(value), k + "." + name)
 
@@ -52,6 +67,10 @@ def load_tuning(root):
             require(type(extra) is dict and extra.keys() <= fields | {"fit", "legacy"}, k)
             if "fit" in extra:
                 validate_fit(k, extra["fit"])
+                if "brace" in extra["fit"]:
+                    require(family == "shoulder", k + ".brace family")
+                if "stock" in extra["fit"]:
+                    require(family == "shoulder" and not extra["fit"].get("deployed"), k + ".stock family")
             if "legacy" in extra:
                 require(extra["legacy"] in ("slide", "pump", "belt", "boltCatch", "rock", "top"), k)
             row = {name: v for name, v in values.items() if name != "members"}

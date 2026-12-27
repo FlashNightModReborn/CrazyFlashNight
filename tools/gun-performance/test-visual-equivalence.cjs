@@ -76,7 +76,8 @@ function checkReplacement(c) {
 const old=process.argv.includes('--baseline') ? embedded() : null;
 const rt=createRuntime(), current=loadVisuals(rt,table);
 const counts={profiles:ids.length,series:0,legacy:0,cuts:0,cases:0,silent:0,mount:0,sockets:0,tuning:0};
-assert.equal(rt.allocation.JSON||0,0,'no JSON parsing at install');
+const headerParses=fs.readFileSync(table,'utf8').split('\n',1)[0].split('\t').length===3?1:0;
+assert.equal(rt.allocation.JSON||0,headerParses,'only an optional header can decode at install');
 assert.equal(current.GunVisualData.inspect().count,ids.length);
 for (const id of ids) {
     const raw=current.GunVisualData.record(id);
@@ -101,7 +102,7 @@ for (const id of ids) {
     if (tuning) counts.tuning++;
 }
 assert.equal(counts.sockets,ids.length);
-assert.equal(rt.allocation.JSON,counts.legacy+counts.mount+counts.tuning,'one parse per JSON field');
+assert.equal(rt.allocation.JSON,headerParses+counts.legacy+counts.mount+counts.tuning,'one parse per JSON field');
 if (old) assert.deepEqual(counts,{profiles:386,series:347,legacy:39,cuts:826,cases:125,silent:66,
     mount:101,sockets:386,tuning:386});
 checkReplacement(current);

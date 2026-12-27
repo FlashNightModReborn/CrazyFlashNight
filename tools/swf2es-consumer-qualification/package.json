@@ -1,0 +1,17 @@
+{
+  "name": "cf7-swf2es-consumer-qualification",
+  "private": true,
+  "type": "module",
+  "description": "Offline AVM1 stage artwork checks and pinned swf2es regression tests for CF7",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "test": "node --test qualification.test.mjs",
+    "frames": "node frames.mjs"
+  },
+  "dependencies": {
+    "@swf2es/codegen": "0.1.71",
+    "@swf2es/format": "0.1.71",
+    "@swf2es/native": "0.1.71",
+    "@swf2es/player": "0.1.71"
+  }
+}

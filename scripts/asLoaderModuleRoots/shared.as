@@ -192,6 +192,7 @@ org.flashNight.arki.scene.Cf6CheckpointRules;
 org.flashNight.arki.scene.Cf6CheckpointService;
 org.flashNight.arki.scene.Cf6MapMechanism;
 org.flashNight.arki.scene.StaticForegroundCache;
+org.flashNight.arki.scene.ArenaOpening;
 org.flashNight.arki.scene.StageManager;
 org.flashNight.arki.scene.SceneManager;
 org.flashNight.arki.item.MapChestStashService;

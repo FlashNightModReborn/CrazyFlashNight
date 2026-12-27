@@ -21,6 +21,31 @@ class org.flashNight.arki.unit.Action.Skill.ComboExecution {
         return String(unit.兵器攻击名).indexOf("连招") >= 0;
     }
 
+    /** 拥有进阶普攻的冷兵器模组（统一由「武器进阶精通」解锁并开关）。 */
+    private static var advancedBasicAttackModules:Object = {
+        重斩:true, 直剑:true, 长枪:true,
+        长柄:true, 长棍:true, 疾影:true
+    };
+
+    /** 返回模组对应的进阶普攻解锁技能名；无进阶普攻的模组返回空串。 */
+    public static function advancedBasicAttackSkill(module:String):String {
+        if (module == null) return "";
+        return advancedBasicAttackModules[module] === true ? "武器进阶精通" : "";
+    }
+
+    /**
+     * 进阶普攻启用条件：模组拥有进阶普攻，且已学习并启用「武器进阶精通」。
+     * 不再检查刀剑攻击等级或各模组单独解锁技能；未学习/开关关闭时回到普通平A。
+     */
+    public static function isAdvancedBasicAttackEnabled(unit:Object, module:String):Boolean {
+        if (unit == null) return false;
+        var passive:Object = unit.被动技能;
+        if (passive == null) return false;
+        if (advancedBasicAttackSkill(module) == "") return false;
+        var mastery:Object = passive["武器进阶精通"];
+        return mastery != null && mastery.启用 === true;
+    }
+
     /** 月华族 DFA 通用命令按武器动作类型归一化为实际变体名。 */
     public static function normalizeYuehuaCommand(current:String, actionType:String):String {
         if (current == "十六夜月华" || current == "双龙连斩" || current == "迅捷连斩") {

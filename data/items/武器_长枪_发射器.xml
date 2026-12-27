@@ -236,6 +236,7 @@
   </item>
   <item weapontype="发射器">
     <name>M202火箭发射器</name>
+    <gunMotion ref="rear_pod"/>
     <displayname>M202</displayname>
     <icon>M202火箭发射器</icon>
     <type>武器</type>

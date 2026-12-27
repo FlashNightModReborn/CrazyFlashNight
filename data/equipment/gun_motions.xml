@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GunMotions version="1">
+    <!-- 机构默认方案。ref 和姿态参数可由武器 item 下的 gunMotion 覆盖。 -->
+    <Profile ref="box" kinds="box" label="直插弹匣"/>
+    <Profile ref="grip" kinds="grip" label="握把弹匣"/>
+    <Profile ref="rock" kinds="rock" label="摇入弹匣"/>
+    <Profile ref="rear" kinds="rear" label="后置弹匣"/>
+    <Profile ref="top" kinds="top" label="上置弹匣"/>
+    <Profile ref="up" kinds="up" label="上插弹匣"/>
+    <Profile ref="pump" kinds="pump" label="泵动装填"/>
+    <Profile ref="bolt" kinds="bolt" label="栓动换匣"/>
+    <Profile ref="belt" kinds="belt" label="开盖供弹"/>
+    <Profile ref="drum" kinds="drum" label="弹鼓供弹"/>
+    <Profile ref="internal" kinds="internal" label="内仓装填"/>
+    <Profile ref="tube" kinds="tube" label="管式装填"/>
+    <Profile ref="lever" kinds="lever" label="杠杆装填"/>
+    <Profile ref="cylinder" kinds="cylinder" label="转轮装填"/>
+    <Profile ref="gate" kinds="gate" label="侧门装填"/>
+    <Profile ref="topbreak" kinds="topbreak" label="中折转轮"/>
+    <Profile ref="energy" kinds="energy" label="能源匣"/>
+    <Profile ref="canister" kinds="canister" label="罐式装填"/>
+    <Profile ref="rotary" kinds="rotary" label="弹链供弹"/>
+    <Profile ref="pod" kinds="pod" label="后装弹组"/>
+    <Profile ref="rocket" kinds="rocket" label="后装弹筒"/>
+    <Profile ref="custom" kinds="custom" label="专用机构"/>
+    <Profile ref="break" kinds="break" label="折管装填"/>
+    <Profile ref="ar_straight_mag" kinds="box" label="直插弹匣"/>
+    <Profile ref="ar_rock_in_mag" kinds="rock" label="摇入弹匣"/>
+    <Profile ref="lmg_top_cover_belt" kinds="belt" label="开盖供弹"/>
+    <Profile ref="shotgun_break_double" kinds="break" label="折管装填"/>
+    <Profile ref="pistol_grip_mag" kinds="grip" label="握把弹匣"/>
+    <Profile ref="rear_pod" kinds="pod" label="后装弹组"/>
+    <Profile ref="front_round" kinds="rocket" label="前装弹头"/>
+    <Profile ref="front_box" kinds="box" label="前置弹匣"/>
+    <Profile ref="flint" kinds="lever" label="燧发装填"/>
+    <Profile ref="feed_box" kinds="rotary" label="供弹箱"/>
+    <Profile ref="launcher_lock" kinds="rocket,pod" label="筒体闭锁"/>
+    <Profile ref="side_pod" kinds="pod" label="侧置弹组"/>
+    <Profile ref="carousel" kinds="pod" label="转舱供弹"/>
+    <Profile ref="ball" kinds="custom" label="能量球"/>
+    <Profile ref="drum_cell" kinds="custom" label="弹鼓供弹"/>
+    <Profile ref="pressure" kinds="canister" label="气阀装填"/>
+    <Profile ref="shell_pair" kinds="cylinder" label="双鼓装填"/>
+    <Profile ref="hybrid" kinds="box,rear" label="混合装填"/>
+    <Profile ref="slide_bolt" kinds="internal" label="内仓压弹"/>
+    <Profile ref="steam" kinds="cylinder" label="换鼓装填"/>
+    <Profile ref="ribbon" kinds="custom" label="缎结补能"/>
+    <Profile ref="latch" kinds="custom" label="机匣复位"/>
+    <Profile ref="slide" kinds="custom" label="滑栓复位"/>
+    <Profile ref="disc" kinds="custom" label="圆盘装填"/>
+    <Profile ref="top_handle" kinds="custom" label="顶匣拉柄"/>
+    <Profile ref="core" kinds="custom" label="双槽装填"/>
+    <Profile ref="knob" kinds="canister" label="旋钮复位"/>
+    <!-- 个别装扮与默认机构的演出不同。圣骸自动继承黑爪。 -->
+    <Skin id="枪-手枪-BergmannM1910" ref="front_box"/>
+    <Skin id="枪-手枪-Codex-MP40黑爪" ref="front_box"/>
+    <Skin id="枪-手枪-Codex-Mp5 pdw墨冰" ref="front_box"/>
+    <Skin id="枪-手枪-Codex-Mp5 pdw狱火" ref="front_box"/>
+    <Skin id="枪-手枪-Codex-Mp5 pdw黑爪" ref="front_box"/>
+    <Skin id="枪-手枪-KRISS" ref="front_box"/>
+    <Skin id="枪-手枪-KRISS轻量化突击版" ref="front_box"/>
+    <Skin id="枪-手枪-MP40" ref="front_box"/>
+    <Skin id="枪-手枪-MP40墨冰" ref="front_box"/>
+    <Skin id="枪-手枪-MP40狱火" ref="front_box"/>
+    <Skin id="枪-手枪-MP5A3" ref="front_box"/>
+    <Skin id="枪-手枪-MP5战术版" ref="front_box"/>
+    <Skin id="枪-手枪-Origin12战术版" ref="front_box"/>
+    <Skin id="枪-手枪-T181S" ref="front_box"/>
+    <Skin id="枪-手枪-XM556-H-Stinger" ref="feed_box"/>
+    <Skin id="枪-手枪-毛瑟手枪" ref="front_box"/>
+    <Skin id="枪-手枪-爆炎蒸汽" ref="steam"/>
+    <Skin id="枪-手枪-短HK53" ref="front_box"/>
+    <Skin id="枪-手枪-短剑印花集" ref="front_box"/>
+    <Skin id="枪-手枪-超级跟班" ref="front_box"/>
+    <Skin id="枪-长枪-53式步骑枪" ref="slide_bolt"/>
+    <Skin id="枪-长枪-53式步骑枪墨冰" ref="slide_bolt"/>
+    <Skin id="枪-长枪-53式步骑枪狱火" ref="slide_bolt"/>
+    <Skin id="枪-长枪-Antigravity-SBC大炮" ref="ball"/>
+    <Skin id="枪-长枪-Antigravity-XPML21" ref="launcher_lock"/>
+    <Skin id="枪-长枪-Antigravity-XPML21制导" ref="launcher_lock"/>
+    <Skin id="枪-长枪-Codex-53式步骑枪黑爪" ref="slide_bolt"/>
+    <Skin id="枪-长枪-Codex-白火铳黑爪" ref="flint"/>
+    <Skin id="枪-长枪-FSC7" ref="front_round"/>
+    <Skin id="枪-长枪-KaiShek" ref="slide_bolt"/>
+    <Skin id="枪-长枪-M24SWS" ref="slide_bolt"/>
+    <Skin id="枪-长枪-NLAW" ref="launcher_lock"/>
+    <Skin id="枪-长枪-PF98A" ref="launcher_lock"/>
+    <Skin id="枪-长枪-RPG" ref="front_round"/>
+    <Skin id="枪-长枪-RPG28" ref="launcher_lock"/>
+    <Skin id="枪-长枪-RPG7V2" ref="front_round"/>
+    <Skin id="枪-长枪-RShG4" ref="launcher_lock"/>
+    <Skin id="枪-长枪-RShG4Я" ref="launcher_lock"/>
+    <Skin id="枪-长枪-TTI Gen 12" ref="hybrid"/>
+    <Skin id="枪-长枪-XM25" ref="hybrid"/>
+    <Skin id="枪-长枪-双管白火铳" ref="flint"/>
+    <Skin id="枪-长枪-反坦克炮" ref="side_pod"/>
+    <Skin id="枪-长枪-土豆炮" ref="pressure"/>
+    <Skin id="枪-长枪-墨冰白火铳" ref="flint"/>
+    <Skin id="枪-长枪-战术版FIM92" ref="launcher_lock"/>
+    <Skin id="枪-长枪-毛瑟98k" ref="slide_bolt"/>
+    <Skin id="枪-长枪-混沌使者" ref="drum_cell"/>
+    <Skin id="枪-长枪-狱火白火铳" ref="flint"/>
+    <Skin id="枪-长枪-王国毁灭者" ref="launcher_lock"/>
+    <Skin id="枪-长枪-白火铳" ref="flint"/>
+    <Skin id="枪-长枪-轰天巨炮" ref="carousel"/>
+    <Skin id="枪-手枪-圣诞糖果枪" ref="ribbon"/>
+    <Skin id="枪-长枪-Antigravity-D12棱堡链炮" ref="latch"/>
+    <Skin id="枪-长枪-G111" ref="slide"/>
+    <Skin id="枪-长枪-G1111" ref="disc"/>
+    <Skin id="枪-长枪-wa90变形款" ref="top_handle"/>
+    <Skin id="枪-长枪-天使铳" ref="core"/>
+    <Skin id="枪-长枪-吉他喷火器" ref="knob"/>
+</GunMotions>

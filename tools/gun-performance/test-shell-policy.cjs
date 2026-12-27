@@ -52,12 +52,21 @@ for(const [k,d] of table){
  assert(!shell.caseInfo('unknown',{caseArt:art}));
  assert.equal(shell.caseInfo('real',{caseArt:art}),stock.real);
 }
+// Both rifles now use the XML anti-materiel round. Its casing is supplied
+// by bullets_cases.xml, so no per-skin fallback may shadow that mapping.
+const bullet='反器材普通子弹';
+stock[bullet]={弹壳:'加强重机枪弹壳',myX:60,myY:0};
+for(const name of ['毛瑟98k','53式步骑枪']) {
+ const skin='枪-长枪-'+name;
+ assert.equal(atlas[skin].gameplayFlags.bullet,bullet);
+ assert(!cases.get(skin));
+}
 const rifle=sample('毛瑟98k');
-rifle.fire({子弹种类:'精制普通子弹',noShell:true});assert(!queue.length);
-rifle.fire({子弹种类:'精制普通子弹'});assert.equal(queue.length,1);const paid=queue.shift();
+rifle.fire({子弹种类:bullet,noShell:true});assert(!queue.length);
+rifle.fire({子弹种类:bullet});assert.equal(queue.length,1);const paid=queue.shift();
 assert.equal(paid.d,5);paid.f(...paid.args);
-assert.equal(nativeCalls[0][0],'步枪弹壳');
-rifle.fire({子弹种类:'精制普通子弹'});const old=queue.pop();rifle.hero[rifle.slot]={};old.f(...old.args);
+assert.equal(nativeCalls[0][0],'加强重机枪弹壳');
+rifle.fire({子弹种类:bullet});const old=queue.pop();rifle.hero[rifle.slot]={};old.f(...old.args);
 assert.equal(nativeCalls.length,1,'old hand leaked');
 sample('白火铳').fire({},{});assert.equal(nativeCalls.length,2,'secondary template affected');
 for(const dir of [1,-1]){

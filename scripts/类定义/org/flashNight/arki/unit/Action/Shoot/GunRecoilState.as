@@ -81,6 +81,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunRecoilState {
         if (fit!=null && typeof fit.roll=="number" && fit.roll!=0 && Math.abs(fit.roll)<=12
                 && trigger!=null && brace!=null && longGun && !stance.deployed)
             stance.rollRad=fit.roll*0.0174532925199433;
+        if (longGun && family=="shoulder" && fit!=null && !stance.deployed && fit.stock!=null)
+            stance.stock=fit.stock;
+        if (longGun && family=="shoulder" && fit!=null && !stance.deployed && fit.brace!=null)
+            stance.brace=fit.brace;
         return stance;
     }
 

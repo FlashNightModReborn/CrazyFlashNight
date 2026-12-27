@@ -272,7 +272,7 @@ class org.flashNight.neur.Server.SaveManager {
     // reason 注册表与 tools/save-api-migration/callsites.v1.json 的 reasonId 清单同源：
     // 新增/修改必须同轮更新 manifest 与本表（README「reasonId 冻结性质」），只接受低基数字符串。
     private static var SAVE_REASON_IDS:Array = [
-        "safe_exit",
+        "safe_exit", "task.auto_accept",
         "reward.supply_delivery", "reward.root_admission", "reward.terminal_ack",
         "reward.resume_pending", "reward.child_bridge", "reward.terminal",
         "reward.quarantine", "reward.pending_persist",

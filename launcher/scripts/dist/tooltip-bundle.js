@@ -1568,7 +1568,7 @@ var TooltipEngine;
                 return;
             if (Array.isArray(extras.rail)) {
                 var rail = [];
-                for (var i = 0; i < extras.rail.length && i < 2; i++) {
+                for (var i = 0; i < extras.rail.length && i < 3; i++) {
                     var text = safeText(extras.rail[i]);
                     if (text == null)
                         continue;
@@ -2818,18 +2818,38 @@ var TooltipEngine;
                 append(ctx, buffer, TooltipEngine.TooltipTextBuilder.buildBladeSkillMultipliers(ctx, item, baseItem));
                 var skillToDisplay = item.skill;
                 var subweaponToDisplay = item.subweapon;
+                var effectiveUse = item.use;
+                var effectiveWeapontype = item.weapontype;
                 var lightingItem = item;
                 var lightingMods = null;
                 if (baseItem && TooltipEngine.as2NotEqual(baseItem.getData, undefined)) {
                     var calculatedData = baseItem.getData();
-                    if (calculatedData)
+                    if (calculatedData) {
                         lightingItem = calculatedData;
+                        if (calculatedData.use !== undefined && TooltipEngine.as2NotEqual(calculatedData.use, "")) {
+                            effectiveUse = calculatedData.use;
+                        }
+                        if (calculatedData.weapontype !== undefined && TooltipEngine.as2NotEqual(calculatedData.weapontype, "")) {
+                            effectiveWeapontype = calculatedData.weapontype;
+                        }
+                    }
                     if (calculatedData && calculatedData.skill !== undefined) {
                         skillToDisplay = calculatedData.skill;
                     }
                     if (calculatedData && calculatedData.subweapon !== undefined) {
                         subweaponToDisplay = calculatedData.subweapon;
                     }
+                }
+                // 镜像 DressupInitializer.as:1458-1468：狙击步枪/反器材武器无自带战技与下挂副武器时默认挂载「潜行瞄准」。
+                if (!subweaponToDisplay && (!skillToDisplay || !skillToDisplay.skillname)
+                    && TooltipEngine.as2Equal(effectiveUse, "长枪")
+                    && (TooltipEngine.as2Equal(effectiveWeapontype, "狙击步枪") || TooltipEngine.as2Equal(effectiveWeapontype, "反器材武器"))) {
+                    skillToDisplay = {
+                        skillname: "潜行瞄准",
+                        cd: 12000,
+                        mp: 35,
+                        description: "「潜行瞄准」进入潜行瞄准状态：下一次单发狙击射击获得1.8倍战术暴击（装备消声器时强化为2.2倍并延长窗口，与满血暴击取较高倍率不连乘）；开火瞬间立即破隐。"
+                    };
                 }
                 if (baseItem && baseItem.value)
                     lightingMods = baseItem.value.mods;
@@ -2905,6 +2925,11 @@ var TooltipEngine;
                 var bottomText = String(bottom);
                 if (TooltipEngine.as2Equal(rail.length, 0) || TooltipEngine.as2NotEqual(rail[0], bottomText))
                     rail.push(bottomText);
+            }
+            const motion = ctx.projection.gunMotion;
+            if (TooltipEngine.ItemUseTypes.isGun(item.use) && typeof motion === "string" &&
+                /^[一-鿿A-Za-z0-9·]{1,8}$/.test(motion) && rail.indexOf(motion) < 0) {
+                rail.push(motion);
             }
             return TooltipEngine.as2Greater(rail.length, 0) ? rail : null;
         }

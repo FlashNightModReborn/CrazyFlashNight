@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const {equip,dispose,convert,frame,step,distance} = require('./test-kinematic-motion.cjs');
 const {c} = require('./test-series-motion.cjs');
-const names = ['M202火箭发射器','PF98A','Antigravity-SBC大炮','王国毁灭者'];
+const names = ['M202火箭发射器','M202FLASH','PF98A','Antigravity-SBC大炮','王国毁灭者'];
 const matrix = obj => ['a','b','c','d','tx','ty'].map(k=>obj._matrix[k]);
 const counts = {shots:0, angles:0, worstOrigin:0, worstAngle:0, worstRaise:0, maxContact:0};
 const masks = [];
@@ -14,6 +14,8 @@ function capture(id, mirror, fit) {
     const {f,m,u,arms:[arm]} = equip([id],mirror);
     const {skin,tip} = arm;
     const motion = f.rig._mechanisms[0];
+    const carry = () => motion._stance.carryAngle ?? 0;
+    const target = (fit?.roll ?? 0) * rad;
     const sample = () => ({
         gun:matrix(m.枪), angle:Math.atan2(m.枪._matrix.b,m.枪._matrix.a),
         point:convert(skin,tip._x,tip._y), marker:[tip._x,tip._y]
@@ -37,7 +39,7 @@ function capture(id, mirror, fit) {
     if (!mirror) {
         // Sample in the upper body's coordinate system, relative to its head pivot.
         const h=m.head._matrix;
-        masks.push({id,roll:fit?.roll||0,origin:inSkin(m,h.tx,h.ty),
+        masks.push({id,fitted:!!fit,roll:fit?.roll||0,origin:inSkin(m,h.tx,h.ty),
             x:inSkin(m,h.tx+1,h.ty),y:inSkin(m,h.tx,h.ty+1)});
     }
     if (fit) validateContacts();
@@ -78,7 +80,7 @@ function capture(id, mirror, fit) {
     // before the independent 44-frame standing-rest transition takes over.
     for (let i=0;i<26;i++) f.tick();
     if (fit) {
-        assert.ok(Math.abs(motion._stance.carryAngle-fit.roll*rad)<1e-7,id+' carry did not settle');
+        assert.ok(Math.abs(carry()-target)<1e-7,id+' carry did not settle');
         validateContacts();
         // Exercise the PF98A's second-frame replacement and the SBC child timeline.
         // The mocked host has no overlay timeline of its own.
@@ -102,10 +104,16 @@ function capture(id, mirror, fit) {
         }
         skin.枪口位置0=tip;
         f.tick();
-        assert.equal(motion._stance.carryAngle,0,id+' aliased marker');
+        assert.equal(carry(),0,id+' aliased marker');
         delete skin.枪口位置0;
         for (let i=0;i<11;i++) f.tick();
-        assert.ok(Math.abs(motion._stance.carryAngle-fit.roll*rad)<1e-7,id+' return to carry');
+        assert.ok(Math.abs(carry()-target)<1e-7,id+' return to carry');
+        if (fit.brace) {
+            const settled=sample();
+            assert.ok(Math.abs(settled.angle)<0.001,id+' tilted brace');
+            assert.ok(distance(rest.point,settled.point)<1e-6,id+' brace failed to settle');
+            validateContacts();
+        }
     }
     dispose(f);
     return {rest,result};
@@ -115,13 +123,14 @@ for (const name of names) {
     const id='枪-长枪-'+name;
     const setting=c.GunAtlasPilot.tuning(id);
     const fit=setting.fit;
-    assert.ok(fit && fit.roll<0 && fit.roll>=-12,id+' missing fit');
+    if (name.startsWith('M202')) assert.ok(fit?.brace && !fit.roll && !fit.stock,id+' missing brace');
+    else assert.ok(fit && fit.roll<0 && fit.roll>=-12,id+' missing fit');
     for (const mirror of [false,true]) {
         delete setting.fit;
         let original;
         try { original=capture(id,mirror,null); } finally { setting.fit=fit; }
         const changed=capture(id,mirror,fit);
-        assert.ok(Math.abs(changed.rest.angle-original.rest.angle-fit.roll*rad)<1e-7,id+' roll');
+        assert.ok(Math.abs(changed.rest.angle-original.rest.angle-(fit.roll||0)*rad)<1e-7,id+' roll');
         assert.ok(distance(original.rest.point,changed.rest.point)<1e-6,id+' neutral outlet');
         assert.equal(original.result.length,changed.result.length);
         for (let i=0;i<changed.result.length;i++) {

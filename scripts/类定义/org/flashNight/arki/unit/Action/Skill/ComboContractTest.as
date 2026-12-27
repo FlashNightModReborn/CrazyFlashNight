@@ -683,6 +683,31 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
             "重武器月华DFA名称按武器类型归一化");
     }
 
+    /** 冷兵器进阶普攻解锁：单一「武器进阶精通」开关统一解锁六个模组，不再依赖独立模组技能或刀剑攻击20级。 */
+    private static function advancedBasicAttackUnlock():Void {
+        var exec:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        var modules:Array = ["重斩", "直剑", "长枪", "长柄", "长棍", "疾影"];
+        for (var i:Number = 0; i < modules.length; i++) {
+            var mod:String = modules[i];
+            check(exec.advancedBasicAttackSkill(mod) == "武器进阶精通",
+                "模组统一对应武器进阶精通: " + mod);
+            check(exec.isAdvancedBasicAttackEnabled({被动技能:{武器进阶精通:{启用:true}}}, mod) === true,
+                "武器进阶精通启用时该模组可使用进阶普攻: " + mod);
+            check(exec.isAdvancedBasicAttackEnabled({被动技能:{武器进阶精通:{启用:false}}}, mod) === false,
+                "武器进阶精通停用时该模组回到普通平A: " + mod);
+        }
+        check(exec.advancedBasicAttackSkill("狂野") == "" && exec.advancedBasicAttackSkill(null) == "",
+            "无进阶普攻模组不映射解锁技能");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{狂野:{启用:true}, 武器进阶精通:{启用:true}}}, "狂野") === false,
+            "无进阶普攻模组即使拥有熟练技能也不启用");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{刀剑攻击:{启用:true, 等级:20}}}, "重斩") === false,
+            "仅有刀剑攻击20级不再解锁进阶普攻");
+        check(exec.isAdvancedBasicAttackEnabled({被动技能:{}}, "重斩") === false,
+            "未学习武器进阶精通时不可用进阶普攻");
+        check(exec.isAdvancedBasicAttackEnabled(null, "重斩") === false && exec.isAdvancedBasicAttackEnabled({}, "重斩") === false,
+            "空单位安全返回未解锁");
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -701,6 +726,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         airStrikeExtraTargetDecay();
         swordQiSpread();
         basicAttackFacingGuard();
+        advancedBasicAttackUnlock();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }

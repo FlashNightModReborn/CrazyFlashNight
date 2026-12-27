@@ -6,6 +6,7 @@ import org.flashNight.gesh.object.*;
 import org.flashNight.arki.bullet.BulletComponent.Loader.*;
 import org.flashNight.arki.bullet.BulletComponent.Shell.*;
 import org.flashNight.arki.audio.AudioBridge;
+import org.flashNight.arki.unit.Action.Shoot.GunVisualData;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
 class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
@@ -124,7 +125,7 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         return existing;
     }
 
-    /** 只接收实际发射模板或本次姿态回执。副武器、技能、表演子弹继续走原偏移。 */
+    /** 只接收主武器实际发射模板或本次姿态回执。副武器使用独立挂点。 */
     private static function locateSkin(owner:MovieClip, props:Object, receipt:Object):MovieClip {
         var man:MovieClip = owner.man;
         if (!man._parent || props == null) return null;
@@ -145,7 +146,7 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
 
     // Harness-only comparison of emitted coordinates against independently
     // projected artwork. Do not move any display object or resample input.
-    public static function observeBore(owner:MovieClip,props:Object,receipt:Object,bullet:Object,fx:Object):Void {
+    public static function observeBore(owner:MovieClip,props:Object,receipt:Object,bullet:Object,fx:Object,launch:Number):Void {
         if (!_root._agentHarnessActive) return;
         var skin:MovieClip=locateSkin(owner,props,receipt);
         if (skin==null) return;
@@ -168,6 +169,12 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         // Freeze the actual coordinates only for the isolated probe. A
         // receipt can install a different display pose later in this tick.
         if (_root.__gunReplaySlot && _root.__gunReplaySlot===_root.savePath) {
+            // Same isolated receipt, two independent measurements: actual
+            // pre-spread factory input now and the restored visual axis later.
+            if (isFinite(launch)) {
+                var radians:Number=launch*0.0174532925199433;
+                q.launchDeg=Math.atan2(Math.sin(radians),Math.abs(Math.cos(radians)))*57.29577951308232;
+            }
             rig.__paintSample={frame:_root.帧计时器.当前帧数,
                 x:props.shootX,y:props.shootY,fx:fx==null ? props.shootX : fx.x,fy:fx==null ? props.shootY : fx.y};
         }
@@ -335,16 +342,151 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
             rig.spawnedCases=(rig.spawnedCases|0)+Math.max(0,activeShells.length-population);
     }
 
+    /** Probe values describe FX requests, not guaranteed spawns after culling. */
+    public static function inspectSubweapon(owner:MovieClip):Object {
+        if (!_root._agentHarnessActive || owner == null) return null;
+        var state:Object = owner.长枪副武器状态;
+        if (state == null) return null;
+        var q:Object = state.__caseProbe;
+        if (q == null) return null;
+        return {name:q.name, kind:q.kind, when:q.when, port:q.port, requests:q.requests,
+                total:q.total, count:q.count, pending:state.__caseTray == null ? 0 : state.__caseTray.count};
+    }
+
+    private static function noteSubweapon(state:Object, rule:Object, name:String, when:String,
+                                          port:String, count:Number):Void {
+        var q:Object = state.__caseProbe;
+        if (q == null) q = state.__caseProbe = {requests:0, total:0};
+        q.name = name;
+        q.kind = rule.casing == null ? "-" : rule.casing;
+        q.when = when;
+        q.port = port;
+        q.count = count;
+        if (count > 0) {
+            q.requests++;
+            q.total += count;
+        }
+    }
+
+    // Author the fixed port in skin space. Removable hardware lives under
+    // the root or a moving cut, and may have its own scale and translation.
+    private static function subPort(owner:MovieClip, name:String, rule:Object):Object {
+        var skin:MovieClip = owner.长枪_引用;
+        var man:MovieClip = owner.man;
+        if (skin == null || !skin._parent || man == null || man._parent !== owner
+                || skin !== man.枪.枪.装扮 || owner.攻击模式 != "长枪") return null;
+        var rig:Object = skin.__gunParts;
+        if (rig == null || rig.carried || rig.retired || rig.modSlot != "长枪" || rig.modOwner !== owner.长枪
+                || rig.owner == null || rig.owner !== skin.__dressupPlacementIdentity || rig.root == null
+                || rig.root.__atlasOwner !== rig.owner || rig.root.__gunArtGeneration !== rig.stamp
+                || rig.root._parent !== skin._parent) return null;
+        var point:Object;
+        if (rule.skin != null) {
+            if (rule.skin !== skin.__gunAtlasId || rule.skin !== rig.id) return null;
+            point = {x:rule.x, y:rule.y, port:"native"};
+        } else {
+            var layer:MovieClip = rig.modLayer;
+            if (layer != null && rig.modStamp != null && layer.__subStamp === rig.modStamp
+                    && layer.__subWeapon === name && layer.__subPort != null) {
+                var marker:MovieClip = layer.__subPort;
+                var group:MovieClip = marker._parent._parent;
+                if (group != null && group.__gunGearOwner === rig.modStamp &&
+                        (group._parent === rig.root || rig.barrel != null && group._parent === rig.barrel
+                         && rig.barrel._parent === rig.root)) {
+                    point = {x:0, y:0, port:"mod"};
+                    marker.localToGlobal(point);
+                    skin.globalToLocal(point);
+                }
+            }
+            // Short or blocked rails may retain the original drawing.
+            if (point == null) {
+                var rail:Object = rig.profile.anchors.modSockets.underbarrelRail.mountPoint;
+                if (rail == null) return null;
+                point = {x:rail.x, y:rail.y, port:"rail"};
+            }
+        }
+        if (rig.displayDx || rig.displayDy) {
+            point.x += rig.displayDx;
+            point.y += rig.displayDy;
+        }
+        skin.localToGlobal(point);
+        _root.gameworld.globalToLocal(point);
+        return isFinite(point.x + point.y) ? point : null;
+    }
+
+    private static function emitSubweapon(owner:MovieClip, rule:Object, count:Number, spill:Boolean,
+                                          x:Number, y:Number, scale:Number, force:Boolean):Void {
+        if (!_root.gameworld || _root.暂停 || !(count > 0)
+                || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(rule.casing)) return;
+        var name:String = owner.长枪副武器配置.name;
+        var pt:Object = subPort(owner,name,rule);
+        if (spill) {
+            // A reload has no shot coordinates. Never reuse the previous
+            // frame's port or muzzle after a placement has gone away.
+            if (pt == null) return;
+            pt.spill = true;
+            pt.dx = scale < 0 ? 0.58 : -0.58;
+            pt.dy = 0.82;
+        }
+        var info:Object = shellMap[rule.bullet];
+        if (info == null || info.弹壳 !== rule.casing) {
+            info = {弹壳:rule.casing, 模拟方式:"标准", myX:60, myY:0};
+        }
+        if (_root._agentHarnessActive) noteSubweapon(owner.长枪副武器状态,rule,name,
+                spill ? "reload" : "shot",pt == null ? "legacy" : pt.port,count);
+        emitShell(info,x,y,scale,count,force,pt);
+    }
+
+    /** Only actual created rounds enter the tray, never the stored shot
+     * count (empty at spawn), reserve checks, linked spends or dry fire. */
+    private static function subShot(owner:MovieClip, kind:String, count:Number, x:Number,
+                                    y:Number, scale:Number, force:Boolean):Boolean {
+        var state:Object = owner.长枪副武器状态;
+        var cfg:Object = owner.长枪副武器配置;
+        if (cfg == null || owner.长枪 == null || owner.长枪副武器 == null
+                || cfg.name !== owner.长枪副武器.name || cfg.bullet !== kind) return false;
+        var rule:Object = GunVisualData.subweapon(cfg.name);
+        if (rule == null || rule.bullet !== kind || rule.reserve !== cfg.reserveName) return false;
+        if (rule.mode == "shot") {
+            // A vertical chain represents a burst. The live projectile's
+            // spread can already be reduced to one by its penetration budget.
+            // Horizontal pellet groups still eject just one casing.
+            if (kind.indexOf("纵向") == 0 && cfg.split > 1) count = cfg.split | 0;
+            emitSubweapon(owner,rule,count,false,x,y,scale,force);
+        } else if (rule.mode == "reload") {
+            var tray:Object = state.__caseTray;
+            if (tray == null || tray.host !== owner.长枪 || tray.rule !== rule || tray.item !== owner.长枪副武器) {
+                tray = state.__caseTray = {rule:rule, host:owner.长枪, item:owner.长枪副武器, count:0};
+            }
+            tray.count = Math.min(tray.count + 1,state.capacity);
+            if (_root._agentHarnessActive) noteSubweapon(state,rule,cfg.name,"held","none",0);
+        } else if (_root._agentHarnessActive) noteSubweapon(state,rule,cfg.name,"none","none",0);
+        return true;
+    }
+
+    /** The reload commit consumes the tray once before calling us. */
+    public static function releaseSubweapon(owner:MovieClip, tray:Object):Void {
+        if (tray.host !== owner.长枪 || tray.item !== owner.长枪副武器 || owner.攻击模式 != "长枪") return;
+        var cfg:Object = owner.长枪副武器配置;
+        var rule:Object = tray.rule;
+        if (rule !== GunVisualData.subweapon(cfg.name) || cfg.bullet !== rule.bullet
+                || cfg.reserveName !== rule.reserve || rule.mode != "reload") return;
+        emitSubweapon(owner,rule,tray.count,true,0,0,owner._xscale,false);
+    }
+
     public static function launchShell(bullet:MovieClip, myX:Number, myY:Number, xscale:Number, 必然触发:Boolean,
                                       owner:MovieClip, props:Object, receipt:Object):Void {
         if (bullet == null || bullet.noShell) return;
         var kind:String = bullet.子弹种类;
+        #include "../macros/FLAG_VERTICAL.as"
+        var count:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
+        if (owner != null && props != null && owner.长枪副武器状态 != null
+                && owner.长枪副武器状态.__caseTemplate === props && props === owner.man.副武器子弹属性
+                && subShot(owner,kind,count,myX,myY,xscale,必然触发)) return;
         var skin:MovieClip = locateSkin(owner, props, receipt);
         var rig:Object=skin!=null ? skin.__gunParts : null;
         var info:Object = caseInfo(kind,rig,owner);
         if (info == null || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
-        #include "../macros/FLAG_VERTICAL.as"
-        var count:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
         var port:Object = null;
         if (skin != null) {
             if (_root._agentHarnessActive) rig.caseDisplay=info.弹壳;

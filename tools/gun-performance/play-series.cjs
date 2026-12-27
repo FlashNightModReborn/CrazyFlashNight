@@ -15,6 +15,13 @@ const bladeKits={
   S4:['匕首',[406,395],400]
 };
 const presets={
+  V4:['R4 肩扛主验　M202、M202FLASH、RPG7V2、PF98A、双 P99改','M202火箭发射器|M202FLASH|RPG7V2|PF98A|WaltherP99C',true],
+  V5:['R4 肩扛校准　NLAW、RPG、RPG28、FIM92、反坦克炮','NLAW|RPG|RPG28|战术版FIM92|反坦克炮'],
+  V6:['R4 大型发射器　M3、FSC7、FM92、AMML3、RShG4','M3 Rocket Launcher|FSC7|FM92刺弹炮|AMML3|RShG4'],
+  V7:['R4 原生展开　王国、RShG4Я、两款 XPML21','王国毁灭者|RShG4Я|Antigravity-XPML21|Antigravity-XPML21制导'],
+  V:['R3 对照　双 P99改、M202、725、M16战术版、M4A1战术版','M202火箭发射器|勃朗宁725双管霰弹枪|M4A1改|M4A1战术版|WaltherP99C',true],
+  V1:['折管同族　725、DBH、单管步枪、M79、Webley','勃朗宁725双管霰弹枪|DBHshotgun|单管步枪|M79式榴弹发射器|Webley'],
+  V2:['肩托对照　两款 M202、PF98A、王国与双 P99改','M202火箭发射器|M202FLASH|PF98A|王国毁灭者|WaltherP99C',true],
   R:['外置版重点　M134、98k、M202、M79，MAC10sil、EXS、蒸汽、Glock','M134|毛瑟98k|M202火箭发射器|M79式榴弹发射器|MAC10sil|OPDW17EXS|爆炎蒸汽|Glock 18'],
   R1:['持枪与原生发射　王国、SBC、PF98A、M202','王国毁灭者|Antigravity-SBC大炮|PF98A|M202火箭发射器|M1911'],
   R2:['混合双持与末弹　MAC10sil + Glock，EXL 和 M4','OPDW17EXL|M4A1|MAC10sil','Glock 18'],
@@ -45,7 +52,8 @@ for(const [name,[blade,numbers,off]] of Object.entries(bladeKits)){
 }
 for(const [name,spec] of Object.entries(kit.inspection)){
  const [long,side]=spec.ids;
- presets[name]=['插件联动　'+display(guns[long])+' / '+(spec.off?'双 ':'')+display(guns[side]),
+ const intro=Number(name.slice(1))>=11 ? spec.mods[0].at(-1)+' / '+spec.mods[1][0]+'　' : '插件联动　';
+ presets[name]=[intro+display(guns[long])+' / '+(spec.off?'双 ':'')+display(guns[side]),
      long.slice(5)+'|'+side.slice(5),spec.off?.slice(5)];
 }
 function findName(name){
@@ -83,6 +91,7 @@ function showIntro(){
  console.log('\n    CF7  /  枪械演出实机验收     '+all.length+' 套配装　·　本机隔离候选\n');
  for(const [label,[name]] of Object.entries(presets))console.log('    '+label+'    '+name);
  console.log('\n    R、X 组各含八款，可在装备栏切换。R 组的 M79 使用手枪槽。Y、Z、G、F 专测双持。');
+ console.log('    V4 是本轮重点。V5–V7 试其他发射器，V 复查上一版。M9 试 M203，M11–M17 试下挂、枪盾和卡宾。F 手动补副武器，K 为副射击。');
  console.log('    S1–S3 覆盖圣骸 19 枪与两把刀，S4 试双持。按 2 切换兵器。单选枪号不换刀。');
  console.log('    输入组号或 001–'+String(all.length).padStart(3,'0')+' 的编号。回车默认进入 0 组。');
  console.log('    自选双枪可输入两个手枪编号，用 + 分隔。重复同一编号可双持同款。');

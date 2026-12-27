@@ -220,6 +220,25 @@ def standing_rest(repo, mode, upper, lower, lower_bind):
     return result
 
 
+def item_id(target_name):
+    # CS6 stored the pistol's unsigned hash suffix as the signed maximum.
+    # Use the same registered ID in the symbol and its document include.
+    suffix = hashlib.sha256(target_name.encode()).hexdigest()[:8]
+    return "6cfd0107-" + min(suffix, "7fffffff")
+
+
+def frozen_xml(body):
+    # Match the CS6 save order so changing one layer does not rewrite every
+    # instance name or touch unrelated generated clips.
+    if "lastUniqueIdentifier" in body.attrib:
+        body.set("lastUniqueIdentifier", body.attrib.pop("lastUniqueIdentifier"))
+    for inst in body.iter(N+"DOMSymbolInstance"):
+        for key in ("centerPoint3DX", "centerPoint3DY"):
+            if key in inst.attrib:
+                inst.set(key, inst.attrib.pop(key))
+    return ET.tostring(body, encoding="utf-8", pretty_print=True).rstrip(b"\n")
+
+
 def build(repo):
     outputs = {}; metadata = []
     source_index=xfl.index_library(str(repo/LIB))
@@ -234,7 +253,7 @@ def build(repo):
         body = read_symbol(repo,source)
         target_name = PREFIX+mode
         body.set("name",target_name)
-        body.set("itemID","6cfd0107-"+hashlib.sha256(target_name.encode()).hexdigest()[:8])
+        body.set("itemID",item_id(target_name))
         body.set("linkageExportForAS","true");body.set("linkageIdentifier","持枪容器-"+mode)
         body.attrib.pop("lastModified",None)
         body.find(f"{N}timeline/{N}DOMTimeline").set("name","持枪容器-"+mode)
@@ -281,12 +300,13 @@ def build(repo):
         init='_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,"'+mode+'");'
         # XFL draws the first track on top. Use the belt as a depth boundary:
         # the near leg and holster cover the hip but never the firing hand.
-        # With two independent guns the off hand also swings across the belt.
-        # Keep the head in front of it and the far shoulder behind the torso.
+        # The off-hand pistol and fingers must reach the belt in front of
+        # the legs. Keep both links of that arm behind the torso, so a bent
+        # elbow cannot appear on the chest during a waist reload.
         tracks=dict(zip(parts,visual_layers))
         belt=tracks["pelvis"]
         if mode=="双枪":
-            for role in ("head","farHand","farFore","枪2"):
+            for role in ("head","farHand","枪2"):
                 belt.addprevious(tracks[role])
         for side in ("near","far"):
             insertion = layers(body).index(belt) if side=="near" else len(layers(body))
@@ -310,7 +330,7 @@ def build(repo):
         for inst in body.iter(N+"DOMSymbolInstance"):
             if inst.get('libraryItemName')!=SOUND_SYMBOL and inst.get('libraryItemName') not in source_index['name_to_file']:
                 raise ValueError('Missing symbol reference: '+str(inst.get('libraryItemName')))
-        outputs[LIB/(target_name+".xml")]=ET.tostring(body,encoding="utf-8",pretty_print=True)
+        outputs[LIB/(target_name+".xml")]=frozen_xml(body)
         stand = matrix(first_instance(selected(hero_man_layer,hero_labels[mode+"站立"])))
         move = matrix(first_instance(selected(hero_man_layer,hero_labels[mode+"行走"])))
         # All profiles retain the same man hierarchy and source scale.
@@ -338,29 +358,43 @@ def build(repo):
     outputs[PROFILE]=text.encode("utf-8")
     outputs[PROFILE.with_name("GunReloadData.as")]=rt.data_source(plans,poses,as2)
     outputs[LIB/(SOUND_SYMBOL+".xml")]=rt.sound_bank(cues)
-    document=(repo/ART/"DOMDocument.xml").read_text(encoding="utf-8")
+    original=(repo/ART/"DOMDocument.xml").read_bytes()
+    document=original.decode("utf-8")
+    native=ET.fromstring(original, PARSER)
+    includes=[(tag.get("href"),tag.get("itemID")) for tag in native.iter(N+"Include")
+              if tag.get("href","").startswith("CFN107/")]
+    folders=[tag.get("itemID") for tag in native.iter(N+"DOMFolderItem") if tag.get("name")=="CFN107"]
     document=re.sub(r'\s*<DOMFolderItem\b[^>]*name="CFN107"[^>]*/>','',document)
     if document.count('</folders>')!=1:raise ValueError('Missing native library folder owner')
     before,after=document.split('</folders>')
     document=before.rstrip()+'\n    <DOMFolderItem name="CFN107" itemID="6cfd0107-00000002"/>\n  </folders>'+after
     document=re.sub(r'\s*<Include\b[^>]*href="CFN107/持枪容器-[^"]+"[^>]*/>','',document)
     document=re.sub(r'\s*<Include\b[^>]*href="CFN107/(?:AuthorPoseAnchor|ReloadSounds).xml"[^>]*/>','',document)
-    additions=[]
+    additions=[];expected=[]
     for m in metadata:
         name="CFN107/持枪容器-"+m["mode"]+".xml"
-        item="6cfd0107-"+hashlib.sha256((PREFIX+m["mode"]).encode()).hexdigest()[:8]
+        item=item_id(PREFIX+m["mode"])
+        expected.append((name,item))
         additions.append('    <Include href="'+name+'" itemID="'+item+'"/>')
     additions.append('    <Include href="CFN107/ReloadSounds.xml" itemID="6cfd0107-00000001"/>')
+    expected.append((SOUND_SYMBOL+".xml","6cfd0107-00000001"))
     if document.count("</symbols>")!=1: raise ValueError("Missing symbol include owner")
     before,after=document.split("</symbols>")
     document=before.rstrip()+"\n"+"\n".join(additions)+"\n  </symbols>"+after
-    outputs[ART/"DOMDocument.xml"]=document.encode("utf-8")
-    source_map=(repo/ASSET_MAP).read_text(encoding='utf-8')
+    # The editor owns the global folder order; require an exact, unique
+    # registration for every member without reshuffling other libraries.
+    registered=(folders==["6cfd0107-00000002"] and len(includes)==len(expected)
+                and set(includes)==set(expected))
+    outputs[ART/"DOMDocument.xml"]=original if registered else document.encode("utf-8")
+    original_map=(repo/ASSET_MAP).read_bytes()
+    source_map=original_map.decode('utf-8')
+    registered_rows=[row for row in source_map.splitlines() if '<asset id="持枪容器-' in row]
     source_map=re.sub(r'\s*<asset\b[^>]*id="持枪容器-[^"]+"[^>]*/>','',source_map)
     if source_map.count('</assetSourceMap>')!=1:raise ValueError('Missing source-map owner')
     before,after=source_map.split('</assetSourceMap>')
     rows=['  <asset id="持枪容器-'+mode+'" swf="flashswf/arts/things0.swf" symbolName="'+PREFIX+mode+'" />' for mode in MODES]
-    outputs[ASSET_MAP]=(before.rstrip()+'\n'+'\n'.join(rows)+'\n</assetSourceMap>'+after).encode('utf-8')
+    outputs[ASSET_MAP]=original_map if sorted(registered_rows)==sorted(rows) else (
+        before.rstrip()+'\n'+'\n'.join(rows)+'\n</assetSourceMap>'+after).encode('utf-8')
     return outputs,metadata
 
 

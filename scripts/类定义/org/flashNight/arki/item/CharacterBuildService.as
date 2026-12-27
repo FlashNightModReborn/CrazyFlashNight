@@ -40,6 +40,7 @@ class org.flashNight.arki.item.CharacterBuildService {
     private static var _panelInstanceId:String = "";
     // Host explicitly opts in; older runtime keeps the exact legacy item shape.
     private static var _appearanceProjectionEnabled:Boolean = false;
+    private static var _gunModsEnabled:Boolean = false;
     private static var _emergencyProjectionEnabled:Boolean = false;
     private static var _active:Boolean = false;
     private static var _stale:Boolean = false;
@@ -255,6 +256,7 @@ class org.flashNight.arki.item.CharacterBuildService {
         _generationCounter++;
         _sessionGeneration = _generationCounter;
         _appearanceProjectionEnabled = false;
+        _gunModsEnabled = false;
         _emergencyProjectionEnabled = false;
         _finalizeReceipt = null;
         _active = true;
@@ -1035,6 +1037,7 @@ class org.flashNight.arki.item.CharacterBuildService {
                                                         current:Object,
                                                         clearNeedsReconcile:Boolean):Object {
         _appearanceProjectionEnabled = params.appearanceVersion === 1;
+        _gunModsEnabled = _appearanceProjectionEnabled && params.gunModsVersion === 1;
         _emergencyProjectionEnabled = params.emergencyInjectionVersion === 1;
         var backpackSnapshot:Object = buildBackpackSnapshot();
         attachSnapshotProjection(current, backpackSnapshot);
@@ -3020,7 +3023,26 @@ class org.flashNight.arki.item.CharacterBuildService {
         if (_appearanceProjectionEnabled && SLOT_ALLOWLIST[result.use] === true) {
             var resolvedAppearance:Object = org.flashNight.arki.item.BaseItem
                 .projectEquipmentAppearance(getEffectiveItemData(item));
-            if (resolvedAppearance != null) result.appearance = resolvedAppearance;
+            if (resolvedAppearance != null) {
+                if (_gunModsEnabled && (result.use == "长枪" || result.use == "手枪") &&
+                        item.value != null && item.value.mods != null) {
+                    var installed:Array = item.value.mods instanceof Array ? item.value.mods
+                        : org.flashNight.arki.item.BaseItem.readInstalledMods(item.value.mods, true);
+                    var registry:Object = org.flashNight.arki.item.equipment.ModRegistry.getModDict();
+                    if (installed != null && installed.length && registry != null) {
+                        var active:Array = org.flashNight.arki.item.equipment.ModRegistry.activeMods(
+                            item.name, installed, registry);
+                        var names:Array = [];
+                        for (var modIndex:Number=0; modIndex<active.length && names.length<8; ++modIndex) {
+                            var installedName:String=active[modIndex];
+                            if (registry[installedName] != null && installedName.length>0 &&
+                                    installedName.length<=64) names.push(installedName);
+                        }
+                        if (names.length) resolvedAppearance.gunMods=names;
+                    }
+                }
+                result.appearance = resolvedAppearance;
+            }
         }
         if (_emergencyProjectionEnabled
                 && result.itemKind == "equipment"
@@ -3705,6 +3727,7 @@ class org.flashNight.arki.item.CharacterBuildService {
         _statTicket=null;
         _equipmentRecoveryResources=null;
         _appearanceProjectionEnabled = false;
+        _gunModsEnabled = false;
         _emergencyProjectionEnabled = false;
         _sessionGeneration = 0;
         _active = false;

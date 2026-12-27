@@ -111,22 +111,6 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左小臂" color="#EDA5E0" autoNamed="false">
-          <frames>
-            <DOMFrame index="0" duration="2" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" name="farFore" centerPoint3DX="143.6" centerPoint3DY="-89.6">
-                  <matrix>
-                    <Matrix a="-0.0625152587890625" b="-0.841705322265625" c="0.841705322265625" d="-0.0625152587890625" tx="126.15" ty="-145.25"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-          </frames>
-        </DOMLayer>
         <DOMLayer name="手枪2" color="#4D7BDD" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
@@ -242,6 +226,22 @@
                 <DOMSymbolInstance libraryItemName="主角肢体素材/身体" name="body" centerPoint3DX="60.8" centerPoint3DY="61.05">
                   <matrix>
                     <Matrix a="0.8385009765625" b="0.15185546875" c="-0.15185546875" d="0.8385009765625" tx="2.7" ty="-47.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左小臂" color="#EDA5E0" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" name="farFore" centerPoint3DX="143.6" centerPoint3DY="-89.6">
+                  <matrix>
+                    <Matrix a="-0.0625152587890625" b="-0.841705322265625" c="0.841705322265625" d="-0.0625152587890625" tx="126.15" ty="-145.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

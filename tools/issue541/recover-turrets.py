@@ -79,10 +79,12 @@ def install(exported):
                          'shapeCount':sum(tag(x)=='DOMShape' for x in e.iter()),
                          'scriptCount':sum(tag(x)=='script' for x in e.iter())})
         else:
-            e=copy.deepcopy(media[n]);e.tail=None;e.set('name',new);e.set('itemID',item_id);e.set('sourceLastImported','0')
+            e=copy.deepcopy(media[n]);e.tail=None;e.set('name',new);e.set('itemID',item_id);e.set('sourceLastImported','1766735000')
             old_href=e.get('href');old_dat=e.get('bitmapDataHRef')
             assert tag(e)=='DOMBitmapItem' and old_dat, 'only reviewed lossless icon media'
-            data_name='sam4-'+Path(NAMES[n]).stem+'.dat'
+            # Flash CS6 silently drops bitmaps whose bitmapDataHRef contains non-ASCII characters.
+            data_name='M %d 1766735000.dat'%(200+i)
+            e.set('sourceExternalFilepath','./LIBRARY/'+new)
             e.set('href',new);e.set('bitmapDataHRef',data_name)
             output['LIBRARY/'+new]=PATHS['source_file'](exported/'LIBRARY',old_href).read_bytes()
             output['bin/'+data_name]=PATHS['source_file'](exported/'bin',old_dat).read_bytes()

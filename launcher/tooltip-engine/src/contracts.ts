@@ -24,6 +24,7 @@ namespace TooltipEngine {
     }
     export interface ItemProjection {
         calculated?: Data;
+        gunMotion?: string;
         displayName?: string;
         iconName?: string;
         registeredModName?: string;

@@ -8,6 +8,9 @@ from lxml import etree as ET
 
 N = "{http://ns.adobe.com/xfl/2008/}"
 SOUNDS = "CFN107/ReloadSounds"
+# This one event was migrated from a timeline sound to the audio service.
+# Keep its donor frame and palette slot. Do not copy arbitrary frame code.
+RACK_CUE = '_root.播放音效("子弹上膛.wav");'
 
 
 def events(body, cues):
@@ -32,6 +35,10 @@ def events(body, cues):
                     raise ValueError("Invalid reload section")
                 sections.append(dict(start=start, gate=gate, loop=loop, limit=limit,
                                      audio=list(map(int, match[6].split(',')))))
+            elif (code == RACK_CUE and n == 64 and not sound
+                  and body.get("name") in ("移动射击动画层/长枪上身", "CFN107/持枪容器-长枪")):
+                cues.setdefault(RACK_CUE, deepcopy(frame))
+                sounds.append([n, list(cues).index(RACK_CUE)+2])
             elif code == "结束换弹();":
                 finish = n
             elif code in ("换弹匣();", "主手换弹匣();", "副手换弹匣();"):
@@ -53,21 +60,24 @@ def events(body, cues):
 
 def sound_bank(cues):
     # The subclip is just a sound palette. No input, timer or ammo scripts.
-    root=ET.Element(N+"DOMSymbolItem",nsmap={None:N[1:-1]},name=SOUNDS,itemID="6cfd0107-00000001")
+    root=ET.Element(N+"DOMSymbolItem",nsmap={"xsi":"http://www.w3.org/2001/XMLSchema-instance",None:N[1:-1]},
+                    name=SOUNDS,itemID="6cfd0107-00000001")
     timeline=ET.SubElement(ET.SubElement(root,N+"timeline"),N+"DOMTimeline",name="ReloadSounds")
-    layer=ET.SubElement(ET.SubElement(timeline,N+"layers"),N+"DOMLayer",name="Cues")
+    layer=ET.SubElement(ET.SubElement(timeline,N+"layers"),N+"DOMLayer",name="Cues",color="#4F4FFF",
+                        current="true",isSelected="true")
     frames=ET.SubElement(layer,N+"frames")
     blank=ET.SubElement(frames,N+"DOMFrame",index="0",keyMode="9728")
     ET.SubElement(ET.SubElement(blank,N+"Actionscript"),N+"script").text=ET.CDATA("stop();")
     ET.SubElement(blank,N+"elements")
-    for i,cue in enumerate(cues.values(),1):
+    for i,(key,cue) in enumerate(cues.items(),1):
         cue.set("index",str(i))
         cue.attrib.pop("duration",None)
-        if list(cue.iter(N+"script")) or list(cue.iter(N+"DOMSymbolInstance")):
+        scripts=[s.text for s in cue.iter(N+"script")]
+        if scripts != ([RACK_CUE] if key==RACK_CUE else []) or list(cue.iter(N+"DOMSymbolInstance")):
             raise ValueError("Not a pure sound cue")
         frames.append(cue)
     ET.indent(root, space="  ")
-    return ET.tostring(root, encoding="utf-8",pretty_print=True)
+    return ET.tostring(root, encoding="utf-8",pretty_print=True).rstrip(b"\n")
 
 
 def key(n, ease, values):
@@ -137,12 +147,12 @@ def freeze(body, init, keep):
         for tag in ("tweens","Actionscript"):
             for node in frames[0].findall(N+tag):
                 frames[0].remove(node)
-    entry=ET.Element(N+"DOMLayer",name="射击许可状态机",color="#557799")
+    entry=ET.Element(N+"DOMLayer",name="射击许可状态机",color="#557799",current="true",isSelected="true")
     frames=ET.SubElement(entry,N+"frames")
     f=ET.SubElement(frames,N+"DOMFrame",index="0",keyMode="9728")
     ET.SubElement(ET.SubElement(f,N+"Actionscript"),N+"script").text=ET.CDATA(init)
     ET.SubElement(f,N+"elements")
-    f=ET.SubElement(frames,N+"DOMFrame",index="1",keyMode="9728",name="空闲",labelType="name")
+    f=ET.SubElement(frames,N+"DOMFrame",index="1",name="空闲",labelType="name",keyMode="9728")
     ET.SubElement(f,N+"elements")
     layers.insert(0,entry)
     layer=ET.SubElement(layers,N+"DOMLayer",name="ReloadSounds",color="#557799")

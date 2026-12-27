@@ -3310,25 +3310,25 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
             !InventoryWorkbench.debugState().equipmentInspector && document.activeElement === liveInspectorOpener);
         var tuningHelpButton = document.querySelector('.inventory-workbench-panel .workbench-help-btn');
         var tuningHelpTraffic = Host.sent.length;
-        var tuningHelpMode = InventoryWorkbench.debugState().tuning.modConfirmationMode;
+        var tuningHelpSource = InventoryWorkbench.debugState().tuning.source;
         if (tuningHelpButton) tuningHelpButton.click();
         var tuningHelpModal = document.querySelector('.workbench-modal[data-modal-kind="equipment-tuning-help"]');
         assert('workbench-tuning-help','调制帮助通过共享 modal 解释配件快捷与安全边界且不伪装为能力开关',
             !!tuningHelpButton && !tuningHelpButton.hidden && !!tuningHelpModal
                 && tuningHelpModal.textContent.indexOf('直接生效') >= 0
                 && tuningHelpModal.textContent
-                    .indexOf('批量、连锁与卸下全部始终需要确认') >= 0
+                    .indexOf('卸下全部直接生效') >= 0
                 && tuningHelpModal.textContent.indexOf('不会改变当前状态') >= 0
                 && Host.sent.length === tuningHelpTraffic
-                && InventoryWorkbench.debugState().tuning.modConfirmationMode
-                    === tuningHelpMode);
+                && InventoryWorkbench.debugState().tuning.source
+                    === tuningHelpSource);
         click('.workbench-modal-action[data-action="close"]');
         assert('workbench-tuning-help-close','关闭调制帮助不改变业务能力或发送协议消息',
             !document.querySelector(
                 '.workbench-modal[data-modal-kind="equipment-tuning-help"]')
             && Host.sent.length === tuningHelpTraffic
-            && InventoryWorkbench.debugState().tuning.modConfirmationMode
-                === tuningHelpMode);
+            && InventoryWorkbench.debugState().tuning.source
+                === tuningHelpSource);
         assert('workbench-tuning-confirmation','调制决策区移除常驻确认方式横幅并保持 header 干净',
             !document.querySelector('.equipment-tuning-confirmation')
                 && document.querySelector('.workbench-header [data-confirmation-mode]') === null);

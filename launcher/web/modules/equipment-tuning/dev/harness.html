@@ -14,7 +14,7 @@
 <body>
 <div id="host"></div><pre id="qa-output">running…</pre>
 <script>
-window.__handlers={};window.__sent=[];window.__toasts=[];window.__writes=[];window.__writeHandle=null;window.__writeSeq=0;window.__ambiguous=false;window.__resumeRequired=false;window.__staleCommit=false;window.__disconnectedCommit=false;window.__commitReconcileRequired=false;window.__rotateLeaseOnRefresh=false;window.__failRefreshOnce=false;window.__refreshRetryCount=0;window.__delayEnhancePreviewOnce=false;window.__delayModPreviewOnce=false;window.__holdTooltipOnce=false;window.__heldTooltip=null;window.__holdModPreviewOnce=false;window.__heldModPreview=null;window.__longPreviewOnce=false;window.__collateralPreview=false;window.__inspectorCalls=[];window.__inspectorOpen=false;window.__inspectorCloseCount=0;window.__holdInventoryRefreshOnce=false;window.__heldInventoryRefresh=null;window.__syncCommitResponseOnce=false;window.__noStatsOnce=false;try{localStorage.removeItem('cf7.equipmentTuning.modConfirmationMode')}catch(_){}
+window.__handlers={};window.__sent=[];window.__toasts=[];window.__writes=[];window.__writeHandle=null;window.__writeSeq=0;window.__ambiguous=false;window.__resumeRequired=false;window.__staleCommit=false;window.__disconnectedCommit=false;window.__commitReconcileRequired=false;window.__rotateLeaseOnRefresh=false;window.__failRefreshOnce=false;window.__refreshRetryCount=0;window.__delayEnhancePreviewOnce=false;window.__delayModPreviewOnce=false;window.__holdTooltipOnce=false;window.__heldTooltip=null;window.__holdModPreviewOnce=false;window.__heldModPreview=null;window.__longPreviewOnce=false;window.__collateralPreview=false;window.__inspectorCalls=[];window.__inspectorOpen=false;window.__inspectorCloseCount=0;window.__holdInventoryRefreshOnce=false;window.__heldInventoryRefresh=null;window.__syncCommitResponseOnce=false;window.__noStatsOnce=false;
 window.Bridge={
   on:function(type,fn){(__handlers[type]||(__handlers[type]=[])).push(fn)},
   send:function(message){__sent.push(JSON.parse(JSON.stringify(message)));if(message.type==='debug')return true;if(message.cmd==='tooltip'&&__holdTooltipOnce){__holdTooltipOnce=false;__heldTooltip=message;return true}if(message.cmd==='preview'&&(message.payload.operation==='install_mod'||message.payload.operation==='replace_mod')&&__holdModPreviewOnce){__holdModPreviewOnce=false;__heldModPreview=message;return true}if(message.cmd==='commit'&&__syncCommitResponseOnce){__syncCommitResponseOnce=false;respond(message);return true}var delayedEnhance=message.cmd==='preview'&&message.payload.operation==='enhance'&&__delayEnhancePreviewOnce,delayedMod=message.cmd==='preview'&&(message.payload.operation==='install_mod'||message.payload.operation==='replace_mod')&&__delayModPreviewOnce,delay=delayedEnhance||delayedMod?100:0;if(delayedEnhance)__delayEnhancePreviewOnce=false;if(delayedMod)__delayModPreviewOnce=false;setTimeout(function(){respond(message)},delay);return true}
@@ -31,7 +31,7 @@ window.PanelTooltip={
   bindAsyncHover:function(node,options){var cache=options.cache||{},key=String(options.key);node.__equipmentTuningTooltipKey=key;node.addEventListener('pointerenter',function(e){if(options.isSuppressed&&options.isSuppressed(e))return;var item=options.item;if(cache[key]){PanelTooltip.showAtMouse(options.renderRich(item,cache[key]),e);PanelTooltip.lastHtml=options.renderRich(item,cache[key]);return}PanelTooltip.showAtMouse(options.renderBasic(item),e);options.fetch(item,function(response){if(response&&response.success===true){cache[key]=response;PanelTooltip.updateContent(options.renderRich(item,response))}})})}
 };
 function emit(data){(__handlers.panel_resp||[]).forEach(function(fn){fn(data)})}
-var writeEpoch=4,transaction=0,materialCount=208589;
+var writeEpoch=4,transaction=0,materialCount=208589,batchPlan=null;
 var slots={
   2:{physicalSlot:2,slotLease:'lease.2.1',occupied:true,item:{name:'炎寒对剑',displayName:'炎寒对剑',icon:'炎寒对剑',itemKind:'equipment',majorType:'武器',enhancementLevel:5,use:'刀',actionType:'双刀',modSlotCapacity:3,modSlotUsed:1,modSlots:[{name:'基础导轨',grade:'low',gradeLabel:'低级',gradeColor:'#006600',roleLabel:'结构与功能',symbol:'diamond-outline'}]}},
   3:{physicalSlot:3,slotLease:'lease.3.1',occupied:true,item:{name:'血刀配鞘版',displayName:'血刀-入鞘',icon:'血刀配鞘版',itemKind:'equipment',majorType:'武器',enhancementLevel:8,use:'刀',actionType:'疾影'}},
@@ -86,12 +86,25 @@ function respond(message){var result=base(message);
     if(operation==='install_mod')materials=[plannedMaterial(candidateName,5,-1,4)];
     else if(operation==='replace_mod'){materials=[plannedMaterial(candidateName,5,-1,4),plannedMaterial('基础导轨',0,1,1)];removedMods=['基础导轨']}
     else if(operation==='detach_mod'){materials=[plannedMaterial(candidateName,0,1,1)];removedMods=[candidateName]}
-    else if(operation==='detach_all_mods'){materials=[plannedMaterial('基础导轨',0,1,1)];removedMods=['基础导轨']}
-    if(__collateralPreview&&(operation==='replace_mod'||operation==='detach_mod')){__collateralPreview=false;removedMods.push('依赖配件');materials.push(plannedMaterial('依赖配件',0,1,1))}
+    else if(operation==='detach_all_mods'){
+      removedMods=__tuningView._snapshot.equipment.mods.slice();
+      materials=removedMods.map(function(name){return plannedMaterial(name,0,1,1)});
+    }
+    if(__collateralPreview&&(operation==='replace_mod'||operation==='detach_mod')){
+      __collateralPreview=false;removedMods.push('依赖配件');materials.push(plannedMaterial('依赖配件',0,1,1));
+    }
+    if(/^(install_mod|replace_mod|detach_mod|detach_all_mods)$/.test(operation)){
+      var initial=__tuningView._snapshot.equipment.mods.slice();
+      beforeProjection.source.equipment.mods=initial;
+      var finalMods=initial.filter(function(name){return removedMods.indexOf(name)<0});
+      if(operation==='install_mod'||operation==='replace_mod')finalMods.push(candidateName);
+      afterProjection.source.equipment.mods=finalMods;
+    }
     if(__longPreviewOnce&&operation!=='enhance'){__longPreviewOnce=false;for(var longIndex=0;longIndex<80;longIndex++)materials.push(plannedMaterial('长材料 '+longIndex,100+longIndex,-1,99+longIndex));for(var removedIndex=0;removedIndex<24;removedIndex++)removedMods.push('返还配件 '+removedIndex)}
     if(__noStatsOnce)__noStatsOnce=false;else{attachPreviewStats(beforeProjection,operation,'before');attachPreviewStats(afterProjection,operation,'after')}
     // Each successful preview has its own token, including two visits to the same tier.
     Object.assign(result,{success:true,operation:operation,tuningToken:'token.'+operation+'.'+message.callId,noOp:noOp,canCommit:true,before:beforeProjection,after:afterProjection,materials:materials,removedMods:removedMods});
+    if(operation==='detach_all_mods')batchPlan=result;
   } else if(message.cmd==='commit'){
     if(__disconnectedCommit){__disconnectedCommit=false;Object.assign(result,{success:false,error:'disconnected',requiresReconcile:false});emit(result);return}
     if(__commitReconcileRequired){__commitReconcileRequired=false;Object.assign(result,{success:false,error:'reconcile_required',requiresReconcile:true,reconcileAfterCallId:'tune.host.previous.unknown.1'});emit(result);return}
@@ -102,6 +115,20 @@ function respond(message){var result=base(message);
     var commitBefore={source:projection(2,slots[2].item.enhancementLevel)},commitAfter={source:projection(2,slots[2].item.enhancementLevel)};if(operation==='convert'){commitBefore.target=projection(3,slots[3].item.enhancementLevel);commitAfter.target=projection(3,slots[3].item.enhancementLevel)}
     attachPreviewStats(commitBefore,operation,'before');
     Object.assign(result,{success:true,operation:operation,tuningToken:token,transactionId:'tx.'+transaction,noOp:noOp,canCommit:false,before:commitBefore,after:commitAfter,materials:[],removedMods:[],inventorySnapshots:commitInventorySnapshots(),snapshot:snapshot({payload:{source:{sourceKind:'inventory',containerId:'背包',slot:2,expectedLease:slots[2].slotLease}}})});
+    if(operation==='detach_all_mods'){
+      if(!batchPlan||batchPlan.tuningToken!==token)throw new Error('stale batch token');
+      result.before=batchPlan.before;result.after.source.equipment.mods=[];result.snapshot.equipment.mods=[];
+      result.removedMods=batchPlan.removedMods;result.materials=batchPlan.materials;
+      result.materials.forEach(function(row){
+        result.snapshot.materials.push(snapshotMaterial(row.itemName,row.after));
+        result.snapshot.modCandidates.forEach(function(c){
+          c.replaceableFrom=[];
+          if(c.itemName===row.itemName){c.installed=false;c.available=true;c.owned=row.after;c.reason=''}
+        });
+      });
+      result.inventorySnapshots[0].slots[0].confirmProjection.modSignature='';
+      batchPlan=null;
+    }
   } else if(message.cmd==='tooltip')Object.assign(result,{success:true,candidateKey:message.payload.candidateKey,itemType:'收集品',itemUse:'材料',introHTML:'<b>权威候选说明</b><br>收集品 材料',descHTML:'用于改装的高等材料。<br>这是一段必须保留在主描述栏中的长材料说明。',text:'权威候选说明',statsBefore:[{key:'damage',label:'伤害加成',value:10}],statsAfter:[{key:'damage',label:'伤害加成',value:12}]});
   else if(message.cmd==='detach')Object.assign(result,{success:true});
   emit(result)
@@ -229,16 +256,14 @@ function respond(message){var result=base(message);
     ok('double-class tuning header selector has a visible computed pressed state',w2PressedBackground!==w2IdleBackground&&w2PressedBackground.indexOf('61, 213, 255')>=0,JSON.stringify({pressed:w2PressedBackground,idle:w2IdleBackground}));
     w2Probe.remove();
     ok('decision summary retires the permanent confirmation banner',!document.querySelector('.equipment-tuning-confirmation'));
-    var siblingHost=document.createElement('div'),siblingView=EquipmentTuningView.create({instanceKey:'embedded-sync-probe'});
-    siblingHost.hidden=true;document.body.appendChild(siblingHost);siblingView.mount(siblingHost);
-    var syncTrafficBase=__sent.length;view.setModConfirmationMode('fast');
-    var liveFast=view.debugState().modConfirmationMode==='fast'&&siblingView.debugState().modConfirmationMode==='fast'&&localStorage.getItem('cf7.equipmentTuning.modConfirmationMode')==='fast';
-    view.setModConfirmationMode('safe');
-    ok('two mounted tuning views stay live on the one persistent confirmation port',liveFast&&view.debugState().modConfirmationMode==='safe'&&siblingView.debugState().modConfirmationMode==='safe'&&EquipmentTuningConfirmation.shared.debugState().subscriberCount===2&&__sent.length===syncTrafficBase);
-    siblingView.destroy();siblingHost.remove();
-    var modeBeforeHelp=view.debugState().modConfirmationMode,sentBeforeHelp=__sent.length;
-    ok('confirmation help opens without changing capability',view.openHelp()&&view.debugState().infoPanelOpen&&document.querySelector('[data-tuning-info-copy]').textContent.indexOf('批量、连锁与卸下全部始终需要确认')>=0&&view.debugState().modConfirmationMode===modeBeforeHelp&&__sent.length===sentBeforeHelp);
-    ok('closing confirmation help also preserves capability',view.consumeEscape()&&!view.debugState().infoPanelOpen&&view.debugState().modConfirmationMode===modeBeforeHelp&&__sent.length===sentBeforeHelp);
+    var sentBeforeHelp=__sent.length;
+    ok('legacy confirmation preference is retired',!view.setModConfirmationMode&&!view.getConfirmationState);
+    ok('help explains direct changes and linked removal without issuing requests',
+      view.openHelp()&&view.debugState().infoPanelOpen
+      &&document.querySelector('[data-tuning-info-copy]').textContent.indexOf('卸下全部直接生效')>=0
+      &&document.querySelector('[data-tuning-info-copy]').textContent.indexOf('连带')>=0
+      &&__sent.length===sentBeforeHelp);
+    ok('closing help also preserves capability',view.consumeEscape()&&!view.debugState().infoPanelOpen&&__sent.length===sentBeforeHelp);
     ok('snapshot uses strict domain envelope',__sent[0].domain==='equipment_tuning'&&__sent[0].panel==='workbench'&&__sent[0].panelInstanceId==='panel.harness.1'&&__sent[0].payload.viewSessionId);
     ok('renders authoritative equipment summary',document.querySelector('.equipment-tuning-main-copy').textContent.indexOf('炎寒对剑')>=0&&document.querySelector('.equipment-tuning-main-copy').textContent.indexOf('+5')>=0);
     var sourceInspect=document.querySelector('.equipment-tuning-inspect-trigger'),sentBeforeSourceInspect=__sent.length;
@@ -359,7 +384,7 @@ function respond(message){var result=base(message);
     document.querySelector('.equipment-tuning-commit').click();await until(function(){return typeof __heldInventoryRefresh==='function'});
     var pendingSource=view.debugState().source,pendingSelectionAccepted=view.handleInventorySelection(slots[3]);
     ok('commit renders the Host-validated result but remains product-busy until inventory refresh settles',view.debugState().busy&&view.debugState().inventoryWritePending&&view.debugState().hasSnapshot&&view.debugState().lastCommitCallId===''&&!pendingSelectionAccepted&&view.debugState().source===pendingSource&&document.querySelector('.equipment-tuning-main-copy').textContent.indexOf('+6')>=0&&__sent.filter(function(x){return x.cmd==='snapshot'}).length===snapshotsBeforeCommit);
-    ok('busy projects one lock source into every control family',interactionMatchesDOM(view.debugState())&&document.querySelectorAll('[data-tuning-capability]:not(:disabled)').length===0&&!view.setModConfirmationMode('fast')&&view.debugState().modConfirmationMode==='safe');
+    ok('busy projects one lock source into every control family',interactionMatchesDOM(view.debugState())&&document.querySelectorAll('[data-tuning-capability]:not(:disabled)').length===0&&!view.getInteractionProjection().detach);
     var finishHeldInventoryRefresh=__heldInventoryRefresh;__heldInventoryRefresh=null;finishHeldInventoryRefresh();
     await until(function(){var state=view.debugState();return !state.busy&&!state.inventoryWritePending&&!state.readPending&&state.hasSnapshot&&state.source.expectedLease==='lease.2.2'});
     var commits=__sent.filter(function(x){return x.cmd==='commit'});
@@ -629,17 +654,25 @@ function respond(message){var result=base(message);
     var directDetachBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;
     document.querySelector('.equipment-tuning-installed-quick-detach').click();
     await until(function(){var state=view.debugState();return __sent.filter(function(x){return x.cmd==='commit'}).length===directDetachBefore+1&&!state.busy&&!state.inventoryWritePending&&!state.readPending&&state.hasSnapshot});
-    ok('installed mod corner detach commits directly in progressive mode without collateral dependencies',
-      view.debugState().modConfirmationMode==='safe'
-      &&__sent.some(function(x){return x.cmd==='preview'&&x.payload&&x.payload.operation==='detach_mod'&&x.payload.candidateKey==='mod.base'})
+    ok('installed mod corner detach commits directly without collateral dependencies',
+      __sent.some(function(x){return x.cmd==='preview'&&x.payload&&x.payload.operation==='detach_mod'&&x.payload.candidateKey==='mod.base'})
       &&__sent.filter(function(x){return x.cmd==='commit'})[directDetachBefore].payload.expectedTuningToken.indexOf('token.detach_mod')===0);
-    __collateralPreview=true;var collateralDetachCommitBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;
+    function addDependent(known){
+      var current=view._snapshot;
+      if(current.equipment.mods.indexOf('依赖配件')<0)current.equipment.mods.push('依赖配件');
+      if(known)current.modCandidates.push(Object.assign({},current.modCandidates[0],{
+        candidateKey:'mod.extra',itemName:'依赖配件',displayName:'联动返还件',icon:'联动返还图标'
+      }));
+      __collateralPreview=true;
+    }
+    function commitCount(){return __sent.filter(function(x){return x.cmd==='commit'}).length}
+    function settled(){var state=view.debugState();return !state.busy&&!state.inventoryWritePending&&!state.readPending}
+    addDependent(true);
+    var collateralDetachCommitBefore=commitCount();
     document.querySelector('.equipment-tuning-installed-quick-detach').click();
-    await until(function(){return view.debugState().hasPreview&&!view.debugState().readPending});
-    ok('corner detach still stops at preview when collateral dependencies exist',
-      view.debugState().operation==='detach_mod'
-      &&__sent.filter(function(x){return x.cmd==='commit'}).length===collateralDetachCommitBefore
-      &&__toasts.some(function(message){return message.indexOf('额外卸下 1 个依赖插件')>=0}));
+    await until(function(){return commitCount()>collateralDetachCommitBefore&&settled()});
+    ok('known collateral detach commits once and never waits for confirmation',
+      commitCount()===collateralDetachCommitBefore+1&&!view.debugState().hasPreview&&settled());
     async function probeModDrag(candidateNode, targetX, targetY, inspectDrag, drop){
       candidateNode.scrollIntoView({block:'nearest'});
       var sRect=candidateNode.getBoundingClientRect(),sx=sRect.left+sRect.width/2,sy=sRect.top+sRect.height/2;
@@ -736,10 +769,10 @@ function respond(message){var result=base(message);
     var quickDetachBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;document.querySelector('.equipment-tuning-installed-quick-detach').click();
     await until(function(){var state=view.debugState();return __sent.filter(function(x){return x.cmd==='commit'}).length===quickDetachBefore+1&&!state.busy&&!state.inventoryWritePending&&!state.readPending&&state.hasSnapshot});
     ok('single detach completes directly from its dedicated control',__sent.filter(function(x){return x.cmd==='commit'})[quickDetachBefore].payload.expectedTuningToken.indexOf('token.detach_mod')===0);
-    document.querySelector('.equipment-tuning-detach').click();await wait();__collateralPreview=true;
+    document.querySelector('.equipment-tuning-detach').click();await wait();addDependent(false);
     var collateralCommitBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;document.querySelector('.equipment-tuning-candidate.available').click();
     await until(function(){return view.debugState().hasPreview&&!view.debugState().readPending});
-    ok('direct single-mod mode stops at preview and states the exact collateral count',__sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore&&__toasts.some(function(message){return message.indexOf('额外卸下 1 个依赖插件')>=0}));
+    ok('unclassified dependent stops at preview with a re-install warning',__sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore&&__toasts.some(function(message){return message.indexOf('部分配件可能无法装回')>=0}));
     var collateralRemoved=document.querySelector('.equipment-tuning-removed');
     ok('unmapped removed mod uses a neutral placeholder without leaking its internal rule',collateralRemoved.textContent.indexOf('未知配件')>=0&&collateralRemoved.textContent.indexOf('依赖配件')<0&&collateralRemoved.querySelector('.equipment-tuning-removed-item.is-unknown .kshop-icon-placeholder'));
     function filterMods(value) {
@@ -770,7 +803,7 @@ function respond(message){var result=base(message);
     ok('a late direct preview cannot install or replace after filtering, even if the filter was cleared',
       !afterFilteredPreview.hasPreview && !afterFilteredPreview.readPending && !afterFilteredPreview.quickCommitPending
       && !afterFilteredPreview.modIntent && __sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore);
-    __collateralPreview=true;
+    addDependent(false);
     document.querySelector('.equipment-tuning-candidate.available').click();
     await until(function(){return view.debugState().hasPreview && !view.debugState().readPending});
     document.querySelector('.equipment-tuning-commit').click();
@@ -780,8 +813,52 @@ function respond(message){var result=base(message);
     ok('filtering after confirmation preserves the submitted write until the authority settles it',
       stillWriting && !view.debugState().needsReconcile && __sent.filter(function(x){return x.cmd==='commit'}).length===collateralCommitBefore+1);
     filterMods('');
-    view._clearReplacementCandidate();var detachAllCommitBefore=__sent.filter(function(x){return x.cmd==='commit'}).length;document.querySelector('.equipment-tuning-detach-all').click();await until(function(){return view.debugState().hasPreview&&!view.debugState().readPending});
-    ok('detach all never auto-commits',__sent.filter(function(x){return x.cmd==='commit'}).length===detachAllCommitBefore&&view.debugState().operation==='detach_all_mods');
+    view._clearReplacementCandidate();
+    var detachAllCommitBefore=commitCount();
+    view._snapshot.modCandidates[0].grade='unknown';
+    document.querySelector('.equipment-tuning-detach-all').click();
+    await until(function(){return view.debugState().hasPreview&&settled()});
+    var riskButton=document.querySelector('.equipment-tuning-commit');
+    ok('historical detach all stops for an explicit review with a visible button',
+      commitCount()===detachAllCommitBefore&&view.debugState().hasPreview&&!riskButton.disabled
+      &&!riskButton.hidden&&riskButton.textContent==='确认卸下全部配件'
+      &&document.querySelector('.workbench-commit-status').textContent.indexOf('无法装回')>=0);
+    view._snapshot.modCandidates[0].grade='low';
+    document.querySelector('.equipment-tuning-installed-card').click();
+    var batchExtra=view._snapshot.modCandidates[1];
+    batchExtra.installed=true;batchExtra.available=false;batchExtra.owned=0;batchExtra.reason='已装备';
+    view._snapshot.equipment.mods.push(batchExtra.itemName);
+    view.render();
+    var batchButton=document.querySelector('.equipment-tuning-detach-all'),batchStart=__sent.length;
+    __holdInventoryRefreshOnce=true;
+    batchButton.click();batchButton.click();
+    ok('batch input marks every occupied slot and locks repeat clicks',
+      view.debugState().readPending&&batchButton.disabled&&!!view.debugState().replaceCandidateKey
+      &&document.querySelectorAll('.equipment-tuning-installed-entry.is-intent-pending[data-pending-action="detach"]').length===2
+      &&!document.querySelector('.equipment-tuning-installed-empty.is-intent-pending'));
+    await until(function(){return !!__heldInventoryRefresh});
+    var batchCalls=__sent.slice(batchStart).filter(function(m){return m.cmd==='preview'||m.cmd==='commit'});
+    ok('detach all commits exactly once with the fresh token and stays locked during refresh',
+      batchCalls.length===2&&batchCalls[0].payload.operation==='detach_all_mods'&&!('candidateKey' in batchCalls[0].payload)
+      &&batchCalls[1].payload.expectedTuningToken==='token.detach_all_mods.'+batchCalls[0].callId
+      &&commitCount()===detachAllCommitBefore+1&&view.debugState().inventoryWritePending
+      &&!view.commit()&&!view.requestPreview('detach_all_mods',{origin:'user_selection',directQuickCommit:true}));
+    if(__heldInventoryRefresh){__heldInventoryRefresh();__heldInventoryRefresh=null}
+    await until(settled);
+    var batchAfter=view.debugState();
+    ok('batch clears the replacement target and returns both mods as installable after refresh',
+      !batchAfter.hasPreview&&!batchAfter.replaceCandidateKey&&batchAfter.operation==='install_mod'
+      &&!view._snapshot.equipment.mods.length&&!document.querySelector('.equipment-tuning-detach-all')
+      &&view._snapshot.modCandidates.slice(0,2).every(function(c){return !c.installed&&c.available&&c.owned===1})
+      &&document.querySelector('.equipment-tuning-candidate.available[data-candidate-key="mod.base"]')
+      &&commitCount()===detachAllCommitBefore+1&&__toasts.some(function(s){return s.indexOf('已卸下 2 个配件')>=0}));
+    var nextStart=__sent.length;
+    document.querySelector('.equipment-tuning-candidate.available[data-candidate-key="mod.base"]').click();
+    await until(function(){return commitCount()>detachAllCommitBefore+1&&settled()});
+    ok('a returned mod can be installed immediately without changing tabs',
+      __sent.slice(nextStart).some(function(m){return m.cmd==='preview'&&m.payload.operation==='install_mod'
+        &&m.payload.candidateKey==='mod.base'&&!m.payload.replaceCandidateKey})
+      &&commitCount()===detachAllCommitBefore+2&&settled());
     tabs=document.querySelectorAll('.equipment-tuning-tab');tabs[0].click();await until(function(){return view.debugState().hasPreview});
     __staleCommit=true;__rotateLeaseOnRefresh=true;var staleSnapshotStart=__sent.filter(function(x){return x.cmd==='snapshot'}).length;document.querySelector('.equipment-tuning-commit').click();
     await until(function(){return __sent.filter(function(x){return x.cmd==='snapshot'&&x.payload}).slice(staleSnapshotStart).some(function(x){return x.payload.source.expectedLease==='lease.2.external'})});await until(function(){return view.debugState().hasSnapshot&&!view.debugState().readPending});

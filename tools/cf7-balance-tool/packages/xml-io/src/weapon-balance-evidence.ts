@@ -813,6 +813,7 @@ function findUnreviewedItemReferences(
       if (!index.catalogFiles.has(relative) && isUnlistedCatalog(relative, parsed)) continue;
       const hasEncodedRewards = index.rewardFiles.has(relative) ||
         /^data\/rag\/agent_saves\/[^/]+\/(agent_tasks|task_reward_overrides)\.json$/.test(relative);
+      if (relative.startsWith("data/gun-atlas/")) omitGunArtIdentity(relative, parsed, itemName);
       if (containsItemName(parsed, itemName, relative.startsWith("data/items/"), hasEncodedRewards)) {
         matches.push(relative);
       }
@@ -820,6 +821,45 @@ function findUnreviewedItemReferences(
   };
   for (const directory of ["data", "config", "scripts"]) scan(path.join(repositoryRoot, directory));
   return matches.sort();
+}
+
+// The gun atlas repeats the owning item in its generated art metadata. Strip
+// only those scalar fields on this private parse. Leave other fields, nested
+// objects, unknown filenames and future schemas in the acquisition scan.
+function omitGunArtIdentity(file: string, value: unknown, itemName: string): void {
+  if (!isObject(value) || value.schemaVersion !== "1.0.0") return;
+  const isSkin = (id: unknown) => typeof id === "string" && /^枪-(长枪|手枪|短枪)-.+/.test(id);
+  const omitMembers = (members: unknown): void => {
+    if (!Array.isArray(members)) return;
+    for (const member of members) {
+      if (isObject(member) && isSkin(member.dressupId) && member.primaryItem === itemName) {
+        delete member.primaryItem;
+      }
+    }
+  };
+  if (file === "data/gun-atlas/reload-families.v1.json" && isObject(value.families)) {
+    for (const family of Object.values(value.families)) if (isObject(family)) omitMembers(family.members);
+  } else if (file === "data/gun-atlas/svg-feasibility.v1.json" && Array.isArray(value.packages)) {
+    for (const pkg of value.packages) if (isObject(pkg)) omitMembers(pkg.dressups);
+  } else if (file === "data/gun-atlas/atlas.v1.json" && isObject(value.itemsIndex) && isObject(value.dressups)) {
+    const item = value.itemsIndex[itemName];
+    if (!isObject(item) || item.itemName !== itemName || !isSkin(item.baseDressup)) return;
+    delete item.itemName;
+    const omitSubweapon = (flags: unknown): void => {
+      if (isObject(flags) && flags.subweaponName === itemName) delete flags.subweaponName;
+    };
+    if (isObject(item.forms)) {
+      for (const form of Object.values(item.forms)) if (isObject(form)) omitSubweapon(form.gameplayFlags);
+    }
+    for (const [id, skin] of Object.entries(value.dressups)) {
+      if (!isSkin(id) || !isObject(skin) || skin.dressupId !== id || !isObject(skin.identity)) continue;
+      if (Array.isArray(skin.identity.items)) skin.identity.items = skin.identity.items.filter(name => name !== itemName);
+      if (skin.identity.primaryItem !== itemName) continue;
+      delete skin.identity.primaryItem;
+      if (skin.identity.primaryDisplayName === itemName) delete skin.identity.primaryDisplayName;
+      omitSubweapon(skin.gameplayFlags);
+    }
+  }
 }
 
 // Only recognize the loaders' own catalog shapes here. Other files retain the generic reference check.

@@ -82,6 +82,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     }
 
     private static function clear(p:Object,skin:MovieClip):Void {
+        var main:MovieClip=p.modLayer;
+        if (main!=null && main.__subStamp!=null && main.__subStamp===p.modStamp) {
+            delete main.__subPort;
+            delete main.__subWeapon;
+            delete main.__subStamp;
+        }
         var groups:Array=p.modGroups;
         if (groups!=null) {
             for (var i:Number=groups.length-1;i>=0;i--) {
@@ -158,26 +164,33 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         p.modLayer=main;
         var upper:MovieClip=main;
         var lower:MovieClip=main;
-        var base:Boolean=tags.导轨基座=="战术鱼骨零件" || tags.导轨基座=="战术导轨" || tags.导轨基座=="手枪卡宾转换套件";
+        var kit:Boolean=tags.导轨基座=="手枪卡宾转换套件";
+        var base:Boolean=tags.导轨基座=="战术鱼骨零件" || tags.导轨基座=="战术导轨" || kit;
         var optic:Object=s.opticRail;
         var rail:Object=s.underbarrelRail;
         var side:Object=s.sideRail;
         var under:String=tags.下导轨;
         var grip:Boolean=under=="战术握把";
-        var launcher:Boolean=under=="M203榴弹发射器" || under=="下挂霰弹枪" || under=="下挂冲锋枪";
+        var shield:Boolean=under=="矢量偏转枪盾";
+        var launcher:Boolean=under=="M203榴弹发射器" || under=="下挂霰弹枪" || under=="下挂冲锋枪"
+            || under=="下挂镇暴装置" || under=="下挂喷火器" || under=="下挂微型导弹发射器"
+            || under=="下挂转轮霰弹枪" || under=="下挂金属风暴榴弹发射器" || under=="下挂铁血肩炮";
         var point:Object;
         var part:MovieClip;
         if (base || tags.瞄具) {
-            upper=carrier(p,config.upper);
+            // A bridge is attached to the frame. Direct slide-mounted optics
+            // still belong to the moving cut, as do hinged factory covers.
+            upper=carrier(p,base && config.upper=="bolt" ? "root" : config.upper);
             if (upper!==main) p.modCover=upper;
         }
-        if (base || grip || launcher) lower=carrier(p,config.lower);
+        if (base || grip || launcher || shield) lower=carrier(p,config.lower);
         // A fitted conversion supplies its own mounting shoe. On weapons
         // without a factory rail, keep it short and seat it inside the stock.
         var basePlate:Boolean=base && !fixedGrip && !rail.hasBuiltInSubweapon;
         var lift:Number=config.sightDy || 0;
         var shift:Number=config.lowerDy || 0;
         if (base) {
+            if (kit) carbine(p,main,optic.mountPoint,rail.mountPoint,accent);
             if (!optic.builtInOptic) {
                 point=optic.mountPoint;
                 var w:Number=Math.min(s.railBase.supported ? 150 : 54,optic.railSpan.x2-optic.railSpan.x1);
@@ -234,6 +247,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         }
         if ((grip || launcher) && !rail.hasBuiltInSubweapon && (rail.supported || base)) {
             drawLower(p,lower,main,rail,config,under,grip,basePlate,accent);
+        } else if (shield && !rail.hasBuiltInSubweapon) {
+            drawShield(p,lower,rail.mountPoint,config);
         }
         if ((tags.侧导轨=="战术手电" || tags.侧导轨=="镭射瞄准具")
                 && !side.hasBuiltInLaserOrLight && (side.supported || base)) {
@@ -320,6 +335,37 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         if (!grip && config.launcherDy!=undefined) y+=config.launcherDy;
         var scale:Number=grip ? 1 : config.lowerScale;
         var part:MovieClip;
+        if (!grip && config.lower=="pump") {
+            // The heavy receiver bridges below the slider. Its clamp is
+            // forward of the pump even at its front stop. No change to
+            // the handguard's original support point or trigger clock.
+            var pivot:Array=GunModSockets.pivot(p.profile,"pump");
+            var pts:Array=pivot[3];
+            var front:Number=pts[0];var rear:Number=front;var bottom:Number=pts[1];
+            for (var i:Number=2;i<pts.length;i+=2) {
+                if (pts[i]>front) front=pts[i];
+                if (pts[i]<rear) rear=pts[i];
+                if (pts[i+1]>bottom) bottom=pts[i+1];
+            }
+            var tip:Object=p.profile.anchors.muzzle.visualTip;
+            var end:Number=Math.min(tip.x-4,front+62);
+            var clamp:Number=Math.min(front+14,end-7);
+            scale=Math.min(1,(end-rear)/108);
+            if (!(scale>0.4 && clamp>front+6)) return;
+            x=end-78*scale;y=bottom+6;
+            part=layer(carrier(p,"root"),"lower",x,y);
+            part._xscale=part._yscale=scale*100;
+            var u:Number=(clamp-x)/scale;
+            var v:Number=(tip.y+2-y)/scale;
+            box(part,u-5,v,10,7-v,1.6,ink);
+            box(part,u-3,v+2,6,3-v,1,steel);
+            stroke(part,u-2,v+3,u-2,0,bright,1);
+            pin(part,u,v+4);
+            moduleArt(p,main,part,model,c);
+            var slide:Object=p.profile.anchors.hands.offHandSupport;
+            p.grip={x:slide.x,y:slide.y};
+            return;
+        }
         if (config.fixed && grip) {
             // The original vertical grip is not removable. Wrap its palm pad.
             part=layer(parent,"gripPad",p.grip.x,p.grip.y);
@@ -333,9 +379,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             var room:Number=p.profile.anchors.muzzle.visualTip.x-p.grip.x-11;
             if (room<49) {
                 if (!rail.supported || room<31) return;
-                part=layer(parent,"aheadOfGrip",p.grip.x+11,y);
-                part._xscale=part._yscale=100*(room-2)/46;
-                shortLauncher(part,model,c);
+                if (model=="M203榴弹发射器" || model=="下挂霰弹枪" || model=="下挂冲锋枪") {
+                    part=layer(parent,"aheadOfGrip",p.grip.x+11,y);
+                    part._xscale=part._yscale=100*(room-2)/46;
+                    shortLauncher(part,model,c);
+                    subPort(p,main,part,model,7,9);
+                    return;
+                }
+                scale=(room-2)/108;
+                part=layer(parent,"aheadOfGrip",p.grip.x+11+30*scale,y);
+                part._xscale=part._yscale=100*scale;
+                moduleArt(p,main,part,model,c);
                 return;
             }
             scale=Math.min(scale,(room-2)/108);
@@ -348,7 +402,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             p.grip={x:x-2,y:y+22};
         } else {
             part._xscale=part._yscale=100*scale;
-            underGun(part,model,c);
+            moduleArt(p,main,part,model,c);
             if (!config.fixed && config.launcherGrip=="handguard") {
                 // Barrel-mounted hardware can sit beyond the support arm's reach.
                 var hold:Object=p.profile.anchors.hands.offHandSupport;
@@ -490,6 +544,171 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             stroke(g,rib+0.8,3-h,rib+0.8,h-6,bright,0.6);
         }
         stroke(g,-5,2-h,-5,h-4,model=="KM型消声器" ? 0x949DA6 : c,1.2);
+    }
+
+    // Open frame around the original pistol. Leave the slide window,
+    // magazine, trigger guard and any painted muzzle unobstructed.
+    private static function carbine(p:Object,parent:MovieClip,top:Object,shoe:Object,c:Number):Void {
+        var end:Number=Math.min(p.profile.anchors.muzzle.visualTip.x-4,shoe.x+16);
+        var rear:Number=Math.max(p.profile.bounds.xMin,top.x-54);
+        var w:Number=end-rear;
+        if (!(w>28)) return;
+        var h:Number=Math.max(10,Math.min(38,shoe.y-top.y));
+        var g:MovieClip=layer(parent,"carbineFrame",rear,top.y);
+        var strut:Number=Math.min(18,w*0.25);
+        // Outlined shoulder brace with a hollow center and rubber butt pad.
+        polygon(g,ink,[4,2,-7,0,-45,2,-49,6,-49,28,-42,30,-38,13,2,11]);
+        polygon(g,steel,[1,4,-42,5,-45,8,-45,23,-43,23,-40,10,1,8]);
+        stroke(g,-39,5,-9,4,bright,1.1);
+        stroke(g,-48,9,-48,25,bright,1.4);
+        box(g,-10,1,7,10,1,0x794929);
+        pin(g,-6,6);
+        // Two separate struts, not a solid fill over the reciprocating art.
+        polygon(g,ink,[0,0,w-6,0,w,6,w,h,w-strut,h,w-strut-3,8,12,8,6,h*0.68,-2,h*0.68]);
+        polygon(g,steel,[2,2,w-7,2,w-3,6,w-3,h-2,w-strut+3,h-2,w-strut,6,10,6,5,h*0.68-2,1,h*0.68-2]);
+        stroke(g,10,2,w-9,2,bright,1.1);
+        box(g,w-strut-9,h-5,strut+9,7,1.6,ink);
+        box(g,w-strut-8,h-4,strut+5,2,0.6,steel);
+        for (var j:Number=0;j<3;j++) {
+            stroke(g,w-strut+3+j*4,9,w-strut+3+j*4,Math.min(14,h-2),shade,2.4);
+        }
+        stroke(g,2,9,7,6,0x38CEDA,1.7);
+        stroke(g,w-10,5,w-5,5,0x4AC5CD,1.7);
+        pin(g,w-strut+3,h-2);
+    }
+
+    // Edge-on deflector housing clamped under the fore-end. The cyan
+    // ceramic insert is static decoration, never a second shield effect.
+    private static function drawShield(p:Object,parent:MovieClip,seat:Object,config:Object):Void {
+        var tip:Number=p.profile.anchors.muzzle.visualTip.x;
+        var x:Number=Math.min(tip-18,config.lowerX);
+        var y:Number=seat.y+(config.lowerDy || 0)+(config.launcherDy || 0)-1;
+        if (config.shieldScale!=undefined) {
+            x=config.shieldX;y=config.shieldY;
+        } else if (config.fixed) {
+            if (tip-p.grip.x<31) return;
+            x=Math.max(x,p.grip.x+18);
+        }
+        var g:MovieClip=layer(parent,"deflector",x,y);
+        var s:Number=config.shieldScale!=undefined ? config.shieldScale*0.01 :
+            Math.min(config.small ? 0.70 : 1, (tip-x-1)/16);
+        g._xscale=g._yscale=s*100;
+        box(g,-11,-3,22,8,1.4,ink);
+        box(g,-9,-2,17,3,0.5,steel);
+        polygon(g,ink,[-10,2,10,2,15,8,15,24,10,29,4,29,1,25,-8,25,-13,20,-13,7]);
+        polygon(g,steel,[-9,4,9,4,13,9,13,23,9,26,5,26,3,22,-7,22,-11,19,-11,8]);
+        polygon(g,0x10232B,[-7,8,5,8,8,11,8,20,3,20,0,17,-4,17,-7,20,-9,18,-9,11]);
+        polygon(g,0x218997,[-6,10,4,10,6,12,6,17,1,15,-5,15,-7,17,-7,12]);
+        stroke(g,-6,11,4,11,0x64F3FE,1.7);
+        stroke(g,10,12,10,20,0x25D8ED,1.8);
+        stroke(g,-7,4,7,4,bright,1);
+        stroke(g,8,7,11,9,0xEDB434,1.4);
+        pin(g,-6,5);
+    }
+
+    // Keep a placement-owned marker on the actual module. The secondary
+    // firing code decides whether the round is cased. No marker in storage.
+    private static function subPort(p:Object,main:MovieClip,g:MovieClip,model:String,x:Number,y:Number):Void {
+        if (p.carried || main==null || g==null) return;
+        var port:MovieClip=layer(g,"casePort",x,y);
+        main.__subPort=port;
+        main.__subWeapon=model;
+        main.__subStamp=p.modStamp;
+    }
+
+    private static function moduleArt(p:Object,main:MovieClip,g:MovieClip,model:String,c:Number):Void {
+        if (model=="M203榴弹发射器" || model=="下挂霰弹枪" || model=="下挂冲锋枪") {
+            underGun(g,model,c);
+            subPort(p,main,g,model,-10,13);
+            return;
+        }
+        // The same 108-unit fit envelope is used in the obstruction test.
+        box(g,-29,-1,63,9,2,ink);
+        box(g,-27,0,60,4,1,steel);
+        stroke(g,-24,1,25,1,bright,1);
+        pin(g,-22,3);
+        pin(g,28,3);
+        if (model=="下挂转轮霰弹枪") {
+            box(g,-25,6,69,16,3,ink);
+            box(g,-24,7,66,10,2,steel);
+            box(g,40,8,36,8,1,ink);
+            box(g,43,9,30,3,1,bright);
+            // Side view of the fluted cylinder, with its front and rear bands.
+            polygon(g,ink,[-7,5,18,5,23,10,23,29,18,34,-7,34,-13,28,-13,11]);
+            box(g,-10,8,30,23,3,steel);
+            for (var j:Number=0;j<3;j++) {
+                box(g,-6,10+7*j,22,4,1.6,shade);
+                stroke(g,-5,10+7*j,14,10+7*j,bright,0.8);
+            }
+            stroke(g,17,11,17,28,c,1.5);
+            stroke(g,-22,15,-15,15,0xCC4435,1.6);
+        } else if (model=="下挂微型导弹发射器") {
+            polygon(g,ink,[-28,5,66,5,74,10,74,30,-22,30,-28,24]);
+            box(g,-25,8,86,17,2,steel);
+            polygon(g,0x4F5B63,[-20,8,60,8,55,12,0,12,-5,16,-20,16]);
+            stroke(g,10,14,49,14,0x39D9E7,1.8);
+            stroke(g,-16,20,-12,20,0xCB432D,2);
+            // Four recessed tube mouths, visible as a narrow bevel.
+            for (j=0;j<4;j++) {
+                var col:Number=61+(j%2)*6;
+                var row:Number=j<2 ? 11 : 20;
+                box(g,col,row,5.5,7,1.8,0x30A3B3);
+                box(g,col+1,row+1.2,3.5,4.5,1,shade);
+            }
+        } else if (model=="下挂金属风暴榴弹发射器") {
+            box(g,-27,4,102,22,3,ink);
+            box(g,-25,6,97,16,2,steel);
+            box(g,-24,6,19,20,2,shade);
+            box(g,7,9,59,11,2,shade);
+            stroke(g,10,11,64,11,bright,1.3);
+            stroke(g,10,16,64,16,steel,1.7);
+            for (j=0;j<4;j++) {
+                box(g,-4+j*5,6,2,18,0.5,ink);
+                stroke(g,23+j*10,8,26+j*10,8,0x56BFCC,1.4);
+            }
+            polygon(g,ink,[66,3,73,3,77,7,77,25,69,26]);
+            stroke(g,71,7,74,9,0xD64A30,1.5);
+        } else if (model=="下挂喷火器") {
+            box(g,-28,4,75,17,2,ink);
+            box(g,-26,6,70,10,1.5,steel);
+            box(g,-18,17,43,15,3,ink);
+            box(g,-16,19,39,10,1,steel);
+            box(g,45,6,28,14,2,ink);
+            box(g,47,8,24,10,1,bright);
+            for (j=0;j<3;j++) {
+                box(g,49+j*7,9,4,8,1,shade);
+                stroke(g,-5+j*6,22,-5+j*6,25,0x48C6D3,1.5);
+            }
+            polygon(g,0xBC4C32,[6,7,10,14,2,14]);
+            stroke(g,71,16,73,16,0xF3AC40,2);
+            stroke(g,-21,10,-13,10,bright,1.5);
+        } else if (model=="下挂镇暴装置") {
+            box(g,-28,4,96,20,2,ink);
+            polygon(g,0xA79063,[-24,6,41,6,51,11,51,20,-24,20]);
+            stroke(g,-19,8,39,8,0xE0CCA3,1.5);
+            box(g,-17,9,13,11,3,shade);
+            pin(g,-11,14);
+            box(g,43,5,23,18,2,steel);
+            box(g,55,10,7,9,2,0x247E90);
+            stroke(g,59,11,59,17,0x73ECF0,1.8);
+            for (j=0;j<4;j++) box(g,6+j*6,15,3,6,0.7,0x4A453D);
+        } else {
+            // The shoulder cannon's copper shroud and recessed plasma lens.
+            polygon(g,ink,[-28,8,-17,3,28,3,40,7,64,7,71,12,71,23,59,28,-18,28,-28,20]);
+            box(g,-22,7,49,16,4,0x814F42);
+            box(g,25,9,41,15,3,0xAA705C);
+            stroke(g,-20,9,18,9,0xD89A7F,1.6);
+            for (j=0;j<4;j++) {
+                box(g,17+j*5,5,3,21,1,shade);
+                stroke(g,18+j*5,7,18+j*5,16,0xB77B66,1);
+            }
+            box(g,-13,13,22,8,1,ink);
+            stroke(g,-10,16,6,16,0x3ECBBB,2);
+            box(g,59,10,9,14,3,0x11242C);
+            box(g,62,12,4,9,1.2,0x41D6C0);
+            stroke(g,44,12,53,12,shade,2);
+        }
+        subPort(p,main,g,model,-11,14);
     }
 
     private static function handle(g:MovieClip, c:Number):Void {
