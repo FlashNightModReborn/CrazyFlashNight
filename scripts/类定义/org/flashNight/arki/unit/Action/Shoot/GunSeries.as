@@ -45,6 +45,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
         var groups:Array=raw.split("|");
         var h:Array=vector(groups[1]);
         var m:Array=vector(groups[2]);
+        var prop:Array=groups[3].split(",");
         var grip:Object=pair(h,22);
         grip.role=h[24]==1 ? "foregrip" : "handguard";
         var pin:Object=pair(h,0);
@@ -63,10 +64,16 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
         var a:Object={muzzle:muzzle,chargingHandle:handle,ejectionPort:port,magazine:mag,modSockets:sockets,
             hands:{reloadHandTarget:pair(h,20),offHandSupport:grip}};
         var cuts:Array=[];var bridges:Array=[];
-        for (var i:Number=3;i<groups.length;i++) {
+        var recess:Array=null;
+        var recessFor:String=null;
+        for (var i:Number=4;i<groups.length;i++) {
             var v:Array=groups[i].split(":");
             var q:Array=vector(v[1]);
             if (v[0]=="bridge") bridges.push(q);
+            else if (v[0]=="boltWell" || v[0]=="portWell") {
+                recess=q;
+                recessFor=v[0]=="boltWell" ? "bolt" : "port";
+            }
             else {
                 var x:Number=Number(q.shift());
                 var y:Number=Number(q.shift());
@@ -74,6 +81,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
             }
         }
         var p:Object={dressupId:id,mechanism:groups[0],anchors:a,cuts:cuts,bridges:bridges,pivotCheck:pin,
+            supplyKind:prop[0],supplyScale:Number(prop[1]),supplyTravel:Number(prop[2]),noRound:prop[3]=="1",manualBolt:prop[4]=="1",
+            rearFeed:prop[5]=="1",supplyFinish:prop[prop.length-1],recess:recess,recessFor:recessFor,
             lipHalfWidth:h[18],extensionHalfWidth:h[19],hiddenLength:h[25],reciprocates:h[26]==1,
             bounds:{xMin:h[27],yMin:h[28],xMax:h[29],yMax:h[30]},nativeBore:h[31]==1,
             liveTexture:h[32]==1,delayEject:h[33],tube:h[34]==1,heavy:h[35]==1,rounds:h[36],
@@ -86,6 +95,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
             p.holdFeed=h[70]==1;
             p.handoff={start:h[71],duration:h[72],arc:h[73]};
         }
+        if (prop.length==9) p.ventStroke={x:Number(prop[6]),y:Number(prop[7])};
         cache[id]=p;
         return p;
     }

@@ -35,7 +35,7 @@ function install() {
         assert.ok(w>0 && h>0 && Number.isFinite(w+h+r+x+y));
         this.gradientBox=true;
     };
-    for (const file of ['GunSeries','GunAtlasPilot','GunSupplyArt','GunSeriesAction','GunPartRig'])
+    for (const file of ['GunSeries','GunAtlasPilot','GunSupplyArt','GunSeriesAction','GunCasePolicy','GunPartRig'])
         rt.load(shoot+file+'.as');
     c.BitmapData = class {
         constructor(width,height) { Object.assign(this,{width,height,reads:0,clears:0}); }
@@ -192,7 +192,7 @@ function drawingClip(name,depth) {
     function point(x,y) { assert.ok(Number.isFinite(x+y),'finite drawing coordinates'); }
     return this[name]={_name:name,_parent:this,_visible:true,_x:0,_y:0,_rotation:0,
         transform:{},getDepth:()=>depth,createEmptyMovieClip:drawingClip,
-        fills:0,curves:0,bitmaps:0,moveTo:point,lineTo:point,endFill:noop,lineStyle:noop,
+        clear:noop,fills:0,curves:0,bitmaps:0,moveTo:point,lineTo:point,endFill:noop,lineStyle:noop,
         beginBitmapFill(){this.bitmaps++;},
         beginFill(colour){assert.ok(Number.isFinite(colour));this.fills++;},
         curveTo(a,b,x,y){point(a,b);point(x,y);this.curves++;},
@@ -430,7 +430,7 @@ function fire(f,arms) {
                 near(p.lever._rotation,r.anchors.chargingHandle.pullTravelPx,id+' flint strike');
                 near(p.bolt._rotation,18,id+' flash pan');
             }
-            if (['energy','canister','custom'].includes(r.mechanism)) assert.ok(p.shell._visible,id+' pulse');
+            assert.ok(!p.shell?._visible,id+' no ammunition prop on firing');
         }
         if (arms.length===2) rest(arms[1-hand]);
         // Skip quiescent frames: the shot clock is absolute.
@@ -441,7 +441,7 @@ function fire(f,arms) {
             const kind=r.mechanism,travel=r.anchors.chargingHandle.pullTravelPx;
             if (kind==='pump') near(p.pump._x,r.anchors.magazine.topSeat.x-travel,id+' pump');
             if (kind==='lever') near(p.lever._rotation,r.flint?0:-travel,id+' lever');
-            if (kind==='bolt') {
+            if (kind==='bolt' || r.manualBolt) {
                 near(p.bolt._rotation,-20,id+' unlocked');
                 assert.equal(r.delayEject,5,id+' case timing');
                 motion.showFire(c._root.帧计时器.当前帧数+=2);
@@ -449,7 +449,7 @@ function fire(f,arms) {
                 if (p.port) near(p.port._x,r.anchors.ejectionPort.x-12,id+' open port');
             }
         }
-        motion.showFire(c._root.帧计时器.当前帧数+=r.mechanism==='bolt' ? 8 : 4);
+        motion.showFire(c._root.帧计时器.当前帧数+=(r.mechanism==='bolt'||r.manualBolt) ? 8 : 4);
         rest(arm);
         counts.shots++;
     }
@@ -481,6 +481,17 @@ function sample(f,arm,progress) {
         const d=Math.hypot(mc._x-x,mc._y-y,mc._rotation);
         assert.ok(Number.isFinite(d),id+' '+key+' transform');
         if (mc._visible) progress[key]=Math.max(progress[key]||0,d);
+    }
+    if (p.cover && p.bolt && r.mechanism==='top') {
+        // On the hinged receiver, the latch follows the lid. Resolve stroke
+        // in the lid basis before deciding whether the chamber was cycled.
+        const a=p.cover._rotation*Math.PI/180;
+        const x=p.bolt._x-p.cover._x,y=p.bolt._y-p.cover._y;
+        const closed=r.anchors.chargingHandle;
+        near(-Math.sin(a)*x+Math.cos(a)*y,closed.y-p.cover._y,id+' lid-local bolt height');
+        const slide=closed.x-p.cover._x-(x*Math.cos(a)+y*Math.sin(a));
+        assert(slide>=-0.01&&slide<=closed.pullTravelPx+0.01,id+' latch on lid');
+        progress.latchStroke=Math.max(progress.latchStroke||0,slide);
     }
     if (p.mag) {
         if (r.noDrop && ['energy','canister','rocket','pod','custom'].includes(r.mechanism)) {
@@ -542,7 +553,7 @@ function sample(f,arm,progress) {
             progress.seated ||= dx<0 && Math.abs(dy)<0.01;
         } else progress.seated ||= Math.hypot(dx,dy)<0.01;
     }
-    if (!progress.repeated && (id===chaos || r.service || r.idleMarker || heldTube || p.shell?._visible || p.discarded || (p.mag && !p.mag._visible))) {
+    if (!progress.repeated && (id===chaos || r.service || r.idleMarker || heldTube || r.noRound || p.shell?._visible || p.discarded || (p.mag && !p.mag._visible))) {
         const before=layers(arm),num=events.held.length+events.drops.length;
         f.rig.syncPose();
         assert.deepEqual(layers(arm),before,id+' repeated sample');
@@ -580,21 +591,25 @@ function checkStroke(arm,t,perRound,tactical) {
         if (r.nativeBelt) assert.ok(t.nativeBelt,id+' lift native links');
         if (p.cover) assert.ok(t.cover>5,id+' cover');
         if (p.bolt && r.anchors.chargingHandle.pullTravelPx>0) {
-            if (tactical) near(t.bolt,0,id+' chamber retained');
-            else assert.ok(t.bolt>r.anchors.chargingHandle.pullTravelPx*0.5,id+' rack');
+            const stroke=(p.cover && kind==='top')?t.latchStroke:t.bolt;
+            if (tactical) near(stroke,0,id+' chamber retained');
+            else assert.ok(stroke>r.anchors.chargingHandle.pullTravelPx*0.5,id+' rack');
         }
     } else {
         const rocket=kind==='rocket'||kind==='pod';
-        if (rocket && r.nativeFire) assert.ok(!t.payload,id+' native projectile');
-        else if (!rocket||!p.mag) assert.ok(t.payload,id+' payload');
+        if (r.noRound||p.mag) assert.ok(!t.payload,id+' no duplicate loose payload');
+        else assert.ok(t.payload,id+' payload');
         if (['energy','canister','custom','rocket','pod'].includes(kind)) {
             if (p.mag) assert.ok(t.mag>5 && t.hidden,id+' tethered cell exchange');
             if (p.cover) assert.ok(t.cover>5,id+' charge cover');
             if (p.bolt && r.anchors.chargingHandle.pullTravelPx>0) assert.ok(t.bolt>0,id+' charge bolt');
             if (p.port && r.anchors.chargingHandle.pullTravelPx>0) assert.ok(t.port>0,id+' charge valve');
         }
-        if (kind==='rotary') assert.ok(t.mag>5 && !t.hidden,id+' tethered feed box');
-        if (r.shellRack) assert.ok(t.port>5,id+' strip from side rack');
+        if (kind==='rotary') {
+            assert.ok(t.mag>16 && t.hidden && !t.payload,id+' lifted, exchanged and re-seated real feed box');
+            assert.ok(p.linkedRounds && p.linkedRounds.fills>5,id+' replacement feed tongue');
+        }
+        if (r.shellRack) assert.ok(t.port>5 && t.payload,id+' strip from side rack');
         if (r.flint) assert.ok(t.lever>5,id+' open pan');
         if (r.doubleDrum && perRound) {
             // The alias points at the *next* shot. Top off the other drum.
@@ -613,7 +628,10 @@ function checkStroke(arm,t,perRound,tactical) {
         }
         if (p.barrel) assert.ok(t.barrel>1,id+' opening stroke');
         if (kind==='internal') assert.ok(t.bolt>1,id+' open action');
-        if (!perRound && ['pump','lever'].includes(kind)) assert.ok(t[kind]>1,id+' feed stroke');
+        if (!perRound && ['pump','lever'].includes(kind)) {
+            if (tactical && !r.flint) near(t[kind]||0,0,id+' retained chamber does not cycle');
+            else assert.ok(t[kind]>1,id+' feed stroke');
+        }
     }
     assert.ok(t.repeated,id+' resample');
 }
@@ -645,6 +663,8 @@ function reload(f,arms,mirror,offOnly=false,perRound=false,held=false) {
         if (a.id===chaos) return [0.40,0.55,0.79,0.84];
         if (a.profile.service) return [0.34,0.50,0.67,0.83];
         if (a.profile.doubleDrum) return [0.36,0.43,0.55,0.62,0.83];
+        if (a.parts.cover && ['belt','top'].includes(a.profile.mechanism))
+            return [0.22,0.36,0.43,0.55,0.75,0.83,0.907,0.92];
         return [a.profile.mechanism==='grip'?0.27:0.34,0.43,0.55,0.83];
     });
     for (let n=0;n<150 && m.换弹标签;n++) {
@@ -655,8 +675,9 @@ function reload(f,arms,mirror,offOnly=false,perRound=false,held=false) {
         if (perRound) {
             if (held && !m.perRoundReload) continue;
             const seek=arms[hand].profile.doubleDrum && driver.position===s.loop;
-            if (!seek && ![s.loop+3,s.loop+4,s.loop+6,s.limit].includes(driver.position)) continue;
-        } else if (!arms[hand].profile.payloadOnly) {
+            const extracting=arms[hand].profile.shellRack && driver.position>s.loop && driver.position<s.loop+3;
+            if (!seek && !extracting && ![s.loop+3,s.loop+4,s.loop+6,s.limit].includes(driver.position)) continue;
+        } else if (!arms[hand].profile.payloadOnly && !arms[hand].profile.shellRack) {
             const t=(driver.position-s.start)/(s.commit-s.start);
             if (!beats[hand].length || t<beats[hand][0]) continue;
             beats[hand].shift();
@@ -876,7 +897,7 @@ function exercise(mode,list,mirror) {
 
 // The transition suite shares these observation ports. It owns its own
 // calls to install() and fixture(), with no command-line grid on import.
-module.exports={fixture,mount,fire,reload,rest,layers,c,rt,counts,profiles,ids,atlas,R,begin,events,install,clip,placeMarker};
+module.exports={fixture,mount,fire,reload,rest,layers,c,rt,counts,profiles,ids,atlas,R,begin,events,install,clip,placeMarker,drawingClip};
 
 if (require.main===module) {
     install();

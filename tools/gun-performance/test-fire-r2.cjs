@@ -46,7 +46,7 @@ function run([name,ms,gx,gy],variant,order,mirror,y=-112,limit=31) {
     c.GunPartRig={bind(actor,which,art) {
         assert.equal(actor[which+'_引用'],art);
         return variant==='plain' ? null : art.__gunParts=p;
-    },pose(parts,active){parts.active=active;},release(){}};
+    },pose(parts,active){parts.active=active;},releaseOwned(){},release(){}};
     e.rt.setPackage('org.flashNight.arki.unit.Action.Shoot.GunPartRig',c.GunPartRig);
     skin.__gunAtlasId=id;
     skin.__dressupPlacementIdentity={};
@@ -135,6 +135,13 @@ for(const item of cases) for(const order of ['mouse','keyboard']) for(const mirr
     } else if (name==='Mossberg500') {
         assert.ok(r2.peak.palm<4 && r2.peak.elbow<5 && r2.peak.trigger<2.1,'pre-held shotgun');
         assert.ok(r2.displacements.at(-1).palm<1e-5,'pump returns to its pre-held rest');
+    } else if (name==='P90') {
+        const held=distance(r2.frames[0].trigger,plain.frames[0].trigger);
+        assert.ok(held>5 && held<8.5,'P90 close carry at the first display frame');
+        assert.ok(r2.peak.palm<1.3 && r2.peak.elbow<1.2 && r2.peak.trigger<1.4 && r2.peak.tip<1.6,
+            'P90 supported through burst');
+        assert.ok(r2.displacements.at(-1).palm<1e-5 && r2.displacements.at(-1).tip<1e-5,'P90 returns to carry');
+        if(order==='mouse')assert.ok(r2.rewrites[0].palm<1e-5,'P90 no first-frame snap');
     } else {
         for(const [i,frame] of r2.frames.entries()) assert.deepEqual(frame,plain.frames[i],'stock '+name);
     }

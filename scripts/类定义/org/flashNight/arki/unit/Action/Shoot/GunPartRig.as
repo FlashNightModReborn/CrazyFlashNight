@@ -3,6 +3,9 @@ import flash.geom.Matrix;
 import org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot;
 import org.flashNight.arki.unit.Action.Shoot.GunSupplyArt;
 import org.flashNight.arki.unit.Action.Shoot.GunAtlasMods;
+import org.flashNight.arki.unit.Action.Shoot.GunCasePolicy;
+import org.flashNight.arki.unit.Action.Shoot.GunReplayProbe;
+import org.flashNight.arki.unit.Action.Shoot.GunModLayer;
 
 /**
  * Keep the native skin, timeline, named markers and gameplay reference alive.
@@ -10,6 +13,77 @@ import org.flashNight.arki.unit.Action.Shoot.GunAtlasMods;
  * external PNG, weapon library mutation or independent animation timer.
  */
 class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
+    // Live bitmap counts, not GC or total process memory. A world ledger
+    // retains only pixel leases; it never points at a hero, skin, or rig.
+    private static var created:Number=0;
+    private static var freed:Number=0;
+    private static var textureBytes:Number=0;
+    private static var peakBytes:Number=0;
+    private static var refreshes:Number=0;
+    private static var copiedPixels:Number=0;
+
+    public static function counters():Object {
+        return {created:created,freed:freed,live:created-freed,bytes:textureBytes,
+            peak:peakBytes,redraws:refreshes,pixels:copiedPixels};
+    }
+
+    private static function own(p:Object,unit:MovieClip,slot:String):Void {
+        var image:BitmapData=p.texture;
+        var lease:Object={image:image,bytes:image.width*image.height*4,index:-1};
+        p.lease=lease;
+        p.owner.__gunArt=p;
+        ++created;
+        textureBytes+=lease.bytes;
+        if (peakBytes<textureBytes) peakBytes=textureBytes;
+        var unitSlots:Object=unit.__gunArtSlots;
+        if (unitSlots==null) unit.__gunArtSlots=unitSlots={retire:GunPartRig.retireUnit};
+        var previous:Object=unitSlots[slot];
+        if (previous!=null && previous!==p) releaseOwned(previous,false);
+        p.slotSet=unitSlots;
+        p.slotName=slot;
+        if (slot=="手枪" || slot=="手枪2") holster(p);
+        unitSlots[slot]=p;
+        var world:MovieClip=unit._parent;
+        if (!world || world!==_root.gameworld) return;
+        var pool:Object=world.__gunArtPool;
+        if (pool==null) world.__gunArtPool=pool={list:[],retire:GunPartRig.retireWorld};
+        lease.list=pool.list;
+        lease.index=pool.list.length;
+        pool.list.push(lease);
+    }
+
+    private static function returnImage(lease:Object):Void {
+        if (lease==null || lease.image==null) return;
+        var list:Array=lease.list;
+        var i:Number=lease.index;
+        if (list!=null && i>=0 && list[i]===lease) {
+            var last:Object=list.pop();
+            if (last!==lease) {list[i]=last;last.index=i;}
+        }
+        lease.index=-1;
+        lease.list=null;
+        var image:BitmapData=lease.image;
+        lease.image=null;
+        textureBytes-=lease.bytes;
+        ++freed;
+        image.dispose();
+    }
+
+    public static function retireWorld(pool:Object):Void {
+        while (pool.list.length>0) returnImage(pool.list[pool.list.length-1]);
+    }
+
+    public static function retireUnit(slots:Object):Void {
+        releaseOwned(slots.长枪,true);
+        releaseOwned(slots.手枪,true);
+        releaseOwned(slots.手枪2,true);
+    }
+
+    public static function releaseIdentity(owner:Object):Void {
+        if (owner!=null && owner.__gunArt!=null && owner.__gunArt.owner===owner)
+            releaseOwned(owner.__gunArt,true);
+    }
+
     private static function path(mc:MovieClip, points:Array, x:Number, y:Number):Void {
         mc.moveTo(points[0]-x,points[1]-y);
         for (var i:Number=2; i<points.length; i+=2) mc.lineTo(points[i]-x,points[i+1]-y);
@@ -28,6 +102,31 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
 
     /** Recesses normally covered by the moving metal. No rectangles over
      * neighbouring parts of the receiver, sights or the static grip. */
+    private static function barrelBridge(p:Object,b:MovieClip,line:Array):Void {
+        var tip:Object=p.profile.anchors.muzzle.visualTip;
+        var span:Number=p.profile.anchors.chargingHandle.pullTravelPx;
+        if (!tip || !(span>0)) return;
+        var l:Number=99999,r:Number=-99999;
+        var n:Number=line.length;
+        // Stroke along the signed bore line; never bridge an air gap to a
+        // handle more than four local units behind the barrel end.
+        for (var i:Number=0;i<n;i+=2) {
+            var j:Number=(i+2)%n;
+            var y0:Number=line[i+1],y1:Number=line[j+1];
+            if ((y0>tip.y)==(y1>tip.y)) continue;
+            var x:Number=line[i]+(line[j]-line[i])*(tip.y-y0)/(y1-y0);
+            l=Math.min(l,x);r=Math.max(r,x);
+        }
+        if (r<tip.x-4 || l>tip.x || r-l<4) return;
+        var len:Number=Math.min(span+3,tip.x-l);
+        if (!(len>3)) return;
+        rect(b,0x15171a,tip.x-len,tip.y-2.4,len,4.8);
+        rect(b,0x61666a,tip.x-len,tip.y-1.7,len-1.5,1.1);
+        rect(b,0x33383d,tip.x-len,tip.y-0.6,len-1.5,1.4);
+        rect(b,0x8b8b84,tip.x-1.6,tip.y-1.7,0.8,3.3);
+        p.innerBarrel=true;
+    }
+
     private static function interior(p:Object):Void {
         var b:MovieClip=p.inside;
         var k:String=p.id;
@@ -37,8 +136,15 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
             for (var i:Number=0;i<pieces.length;i++) {
                 var contour:Array=pieces[i];
                 var key:String=contour[0];
-                if (key=="port" || (key=="bolt" && !p.profile.externalBolt && (!p.profile.series || p.profile.mechanism!="grip"))) {
+                if (p.profile.recess!=null && key==p.profile.recessFor) {
+                    metal(b,0x141519,p.profile.recess);
+                } else if (key=="port" || (key=="bolt" && !p.profile.externalBolt && p.profile.mechanism!="grip")) {
                     metal(b,0x141519,contour[3]);
+                } else if (key=="bolt" && p.profile.mechanism=="grip") {
+                    // Expose the inner barrel on a moving slide, not a black
+                    // silhouette of the entire original slide. Only draw if the
+                    // cut actually crosses the bore (many SMGs have rear bolts).
+                    barrelBridge(p,b,contour[3]);
                 } else if (key=="cylinder") {
                     var diam:Number=Math.min(22,p.profile.anchors.chargingHandle.pullTravelPx);
                     rect(b,0x191719,contour[1]-diam,contour[2]-3,diam*2,6);
@@ -112,6 +218,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
     private static function lips(p:Object, role:String, plate:MovieClip):Void {
         if (role=="mag") {
             if (p.profile.series) {
+                if (p.profile.mechanism=="rotary") {GunSupplyArt.links(p,plate);return;}
                 var under:Array=p.profile.bridges;
                 for (var i:Number=0;i<under.length;i++) {
                     plate.beginFill(0x2c2c2f,100);
@@ -136,7 +243,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
                 var rear:Number=handgun ? 1.5 : -2;
                 metal(plate,0x111012,[-w,1,-w+rear,-6, w+rear,-8,w,1]);
                 metal(plate,0x494748,[1-w,0,1-w+rear,-5,w-1+rear,-7,w-1,0]);
-                rect(plate,0xb08240,-w+2,-6.5,w+3,1.5);
+                // The shell is not part of the steel lips. An empty
+                // discarded magazine never shows an unfired brass round.
+                var brass:MovieClip=plate.createEmptyMovieClip("round",1);
+                rect(brass,0xb08240,-w+2,-6.5,w+3,1.5);
+                p.brass=brass;
             }
         }
     }
@@ -177,41 +288,24 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         p.shell=s;
         var pt:Object=p.profile.anchors.magazine.wellCenter;
         s._x=pt.x;s._y=pt.y;s._visible=false;
-        if (GunSupplyArt.draw(p,s)) return;
-        if (p.profile.flint) {
-            metal(s,0x453124,[-6,-4,3,-4,7,-2,7,3,4,5,-6,4]);
-            rect(s,0x916740,-5,-3,9,5);
-            rect(s,0xe7bd79,-5,-3,8,1);
-            rect(s,0x242223,5,0,2,3);
-        } else if (type=="energy" || type=="canister" || type=="custom" || type=="rotary") {
-            metal(s,0x102934,[-9,-4,7,-4,10,-1,8,4,-7,4,-9,2]);
-            rect(s,0x347383,-7,-3,14,5);
-            for (var i:Number=0;i<4;i++) rect(s,0xa4f9eb,i*3.5-6,-2,2.1,3.6);
-        } else if (type=="rocket" || type=="pod") {
-            metal(s,0x0e140e,[-28,-5,10,-5,23,-2,26,0,23,2,10,5,-28,5]);
-            rect(s,0x585e41,-23,-4,34,8);
-            rect(s,0x868965,-22,-3,33,2);
-            rect(s,0xcfa544,5,-4,3,8);
-            rect(s,0x252921,-28,-4,5,8);
-        } else if (type=="cylinder" || type=="gate" || type=="topbreak") {
-            metal(s,0x1b1514,[-8,-2,-6,-3,4,-3,8,-1,8,1,4,3,-6,3,-8,2]);
-            rect(s,0xaf7c35,-7,-2,10,4);
-            rect(s,0xffdf8f,-7,-2,10,1.3);
-            rect(s,0x754737,3,-2,3,4);
-            rect(s,0xe9945b,3,-1.6,3,1.2);
-            rect(s,0xceaa5a,-8,-3,1.5,6);
-        } else {
-            var rifle:Boolean=type=="internal" || type=="lever";
-            s.lineStyle(1.1,0x170f10,100);
-            metal(s,rifle ? 0xb78341 : 0x98251b,[-10,-4,8,-4,12,-2,12,3,9,4,-10,4]);
-            s.lineStyle();
-            rect(s,rifle ? 0xf9d88f : 0xe26438,-8,-3,18,1.4);
-            rect(s,rifle ? 0x714925 : 0x551411,-8,1.5,19,1.8);
-            rect(s,0x92562e,-12,-4.1,6,8.2);
-            rect(s,0xf6c167,-12,-3,6,2.1);
-            rect(s,0x402918,-13,-5,1.7,10);
-            rect(s,0xfede85,-12,-4.5,0.9,8.5);
-        }
+        GunSupplyArt.draw(p,s);
+    }
+
+    // Waist-side support for a temporarily parked paired weapon. A lip and
+    // a small stamped tongue are visible on the outside of the receiver.
+    private static function holster(p:Object):Void {
+        var clasp:MovieClip=p.root.createEmptyMovieClip("restCup",77);
+        p.holster=clasp;
+        clasp._visible=false;
+        metal(clasp,0x101213,[-17,-8,-12,-8,-10,-3,10,-3,12,-8,17,-8,16,4,13,8,-13,8,-16,4]);
+        metal(clasp,0x503b2b,[-15,-6,-13,-6,-11,-1,11,-1,13,-6,15,-6,14,3,12,6,-12,6,-14,3]);
+        rect(clasp,0x846649,-12,0,24,1.35);
+        rect(clasp,0x201b19,-4.8,-6.6,9.6,13);
+        rect(clasp,0x644b30,-3.6,-5.6,7.2,10);
+        rect(clasp,0x211e1b,-2.3,-3.2,4.6,5.1);
+        rect(clasp,0xc1a472,-1.7,-2.4,3.4,3.1);
+        rect(clasp,0x967d58,-12,1.8,2.4,2.6);
+        rect(clasp,0x967d58,9.6,1.8,2.4,2.6);
     }
 
     private static function kit(p:Object):Void {
@@ -281,13 +375,16 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         var left:Number=x;var top:Number=y;var right:Number=x+w;var bottom:Number=y+h;
         if (p.profile.liveTexture) {
             var ink:Object=p.skin.getBounds(p.skin);
-            if (ink!=null && isFinite(ink.xMin+ink.xMax+ink.yMin+ink.yMax)) {
+            // Native getBounds records can compare loosely equal to null.
+            if (ink!==null && ink!==undefined && isFinite(ink.xMin+ink.xMax+ink.yMin+ink.yMax)) {
                 left=Math.min(left,ink.xMin);top=Math.min(top,ink.yMin);
                 right=Math.max(right,ink.xMax);bottom=Math.max(bottom,ink.yMax);
             }
         }
         var cuts:Array=p.profile.cuts;
-        if (p.profile.series) {
+        if (cuts!=null && cuts.length>0) {
+            // Includes the pilot and wave profiles. Only the bitmap camera
+            // is cropped: keep the original external mask in skin space.
             // Exclude long light beams and optics from the allocation. The
             // external mask still includes the complete visible skin.
             var minX:Number=99999;var maxX:Number=-99999;var minY:Number=99999;var maxY:Number=-99999;
@@ -300,12 +397,22 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
             }
             if (minX<=maxX) {
                 x=Math.floor(minX)-2;y=Math.floor(minY)-2;
+                // Keep a near-edge stroke on the same native pixel grid as
+                // the skin. Avoid a one- or two-pixel scissor on fine ink.
+                if (!p.profile.series && x-left>0 && x-left<=3) x=Math.floor(left);
+                if (!p.profile.series && y-top>0 && y-top<=3) y=Math.floor(top);
                 w=Math.ceil(maxX)-x+2;h=Math.ceil(maxY)-y+2;
             }
         }
         if (!(w>0 && h>0) || w>1400 || h>1400) return;
-        var bitmap:BitmapData=new BitmapData(w*2,h*2,true,0);
-        if (!bitmap || bitmap.width!=w*2) return;
+        var bitmap:BitmapData;
+        // Single allocation boundary. A decoration failure cannot block fire.
+        try { bitmap=new BitmapData(w*2,h*2,true,0); }
+        catch (error) { return; }
+        if (!bitmap || bitmap.width!=w*2 || bitmap.height!=h*2) {
+            if (bitmap) bitmap.dispose();
+            return;
+        }
         p.texture=bitmap;
         p.camera=new Matrix(2,0,0,2,-2*x,-2*y);
         bitmap.draw(p.skin,p.camera);
@@ -392,7 +499,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
             if (marker===skin.枪口位置1) pin=profile.pivot2;
         }
         var p:Object=skin.__gunParts;
-        if (p && p.owner===skin.__dressupPlacementIdentity && p.root.__atlasOwner===p.owner) {
+        if (p && (!p.owner || p.owner!==skin.__dressupPlacementIdentity ||
+                  p.root.__atlasOwner!==p.owner || p.retired || p.lease.image==null)) {
+            // Resolve a stale lease even if the MovieClip at its old path is
+            // already another actor. Never unmask that actor by its path.
+            releaseOwned(p,true);
+            p=null;
+        }
+        if (p) {
             if (p.profile!==profile || (!profile.nativeBore && p.pin!==marker)) return null;
             var check:Object=p.outlet!=null ? p.outlet : pin;
             if (Math.abs(marker._x-check.x)>0.25 || Math.abs(marker._y-check.y)>0.25) return null;
@@ -409,6 +523,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         layer.transform.matrix=skin.transform.matrix;
         layer.__atlasOwner=skin.__dressupPlacementIdentity;
         p={root:layer,owner:layer.__atlasOwner,profile:profile,id:profile.dressupId,skin:skin,active:false};
+        p.stamp={};
+        layer.__gunArtGeneration=p.stamp;
         delete skin.__pendingGunArt;
         p.pin=marker;p.nativeX=marker._x;p.nativeY=marker._y;
         skin.__gunParts=p;
@@ -436,14 +552,50 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         else prepare(p);
         if (p.texture==null) {release(skin);return null;}
         kit(p);
+        p.caseArt=GunCasePolicy.get(p.id);
+        own(p,unit,slot);
         GunAtlasMods.sync(unit,slot,skin,profile);
         calibrate(p);
         return p;
     }
 
+    // An activation used to resample the entire image on every shot,
+    // including a still frame. Track the live visual clocks, not the gun
+    // clock. A moving child refreshes immediately. A scripted same-frame
+    // overlay gets a bounded refresh; a new reload never reuses shot ink.
+    private static function refresh(p:Object,masked:Boolean):Void {
+        var skin:MovieClip=p.skin;
+        var belt:MovieClip=skin.动画;
+        var window:MovieClip=skin.弹匣;
+        if (!p.profile.liveTexture && belt==null && window==null) return;
+        var now:Number=Number(_root.帧计时器.当前帧数);
+        var current:Number=skin._currentframe|0;
+        var animation:Number=belt==null ? 0 : (belt._currentframe|0);
+        var clipFrame:Number=window==null ? 0 : (window._currentframe|0);
+        var loading:Boolean=p.sampleReload===true;
+        var changed:Boolean=current!=p.artFrame || animation!=p.beltFrame || clipFrame!=p.windowFrame;
+        var due:Boolean=p.copiedAt===undefined || (isFinite(now) && (now-p.copiedAt>10 || now<p.copiedAt));
+        if (!changed && !due && (!loading || p.wasLoading===true)) return;
+        if (masked) skin.setMask(null);
+        p.texture.fillRect(p.texture.rectangle,0);
+        p.texture.draw(skin,p.camera);
+        if (masked) skin.setMask(p.aperture);
+        p.artFrame=current;p.beltFrame=animation;p.windowFrame=clipFrame;
+        p.wasLoading=loading;p.copiedAt=now;
+        ++refreshes;
+        copiedPixels+=p.texture.width*p.texture.height;
+        if (_root._agentHarnessActive) p.redraws=(p.redraws|0)+1;
+    }
+
     public static function pose(p:Object,active:Boolean):Void {
-        if (!p || p.active==active || p.texture==null || p.skin.__dressupPlacementIdentity!==p.owner
+        if (!p || p.retired || p.texture==null || p.skin.__dressupPlacementIdentity!==p.owner
                 || p.root.__atlasOwner!==p.owner || p.skin.__gunParts!==p) return;
+        if (p.active==active) {
+            if (active && p.aperture!=null && p.profile.liveTexture) refresh(p,true);
+            return;
+        }
+        if (!active) p.wasLoading=false;
+        if (p.brass!=null) p.brass._visible=true;
         // Preserve the original skin mask for uncut native charge weapons.
         if (p.lips!=null) p.lips._visible=false;
         if (p.profile.payloadOnly) {p.active=active;return;}
@@ -459,10 +611,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         if (active) {
             // P90 cartridges and M249 links are live clips. Sample the current
             // frame before cutting, without stopping the original timeline.
-            if (p.profile.liveTexture || p.skin.弹匣!=undefined || p.skin.动画!=undefined) {
-                p.texture.fillRect(p.texture.rectangle,0);
-                p.texture.draw(p.skin,p.camera);
-            }
+            refresh(p,false);
             p.aperture._visible=true;
             p.skin.setMask(p.aperture);
         } else {
@@ -481,23 +630,48 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
     }
 
     public static function release(skin:MovieClip):Void {
-        var p:Object=skin.__gunParts;
-        if (p==null || p.owner!==skin.__dressupPlacementIdentity) return;
-        if (p.outlet!=null && p.pin===skin.枪口位置 && p.pin._parent===skin
-                && Math.abs(p.pin._x-p.outlet.x)<0.06 && Math.abs(p.pin._y-p.outlet.y)<0.06) {
-            p.pin._x=p.nativeX;p.pin._y=p.nativeY;
+        if (skin!=null && skin.__gunParts!=null && skin.__gunParts.owner===skin.__dressupPlacementIdentity)
+            releaseOwned(skin.__gunParts,false);
+    }
+
+    /** The lease is owned by a plain placement record, not a live display
+     * path. Late unload and registry pruning can therefore arrive in either
+     * order after a same-name attach without retiring the new bitmap. */
+    public static function releaseOwned(p:Object,removing:Boolean):Void {
+        if (p==null || p.retired) return;
+        p.retired=true;
+        var skin:MovieClip=p.skin;
+        var same:Boolean=skin!=null && skin.__gunParts===p && p.owner===skin.__dressupPlacementIdentity;
+        if (same) {
+            if (p.outlet!=null && p.pin===skin.枪口位置 && p.pin._parent===skin
+                    && Math.abs(p.pin._x-p.outlet.x)<0.06 && Math.abs(p.pin._y-p.outlet.y)<0.06) {
+                p.pin._x=p.nativeX;p.pin._y=p.nativeY;
+            }
+            if (p.beltArt!=null && p.beltArt===skin.动画) p.beltArt.transform.matrix=p.beltBind;
+            GunAtlasMods.release(skin);
+            if (p.active && !p.profile.payloadOnly && !p.drawnOnly) skin.setMask(null);
+            delete skin.__gunParts;
         }
-        if (p.beltArt!=null && p.beltArt===skin.动画) p.beltArt.transform.matrix=p.beltBind;
-        GunAtlasMods.release(skin);
-        if (p.active && !p.profile.payloadOnly && !p.drawnOnly) skin.setMask(null);
-        if (p.root.__atlasOwner===p.owner) p.root.removeMovieClip();
-        if (p.texture!=null) p.texture.dispose();
+        if (p.slotSet!=null && p.slotSet[p.slotName]===p) delete p.slotSet[p.slotName];
+        if (p.owner!=null && p.owner.__gunArt===p) delete p.owner.__gunArt;
+        if (p.root!=null && p.root.__atlasOwner===p.owner && p.root.__gunArtGeneration===p.stamp) {
+            delete p.root.__gunArtGeneration;
+            p.root.removeMovieClip();
+        }
+        if (p.lease!=null) returnImage(p.lease);
+        else if (p.texture!=null) p.texture.dispose();
         p.texture=null;
-        delete skin.__gunParts;
+        p.slotSet=null;
+        if (same && !removing && typeof GunModLayer!="undefined" && typeof GunModLayer.restore=="function")
+            GunModLayer.restore(skin);
     }
 
     /** Read-only scalar diagnostics, invoked only by the isolated harness. */
     public static function inspect(hero:MovieClip,heroObj:Object):Void {
+        GunReplayProbe.inspect(hero,heroObj);
+        heroObj.gunMemory=counters();
+        heroObj.gunMemory.isolated=hero.__gunIsolatedTicks|0;
+        heroObj.gunMemory.ignored=hero.__gunIgnoredFrames|0;
         var pilotSlots:Array = hero.攻击模式=="双枪" ? ["手枪","手枪2"] : [hero.攻击模式];
         for (var gi:Number=0;gi<pilotSlots.length;gi++) {
             var gunSkin:MovieClip=hero[pilotSlots[gi]+"_引用"];
@@ -519,10 +693,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
                 sample={};
                 for (var key:String in rig.bore) sample[key]=rig.bore[key];
             }
-            var art:Object={id:rig.id,loaded:rig.loadedFrames|0,unseated:rig.unseatedFrames|0,shifted:rig.shiftFrames|0,entered:rig.entryFrames|0,covers:rig.hingeFrames|0,bore:sample,series:rig.profile.mechanism,
+            var art:Object={id:rig.id,redraws:rig.redraws|0,pixels:rig.texture.width*rig.texture.height,
+                supported:rig.holster!=null && rig.holster._visible===true,seating:rig.seats|0,loaded:rig.loadedFrames|0,unseated:rig.unseatedFrames|0,shifted:rig.shiftFrames|0,entered:rig.entryFrames|0,covers:rig.hingeFrames|0,bore:sample,series:rig.profile.mechanism,
                 door:Number(rig.barrel._rotation)||Number(rig.barrel._x)||0,
                 wheel:Number(rig.cylinder._y)||0,lever:Number(rig.lever._rotation)||0,
                 open:Number(rig.cover._rotation)||0,cell:rig.column._visible===true,slot:pilotSlots[gi],moving:rig.active===true,texture:rig.texture.width>0,
+                casing:rig.caseDisplay==null && rig.caseArt.silent ? "none" : rig.caseDisplay,
+                retained:rig.cases|0,empties:rig.caseReleaseCount|0,spawned:rig.spawnedCases|0,blocked:rig.casesBlocked|0,
                 ports:rig.portSamples|0,down:Number(rig.portDown)||0,flashes:rig.flashSamples|0,
                 grip:rig.grip!=null,sight:rig.modLayer.sight!=null || rig.modCover.sight!=null,
                 lamp:rig.modLayer.illuminator!=null,under:rig.modLayer.lower!=null,
@@ -532,6 +709,19 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
                 magX:Number(rig.mag._x)||0,magY:Number(rig.mag._y)||0,tilt:Number(rig.mag._rotation)||0,
                 bolt:Number(rig.bolt._x)||0,slide:Number(rig.port._x)||0,pump:Number(rig.pump._x)||0,
                 shell:rig.shell._visible===true,cover:Number(rig.cover._rotation)||0,belt:Number(rig.belt._y)||0};
+            var groupList:Array=rig.modGroups;
+            for (var n:Number=0;n<groupList.length;n++) {
+                var group:MovieClip=groupList[n];
+                if (group.__gunGearOwner!==rig.modStamp) continue;
+                if (group.lower!=null) art.under=true;
+                if (group.sight!=null) art.sight=true;
+                if (group.illuminator!=null) art.lamp=true;
+                if (group.cooler!=null) art.cooler=true;
+            }
+            art.shellArt=rig.profile.supplyKind;
+            art.portAge=rig.lastPortFrame;
+            art.tactical=rig.tactical===true;
+            art.cupFrames=rig.cupFrames|0;
             heroObj.gunArt.push(art);
         }
     }

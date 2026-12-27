@@ -91,7 +91,9 @@ def generate(root):
             for i,k in enumerate(PATHS):
                 lines.append('        if (id=='+as2(k)+') return table[id]=profile'+str(i)+'();')
             lines.extend(route)
-            lines.extend(['        return GunSeries.get(id);', '    }'])
+            lines.extend(['        var selected:Object=GunSeries.get(id);',
+                          '        if (selected!=null) table[id]=selected;',
+                          '        return selected;', '    }'])
         for i,k in enumerate(keys):
             g=atlas['dressups'][k]
             p=g['provenance']
@@ -118,6 +120,7 @@ def generate(root):
                 if k=='枪-长枪-M1A1SMG':a['chargingHandle']['pullTravelPx']=5.5
                 # Only a reciprocating handle follows the port at fire time.
                 info.update(mechanism=mech,extensionHalfWidth=record['extensionHalfWidth'],lipHalfWidth=record['lipHalfWidth'],reciprocates='port' not in paths)
+                if record.get('externalBolt'):info['externalBolt']=True
                 route.append('        if (id=='+as2(k)+') return table[id]='+cls+'.profile'+str(i)+'();')
             if record.get('tipPx'):
                 # Drawing overrides are in the pinned PNG's grid. The raw

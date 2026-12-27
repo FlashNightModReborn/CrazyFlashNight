@@ -37,7 +37,8 @@ const port = {
         return skin.__gunParts=p;
     },
     pose(p,active){p.active=active;},
-    release(skin){delete skin.__gunParts;}
+    releaseOwned(p){if (p && p.skin?.__gunParts===p) delete p.skin.__gunParts;},
+        release(skin){delete skin.__gunParts;}
 };
 c.GunPartRig=port;
 rt.setPackage('org.flashNight.arki.unit.Action.Shoot.GunPartRig',port);
@@ -86,7 +87,10 @@ for (const id of ids) for(const mode of id.includes('长枪')?['长枪']:['手�
                 }
             }
         };
-        if(id.endsWith('Mossberg500'))m.prepareStandardShotPose('射击');
+        // Large sidearms have an authored carry offset. The prepared
+        // launch, including both wrist chains, must still match the bind.
+        const preHeld=id.endsWith('Mossberg500')||id.endsWith('P90');
+        if(preHeld)m.prepareStandardShotPose('射击');
         assertBind();
         // Only supported underbarrel hosts produce a displaced grip.
         if (id.includes('M4A1') || id.endsWith('AK47')) a.__gunParts.grip={x:118,y:14};
@@ -94,12 +98,13 @@ for (const id of ids) for(const mode of id.includes('长枪')?['长枪']:['手�
         const palm=xy(m.farHand);
         m.prepareStandardShotPose('射击');
         assertBind(true);
-        if(!id.endsWith('Mossberg500')) assert.ok(dist(palm,xy(m.farHand))<0.06,'held grip must survive prepare');
+        if(!preHeld) assert.ok(dist(palm,xy(m.farHand))<0.06,'held grip must survive prepare');
     }
 }
 for(const id of ids)for(const mode of id.includes('长枪')?['长枪']:['手枪','手枪2']) {
     for(const mirror of [false,true]) {
         const {f,m,u,a,start,commits}=rig(mode,id,null,mirror);
+        u[mode].value.shot=u[mode+'弹匣容量']=30;
         drops.length=0; start(); // Bind from reload, before a normal stance sees this skin.
         m.reloadBurden=mirror?127:100;
         f.tick();

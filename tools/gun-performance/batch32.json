@@ -1,4 +1,8 @@
 {
+  "sourceContract": {
+    "reference": "data/gun-atlas/atlas.v1.json → dressups[id].provenance.pngUri，逐图核对 sha256。",
+    "geometry": "以当前 paths、lipPx、footPx、handlePx 和可选 tipPx 复核运行时分件与枪口。registration 指原点和缩放。externalBolt 对应独立外件，仅补必要的固定枪管。"
+  },
   "waves": [
     [
       "枪-长枪-AK74",
@@ -1113,7 +1117,7 @@
         138.8,
         2.0
       ],
-      "mechanism": "rock",
+      "mechanism": "box",
       "lipPx": [
         304,
         90.5
@@ -1305,7 +1309,8 @@
       "sampleMods": [
         "脉冲式惯性阻尼器"
       ],
-      "displayName": "MP40冲锋枪"
+      "displayName": "MP40冲锋枪",
+      "externalBolt": true
     },
     "枪-长枪-PP1901": {
       "paths": {
@@ -1366,7 +1371,7 @@
         134.8,
         2.0
       ],
-      "mechanism": "box",
+      "mechanism": "rock",
       "lipPx": [
         346.5,
         112.5
@@ -1469,7 +1474,8 @@
       "sampleMods": [
         "KM型消声器"
       ],
-      "displayName": "MP5/10"
+      "displayName": "MP5/10",
+      "externalBolt": true
     },
     "枪-长枪-TYPE79": {
       "paths": {
@@ -1731,7 +1737,8 @@
       "sampleMods": [
         "KM型消声器"
       ],
-      "displayName": "MAC10"
+      "displayName": "MAC10",
+      "externalBolt": true
     },
     "枪-手枪-MAC10sil": {
       "paths": {
@@ -1800,7 +1807,8 @@
       "sampleMods": [
         "加长弹匣"
       ],
-      "displayName": "MAC10消音版"
+      "displayName": "MAC10消音版",
+      "externalBolt": true
     },
     "枪-手枪-WaltherP99C": {
       "paths": {
@@ -1903,7 +1911,8 @@
       "sampleMods": [
         "加长弹匣"
       ],
-      "displayName": "P99改"
+      "displayName": "P99改",
+      "externalBolt": true
     },
     "枪-手枪-TMP": {
       "paths": {
@@ -2000,7 +2009,8 @@
       "sampleMods": [
         "加长弹匣"
       ],
-      "displayName": "TMP"
+      "displayName": "TMP",
+      "externalBolt": true
     },
     "枪-长枪-MK17": {
       "paths": {
@@ -2338,7 +2348,8 @@
       "sampleMods": [
         "霰弹枪口收束器"
       ],
-      "displayName": "AA12"
+      "displayName": "AA12",
+      "externalBolt": true
     },
     "枪-长枪-AA12丧尸": {
       "paths": {
@@ -2488,7 +2499,7 @@
         111.4,
         2.0
       ],
-      "mechanism": "rock",
+      "mechanism": "box",
       "lipPx": [
         344,
         83
@@ -2571,7 +2582,7 @@
         97.7,
         2.0
       ],
-      "mechanism": "box",
+      "mechanism": "rock",
       "lipPx": [
         232.5,
         60

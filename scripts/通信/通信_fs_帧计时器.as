@@ -842,7 +842,14 @@ _root.帧计时器.键盘输入控制目标 = function()
     }else{
         var mask:Number = this.readControlMask(控制对象);
         if (!passive && _root._agentHarnessActive === true && _root._agentHarnessBridge != undefined) {
-            mask = mask | _root._agentHarnessBridge.sampleMask(控制对象, this.当前帧数);
+            var projectedMask:Number=_root._agentHarnessBridge.sampleMask(控制对象,this.当前帧数);
+            if (_root.__gunReplaySlot && _root.savePath===_root.__gunReplaySlot && _root._agentHarnessActive===true) {
+                // No raw key values leave the game. Track contamination as
+                // a count only, and never override normal or passive input.
+                if ((mask & ~projectedMask)!=0) 控制对象.__gunIgnoredFrames=(控制对象.__gunIgnoredFrames|0)+1;
+                控制对象.__gunIsolatedTicks=(控制对象.__gunIsolatedTicks|0)+1;
+                mask=projectedMask;
+            } else mask|=projectedMask;
         }
 
         if (passive) this.projectBattleDoorControl(控制对象, mask, cell.isInputAdmitted());

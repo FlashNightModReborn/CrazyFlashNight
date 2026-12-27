@@ -53,6 +53,7 @@ function ports(e, enabled=true) {
             return skin.__gunParts=p;
         },
         pose(p,active){p.active=active;},
+        releaseOwned(p){if (p && p.skin?.__gunParts===p) delete p.skin.__gunParts;},
         release(skin){delete skin.__gunParts;}
     });
     expose('GunMagazineDrop',{release(unit,p,slot){
@@ -235,7 +236,7 @@ function reload(env,mode,mirror,list,offOnly,empty) {
     for(const {id,profile,progress:t} of expected) {
         assert.ok(t.hidden&&t.fresh&&t.mag>8,id+' visible replacement');
         const travel=profile.anchors.chargingHandle.pullTravelPx;
-        if(dual&&!empty) near(t.bolt,0,id+' stays chambered');
+        if(!empty) near(t.bolt,0,id+' stays chambered');
         else assert.ok(t.bolt>travel*0.6&&t.bolt<=travel+0.0001,id+' rack '+t.bolt+'/'+travel);
     }
     counts.reloads++;

@@ -95,6 +95,10 @@ class org.flashNight.neur.Server.AgentHarnessService {
 
     private static function syncRootFlag():Void {
         _root._agentHarnessActive = (_bound === true);
+        // Exclusive only on the named, authenticated gun-replay clone.
+        // Standard play, manual acceptance, bookrun and all other clients
+        // keep the existing keyboard and virtual-input merge.
+        _root.__gunReplaySlot=(_bound===true && _boundSlot.indexOf("cf7_agent_guns_")==0) ? _boundSlot : "";
     }
 
     public static function resetVirtualInput():Void {

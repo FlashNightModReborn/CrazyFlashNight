@@ -1,6 +1,6 @@
 # 枪械战斗演出与分组试玩
 
-仅在玩家常驻持枪姿态按当前装扮代次绑定。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。再按 series.json 接入 347 款，图谱共覆盖 386 款。旧姿态和非玩家 AI 仍走原有表现。静态图标、纸娃娃与原生美术库不改写。
+运动件仅在玩家常驻持枪时按当前装扮代次绑定。注册过的背枪和腰挂使用静态插件层。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。再按 series.json 接入 347 款，图谱共覆盖 386 款。旧姿态和非玩家 AI 仍走原有表现。静态图标、纸娃娃与原生美术库不改写。
 
 ## 数据与画面
 
@@ -33,6 +33,35 @@ batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓
 - 活动玩家首次绑定时比对原点、外观和装扮代次。满足校准条件时，枪口标记跟随可见端面。枪口件按自身局部轴投射末端。回收时只复原同一装扮代次的同一个标记。nativeBore 款由原生脚本或时间轴负责，避免再画一截延长口。原始标记仅用于身份检查和恢复。两类都保留射速、散布、弹药提交和弹道逻辑，校准款的弹体出生位置随端面改变。
 - GunSeriesAction 负责逐发、弹鼓、转轮、折开、杠杆、发射筒和能源件。GunSupplyArt 处理特定供弹结构。只在实际抽匣阶段呈现匣唇和被遮住的匣身。逐发跳转、共享尾段、双鼓别名以及拒绝帧单独测试。带原生弹体的发射筒沿用自身画面。
 - 实机检查按发射时刻记录枪口世界投影、传入生成位置、生成后的弹体和枪火。诊断仅在隔离工具运行时开启。采样为 0 不代表无误差，尤其是专属开火路径。逐帧手腕、受控投影与实机之间的单位和条件不同，应分别报告。
+
+## P0–P2 精修
+
+- 空仓、余弹、逐发和混合供弹分别读取原有的装填许可。XM25 和 TTI Gen 12 要等实际门帧选择分支，插值位置不能批准掉匣。提前换弹正常落匣，余弹仍在膛时省略多余的拉柄。取消后未提交的弹匣做淡出回收，库存回调确认装填后才允许写入背景。实体接触与永久贴图各记一次。
+- GunRecoilState.handling 按结构选择握持与后坐曲线。M249、Mossberg500 和 Glock 18 沿用独立姿态。牛仔单手枪沿用原画双臂。实际发射提前取样时，以当前出口为轴保持原有方向，提交或撤销后恢复显示。普通枪、设备口、动态枪口及不经统一发射器的武器分别校验。
+- GunModLayer 与 GunModSockets 负责静态挂件和随动部件。背挂进入持枪态时让出静态层，切回后再建，匿名旧影片没有稳定注册点的保持原样。静态层不接管枪口。工具 build-mod-sockets.py 从 mod-sockets.json 同步挂点。test-mod-contact.cjs 检查装配资格及接触，传入 --equipment 和已导出的 manifest.json 可覆盖重名来源。
+- GunCasePolicy 是由图谱和原弹壳配置生成的玩家例外表。吉他以当前形态和实际弹种分流。转轮和折管枪在开膛时从当前供弹口倒壳。empties 是请求数，spawned 是进入 AS2 池的数量，受视觉上限影响。GPU 或 AS2 最终可见像素另验。
+- GunPartRig 在换皮、卸载、换图时按身份释放位图。地图级记录只保留像素资源及回收索引。GunReplayProbe 在专用自动回放槽记录关节位移和发射后的挂点投影。只在认证绑定且存档匹配时独占方向、动作与奔跑的八位输入掩码，武器变形等快捷键另有采样路径。正常试玩槽不启用回放。
+- 试玩预设 X 包含八款重点枪械，Y 和 Z 为双 MP40、双 P90。M1 至 M10 用于验证活动件、切枪收纳和同名双持不同装配。加前缀 ! 进行裸装对照。不改变正式角色档案。
+
+## 增补验证
+
+以下均从仓库根执行。几何测试需要项目所用的 FFDec。原生扩展测试在宿主可用时独占 CS6，用测试清单记录未采样外观，切勿将未采样解释为通过。
+
+~~~powershell
+python -B -X utf8 tools/gun-performance/build-case-policy.py --check
+python -B -X utf8 tools/gun-performance/build-mod-sockets.py --check
+python -B -X utf8 tools/gun-performance/test-gun-geometry.py
+node tools/gun-performance/test-mod-contact.cjs
+node tools/gun-performance/test-art-leases.cjs
+node tools/gun-performance/test-replay-input.cjs
+node tools/gun-performance/test-kinematic-motion.cjs
+node tools/gun-performance/test-recoil-motion.cjs
+node tools/gun-performance/test-shell-policy.cjs
+node tools/gun-performance/test-held-port.cjs
+node tools/gun-performance/test-hybrid-gate.cjs
+node tools/gun-performance/test-gun-supplies.cjs
+powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-gun-part-pixels.ps1 -Extended -TimeoutSeconds 960
+~~~
 
 ## 生成与验证
 

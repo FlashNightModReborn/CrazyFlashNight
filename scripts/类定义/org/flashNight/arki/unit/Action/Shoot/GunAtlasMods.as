@@ -1,7 +1,9 @@
 ﻿import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.equipment.ModRegistry;
+import org.flashNight.arki.unit.Action.Shoot.GunModSockets;
 
-/** 只读已装备物件，装配许可、发射、光束及弹量仍由原系统决定。 */
+/** Read-only projection of installed, active equipment. A carried weapon
+ * never receives a light outlet, muzzle write or texture from this class. */
 class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     private static var ink:Number = 0x090B0E;
     private static var steel:Number = 0x373C41;
@@ -10,168 +12,343 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     private static var empty:Array = [];
 
     public static function release(skin:MovieClip):Void {
-        var p:Object = skin.__gunParts;
-        if (p == null || p.owner !== skin.__dressupPlacementIdentity) return;
-        clear(p, skin);
-        p.modSnapshot = null;
-        p.modOwner = null;
+        var p:Object=skin.__gunParts;
+        if (p==null || p.owner!==skin.__dressupPlacementIdentity) return;
+        clear(p,skin);
+        p.modSnapshot=null;
+        p.modOwner=null;
     }
 
-    /** 重复姿态采样不建图、不拼字符串；也能捕捉原数组等长替换。 */
-    public static function sync(unit:MovieClip, slot:String, skin:MovieClip, profile:Object):Void {
-        var p:Object = skin.__gunParts;
-        var item:Object = unit[slot];
-        if (p == null || !p.root._parent || p.profile !== profile) return;
-        if (item == null) {
-            if (p.modOwner != null) release(skin);
+    // AVM1 may make an obsolete MovieClip reference point at the replacement.
+    // Both the placement and the independently minted draw generation must match.
+    public static function dropStatic(owner:Object):Void {
+        if (owner==null) return;
+        var old:Object=owner.__staticGun;
+        if (old==null) return;
+        delete owner.__staticGun;
+        var group:MovieClip=old.root;
+        if (group!=null && group.__gunMount===old.stamp && group.__atlasOwner===owner) {
+            delete group.__gunMount;
+            group.removeMovieClip();
+        }
+        old.root=null;
+    }
+
+    public static function sync(unit:MovieClip,slot:String,skin:MovieClip,profile:Object):Void {
+        var p:Object=skin.__gunParts;
+        if (p==null || p.owner!==skin.__dressupPlacementIdentity || p.profile!==profile || !p.root._parent) return;
+        if (unit[slot+"_引用"]!==skin) return;
+        var source:Object=p.owner.__gunWear;
+        if ((source!=null && (source.unit!==unit || source.id!==profile.dressupId || source.item!==unit[slot]))
+            || (unit[slot+"_装扮"]!=null && unit[slot+"_装扮"]!==profile.dressupId)) {
+            // A new item can be committed before this holder is replaced.
+            // Clear obsolete equipment without painting it onto the old skin.
+            render(p,null,slot);
             return;
         }
-        var raw:Object = item.value.mods;
-        var list:Array = raw instanceof Array ? raw : (raw == null ? empty : BaseItem.readInstalledMods(raw, true));
-        var prev:Array = p.modSnapshot;
+        // The rig only enters here after completing its bitmap and kit.
+        if (p.owner.__staticGun!=null) dropStatic(p.owner);
+        p.skin=skin;
+        render(p,unit[slot],slot);
+    }
+
+    public static function drawStatic(p:Object,item:Object,slot:String):Void {
+        if (p==null || p.root==null || !p.carried || p.skin.__dressupPlacementIdentity!==p.owner) return;
+        render(p,item,slot);
+    }
+
+    /** A carrier lives in skin coordinates at neutral, even if the parent
+     * plate is partway through a stroke when the player modifies the weapon. */
+    private static function carrier(p:Object,role:String):MovieClip {
+        if (p.carried) role="root";
+        var saved:MovieClip=p.frames[role];
+        if (saved!=null) return saved;
+        var dest:MovieClip=p.root;
+        var ox:Number=0;var oy:Number=0;
+        if (role!="root") {
+            var cut:Array=GunModSockets.pivot(p.profile,role);
+            if (cut==null || p[role]==null || p[role]._parent!==p.root) return carrier(p,"root");
+            dest=p[role];ox=cut[1];oy=cut[2];
+        }
+        var mc:MovieClip=layer(dest,"__gunMods",-ox,-oy);
+        retain(p,mc);
+        p.frames[role]=mc;
+        return mc;
+    }
+
+    private static function retain(p:Object,mc:MovieClip):Void {
+        mc.__gunGearOwner=p.modStamp;
+        p.modGroups.push(mc);
+    }
+
+    private static function clear(p:Object,skin:MovieClip):Void {
+        var groups:Array=p.modGroups;
+        if (groups!=null) {
+            for (var i:Number=groups.length-1;i>=0;i--) {
+                var child:MovieClip=groups[i];
+                if (child!=null && child.__gunGearOwner===p.modStamp && child._parent) {
+                    delete child.__gunGearOwner;
+                    child.removeMovieClip();
+                }
+            }
+        }
+        p.modGroups=p.frames=p.modStamp=null;
+        p.modLayer=p.modExtra=p.modCover=p.grip=null;
+        p.modMoving=null;
+        p.unresolvedMods=null;
+    }
+
+    private static function render(p:Object,item:Object,slot:String):Void {
+        if (item==null) {
+            if (p.modOwner!=null) clear(p,p.skin);
+            p.modOwner=null;
+            p.modSnapshot=null;
+            return;
+        }
+        var raw:Object=item.value.mods;
+        var list:Array=raw instanceof Array ? raw : (raw==null ? empty : BaseItem.readInstalledMods(raw,true));
+        var prev:Array=p.modSnapshot;
         var i:Number;
-        if (p.modOwner === item && p.modSlot == slot && prev != null && prev.length == list.length) {
-            for (i=0; i<list.length && prev[i] === list[i]; ++i) {}
-            if (i == list.length) return;
+        if (p.modOwner===item && p.modSlot==slot && prev!=null && prev.length==list.length) {
+            for (i=0;i<list.length && prev[i]===list[i];++i) {}
+            if (i==list.length) {
+                var missing:Array=p.unresolvedMods;
+                if (missing==null) return;
+                var ready:Object=ModRegistry.getModDict();
+                if (!ready) return;
+                for (i=0;i<missing.length && ready[missing[i]]==null;++i) {}
+                if (i==missing.length) return;
+            }
         }
-        clear(p, skin);
-        p.modOwner = item;
-        p.modSlot = slot;
-        p.modSnapshot = list.slice();
-        var anchor:Object = profile.anchors;
-        var support:Object = anchor.hands.offHandSupport;
-        // 本批标注的前握把已画在枪上。即使无插件也要保留实际支撑点。
-        // P90 的一体式拇指孔沿用原有持枪姿势。
-        var fixedGrip:Boolean = profile.mechanism != undefined && support.role == "foregrip";
-        if (fixedGrip) p.grip = {x:support.x, y:support.y};
-        if (list.length == 0) return;
-        var registry:Object = ModRegistry.getModDict();
-        if (registry == null) {
-            p.modSnapshot = null;
-            return;
+        clear(p,p.skin);
+        p.modOwner=item;p.modSlot=slot;p.modSnapshot=list.slice();
+        var profile:Object=p.profile;
+        var anchor:Object=profile.anchors;
+        var support:Object=anchor.hands.offHandSupport;
+        var fixedGrip:Boolean=profile.mechanism!=undefined && support.role=="foregrip";
+        if (fixedGrip) p.grip={x:support.x,y:support.y};
+        if (!list.length) return;
+        var registry:Object=ModRegistry.getModDict();
+        if (registry==null) {p.modSnapshot=null;return;}
+        var active:Array=ModRegistry.activeMods(item.name,list,registry);
+        var tags:Object={};
+        var visible:Boolean=false;
+        for (i=0;i<active.length;++i) {
+            var record:Object=registry[active[i]];
+            if (record==null) {
+                // The item can precede the registry at scene startup.
+                // Let the next real bind retry instead of caching a miss.
+                if (p.unresolvedMods==null) p.unresolvedMods=[];
+                p.unresolvedMods.push(active[i]);
+                continue;
+            }
+            var tag:String=record.tagValue;
+            if (!tag || tags[tag]!=undefined) continue;
+            tags[tag]=active[i];
+            if (tag=="导轨基座" || tag=="瞄具" || tag=="枪口" || tag=="侧导轨" || tag=="下导轨"
+                || tag=="弹匣" || tag=="枪管外设" || tag=="挂饰") visible=true;
         }
-        var active:Array = ModRegistry.activeMods(item.name, list, registry);
-        var tags:Object = {};
-        // 历史存档出现同挂位重叠时不重复造件。
-        for (i=0; i<active.length; ++i) {
-            var record:Object = registry[active[i]];
-            if (record == null) continue;
-            var tag:String = record.tagValue;
-            if (tag && tags[tag] == undefined) tags[tag] = active[i];
-        }
-        var s:Object = anchor.modSockets;
-        var compact:Boolean = profile.mechanism == "grip" || item.name == "Glock 18";
-        var name:String = item.name;
-        var hot:Boolean = profile.dressupId == "枪-长枪-M4A1狱火";
-        var accent:Number = hot ? 0xFF8831 : 0xCFA357;
-        var main:MovieClip = layer(p.root, "__gunMods", 0, 0);
-        p.modLayer = main;
-        var upper:MovieClip = main;
-        if (name == "M249" && p.cover._parent && (tags.瞄具 || tags.导轨基座)) {
-            upper = layer(p.cover, "__gunSightMount", -77, 55);
-            p.modCover = upper;
-        } else if (name == "WaltherP99C" && tags.瞄具 && p.bolt._parent) {
-            // P99C 的拉机分件是整段套筒，镜座和小镜必须跟着它走。
-            // 使用未运动的图谱枢轴，避免后坐/换弹中原位换件时重复叠位移。
-            upper = layer(p.bolt, "__gunSlideSight", -anchor.chargingHandle.x, -anchor.chargingHandle.y);
-            p.modCover = upper;
-        }
-        var base:Boolean = tags.导轨基座 == "战术鱼骨零件" || tags.导轨基座 == "战术导轨";
-        var optic:Object = s.opticRail;
-        var rail:Object = s.underbarrelRail;
-        var side:Object = s.sideRail;
-        var under:String = tags.下导轨;
-        var grip:Boolean = under == "战术握把";
-        var launcher:Boolean = under == "M203榴弹发射器" || under == "下挂霰弹枪" || under == "下挂冲锋枪";
+        if (!visible) return;
+
+        var config:Object=GunModSockets.resolve(profile);
+        var s:Object=anchor.modSockets;
+        var accent:Number=config.accent==undefined ? 0xCFA357 : config.accent;
+        p.frames={};p.modGroups=[];p.modStamp={};
+        var main:MovieClip=carrier(p,config.body);
+        p.modLayer=main;
+        var upper:MovieClip=main;
+        var lower:MovieClip=main;
+        var base:Boolean=tags.导轨基座=="战术鱼骨零件" || tags.导轨基座=="战术导轨" || tags.导轨基座=="手枪卡宾转换套件";
+        var optic:Object=s.opticRail;
+        var rail:Object=s.underbarrelRail;
+        var side:Object=s.sideRail;
+        var under:String=tags.下导轨;
+        var grip:Boolean=under=="战术握把";
+        var launcher:Boolean=under=="M203榴弹发射器" || under=="下挂霰弹枪" || under=="下挂冲锋枪";
         var point:Object;
         var part:MovieClip;
-        if (base && s.railBase.supported) {
+        if (base || tags.瞄具) {
+            upper=carrier(p,config.upper);
+            if (upper!==main) p.modCover=upper;
+        }
+        if (base || grip || launcher) lower=carrier(p,config.lower);
+        // A fitted conversion supplies its own mounting shoe. On weapons
+        // without a factory rail, keep it short and seat it inside the stock.
+        var basePlate:Boolean=base && !fixedGrip && !rail.hasBuiltInSubweapon;
+        var lift:Number=config.sightDy || 0;
+        var shift:Number=config.lowerDy || 0;
+        if (base) {
             if (!optic.builtInOptic) {
-                point = optic.mountPoint;
-                drawRail(upper, point.x, point.y, optic.railSpan.x2 - optic.railSpan.x1);
+                point=optic.mountPoint;
+                var w:Number=Math.min(s.railBase.supported ? 150 : 54,optic.railSpan.x2-optic.railSpan.x1);
+                if (config.railWidth!=undefined) w=Math.min(w,config.railWidth);
+                drawRail(upper,point.x+(config.sightDx || 0),point.y+lift,w);
+            } else if (!basePlate) {
+                // The factory sight and lower device leave a short clamp
+                // on the near side. Neither original device can be detached.
+                point=optic.mountPoint;
+                drawRail(upper,point.x,point.y+6,21);
             }
-            if (!fixedGrip && !rail.hasBuiltInSubweapon) {
-                point = rail.mountPoint;
-                drawRail(main, point.x, point.y+4, rail.railSpan.x2 - rail.railSpan.x1);
+            if (basePlate) {
+                point=rail.mountPoint;
+                drawRail(lower,point.x,point.y+2+shift,Math.min(s.railBase.supported ? 150 : 60,rail.railSpan.x2-rail.railSpan.x1));
             }
-            if (tags.导轨基座 == "战术鱼骨零件") fishbone(main, rail, side, accent);
+            if (tags.导轨基座=="战术鱼骨零件" && s.railBase.supported && !rail.hasBuiltInSubweapon) fishbone(lower,rail,side,accent);
         }
-        if (tags.瞄具 == "透镜" || tags.瞄具 == "突击型光学瞄具" || tags.瞄具 == "小型液晶屏") {
-            if (optic.builtInOptic && name == "P90") {
-                // 原瞄具换镜片镶框，禁止在提把上再摞一支镜。
-                box(upper, 58,-56, 5,12, 1, ink);
-                box(upper, 59,-55, 2,8, 0, 0x56AACC);
-                stroke(upper, 60,-54,60,-50,0xCEF4F9,1);
-            } else if (optic.supported && !optic.builtInOptic) {
-                point = optic.mountPoint;
-                part = layer(upper,"sight",point.x,point.y-(base?5:0));
-                if (compact) part._xscale = part._yscale = 72;
-                sight(part, tags.瞄具, accent, compact);
+        if (tags.瞄具=="透镜" || tags.瞄具=="突击型光学瞄具" || tags.瞄具=="小型液晶屏") {
+            if (optic.builtInOptic) {
+                bezel(upper,optic.mountPoint,config,tags.瞄具);
+            } else if (optic.supported || base || (!profile.nativeBore && !profile.nativeFire)) {
+                point=optic.mountPoint;
+                var clipOn:Boolean=!optic.supported && !base;
+                part=layer(upper,"sight",point.x+(config.sightDx || 0),point.y+lift-(base?5:(clipOn?-1:0)));
+                part._xscale=part._yscale=clipOn ? 67 : config.sightScale;
+                if (clipOn) {
+                    box(part,-11,-1,22,4,1,ink);
+                    stroke(part,-8,1,7,1,steel,1.3);
+                }
+                sight(part,tags.瞄具,accent,config.small || clipOn);
             }
         }
-        if (!profile.nativeBore && s.muzzleDevice.supported && !s.muzzleDevice.builtInSuppressor &&
-                (tags.枪口 == "KM型消声器" || tags.枪口 == "霰弹枪口收束器" || tags.枪口 == "脉冲式惯性阻尼器")) {
-            point = s.muzzleDevice.mountPoint;
-            part = layer(main,"muzzleDevice",point.x,point.y);
-            if (compact || name == "P90") part._xscale = part._yscale = 82;
-            if (s.muzzleDevice.angleDeg) part._rotation = s.muzzleDevice.angleDeg;
-            muzzle(part, tags.枪口, accent);
+        var nose:Boolean=tags.枪口=="KM型消声器" || tags.枪口=="霰弹枪口收束器" || tags.枪口=="脉冲式惯性阻尼器";
+        if (nose && !profile.nativeBore && s.muzzleDevice.supported && !s.muzzleDevice.builtInSuppressor) {
+            point=s.muzzleDevice.mountPoint;
+            part=layer(main,"muzzleDevice",point.x,point.y);
+            part._xscale=part._yscale=config.muzzleScale;
+            if (s.muzzleDevice.angleDeg) part._rotation=s.muzzleDevice.angleDeg;
+            muzzle(part,tags.枪口,accent);
+            // GunPartRig.interior owns the fixed inner barrel. Never add
+            // a second sleeve over the neutral stock or an isolated handle.
+        } else if (nose && !profile.nativeBore && (s.muzzleDevice.builtInSuppressor || !profile.nativeFire)) {
+            // An integral suppressor or non-threaded barrel keeps its original
+            // endpoint. The retention collar never publishes a bore length.
+            point=s.muzzleDevice.mountPoint;
+            part=layer(main,"retainingRing",point.x,point.y);
+            part._xscale=part._yscale=config.muzzleScale;
+            if (s.muzzleDevice.angleDeg) part._rotation=s.muzzleDevice.angleDeg;
+            collar(part,tags.枪口,accent,s.muzzleDevice.builtInSuppressor);
         }
-        if (tags.枪管外设 == "水冷机构" && s.barrelPeripheral.supported) {
-            point = s.barrelPeripheral.mountPoint;
+        if (tags.枪管外设=="水冷机构" && s.barrelPeripheral.supported) {
+            point=s.barrelPeripheral.mountPoint;
             cooler(layer(main,"cooler",point.x,point.y));
         }
-        if ((grip || launcher) && !fixedGrip && !rail.hasBuiltInSubweapon && (rail.supported || base)) {
-            point = rail.mountPoint;
-            part = layer(main,"lower",point.x,point.y+(base?3:-1));
-            if (grip) {
-                handle(part, accent);
-                p.grip = {x:part._x-2, y:part._y+22};
-            } else {
-                underGun(part, under, accent);
-                p.grip = {x:part._x+14, y:part._y+20};
-            }
+        if ((grip || launcher) && !rail.hasBuiltInSubweapon && (rail.supported || base)) {
+            drawLower(p,lower,main,rail,config,under,grip,basePlate,accent);
         }
-        if ((tags.侧导轨 == "战术手电" || tags.侧导轨 == "镭射瞄准具")
+        if ((tags.侧导轨=="战术手电" || tags.侧导轨=="镭射瞄准具")
                 && !side.hasBuiltInLaserOrLight && (side.supported || base)) {
-            point = side.mountPoint;
-            var laser:Boolean = tags.侧导轨 == "镭射瞄准具";
-            part = layer(main,"illuminator",point.x,point.y);
+            var sideGroup:MovieClip=carrier(p,config.side);
+            point=side.mountPoint;
+            if (config.sideDx!=undefined) point={x:point.x+config.sideDx,y:point.y};
+            var laser:Boolean=tags.侧导轨=="镭射瞄准具";
+            part=layer(sideGroup,"illuminator",point.x,point.y);
+            if (sideGroup!==main) main.illuminator=part;
             light(part,laser);
-            var angle:Number = side.emitDirDeg ? side.emitDirDeg : 0;
-            var radius:Number = laser ? 16 : 20;
-            var rad:Number = angle*0.0174532925199433;
-            part._rotation = angle;
-            outlet(skin,laser,point.x+radius*Math.cos(rad),point.y+radius*Math.sin(rad),angle);
+            var angle:Number=side.emitDirDeg ? side.emitDirDeg : 0;
+            part._rotation=angle;
+            if (!p.carried) outlet(p,sideGroup,laser,point,angle);
+        } else if ((tags.侧导轨=="战术手电" || tags.侧导轨=="镭射瞄准具") &&
+                   side.hasBuiltInLaserOrLight && !profile.nativeBore) {
+            // An existing emitter owns its timeline, orientation and light ray.
+            point=side.mountPoint;
+            part=layer(carrier(p,config.side),"emitterTrim",point.x,point.y);
+            box(part,-8,-3.5,16,7,1.5,ink);
+            box(part,-7,-2.5,14,4.5,1,steel);
+            pin(part,-4,0);
+            box(part,1,-2,5,3,0.5,shade);
+            stroke(part,2,-0.5,5,-0.5,tags.侧导轨=="战术手电" ? 0xF9C166 : 0xD24034,1.5);
+            stroke(part,-6,-3,4,-3,bright,0.7);
         }
-        if (tags.弹匣 == "加长弹匣") magazine(p, main, name, s.magExtension, anchor.magazine.topSeat, accent);
-        if (tags.挂饰 == "骨芯颅印" || tags.挂饰 == "骨誓铭牌" || tags.挂饰 == "骨约晨星") {
-            point = s.charm.mountPoint;
-            pendant(layer(main, "pendant",point.x,point.y), tags.挂饰);
+        if (tags.弹匣=="加长弹匣") magazine(p,main,s.magExtension,anchor.magazine.topSeat,accent);
+        if (tags.挂饰=="骨芯颅印" || tags.挂饰=="骨誓铭牌" || tags.挂饰=="骨约晨星") {
+            point=s.charm.mountPoint;
+            if (s.charm.supported && point!=null) pendant(layer(carrier(p,config.charm),"pendant",point.x+(config.charmDx||0),point.y+(config.charmDy||0)),tags.挂饰);
         }
     }
 
-    /** 仅清除自己的空发光锚点。原画及原手电生命周期从未转移所有权。 */
-    private static function clear(p:Object, skin:MovieClip):Void {
-        if (p.modLayer && p.modLayer._parent === p.root) p.modLayer.removeMovieClip();
-        if (p.modCover && p.modCover._parent &&
-                (p.modCover._parent === p.cover || p.modCover._parent === p.bolt)) p.modCover.removeMovieClip();
-        if (p.modExtra && p.modExtra._parent && p.modExtra._parent === p.mag) p.modExtra.removeMovieClip();
-        var marker:MovieClip = skin.手电口;
-        if (marker.__gunAtlasOutlet === true) marker.removeMovieClip();
-        marker = skin.激光发射器;
-        if (marker.__gunAtlasOutlet === true) marker.removeMovieClip();
-        p.modLayer = p.modExtra = p.modCover = p.grip = null;
-    }
-
-    private static function outlet(skin:MovieClip, laser:Boolean, x:Number, y:Number, angle:Number):Void {
-        // 旧光源控制器检查装扮祖先。空标记不参与遮罩或图形，真正的灯体在分件层。
-        var key:String = laser ? "激光发射器" : "手电口";
-        if (skin[key]._parent) return;
-        var marker:MovieClip = layer(skin,key,x,y);
-        marker.__gunAtlasOutlet = true;
-        marker._rotation = angle;
+    // This empty marker is the only addition inside the active skin. It has
+    // no shape, so it cannot contaminate the texture capture or bounds.
+    private static function outlet(p:Object,group:MovieClip,laser:Boolean,point:Object,angle:Number):Void {
+        var key:String=laser ? "激光发射器" : "手电口";
+        var skin:MovieClip=p.skin;
+        if (skin[key]!=null && skin[key]._parent) return;
+        var rad:Number=angle*0.0174532925199433;
+        var radius:Number=laser ? 16 : 20;
+        var x:Number=point.x+radius*Math.cos(rad);
+        var y:Number=point.y+radius*Math.sin(rad);
+        var marker:MovieClip=layer(skin,key,x,y);
+        retain(p,marker);
+        marker.__gunAtlasOutlet=true;
+        marker._rotation=angle;
         if (laser) layer(marker,"出光位置",0,0);
+        if (group._parent!==p.root) {
+            p.modMoving={marker:marker,frame:group._parent,x:x+group._x,y:y+group._y,angle:angle};
+            follow(p);
+        }
+    }
+
+    /** Called only for lights actually carried by the pump or barrel. */
+    public static function follow(p:Object):Void {
+        var data:Object=p.modMoving;
+        if (data==null || p.skin.__dressupPlacementIdentity!==p.owner) return;
+        var marker:MovieClip=data.marker;
+        var frame:MovieClip=data.frame;
+        if (!marker || marker.__gunGearOwner!==p.modStamp || marker._parent!==p.skin || frame._parent!==p.root) return;
+        var angle:Number=frame._rotation*0.0174532925199433;
+        var co:Number=Math.cos(angle);var sn:Number=Math.sin(angle);
+        marker._x=frame._x+co*data.x-sn*data.y;
+        marker._y=frame._y+sn*data.x+co*data.y;
+        marker._rotation=frame._rotation+data.angle;
+    }
+
+    private static function bezel(g:MovieClip,point:Object,config:Object,model:String):Void {
+        var x:Number=config.glassX==undefined ? point.x-3 : config.glassX;
+        var y:Number=config.glassY==undefined ? point.y-5 : config.glassY;
+        var colour:Number=model=="小型液晶屏" ? 0x30BFD4 : (model=="透镜" ? 0x56AACC : 0xD4744B);
+        box(g,x,y,6,12,1,ink);
+        box(g,x+1,y+1,3,9,0,colour);
+        stroke(g,x+2,y+2,x+2,y+6,0xCEF4F9,1);
+        stroke(g,x+5,y+4,x+5,y+8,steel,1);
+    }
+
+    private static function drawLower(p:Object,parent:MovieClip,main:MovieClip,rail:Object,config:Object,
+            model:String,grip:Boolean,base:Boolean,c:Number):Void {
+        var pt:Object=rail.mountPoint;
+        var x:Number=grip ? config.gripX : config.lowerX;
+        var y:Number=pt.y+(config.lowerDy || 0)+(base?1:-1);
+        var scale:Number=grip ? 1 : config.lowerScale;
+        var part:MovieClip;
+        if (config.fixed && grip) {
+            // The original vertical grip is not removable. Wrap its palm pad.
+            part=layer(parent,"gripPad",p.grip.x,p.grip.y);
+            box(part,-6,-7,12,14,2,ink);
+            box(part,-5,-6,10,12,1,shade);
+            for (var j:Number=-4;j<6;j+=3) stroke(part,-4,j,4,j-1,steel,1);
+            stroke(part,-4,4,2,3,c,1);
+            return;
+        }
+        if (config.fixed) {
+            var room:Number=p.profile.anchors.muzzle.visualTip.x-p.grip.x-11;
+            if (room<49) {
+                if (!rail.supported || room<31) return;
+                part=layer(parent,"aheadOfGrip",p.grip.x+11,y);
+                part._xscale=part._yscale=100*(room-2)/46;
+                shortLauncher(part,model,c);
+                return;
+            }
+            scale=Math.min(scale,(room-2)/108);
+            x=Math.min(p.profile.anchors.muzzle.visualTip.x-2-78*scale,Math.max(x,p.grip.x+11+30*scale));
+        }
+        part=layer(parent,config.fixed?"aheadOfGrip":"lower",x,y);
+        if (!config.fixed && parent!==main) main.lower=part;
+        if (grip) {
+            handle(part,c);
+            p.grip={x:x-2,y:y+22};
+        } else {
+            part._xscale=part._yscale=100*scale;
+            underGun(part,model,c);
+            if (!config.fixed) p.grip={x:x+14*scale,y:y+20*scale};
+        }
     }
 
     private static function layer(parent:MovieClip, key:String, x:Number, y:Number):MovieClip {
@@ -209,6 +386,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     }
 
     private static function drawRail(g:MovieClip,x:Number,y:Number,w:Number):Void {
+        if (!(w>10)) return;
         var left:Number=x-w*0.5;
         box(g,left,y-4,w,6,1.5,ink);
         box(g,left+1,y-3,w-2,2,0,steel);
@@ -220,8 +398,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
 
     private static function fishbone(g:MovieClip,r:Object,s:Object,c:Number):Void {
         var x:Number = r.railSpan.x1+2;
-        var y:Number = s.mountPoint.y;
+        var y:Number = Math.max(r.mountPoint.y-18,Math.min(r.mountPoint.y-5,s.mountPoint.y));
         var w:Number = r.railSpan.x2-x;
+        if (!(w>12)) return;
         box(g,x,y-5,w,10,2,ink);
         box(g,x+1,y-4,w-2,7,1,steel);
         stroke(g,x+3,y-4,x+w-3,y-4,bright,0.8);
@@ -292,6 +471,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         }
     }
 
+    private static function collar(g:MovieClip,model:String,c:Number,integral:Boolean):Void {
+        var h:Number=integral ? 9 : 6.5;
+        var length:Number=model=="脉冲式惯性阻尼器" ? 15 : (model=="KM型消声器" ? 12 : 9);
+        var x:Number=-length-3;
+        box(g,x,-h,length,2*h,1.5,ink);
+        box(g,x+1,-h+1,length-2,2*h-3,1,steel);
+        stroke(g,x+2,2-h,-5,2-h,bright,0.8);
+        box(g,x+1,h-4,length-2,2,0,shade);
+        for (var rib:Number=x+2;rib<-7;rib+=3) {
+            stroke(g,rib,3-h,rib,h-5,ink,1.2);
+            stroke(g,rib+0.8,3-h,rib+0.8,h-6,bright,0.6);
+        }
+        stroke(g,-5,2-h,-5,h-4,model=="KM型消声器" ? 0x949DA6 : c,1.2);
+    }
+
     private static function handle(g:MovieClip, c:Number):Void {
         box(g,-13,-1,26,9,2,ink);
         box(g,-12,0,24,5,1,steel);
@@ -303,6 +497,33 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         for (var j:Number=0;j<6;++j) stroke(g,-6-j*0.65,13+j*4,6-j*0.65,13+j*4,ink,1.7);
         stroke(g,-9,41,3,41,steel,1.6);
         stroke(g,0,3,4,3,c,1);
+    }
+
+    // The factory foregrip stays visible and owns the hand target. The short
+    // forward section has a low-profile clamp instead of a second trigger grip.
+    private static function shortLauncher(g:MovieClip,model:String,c:Number):Void {
+        var launcher:Boolean=model=="M203榴弹发射器";
+        var h:Number=launcher ? 18 : 12;
+        box(g,0,-2,28,7,1,ink);
+        box(g,1,-1,26,3,1,steel);
+        box(g,0,2,45,h,1.5,ink);
+        box(g,1,3,43,h-3,1,steel);
+        stroke(g,2,4,41,4,bright,1);
+        box(g,4,2,23,h,1,shade);
+        for (var x:Number=6;x<26;x+=4) {
+            box(g,x,3,2,h-2,0.5,ink);
+            stroke(g,x+1,4,x+1,h-3,steel,0.7);
+        }
+        box(g,40,1,6,h+2,1,ink);
+        box(g,41,3,2,h-5,0.5,steel);
+        stroke(g,30,8,36,8,c,1.2);
+        if (model=="下挂霰弹枪") {
+            box(g,1,13,36,6,1,ink);
+            stroke(g,3,15,34,15,bright,1);
+        } else if (model=="下挂冲锋枪") {
+            polygon(g,ink,[4,13,14,13,18,29,8,29]);
+            stroke(g,7,15,10,27,steel,2);
+        }
     }
 
     private static function underGun(g:MovieClip, model:String,c:Number):Void {
@@ -367,26 +588,129 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         }
     }
 
-    private static function magazine(p:Object, g:MovieClip, name:String, socket:Object, seat:Object, c:Number):Void {
-        var tip:Object = socket.mountPoint;
-        if (name == "Mossberg500") {
-            // 管弹仓使用细管前帽，避免生成脱离枪身的盒匣。
-            box(g,214,-29,23,10,2,ink);
-            box(g,215,-28,20,5,1,steel);
-            stroke(g,216,-27,233,-27,bright,1);
-            stroke(g,232,-28,232,-20,c,1.5);
-            return;
+    // Components without a detachable box have their own visible reservoir:
+    // a sleeve at the tube end, a rim on the cylinder, or a cassette shoe.
+    private static function magazine(p:Object,g:MovieClip,socket:Object,seat:Object,c:Number):Void {
+        var config:Object=GunModSockets.resolve(p.profile);
+        var kind:String=config.style;
+        var tip:Object=socket.mountPoint;
+        var frame:MovieClip=g;
+        var extra:MovieClip;
+        var x:Number=tip.x;var y:Number=tip.y;
+        var w:Number=config.width;
+        if (kind=="rim") {
+            frame=carrier(p,"cylinder");
+            x=seat.x;y=seat.y;
+        } else if (kind=="port") {
+            // Permanently sealed or transforming weapons have no stable
+            // external magazine. Never guess the location from a moving muzzle.
+            if (p.profile.payloadOnly || p.profile.service || p.profile.nativeFire || config.mountX==undefined) return;
+            x=config.mountX;y=config.mountY;
+            kind=config.mountStyle;
+        } else {
+            if (config.mountX!=undefined) {x=config.mountX;y=config.mountY;}
+            if (!p.carried) {
+                if (!p.mag || !p.mag._parent) return;
+                frame=p.mag;
+                x-=seat.x;y-=seat.y;
+            }
         }
-        if (!p.mag._parent) return;
-        var extra:MovieClip = layer(p.mag,"__gunExtension",tip.x-seat.x,tip.y-seat.y);
-        p.modExtra = extra;
-        if (name == "P90") {
+        extra=layer(frame,"__gunExtension",x,y);
+        retain(p,extra);
+        p.modExtra=extra;
+        if (config.mountScale!=undefined) extra._xscale=extra._yscale=config.mountScale;
+        if (kind=="rim") {
+            // Recessed ring locking tab, carried with the drum.
+            polygon(extra,ink,[-6,-2,-4,-5,3,-5,6,-2,6,2,3,5,-4,5,-6,2]);
+            polygon(extra,steel,[-5,-2,-3,-4,3,-4,5,-1,4,2,2,3,-4,3]);
+            stroke(extra,-3,-3,3,-3,bright,0.9);
+            stroke(extra,-4,2,1,2,c,0.8);
+            pin(extra,1,0);
+        } else if (kind=="cap") {
+            box(extra,-4,-5,18,10,1.5,ink);
+            box(extra,-3,-4,16,7,1,steel);
+            box(extra,-2,1,14,2,0,shade);
+            stroke(extra,-2,-3,11,-3,bright,1);
+            for (var z:Number=1;z<9;z+=3) stroke(extra,z,-4,z,3,ink,0.8);
+            stroke(extra,11,-4,11,3,c,1.2);
+        } else if (kind=="saddle") {
+            box(extra,-10,-4,20,9,1.5,ink);
+            box(extra,-9,-3,18,6,0.5,steel);
+            for (z=-6;z<=6;z+=6) {
+                box(extra,z-2,-3,4,6,1,shade);
+                stroke(extra,z-1,-2,z+1,-2,c,1.3);
+                stroke(extra,z-1,0,z-1,2,bright,1);
+            }
+        } else if (kind=="belt") {
+            if (!(w>0)) w=16;
+            box(extra,-w,-5,2*w,17,2,ink);
+            box(extra,1-w,-4,2*w-2,14,1,0x42463D);
+            box(extra,1-w,-3,2*w-2,5,0,0x21251F);
+            stroke(extra,2-w,-4,w-2,-4,bright,0.8);
+            for (z=-1;z<=1;z+=2) {
+                var rib:Number=z*(w-5);
+                box(extra,rib-1,-2,3,13,0,shade);
+                stroke(extra,rib,-2,rib,8,0x676D58,0.8);
+            }
+            stroke(extra,-4,5,4,5,c,1);
+            stroke(extra,-4,7,2,7,bright,1);
+        } else if (kind=="drum") {
+            if (w>0 && config.mountScale==undefined)
+                extra._xscale=extra._yscale=Math.min(100,100*w/17);
+            if (config.mountAngle!=undefined) extra._rotation=config.mountAngle;
+            polygon(extra,ink,[-14,-7,-11,-1,-7,4,6,4,11,0,14,-7,17,-6,14,2,8,8,-9,8,-15,2,-17,-6]);
+            stroke(extra,-12,1,-8,5,steel,2);
+            stroke(extra,-8,5,7,5,bright,1);
+            stroke(extra,8,5,13,0,steel,2);
+            stroke(extra,-3,6,3,6,c,1);
+        } else if (kind=="cassette") {
+            box(extra,-14,-4,28,8,2,ink);
+            box(extra,-13,-3,26,5,1,steel);
+            stroke(extra,-11,-2,10,-2,bright,0.85);
+            for (z=-9;z<11;z+=4) box(extra,z,-1,2.4,2,0.4,c);
+        } else if (kind=="gauge") {
+            // Fixed tanks and single-shot launchers do not gain a detachable
+            // box. The alloy reserve gauge stays on the fixed sidewall.
+            var tone:Number=config.mountLight=="ember" ? 0xE95336 :
+                (config.mountLight=="brass" ? c : (config.mountLight=="fuel" ? 0x88D09B : 0x70DDEA));
+            polygon(extra,ink,[-10,-2,-7,-5,7,-5,10,-2,10,3,7,5,-7,5,-10,2]);
+            box(extra,-9,-3,18,6,1,steel);
+            stroke(extra,-6,-4,6,-4,bright,0.8);
+            box(extra,-6,-2.5,12,5,0.5,shade);
+            for (z=-5;z<5;z+=3) {
+                stroke(extra,z,1,z+0.8,-1,tone,1.5);
+                stroke(extra,z+0.5,-1,z+0.8,-1,0xFCE7C7,0.65);
+            }
+            stroke(extra,-8,0,-7,0,bright,0.8);
+            stroke(extra,7,0,8,0,bright,0.8);
+        } else if (kind=="overhead") {
+            // Follow the sloped top seam. Keep the cap's ribs on the top face.
+            extra._rotation=config.mountAngle || 0;
+            if (!(w>0)) w=16;
+            box(extra,-w,-10,2*w,13,1.5,ink);
+            box(extra,1-w,-9,2*w-2,9,1,steel);
+            box(extra,1-w,-4,2*w-2,4,1,shade);
+            for (z=4-w;z<w-3;z+=6) {
+                stroke(extra,z,-8,z,-2,shade,2.3);
+                stroke(extra,z+1,-8,z+1,-3,bright,0.8);
+            }
+            box(extra,-w-1,-12,2*w+2,4,1,ink);
+            stroke(extra,1-w,-11,w-2,-11,bright,0.9);
+            stroke(extra,3-w,-1,8-w,-1,c,1);
+        } else if (kind=="cell") {
+            extra._rotation=config.mountAngle==undefined ? socket.extendDirDeg-90 : config.mountAngle;
+            box(extra,-9,-5,18,10,2,ink);
+            box(extra,-8,-4,16,7,1,steel);
+            box(extra,-6,-3,12,4,1,shade);
+            for (z=-5;z<6;z+=4) box(extra,z,-2,2,2,0,0x70B1C4);
+            stroke(extra,-7,3,7,3,bright,0.8);
+        } else if (kind=="window") {
             // 水平弹匣向后延伸，保留原透明计数窗。
             box(extra,-75,0,21,11,2,ink);
             box(extra,-73,1,18,7,1,steel);
             for(var j:Number=-70;j<-55;j+=5) box(extra,j,2,4,4,1,0x947248);
             stroke(extra,-72,1,-55,1,bright,0.8);
-        } else if (name == "M249") {
+        } else if (kind=="crate") {
             box(extra,-18,-18,36,30,3,ink);
             box(extra,-16,-17,32,26,2,0x39423D);
             box(extra,-17,-17,34,5,1,0x242B26);
@@ -394,11 +718,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
             box(extra,8,-14,4,24,0,0x1A221E);
             stroke(extra,-6,-9,5,-9,0xA7A68B,1);
             stroke(extra,-6,-6,2,-6,0xA7A68B,1);
-        } else if (socket.supported) {
+        } else {
             extra._rotation = socket.extendDirDeg-90;
             // 底板宽由各外观沿延伸轴的垂直截面标定，不能用弯弹匣的外接框宽度。
-            var h:Number = p.profile.extensionHalfWidth;
-            if (!(h > 0) || !isFinite(h)) h = name=="Glock 18" ? 8 : 14;
+            var h:Number = w;
+            if (!(h > 0) || !isFinite(h)) h=14;
             box(extra,-h,-3,2*h,16,1.5,ink);
             box(extra,1-h,-2,2*h-2,12,1,steel);
             box(extra,1-h,0,h-2,10,0,shade);
@@ -418,13 +742,38 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
     }
 
     private static function pendant(g:MovieClip,model:String):Void {
-        var c:Number = model=="骨芯颅印" ? 0xBEAE8F : (model=="骨誓铭牌" ? 0x94A6AD : 0xD49C46);
+        var skull:Boolean=model=="骨芯颅印";
+        var tag:Boolean=model=="骨誓铭牌";
+        var c:Number=skull ? 0xBEAE8F : (tag ? 0x94A6AD : 0xD49C46);
         pin(g,0,0);
-        stroke(g,0,1,0,10,ink,2);
-        stroke(g,0,1,0,10,c,0.8);
-        box(g,-5,9,10,13,2,ink);
-        box(g,-4,10,8,11,1,c);
-        polygon(g,shade,[-3,13,0,11,3,13,2,16,0,19,-2,16]);
-        stroke(g,-1,14,1,14,c,1);
+        stroke(g,0,1,0,10,ink,2.2);
+        stroke(g,0,1,0,10,c,0.7);
+        for (var i:Number=3;i<9;i+=3) stroke(g,-1,i,1,i,steel,0.9);
+        if (skull) {
+            polygon(g,ink,[-6,11,-3,8,3,8,6,11,6,16,4,19,3,22,-3,22,-4,19,-6,16]);
+            polygon(g,c,[-5,12,-2,9,2,9,5,12,5,15,3,18,2,21,-2,21,-3,18,-5,15]);
+            stroke(g,-3,11,1,10,0xF7E4BE,0.9);
+            polygon(g,shade,[-4,13,-0.5,14,-1.5,16,-3,16]);
+            polygon(g,shade,[4,13,0.5,14,1.5,16,3,16]);
+            stroke(g,-2,15,-1.6,15,0xE94732,1.2);
+            stroke(g,0,17,0,18,ink,1);
+            stroke(g,-1,20,-1,21,shade,0.8);
+            stroke(g,1,20,1,21,shade,0.8);
+        } else if (tag) {
+            polygon(g,ink,[-5,10,-3,8,3,8,5,10,5,21,3,23,-3,23,-5,21]);
+            box(g,-4,9,8,13,1.7,c);
+            box(g,-3,10,6,11,1.4,steel);
+            stroke(g,-2,11,2,11,0xDCE9EF,0.8);
+            stroke(g,0,12,0,17,c,1);
+            stroke(g,-2,14,2,14,c,1);
+            stroke(g,-2,19,2,19,0xDF9664,0.9);
+        } else {
+            polygon(g,ink,[-3,11,-6,9,-5,14,-9,16,-5,18,-6,23,-2,21,0,25,2,21,6,23,5,18,9,16,5,14,6,9,3,11,0,8]);
+            polygon(g,c,[-4,13,-1,11,2,11,5,14,5,17,2,20,-2,20,-5,17]);
+            polygon(g,shade,[-3,14,1,12,4,15,3,18,0,19,-3,17]);
+            stroke(g,-3,13,0,11.7,0xFFE0A3,0.9);
+            pin(g,0,15);
+            stroke(g,-1,18,1,18,c,0.8);
+        }
     }
 }

@@ -55,6 +55,7 @@ function readPose(f, arm) {
         wrist:joint('farHand'), elbow:joint('farFore'),
         target:[motion._targetX,motion._targetY], reach:motion._reach,
         cover:arm.parts.cover?._rotation,
+        latch:arm.parts.bolt?._x,
         rear:arm.parts.cylinder?._y, front:arm.parts.cylinder2?._y
     };
 }
@@ -155,6 +156,22 @@ function run(id, mirror, kind, burden=100) {
                 }
                 assert.ok(samples>=4,label+' missing cover handoff');
             }
+            // The helper stays on the lid through the entire closing
+            // stroke. A moving latch at this point is an early rack.
+            let closing=0;
+            for (const v of frames) {
+                const t=(v.pos-section.start)/(section.commit-section.start);
+                if (t<0.713 || t>=0.804) continue;
+                const cover=arm.parts.cover;
+                const len=arm.profile.coverAngle>0?-16:16;
+                const a=v.cover*Math.PI/180;
+                const onLid=[cover._x+Math.cos(a)*len,cover._y+Math.sin(a)*len];
+                bounded(label,'lidContact',distance(v.target,onLid),1e-6,v,v);
+                if (v.latch!=null)
+                    bounded(label,'earlyRack',Math.abs(v.latch-arm.parts.bolt._x),1e-6,v,v);
+                closing++;
+            }
+            assert.ok(closing>=2,label+' missing hand-on-lid samples');
             counts.belts++;
         } else if (loops) {
             assert.equal(events.drops.length,0,label+' unexpected magazine drop');

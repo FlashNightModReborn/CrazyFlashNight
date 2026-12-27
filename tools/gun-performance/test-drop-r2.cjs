@@ -102,6 +102,8 @@ c.Matrix=Matrix;
 c.ColorTransform=class {constructor(red){this.redMultiplier=red;}};
 c.BitmapData=Snapshot;
 c.EventBus={getInstance:()=>bus};
+const sounds=[];
+c.AudioBridge={playSound:id=>{assert.match(id,/^Metal Hits[0-3]\.mp3$/);sounds.push(id);}};
 c.WorkerProjectionPolicy={isNone:()=>false};
 rt.setPackage('org.flashNight.arki.render.WorkerProjectionPolicy',c.WorkerProjectionPolicy);
 rt.load(base+'scene/StageReturnFlow.as');
@@ -152,7 +154,7 @@ function bind(name,side=1,slot='长枪',extended=false) {
         mag.box={xMin:Math.min(...xs)-x,xMax:Math.max(...xs)-x,
             yMin:Math.min(...ys)-y,yMax:Math.max(...ys)-y+(extended?15:0)};
     }
-    return {unit,p,release:()=>drop.release(unit,p,slot)};
+    return {unit,p,release:ticket=>drop.release(unit,p,slot,ticket)};
 }
 function clock(n) {
     root.server.gameFrame=n;
@@ -263,6 +265,36 @@ for(const mode of ['disabled','missing','disposed','off-map']) {
     bus.publish('SceneRuntimeReset');
     assert.equal(stats().released,0);
     assert.equal(next.deadbody.layers[2].draws.length,0);
+}
+// Keep the outgoing clip in front until its own hand commits. A cancelled
+// operation must never leave a permanent impression, even AFTER settling.
+for(const delay of [2,30,115])for(const accept of [false,true]) {
+    const world=makeWorld(),ticket={},other={},pair=bind('Glock 18',-1,'手枪');
+    const heard=sounds.length;
+    assert(pair.release(ticket)); assert.equal(ticket.decal.state,0);
+    assert.deepEqual(Object.keys(ticket.decal),['state']);
+    for(let n=1;n<=delay;n++) clock(n);
+    assert.equal(stats().active,1);assert.equal(stats().stamped,0);
+    if(delay>20)assert.equal(sounds.length-heard,1);
+    ticket.decal.state=accept?1:-1;
+    for(let n=delay+1;n<delay+75;n++) clock(n);
+    assert.equal(stats().active,0);assert.equal(stats().stamped,accept?1:0);
+    assert.equal(stats().cancelled,accept?0:1);
+    assert.equal(world.deadbody.layers[2].draws.length,accept?1:0);
+    assert.equal(stats().recycled,1);
+    assert(sounds.length-heard<=1);
+    drop.reset();
+}
+{
+    const world=makeWorld(),one={},two={};
+    assert(bind('Glock 18',1,'手枪').release(one));
+    assert(bind('Glock 18',1,'手枪2').release(two));
+    for(let n=1;n<=40;n++)clock(n);
+    one.decal.state=1;two.decal.state=-1;
+    for(let n=41;n<=65;n++)clock(n);
+    assert.equal(stats().landed,1);assert.equal(stats().cancelled,1);
+    assert.equal(stats().stamped,1);assert.equal(stats().recycled,2);
+    drop.reset();
 }
 assert.equal(allocated,disposed,'detached bitmap leak');
 console.log(JSON.stringify({result:'PASS',scope:'source-affine-mock',cases,allocated,disposed}));

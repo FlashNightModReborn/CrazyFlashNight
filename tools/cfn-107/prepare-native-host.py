@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "scripts/tmp-cfn107-gun-pose-host"
@@ -20,7 +21,9 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--gun-batch32", action="store_true", help="Include the batch-only equipment RSLs and pixel fixture")
     parser.add_argument("--series", action="store_true", help="Also exercise the static GunSeries skins")
+    parser.add_argument("--extended", action="store_true", help="All unambiguous static equipment libraries")
     args = parser.parse_args()
+    args.series = args.series or args.extended
     args.gun_batch32 = args.gun_batch32 or args.series
     spec = importlib.util.spec_from_file_location("cfn107_native_host_recipe", RECIPE)
     recipe = importlib.util.module_from_spec(spec)
@@ -51,12 +54,21 @@ def main():
         libraries.extend([(4, "原体融合生物"), (5, "3XD的素材")])
     if args.series:
         libraries.append((6, "偷吃屑鱼坟头贡品"))
-    for index, library in libraries:
+    paths = [(index, f"flashswf/arts/new/{name}.swf", name) for index, name in libraries]
+    if args.gun_batch32:
+        probe_script = ROOT / "tools/gun-performance/build-pixel-probes.py"
+        spec = importlib.util.spec_from_file_location("gun_batch_pixel_probes", probe_script)
+        probes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probes)
+        if args.extended:
+            for path, linkage in probes.EXTENDED_LIBRARIES.items():
+                paths.append((len(paths) + 2, path, linkage))
+    for index, path, linkage in paths:
         name = f"Import{index}"
-        xml = (template.replace("Import1", name).replace("加载MC库0", library)
-               .replace("6af00000-16400002", f"6af00000-1640000{index+1}")
-               .replace("flashswf/arts/things.swf", f"flashswf/arts/new/{library}.swf"))
-        if library not in xml or f"{library}.swf" not in xml:
+        xml = (template.replace("Import1", name).replace("加载MC库0", escape(linkage))
+               .replace("6af00000-16400002", f"6af00000-{0x16400001+index:08x}")
+               .replace("flashswf/arts/things.swf", escape(path)))
+        if escape(linkage) not in xml or escape(path) not in xml:
             raise ValueError("Native equipment RSL template changed")
         mapped[DEST / "LIBRARY" / (name+".xml")] = xml.encode("utf-8")
         replace("DOMDocument.xml", "</symbols>", f'<Include href="{name}.xml" loadImmediate="false" /></symbols>')
@@ -65,11 +77,7 @@ def main():
         replace("DOMDocument.xml", marker, marker+f'<DOMSymbolInstance libraryItemName="{name}" name="{prefix}{index}" />')
     inputs = dict(source_manifest["inputs"])
     if args.gun_batch32:
-        probe_script = ROOT / "tools/gun-performance/build-pixel-probes.py"
-        spec = importlib.util.spec_from_file_location("gun_batch_pixel_probes", probe_script)
-        probes = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(probes)
-        runner, probe_inputs, counts = probes.build(ROOT, series=args.series)
+        runner, probe_inputs, counts = probes.build(ROOT, series=args.series, extended=args.extended)
         inputs.update(probe_inputs)
         inputs[probe_script.relative_to(ROOT).as_posix()] = hashlib.sha256(probe_script.read_bytes()).hexdigest()
         mapped[DEST / "GunPartPixels.as.template"] = runner

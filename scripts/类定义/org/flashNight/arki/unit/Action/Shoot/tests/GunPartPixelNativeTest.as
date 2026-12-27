@@ -29,6 +29,17 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     private static var calibrated:Number;
     private static var boreRestored:Number;
     private static var boreErrors:Number;
+    private static var startUsage:Object;
+    private static var leaseChecks:Number;
+    private static var leaseErrors:Number;
+    private static var confirmTest:Object;
+
+    private static function leaseCheck(ok:Boolean,what:String):Void {
+        leaseChecks++;
+        if (ok) return;
+        leaseErrors++;
+        trace("[FAIL] GunArtLeases "+label+" "+what);
+    }
 
     private static function check(ok:Boolean,what:String):Void {
         if(ok) {passed++;return;}
@@ -37,6 +48,8 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     }
     public static function runAllTests():Void {
         passed=failed=seen=tested=0;dropJobs=null;
+        startUsage=GunPartRig.counters();
+        leaseChecks=leaseErrors=0;
         callback=_root.gunPartPixelsComplete;
         batchFixture=_root.__gunBatch32Fixture;
         delete _root.__gunBatch32Fixture;
@@ -62,13 +75,17 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         };
     }
 
+    // Preserve the original sampling origin for the pilot fixtures. Only
+    // placements outside this canvas require the extended probe window.
+    private static var viewX:Number;
+    private static var viewY:Number;
     private static function capture():BitmapData {
-        var image:BitmapData=new BitmapData(1100,760,true,0);
-        image.draw(holder,new Matrix(2,0,0,2,400,200));
+        var image:BitmapData=new BitmapData(viewX==400 ? 1100 : 1512,viewY==200 ? 760 : 846,true,0);
+        image.draw(holder,new Matrix(2,0,0,2,viewX,viewY));
         return image;
     }
     private static function pixel(image:BitmapData,x:Number,y:Number):Number {
-        return image.getPixel32(Math.round(400+2*x),Math.round(200+2*y));
+        return image.getPixel32(Math.round(viewX+2*x),Math.round(viewY+2*y));
     }
     private static function similar(src:Number,dst:Number):Boolean {
         return (dst>>>24)>=185 && Math.abs((src&255)-(dst&255))<=42
@@ -92,6 +109,11 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
             }
             if(src==resetPixel && pixel(after,px,py+176)==0) restored++;
         }
+        if (opaque<5 || clearCount!=opaque || present<opaque-1 || colour<Math.ceil(opaque*0.55) || restored!=9) {
+            trace("[GunRasterDiff] "+label+" "+row[0]+" input="+x+","+y+" offset="+viewX+","+viewY+
+                  " base="+pixel(before,x,y).toString(16)+" displaced="+pixel(moved,x,y+176).toString(16)+
+                  " texture="+skin.__gunParts.texture.width+"x"+skin.__gunParts.texture.height);
+        }
         var key:String=row[0];
         if(!seriesMode || opaque<5 || clearCount!=opaque || present<opaque-1 || colour<Math.ceil(opaque*0.55) || restored!=9)
             trace("[GunPartPixels] "+label+" "+key+" src="+opaque+" hole="+clearCount+" moved="+present+" match="+colour+" restored="+restored);
@@ -103,13 +125,20 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     }
     // Inspect the production composite separately from the mask-only sample.
     // The bolt and port reveal dark receiver walls. The old magazine must be gone.
-    private static function checkInterior(probes:Array,cx:Number,cy:Number,ctrl:Number):Void {
+    private static function checkInterior(p:Object,probes:Array,cx:Number,cy:Number,ctrl:Number):Void {
         var composite:BitmapData=capture();
         check(pixel(composite,cx,cy)==ctrl,"recess overpainted the fixed body");
         for(var i:Number=0;i<probes.length;i++) {
             var probe:Array=probes[i];
             var colour:Number=pixel(composite,probe[1],probe[2]);
             if(probe[0]=="mag") check((colour>>>24)<=8,"old magazine covered by false backing");
+            else if(probe[0]=="bolt" && (p.profile.externalBolt || p.profile.mechanism=="grip")) {
+                // The cut can expose a barrel, never the old solid black slide.
+                var tip:Object=p.profile.anchors.muzzle.visualTip;
+                var behind:Boolean=p.innerBarrel && Math.abs(probe[2]-tip.y)<3.2 &&
+                    probe[1]>tip.x-p.profile.anchors.chargingHandle.pullTravelPx-4 && probe[1]<tip.x+1;
+                check(((colour>>>24)<=8 || behind) && (colour&0xFFFFFF)!=0x141519,"spurious exterior bolt backing");
+            }
             else check((colour>>>24)>=230 && (colour&0xFFFFFF)==0x141519,
                 probe[0]+" interior absent or wrong colour "+colour.toString(16));
         }
@@ -164,21 +193,36 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
             sub=skin[job[3]];
             check(sub!=null && sub._totalframes==job[4],"native child timeline "+job[3]);
         }
+        var sampleStart:Object=GunPartRig.counters();
         var p:Object=GunPartRig.bind(owner,slot,skin);
         check(p!=null && p.texture!=null && p.skin===skin,"native bind and texture");
         if(p==null || p.texture==null) return;
         verifyBore(marker,bore,2,"calibrated");
         check(GunPartRig.bind(owner,slot,skin)===p,"bind should reuse the same placement");
         verifyBore(marker,bore,2,"repeat bind");
+        var live:Object=GunPartRig.counters();
+        leaseCheck(live.live==sampleStart.live+1 && live.bytes-sampleStart.bytes==p.texture.width*p.texture.height*4,
+            "unexpected resident size after rebind");
+        leaseCheck(p.owner.__gunArt===p && p.lease.image===p.texture && owner.__gunArtSlots[slot]===p,
+            "missing ownership link");
         if(!seriesMode && bore!=null) {
             calibrated++;
             trace("[GunBorePixels] "+label+" native="+p.nativeX+","+p.nativeY+" calibrated="+marker._x+","+marker._y);
         }
-        if(seriesMode) {
+        if(seriesMode && job[5]=="pilot") {
+            check(!p.profile.series && label=="枪-长枪-M4A1狱火","wrong pilot variant");
+        } else if(seriesMode) {
             check(p.profile.series && p.profile.mechanism==job[5],"wrong mechanism "+p.profile.mechanism);
             if(mechanisms[job[5]]!=true) {mechanisms[job[5]]=true;kinds++;}
         }
         var probes:Array=job[2];
+        viewX=400;viewY=200;
+        for (var sampleIndex:Number=-1;sampleIndex<probes.length;sampleIndex++) {
+            var vx:Number=sampleIndex<0 ? job[1][0] : probes[sampleIndex][1];
+            var vy:Number=sampleIndex<0 ? job[1][1] : probes[sampleIndex][2];
+            if (vx<-198 || vx>348) viewX=700;
+            if (vy<-98 || vy>102) viewY=250;
+        }
         check(p.profile.cuts.length==(seriesMode ? job[3] : probes.length),"missing/extra cut");
         if(sub!=null) sub.gotoAndStop(2);
         var before:BitmapData=capture();
@@ -215,7 +259,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
             p.shell._visible=false;
         }
         p.inside._visible=true;
-        if(batchMode) checkInterior(probes,cx,cy,ctrl);
+        if(batchMode) checkInterior(p,probes,cx,cy,ctrl);
         if(seriesMode && job[6]>0) checkColumn(p,job[6]);
         GunPartRig.pose(p,false);
         if(seriesMode && job[6]>0) check(!p.column._visible,"hidden column survived neutral reset");
@@ -237,7 +281,14 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         GunPartRig.pose(next,true);
         GunPartRig.pose(p,false);
         check(next.active && next.inside._visible && skin.__gunParts===next,"old reference interfered");
-        GunPartRig.release(skin);
+        GunPartRig.releaseOwned(p,false);
+        leaseCheck(next.texture!=null && next.active && next.lease.image===next.texture,"stale owner reclaimed replacement");
+        GunPartRig.releaseIdentity(skin.__dressupPlacementIdentity);
+        GunPartRig.releaseOwned(next,true);
+        var sampleEnd:Object=GunPartRig.counters();
+        leaseCheck(sampleStart.live==sampleEnd.live && sampleStart.bytes==sampleEnd.bytes &&
+            sampleEnd.created-sampleStart.created==2 && sampleEnd.freed-sampleStart.freed==2,
+            "lease leak or double-free after replacement");
         verifyBore(marker,bore,0,"final release");
         if(!seriesMode && bore!=null) boreRestored++;
         var finalPixels:BitmapData=capture();
@@ -327,6 +378,12 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         check(idle.x==start.x && idle.y==start.y && idle.angle==start.angle,"pause advanced drop");
         for(var i:Number=1;i<=90;i++) {
             GunMagazineDrop.step(world,baseFrame+i);
+            if(i==55) {
+                var settledView:Object=GunMagazineDrop.inspect(world);
+                leaseCheck(settledView.impacts==1 && settledView.stamped==0 && settledView.active==1 &&
+                           bounds(map).width==0 && !blankEffects(world),"stamp before magazine commit");
+                confirmTest.decal.state=1;
+            }
             if(i==4) {
                 var state:Object=GunMagazineDrop.inspect(world);
                 check(state.active==1 && (Math.abs(state.x-start.x)>1 || Math.abs(state.y-start.y)>1),
@@ -378,7 +435,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         if(rig==null) return;
         GunPartRig.pose(rig,true);
         if(job[5]=="refuse") {
-            check(!GunMagazineDrop.release(owner,rig,slot),"tube weapon spawned a magazine");
+            check(!GunMagazineDrop.release(owner,rig,slot,null),"tube weapon spawned a magazine");
             check(GunMagazineDrop.inspect(world).active==0 && blankEffects(world),"unsupported release left art");
             refused++;
             return;
@@ -396,7 +453,8 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         var colour:Number=sourcePic.getPixel32(px,py);
         sourcePic.dispose();
         check((colour>>>24)>=185,"bad native probe at "+px+","+py);
-        var released:Boolean=GunMagazineDrop.release(owner,rig,slot);
+        confirmTest={};
+        var released:Boolean=GunMagazineDrop.release(owner,rig,slot,confirmTest);
         check(released,"release rejected");
         if(!released) return;
         var start:Object=GunMagazineDrop.inspect(world);
@@ -421,7 +479,14 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
         var originalHash:Number=inkHash(airborne);
         airborne.dispose();
         // Remove every live source, including the bitmap held by the clipping rig.
-        GunPartRig.release(skin);
+        var bucket:Object=world.__gunArtPool;
+        leaseCheck(bucket!=null && bucket.list.length==1 && owner.__gunArtSlots[slot]===rig,"world registration absent");
+        var first:Object=GunPartRig.counters();
+        // Exercise both cleanup orders. The world must not hold a sprite.
+        if(job[2]<0) bucket.retire(bucket);
+        owner.__gunArtSlots.retire(owner.__gunArtSlots);
+        bucket.retire(bucket);
+        leaseCheck(bucket.list.length==0 && GunPartRig.counters().freed==first.freed+1,"late unit/world release");
         check(rig.texture==null && skin.__gunParts==undefined,"source texture not released");
         owner.removeMovieClip();owner=undefined;skin=undefined;holder=undefined;
         var detached:BitmapData=picture(world.效果);
@@ -493,6 +558,11 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest {
     }
 
     private static function finish():Void {
+        var endUsage:Object=GunPartRig.counters();
+        leaseCheck(endUsage.live==startUsage.live && endUsage.bytes==startUsage.bytes,"nonzero final lease delta");
+        trace("[GunArtLeases] SUMMARY checks="+leaseChecks+" liveDelta="+(endUsage.live-startUsage.live)+
+              " byteDelta="+(endUsage.bytes-startUsage.bytes)+" created="+(endUsage.created-startUsage.created)+
+              " freed="+(endUsage.freed-startUsage.freed)+" peak="+endUsage.peak+" failed="+leaseErrors);
         delete driver.onEnterFrame;driver.removeMovieClip();
         batchFixture=seriesFixture=null;mechanisms=null;callback();
     }

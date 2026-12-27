@@ -298,6 +298,13 @@ class org.flashNight.arki.scene.SceneManager {
             gameworld.dispatcher = null;
         }
 
+        // Capture happens before teardown. Retire any still-live weapon
+        // textures even when nested MovieClip.onUnload is never delivered.
+        var artPool:Object=gameworld.__gunArtPool;
+        if (artPool!=null && typeof artPool.retire=="function") {
+            artPool.retire(artPool);
+            if (gameworld.__gunArtPool===artPool) delete gameworld.__gunArtPool;
+        }
         // 释放BitmapData资源
         if (gameworld.deadbody != null && gameworld.deadbody.layers != null) {
             if (gameworld.deadbody.layers[0] != null) {

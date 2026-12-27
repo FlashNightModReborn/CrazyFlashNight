@@ -17,6 +17,7 @@ class org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer
         {
             // 在任何回调前认领退役，死亡/贴尸/卸载重入不得重复销毁组件。
             target._deInitialized = true;
+            var artSlots:Object = target.__gunArtSlots;
             var depthOwner:Object = target.__dmOwner;
             var spawnTicket:Object = target.__waveSpawnTicket;
             var eventWorld:MovieClip = target._parent;
@@ -38,6 +39,10 @@ class org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer
             // 同路径新 MC 可能让旧引用重新绑定；只继续清理本次捕获的单位。
             if (depthOwner !== undefined && target.__dmOwner !== depthOwner) return;
             if (spawnTicket !== undefined && target.__waveSpawnTicket !== spawnTicket) return;
+            if (artSlots != null && target.__gunArtSlots === artSlots && typeof artSlots.retire == "function") {
+                artSlots.retire(artSlots);
+                if (target.__gunArtSlots === artSlots) delete target.__gunArtSlots;
+            }
             // 在销毁AI、dispatcher和碰撞体前退休动作身份，旧帧回调不再拥有单位。
             org.flashNight.arki.unit.Action.Input.EnemyActionRuntime.releaseUnit(target, "unload");
             org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService.stopForUnit(target);

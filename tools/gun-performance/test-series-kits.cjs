@@ -55,6 +55,15 @@ for(const code of Object.keys(menu.presets)){
  for(const t of [...p.long,...p.side,p.off].filter(Boolean))assert.deepEqual(t.mods,[]);
  role(s);
 }
+assert.equal(Object.keys(kit.inspection).length,10);
+for(const [code,set] of Object.entries(kit.inspection)){
+ const spec=menu.choose(code),plan=kit.plan(spec);
+ const slots=[...plan.long,...plan.side,plan.off].filter(Boolean);
+ assert.deepEqual(slots.map(g=>g.mods),set.mods);
+ assert(slots.every(g=>!g.tier));
+ if(plan.off)assert.notDeepEqual(plan.off.mods,plan.side[0].mods);
+ assert.throws(()=>kit.plan({...spec,ids:[spec.ids[0]]}));
+}
 for(const id of all){
  const g=guns[id];assert.equal(id,all[g.n-1]);assert(atlas[g.id].identity.items.includes(g.name));
  const x=String(g.n).padStart(3,'0');

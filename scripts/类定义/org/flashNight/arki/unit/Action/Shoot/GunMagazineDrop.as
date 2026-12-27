@@ -5,6 +5,7 @@ import org.flashNight.arki.corpse.DeathEffectRenderer;
 import org.flashNight.arki.scene.StageReturnFlow;
 import org.flashNight.arki.render.WorkerProjectionPolicy;
 import org.flashNight.neur.Event.EventBus;
+import org.flashNight.arki.audio.AudioBridge;
 
 /**
  * A release is an approved visual crossing in GunReloadDriver. No ammo changes,
@@ -22,7 +23,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
 
     private static function newScene(ticket:Object):Object {
         var state:Object = {ticket:ticket, bus:EventBus.getInstance(), listening:false, cells:{},
-            released:0, landed:0, stamped:0, recycled:0, limited:0, rifle:0, primary:0, secondary:0};
+            released:0, landed:0, stamped:0, recycled:0, limited:0, cancelled:0, impacts:0, rifle:0, primary:0, secondary:0};
         state.frame = function():Void {
             GunMagazineDrop.onFrame(ticket);
         };
@@ -84,7 +85,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
         return node === unit;
     }
 
-    /** Never reuse p.texture: it contains the entire skin, can change on fire,
+    /** Never reuse p.texture: it contains multiple cutouts, can change on fire,
      * and belongs to GunPartRig.release. Snapshot the outgoing subtree at 2x.
      * Its plate, live round window, lips and extension share one pivot. */
     private static function photograph(mag:MovieClip):Object {
@@ -150,14 +151,18 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
 
     /** One call per hand and outgoing magazine, after the pose is published.
      * The driver decides when a release happens, including tactical reloads. */
-    public static function release(unit:MovieClip, parts:Object, slot:String):Boolean {
+    public static function release(unit:MovieClip, parts:Object, slot:String, ticket:Object):Boolean {
         var world:MovieClip = _root.gameworld;
         if (!eligible(unit,parts,slot,world)) return false;
         var identity:Object = StageReturnFlow.worldIdentity(world);
         if (identity == null) return false;
         if (scene != null && scene.ticket.world !== identity) reset();
         if (flying.length >= MAX_ACTIVE) { ++scene.limited; return false; }
+        var brass:MovieClip=parts.brass;
+        var previous:Boolean=brass!=null && brass._visible;
+        if (brass!=null && parts.tactical===false) brass._visible=false;
         var r:Object = photograph(parts.mag);
+        if (brass!=null) brass._visible=previous;
         if (r == null) return false;
         if (!place(r,parts.mag,world)) { r.image.dispose(); return false; }
         if (scene == null) scene = newScene({world:identity});
@@ -165,13 +170,29 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
         var heavy:Boolean = parts.id == "枪-长枪-M249" || (parts.profile!=null && parts.profile.heavy==true);
         var pistol:Boolean = parts.id == "枪-手枪-Glock 18" || (parts.profile!=null && parts.profile.mechanism=="grip");
         var side:Number = (unit._xscale < 0 ? -1 : 1) * (slot == "手枪2" ? -1 : 1);
-        // A lifted P90 box clears the bridge, the belt box falls close to the
-        // feet, and paired handguns separate. Mass affects impact, not gravity.
-        r.vx = -side * (top ? 5.0 : (heavy ? 1.6 : (pistol ? 4.6 : 3.6)));
-        r.vy = top ? -4.6 : (heavy ? 2.9 : 1.3);
-        r.spin = side * RAD * (top ? 8 : (heavy ? 4 : (pistol ? 14 : 11)));
-        r.restitution = heavy ? 0.13 : (top ? 0.25 : 0.31);
-        r.friction = heavy ? 0.42 : 0.69;
+        // The hand passes a disposable ticket, never its actor or ammo
+        // value. Simulate at extraction time, but wait for the *real* refill
+        // before baking anything into the persistent background.
+        if (ticket!=null) {
+            r.decal={state:0};
+            ticket.decal=r.decal;
+        }
+        var drum:Boolean=parts.profile.mechanism=="drum";
+        var belt:Boolean=parts.id=="枪-长枪-M249" || parts.profile.mechanism=="belt" || parts.profile.mechanism=="rotary";
+        var variant:Number=parts.releaseBeat|0;
+        parts.releaseBeat=(variant+1)%7;
+        // Purely visual variation. Equal first drops remain exact mirrors.
+        var sway:Number=variant==0 ? 0 : (((variant*5)%7)-3)*0.045;
+        var boost:Number=parts.tactical===true ? 0.965 : 1;
+        var vx:Number=top ? (heavy ? 3.6 : 5.0) : (drum ? 2.7 : (heavy || belt ? 1.6 : (pistol ? 4.6 : 3.6)));
+        var spin:Number=top ? (heavy ? 6 : 8) : (drum ? 7 : (heavy || belt ? 4 : (pistol ? 14 : 11)));
+        r.vx=-side*vx*(boost+sway);
+        r.vy=(top ? (heavy ? -3.75 : -4.6) : (drum ? 2.1 : (heavy || belt ? 2.9 : (pistol ? 0.8 : 1.3))))-sway*2;
+        r.spin=side*RAD*spin*(1-sway);
+        r.restitution=(heavy || belt ? 0.13 : (drum ? 0.21 : (top ? 0.25 : (pistol ? 0.34 : 0.30))))*boost;
+        r.friction=heavy || belt ? 0.42 : (drum ? 0.52 : (pistol ? 0.70 : 0.64));
+        r.material=heavy || belt ? 3 : (drum ? 2 : (pistol ? 0 : 1));
+        r.life=0;r.fade=0;
         r.ground = Number(unit.Z轴坐标);
         r.frame = isFinite(_root.server.gameFrame) ? _root.server.gameFrame : -1;
         r.slot = slot;
@@ -200,6 +221,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
             r.y = floor;
             r.vx *= r.friction;
             ++r.contacts;
+            if (r.contacts==1) {
+                ++scene.impacts;
+                // Reuse the existing metal impact pool once on first contact.
+                // Physics and imprint remain independent of audio readiness.
+                if (typeof AudioBridge!="undefined" && typeof AudioBridge.playSound=="function")
+                    AudioBridge.playSound("Metal Hits"+r.material+".mp3");
+            }
             if (r.contacts == 1 && r.vy*r.restitution > 2.4) {
                 r.vy *= -r.restitution;
                 r.spin *= 0.44;
@@ -256,22 +284,36 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
             var r:Object = flying[i];
             if (!(frame > r.frame)) continue;
             r.frame = frame;
-            if (!disabled && r.clip.__magazineTicket === r.ticket && r.clip._parent === world.效果 && ++r.age < 80) {
-                r.x += r.vx;
-                if (r.rest > 0) {
-                    r.vx *= r.friction;
-                    var t:Number = r.rest/5;
-                    r.angle = r.start + (r.flat-r.start)*t*t*(3-2*t);
-                    ++r.rest;
-                } else {
-                    r.vy += 2.8;
-                    r.y += r.vy;
-                    r.angle += r.spin;
+            if (!disabled && r.clip.__magazineTicket === r.ticket && r.clip._parent === world.效果 && ++r.life<600) {
+                var decision:Number=r.decal==null ? 1 : r.decal.state;
+                if (decision<0) {
+                    // An interrupted pre-commit drop has no successor. Retire
+                    // it without stamping over scenery or other drops.
+                    if (r.fade==0) ++scene.cancelled;
+                    ++r.fade;
+                    r.clip._alpha=100-25*r.fade;
                 }
-                draw(r,world);
-                if (r.rest <= 5) continue;
-                ++scene.landed;
-                stamp(r,world);
+                if (r.rest<=5 && ++r.age<80) {
+                    r.x += r.vx;
+                    if (r.rest > 0) {
+                        r.vx *= r.friction;
+                        var t:Number = r.rest/5;
+                        r.angle = r.start + (r.flat-r.start)*t*t*(3-2*t);
+                        ++r.rest;
+                    } else {
+                        r.vy += 2.8;
+                        r.y += r.vy;
+                        r.angle += r.spin;
+                    }
+                    draw(r,world);
+                }
+                if (decision<0) {
+                    if (r.fade<4) continue;
+                } else if (r.age<80) {
+                    if (r.rest<=5 || decision==0) continue;
+                    ++scene.landed;
+                    stamp(r,world);
+                }
             }
             retire(r);
             if (i < flying.length-1) flying[i] = flying[flying.length-1];
@@ -283,11 +325,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop {
     /** Plain scalar copy. No stage references escape to the harness. */
     public static function inspect(world:MovieClip):Object {
         if (scene == null || !world || world !== _root.gameworld || world.__stageReturnWorldIdentity !== scene.ticket.world)
-            return {released:0,landed:0,stamped:0,active:0,recycled:0,limited:0,rifle:0,primary:0,secondary:0,
+            return {released:0,landed:0,stamped:0,active:0,recycled:0,limited:0,cancelled:0,impacts:0,rifle:0,primary:0,secondary:0,
                 birthX:0,birthY:0,x:0,y:0,ground:0,angle:0,clipName:""};
         var r:Object = flying.length ? flying[flying.length-1] : null;
         return {released:scene.released,landed:scene.landed,stamped:scene.stamped,active:flying.length,
-            recycled:scene.recycled,limited:scene.limited,rifle:scene.rifle,primary:scene.primary,
+            recycled:scene.recycled,limited:scene.limited,cancelled:scene.cancelled,impacts:scene.impacts,rifle:scene.rifle,primary:scene.primary,
             secondary:scene.secondary,birthX:scene.birthX,birthY:scene.birthY,
             x:r ? r.x : scene.x,y:r ? r.y : scene.y,ground:r ? r.ground : scene.ground,
             angle:r ? r.angle/RAD : scene.angle,clipName:r ? r.key : scene.clipName};

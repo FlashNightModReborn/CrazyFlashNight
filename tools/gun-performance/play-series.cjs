@@ -7,6 +7,9 @@ const {all,guns}=kit;
 const display=g=>g.label+(g.tier?' · '+g.tier:'');
 const title=id=>String(guns[id].n).padStart(3,'0')+' '+display(guns[id]);
 const presets={
+  X:['八款重点　M134、98k、RPG、M4、Origin12、P90、MP40、M1911','M134|毛瑟98k|RPG|M4A1|Origin12|P90|MP40|M1911'],
+  Y:['双持交接　双 MP40、M249、毛瑟 98k','M249|毛瑟98k|MP40',true],
+  Z:['上置供弹　双 P90、P50 同族对照见 M3','M4A1|P90',true],
   '0':['枪口复查　M1A1、MP40、勇士和双 P99 改','M1A1SMG|MP40BLACK|PP1901|WaltherP99C',true],
   A:['持续射击　M249、AK74、M16A1 和双 Glock','M249|AK74|M16A1|Glock 18',true],
   B:['无托和上置　AUG、ZB-26、FAMAS、P90','AUG|ZB-26|FAMAS|P90'],
@@ -20,6 +23,11 @@ const presets={
   K:['能源和特殊弹药　电池、燃料、榴弹','高斯枪|Fire Gun|M202FLASH|M79式榴弹发射器'],
   L:['涂装切换　墨冰、黑爪、狱火','AK74墨冰|Codex-UMP黑爪|AUG狱火|Glock18狱火|Codex-MK23手枪黑爪']
 };
+for(const [name,spec] of Object.entries(kit.inspection)){
+ const [long,side]=spec.ids;
+ presets[name]=['插件联动　'+display(guns[long])+' / '+(spec.off?'双 ':'')+display(guns[side]),
+     long.slice(5)+'|'+side.slice(5),spec.off?.slice(5)];
+}
 function findName(name){
  const ids=all.filter(id=>id.startsWith('枪-')&&id.slice(5)===name);
  assert.equal(ids.length,1,'需核对预设 '+name);return ids[0];
@@ -44,6 +52,7 @@ function choose(input){
    off=side[1];code=nums.map(n=>String(+n)).join('+');
  }
  const d={ids,off,dual,code:bare?'裸装'+code:code,bare};
+ if(Object.hasOwn(kit.inspection,raw))d.inspection=raw;
  const basket=kit.plan(d);
  d.display=[...basket.long,...basket.side,basket.off].filter(Boolean).map(display).join(' / ');
  return d;
@@ -51,7 +60,8 @@ function choose(input){
 function showIntro(){
  console.log('\n    CF7  /  枪械演出实机验收     '+all.length+' 套配装　·　本机隔离候选\n');
  for(const [label,[name]] of Object.entries(presets))console.log('    '+label+'    '+name);
- console.log('\n    输入组号或 001–'+String(all.length).padStart(3,'0')+' 的编号。回车默认进入 0 组。');
+ console.log('\n    X 组含四把长枪和四把单持手枪，可在装备栏切换。Y、Z、G、F 专测双持。');
+ console.log('    输入组号或 001–'+String(all.length).padStart(3,'0')+' 的编号。回车默认进入 0 组。');
  console.log('    自选双枪可输入两个手枪编号，用 + 分隔。重复同一编号可双持同款。');
  console.log('    编号或组号前加 ! 可卸下样例插件进行对照，例如 !0 或 !021。');
  console.log('    输入枪名的一部分查编号，输入 Q 退出。请先正常退出上一个游戏窗口。\n');

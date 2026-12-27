@@ -60,7 +60,8 @@ function environmentFor(old){
             if(p.pump)p.shell={_x:70,_y:-16,_rotation:0,_visible:false};
             return p;
         },
-        pose(p,active){p.active=active;},windowLoad(){},release(skin){delete skin.__gunParts;}
+        pose(p,active){p.active=active;},windowLoad(){},release(skin){delete skin.__gunParts;},
+        releaseOwned(p){p.active=false;}
     });
     return {e,drops};
 }
@@ -86,6 +87,22 @@ function test(env,name,pair,kind='both',burden=100,mirror=false) {
     }
     f.rig.syncPose();
     const attached=[!!m.枪.枪.装扮.__gunParts,!!m.枪2.枪.装扮.__gunParts];
+    const handoff=[[],[]];
+    if(name.startsWith('front-')){
+        for(const [i,motion] of f.rig._mechanisms.entries()){
+            const sample=motion.twoHandLoad;
+            motion.twoHandLoad=function(rows,t){
+                sample.call(this,rows,t);
+                if(!(t>=0.39&&t<=0.60))return;
+                const g=rows[this._id.gun],p=this._toGun;
+                const x=p.tx+p.a*this._targetX+p.c*this._targetY;
+                const y=p.ty+p.b*this._targetX+p.d*this._targetY;
+                const grip=[g.tx+g.a*x+g.c*y,g.ty+g.b*x+g.d*y];
+                const w=rows[i?this._id.nearHand:this._id.farHand];
+                handoff[i].push({t,error:dist(grip,[w.tx+34*w.a,w.ty+34*w.b])});
+            };
+        }
+    }
     const frames=[];
     function record(tick,label,usedHand){
         const row={tick,label,usedHand,hands:[snap(m,0),snap(m,1)]};
@@ -137,7 +154,7 @@ function test(env,name,pair,kind='both',burden=100,mirror=false) {
         }
         return [key,{value:fmt(best),at,tick}];
     })));
-    return {name,kind,pair,mirror,burden,attached,notes,drops:drops.slice(),peaks,frames};
+    return {name,kind,pair,mirror,burden,attached,notes,drops:drops.slice(),peaks,frames,handoff};
 }
 const G='Glock 18',P='P90',M='Mossberg500';
 const tests=[
@@ -150,7 +167,12 @@ if(opt('full'))for(const a of [G,P,M])for(const b of [G,P,M])for(const kind of [
 const output={units:'gameworld px/frame, degrees/frame, second difference px/frame^2',scope:'AS2 source execution, frozen receipt/transport/attachment ports. No AVM1, graphics or native timing proof.',runs:[]};
 for(const mode of opt('compare')?['r2','current']:[opt('r2')?'r2':'current']){
     const env=environmentFor(mode==='r2');
-    for(const spec of tests){
+    const group=tests.slice();
+    if(mode==='current') for(const name of ['Mp5 pdw','M3SMG','Origin12','KHAOS 12']){
+        group.push(['front-main-'+name,[name,G],'both',100,false]);
+        group.push(['front-off-'+name,[G,name],'off',100,true]);
+    }
+    for(const spec of group){
         if(val('frames')&&val('frames')!==spec[0])continue;
         const result=test(env,...spec);
         if(mode==='current' && result.kind!=='bare'){
@@ -161,6 +183,13 @@ for(const mode of opt('compare')?['r2','current']:[opt('r2')?'r2':'current']){
                     assert.ok(lane.angle.value<6,'unexpected double dip');
                     assert.ok(lane.tip.value<9,'paired return jumped');
                 }
+            }
+            if(result.name.startsWith('front-')){
+                const i=result.name.startsWith('front-main-')?0:1;
+                const contact=result.handoff[i];
+                assert.ok(contact.length>=3,result.name+' missing support-hand transfer');
+                assert.ok(contact.every(q=>Number.isFinite(q.error) && q.error<0.1),result.name+' target');
+                assert.deepEqual(result.drops,i?['手枪2']:['手枪','手枪2']);
             }
             if(result.name==='PG')assert.ok(result.peaks[1].elbow.value<14,'folded support elbow');
             if(result.name==='GP')assert.ok(result.peaks[0].wristAngle.value<12,'borrowed wrist turned through grip');

@@ -165,6 +165,12 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         var q:Object=rig.bore;
         if (q==null) q=rig.bore={samples:0,instances:0,peak:0,birth:0,flash:0,native:0,bad:0,marked:0,livePin:0,liveBirth:0};
         q.samples++;
+        // Freeze the actual coordinates only for the isolated probe. A
+        // receipt can install a different display pose later in this tick.
+        if (_root.__gunReplaySlot && _root.__gunReplaySlot===_root.savePath) {
+            rig.__paintSample={frame:_root.帧计时器.当前帧数,
+                x:props.shootX,y:props.shootY,fx:fx==null ? props.shootX : fx.x,fy:fx==null ? props.shootY : fx.y};
+        }
         q.device=ext;q.left=owner._xscale<0;
         q.dx=dx;q.dy=dy;
         if (!isFinite(err)) {q.bad++;return;}
@@ -229,12 +235,38 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         return point;
     }
 
+    /** Resolve an override only for the bound hand. Global shell definitions,
+     * unowned shots, subweapons and the noShell flag retain their old meaning. */
+    private static function caseInfo(kind:String,rig:Object,owner:MovieClip):Object {
+        var info:Object=shellMap[kind];
+        if (rig==null || rig.caseArt==null) return info;
+        var art:Object=rig.caseArt;
+        if (art.silent) {
+            // The guitar's default flamethrower has no ejection. Its actual
+            // machine gun form uses an existing, explicitly cased projectile.
+            if (rig.id=="枪-长枪-吉他喷火器" && kind=="加强普通子弹" && info!=null &&
+                owner!=null && owner.__rockQueenRefs!=null && owner.长枪===rig.modOwner) {
+                var guitar:Object=owner.__rockQueenRefs.guitar;
+                if (guitar!=null && guitar.rockAlive===true && guitar.自机===owner &&
+                    guitar.rockItem===owner.长枪 && guitar.weaponMode=="机枪" &&
+                    rig.skin.动画._currentframe==13) return info;
+            }
+            if (_root._agentHarnessActive) {
+                rig.caseDisplay="none";
+                rig.casesBlocked=(rig.casesBlocked|0)+1;
+            }
+            return null;
+        }
+        if (info==null && art.kind===kind) info=art;
+        return info;
+    }
+
     /** 换图、换枪、同路径重建后旧任务失效。不得跨帧持有已入池的子弹。 */
     private static function pumpEject(owner:MovieClip, skin:MovieClip, rig:Object, item:Object,
                                       kind:String, count:Number, force:Boolean):Void {
         if (skin.__gunParts !== rig || owner[rig.modSlot] !== item || !skin._parent
                 || owner[rig.modSlot + "_引用"] !== skin || !owner._parent || _root.暂停) return;
-        var info:Object = shellMap[kind];
+        var info:Object = caseInfo(kind,rig,owner);
         if (info == null || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
         var port:Object = projectPort(skin);
         if (port != null) emitShell(info, port.x, port.y, owner._xscale, count, force, port);
@@ -250,8 +282,12 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
         skin.localToGlobal(point);
         world.globalToLocal(point);
         if (!isFinite(point.x + point.y)) return null;
-        if (source.ejectDirDeg == 90) {
-            var down:Object = {x:source.x, y:source.y + 50};
+        // Project the authored local vector, including near-vertical ports
+        // on rotary guns. Side-ejecting and backward ports use normal FX.
+        if (source.ejectDirDeg>64 && source.ejectDirDeg<111) {
+            var rad:Number=source.ejectDirDeg*0.0174532925199433;
+            var down:Object = {x:source.x+(rig.displayDx||0)+50*Math.cos(rad),
+                y:source.y+(rig.displayDy||0)+50*Math.sin(rad)};
             skin.localToGlobal(down);
             world.globalToLocal(down);
             var dx:Number = down.x - point.x;
@@ -265,37 +301,53 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
             var state:Object=skin.__gunParts;
             state.portSamples=(state.portSamples|0)+1;
             state.portDown=point.dy;
+            state.lastPortFrame=_root.帧计时器.当前帧数;
         }
         return point;
     }
 
     /** Charge one ejection per committed shot. Opening is authorized by
      * the existing reload section; a repeated render cannot eject twice. */
-    public static function releaseHeld(owner:MovieClip,rig:Object):Void {
+    public static function releaseHeld(owner:MovieClip,rig:Object,gate:Object):Void {
         if (!_root.gameworld || _root.暂停 || owner[rig.modSlot]!==rig.modOwner
                 || rig.skin.__gunParts!==rig || owner[rig.modSlot+"_引用"]!==rig.skin) return;
-        var info:Object=shellMap[rig.caseKind];
-        var count:Number=Math.min(rig.cases,8);
+        var info:Object=caseInfo(rig.caseKind,rig,owner);
+        var count:Number=Math.min(rig.cases|0,rig.profile.rounds|0);
         rig.cases=0;
         if (info==null || !(count>0) || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
         var src:Object=rig.profile.anchors.magazine.wellCenter;
-        var pt:Object={x:src.x,y:src.y};
+        var pt:Object={x:src.x,y:src.y,spill:true};
+        if (gate!=null && isFinite(gate.x+gate.y)) {
+            pt.x=gate.x;pt.y=gate.y;
+        } else if (rig.cylinder!=null && rig.cylinder._visible) {
+            pt.x=rig.cylinder._x;pt.y=rig.cylinder._y;
+        }
         rig.skin.localToGlobal(pt);_root.gameworld.globalToLocal(pt);
-        for (var n:Number=0;n<count;n++) emitShell(info,pt.x,pt.y,owner._xscale,1,false,pt);
+        if (!isFinite(pt.x+pt.y)) return;
+        // Empty chambers tip down under gravity. Keep the existing global
+        // effects budget; do not launch them through the upward brass path.
+        pt.dx=owner._xscale<0 ? 0.58 : -0.58;
+        pt.dy=0.82;
+        if (_root._agentHarnessActive) rig.caseReleaseCount=(rig.caseReleaseCount|0)+count;
+        var population:Number=activeShells.length;
+        emitShell(info,pt.x,pt.y,owner._xscale,count,false,pt);
+        if (_root._agentHarnessActive)
+            rig.spawnedCases=(rig.spawnedCases|0)+Math.max(0,activeShells.length-population);
     }
 
     public static function launchShell(bullet:MovieClip, myX:Number, myY:Number, xscale:Number, 必然触发:Boolean,
                                       owner:MovieClip, props:Object, receipt:Object):Void {
         if (bullet == null || bullet.noShell) return;
         var kind:String = bullet.子弹种类;
-        var info:Object = shellMap[kind];
+        var skin:MovieClip = locateSkin(owner, props, receipt);
+        var rig:Object=skin!=null ? skin.__gunParts : null;
+        var info:Object = caseInfo(kind,rig,owner);
         if (info == null || org.flashNight.arki.render.CombatFxBridge.consumeShellWithoutProjection(info.弹壳)) return;
         #include "../macros/FLAG_VERTICAL.as"
         var count:Number = ((bullet.flags & FLAG_VERTICAL) != 0) ? bullet.霰弹值 : 1;
-        var skin:MovieClip = locateSkin(owner, props, receipt);
         var port:Object = null;
         if (skin != null) {
-            var rig:Object = skin.__gunParts;
+            if (_root._agentHarnessActive) rig.caseDisplay=info.弹壳;
             if (rig.profile.holdCase) {
                 rig.cases=Math.min((rig.cases|0)+1,rig.profile.rounds);
                 rig.caseKind=kind;
@@ -389,9 +441,10 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
                 // 初始化物理状态并添加到活动列表
                 initializeShellPhysicsState(弹壳);
                 if (directional) {
-                    var speed:Number = engine.randomFloat(6, 10);
-                    弹壳.水平速度 = port.dx * speed + engine.randomFloatOffset(1.5);
+                    var speed:Number = port.spill ? engine.randomFloat(1.2,3.5) : engine.randomFloat(6,10);
+                    弹壳.水平速度 = port.dx * speed + engine.randomFloatOffset(port.spill ? 1.1 : 1.5);
                     弹壳.垂直速度 = port.dy * speed;
+                    if (port.spill) 弹壳.旋转速度*=0.36;
                 }
                 activeShells.push(弹壳);
                 startUpdateLoop();
@@ -453,6 +506,9 @@ class org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem {
      * 全局弹壳更新函数 - 核心批处理逻辑
      */
     private static function updateAllShells():Void {
+        // The wall-clock wheel also ticks while a panel pauses the world.
+        // Preserve age, contact sound and the landing stamp until play resumes.
+        if (_root.暂停) return;
         // 缓存常用对象引用以减少属性访问开销
         var engine:BaseRandomNumberEngine = org.flashNight.arki.render.VisualRandom.getEngine();
         var cooldownWheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();

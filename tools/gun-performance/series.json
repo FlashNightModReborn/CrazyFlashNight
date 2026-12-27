@@ -1,5 +1,27 @@
 {
   "schema": 1,
+  "sourceContract": {
+    "artwork": "常规外观读取 data/gun-atlas/atlas.v1.json 中 dressups[id].provenance 的原始 PNG 及 SWF。sha256 固定原图，librarySha256 固定装备源。原始图谱保留提取值。",
+    "geometry": "本文件的 paths、recessPx、lipPx、footPx、supportPx、handlePx、feedPx 为运行时复核坐标。减去 registration 前两项，除以第三项，再按选定动作帧加 idleOffsetX/Y。recessFor 指定内壁所属切件，外露金属不得填黑整片天空。",
+    "bore": "marker 保留原生技能/时间轴注册点作绑定核对。tipPx 是独立复核的筒口或枪口平面，按原图原点换算，不能再加机身位移。nativeBore 只将 tipPx 作为参考，不据此更改实际枪口。带防火帽、弹头、可变枪管和副枪口的原生开关继续由装备脚本管理。",
+    "attachments": "socketPx 与 railPx 在装备原始 PNG 量取并覆盖对应静态标注。枪口件与扩展匣端口分别取视觉枪口和匣底。是否可装、内置附件及原始标记继续取图谱。挂载层和姿态使用解码后的有效坐标。",
+    "supply": "supplyKind 决定手持道具，supplyScale 为相对尺寸，supplyTravel 为局部行程。noRound 阻止散装补给与原生弹头、活动弹箱重叠。empty 和逐发选择由既有装填流程给出。",
+    "sourceOverride": "同名装备图像按 library、characterId 与 dressupId 唯一确定。m9、G36 与 COLT PYTHON 取 things.swf，能量狙击枪取乔恩.swf。严禁用 UI 或背景包同名图代替。导出帧为 1，缩放为 2。运行 python -B tools/gun-performance/build-series.py --check --export-equipment 可重导并校验。",
+    "spriteExport": {
+      "version": "21.1.1",
+      "frame": 1,
+      "zoom": 2,
+      "format": "sprite:png",
+      "tools": {
+        "ffdec-cli.jar": "3fe309a320f9136a46f5ff84e21e96903b8dd8d94b829de4895baae9b486b6c7",
+        "ffdec.jar": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952",
+        "lib/ffdec_lib.jar": "49e4da602a9000e3556c788a9653312a7b1e2ec0a7c6b8ff9e075c6b67b03630"
+      }
+    },
+    "supplyFinish": "参考 data/items/消耗品_弹夹.xml 与 launcher/web/icons/manifest.json 各弹夹的 f1 图形。手持道具沿用 clipname 的弹壳与帽色，天使铳用开槽金属弹壳。装填动画不改变物品或弹药类型。",
+    "ventStroke": "按原图提取的活动窗或压力阀，数值为动作本地位移 [dx,dy]。只用 port 图层，沿用原抛壳口坐标。",
+    "supportSource": "展开支架只在持枪后出现。使用 FFDec 21.1.1 以 2 倍导出对应 characterId 的逐帧 PNG。heldPx 对应持枪帧上的前手接触点，frameSha256 标明逐帧原图。"
+  },
   "profiles": {
     "枪-手枪-AMTAutomagIII": {
       "group": "B",
@@ -276,10 +298,12 @@
         49
       ],
       "travel": 17,
-      "note": "大鼓轮沿上机框下沿取整鼓，保留正前方上弦钥匙与短枪口。按鼓轮换装，不新增十二次装弹。",
+      "note": "保留前方上弦钥匙与固定鼓架，转鼓小角度分度，红霰弹从左侧后门装填。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "buck",
+      "supplyScale": 1.1
     },
     "枪-手枪-BOUNCER LEONE": {
       "group": "G",
@@ -364,7 +388,9 @@
       "note": "上方长导轨与发光侧板不动，圆柱保留后缘橙色纵条，击锤独立。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "loader",
+      "supplyScale": 1
     },
     "枪-手枪-Ball Lightning": {
       "group": "H",
@@ -412,6 +438,20 @@
           82,
           -1,
           58
+        ],
+        "port": [
+          185.5,
+          64,
+          202,
+          64,
+          202,
+          68,
+          212.5,
+          68,
+          212.5,
+          81.7,
+          185.5,
+          81.7
         ]
       },
       "lipPx": [
@@ -438,9 +478,16 @@
       "travel": 0,
       "axis": 0,
       "noDrop": true,
-      "note": "后插矩形电池沿水平导向槽取出，保留前部双颚及齿形放电口。",
+      "note": "后插矩形电池沿水平导向槽取出，保留前部双颚及齿形放电口。 放电叉后方三点指示滑块短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 42.5,
+      "ventStroke": [
+        -3,
+        0
+      ]
     },
     "枪-手枪-Beretta90TWO": {
       "group": "B",
@@ -974,7 +1021,29 @@
       "sourceOverride": true,
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "portPx": [
+        62,
+        31
+      ],
+      "socketPx": {
+        "opticRail": [
+          96,
+          10
+        ],
+        "charm": [
+          31,
+          46
+        ]
+      },
+      "railPx": {
+        "opticRail": [
+          66,
+          177
+        ]
+      },
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-Codex-Beretta90TWO黑爪": {
       "group": "D",
@@ -2086,7 +2155,9 @@
       "note": "对照 枪-手枪-韦森686，配准位移 0/0，轮廓重叠率 0.994。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-Desert Eagle": {
       "group": "B",
@@ -2436,7 +2507,9 @@
       "note": "低膛轴枪管朝下半腔对位，击锤封闭，保留上部镂空框和下护弓。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-Glock18墨冰": {
       "group": "D",
@@ -2876,7 +2949,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "breakPair",
+      "supplyScale": 0.9
     },
     "枪-手枪-HKUSP9": {
       "group": "B",
@@ -3064,7 +3139,7 @@
       ],
       "lipHalfWidth": 14,
       "extensionHalfWidth": 14.5,
-      "mechanism": "box",
+      "mechanism": "rock",
       "travel": 27,
       "tipPx": [
         577,
@@ -3289,16 +3364,42 @@
           36
         ],
         "bolt": [
-          1,
-          5,
-          13,
-          5,
-          13,
-          17,
-          3,
-          18,
-          1,
-          15
+          -1,
+          2.5,
+          6,
+          2.5,
+          10,
+          -1,
+          14,
+          -1,
+          14,
+          21.7,
+          5.5,
+          21.7,
+          -1,
+          18.7
+        ],
+        "cover": [
+          14.1,
+          -1.5,
+          220,
+          -1.5,
+          222,
+          4,
+          222.2,
+          22.7,
+          65,
+          22.7,
+          56,
+          23.7,
+          48,
+          27.4,
+          37,
+          26.8,
+          31.4,
+          24.3,
+          14.1,
+          21.7
         ]
       },
       "lipPx": [
@@ -3321,7 +3422,7 @@
         234.5,
         14
       ],
-      "note": "保留 50 帧弹匣计数和原始激光。该款为机匣内水平匣，外部取弹窗轮廓，完整翻盖动作需原生上机匣支持。",
+      "note": "上机匣绕前销打开，后方手柄沿同轴转动。水平弹匣向后抬出，放入后合盖。保留原生计数、底部激光及枪口。",
       "liveTexture": true,
       "axis": 90,
       "reciprocates": false,
@@ -3329,7 +3430,12 @@
       "extendAngle": -90,
       "heavy": false,
       "reloadOnly": true,
-      "noDrop": false
+      "noDrop": false,
+      "coverPx": [
+        222,
+        23
+      ],
+      "coverAngle": 42
     },
     "枪-手枪-Killer 7": {
       "group": "E",
@@ -5917,7 +6023,9 @@
       "note": "固定前部开孔制退器及下护条，五发大转轮单独旋出，外击锤根部作短行程。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1.25
     },
     "枪-手枪-SIGP210": {
       "group": "B",
@@ -6227,7 +6335,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-手枪-SPAS12-B2": {
       "group": "F",
@@ -6328,7 +6438,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-手枪-STI2011": {
       "group": "B",
@@ -7590,6 +7702,20 @@
           161,
           122,
           154
+        ],
+        "port": [
+          72.5,
+          70,
+          104,
+          70,
+          109,
+          73,
+          103,
+          79,
+          76,
+          79,
+          72.5,
+          76.5
         ]
       },
       "lipPx": [
@@ -7616,9 +7742,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "仅取下方带三条青色灯的弧形能源舱，保留前端发光叉片、黄黑警示纹和上部发射管。",
+      "note": "仅取下方带三条青色灯的弧形能源舱，保留前端发光叉片、黄黑警示纹和上部发射管。 握把上方红绿液位条短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 24,
+      "ventStroke": [
+        3,
+        0
+      ]
     },
     "枪-手枪-Vepr12紧凑改装型": {
       "group": "E",
@@ -7939,7 +8072,9 @@
       "note": "折开上架带转轮整体下翻。后闩及下机框留在握把，外击锤分离，可见装填位追随转轮后端。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-XM556-H-Stinger": {
       "group": "J",
@@ -8019,14 +8154,22 @@
         437,
         154
       ],
-      "note": "臂托、导线和顶置握把不动，底部观察窗随供弹盒。保留四帧管簇和激光模组。",
+      "note": "臂托、导线和顶置握把不动，底部观察窗随供弹盒。保留四帧管簇和激光模组。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "nativeFire": true,
       "hiddenBolt": true,
       "reciprocates": false,
       "nativeBore": true,
       "liveTexture": true,
       "heavy": true,
-      "noDrop": true
+      "noDrop": true,
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 44.5,
+      "feedPx": [
+        141.5,
+        234.2
+      ]
     },
     "枪-手枪-XM556-OC-Overlord": {
       "group": "N",
@@ -8110,7 +8253,9 @@
         "xMax": 649.9,
         "yMin": -27.65,
         "yMax": 125.1
-      }
+      },
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-手枪-ashcore": {
       "group": "H",
@@ -8146,6 +8291,16 @@
           127,
           239,
           127
+        ],
+        "port": [
+          381,
+          84.5,
+          393,
+          84.5,
+          393,
+          140.2,
+          381,
+          140.2
         ]
       },
       "lipPx": [
@@ -8172,9 +8327,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "沿侧面六边形盖板分离电芯，留住外框和前方垂直青色发光柱。枪口取双颚中央发光面端。",
+      "note": "沿侧面六边形盖板分离电芯，留住外框和前方垂直青色发光柱。枪口取双颚中央发光面端。 前端蓝色电容柱短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 47.0,
+      "ventStroke": [
+        0,
+        4
+      ]
     },
     "枪-手枪-dominator": {
       "group": "N",
@@ -8259,7 +8421,9 @@
         "x": 108.95,
         "y": -26.95
       },
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-手枪-m9": {
       "group": "S",
@@ -8402,7 +8566,35 @@
       },
       "sourceOverride": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "portPx": [
+        98,
+        17
+      ],
+      "socketPx": {
+        "opticRail": [
+          73,
+          5
+        ],
+        "underbarrelRail": [
+          152,
+          38
+        ],
+        "charm": [
+          28,
+          45
+        ]
+      },
+      "railPx": {
+        "opticRail": [
+          49,
+          167
+        ],
+        "underbarrelRail": [
+          119,
+          170
+        ]
+      }
     },
     "枪-手枪-中国54式手枪": {
       "group": "B",
@@ -8568,7 +8760,9 @@
       "note": "异形手炮仅外摆中段带槽银色轮体。上管发射口、前部红色同轴件和下方护条不跟随。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "lead",
+      "supplyScale": 0.9
     },
     "枪-手枪-加强版MP7": {
       "group": "A",
@@ -8756,7 +8950,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "breakPair",
+      "supplyScale": 1
     },
     "枪-手枪-土制转管手枪": {
       "group": "G",
@@ -8829,7 +9025,9 @@
       "note": "四管成簇，以木制机身前端下销为铰点，锤片独立后扳，不拆木握把。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-圣诞糖果枪": {
       "group": "K",
@@ -8924,7 +9122,8 @@
       ],
       "coverAngle": -17,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "candy"
     },
     "枪-手枪-大赦": {
       "group": "G",
@@ -9011,7 +9210,9 @@
       "note": "黑钢轮体沿上下边线独立旋出。外击锤活动，不牵动镂花上桥和扳机护弓。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "loader",
+      "supplyScale": 1
     },
     "枪-手枪-御天敌V-1": {
       "group": "B",
@@ -9337,7 +9538,9 @@
       "note": "只摆动蓝黑色弹鼓，保留上部银色炮管及下方绿色射线原件。枪口取银管截面，不能用整图外框。",
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "grenade",
+      "supplyScale": 1
     },
     "枪-手枪-战术版莫斯伯格590": {
       "group": "F",
@@ -9414,7 +9617,9 @@
       ],
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-手枪-改造式诺亚科技冲锋枪": {
       "group": "H",
@@ -9492,7 +9697,10 @@
       "noDrop": true,
       "note": "斜向电池在深色井口下方退出，侧面狭槽单独短行程充能。下方白色光刃不动，枪口取上部出射口。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 48.2
     },
     "枪-手枪-无枪托ZUX197": {
       "group": "F",
@@ -9577,7 +9785,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-手枪-极品UZI战术版": {
       "group": "E",
@@ -9746,7 +9956,7 @@
         266,
         21
       ],
-      "note": "前匣以 C96 弹匣元件的露出面为准，左上角绕开扳机框。拉机耳与击锤分开，枪口取准星下方细管口。",
+      "note": "武器源为毛瑟M712自动手枪和独立C96-m712弹匣。只取前匣外露部分，扳机和机匣后壁留在原位。",
       "externalBolt": true,
       "liveTexture": false,
       "heavy": false,
@@ -9833,7 +10043,9 @@
       "note": "五列蓝色弹室作为整体，保留银色框、后侧压片与下挂双罐，避免套用普通六发轮体。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "lead",
+      "supplyScale": 1
     },
     "枪-手枪-法外狂徒": {
       "group": "G",
@@ -9920,7 +10132,9 @@
       "note": "仅切金边银色弹鼓和金色后锤，不替换原动画实例。装填沿整轮换入事件，不增设逐发循环。",
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "loader",
+      "supplyScale": 1
     },
     "枪-手枪-湛蓝玫瑰": {
       "group": "G",
@@ -10001,7 +10215,9 @@
       "note": "保留上下双管和蓝色标志，主枪口取上管中心。外摆轮及锤片分离。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-爆炎蒸汽": {
       "group": "G",
@@ -10062,7 +10278,8 @@
       "note": "整段黄铜鼓及棕色端环一起移动，原有折叠握把、后部齿轮及点火器均固定。弹容量为 30，不按传统六发左轮解释。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "drum"
     },
     "枪-手枪-牛仔的左轮": {
       "group": "G",
@@ -10157,7 +10374,9 @@
       "note": "开放式上架，后挡门装填。仅作小幅让位，避免整个轮体从枪架中脱出。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-狱之流火铳": {
       "group": "K",
@@ -10265,7 +10484,7 @@
         79
       ],
       "travel": 8,
-      "axis": -132,
+      "axis": -135,
       "noDrop": true,
       "note": "三枚红色燃料罐分片后成组斜抽，保留圆形下部卡座和机匣软管。上方指示窗轻退，枪口取三管中间的实际出口。",
       "footPx": [
@@ -10273,7 +10492,10 @@
         165.6
       ],
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "fuel",
+      "noRound": true,
+      "supplyTravel": 32.7
     },
     "枪-手枪-狱之流火铳简装版": {
       "group": "K",
@@ -10361,7 +10583,7 @@
         79
       ],
       "travel": 8,
-      "axis": -132,
+      "axis": -135,
       "noDrop": true,
       "note": "两枚红色燃料罐分片后成组斜抽，保留圆形下部卡座和机匣软管。上方指示窗轻退，枪口取三管中间的实际出口。",
       "footPx": [
@@ -10369,7 +10591,10 @@
         166.9
       ],
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "fuel",
+      "noRound": true,
+      "supplyTravel": 28.5
     },
     "枪-手枪-白象牙": {
       "group": "B",
@@ -10566,7 +10791,7 @@
       ],
       "lipHalfWidth": 9.8,
       "extensionHalfWidth": 9.5,
-      "mechanism": "rock",
+      "mechanism": "box",
       "travel": 25,
       "tipPx": [
         385.5,
@@ -10921,6 +11146,16 @@
           221,
           221,
           221
+        ],
+        "port": [
+          210,
+          94.7,
+          285.7,
+          94.7,
+          285.7,
+          115,
+          211,
+          115
         ]
       },
       "lipPx": [
@@ -10947,9 +11182,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "保留上部电弧枪身及横向压条，仅移出下方竖肋电芯。",
+      "note": "保留上部电弧枪身及横向压条，仅移出下方竖肋电芯。 中央纵纹储能窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 35.0,
+      "ventStroke": [
+        -5,
+        0
+      ]
     },
     "枪-手枪-超级矮个子": {
       "group": "F",
@@ -11060,7 +11302,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-手枪-超级跟班": {
       "group": "E",
@@ -11277,6 +11521,16 @@
           108,
           82,
           108
+        ],
+        "port": [
+          123,
+          41,
+          152,
+          41,
+          152,
+          47.5,
+          123,
+          47.5
         ]
       },
       "lipPx": [
@@ -11303,9 +11557,16 @@
       "travel": 0,
       "axis": -72,
       "noDrop": true,
-      "note": "取斜置白色矩形电池及前缘，保留护拳、后轮轴与前下导板。发射口在上层深色短管。",
+      "note": "取斜置白色矩形电池及前缘，保留护拳、后轮轴与前下导板。发射口在上层深色短管。 护木上缘灰色拨片短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 42.2,
+      "ventStroke": [
+        -3,
+        0
+      ]
     },
     "枪-手枪-远古诛神短枪": {
       "group": "H",
@@ -11335,6 +11596,16 @@
           222,
           222,
           222
+        ],
+        "port": [
+          210.5,
+          94.7,
+          286.2,
+          94.7,
+          286.2,
+          115,
+          211.5,
+          115
         ]
       },
       "lipPx": [
@@ -11361,9 +11632,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "金色版六肋电池沿底托下缘直抽，保留带电枪身和金色锁扣。",
+      "note": "金色版六肋电池沿底托下缘直抽，保留带电枪身和金色锁扣。 中央纵纹储能窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 35.0,
+      "ventStroke": [
+        -5,
+        0
+      ]
     },
     "枪-手枪-退路": {
       "group": "B",
@@ -11677,7 +11955,7 @@
         79
       ],
       "travel": 8,
-      "axis": -132,
+      "axis": -135,
       "noDrop": true,
       "note": "三枚蓝色冷却罐分片后成组斜抽，保留圆形下部卡座和机匣软管。上方指示窗轻退，枪口取三管中间的实际出口。",
       "footPx": [
@@ -11685,7 +11963,10 @@
         165.6
       ],
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "fuel",
+      "noRound": true,
+      "supplyTravel": 32.7
     },
     "枪-手枪-韦森686": {
       "group": "G",
@@ -11772,7 +12053,9 @@
       "note": "银色轮从上桥、侧杆和下框内分离，外击锤独立。同外观宿主的弹量仍读原有状态。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 1
     },
     "枪-手枪-韦森686墨冰": {
       "group": "D",
@@ -11857,7 +12140,9 @@
       "note": "涂装的 686 比原枪短小，按各自套筒线与转轮重取。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 0.94
     },
     "枪-手枪-韦森686狱火": {
       "group": "D",
@@ -11942,7 +12227,9 @@
       "note": "涂装的 686 比原枪短小，按各自套筒线与转轮重取。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 0.94
     },
     "枪-手枪-鲁格LCR": {
       "group": "G",
@@ -12003,7 +12290,9 @@
       "note": "短管内藏击锤，轮体下沿与扳机框留缝，后挡片固定。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "brass",
+      "supplyScale": 0.8
     },
     "枪-手枪-鲁格MK3": {
       "group": "B",
@@ -12635,7 +12924,30 @@
       "note": "圆球柄与银色枪机连成一件向后抽出，枪托下方的固定弹仓和扳机护圈不动。上方压入桥夹。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "clip",
+      "supplyScale": 1,
+      "recessPx": [
+        327.9,
+        15,
+        351.2,
+        15,
+        351.2,
+        19.8,
+        394.8,
+        19.8,
+        398.5,
+        22.7,
+        397.7,
+        29.2,
+        333.3,
+        29.2,
+        328,
+        23.1
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-53式步骑枪墨冰": {
       "group": "D",
@@ -12704,7 +13016,30 @@
       "note": "对照 枪-长枪-53式步骑枪，配准位移 1/0，轮廓重叠率 0.959。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "clip",
+      "supplyScale": 1,
+      "recessPx": [
+        328.9,
+        15,
+        352.2,
+        15,
+        352.2,
+        19.8,
+        395.8,
+        19.8,
+        399.5,
+        22.7,
+        398.7,
+        29.2,
+        334.3,
+        29.2,
+        329,
+        23.1
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-53式步骑枪狱火": {
       "group": "D",
@@ -12773,7 +13108,30 @@
       "note": "对照 枪-长枪-53式步骑枪，配准位移 1/0，轮廓重叠率 0.955。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "clip",
+      "supplyScale": 1,
+      "recessPx": [
+        328.9,
+        15,
+        352.2,
+        15,
+        352.2,
+        19.8,
+        395.8,
+        19.8,
+        399.5,
+        22.7,
+        398.7,
+        29.2,
+        334.3,
+        29.2,
+        329,
+        23.1
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-AA12战术版": {
       "group": "E",
@@ -12877,16 +13235,16 @@
       ],
       "lipHalfWidth": 13.5,
       "extensionHalfWidth": 14,
-      "mechanism": "box",
+      "mechanism": "drum",
       "travel": 24,
       "tipPx": [
         624,
         146.5
       ],
-      "note": "与标准版同系但底板更薄，保留连接到枪托的银色撑架。枪口取照明光锥内部的银色圆筒，顶端拉环独立。",
+      "note": "原件 aa12普通 的弹鼓层有压窄的侧面轮廓，托底拆卸。钢撑和手电固定，顶环独立。",
       "externalBolt": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": true
     },
     "枪-长枪-AK74M": {
       "group": "A",
@@ -13431,7 +13789,7 @@
         38
       ],
       "feedPx": [
-        17,
+        42,
         66
       ],
       "tipPx": [
@@ -13453,7 +13811,12 @@
       ],
       "latchPitch": 0.83,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "coverAngle": 104,
+      "supplyKind": "rocket",
+      "supplyTravel": 72,
+      "supplyScale": 1.02
     },
     "枪-长枪-AR57": {
       "group": "E",
@@ -14069,7 +14432,8 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true
     },
     "枪-长枪-AWP": {
       "group": "C",
@@ -14182,7 +14546,8 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true
     },
     "枪-长枪-Antigravity-A24毁灭者": {
       "group": "E",
@@ -14363,7 +14728,9 @@
       "heavy": true,
       "idleNode": "skin.动画",
       "idleGuard": "D12BastionController.getLiveRef(unit,slot) + ACTIVE_NONE + PHASE_IDLE",
-      "note": "仅折叠待机，沿斜面向后下抽出机匣 s0 上的下缘短条。需独立短行程且无电芯。关闭时不接管转管、热度、护盾和炮台。"
+      "note": "仅折叠待机，沿斜面向后下抽出机匣 s0 上的下缘短条。需独立短行程且无电芯。关闭时不接管转管、热度、护盾和炮台。",
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-Antigravity-SBC大炮": {
       "group": "N",
@@ -14420,7 +14787,8 @@
       "idleNode": "skin.动画",
       "payloadOnly": true,
       "supply": "sbc",
-      "note": "只在动画 idle 第1帧托球入膛，球体用独立渐变和斑驳层绘制。仅遮裁手持弹，不遮盖枪体，不实例化原生炮弹或弹药图标。"
+      "note": "只在动画 idle 第1帧托球入膛，球体用独立渐变和斑驳层绘制。仅遮裁手持弹，不遮盖枪体，不实例化原生炮弹或弹药图标。",
+      "supplyKind": "sbc"
     },
     "枪-长枪-Antigravity-XL2": {
       "group": "N",
@@ -14512,7 +14880,9 @@
         121
       ],
       "note": "仅短推 lower 上的银色电池面板，留下方两颗固定螺丝、绿护圈连接点和机架。双管、聚焦镜、光焰及 __sam4Xl2Muzzle 均由原生驱动。",
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-Antigravity-XL2死亡激光": {
       "group": "N",
@@ -14604,7 +14974,9 @@
         121
       ],
       "note": "死亡激光型共用同一底部面板。原生投射端点随模式变化，不改透镜、主副管和原有光效。",
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-Antigravity-XPML21": {
       "group": "N",
@@ -14685,7 +15057,9 @@
         "xMax": 334.6,
         "yMax": 53.85
       },
-      "heavy": false
+      "heavy": false,
+      "holdFeed": true,
+      "supplyKind": "latch"
     },
     "枪-长枪-Antigravity-XPML21制导": {
       "group": "N",
@@ -14766,7 +15140,9 @@
         "xMax": 334.6,
         "yMax": 53.85
       },
-      "heavy": false
+      "heavy": false,
+      "holdFeed": true,
+      "supplyKind": "latch"
     },
     "枪-长枪-CAR": {
       "group": "C",
@@ -14942,7 +15318,30 @@
       "note": "对照 枪-长枪-53式步骑枪，配准位移 0/0，轮廓重叠率 1.000。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "clip",
+      "supplyScale": 1,
+      "recessPx": [
+        327.9,
+        15,
+        351.2,
+        15,
+        351.2,
+        19.8,
+        394.8,
+        19.8,
+        398.5,
+        22.7,
+        397.7,
+        29.2,
+        333.3,
+        29.2,
+        328,
+        23.1
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-Codex-AK47火麒麟": {
       "group": "E",
@@ -15434,7 +15833,8 @@
       "heavy": false,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "externalBolt": true
     },
     "枪-长枪-Codex-QJZ171": {
       "group": "J",
@@ -15785,7 +16185,8 @@
       "liveTexture": false,
       "heavy": false,
       "reciprocates": false,
-      "delayEject": 5
+      "delayEject": 5,
+      "manualBolt": true
     },
     "枪-长枪-Codex-UMP墨冰": {
       "group": "D",
@@ -16153,7 +16554,9 @@
       "note": "对照 枪-长枪-XM1014，配准位移 0/0，轮廓重叠率 0.987。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-Codex-m14黑爪": {
       "group": "D",
@@ -16388,7 +16791,9 @@
       "note": "机匣右段银色枪机，避开四枚外置备用弹；保留动画、手电口、装备光束与原光源载入回调。",
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-Codex-白火铳黑爪": {
       "group": "D",
@@ -16500,8 +16905,8 @@
         67.4
       ],
       "handlePx": [
-        307.2,
-        24
+        368.8,
+        52.3
       ],
       "feedPx": [
         353.1,
@@ -16514,10 +16919,12 @@
       "travel": 26,
       "axis": 0,
       "noDrop": true,
-      "note": "对照 枪-长枪-白火铳，配准位移 0/0，轮廓重叠率 0.996。",
+      "note": "对照 枪-长枪-白火铳，配准位移 0/0，轮廓重叠率 0.996。 火镰独立绕药池前缘旋转。",
       "flint": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "externalBolt": true,
+      "supplyKind": "flint"
     },
     "枪-长枪-Codex-钛合金QJZ171": {
       "group": "J",
@@ -16785,7 +17192,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "breakPair",
+      "supplyScale": 1
     },
     "枪-长枪-DD MK18": {
       "group": "A",
@@ -17178,7 +17587,9 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true,
+      "rearFeed": true
     },
     "枪-长枪-FAMAS": {
       "group": "C",
@@ -17332,7 +17743,9 @@
       "note": "主发射器按半自动循环后抽侧面银色滑片，保留两端卡箍、后机簧及下挂。使用大号榴弹而非红色霰弹壳；副武器不触发。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "grenade",
+      "supplyScale": 1.1
     },
     "枪-长枪-FN F2000": {
       "group": "C",
@@ -17498,7 +17911,9 @@
       "note": "半自动长管，按机匣斜窗内灰色枪机取样，前部护木固定，弹药从机匣前下方进入。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-FSC7": {
       "group": "I",
@@ -17566,9 +17981,18 @@
       "travel": 12,
       "axis": 180,
       "noDrop": true,
-      "note": "前装，仅移动机匣上的黑色斜闩及银杆。枪口按筒口而非外露弹头鼻尖，弹头显隐仍由 RPG视觉更新 接管。",
+      "note": "前装，仅移动机匣上的黑色斜闩及银杆。枪口按筒口而非外露弹头鼻尖，弹头显隐仍由 RPG视觉更新 接管。 前手按持枪时展开支架或下握把定位，随双手姿态解算。",
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "supplyKind": "sleeve",
+      "supplyTravel": 42,
+      "supplyScale": 0.9,
+      "supportRole": "foregrip",
+      "supportPx": [
+        998.8,
+        231.7
+      ]
     },
     "枪-长枪-Fire Gun": {
       "group": "H",
@@ -17598,6 +18022,20 @@
           45,
           249,
           45
+        ],
+        "port": [
+          299.5,
+          118.5,
+          303,
+          118.5,
+          306.5,
+          128.5,
+          306.5,
+          137.5,
+          302.5,
+          148,
+          299.5,
+          148
         ]
       },
       "lipPx": [
@@ -17624,9 +18062,16 @@
       "travel": 0,
       "axis": 90,
       "noDrop": true,
-      "note": "上置三联燃料罐从红色支架抽出，保留托架前挡和两侧燃料管。",
+      "note": "上置三联燃料罐从红色支架抽出，保留托架前挡和两侧燃料管。 护木内第一个红色压力阀短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "fuel",
+      "noRound": true,
+      "supplyTravel": 29.5,
+      "ventStroke": [
+        -3.5,
+        0
+      ]
     },
     "枪-长枪-G11": {
       "group": "E",
@@ -17793,7 +18238,9 @@
       "serviceDy": 0,
       "idleNode": "skin",
       "note": "根第1帧，侧窗左端圆头和细轴后退，保留右止挡、上支架、磁轨和原生蓄力雷电。原生无壳，不补绘电池或弹壳。",
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-G1111": {
       "group": "N",
@@ -17850,7 +18297,8 @@
       "payloadOnly": true,
       "supply": "g1111",
       "note": "仅在根时间轴步枪待机首帧，副手将独立青色圆盘接入枪托轮盘，保留原生轮盘遮罩、充能、转型、瞄准、激光和射击。未在导弹态启用。",
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "g1111"
     },
     "枪-长枪-G36": {
       "group": "S",
@@ -18011,7 +18459,36 @@
       },
       "sourceOverride": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supportRole": "handguard",
+      "socketPx": {
+        "opticRail": [
+          353,
+          18
+        ],
+        "underbarrelRail": [
+          539,
+          91
+        ],
+        "sideRail": [
+          550,
+          67
+        ],
+        "charm": [
+          230,
+          82
+        ]
+      },
+      "railPx": {
+        "opticRail": [
+          268,
+          483
+        ],
+        "underbarrelRail": [
+          503,
+          577
+        ]
+      }
     },
     "枪-长枪-GM6_LYNX": {
       "group": "E",
@@ -18162,7 +18639,7 @@
       ],
       "lipHalfWidth": 17,
       "extensionHalfWidth": 17,
-      "mechanism": "box",
+      "mechanism": "drum",
       "travel": 26,
       "tipPx": [
         694.7,
@@ -18260,7 +18737,7 @@
       ],
       "lipHalfWidth": 10.5,
       "extensionHalfWidth": 10.2,
-      "mechanism": "rock",
+      "mechanism": "box",
       "travel": 30,
       "tipPx": [
         571,
@@ -18769,7 +19246,7 @@
       ],
       "lipHalfWidth": 10,
       "extensionHalfWidth": 10,
-      "mechanism": "rock",
+      "mechanism": "box",
       "travel": 29,
       "tipPx": [
         509.6,
@@ -19407,7 +19884,10 @@
       "heavy": false,
       "sampleMods": [
         "霰弹枪口收束器"
-      ]
+      ],
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 49.5
     },
     "枪-长枪-KaiShek": {
       "group": "F",
@@ -19484,7 +19964,34 @@
       "note": "中正式装弹窗口在球柄前方，沿短导轨后移，侧面装饰和木托固定。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "clip",
+      "supplyScale": 1,
+      "recessPx": [
+        301.6,
+        38,
+        303.1,
+        30.2,
+        312,
+        28.5,
+        365.2,
+        28.5,
+        365.6,
+        30,
+        373.4,
+        30.6,
+        373.4,
+        36.8,
+        345.5,
+        36.8,
+        336.8,
+        45.6,
+        300.5,
+        45.6
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-L85A1": {
       "group": "C",
@@ -19693,7 +20200,7 @@
         887,
         177
       ],
-      "note": "下置长供弹筒连电机卡扣作短行程解锁，不脱落。枪口保留原生顶部发射孔，前方 36 帧转管不覆盖。",
+      "note": "下置长供弹筒连电机卡扣作短行程解锁，不脱落。枪口保留原生顶部发射孔，前方 36 帧转管不覆盖。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "hiddenBolt": true,
       "noDrop": true,
       "nativeFire": true,
@@ -19701,7 +20208,14 @@
       "heavy": true,
       "reciprocates": false,
       "liveTexture": true,
-      "axis": -90
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 55.5,
+      "feedPx": [
+        208.5,
+        265.8
+      ]
     },
     "枪-长枪-M134暴力版": {
       "group": "J",
@@ -19825,7 +20339,7 @@
         1060,
         172
       ],
-      "note": "加长金管版使用与基础型相同的下部 XFL 基座几何，保持原生 36 帧转管、顶部发射孔和紫色激光，供弹筒不脱落。",
+      "note": "加长金管版使用与基础型相同的下部 XFL 基座几何，保持原生 36 帧转管、顶部发射孔和紫色激光，供弹筒不脱落。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "hiddenBolt": true,
       "noDrop": true,
       "nativeFire": true,
@@ -19833,7 +20347,14 @@
       "heavy": true,
       "reciprocates": false,
       "liveTexture": true,
-      "axis": -90
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 55.5,
+      "feedPx": [
+        208.5,
+        265.8
+      ]
     },
     "枪-长枪-M14墨冰": {
       "group": "D",
@@ -19895,7 +20416,7 @@
           91
         ]
       },
-      "mechanism": "box",
+      "mechanism": "rock",
       "lipPx": [
         343,
         115
@@ -19986,7 +20507,7 @@
           91
         ]
       },
-      "mechanism": "box",
+      "mechanism": "rock",
       "lipPx": [
         343,
         115
@@ -20347,7 +20868,11 @@
       ],
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "coverAngle": 33,
+      "supplyKind": "pod",
+      "noRound": true,
+      "supplyTravel": 129.9
     },
     "枪-长枪-M202火箭发射器": {
       "group": "I",
@@ -20425,7 +20950,11 @@
       "noDrop": true,
       "note": "银色后露双管匣与连接梁同退，后外壳方形卡锁滑动。四筒出口取上下两排中心，前支架不动。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "supplyKind": "pod",
+      "noRound": true,
+      "supplyTravel": 66.9
     },
     "枪-长枪-M24SWS": {
       "group": "F",
@@ -20494,7 +21023,11 @@
       "note": "按向下弯曲拉柄和球头整件后抽，瞄准镜、底部嵌平弹仓固定；从瞄镜与机匣间开口压弹。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "rifle",
+      "supplyScale": 1.14
     },
     "枪-长枪-M3 Rocket Launcher": {
       "group": "I",
@@ -20574,8 +21107,8 @@
         72.2
       ],
       "feedPx": [
-        130,
-        63.4
+        136.5,
+        63
       ],
       "tipPx": [
         932.5,
@@ -20590,7 +21123,12 @@
         19.8
       ],
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "coverAngle": 98,
+      "supplyKind": "rocket",
+      "supplyTravel": 90,
+      "supplyScale": 1.24
     },
     "枪-长枪-M4A1墨冰": {
       "group": "D",
@@ -20683,7 +21221,8 @@
       "heavy": false,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "externalBolt": true
     },
     "枪-长枪-M4A1战术版": {
       "group": "E",
@@ -21362,7 +21901,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "grenade",
+      "supplyScale": 1.09
     },
     "枪-长枪-M82A1加强版": {
       "group": "A",
@@ -22159,7 +22700,9 @@
       "note": "大环杠杆绕前端铆钉向下张开，扳机留在枪身，弹药走侧面椭圆装填门。以 Y 向下坐标计，张开取负角。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "rifle",
+      "supplyScale": 1
     },
     "枪-长枪-Milkor MGL榴弹发射器": {
       "group": "G",
@@ -22224,7 +22767,9 @@
       "note": "六膛转轮独立于上桥、铰接后墙与下方防撞框，固定立式前握把和象限瞄准具。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "grenade",
+      "supplyScale": 1
     },
     "枪-长枪-NA45": {
       "group": "C",
@@ -22503,9 +23048,13 @@
       "travel": 12,
       "axis": 0,
       "noDrop": true,
-      "note": "一次性筒，以后端滑片闭锁和侧阀抽动表示整筒准备；不掀固定防撞圈，不把下方铁钩当弹仓，不生成掉匣。",
+      "note": "一次性筒，以后端滑片闭锁和侧阀抽动表示整筒准备；不掀固定防撞圈，不把下方铁钩当弹仓，不生成掉匣。 只做原筒保险解锁与拇指按压，取消独立弹体。",
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "noRound": true,
+      "holdFeed": true,
+      "supplyKind": "latch"
     },
     "枪-长枪-OPDW17EXL": {
       "group": "C",
@@ -22701,7 +23250,20 @@
         "yMax": 36.85
       },
       "withdrawStart": 0.72,
-      "heavy": false
+      "heavy": false,
+      "holdFeed": true,
+      "supplyKind": "latch",
+      "recessPx": [
+        401,
+        30,
+        421,
+        30,
+        421,
+        38.5,
+        401,
+        38.5
+      ],
+      "recessFor": "port"
     },
     "枪-长枪-PKM机枪": {
       "group": "J",
@@ -23567,7 +24129,11 @@
       "noDrop": true,
       "note": "绿弹头由原生 RPG视觉更新 显隐，保留前端弹头和原生引用。只抽动扳机上方长方滑阀，沿前口反向装入。",
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "supplyKind": "heat",
+      "supplyTravel": 69,
+      "supplyScale": 1.0
     },
     "枪-长枪-RPG28": {
       "group": "N",
@@ -23656,7 +24222,20 @@
         "yMax": 25.7
       },
       "withdrawStart": 0.72,
-      "heavy": false
+      "heavy": false,
+      "holdFeed": true,
+      "supplyKind": "latch",
+      "recessPx": [
+        623,
+        31,
+        638.5,
+        31,
+        638.5,
+        58,
+        623,
+        58
+      ],
+      "recessFor": "port"
     },
     "枪-长枪-RPG7V2": {
       "group": "I",
@@ -23714,7 +24293,11 @@
       "noDrop": true,
       "note": "前装式，保持弹头与弹药状态绑定，移动银色机匣下缘黑色滑片，不移翻起的准星。",
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "supplyKind": "heat",
+      "supplyTravel": 65,
+      "supplyScale": 0.98
     },
     "枪-长枪-RShG4": {
       "group": "N",
@@ -23790,7 +24373,7 @@
       "mechanism": "pod",
       "idleNode": "skin",
       "idleFrame": 1,
-      "note": "持枪第 1 帧短推瞄具后方放气帽，末段拨回红色保险。手势收在后部抱箍，固定俄文标牌和枪管，前盖与文字镜像仍由 RShG4视觉更新 控制。",
+      "note": "持枪第 1 帧短推瞄具后方放气帽，末段拨回红色保险。手势收在后部抱箍，固定俄文标牌和枪管，前盖与文字镜像仍由 RShG4视觉更新 控制。 前手按持枪时展开支架或下握把定位，随双手姿态解算。",
       "axis": 0,
       "nativeFire": true,
       "noDrop": true,
@@ -23810,7 +24393,13 @@
         0.48,
         38
       ],
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "latch",
+      "supportRole": "foregrip",
+      "supportPx": [
+        1183.6,
+        334.2
+      ]
     },
     "枪-长枪-RShG4Я": {
       "group": "N",
@@ -23886,7 +24475,7 @@
       "idleFrame": 26,
       "idleOffsetX": -152.55,
       "idleOffsetY": -0.1,
-      "note": "仅空仓停留的第 26 帧推后部放气帽并拨保险。首帧机身到 26 帧位移为 (-152.55,-0.10)，枪口独立移动。19 帧有弹待机、20–25 帧发射及 27–35 帧原生续弹一律不接管。保留三组弹头、激光、文字、展开支架和战技。",
+      "note": "仅空仓停留的第 26 帧推后部放气帽并拨保险。首帧机身到 26 帧位移为 (-152.55,-0.10)，枪口独立移动。19 帧有弹待机、20–25 帧发射及 27–35 帧原生续弹一律不接管。保留三组弹头、激光、文字、展开支架和战技。 前手按持枪时展开支架或下握把定位，随双手姿态解算。",
       "axis": 0,
       "nativeBore": true,
       "nativeFire": true,
@@ -23911,7 +24500,26 @@
         0.33,
         0
       ],
-      "heavy": false
+      "heavy": false,
+      "tipReference": "original",
+      "supportPx": [
+        1517.4,
+        341.0
+      ],
+      "supportRole": "foregrip",
+      "supplyKind": "latch",
+      "supportSource": {
+        "characterId": 526,
+        "heldPx": [
+          1212.3,
+          340.8
+        ],
+        "frameSha256": {
+          "19": "852783c0eefcb8febc7392b036576b918a486ff52c50a015d3697c381a965cb6",
+          "26": "6e777c8991e9272700d8e30ed2e85998cfde01e27d55e59e8e912f8cf084a1ca",
+          "27": "cf2819224d1f98741596973f791e081990ff6947541715150a4c9003c111743b"
+        }
+      }
     },
     "枪-长枪-SHRAPNEL": {
       "group": "F",
@@ -23974,7 +24582,9 @@
       "note": "自动管仓侧柄连动，枪口取上方绿色激光下的破门制退器。保持绿色激光、瞄具及枪托备用弹独立。",
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-SPAS12": {
       "group": "F",
@@ -24041,7 +24651,9 @@
       "note": "长枪 SPAS12 按当前半自动模式处理，折叠钩、肋状护木及储弹管固定，与短枪双款区别。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-SPAS12战术版": {
       "group": "F",
@@ -24108,7 +24720,9 @@
       "note": "只切侧窗，枪托弹挂、下方激光组件与矩形消声器留在原画，枪口取上管末端。",
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-SVD墨冰": {
       "group": "D",
@@ -24398,7 +25012,8 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true
     },
     "枪-长枪-Scout10": {
       "group": "C",
@@ -24507,7 +25122,8 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true
     },
     "枪-长枪-Six12-Matryoshka": {
       "group": "N",
@@ -24618,7 +25234,9 @@
         "y": -42.05
       },
       "note": "仅专用双鼓路径。后鼓与下挂鼓需独立枢轴，沿原 tube 换弹阶段依次下移，保留护壳。不得合并旋转，不改两原生枪口与别名，不推算新弹量。",
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "buck",
+      "supplyScale": 1.05
     },
     "枪-长枪-Sniper": {
       "group": "C",
@@ -24708,7 +25326,8 @@
       "liveTexture": false,
       "heavy": false,
       "reciprocates": false,
-      "delayEject": 5
+      "delayEject": 5,
+      "manualBolt": true
     },
     "枪-长枪-Sniper墨冰": {
       "group": "D",
@@ -24798,7 +25417,8 @@
       "liveTexture": false,
       "heavy": false,
       "reciprocates": false,
-      "delayEject": 5
+      "delayEject": 5,
+      "manualBolt": true
     },
     "枪-长枪-Sniper狱火": {
       "group": "D",
@@ -24888,7 +25508,8 @@
       "liveTexture": false,
       "heavy": false,
       "reciprocates": false,
-      "delayEject": 5
+      "delayEject": 5,
+      "manualBolt": true
     },
     "枪-长枪-T181": {
       "group": "A",
@@ -25225,7 +25846,9 @@
       "note": "只移黄铜枪机与圆柄，前方红色备用弹常驻，不能重复抛出。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-TTI Gen 12": {
       "group": "C",
@@ -25324,7 +25947,9 @@
       "note": "仅交可动美术几何。XML 仍按 tube 装填，逐发循环禁止重复掉匣；保留固定喇叭口、镜与多孔制退器。",
       "noDrop": false,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 0.89
     },
     "枪-长枪-TTI MPX": {
       "group": "A",
@@ -25605,7 +26230,9 @@
       "liveTexture": false,
       "heavy": false,
       "delayEject": 0,
-      "reciprocates": true
+      "reciprocates": true,
+      "supplyKind": "clip",
+      "supplyScale": 1
     },
     "枪-长枪-ValmetM78": {
       "group": "A",
@@ -25943,7 +26570,9 @@
       "note": "上沿导轨和固定护木不动，沿右侧机匣开孔带动银色枪机和拉柄。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-XM1014墨冰": {
       "group": "D",
@@ -26002,7 +26631,9 @@
       "note": "对照 枪-长枪-XM1014，配准位移 0/0，轮廓重叠率 0.935。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-XM1014战术版": {
       "group": "E",
@@ -26071,7 +26702,9 @@
       "noDrop": true,
       "liveTexture": true,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-XM1014狱火": {
       "group": "D",
@@ -26130,7 +26763,9 @@
       "note": "对照 枪-长枪-XM1014，配准位移 0/0，轮廓重叠率 0.933。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-XM214-CageFrame": {
       "group": "J",
@@ -26222,7 +26857,7 @@
         756,
         104
       ],
-      "note": "供弹座位于原生静态底层，保留红色导线、后笼架和环1/环2。六帧转管及九帧双环均不切，供弹座短行程解锁不脱落。",
+      "note": "供弹座位于原生静态底层，保留红色导线、后笼架和环1/环2。六帧转管及九帧双环均不切，供弹座短行程解锁不脱落。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "hiddenBolt": true,
       "nativeFire": true,
       "nativeBore": true,
@@ -26230,7 +26865,14 @@
       "heavy": true,
       "reciprocates": false,
       "liveTexture": true,
-      "axis": -90
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 50.5,
+      "feedPx": [
+        193.5,
+        216.2
+      ]
     },
     "枪-长枪-XM25": {
       "group": "E",
@@ -26324,7 +26966,9 @@
       ],
       "note": "枪托前蓝色电池匣按外观后置抽取。原配置为 tube，保留其时序和数量。拉柄裁蓝色滑块，上部整段激光保持原生。",
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "grenade",
+      "supplyScale": 0.79
     },
     "枪-长枪-XM556": {
       "group": "J",
@@ -26388,14 +27032,22 @@
         507,
         121
       ],
-      "note": "独立前管动画四帧，供弹筒避开前上方锁扣，后缘小矩形随筒。",
+      "note": "独立前管动画四帧，供弹筒避开前上方锁扣，后缘小矩形随筒。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "hiddenBolt": true,
       "nativeFire": true,
       "nativeBore": true,
       "reciprocates": false,
       "liveTexture": true,
       "heavy": true,
-      "noDrop": true
+      "noDrop": true,
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 40.0,
+      "feedPx": [
+        242.0,
+        179.5
+      ]
     },
     "枪-长枪-XM556-Microgun": {
       "group": "N",
@@ -26467,7 +27119,7 @@
         521,
         107
       ],
-      "note": "两导入库实际链接均存在。坐标、注册、供弹筒范围内的像素完全一致。保留四帧转管、前罩和原枪口。",
+      "note": "两导入库实际链接均存在。坐标、注册、供弹筒范围内的像素完全一致。保留四帧转管、前罩和原枪口。 装填时单独解锁下方实弹供弹盒，托底取放，扣紧链节。",
       "hiddenBolt": true,
       "nativeFire": true,
       "nativeBore": true,
@@ -26476,11 +27128,14 @@
       "reciprocates": false,
       "heavy": true,
       "feedPx": [
-        235,
-        169
+        236.0,
+        190.5
       ],
       "identicalCutSources": true,
-      "axis": -90
+      "axis": -90,
+      "supplyKind": "rotary",
+      "noRound": true,
+      "supplyTravel": 50.0
     },
     "枪-长枪-XM7 NGSW R": {
       "group": "A",
@@ -26742,7 +27397,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-m14": {
       "group": "A",
@@ -26929,7 +27586,9 @@
         "xMax": 693.35,
         "yMin": -165.35,
         "yMax": 94.85
-      }
+      },
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-‌Noveske N4 突击步枪": {
       "group": "E",
@@ -27327,7 +27986,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "grenade",
+      "supplyScale": 1.12
     },
     "枪-长枪-二西莫夫AK47": {
       "group": "A",
@@ -27573,6 +28234,16 @@
           209,
           305,
           188
+        ],
+        "port": [
+          351,
+          62,
+          377.7,
+          62,
+          377.7,
+          75.4,
+          351,
+          75.4
         ]
       },
       "lipPx": [
@@ -27599,9 +28270,16 @@
       "travel": 0,
       "axis": -130,
       "noDrop": true,
-      "note": "下部斜装电池沿前下方抽离，后侧橙色固定座及前端副武器整流罩留在机身。枪口取内管。",
+      "note": "下部斜装电池沿前下方抽离，后侧橙色固定座及前端副武器整流罩留在机身。枪口取内管。 后段金色小锁片短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 75.7,
+      "ventStroke": [
+        -4,
+        0
+      ]
     },
     "枪-长枪-光子破坏炮": {
       "group": "H",
@@ -27663,6 +28341,20 @@
           130,
           434,
           129
+        ],
+        "port": [
+          730,
+          80.5,
+          995,
+          80.5,
+          1002,
+          87,
+          1002,
+          99,
+          996,
+          103.5,
+          730,
+          103.5
         ]
       },
       "lipPx": [
@@ -27689,9 +28381,16 @@
       "travel": 0,
       "axis": 90,
       "noDrop": true,
-      "note": "上置白红电源单元从金色触点座上抽离，右侧卡销与圆形握架保持原位。",
+      "note": "上置白红电源单元从金色触点座上抽离，右侧卡销与圆形握架保持原位。 炮管侧面金色长条滑柱短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 41.0,
+      "ventStroke": [
+        -5,
+        0
+      ]
     },
     "枪-长枪-勃朗宁725双管霰弹枪": {
       "group": "G",
@@ -27777,7 +28476,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "breakPair",
+      "supplyScale": 1
     },
     "枪-长枪-单管步枪": {
       "group": "G",
@@ -27878,7 +28579,9 @@
       "note": "以机匣前部铰钉为轴，细管携准星、表尺和木护手折开，后部外击锤独立，保留开启拨杆。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "rifle",
+      "supplyScale": 1
     },
     "枪-长枪-单管霰弹枪": {
       "group": "G",
@@ -27981,7 +28684,9 @@
       "noDrop": true,
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-双管白火铳": {
       "group": "K",
@@ -28093,8 +28798,8 @@
         67.4
       ],
       "handlePx": [
-        307.2,
-        24
+        368.8,
+        52.3
       ],
       "feedPx": [
         353.1,
@@ -28107,10 +28812,12 @@
       "travel": 26,
       "axis": 0,
       "noDrop": true,
-      "note": "双管黄铜燧发机构，鸡头绕后方圆轴击下，火镰、药池联动；枪管与扳机不折开。",
+      "note": "双管黄铜燧发机构，鸡头绕后方圆轴击下，火镰、药池联动；枪管与扳机不折开。 火镰独立绕药池前缘旋转。",
       "flint": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "externalBolt": true,
+      "supplyKind": "flint"
     },
     "枪-长枪-双面雷神": {
       "group": "E",
@@ -28278,7 +28985,11 @@
       ],
       "liveTexture": false,
       "heavy": false,
-      "reloadOnly": true
+      "reloadOnly": true,
+      "coverAngle": 51,
+      "supplyKind": "pod",
+      "noRound": true,
+      "supplyTravel": 51.8
     },
     "枪-长枪-吉他喷火器": {
       "group": "N",
@@ -28388,7 +29099,10 @@
         "x": 82.0,
         "y": 0.9
       },
-      "heavy": false
+      "heavy": false,
+      "tipReference": "original",
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-土豆炮": {
       "group": "K",
@@ -28481,7 +29195,8 @@
       ],
       "coverAngle": -16,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "potato"
     },
     "枪-长枪-墨冰88式狙击枪": {
       "group": "D",
@@ -28682,8 +29397,8 @@
         66.4
       ],
       "handlePx": [
-        306.2,
-        23
+        367.8,
+        51.3
       ],
       "feedPx": [
         352.1,
@@ -28696,10 +29411,12 @@
       "travel": 26,
       "axis": 0,
       "noDrop": true,
-      "note": "对照 枪-长枪-白火铳，配准位移 -1/-1，轮廓重叠率 0.963。",
+      "note": "对照 枪-长枪-白火铳，配准位移 -1/-1，轮廓重叠率 0.963。 火镰独立绕药池前缘旋转。",
       "flint": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "externalBolt": true,
+      "supplyKind": "flint"
     },
     "枪-长枪-夜莺": {
       "group": "H",
@@ -28735,6 +29452,20 @@
           87,
           340,
           81
+        ],
+        "port": [
+          445,
+          13.5,
+          481,
+          13.5,
+          485.3,
+          19,
+          481,
+          24.5,
+          445,
+          24.5,
+          440,
+          19
         ]
       },
       "lipPx": [
@@ -28761,9 +29492,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "扳机前黑色镀边电池沿下缘直抽，枪口取上方长管，保留下方紫色刺刃。",
+      "note": "扳机前黑色镀边电池沿下缘直抽，枪口取上方长管，保留下方紫色刺刃。 上脊紫色放电窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 38.0,
+      "ventStroke": [
+        4,
+        0
+      ]
     },
     "枪-长枪-天使铳": {
       "group": "K",
@@ -28833,10 +29571,12 @@
       "travel": 11,
       "axis": 0,
       "noDrop": true,
-      "note": "双充能槽分层错动，向两槽间送入能量件。枪口仍有歧义，上方筒口仅作视觉参考，保留原生发射位置，待主观确认。",
+      "note": "双槽错动装入黑银金属开窗弹，图标 68fa0c43_1.webp。上筒只作首帧参考，原生枪口位于前框上沿。",
       "nativeBore": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "core",
+      "supplyScale": 0.78
     },
     "枪-长枪-巨兽": {
       "group": "C",
@@ -29115,7 +29855,9 @@
         "x": 314.3,
         "y": -31.8
       },
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-战术-QBZ-191": {
       "group": "A",
@@ -29670,7 +30412,7 @@
       "travel": 15,
       "axis": 0,
       "noDrop": true,
-      "note": "后封口红盖与上方红色滑台联动。主口取迷彩筒前环，禁止移动绿光发射器、光束、肩托与电源仓。",
+      "note": "后封口红盖与上方红色滑台联动。主口取迷彩筒前环，禁止移动绿光发射器、光束、肩托与电源仓。 只做原筒保险解锁与拇指按压，取消独立弹体。",
       "coverPx": [
         21,
         99
@@ -29681,7 +30423,23 @@
         -52
       ],
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "coverAngle": 82,
+      "noRound": true,
+      "holdFeed": true,
+      "supplyKind": "latch",
+      "recessPx": [
+        697.1,
+        98,
+        926.9,
+        98,
+        926.9,
+        126.7,
+        697.1,
+        126.7
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-战术版喷火器": {
       "group": "H",
@@ -29737,9 +30495,10 @@
       "travel": 5,
       "axis": -90,
       "noDrop": true,
-      "note": "燃料内置，扳机前银色斜纹阀门短行程启闭，保留护木、瞄具和红色点火带。",
+      "note": "扳机前斜纹阀门让位，燃料罐接头从下方对接。保留护木、瞄具和点火带。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "valve"
     },
     "枪-长枪-杠杆式霰弹枪": {
       "group": "F",
@@ -29830,7 +30589,9 @@
       "note": "独立狭环杠杆向下扳动，分界在扳机护圈后部；底装霰弹，上窗连动。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-极品巨兽": {
       "group": "C",
@@ -29980,7 +30741,9 @@
       "note": "蛇首图案遮住后段，仅取上机匣紫色窗内暗滑片，绿色骷髅、蛇牙和枪管火纹保持固定。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-毛瑟98k": {
       "group": "F",
@@ -30041,7 +30804,24 @@
       "note": "拉机柄是镜后短直锁块，镜座横梁不可拆。顶部窗口被镜座遮住，建议侧上方逐发压入，避免整排子弹穿镜。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "manualBolt": true,
+      "delayEject": 5,
+      "supplyKind": "rifle",
+      "supplyScale": 1.1,
+      "recessPx": [
+        356.8,
+        56,
+        400.8,
+        56,
+        404.2,
+        57.9,
+        403.8,
+        69.2,
+        357.1,
+        69.2
+      ],
+      "recessFor": "bolt"
     },
     "枪-长枪-汤姆逊冲锋枪": {
       "group": "C",
@@ -30258,7 +31038,9 @@
       "liveTexture": true,
       "idleNode": "skin",
       "idleFrame": 1,
-      "supply": "chaos"
+      "supply": "chaos",
+      "supplyKind": "chaos",
+      "noRound": true
     },
     "枪-长枪-炎魔枪A100": {
       "group": "H",
@@ -30316,7 +31098,9 @@
       "noDrop": true,
       "note": "龙甲下内置储能舱只滑动紫色闭锁箍。保留火焰，枪口取牙后银色管端。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-炎魔枪B100": {
       "group": "H",
@@ -30374,7 +31158,9 @@
       "noDrop": true,
       "note": "B 型保留原火焰和甲片，充能动作限制在紫色闭锁箍，枪口取牙后管端。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-烈焰枪A100": {
       "group": "H",
@@ -30432,7 +31218,9 @@
       "noDrop": true,
       "note": "内置储能舱的紫色闭锁箍向后短移，保留上下甲片，枪口取牙后管端。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-烈焰枪B100": {
       "group": "H",
@@ -30490,7 +31278,9 @@
       "noDrop": true,
       "note": "B 型沿紫色舱箍短移充能，不拆龙甲和下颌，枪口取牙后管端。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-牛仔的温切斯特": {
       "group": "F",
@@ -30585,7 +31375,9 @@
       "note": "保留扳机与击锤，银色环、连接臂绕前铰点下摆。黄铜机匣右侧装弹口压入，顶抛。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-狱火88式狙击枪": {
       "group": "D",
@@ -30786,8 +31578,8 @@
         66.4
       ],
       "handlePx": [
-        306.2,
-        23
+        367.8,
+        51.3
       ],
       "feedPx": [
         352.1,
@@ -30800,10 +31592,12 @@
       "travel": 26,
       "axis": 0,
       "noDrop": true,
-      "note": "对照 枪-长枪-白火铳，配准位移 -1/-1，轮廓重叠率 0.966。",
+      "note": "对照 枪-长枪-白火铳，配准位移 -1/-1，轮廓重叠率 0.966。 火镰独立绕药池前缘旋转。",
       "flint": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "externalBolt": true,
+      "supplyKind": "flint"
     },
     "枪-长枪-王国毁灭者": {
       "group": "N",
@@ -30898,7 +31692,9 @@
         "xMax": 190.95,
         "yMax": 65.0
       },
-      "heavy": false
+      "heavy": false,
+      "holdFeed": true,
+      "supplyKind": "latch"
     },
     "枪-长枪-白火铳": {
       "group": "K",
@@ -31010,8 +31806,8 @@
         67.4
       ],
       "handlePx": [
-        307.2,
-        24
+        368.8,
+        52.3
       ],
       "feedPx": [
         353.1,
@@ -31024,10 +31820,12 @@
       "travel": 26,
       "axis": 0,
       "noDrop": true,
-      "note": "单管银色燧发机构，鸡头绕后方圆轴击下，火镰、药池联动；枪管与扳机不折开。",
+      "note": "单管银色燧发机构，鸡头绕后方圆轴击下，火镰、药池联动；枪管与扳机不折开。 火镰独立绕药池前缘旋转。",
       "flint": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "externalBolt": true,
+      "supplyKind": "flint"
     },
     "枪-长枪-穿刺QBZ95": {
       "group": "C",
@@ -31182,6 +31980,18 @@
           172,
           486,
           172
+        ],
+        "port": [
+          620,
+          89,
+          674,
+          89,
+          677,
+          92,
+          677,
+          100.5,
+          620,
+          100.5
         ]
       },
       "lipPx": [
@@ -31208,9 +32018,16 @@
       "travel": 0,
       "axis": 180,
       "noDrop": true,
-      "note": "横向紫色能量筒从黑色颈圈向前抽出，前握槽与后方能量触点原位。",
+      "note": "横向紫色能量筒从黑色颈圈向前抽出，前握槽与后方能量触点原位。 上方双节紫色能量窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 45.5,
+      "ventStroke": [
+        -3,
+        0
+      ]
     },
     "枪-长枪-能量狙击枪": {
       "group": "S",
@@ -31299,7 +32116,25 @@
       "atlasPng": "launcher/web/assets/dressup/skins/7cab9d90_1.png",
       "sourceOverride": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "socketPx": {
+        "underbarrelRail": [
+          676,
+          131
+        ],
+        "charm": [
+          225,
+          107
+        ]
+      },
+      "railPx": {
+        "underbarrelRail": [
+          604,
+          767
+        ]
+      },
+      "supplyKind": "panel",
+      "noRound": true
     },
     "枪-长枪-芬兰之星": {
       "group": "C",
@@ -31407,7 +32242,8 @@
       "delayEject": 5,
       "sampleMods": [
         "加长弹匣"
-      ]
+      ],
+      "manualBolt": true
     },
     "枪-长枪-诛神枪": {
       "group": "H",
@@ -31477,6 +32313,18 @@
           246,
           310,
           239
+        ],
+        "port": [
+          625,
+          126,
+          665,
+          126,
+          670,
+          130,
+          670,
+          139,
+          625,
+          139
         ]
       },
       "lipPx": [
@@ -31503,9 +32351,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "仅旋转组件最下层电源舱从折边接口处下卸，保留上两舱、上端支柱和刺刃。",
+      "note": "仅旋转组件最下层电源舱从折边接口处下卸，保留上两舱、上端支柱和刺刃。 前管六角机匣内滑芯短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 50.5,
+      "ventStroke": [
+        -4.5,
+        0
+      ]
     },
     "枪-长枪-诺亚卫士科技步枪": {
       "group": "E",
@@ -31563,12 +32418,15 @@
       ],
       "note": "白红电池匣以 45 度斜向后下抽取，厚黑安装座不动。无枪栓与抛壳，避开下挂能量刃，取两叉之间。",
       "hiddenBolt": true,
-      "axis": -135,
+      "axis": -45,
       "reciprocates": false,
       "liveTexture": false,
       "heavy": false,
       "reloadOnly": true,
-      "noDrop": true
+      "noDrop": true,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 61.8
     },
     "枪-长枪-诺亚方舟护士狙击步枪": {
       "group": "E",
@@ -31714,17 +32572,17 @@
         93
       ],
       "feedPx": [
-        303,
-        167.2
+        332,
+        197
       ],
       "tipPx": [
         924.6,
         170.3
       ],
       "travel": 18,
-      "axis": 0,
+      "axis": -90,
       "noDrop": true,
-      "note": "中央回转舱上下拆分，后退再送回时在移动件背面补斜撑遮住的筒体。固定斜撑、提手球头与枪管不动，锁片与上方竖柄联动。",
+      "note": "中央转舱避开固定斜撑，从机身下方退出并扣回。锁片与上方竖柄联动。",
       "bridgePx": [
         [
           268,
@@ -31738,7 +32596,11 @@
         ]
       ],
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "reloadOnly": true,
+      "supplyKind": "carousel",
+      "noRound": true,
+      "supplyTravel": 95.8
     },
     "枪-长枪-远古诛神枪": {
       "group": "H",
@@ -31808,6 +32670,18 @@
           246,
           310,
           239
+        ],
+        "port": [
+          625,
+          126.5,
+          665,
+          126.5,
+          670,
+          130.5,
+          670,
+          139.5,
+          625,
+          139.5
         ]
       },
       "lipPx": [
@@ -31834,9 +32708,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "金色三联组件取下舱与金色锁壳，保持上两舱、上端支柱和刺刃。",
+      "note": "金色三联组件取下舱与金色锁壳，保持上两舱、上端支柱和刺刃。 前管六角机匣内滑芯短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 50.5,
+      "ventStroke": [
+        -4.5,
+        0
+      ]
     },
     "枪-长枪-逻辑工作室一型": {
       "group": "K",
@@ -31900,7 +32781,9 @@
       "noDrop": true,
       "note": "亮银箭形机件沿机匣上缘后抽，保留后部装饰、下方闭锁仓和开槽罩，枪口取斜面中心。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-量子能量枪": {
       "group": "H",
@@ -31938,6 +32821,16 @@
           148,
           298,
           154
+        ],
+        "port": [
+          418.5,
+          71,
+          468,
+          71,
+          468,
+          92.5,
+          418.5,
+          92.5
         ]
       },
       "lipPx": [
@@ -31964,9 +32857,16 @@
       "travel": 0,
       "axis": -90,
       "noDrop": true,
-      "note": "扳机前白黑电池沿竖直接缝拆卸，保留前托通风条和顶部青色罩。",
+      "note": "扳机前白黑电池沿竖直接缝拆卸，保留前托通风条和顶部青色罩。 护木上方蓝色储能窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 48.5,
+      "ventStroke": [
+        -4,
+        0
+      ]
     },
     "枪-长枪-铁枪": {
       "group": "N",
@@ -32050,7 +32950,9 @@
         "x": 281.5,
         "y": -61.3
       },
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "latch",
+      "noRound": true
     },
     "枪-长枪-雷明登870": {
       "group": "F",
@@ -32139,7 +33041,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-雷明登870急速型": {
       "group": "F",
@@ -32232,7 +33136,9 @@
       ],
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 0.86
     },
     "枪-长枪-雷明登870警用型": {
       "group": "F",
@@ -32325,7 +33231,9 @@
       ],
       "noDrop": true,
       "liveTexture": true,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     },
     "枪-长枪-非规格步枪": {
       "group": "H",
@@ -32423,7 +33331,10 @@
       "noDrop": true,
       "note": "上置弯曲电池斜向前上抽出，复位时带动侧槽方形拉柄，保留下挂发射器和连杆。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 80.4
     },
     "枪-长枪-高斯枪": {
       "group": "H",
@@ -32465,6 +33376,18 @@
           200,
           77,
           214
+        ],
+        "port": [
+          317.4,
+          98,
+          348,
+          98,
+          348,
+          116,
+          320.3,
+          116,
+          317.4,
+          106
         ]
       },
       "lipPx": [
@@ -32491,9 +33414,16 @@
       "travel": 0,
       "axis": -97,
       "noDrop": true,
-      "note": "握把后下置电池绕开上端卡扣，沿机匣斜缝向右下抽出。",
+      "note": "握把后下置电池绕开上端卡扣，沿机匣斜缝向右下抽出。 机匣中部双蓝色电容窗短行程反馈，电芯与燃料罐在开火时保持锁定。",
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "box",
+      "noRound": true,
+      "supplyTravel": 46.1,
+      "ventStroke": [
+        4,
+        0
+      ]
     },
     "枪-长枪-黄金QBZ": {
       "group": "E",
@@ -32641,7 +33571,9 @@
       "note": "沿银色枪机窗取件，避让左侧龙头装饰及上轨，枪口与下方管仓末端分开。",
       "noDrop": true,
       "liveTexture": false,
-      "heavy": false
+      "heavy": false,
+      "supplyKind": "shell",
+      "supplyScale": 1
     }
   }
 }

@@ -73,8 +73,9 @@ class Clip {
 
 const records = Object.fromEntries(atlas.visualMods.map(m => [m.name, {tagValue: m.tag}]));
 const registry = {getModDict: () => records, activeMods: (_, mods) => mods};
-const mods = new Function('BaseItem', 'ModRegistry', source('GunAtlasMods') + '\nreturn {sync, release};')(
-    {readInstalledMods: Object.values}, registry);
+const sockets = new Function(source('GunModSockets') + '\nreturn {resolve,pivot};')();
+const mods = new Function('BaseItem', 'ModRegistry','GunModSockets',source('GunAtlasMods') + '\nreturn {sync, release, follow};')(
+    {readInstalledMods: Object.values}, registry, sockets);
 const waveNames = ['GunAtlasWaveA', 'GunAtlasWaveB', 'GunAtlasWaveC', 'GunAtlasWaveD'];
 const waveClasses = waveNames.map((name, i) => {
     assert.equal(batch.waves[i].length, 8);
@@ -154,6 +155,27 @@ function flushPump() {
     fn(...args);
 }
 
+// A placement may arrive before the final registry entry. Do not redraw
+// known geometry every frame while a missing mod is still unresolved.
+{
+    const known=records['透镜'];
+    delete records['透镜'];
+    try {
+        const f=setup('M4A1','长枪',['透镜','加长弹匣']);
+        const base=f.parts.modLayer;
+        assert(base && !base.sight && f.parts.modExtra);
+        const count=vertices;
+        f.sync();
+        assert.equal(f.parts.modLayer,base);
+        assert.equal(vertices,count,'unknown mod cannot schedule a full rebuild');
+        records['透镜']=known;
+        f.sync();
+        assert(f.parts.modLayer.sight && !base._parent && !f.parts.unresolvedMods);
+        const loaded=f.parts.modLayer;
+        f.sync();
+        assert.equal(f.parts.modLayer,loaded);
+    } finally { records['透镜']=known; }
+}
 // Test placement ownership, changes made to the same array, and stale tasks.
 {
     const f = setup('M4A1', '长枪', ['战术手电', '加长弹匣', '透镜']);

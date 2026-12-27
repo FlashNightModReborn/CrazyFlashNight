@@ -425,6 +425,12 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             try { ShootCore.finishCadence(core, cadence, false); }
             catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
             throw error;
+        } finally {
+            // The ballistic pose is a synchronous sample. A rejected pointer,
+            // empty transaction or delegated shot may have no pose receipt.
+            if (preparedPoseToken!=null && !preparedPoseToken.retired && core.man===man
+                    && man.__gunPoseToken===preparedPoseToken && typeof man.restoreGunPresentation=="function")
+                man.restoreGunPresentation();
         }
     }
 
@@ -557,6 +563,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             try { ShootCore.finishCadence(core, cadence, false); }
             catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
             throw error;
+        } finally {
+            if (preparedPoseToken!=null && !preparedPoseToken.retired && core.man===man
+                    && man.__gunPoseToken===preparedPoseToken && typeof man.restoreGunPresentation=="function")
+                man.restoreGunPresentation();
         }
     }
 

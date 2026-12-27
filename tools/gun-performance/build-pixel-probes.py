@@ -50,7 +50,7 @@ def select_point(mask, image, origin, label):
     height, width = mask.shape
     ys, xs = np.ogrid[:height, :width]
     mask = mask & (image[:, :, 3] >= 190)
-    mask &= (xs - ox > -396) & (xs - ox < 696) & (ys - oy > -196) & (ys - oy < 204)
+    mask &= (xs - ox > -696) & (xs - ox < 808) & (ys - oy > -246) & (ys - oy < 240)
     if height > 352:
         mask[:-352] &= image[352:, :, 3] < 8
     # Erode a tightly cropped support. Keep at least the 3x3 probe patch.
@@ -87,13 +87,33 @@ def select_point(mask, image, origin, label):
 
 SERIES_LIBRARIES = ("公共素材位0", "偷吃屑鱼坟头贡品")
 SERIES_PACKAGES = PACKAGES + tuple(f"flashswf/arts/new/{name}.swf" for name in SERIES_LIBRARIES)
+# SWF paths and RSL linkage IDs differ for one of these packages.
+EXTENDED_LIBRARIES = {
+    "flashswf/arts/new/3102&Leave.swf": "3102&Leave",
+    "flashswf/arts/new/Au的素材.swf": "Au的素材",
+    "flashswf/arts/new/Codex专用素材.swf": "Codex专用素材",
+    "flashswf/arts/new/PTXOA馆长_JohnWick系列.swf": "PTXOA馆长_JohnWick系列",
+    "flashswf/arts/new/fs配置素材.swf": "fs配置素材",
+    "flashswf/arts/new/乔恩.swf": "乔恩",
+    "flashswf/arts/new/伊恩的素材.swf": "伊恩的素材",
+    "flashswf/arts/new/侨仔.swf": "侨仔",
+    "flashswf/arts/new/公共素材位1.swf": "公共素材位1",
+    "flashswf/arts/new/公共素材位2.swf": "公共素材位2",
+    "flashswf/arts/new/变体武器.swf": "变体武器",
+    "flashswf/arts/new/天网豪华单间.swf": "天网豪华单间",
+    "flashswf/arts/new/无名氏的宝库.swf": "无名氏的宝库",
+    "flashswf/arts/new/雾人装备调整.swf": "雾人调整装备",
+    "flashswf/arts/new/黑洞军工.swf": "黑洞军工",
+    "flashswf/arts/things切割.swf": "things切割"
+}
 SERIES_MECHANISMS = set("bolt box break canister cylinder drum energy gate grip internal lever pump rear rock top topbreak tube up".split())
 
 
-def series_jobs(root, read, inputs, atlas):
+def series_jobs(root, read, inputs, atlas, extended):
     """Static placements from five real RSLs. Record omissions, never skip a failed point."""
     rows = json.loads(read("tools/gun-performance/series.json"))["profiles"]
-    for path in SERIES_PACKAGES:
+    libraries = SERIES_PACKAGES + (tuple(EXTENDED_LIBRARIES) if extended else ())
+    for path in libraries:
         if path not in inputs:
             read(path)
     jobs, omitted, kinds = [], {}, set()
@@ -101,7 +121,7 @@ def series_jobs(root, read, inputs, atlas):
         skin = atlas[name]
         source = skin["provenance"]
         reason = None
-        if row["library"] not in SERIES_PACKAGES:
+        if row["library"] not in libraries:
             reason = "outside_selected_rsl"
         elif source["sourceConflict"]:
             reason = "ambiguous_linkage"
@@ -155,12 +175,25 @@ def series_jobs(root, read, inputs, atlas):
                      kind, row.get("hiddenLength", 0), bore])
     if not SERIES_MECHANISMS <= kinds or len(jobs) < 104:
         raise ValueError(f"Series coverage regressed: {len(jobs)} cases, missing {sorted(SERIES_MECHANISMS-kinds)}")
+    if extended:
+        # The seventh pilot is a separate RSL appearance, not a second
+        # probe of the base M4. Reference points are in its own skin space.
+        label = "枪-长枪-M4A1狱火"
+        source = atlas[label]["provenance"]
+        pilot = json.loads(read("tools/gun-performance/pilot-sources.json"))[label]
+        read(source["pngUri"])
+        if (inputs[source["pngUri"]] != pilot["sha256"] or
+                source["swfSha256"] != inputs[source["swf"]] or
+                pilot["registration"] != [252.2, 144.6, 2.0]):
+            raise ValueError("The additional pilot needs its own reference samples")
+        probes = [["mag", 56.9, 21.7], ["port", 54.4, -39.3], ["bolt", -17.6, -49.3]]
+        jobs.append([label, [21.4, -40.3], probes, 3, "长枪", "pilot", 0, None])
     stats = {"guns": len(jobs), "cuts": sum(len(job[2]) for job in jobs), "mechanisms": len(kinds),
              "hidden": sum(bool(job[6]) for job in jobs), "kinds": sorted(kinds), "omitted": omitted}
     return jobs, stats
 
 
-def build(root=ROOT, series=False):
+def build(root=ROOT, series=False, extended=False):
     inputs = {}
 
     def read(path):
@@ -214,15 +247,22 @@ def build(root=ROOT, series=False):
         raise ValueError("Expected one batch-probe injection point")
     payload = json.dumps([jobs, drops, counts["cuts"]], ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = template.replace(marker, "_root.__gunBatch32Fixture=" + payload + ";")
-    if series:
-        series_rows, stats = series_jobs(root, read, inputs, atlas)
+    if series or extended:
+        series_rows, stats = series_jobs(root, read, inputs, atlas, extended)
+        stats["packages"] = len(SERIES_PACKAGES) + (len(EXTENDED_LIBRARIES) if extended else 0)
         counts["series"] = stats
         # Keep literal sizes bounded in the AS2 frame script.
         cases = json.dumps([[], stats["guns"], stats["cuts"], stats["mechanisms"], stats["hidden"]])
         lines = ["_root.__gunSeriesFixture=" + cases + ";"]
-        for row in series_rows:
-            literal = json.dumps(row, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-            lines.append("_root.__gunSeriesFixture[0].push(" + literal + ");")
+        for index in range(0, len(series_rows), 32):
+            # Avoid large function bodies in the AVM1 test runner.
+            # CS6 can drop an anonymous expression used as a statement.
+            # Give each page an explicit receiver, then release it at once.
+            lines.append("_root.__appendGunProbes=function():Void {")
+            for row in series_rows[index:index + 32]:
+                literal = json.dumps(row, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                lines.append("_root.__gunSeriesFixture[0].push(" + literal + ");")
+            lines.append("};_root.__appendGunProbes();delete _root.__appendGunProbes;")
         marker = "// __GUN_SERIES_FIXTURE__"
         if template.count(marker) != 1:
             raise ValueError("Expected one series injection point")
@@ -233,4 +273,6 @@ def build(root=ROOT, series=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--series", action="store_true")
-    print(json.dumps(build(series=parser.parse_args().series)[2], ensure_ascii=False))
+    parser.add_argument("--extended", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(build(series=args.series, extended=args.extended)[2], ensure_ascii=False))

@@ -30,27 +30,218 @@ for(const [id,row] of Object.entries(variants)){
   assert(atlas[row.id].identity.items.includes(row.name)&&row.slot===guns[row.id].slot);
   all.push(id);guns[id]={...guns[row.id],...row,n:all.length};
 }
+// Fixed combinations verified in equipment order. Each slot is independent,
+// even for two copies of the same base item. No changes to game data.
+const inspection={
+  "M1": {
+    "ids": [
+      "枪-长枪-勃朗宁725双管霰弹枪",
+      "枪-手枪-Webley"
+    ],
+    "mods": [
+      [
+        "霰弹枪口收束器",
+        "加长弹匣"
+      ],
+      [
+        "KM型消声器",
+        "加长弹匣",
+        "透镜"
+      ]
+    ]
+  },
+  "M2": {
+    "ids": [
+      "枪-长枪-雷明登870急速型",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "战术鱼骨零件",
+        "战术手电",
+        "战术握把"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "镭射瞄准具",
+        "透镜"
+      ]
+    ]
+  },
+  "M3": {
+    "ids": [
+      "枪-长枪-M249",
+      "枪-手枪-Kel-Tec-P50"
+    ],
+    "mods": [
+      [
+        "突击型光学瞄具",
+        "加长弹匣"
+      ],
+      [
+        "透镜"
+      ]
+    ]
+  },
+  "M4": {
+    "ids": [
+      "枪-长枪-MG42",
+      "枪-手枪-OPDW17EXS"
+    ],
+    "mods": [
+      [
+        "透镜",
+        "加长弹匣"
+      ],
+      [
+        "透镜"
+      ]
+    ]
+  },
+  "M5": {
+    "ids": [
+      "枪-长枪-TYPE79",
+      "枪-手枪-Glock 18"
+    ],
+    "mods": [
+      [
+        "战术导轨",
+        "M203榴弹发射器",
+        "加长弹匣"
+      ],
+      [
+        "透镜",
+        "加长弹匣",
+        "KM型消声器"
+      ]
+    ]
+  },
+  "M6": {
+    "ids": [
+      "枪-长枪-UMP",
+      "枪-手枪-WaltherP99C"
+    ],
+    "mods": [
+      [
+        "战术导轨",
+        "M203榴弹发射器"
+      ],
+      [
+        "透镜",
+        "KM型消声器"
+      ]
+    ]
+  },
+  "M7": {
+    "ids": [
+      "枪-长枪-DBHshotgun",
+      "枪-手枪-双管猎枪"
+    ],
+    "mods": [
+      [
+        "战术导轨",
+        "战术手电",
+        "霰弹枪口收束器"
+      ],
+      [
+        "透镜",
+        "霰弹枪口收束器",
+        "加长弹匣"
+      ]
+    ]
+  },
+  "M8": {
+    "ids": [
+      "枪-长枪-PPSh41",
+      "枪-手枪-Mossberg500"
+    ],
+    "mods": [
+      [
+        "加长弹匣",
+        "骨芯颅印",
+        "脉冲式惯性阻尼器"
+      ],
+      [
+        "霰弹枪口收束器",
+        "加长弹匣"
+      ]
+    ]
+  },
+  "M9": {
+    "ids": [
+      "枪-长枪-MP40BLACK",
+      "枪-手枪-Glock 18"
+    ],
+    "mods": [
+      [
+        "战术导轨",
+        "M203榴弹发射器"
+      ],
+      [
+        "透镜",
+        "加长弹匣"
+      ],
+      [
+        "脉冲式惯性阻尼器",
+        "骨誓铭牌"
+      ]
+    ],
+    "off": "枪-手枪-Glock 18"
+  },
+  "M10": {
+    "ids": [
+      "枪-长枪-M4A1",
+      "枪-手枪-M1911"
+    ],
+    "mods": [
+      [
+        "KM型消声器",
+        "战术手电",
+        "加长弹匣"
+      ],
+      [
+        "手枪卡宾转换套件",
+        "战术手电",
+        "加长弹匣"
+      ],
+      [
+        "透镜",
+        "KM型消声器",
+        "加长弹匣"
+      ]
+    ],
+    "off": "枪-手枪-M1911"
+  }
+};
 function plan(spec){
-  const pick=id=>{
+  const custom=Object.hasOwn(inspection,spec.inspection) ? inspection[spec.inspection] : null;
+  if (spec.inspection!==undefined) {
+    assert(custom,'unknown kit');
+    assert.deepEqual(spec.ids,custom.ids);
+    assert(!spec.dual && custom.off===spec.off);
+  }
+  const pick=(id,slot)=>{
     assert(Object.hasOwn(guns,id),'unknown '+id);
-    return spec.bare ? {...guns[id],mods:[]} : guns[id];
+    return spec.bare ? {...guns[id],mods:[]} : custom ? {...guns[id],mods:custom.mods[slot]} : guns[id];
   };
   const rows=spec.ids.map(pick);
   assert(rows.length>0&&rows.length<=16);
   const long=rows.filter(r=>r.slot==='长枪'),side=rows.filter(r=>r.slot==='手枪');
   const queue=[...long.slice(1),...side.slice(1)];
-  const off=spec.off ? pick(spec.off) : spec.dual?side[0]:null;
+  const off=spec.off ? pick(spec.off,rows.length) : spec.dual?side[0]:null;
   if(spec.off)assert(off&&off.slot==='手枪'&&side.length);
   if(off)assert(side.length===1);
   const required=new Set([...rows,off].filter(Boolean).map(g=>g.ammo).filter(s=>s&&!['无','K点','金币'].includes(s)));
-  if(rows.some(g=>g.mods.includes('M203榴弹发射器')))required.add('榴弹弹药');
+  if([...rows,off].some(g=>g?.mods.includes('M203榴弹发射器')))required.add('榴弹弹药');
   assert(queue.length+required.size<=48);
   return {long,side,off,queue,required};
 }
 function fixture(d,spec){
   assert.equal(d[0][3],99);
   const rack=plan(spec),t=Date.now();
-  const item=g=>({name:g.name,value:{level:1,shot:0,reloadCount:0,mods:g.mods.slice(),...(g.tier?{tier:g.tier,certUnlocked:true,certKills:400}:{}),
+  if(spec.lastRound)assert(spec.bare&&!rack.off,'empty test uses a single unmodified slot');
+  const item=g=>({name:g.name,value:{level:1,shot:spec.lastRound&&spec.ids.some(id=>guns[id].n===g.n)?
+    Math.max(0,g.capacity-1):0,reloadCount:0,mods:g.mods.slice(),...(g.tier?{tier:g.tier,certUnlocked:true,certKills:400}:{}),
     ...(g.mods.includes('M203榴弹发射器')?{subweaponShot:0,subweaponReloadCount:0}:{})},lastUpdate:t});
   const eq=d.inventory.装备栏;
   for(const [slot,g] of [['长枪',rack.long[0]],['手枪',rack.side[0]],['手枪2',rack.off]]){
@@ -67,4 +258,4 @@ function fixture(d,spec){
   Object.assign(d.others.设置,{是否视觉元素:true,暂停昼夜系统:true,basicZoomScale:1});
   return d;
 }
-module.exports={all,guns,plan,fixture};
+module.exports={all,guns,plan,fixture,inspection};
