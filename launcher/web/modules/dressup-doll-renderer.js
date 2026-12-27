@@ -42,13 +42,22 @@ var DressupDollRenderer = (function() {
     }
     var Timeline = AssetTimeline;
 
-    function loadManifest(url) {
-        return fetch(url, { cache: 'no-store' }).then(function(response) {
+    function loadManifest(url, options) {
+        var base = fetch(url, { cache: 'no-store' }).then(function(response) {
             if (!response.ok) throw new Error('Failed to load dressup manifest: ' + response.status);
             return response.json();
         }).then(function(data) {
             data.__baseUrl = new URL(url, document.baseURI).href;
             return data;
+        });
+        if (!options || !options.gunModsUrl) return base;
+        // Optional overlays must never block the base doll on a failed fetch.
+        var mods = fetch(options.gunModsUrl, { cache: 'no-store' })
+            .then(function(response) { return response.ok ? response.json() : null; })
+            .catch(function() { return null; });
+        return Promise.all([base, mods]).then(function(pair) {
+            if (pair[1]) pair[0].gunMods = pair[1];
+            return pair[0];
         });
     }
 

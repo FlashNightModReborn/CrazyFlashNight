@@ -239,18 +239,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
     CharacterBuildController.prototype._loadManifest = function() {
         if (this._ports.loadManifest) return this._ports.loadManifest();
         if (!manifestPromise) {
-            var path = this._ports.manifestUrl || MANIFEST_URL;
-            var base = global.DressupDollRenderer.loadManifest(path);
-            // Optional neutral gun art. A missing layer must not prevent
-            // equipment management, candidate comparison or the base doll.
-            var mods = (!this._ports.manifestUrl && typeof global.fetch === 'function')
-                ? global.fetch('assets/dressup/gun-mods.json', { cache:'no-store' })
-                    .then(function(r) { return r.ok ? r.json() : null; })
-                    .catch(function() { return null; }) : null;
-            var pending = mods ? Promise.all([base, mods]).then(function(pair) {
-                if (pair[1]) pair[0].gunMods = pair[1];
-                return pair[0];
-            }) : base;
+            var pending = global.DressupDollRenderer.loadManifest(this._ports.manifestUrl || MANIFEST_URL,
+                this._ports.manifestUrl ? null : {gunModsUrl:'assets/dressup/gun-mods.json'});
             manifestPromise = pending;
             pending.catch(function() {
                 if (manifestPromise === pending) manifestPromise = null;

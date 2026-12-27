@@ -666,7 +666,7 @@
 }
 .flash-tt-rail-block:nth-child(3),
 .ntt-rail-block:nth-child(3) {
-    background-color: #a2ece5;
+    background-color: var(--wb-tt-motion-rail-fill);
 }
 .flash-tt-rail-block,
 .ntt-rail-block {
