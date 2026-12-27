@@ -1,5 +1,6 @@
 """Derive independent native pixel checks from pinned batch geometry and original alpha."""
 import argparse
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -111,7 +112,12 @@ SERIES_MECHANISMS = set("bolt box break canister cylinder drum energy gate grip 
 
 def series_jobs(root, read, inputs, atlas, extended):
     """Static placements from five real RSLs. Record omissions, never skip a failed point."""
-    rows = json.loads(read("tools/gun-performance/series.json"))["profiles"]
+    # Keep the geometry of the reviewed donor and probe the actual variant
+    # bitmap at the same registration, including transparent cut boundaries.
+    sys.path.insert(0, str(ROOT / "tools/gun-performance"))
+    from gun_coatings import expand
+    read("tools/gun-performance/coating-variants.json")
+    rows = expand(root, json.loads(read("tools/gun-performance/series.json"))["profiles"], profiles=True)
     libraries = SERIES_PACKAGES + (tuple(EXTENDED_LIBRARIES) if extended else ())
     for path in libraries:
         if path not in inputs:

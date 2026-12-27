@@ -8,6 +8,8 @@ const api=c.GunPartRig,stats=()=>api.counters();
 const original=c.BitmapData;
 let allocated=0,disposed=0,slots=0,worst=0,allBytes=0,legacy=0,legacyFull=0;
 const starts=stats();
+const watched=new Set(require('./texture-clocks.json'));
+const sample={clockDriven:0,scripted:0,oldCopies:0,copies:0,oldPixels:0,pixels:0};
 c.BitmapData=class extends original{
     constructor(w,h){super(w,h);allocated++;}
     dispose(){assert(!this.disposed,'double dispose');super.dispose();disposed++;}
@@ -52,6 +54,32 @@ for (const id of ids){
         assert.equal(p.texture.reads,reads+1,id+' timeline advance');
         api.pose(p,false);p.sampleReload=true;api.pose(p,true);
         assert.equal(p.texture.reads,reads+2,id+' refresh reload');
+        const known=watched.has(id);
+        assert.equal(p.visualTuning.clockDriven===true,known,id);
+        // Same texture, 44 more ticks, then a new child and same-tick
+        // changes. The previous policy resampled the still frame 4 times.
+        const timer=c._root.帧计时器, old=timer.当前帧数, now=p.copiedAt;
+        const base=p.texture.reads;
+        assert.ok(Number.isFinite(now),id+' needs a clock');
+        for(let age=1;age<=44;age++){
+            timer.当前帧数=now+age;api.pose(p,true);
+        }
+        const delta=p.texture.reads-base, pixels=p.texture.width*p.texture.height;
+        assert.equal(delta,known?0:4,id+' heartbeat');
+        sample[known?'clockDriven':'scripted']++;
+        sample.copies+=delta+2;sample.oldCopies+=6;
+        sample.pixels+=(delta+2)*pixels;sample.oldPixels+=6*pixels;
+        if(known) {
+            const prev=skin.弹匣;
+            skin.弹匣={_currentframe:1,_visible:true,_alpha:100};
+            api.pose(p,true);
+            skin.弹匣._currentframe=2;api.pose(p,true);
+            skin.弹匣._visible=false;api.pose(p,true);
+            skin.弹匣={...skin.弹匣};api.pose(p,true);
+            assert.equal(p.texture.reads,base+4,id+' child update');
+            skin.弹匣=prev;
+        }
+        timer.当前帧数=old;
     }
     if (slots%2) api.releaseIdentity(p.owner); else f.unit.__gunArtSlots.retire(f.unit.__gunArtSlots);
     api.releaseOwned(p,true);
@@ -107,3 +135,6 @@ assert.equal(stats().bytes,starts.bytes);
 assert.equal(stats().created,stats().freed);
 console.log('PASS',JSON.stringify({slots,allocated,disposed,legacyFull,legacy,allBytes,worst,stats:stats()}));
 
+
+assert(sample.clockDriven>0 && sample.scripted>0 && sample.copies<sample.oldCopies);
+console.log('PASS idle + two dirty events, counted bitmap operations only',JSON.stringify(sample));

@@ -301,6 +301,20 @@
           <inputDigest>fnv1a32:0ea049bc</inputDigest>
           <auditRef>weapon:M4A1:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b579561c</inputDigest>
+          <auditRef>weapon:M4A1:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -338,6 +352,15 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>41</level>
+      <dressup>枪-长枪-Codex-M4A1圣骸</dressup>
+      <icon>Codex-M4A1圣骸</icon>
+      <bullet>加强普通子弹</bullet>
+      <power>511</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>G36</name>
@@ -535,6 +558,20 @@
           <inputDigest>fnv1a32:caab2534</inputDigest>
           <auditRef>weapon:AUG:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:1cfa6b9c</inputDigest>
+          <auditRef>weapon:AUG:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -572,6 +609,15 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-AUG圣骸</dressup>
+      <icon>Codex-AUG圣骸</icon>
+      <bullet>加强普通子弹</bullet>
+      <power>680</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>AK200</name>
@@ -982,6 +1028,20 @@
           <inputDigest>fnv1a32:1b3a18b5</inputDigest>
           <auditRef>weapon:AK74:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b48dc67a</inputDigest>
+          <auditRef>weapon:AK74:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -1021,6 +1081,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>40</level>
+      <dressup>枪-长枪-Codex-AK74圣骸</dressup>
+      <icon>Codex-AK74圣骸</icon>
+      <power>615</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <allowedModTags>等级校正</allowedModTags>
@@ -1460,6 +1528,20 @@
           <inputDigest>fnv1a32:d26e7e57</inputDigest>
           <auditRef>weapon:HK416:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:be7f4de0</inputDigest>
+          <auditRef>weapon:HK416:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -1494,6 +1576,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>46</level>
+      <dressup>枪-长枪-Codex-HK416圣骸</dressup>
+      <icon>Codex-HK416圣骸</icon>
+      <power>674</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>HK33A2</name>

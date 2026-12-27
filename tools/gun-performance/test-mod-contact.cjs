@@ -19,7 +19,7 @@ if (process.argv[2]!=='--draw') {
 const root = path.resolve(__dirname, '../..');
 const shoot = path.join(root, 'scripts/类定义/org/flashNight/arki/unit/Action/Shoot');
 const {dressups,visualMods} = require('../../data/gun-atlas/atlas.v1.json');
-const {profiles} = require('./series.json');
+const {profiles} = require('./coating-profiles.cjs');
 const {loadSourceRuntime,effectiveProfiles} = require('../fire-cadence/balance-scan');
 const {loadStaticClass} = require('../cf6-soldier-assets/offline/as2-source');
 const input = JSON.parse(fs.readFileSync(0,'utf8'));
@@ -37,13 +37,10 @@ const candidates = [
 
 loadStaticClass(c,path.join(root,'scripts/类定义/org/flashNight/arki/item/equipment/TierSystem.as'),
     'TierSystem',['BaseItem']);
-for (const name of fs.readdirSync(shoot).filter(name=>/^GunSeriesPage[A-Z]+\.as$/.test(name))) {
-    loadStaticClass(c,path.join(shoot,name),name.slice(0,-3));
-}
-for (const name of ['GunSeries','GunAtlasWaveA','GunAtlasWaveB','GunAtlasWaveC','GunAtlasWaveD',
-        'GunAtlasPilot','GunModSockets','GunAtlasMods']) {
-    loadStaticClass(c,path.join(shoot,name+'.as'),name);
-}
+// Keep the cadence VM's own BaseItem, ModRegistry and installed-mod arrays.
+const {GunAtlasPilot,GunModSockets}=require('./test-visual-fixture.cjs').loadVisuals();
+Object.assign(c,{GunAtlasPilot,GunModSockets});
+loadStaticClass(c,path.join(shoot,'GunAtlasMods.as'),'GunAtlasMods');
 
 // Retain fills, not strokes. Transparent holes in a silhouette stay holes.
 // Only the target clip may be transformed below the neutral, unscaled cut.

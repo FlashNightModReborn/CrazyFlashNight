@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 from PIL import Image
+from gun_coatings import expand
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
@@ -133,6 +134,23 @@ def crosses_magazine(case, magazines):
     return (painted(x, y, mag) & painted(x, y, fills)).any()
 
 
+def blocked_outlet(case, magazines):
+    """Trace forward in skin space from the center of the drawn barrel face."""
+    if case["key"] not in ("M203榴弹发射器", "下挂霰弹枪", "下挂冲锋枪"):
+        return False
+    points = [point for ring in case["fills"] for point in ring]
+    tip = max(x for x, _ in points)
+    face = [y for x, y in points if x == tip]
+    height = (min(face) + max(face)) * 0.5
+    for coords in magazines:
+        ring = list(zip(coords[::2], coords[1::2]))
+        for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+            if (ay > height) != (by > height):
+                if ax + (bx - ax) * (height - ay) / (by - ay) > tip:
+                    return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--equipment", type=Path, help="alternate SWF equipment manifest")
@@ -141,7 +159,7 @@ def main():
     graphics = read(ROOT / "data/gun-atlas/atlas.v1.json")["dressups"]
     profiles = read(BASE / "pilot-sources.json")
     profiles.update(read(BASE / "batch32.json")["profiles"])
-    profiles.update(read(BASE / "series.json")["profiles"])
+    profiles.update(expand(ROOT, read(BASE / "series.json")["profiles"], profiles=True))
     rows = collect()
     if set(rows) != set(graphics) or set(rows) != set(profiles):
         raise SystemExit("incomplete dressup enumeration")
@@ -161,6 +179,8 @@ def main():
             drawn[key] += 1
             if crosses_magazine(case, row["mag"]):
                 failed.append(f"{name} {key} magazine collision")
+            if blocked_outlet(case, row["mag"]):
+                failed.append(f"{name} {key} magazine ahead of outlet")
             if art is not None:
                 sampled[key] += 1
                 for fills in case.get("hardware", [case["fills"]]):

@@ -8,7 +8,7 @@ const {install, c, profiles, ids, fixture, mount, atlas} = require('./test-serie
 install();
 const eps = (a,b,why) => assert.ok(Math.abs(a-b)<.001,why+' '+a+' vs '+b);
 const stats = {profiles:0, noDrop:0, drawings:0, shotFrames:0, reloadFrames:0,
-    rotary:0, manual:0, launchers:0, fronts:0, sealed:0, equipmentSources:0,
+    rotary:0, fixedMotors:0, manual:0, launchers:0, fronts:0, sealed:0, equipmentSources:0,
     recesses:0, p50Samples:0, chargeLoops:0, liveValves:0};
 const roles = 'shell bolt port pump mag cover lever cylinder secondary hammer barrel belt'.split(' ');
 const row = c.GunSeries.get;
@@ -114,7 +114,7 @@ function checkSupply(id,profile,entry) {
         Object.assign(parts[part],{ox:x,oy:y,clip:p[k]});
     }
     Object.assign(parts.shell,{ox:f.x,oy:f.y,clip:s});
-    if (profile.mechanism==='rotary') c.GunSupplyArt.links(p,paint('lips'));
+    if (profile.mechanism==='rotary' && p.mag) c.GunSupplyArt.links(p,paint('lips'));
     c.GunSupplyArt.draw(p,s);
     const name=profile.supplyKind;
     assert.equal(name,entry.supplyKind,id+' physical supply class');
@@ -230,9 +230,18 @@ function checkSupply(id,profile,entry) {
     assert.equal(loaded===0,profile.noRound,id+' inert supply unexpectedly absent/present');
     if (kind==='rotary') {
         stats.rotary++;
-        assert.ok(links>5 && empty>5 && boxTravel>30,id+' real box replacement');
-        assert.ok(p.linkedRounds.colours.includes(0xbd9149),id+' brass links');
-        assert.equal(p.linkedRounds.colours.includes(0x079bd4),profile.supplyFinish==='du',id+' belt ammunition');
+        const belt=profile.payloadOnly?s:p.linkedRounds;
+        if (profile.payloadOnly) {
+            stats.fixedMotors++;
+            assert.ok(!p.mag && !links && !empty && boxTravel===0 && loaded>40,id+' fixed motor, independent belt');
+        } else {
+            assert.equal(id,'枪-手枪-XM556-H-Stinger');
+            assert.ok(links>5 && empty>5 && boxTravel>30,id+' real box replacement');
+        }
+        assert.ok(belt.colours.includes(0xbd9149),id+' brass links');
+        assert.equal(belt.colours.includes(0x079bd4),profile.supplyFinish==='du',id+' belt ammunition');
+        const forward=belt.points.filter(([x])=>x===0);
+        assert.ok(forward.some(([,y])=>y===0) && Math.min(...belt.points.map(([x])=>x))<=-36,id+' full horizontal leader');
     }
     if (front) {
         p.skin.弹头._visible=true;
@@ -296,14 +305,20 @@ for (const id of ids) {
     if (p.noDrop||p.tube) checkSupply(id,p,entry);
     stats.profiles++;
 }
-const before=calls;
+// Unknown IDs now stop at the external index, before the series decoder.
+const record=c.GunVisualData.record, before=calls;
+let misses=0;
+c.GunVisualData.record=id=>{misses++;return record(id);};
 for(let i=0;i<2;i++)assert.equal(c.GunAtlasPilot.get('枪-长枪-__unknown'),null);
-assert.equal(calls,before+2,'do not retain unknown user keys');
+c.GunVisualData.record=record;
+assert.equal(misses,2,'do not retain unknown user keys');
+assert.equal(calls,before,'no decoder for unknown user keys');
 assert.equal(stats.rotary,6);
+assert.equal(stats.fixedMotors,5);
 assert.equal(stats.launchers,18);
 assert.equal(stats.fronts,3);
 assert.equal(stats.sealed,9);
-assert.equal(stats.manual,17);
+assert.equal(stats.manual,19);
 assert.equal(stats.equipmentSources,4);
 assert.equal(stats.recesses,9);
 assert.equal(stats.liveValves,15);

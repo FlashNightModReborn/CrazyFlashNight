@@ -1,12 +1,8 @@
-"""Compile reviewed artwork pins into lazy AS2 pages, independent of the 39 pilot skins."""
-import hashlib,json,math,sys,re,argparse
+"""Compile the 347 compact rows and optionally re-export the four equipment sprites."""
+import hashlib,json,math
 from pathlib import Path
-from collections import Counter
-ROOT=Path(__file__).resolve().parents[2]
-DEST=Path('scripts/类定义/org/flashNight/arki/unit/Action/Shoot')
-MOD="org.flashNight.arki.unit.Action.Shoot."
-HERE=Path(__file__).parent
-PAGE_COUNT=14
+from gun_source import read_json, run_build
+
 TYPES=set('box rock rear up drum bolt grip top lever tube pump internal break gate cylinder topbreak energy canister rocket pod belt rotary custom'.split())
 
 SUPPLIES=set(('none rotary box fuel pod carousel latch panel valve candy potato core '
@@ -18,7 +14,6 @@ def number(x):
     if not math.isfinite(x):raise ValueError(x)
     return str(round(x,3)).removesuffix('.0')
 def vector(values):return ','.join(map(number,values))
-def read(path):return json.loads(path.read_text('utf-8-sig'))
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def pair(obj):return [obj['x'],obj['y']]
 def signed(pts):return sum(x*pts[(i+3)%len(pts)]-pts[i+1]*pts[(i+2)%len(pts)] for i,x in enumerate(pts) if i%2==0)
@@ -31,17 +26,22 @@ def finish(r, flags):
             '12号霰弹弹药':'gauge','内爆弹':'blast','复合火箭弹弹药':'tandem'}.get(ammo,'base')
 
 def compile_record(k,r,g):
+    def require(condition, field):
+        if not condition:
+            raise ValueError(f'{k}: invalid {field}')
     p=g['provenance'];a=g['anchors'];flags=g['gameplayFlags'];c=g['classification'];s=a['modSockets']
     ox,oy,z=r['registration'];kind=r['mechanism'];paths=r['paths']
     if r.get('sourceOverride'):
-        assert p['sourceConflict'] and r['characterId']>0 and r['library'].startswith('flashswf/arts/')
+        require(p['sourceConflict'] and r['characterId']>0 and r['library'].startswith('flashswf/arts/'), 'sourceOverride')
         p=dict(p,originX=ox,originY=oy,zoom=z,swf=r['library'],existingMarkers={'枪口位置':r['marker']},
                contentBboxFlash=dict(zip(('xMin','yMin','xMax','yMax'),r['localBoundsWithMarker'])))
-    assert kind in TYPES and [ox,oy,z]==[p['originX'],p['originY'],p['zoom']], k
+    require(kind in TYPES and z>0 and [ox,oy,z]==[p['originX'],p['originY'],p['zoom']], 'mechanism or registration')
     dual='secondaryPivotCheck' in r
-    assert p['existingMarkers']['枪口位置0' if dual else '枪口位置']==r['marker'] and p['swf']==r['library'],k
-    if dual:assert r['secondaryPivotCheck']==p['existingMarkers']['枪口位置1'] and r.get('nativeBore') and r.get('nativeFire')
-    assert set(paths)<=set('mag bolt port cover belt pump hammer lever cylinder barrel pack'.split())|{'mag2','mag3','barrel2','barrel3','cylinder2','bolt2','cover2','belt2','pump2','pack2'},k
+    require(p['existingMarkers']['枪口位置0' if dual else '枪口位置']==r['marker'] and p['swf']==r['library'], 'marker or library')
+    if dual:
+        require(r['secondaryPivotCheck']==p['existingMarkers']['枪口位置1'] and r.get('nativeBore') and r.get('nativeFire'), 'secondaryPivotCheck')
+    allowed=set('mag bolt port cover belt pump hammer lever cylinder barrel pack mag2 mag3 barrel2 barrel3 cylinder2 bolt2 cover2 belt2 pump2 pack2'.split())
+    require(isinstance(paths,dict) and set(paths)<=allowed, 'paths')
     dx,dy=r.get('idleOffsetX',0),r.get('idleOffsetY',0)
     def points(v):return [round((x-(oy if i%2 else ox))/z+(dy if i%2 else dx),3) for i,x in enumerate(v)]
     def pos(key):return points(r[key])
@@ -56,12 +56,12 @@ def compile_record(k,r,g):
         d=s[key];span=d.get('railSpan') or {}
         if key in r.get('railPx',{}):
             left,right=r['railPx'][key]
-            assert left<right and left<=r['socketPx'][key][0]<=right,k
+            require(left<right and left<=r['socketPx'][key][0]<=right, 'railPx.'+key)
             return [d['supported'],*mount(key),(left-ox)/z,(right-ox)/z]
         return [d['supported'],*mount(key),span.get('x1',0),span.get('x2',0)]
     lip=pos('lipPx');foot=points(r.get('footPx',r['lipPx']));handle=pos('handlePx')
     if dx or dy:
-        assert r.get('tipReference')=='original' and r.get('nativeBore') and r.get('idleMarker'),k
+        require(r.get('tipReference')=='original' and r.get('nativeBore') and r.get('idleMarker'), 'idle marker')
     tip=[round((r['tipPx'][0]-ox)/z,3),round((r['tipPx'][1]-oy)/z,3)]
     feed=points(r.get('feedPx',r['lipPx']));ep=a['ejectionPort']
     eject=points(r['portPx']) if 'portPx' in r else pair(ep)
@@ -93,12 +93,12 @@ def compile_record(k,r,g):
        delay,flags['reloadType']=='tube',bool(r.get('heavy')),max(1,int(flags.get('capacity') or 1)),
        bool(r.get('hiddenBolt')),action=='on_reload',bool(r.get('noDrop')),bool(r.get('externalBolt')),bool(r.get('axial')),bool(r.get('tubePx')),*points(r.get('tubePx',[0,0,0,0])),bool(r.get('nativeFire')),r.get('idleFrame',1),r.get('otherFrame',-1),bool(r.get('shellRack')),r.get('coverAngle',-48),bool(r.get('flint')),bool(r.get('nativeBelt')),r.get('idleNode')=='skin.动画',
        dual,*pair(r['secondaryPivotCheck'] if dual else r['marker']),*points(r.get('secondaryFeedPx',r['lipPx'])),bool(r.get('sourceOverride') and k in ('枪-手枪-m9','枪-手枪-COLT PYTHON')),bool(r.get('serviceLatch')),r.get('serviceDy',0),'idleMarker' in r,*pair(r.get('idleMarker',r['marker'])),dx,dy,bool(r.get('payloadOnly')),bool(r.get('reloadOnly'))]
-    assert len(h)==70
+    require(len(h)==70, 'header size')
     # Optional three-phase launcher reach. No per-frame profile lookup.
     if r.get("holdFeed") or "handoff" in r or "withdrawStart" in r:
         start,duration,bow=r.get("handoff",[0.73,0.10,0])
-        assert kind in ("rocket","pod") and 0 <= start < start + duration <= 1
-        assert not r.get("holdFeed") or (r.get("noRound") and "mag" not in paths)
+        require(kind in ("rocket","pod") and 0 <= start < start + duration <= 1, 'handoff')
+        require(not r.get("holdFeed") or (r.get("noRound") and "mag" not in paths), 'holdFeed')
         h.extend([bool(r.get("holdFeed")),start,duration,bow,r.get("latchPitch",0),r.get("withdrawStart",0.83)])
     muzzle=s['muzzleDevice'];side=s['sideRail'];extension=s['magExtension']
     m=[*rail('opticRail'),s['opticRail'].get('builtInOptic',False),*rail('underbarrelRail'),s['underbarrelRail'].get('hasBuiltInSubweapon',False),
@@ -106,23 +106,37 @@ def compile_record(k,r,g):
        muzzle['supported'],muzzle.get('builtInSuppressor',False),muzzle.get('angleDeg') or 0,
        s['railBase']['supported'],s['charm']['supported'],*mount('charm'),extension['supported'],
        r.get('extendAngle',extension.get('extendDirDeg') or 90),s['barrelPeripheral']['supported'],*mount('barrelPeripheral')]
-    assert len(m)==29
+    require(len(m)==29, 'socket vector size')
     # Presentation-only payload. The source artwork either owns the load,
     # or the spare is drawn separately. Neither path grants ammunition.
     supply=r.get('supplyKind','none')
-    assert supply in SUPPLIES,k
-    assert (supply!='none') == bool(r.get('noDrop') or flags['reloadType']=='tube'),k
-    assert 0.3 <= r.get('supplyScale',1) <= 4 and 0 <= r.get('supplyTravel',0) <= 200,k
-    assert not (r.get('noDrop') and 'mag' in paths) or r.get('noRound'),k
+    require(supply in SUPPLIES, 'supplyKind')
+    require((supply!='none') == bool(r.get('noDrop') or flags['reloadType']=='tube'), 'supply and reload type')
+    require(0.3 <= r.get('supplyScale',1) <= 4 and 0 <= r.get('supplyTravel',0) <= 200, 'supply scale or travel')
+    require(not (r.get('noDrop') and 'mag' in paths) or r.get('noRound'), 'noRound')
+    if r.get('payloadOnly'):
+        require(not paths and r.get('noDrop') and not r.get('noRound'), 'payload-only cut or missing prop')
+    if kind=='rotary':
+        require(supply=='rotary' and r.get('nativeFire') and r.get('nativeBore')
+                and r.get('noDrop') and r.get('supplyTravel',0)>0, 'rotary feed')
+        require((r.get('payloadOnly') and not paths) or
+                (set(paths)=={'mag'} and r.get('noRound')), 'rotary leader or windowed box')
+    if supply=='drum':
+        require(kind=='cylinder' and set(paths)=={'cylinder'} and r.get('noRound')
+                and r.get('supplyTravel',0)>0, 'side drum exchange')
+    if kind=='pod' and r.get('rearFeed'):
+        require(r.get('noRound') and 'bolt' not in paths and
+                (('mag' in paths and supply=='pod') or ('cover' in paths and supply=='latch')),
+                'rear launcher contact')
     if kind in ('rocket','pod'):
-        assert r.get('nativeFire') or r.get('reloadOnly'),k
-        assert not r.get('nativeFire') or r.get('holdFeed'),k
+        require(r.get('nativeFire') or r.get('reloadOnly'), 'launcher fire mode')
+        require(not r.get('nativeFire') or r.get('holdFeed'), 'launcher feed mode')
     prop=[r.get('supplyScale',1),r.get('supplyTravel',0),bool(r.get('noRound')),
           bool(r.get('manualBolt')),bool(r.get('rearFeed'))]
     if 'ventStroke' in r:
         stroke=r['ventStroke']
-        assert kind in ('energy','canister') and not r['liveTexture'] and r['noRound'],k
-        assert len(stroke)==2 and 0 < math.hypot(*stroke)<=6 and paths.get('port'),k
+        require(kind in ('energy','canister') and not r['liveTexture'] and r['noRound'], 'vent type')
+        require(len(stroke)==2 and 0 < math.hypot(*stroke)<=6 and paths.get('port'), 'ventStroke')
         prop.extend(stroke)
     groups=[kind,vector(h),vector(m),supply+','+vector(prop)+','+finish(r,flags)]
     pivots={'mag':lip,'bolt':handle,'port':portPivot,'cover':points(r.get('coverPx',r['handlePx'])),
@@ -130,59 +144,41 @@ def compile_record(k,r,g):
     for role,v in paths.items():
         if dual and role=='cylinder2':pivots[role]=pos('secondaryLipPx')
         name=role if dual and role=='cylinder2' else role.rstrip('23')
-        assert name==role or name in paths
+        require(name==role or name in paths, 'missing base contour '+name)
         q=points(v)
-        assert (len(q)>=6 and len(q)%2==0 and signed(q)>0) or (not q and name=='mag' and hidden>0),(k,role)
+        require((len(q)>=6 and len(q)%2==0 and signed(q)>0) or (not q and name=='mag' and hidden>0), 'contour '+role)
         groups.append(name+':'+vector(pivots[name]+q))
     for v in r.get('bridgePx',[]):
-        assert len(v)>=6 and len(v)%2==0
+        require(len(v)>=6 and len(v)%2==0, 'bridgePx')
         groups.append('bridge:'+vector(points(v)))
     if 'recessPx' in r:
         key=r['recessFor']
-        assert key in ('bolt','port') and paths.get(key) and not r.get('externalBolt'),k
+        require(key in ('bolt','port') and paths.get(key) and not r.get('externalBolt'), 'recessFor')
         ink=points(r['recessPx'])
-        assert len(ink)>=6 and len(ink)%2==0 and signed(ink)>0,k
+        require(len(ink)>=6 and len(ink)%2==0 and signed(ink)>0, 'recessPx')
         groups.append(('boltWell:' if key=='bolt' else 'portWell:')+vector(ink))
     return '|'.join(groups)
 
-def outputs(root=ROOT):
-    atlas=read(root/'data/gun-atlas/atlas.v1.json')['dressups']
-    data=read(HERE/'series.json')['profiles']
-    pilot=set(read(HERE/'pilot-sources.json'))|set(read(HERE/'batch32.json')['profiles'])
-    assert data and not pilot.intersection(data)
-    pages=[[] for _ in range(PAGE_COUNT)]
+def compile_series(root, atlas, data):
+    rows={}
     libraries={}
-    for i,(k,r) in enumerate(sorted(data.items())):
+    for k,r in sorted(data.items()):
         g=atlas[k];p=g['provenance'];swf=r['library']
         if swf not in libraries:libraries[swf]=sha(root/swf)
-        assert libraries[swf]==r['librarySha256'],(swf,k)
+        if libraries[swf]!=r['librarySha256']:
+            raise ValueError(f'{k}: changed library {swf}')
         if not r.get('sourceOverride'):
-            assert libraries[swf]==p['swfSha256'] and sha(root/p['pngUri'])==r['sha256'],k
+            if libraries[swf]!=p['swfSha256'] or sha(root/p['pngUri'])!=r['sha256']:
+                raise ValueError(f'{k}: source mismatch')
         else:
             # Ambiguous UI exports are not the equipment. Pin the library,
             # symbol and registration instead of reading the UI bitmap.
-            assert p['sourceConflict'] and k in ('枪-手枪-m9','枪-手枪-COLT PYTHON','枪-长枪-G36','枪-长枪-能量狙击枪')
-        assert r['item'] in g['identity']['items']
-        row=compile_record(k,r,g)
-        pages[i%PAGE_COUNT].append((k,row))
-    mapping=[];out={}
-    for i,bunch in enumerate(pages):
-        name='GunSeriesPage'+chr(65+i)
-        lines=['// Generated by tools/gun-performance/build-series.py.','class '+MOD+name+' {','    public static function row(id:String):String {']
-        for k,v in bunch:
-            key=json.dumps(k,ensure_ascii=False)
-            lines.append('        if (id=='+key+') return "'+v+'";')
-        mapping.append('            '+name+'.register(pages);')
-        lines.extend(['        return null;','    }','    public static function register(index:Object):Void {'])
-        lines.extend('        index['+json.dumps(k,ensure_ascii=False)+']=row;' for k,v in bunch)
-        lines.extend(['    }','}'])
-        b=('\n'.join(lines)+'\n').encode('utf-8-sig')
-        assert len(b)<33000,(name,len(b))
-        out[DEST/(name+'.as')]=b
-    template=(HERE/'series.as.template').read_text('utf-8-sig').rstrip()
-    assert template.count('// @pages')==1
-    out[DEST/'GunSeries.as']=(template.replace('            // @pages','\n'.join(mapping))+'\n').encode('utf-8-sig')
-    return out
+            if not p['sourceConflict'] or k not in ('枪-手枪-m9','枪-手枪-COLT PYTHON','枪-长枪-G36','枪-长枪-能量狙击枪'):
+                raise ValueError(f'{k}: invalid equipment override')
+        if r['item'] not in g['identity']['items']:
+            raise ValueError(f'{k}: item not found in atlas')
+        rows[k]=compile_record(k,r,g)
+    return rows
 
 def verify_equipment(root, records, into, java):
     """Re-export the four equipment sources into a fresh untracked directory.
@@ -190,7 +186,7 @@ def verify_equipment(root, records, into, java):
     """
     import os,shutil,subprocess,tempfile,zipfile
     tools=root/'tools/ffdec'
-    meta=read(HERE/'series.json')['sourceContract']['spriteExport']
+    meta=read_json(root/'tools/gun-performance/series.json')['sourceContract']['spriteExport']
     for path,expected in meta['tools'].items():
         if sha(tools/path)!=expected:
             raise ValueError(f'FFDec identity changed: {path}')
@@ -253,18 +249,4 @@ def verify_equipment(root, records, into, java):
     print('Verified equipment previews',len(info['exports']),info['ffdec'],info['java'],str(path))
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--check',action='store_true')
-    ap.add_argument('--export-equipment',nargs='?',type=Path,const=ROOT/'tmp/gun-performance',
-                    help='Verify four pinned equipment sprites via FFDec 21.1.1 in a new temporary directory')
-    ap.add_argument('--java',type=Path,help='Java executable for optional headless export (tested with 17)')
-    args=ap.parse_args()
-    data=read(HERE/'series.json')['profiles']
-    if args.export_equipment:verify_equipment(ROOT,data,args.export_equipment,args.java)
-    files=outputs()
-    for p,b in files.items():
-        target=ROOT/p
-        if target.exists() and target.read_bytes().replace(b'\r\n',b'\n')==b:continue
-        if args.check:raise SystemExit('Stale '+str(p))
-        target.write_bytes(b)
-    print(len(data),'profiles',sum(len(q['paths']) for q in data.values()),'cut paths',sum(len(b) for b in files.values()),'bytes',Counter(r['mechanism'] for r in data.values()))
+    run_build()

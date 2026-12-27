@@ -43,8 +43,9 @@ function change(before,prev,now) {
 }
 function environmentFor(old){
     const e=environment(old?getOld:undefined),{c,rt}=e;
-    if(!old)for (const letter of 'ABCD') {const name=shoot+'GunAtlasWave'+letter+'.as';if(fs.existsSync(path.join(repo,name)))rt.load(name);}
-    rt.load(shoot+'GunAtlasPilot.as');rt.load(shoot+'FireCadenceState.as');
+    if(old)rt.load(shoot+'GunAtlasPilot.as'); // Frozen R2 embeds its own pilot data.
+    else require('./test-visual-fixture.cjs').loadVisuals(rt);
+    rt.load(shoot+'FireCadenceState.as');
     c.LongGunSubWeaponCore.hasSubweapon=()=>false;c.ShootCore.stopForReload=()=>{};
     const drops=[];
     const set=(name,obj)=>{c[name]=obj;rt.setPackage('org.flashNight.arki.unit.Action.Shoot.'+name,obj);};

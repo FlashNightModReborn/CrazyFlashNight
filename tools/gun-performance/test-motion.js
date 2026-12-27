@@ -3,8 +3,8 @@
 // port. No claims about AVM1 placement, painted pixels, or native frame timing.
 const assert = require('node:assert/strict');
 const {environment} = require('../cfn-107/persistent-tests');
-const atlas = require('../../data/gun-atlas/atlas.v1.json').dressups;
 const {fixture, c, rt} = environment();
+require('./test-visual-fixture.cjs').loadVisuals(rt);
 const root = c._root;
 const clock = root.帧计时器;
 const ids = ['枪-长枪-M4A1','枪-长枪-M4A1狱火','枪-长枪-AK47','枪-长枪-M249',
@@ -18,7 +18,7 @@ rt.setPackage('org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop',c.GunMagaz
 const port = {
     bind(unit,slot,skin) {
         assert.equal(unit[slot+'_引用'],skin);
-        const id=skin.__gunAtlasId, profile=atlas[id];
+        const id=skin.__gunAtlasId, profile=c.GunAtlasPilot.get(id);
         if (!profile || !ids.includes(id)) return null;
         const a=profile.anchors;
         const piece=(p,visible=true)=>({_x:p.x,_y:p.y,_rotation:0,_visible:visible});
@@ -181,7 +181,12 @@ for(const id of ids)for(const mode of id.includes('长枪')?['长枪']:['手枪'
         m.commitGunPoseShot(mode,u[mode],ok,5);
         if(p.port)assert.equal(p.port._x,initial.port[0]-14);
         if(id.endsWith('P90'))assert.equal(p.active,false);
-        if(p.port || id.endsWith('P90'))assert.equal(p.bolt._x,initial.bolt[0]);
+        if(p.belt) {
+            assert.equal(p.bolt._x,initial.bolt[0],id+' stationary handle');
+            assert.equal(p.belt._x,initial.belt[0]-2,id+' feed link step');
+            assert.equal(p.belt._y,initial.belt[1]-5,id+' feed link lift');
+        }
+        else if(p.port || id.endsWith('P90'))assert.equal(p.bolt._x,initial.bolt[0]);
         else if(p.bolt)assert.ok(p.bolt._x<initial.bolt[0]);
         for(let i=0;i<8;i++){
             f.tick();

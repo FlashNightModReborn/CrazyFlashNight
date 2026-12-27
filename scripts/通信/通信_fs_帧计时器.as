@@ -541,84 +541,7 @@ _root.帧计时器.projectPassiveControl = function():Void {
 };
 
 _root.帧计时器.ensureR1GatePointerFixture = function():Void {
-    var cell:Object = _root.GameInput;
-    if (cell == null || cell.passiveActive !== true) return;
-    var saveSlot:String = String(_root.savePath || "");
-    if (saveSlot.indexOf("cf7_agent_r1_gate_") !== 0) return;
-    if (cell.r1PointerCounts == undefined) {
-        cell.r1PointerCounts = {button:0, mc:0, npc:0, door:0, wheel:0};
-    }
-    if (cell.r1UiWrapped !== true && typeof _root.加载外部UI == "function") {
-        var origLoadUi:Function = _root.加载外部UI;
-        cell.r1OrigLoadUi = origLoadUi;
-        _root.加载外部UI = function(url:String) {
-            if (String(_root.savePath || "").indexOf("cf7_agent_r1_gate_") === 0 && _root.GameInput.passiveActive === true) {
-                var targetUrl:String = String(url || "");
-                if (targetUrl.indexOf("睡觉界面.swf") >= 0) {
-                    if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.button;
-                    return;
-                }
-                if (targetUrl.indexOf("书架界面.swf") >= 0) {
-                    if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.mc;
-                    return;
-                }
-            }
-            return origLoadUi.apply(this, arguments);
-        };
-        cell.r1UiWrapped = true;
-    }
-    if (cell.r1MouseListener == undefined) {
-        var listener:Object = {};
-        listener.onMouseWheel = function(delta:Number):Void {
-            if (delta != 0 && !_root.暂停 && _root.GameInput.gateOpen === true) {
-                ++_root.GameInput.r1PointerCounts.wheel;
-            }
-        };
-        listener.onMouseDown = function():Void {
-            var c:Object = _root.GameInput;
-            c.r1DoorArmed = (!_root.暂停 && c.gateOpen === true && c.r1DoorClip != null
-                && _root.鼠标代理 != undefined && _root.鼠标代理.命中目标(c.r1DoorClip, false) === true);
-        };
-        listener.onMouseUp = function():Void {
-            var c:Object = _root.GameInput;
-            if (c.r1DoorArmed === true && !_root.暂停 && c.gateOpen === true && c.r1DoorClip != null
-                    && _root.鼠标代理 != undefined && _root.鼠标代理.命中目标(c.r1DoorClip, false) === true) {
-                ++c.r1PointerCounts.door;
-            }
-            c.r1DoorArmed = false;
-        };
-        Mouse.addListener(listener);
-        cell.r1MouseListener = listener;
-    }
-    if (_root.gameworld != undefined && (cell.r1StageTargets == null || cell.r1StageTargets._parent !== _root)) {
-        var holder:MovieClip = _root.createEmptyMovieClip("__r1PointerTargets", 65528);
-        var npc:MovieClip = holder.createEmptyMovieClip("npc", 1);
-        npc._x = 460;
-        npc._y = 500;
-        var npcArea:MovieClip = npc.createEmptyMovieClip("area", 1);
-        npcArea.beginFill(0x000000, 0);
-        npcArea.moveTo(0, 0);
-        npcArea.lineTo(48, 0);
-        npcArea.lineTo(48, 48);
-        npcArea.lineTo(0, 48);
-        npcArea.endFill();
-        npcArea.useHandCursor = false;
-        npcArea.onRelease = function():Void {
-            if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.npc;
-        };
-        var door:MovieClip = holder.createEmptyMovieClip("door", 2);
-        door._x = 540;
-        door._y = 500;
-        door.beginFill(0x000000, 0);
-        door.moveTo(0, 0);
-        door.lineTo(48, 0);
-        door.lineTo(48, 48);
-        door.lineTo(0, 48);
-        door.endFill();
-        cell.r1StageTargets = holder;
-        cell.r1NpcClip = npc;
-        cell.r1DoorClip = door;
-    }
+    org.flashNight.neur.Server.AgentHarnessService.ensureR1GatePointerFixture();
 };
 
 _root.帧计时器.clearPassiveComboBuffer = function(unit:Object):Void {
@@ -843,13 +766,7 @@ _root.帧计时器.键盘输入控制目标 = function()
         var mask:Number = this.readControlMask(控制对象);
         if (!passive && _root._agentHarnessActive === true && _root._agentHarnessBridge != undefined) {
             var projectedMask:Number=_root._agentHarnessBridge.sampleMask(控制对象,this.当前帧数);
-            if (_root.__gunReplaySlot && _root.savePath===_root.__gunReplaySlot && _root._agentHarnessActive===true) {
-                // No raw key values leave the game. Track contamination as
-                // a count only, and never override normal or passive input.
-                if ((mask & ~projectedMask)!=0) 控制对象.__gunIgnoredFrames=(控制对象.__gunIgnoredFrames|0)+1;
-                控制对象.__gunIsolatedTicks=(控制对象.__gunIsolatedTicks|0)+1;
-                mask=projectedMask;
-            } else mask|=projectedMask;
+            mask=org.flashNight.neur.Server.AgentHarnessService.mergeControlMask(控制对象,mask,projectedMask);
         }
 
         if (passive) this.projectBattleDoorControl(控制对象, mask, cell.isInputAdmitted());

@@ -1,4 +1,5 @@
-﻿import flash.geom.Matrix;
+﻿import org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot;
+import flash.geom.Matrix;
 import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
 import org.flashNight.arki.unit.Action.Shoot.GunAtlasMods;
 import org.flashNight.arki.unit.Action.Shoot.GunSeriesAction;
@@ -30,6 +31,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     private var _pump:Boolean;
     private var _slide:Boolean;
     private var _cycle:Boolean;
+    private var _lockBolt:Boolean;
+    private var _lockPort:Boolean;
+    private var _emptyAction:String;
     private var _front:Boolean;
     private var _empty:Boolean;
     private var _hinged:Boolean;
@@ -43,6 +47,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     private var _shot:Number;
     private var _active:Boolean;
     private var _solution:Object;
+    private var _farSolution:Object;
+    private var _solveFrame:Number;
     private var _mag:Object;
     private var _bolt:Object;
     private var _port:Object;
@@ -92,19 +98,36 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         _kind=parts.profile.mechanism;
         _rawArt=parts.profile.nativeFire==true;
         _column=parts.profile.hiddenLength>0 ? parts.profile.hiddenLength : 0;
-        _dual=mode=="双枪"; _ak=parts.id=="枪-长枪-AK47" || parts.profile.mechanism=="rock";
-        _top=parts.id=="枪-手枪-P90"; _belt=parts.id=="枪-长枪-M249";
-        _pump=parts.id=="枪-手枪-Mossberg500"; _slide=parts.id=="枪-手枪-Glock 18" || parts.profile.mechanism=="grip";
+        var config:Object=GunAtlasPilot.tuning(parts.id);
+        if (config==null) config={};
+        var legacy:String=config.legacy;
+        _dual=mode=="双枪"; _ak=legacy=="rock" || _kind=="rock";
+        _top=legacy=="top"; _belt=legacy=="belt";
+        _pump=legacy=="pump"; _slide=legacy=="slide" || _kind=="grip";
         _front=_dual && !_slide && (parts.profile.series==true || _kind!=null);
         if (_kind=="top" || _kind=="up") _top=true;
         _hinged=_kind=="top" && parts.cover!=null;
         _rear=_kind=="rear" || parts.profile.rearFeed==true;
         _feedCover=_belt || _kind=="belt";
-        _canLock=!_rawArt && !parts.profile.reloadOnly && ((_slide && parts.bolt!=null)
-            || parts.id=="枪-长枪-M4A1" || parts.id=="枪-长枪-M4A1狱火");
-        _cycle=parts.profile.reciprocates==true || parts.id=="枪-长枪-AK47" || _belt || parts.id=="枪-手枪-Glock 18";
+        // Grip-fed magazines keep their belt transfer even when the exposed
+        // handle, breech window and empty stop move independently.
+        var stopMode:String=config.lock;
+        if (stopMode==null) stopMode=_slide ? "both" : (legacy=="boltCatch" ? "port" : "none");
+        _emptyAction=config.emptyAction;
+        if (_emptyAction==null) _emptyAction=_slide ? "release" : "pull";
+        if (config.openBolt===true) {
+            // Leave the action forward after the final round. Cock it only
+            // after seating a fresh magazine on an empty reload.
+            stopMode="none";
+            _emptyAction="pull";
+        }
+        _lockBolt=parts.bolt!=null && (stopMode=="bolt" || stopMode=="both");
+        _lockPort=parts.port!=null && (stopMode=="port" || stopMode=="both");
+        _canLock=!_rawArt && !parts.profile.reloadOnly && (_lockBolt || _lockPort);
+        _cycle=config.cycleMode!=null ? config.cycleMode=="reciprocating" :
+            (parts.profile.reciprocates==true || legacy=="rock" || _belt || legacy=="slide");
         _travel=_anchor.chargingHandle.pullTravelPx;
-        _solution={}; _motion=[]; _shot=-1; _active=false;
+        _solution={}; _farSolution={}; _solveFrame=-1; _motion=[]; _shot=-1; _active=false;
         _preparedAt=-1;_soft=false;
         _parts.displayDx=_parts.displayDy=0;
         _stance=parts.authoredArms ? null : GunRecoilState.handling(parts,mode);
@@ -116,7 +139,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         }
         if (_belt) {
             _pulses=[];
-            _curve=[0,0.58,0.92,1,0.97,0.89,0.78,0.66,0.54,0.43,0.33,0.24,0.16,0.09,0.04,0.01];
+            _curve=config.arc;
         }
         _mag=part(parts.mag); _bolt=part(parts.bolt); _port=part(parts.port);
         _lid=part(parts.cover); _links=part(parts.belt);
@@ -255,8 +278,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             if (_active && _shot!=frame) return;
             _parts.sampleReload=false;
             clearOffsets();
-            if (_slide) _bolt.x=-_travel;
-            _port.x=-14;
+            if (_lockBolt) _bolt.x=-_travel;
+            if (_lockPort) _port.x=-14;
             show(true);
             return;
         }
@@ -322,9 +345,22 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
                 tx=u.tx+dx*scale;ty=u.ty+dy*scale;
             }
         }
-        var s:Object=_solution;
-        if (!GunPoseMath.solveTwoBone(s,u.tx,u.ty,tx,ty,up,fore,near && uy*vx<ux*vy ? -1 : 1)
-                || (near && !_dual && !s.reachable)) return false;
+        // Keep the pure solve separate per arm. The soft target, blend,
+        // wrist orientation and display matrices are still sampled every time.
+        var s:Object=near ? _solution : _farSolution;
+        var bend:Number=near && uy*vx<ux*vy ? -1 : 1;
+        if (!(_solveFrame>=0 && s.valid && s.frame===_solveFrame &&
+              s.sx===u.tx && s.sy===u.ty && s.tx===tx && s.ty===ty &&
+              s.up===up && s.fore===fore && s.bend===bend &&
+              u.tx!=0 && u.ty!=0 && tx!=0 && ty!=0)) {
+            s.frame=-1;
+            if (!GunPoseMath.solveTwoBone(s,u.tx,u.ty,tx,ty,up,fore,bend)) return false;
+            if (_solveFrame>=0) {
+                s.sx=u.tx;s.sy=u.ty;s.tx=tx;s.ty=ty;
+                s.up=up;s.fore=fore;s.bend=bend;s.frame=_solveFrame;
+            }
+        }
+        if (near && !_dual && !s.reachable) return false;
         var ua:Number=Math.atan2(uy,ux);var fa:Number=Math.atan2(vy,vx);
         var du:Number=weight*turn(s.upperAngle-ua);
         var df:Number=weight*turn(s.lowerAngle-fa);
@@ -374,6 +410,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
     // the visible stock pose without another input, aim or recoil integration.
     public function support(rows:Array,frame:Number,preparing:Boolean,back:Number,pitch:Number):Void {
         if (!live() || (_dual && _stance==null)) return;
+        _solveFrame=frame;
         _direct=false;
         _preparedAt=preparing ? frame : -1;
         _rawBack=back; _rawPitch=pitch;
@@ -382,6 +419,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         // solved gun. Legacy owners keep the original post-shot preview.
         _socket=_parts.outlet;
         _deployed=1;
+        if (_stance!=null && _stance.rollRad!=undefined)
+            _stance.carryAngle=carryAngle(frame,preparing);
         if (_stance!=null && _parts.profile.nativeBore) {
             // Multi-barrel and scripted shots retain the exact native launch
             // transform. The deployed RShG has one registered, stable socket.
@@ -594,15 +633,62 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         return GunPoseMath.writeDelta(gun,gun,px,py,px+x+dx,py+y+dy,delta);
     }
 
+    // Only the un-aimed carry pose may roll. Return immediately to the authored
+    // axis before sampling, then settle the stock gradually after the shot.
+    private function carryAngle(frame:Number,preparing:Boolean):Number {
+        var man:MovieClip=_skin._parent._parent._parent;
+        if (man==null || man._parent==null) return 0;
+        var actor:MovieClip=man._parent;
+        var session:Object=actor.__tacticalAimSession;
+        var profile:Object=_parts.profile;
+        var tip:MovieClip=_skin.枪口位置;
+        var pin:Object=profile.nativeBore ? profile.pivotCheck : _parts.outlet;
+        if (preparing || actor.man!==man || actor.长枪_引用!==_skin
+                || actor.状态!="长枪站立" || actor.动作A || actor.动作B || actor.主手射击中
+                || actor.副武器射击中 || actor.__borrowedLongGunShot!=null || man.__gunAimBasis==null
+                || man.__gunAimBasis.plan!=null
+                || (session!=null && (session.manualValid || session.mouseFacing || session.scope!=null
+                    || session.trigger || session.secondary))
+                || (_shot>=0 && frame-_shot<_curve.length)
+                || (profile.nativeBore && (_skin._totalframes!=1 || !profile.childClock
+                    || _skin.动画==null || _skin.动画._currentframe!=profile.idleFrame))
+                || _skin._currentframe!=profile.idleFrame || pin==null || tip==null
+                || tip._parent!==_skin || tip!==_parts.pin || _skin.枪口位置0!=null || _skin.枪口位置1!=null
+                || !(Math.abs(tip._x-pin.x)<0.06 && Math.abs(tip._y-pin.y)<0.06)) {
+            _stance.aimFrame=frame;
+            return 0;
+        }
+        return _stance.rollRad*(_stance.aimFrame==undefined ? 1 : ease((frame-_stance.aimFrame)/10));
+    }
+
+    // Rotate around the current outlet without claiming a native firing socket.
+    // Both hands follow the final display matrix in display().
+    private function rollStock(gun:Matrix):Boolean {
+        var m:Matrix=_toGun;
+        var tip:MovieClip=_skin.枪口位置;
+        var x:Number=m.a*tip._x+m.c*tip._y+m.tx;
+        var y:Number=m.b*tip._x+m.d*tip._y+m.ty;
+        var px:Number=gun.a*x+gun.c*y+gun.tx;
+        var py:Number=gun.b*x+gun.d*y+gun.ty;
+        return GunPoseMath.writeDelta(gun,gun,px,py,px,py,_stance.carryAngle);
+    }
+
     private function displacement(rows:Array,frame:Number,preview:Boolean):Boolean {
         if (_stance!=null) {
-            if (_parts.profile.nativeBore && _socket==null) return false;
+            if (_parts.profile.nativeBore && _socket==null) {
+                if (!preview && _stance.carryAngle) return rollStock(rows[_id.gun]);
+                return false;
+            }
             var loadNow:Number=_pulses.length==0 ? 0 : beltLoad(frame);
             var back:Number=_rawBack-_stance.rest-_stance.travel*loadNow;
             var lift:Number=_stance.lift;
             var rot:Number=(_stance.climb*loadNow-_rawPitch)*0.0174532925199433;
-            if (back==0 && lift==0 && rot==0 && (_dual || _parts.grip==null)) return false;
-            return stock(rows,back*_deployed,rot*_deployed,preview,lift*_deployed);
+            var moved:Boolean=false;
+            if (back!=0 || lift!=0 || rot!=0 || (!_dual && _parts.grip!=null))
+                moved=stock(rows,back*_deployed,rot*_deployed,preview,lift*_deployed);
+            if (!preview && _stance.carryAngle && _socket!=null)
+                return rollStock(rows[_id.gun]) || moved;
+            return moved;
         }
         if (_pump) return stock(rows,-32,0,preview,0);
         if (_belt && _pulses.length>0 && frame-_pulses[_pulses.length-1]<16) {
@@ -983,11 +1069,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         var late:Boolean=_feedCover || _hinged;
         var pull:Number=late ? stroke(t,0.865,0.92,0.974) : stroke(t,0.76,0.85,0.91);
         // Keep a chambered round. Hold an empty slide back through seating.
-        if (!_empty) pull=0;
-        else if (_slide) pull=1-ease((t-0.69)/0.08);
+        var releaseStop:Boolean=_empty && (_emptyAction=="release" || _heldOpen!=null);
+        if (!_empty || _emptyAction=="none") pull=0;
+        else if (releaseStop) pull=1-ease((t-0.69)/0.08);
         if (_kind=="bolt") _bolt.angle=-16*pull;
-        _bolt.x=-_travel*pull;
-        _port.x=-14*pull;
+        _bolt.x=releaseStop && !_lockBolt ? 0 : -_travel*pull;
+        _port.x=releaseStop && !_lockPort ? 0 : -14*pull;
         var grab:Number=late ? ease((t-(_belt ? 0.82 : 0.805))/0.085) : ease((t-0.660)/0.137);
         if (_hinged) {
             var holdLid:Number=1-ease((t-0.164)/0.12)+ease((t-0.645)/0.055);
@@ -997,15 +1084,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             _targetY=ay+(_targetY-ay)*holdLid;
             followBolt();
         }
-        if (!_empty || _slide) grab=0;
-        if (!_slide && _heldOpen!=null && _empty) {
-            _port.x=-14*(1-ease((t-0.69)/0.08));
-            _bolt.x=0;
-            grab=0;
-        }
+        if (!_empty || _emptyAction!="pull" || releaseStop) grab=0;
         _targetX+=(_anchor.chargingHandle.x+_bolt.x-_targetX)*grab;
         _targetY+=(_anchor.chargingHandle.y-_targetY)*grab;
-        var release:Number=late ? (_empty ? 0.90 : 0.82) : (!_empty || _slide ? 0.71 : 0.87);
+        var release:Number=late ? (_empty ? 0.90 : 0.82) : (!_empty || _emptyAction!="pull" ? 0.71 : 0.87);
         _reach=ease(t/(late ? 0.13 : 0.22))*(1-ease((t-release)/(1-release)));
     }
 
@@ -1076,7 +1158,47 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
         }
     }
 
+    // A front-loaded round can be farther out than a fully extended arm.
+    // Bring the receiver back with its trigger wrist. Keep this local to
+    // the authored reload sample, never move the marker or the launch pose.
+    private function carryLoad(rows:Array,weight:Number):Void {
+        var gun:Matrix=rows[_id.gun];
+        var x:Number=_toGun.tx+_toGun.a*_targetX+_toGun.c*_targetY;
+        var y:Number=_toGun.ty+_toGun.b*_targetX+_toGun.d*_targetY;
+        var cx:Number=gun.tx+gun.a*x+gun.c*y;
+        var cy:Number=gun.ty+gun.b*x+gun.d*y;
+        var u:Matrix=rows[_id.farUpper];
+        var f:Matrix=rows[_id.farFore];
+        var w:Matrix=rows[_id.farHand];
+        var dx:Number=cx-u.tx;var dy:Number=cy-u.ty;
+        var d:Number=Math.sqrt(dx*dx+dy*dy);
+        var ax:Number=f.tx-u.tx;var ay:Number=f.ty-u.ty;
+        var bx:Number=w.tx-f.tx;var by:Number=w.ty-f.ty;
+        var radius:Number=Math.sqrt(ax*ax+ay*ay)+Math.sqrt(bx*bx+by*by)
+            +34*Math.sqrt(w.a*w.a+w.b*w.b)-6;
+        if (!(radius>0 && d>radius)) return;
+        // On long forward carries, tip the receiver up and let the free palm
+        // dip. A straight pull would fold the wrist through its own shoulder.
+        var tilt:Number=dx>0 ? 0.25*ease((d-radius)/130) : 0;
+        var angle:Number=Math.atan2(dy,dx)+tilt;
+        var tx:Number=u.tx+radius*Math.cos(angle);
+        var ty:Number=u.ty+radius*Math.sin(angle);
+        u=rows[_id.nearUpper];f=rows[_id.nearFore];w=rows[_id.nearHand];
+        ax=f.tx-u.tx;ay=f.ty-u.ty;bx=w.tx-f.tx;by=w.ty-f.ty;
+        var bound:Number=Math.sqrt(ax*ax+ay*ay)+Math.sqrt(bx*bx+by*by)-2;
+        var ox:Number=w.tx;var oy:Number=w.ty;
+        var c:Number=Math.cos(tilt);var s:Number=Math.sin(tilt);
+        var px:Number=tx-c*(cx-ox)-s*(cy-oy)-u.tx;
+        var py:Number=ty+s*(cx-ox)-c*(cy-oy)-u.ty;
+        var span:Number=Math.sqrt(px*px+py*py);
+        if (span>bound) {px*=bound/span;py*=bound/span;}
+        if (!reachArm(rows,true,ox+weight*(u.tx+px-ox),oy+weight*(u.ty+py-oy),0,1)) return;
+        GunPoseMath.writeDelta(w,w,w.tx,w.ty,w.tx,w.ty,-weight*tilt);
+        GunPoseMath.writeDelta(gun,gun,ox,oy,w.tx,w.ty,-weight*tilt);
+    }
+
     public function sampleReload(rows:Array,p:Number,section:Object,perRound:Boolean,allowHands:Boolean,empty:Boolean,ticket:Object):Void {
+        _solveFrame=-1;
         clearOffsets();
         _reloadT=-1;_pouch=false;_park=false;
         if (!live()) return;
@@ -1105,7 +1227,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
             _series.reload(p,section,perRound,ticket);
             _targetX=_series.tx;_targetY=_series.ty;_reach=_series.reach;
             if (_dual) twoHandLoad(rows,_series.transfer);
-            else if (allowHands || perRound) contact(rows);
+            else if (allowHands || perRound) {
+                if (_series.carryWeight>0) carryLoad(rows,_series.carryWeight);
+                contact(rows);
+            }
             return;
         }
         if (p<section.start || !(p<section.commit)) {
@@ -1145,6 +1270,19 @@ class org.flashNight.arki.unit.Action.Shoot.GunMechanismPose {
      * Re-sampling an authored track cannot mint an extra magazine. */
     public function allowReload(unit:MovieClip,slot:String):Boolean {
         return live() && (!_rawArt || GunSeriesAction.permitted(unit,slot,_parts));
+    }
+
+    /** Mechanical stroke only. The driver owns the hand, gate and actual cue time. */
+    public function rackCue(empty:Boolean):Boolean {
+        if (!live() || !(_travel>0)) return false;
+        if (_series!=null && _kind=="internal") return _parts.bolt!=null;
+        if (!empty) return false;
+        if (_pump || _kind=="pump") return _parts.pump!=null;
+        if (_series!=null) {
+            if (_kind=="lever") return !_parts.profile.flint && _parts.lever!=null;
+            return _kind=="tube" && _parts.bolt!=null;
+        }
+        return _emptyAction=="pull" && _heldOpen==null && _parts.bolt!=null;
     }
 
     private function observe():Void {

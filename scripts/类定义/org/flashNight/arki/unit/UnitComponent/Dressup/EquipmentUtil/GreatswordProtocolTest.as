@@ -27,6 +27,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
     private static var old:Object, itemXml:Object, cycles:Array, removed:Array, messages:Array;
     private static var world:MovieClip, actor:MovieClip, saber:MovieClip, watchdog:MovieClip;
     private static var loader:MovieClipLoader, listener:Object;
+    private static var relic:MovieClip;
     private static var emittedBullets:Array;
     private static var trailCalls:Array;
 
@@ -131,9 +132,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         ItemUtil.itemDataDict = {};
         ItemUtil.itemDataDict[itemXml.name] = itemXml;
 
-        // Verify all 4 tiers inherit the root lifecycle cleanly.
+        // Verify all 5 tiers inherit the root lifecycle cleanly.
         var cfg:Object = EquipmentConfigManager.getFullConfig();
         if (cfg.tierNameToKeyDict.黑爪 == undefined) cfg.tierNameToKeyDict.黑爪 = "data_claw";
+        if (cfg.tierNameToKeyDict.圣骸 == undefined) cfg.tierNameToKeyDict.圣骸 = "data_relic";
         var mods:Object = ModRegistry.getModDict();
         var calcBase:Object = EquipmentCalculator.calculatePure(itemXml, {level: 1, mods: []}, cfg, mods);
         var calcIce:Object = EquipmentCalculator.calculatePure(itemXml, {level: 1, tier: "墨冰", mods: []}, cfg, mods);
@@ -147,10 +149,17 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
             && calcClaw.data.magictype == "精英" && calcClaw.data.dressup == "刀-Codex-大剑黑爪",
             "黑爪 tier inherits lifecycle and preserves 509 elite-pierce stats");
 
+        var calcRelic:Object = EquipmentCalculator.calculatePure(itemXml, {level: 1, tier: "圣骸", mods: []}, cfg, mods);
+        check(calcRelic.lifecycle.attr_0.init.initRoutines == "大剑协议初始化"
+            && calcRelic.data.power == 509 && calcRelic.data.damagetype == "破击"
+            && calcRelic.data.magictype == "精英" && calcRelic.data.dressup == "刀-Codex-大剑圣骸"
+            && calcRelic.icon == "Codex-大剑圣骸", "圣骸 inherits the protocol, icon and elite-pierce stats");
+
         actor = world.createEmptyMovieClip("hero", world.getNextHighestDepth());
         listener = {};
         listener.onLoadInit = function(loaded:MovieClip):Void {
             GreatswordProtocolTest.saber = loaded.attachMovie("刀-Codex-大剑黑爪", "saber", loaded.getNextHighestDepth());
+            GreatswordProtocolTest.relic = loaded.attachMovie("刀-Codex-大剑圣骸", "relic", loaded.getNextHighestDepth());
             loaded.onEnterFrame = function():Void {
                 delete this.onEnterFrame;
                 try { GreatswordProtocolTest.runSuite(); }
@@ -227,7 +236,32 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         return {是否为敌人: true, hp: 100, dispatcher: new EventDispatcher()};
     }
 
+    // Test fixture only. Exercise both surfaces against the same certification state.
+    private static function checkRelicVisual(ref:Object, active:Boolean):Void {
+        var prior:String = ref.item.value.tier;
+        try {
+            actor.刀_引用 = actor.man.刀.刀.装扮 = relic;
+            ref.item.value.tier = "圣骸";
+            trailCalls = [];
+            if (active) tick(1);
+            else GreatswordProtocolController.visual(ref);
+            var overlay:MovieClip = relic.__gsBinaryRuneOverlay;
+            check(overlay._visible === true && overlay.__gsStyleKey == (active ? "A:圣骸" : "R:圣骸")
+                && overlay.filters.length == 0 && approx(overlay.glyphs._alpha, active ? 94 : 76, 1.5)
+                && approx(ref.emissiveStrength, active ? 1.0 : 0.38, 0.01) && ref.emissiveColor == 0xFFBE36,
+                "圣骸 rune and amber emission, active=" + active);
+            if (active) check(trailCalls.length == 1 && trailCalls[0] == "圣骸余辉"
+                && approx(actor.damageTakenMultiplier, 0.684, 0.001), "圣骸 trail and unchanged protocol multiplier");
+        } finally {
+            actor.刀_引用 = actor.man.刀.刀.装扮 = saber;
+            ref.item.value.tier = prior;
+            GreatswordProtocolController.visual(ref);
+        }
+    }
+
     private static function runSuite():Void {
+        check(relic != undefined && relic.刀口位置1 != undefined && relic.刀口位置2 != undefined
+            && relic.刀口位置3 != undefined, "published 圣骸 saber attached with three blade markers");
         check(saber != undefined && saber.刀口位置2 != undefined, "published 刀-Codex-大剑黑爪 attached with 刀口位置2");
 
         // 1. NPC / non-hero isolation
@@ -250,8 +284,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         check(refA.emissiveStrength == 0 && GreatswordProtocolController.resolveTrailStyle("") == "金色余辉"
             && GreatswordProtocolController.resolveTrailStyle("墨冰") == "蓝色魅影"
             && GreatswordProtocolController.resolveTrailStyle("狱火") == "烈焰残焰"
-            && GreatswordProtocolController.resolveTrailStyle("黑爪") == "幽红幻刃",
-            "0/316 has zero emissive strength and all 4 tier trail styles resolve cleanly");
+            && GreatswordProtocolController.resolveTrailStyle("黑爪") == "幽红幻刃"
+            && GreatswordProtocolController.resolveTrailStyle("圣骸") == "圣骸余辉",
+            "0/316 has zero emissive strength and all 5 tier trail styles resolve cleanly");
 
         emittedBullets = [];
         BladeShootCore.shoot(actor, {子弹威力: 100});
@@ -339,6 +374,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
             && approx(saber.__gsBinaryRuneOverlay.glyphs._alpha, 76, 1.5)
             && approx(refA.emissiveStrength, 0.38, 0.01) && refA.emissiveColor == 0xFF2E55,
             "316/316 renders near-hilt pure-vector etching and gentle emissive hint on 黑爪 sword");
+        checkRelicVisual(refA, false);
 
         var fullBullet:Object = {子弹威力: 150};
         SkillAttributeCore.transferWeaponAttributes(actor, fullBullet);
@@ -395,6 +431,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         pressed = 0; tick(1);
         check(trailCalls.length == 1 && trailCalls[0] == "幽红幻刃",
             "active protocol drives tier-matched blade trail (幽红幻刃) while holding 黑爪 sword");
+        checkRelicVisual(refA, true);
 
         // 7. Conservative MULT_NEGATIVE stacking with superarmor (0.5)
         var superarmor:PodBuff = new PodBuff("damageTakenMultiplier", BuffCalculationType.MULT_NEGATIVE, 0.5);

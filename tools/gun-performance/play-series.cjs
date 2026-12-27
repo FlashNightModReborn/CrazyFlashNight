@@ -6,7 +6,21 @@ const kit=require('./trial.cjs');
 const {all,guns}=kit;
 const display=g=>g.label+(g.tier?' · '+g.tier:'');
 const title=id=>String(guns[id].n).padStart(3,'0')+' '+display(guns[id]);
+// Numbered gun selections keep the original blade from the isolated seed.
+// Only these explicit presets also equip a matching blade.
+const bladeKits={
+  S1:['大剑',[406,408,409,395,399,398]],
+  S2:['匕首',[413,407,410,412,396]],
+  S3:['大剑',[401,402,403,404,405,411,397,400]],
+  S4:['匕首',[406,395],400]
+};
 const presets={
+  R:['外置版重点　M134、98k、M202、M79，MAC10sil、EXS、蒸汽、Glock','M134|毛瑟98k|M202火箭发射器|M79式榴弹发射器|MAC10sil|OPDW17EXS|爆炎蒸汽|Glock 18'],
+  R1:['持枪与原生发射　王国、SBC、PF98A、M202','王国毁灭者|Antigravity-SBC大炮|PF98A|M202火箭发射器|M1911'],
+  R2:['混合双持与末弹　MAC10sil + Glock，EXL 和 M4','OPDW17EXL|M4A1|MAC10sil','Glock 18'],
+  R3:['手动机构与弹链　Marlin、温切斯特、98k、M249','Marlin1895|牛仔的温切斯特|毛瑟98k|M249|XM556-H-Stinger|爆炎蒸汽'],
+  R4:['前后装填　RPG、FSC7、M202FLASH、战术 FIM92','RPG|FSC7|M202FLASH|战术版FIM92|P90'],
+  R5:['转管与弹壳　XM214、XM556、XM25、M79','XM214-CageFrame|XM556|XM25|M79式榴弹发射器|战术版MGL|MP7'],
   X:['八款重点　M134、98k、RPG、M4、Origin12、P90、MP40、M1911','M134|毛瑟98k|RPG|M4A1|Origin12|P90|MP40|M1911'],
   Y:['双持交接　双 MP40、M249、毛瑟 98k','M249|毛瑟98k|MP40',true],
   Z:['上置供弹　双 P90、P50 同族对照见 M3','M4A1|P90',true],
@@ -23,6 +37,12 @@ const presets={
   K:['能源和特殊弹药　电池、燃料、榴弹','高斯枪|Fire Gun|M202FLASH|M79式榴弹发射器'],
   L:['涂装切换　墨冰、黑爪、狱火','AK74墨冰|Codex-UMP黑爪|AUG狱火|Glock18狱火|Codex-MK23手枪黑爪']
 };
+for(const [name,[blade,numbers,off]] of Object.entries(bladeKits)){
+ const entries=numbers.map(n=>all[n-1]);
+ const labels=[...entries,...(off?[all[off-1]]:[])].map(k=>guns[k].label);
+ presets[name]=['圣骸 · '+blade+(off?' · 双持':'')+'　'+labels.join('、'),
+     entries.map(id=>id.slice(5)).join('|'),off?all[off-1].slice(5):undefined];
+}
 for(const [name,spec] of Object.entries(kit.inspection)){
  const [long,side]=spec.ids;
  presets[name]=['插件联动　'+display(guns[long])+' / '+(spec.off?'双 ':'')+display(guns[side]),
@@ -53,14 +73,17 @@ function choose(input){
  }
  const d={ids,off,dual,code:bare?'裸装'+code:code,bare};
  if(Object.hasOwn(kit.inspection,raw))d.inspection=raw;
+ if(Object.hasOwn(bladeKits,raw))d.blade=bladeKits[raw][0];
  const basket=kit.plan(d);
  d.display=[...basket.long,...basket.side,basket.off].filter(Boolean).map(display).join(' / ');
+ if(d.blade)d.display+=' / '+d.blade+' · 圣骸';
  return d;
 }
 function showIntro(){
  console.log('\n    CF7  /  枪械演出实机验收     '+all.length+' 套配装　·　本机隔离候选\n');
  for(const [label,[name]] of Object.entries(presets))console.log('    '+label+'    '+name);
- console.log('\n    X 组含四把长枪和四把单持手枪，可在装备栏切换。Y、Z、G、F 专测双持。');
+ console.log('\n    R、X 组各含八款，可在装备栏切换。R 组的 M79 使用手枪槽。Y、Z、G、F 专测双持。');
+ console.log('    S1–S3 覆盖圣骸 19 枪与两把刀，S4 试双持。按 2 切换兵器。单选枪号不换刀。');
  console.log('    输入组号或 001–'+String(all.length).padStart(3,'0')+' 的编号。回车默认进入 0 组。');
  console.log('    自选双枪可输入两个手枪编号，用 + 分隔。重复同一编号可双持同款。');
  console.log('    编号或组号前加 ! 可卸下样例插件进行对照，例如 !0 或 !021。');

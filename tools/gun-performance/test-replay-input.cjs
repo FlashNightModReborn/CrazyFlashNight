@@ -12,8 +12,13 @@ const bind=new Function('_root','_bound','_boundSlot',branch[1]);
 const start=timer.indexOf('var mask:Number = this.readControlMask(控制对象);');
 const end=timer.indexOf('if (passive) this.projectBattleDoorControl(',start);
 assert(start>=0 && end>start);
-const run=new Function('_root','控制对象','passive',
-    timer.slice(start,end).replace(/:Number\b/g,'')+'\nreturn mask;');
+const merge=as.match(/function mergeControlMask\([^)]*\):Number\s*\{([\s\S]*?)\n    }/);
+assert(merge && as.includes('static function ensureR1GatePointerFixture'));
+const merger=new Function('_root','unit','raw','virtualMask',merge[1]);
+const body=timer.slice(start,end).replace(/:Number\b/g,'')
+    .replace('org.flashNight.neur.Server.AgentHarnessService.mergeControlMask(', 'merger(_root,');
+assert(body.includes('merger(_root,'));
+const run=new Function('merger','return function(_root,控制对象,passive){'+body+'\nreturn mask;}')(merger);
 const slot='cf7_agent_guns_123456789abc',other='cf7_agent_152_b29';
 let checks=0;
 for(const active of [true,false]) for(const current of [other,slot,slot+'a',null])

@@ -174,6 +174,10 @@ try {
         if(-not (Test-Path -LiteralPath $savedOutput) -or
             (Select-String -LiteralPath $savedOutput -Pattern 'ASO 32K branch detected' -Quiet)){throw ('Missing healthy Output evidence: '+$name)}
     }
+    foreach($swf in @('scripts/asLoader.swf','scripts/asLoaderShared.swf','scripts/asLoaderLogic.swf')) {
+        & node tools/swf-function-sizes.js $swf --max 60000 --top 3
+        if($LASTEXITCODE -ne 0){throw ('AS2 function limit: '+$swf)}
+    }
     & node tools/audit-as2-class-embedding.js --swf scripts/asLoader.swf
     if($LASTEXITCODE -ne 0){throw 'Complete loader ownership check failed.'}
     & node tools/check-as2-inheritance-order.js --modules

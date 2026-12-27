@@ -2,11 +2,11 @@
   "schemaVersion": "1.0.0",
   "generatedAt": "2026-12-25T04:37:28.454314+00:00",
   "totalFamilies": 36,
-  "totalDressups": 386,
+  "totalDressups": 405,
   "families": {
     "pistol_grip_mag": {
       "reloadFamilyId": "pistol_grip_mag",
-      "dressupCount": 52,
+      "dressupCount": 56,
       "itemCount": 40,
       "dominantFeedMechanism": "detachable_pistol_grip_mag",
       "dominantActionType": "semi_auto",
@@ -22,8 +22,8 @@
       "customLifecycleCount": 0,
       "weaponTypes": {
         "大威力手枪": 12,
-        "冲锋枪": 8,
-        "手枪": 28,
+        "冲锋枪": 9,
+        "手枪": 31,
         "特殊": 4
       },
       "representativeDressups": [
@@ -32,7 +32,7 @@
         "枪-手枪-Beretta90TWO",
         "枪-手枪-Beretta90TWO墨冰",
         "枪-手枪-Beretta90TWO熔岩",
-        "枪-手枪-Codex-Beretta90TWO黑爪"
+        "枪-手枪-Codex-Beretta90TWO圣骸"
       ],
       "members": [
         {
@@ -81,6 +81,15 @@
           "inheritsFrom": "枪-手枪-Beretta90TWO"
         },
         {
+          "dressupId": "枪-手枪-Codex-Beretta90TWO圣骸",
+          "primaryItem": "Beretta90TWO",
+          "weaponType": "手枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-Beretta90TWO"
+        },
+        {
           "dressupId": "枪-手枪-Codex-Beretta90TWO黑爪",
           "primaryItem": "Beretta90TWO",
           "weaponType": "手枪",
@@ -88,6 +97,15 @@
           "hasLifecycle": false,
           "variantRole": "static_variant",
           "inheritsFrom": "枪-手枪-Beretta90TWO"
+        },
+        {
+          "dressupId": "枪-手枪-Codex-Glock 18圣骸",
+          "primaryItem": "Glock 18",
+          "weaponType": "冲锋枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-Glock 18"
         },
         {
           "dressupId": "枪-手枪-Codex-Glock 18黑爪",
@@ -99,6 +117,15 @@
           "inheritsFrom": "枪-手枪-Glock 18"
         },
         {
+          "dressupId": "枪-手枪-Codex-MK23手枪圣骸",
+          "primaryItem": "MK23手枪",
+          "weaponType": "手枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-MK23手枪"
+        },
+        {
           "dressupId": "枪-手枪-Codex-MK23手枪黑爪",
           "primaryItem": "MK23手枪",
           "weaponType": "手枪",
@@ -106,6 +133,15 @@
           "hasLifecycle": false,
           "variantRole": "static_variant",
           "inheritsFrom": "枪-手枪-MK23手枪"
+        },
+        {
+          "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master圣骸",
+          "primaryItem": "TTI 2011 Combat Master",
+          "weaponType": "手枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-TTI 2011 Combat Master"
         },
         {
           "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
@@ -507,7 +543,7 @@
     },
     "smg_forward_mag": {
       "reloadFamilyId": "smg_forward_mag",
-      "dressupCount": 30,
+      "dressupCount": 33,
       "itemCount": 22,
       "dominantFeedMechanism": "detachable_box_mag",
       "dominantActionType": "full_auto",
@@ -522,17 +558,26 @@
       "tubeReloadCount": 0,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "冲锋枪": 30
+        "冲锋枪": 33
       },
       "representativeDressups": [
+        "枪-手枪-Codex-MP40圣骸",
         "枪-手枪-Codex-MP40黑爪",
+        "枪-手枪-Codex-Mp5 pdw圣骸",
         "枪-手枪-Codex-Mp5 pdw墨冰",
         "枪-手枪-Codex-Mp5 pdw狱火",
-        "枪-手枪-Codex-Mp5 pdw黑爪",
-        "枪-手枪-KRISS",
-        "枪-手枪-KRISS轻量化突击版"
+        "枪-手枪-Codex-Mp5 pdw黑爪"
       ],
       "members": [
+        {
+          "dressupId": "枪-手枪-Codex-MP40圣骸",
+          "primaryItem": "MP40",
+          "weaponType": "冲锋枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-MP40"
+        },
         {
           "dressupId": "枪-手枪-Codex-MP40黑爪",
           "primaryItem": "MP40",
@@ -541,6 +586,15 @@
           "hasLifecycle": false,
           "variantRole": "static_variant",
           "inheritsFrom": "枪-手枪-MP40"
+        },
+        {
+          "dressupId": "枪-手枪-Codex-Mp5 pdw圣骸",
+          "primaryItem": "Mp5 pdw",
+          "weaponType": "冲锋枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-Mp5 pdw"
         },
         {
           "dressupId": "枪-手枪-Codex-Mp5 pdw墨冰",
@@ -678,6 +732,15 @@
           "inheritsFrom": null
         },
         {
+          "dressupId": "枪-长枪-Codex-UMP圣骸",
+          "primaryItem": "UMP",
+          "weaponType": "冲锋枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-UMP"
+        },
+        {
           "dressupId": "枪-长枪-Codex-UMP墨冰",
           "primaryItem": "UMP",
           "weaponType": "冲锋枪",
@@ -807,7 +870,7 @@
     },
     "ar_straight_mag": {
       "reloadFamilyId": "ar_straight_mag",
-      "dressupCount": 29,
+      "dressupCount": 31,
       "itemCount": 23,
       "dominantFeedMechanism": "detachable_box_mag",
       "dominantActionType": "full_auto",
@@ -822,19 +885,28 @@
       "tubeReloadCount": 0,
       "customLifecycleCount": 1,
       "weaponTypes": {
-        "突击步枪": 27,
+        "突击步枪": 29,
         "战斗步枪": 1,
         "特殊": 1
       },
       "representativeDressups": [
+        "枪-长枪-Codex-HK416圣骸",
         "枪-长枪-Codex-HK416黑爪",
+        "枪-长枪-Codex-M4A1圣骸",
         "枪-长枪-Codex-M4A1黑爪",
         "枪-长枪-DD MK18",
-        "枪-长枪-DD MK18 Mod1",
-        "枪-长枪-DD MK18战术版",
-        "枪-长枪-G36"
+        "枪-长枪-DD MK18 Mod1"
       ],
       "members": [
+        {
+          "dressupId": "枪-长枪-Codex-HK416圣骸",
+          "primaryItem": "HK416",
+          "weaponType": "突击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-HK416"
+        },
         {
           "dressupId": "枪-长枪-Codex-HK416黑爪",
           "primaryItem": "HK416",
@@ -843,6 +915,15 @@
           "hasLifecycle": false,
           "variantRole": "static_variant",
           "inheritsFrom": "枪-长枪-HK416"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-M4A1圣骸",
+          "primaryItem": "M4A1",
+          "weaponType": "突击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-M4A1"
         },
         {
           "dressupId": "枪-长枪-Codex-M4A1黑爪",
@@ -1091,6 +1172,252 @@
           "dressupId": "枪-长枪-诺亚卫士科技步枪",
           "primaryItem": "诺亚卫士科技步枪",
           "weaponType": "突击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        }
+      ]
+    },
+    "shotgun_tube_bottom": {
+      "reloadFamilyId": "shotgun_tube_bottom",
+      "dressupCount": 24,
+      "itemCount": 21,
+      "dominantFeedMechanism": "tubular_mag",
+      "dominantActionType": "semi_auto",
+      "dominantShellEjectionTiming": "on_shot",
+      "dominantOffHandRole": "pump_slide",
+      "canonicalStages": [
+        "insert_shell_loop",
+        "rack_bolt_or_slide",
+        "commit_ammo"
+      ],
+      "tubeReloadCount": 20,
+      "customLifecycleCount": 4,
+      "weaponTypes": {
+        "霰弹枪": 22,
+        "特殊": 2
+      },
+      "representativeDressups": [
+        "枪-手枪-Mossberg500",
+        "枪-手枪-SPAS12",
+        "枪-手枪-SPAS12-B2",
+        "枪-手枪-战术版莫斯伯格590",
+        "枪-手枪-无枪托ZUX197",
+        "枪-手枪-超级矮个子"
+      ],
+      "members": [
+        {
+          "dressupId": "枪-手枪-Mossberg500",
+          "primaryItem": "Mossberg500",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-SPAS12",
+          "primaryItem": "SAPS12",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-SPAS12-B2",
+          "primaryItem": "SPAS12-B2",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-战术版莫斯伯格590",
+          "primaryItem": "战术版莫斯伯格590",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": true,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-无枪托ZUX197",
+          "primaryItem": "无枪托ZUX197",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-超级矮个子",
+          "primaryItem": "超级矮子",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Codex-XM1014圣骸",
+          "primaryItem": "XM1014",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-XM1014"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-XM1014黑爪",
+          "primaryItem": "XM1014",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-XM1014"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-特勤霰弹枪",
+          "primaryItem": "特勤霰弹枪",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": true,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-FNSLP半自动霰弹枪",
+          "primaryItem": "FNSLP半自动霰弹枪",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-SHRAPNEL",
+          "primaryItem": "SHRAPNEL",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-SPAS12",
+          "primaryItem": "SPAS12",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-SPAS12战术版",
+          "primaryItem": "SPAS12战术版",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-TTI Benelli M4",
+          "primaryItem": "TTI Benelli M4",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-XM1014",
+          "primaryItem": "XM1014",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-XM1014墨冰",
+          "primaryItem": "XM1014",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-XM1014"
+        },
+        {
+          "dressupId": "枪-长枪-XM1014战术版",
+          "primaryItem": "XM1014战术版",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": true,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-XM1014狱火",
+          "primaryItem": "XM1014",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-XM1014"
+        },
+        {
+          "dressupId": "枪-长枪-ZUX197",
+          "primaryItem": "ZUX197",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-毒蛛",
+          "primaryItem": "毒蛛",
+          "weaponType": "特殊",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-雷明登870",
+          "primaryItem": "雷明登870",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-雷明登870急速型",
+          "primaryItem": "雷明登870急速型",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-雷明登870警用型",
+          "primaryItem": "雷明登870双态型",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": true,
+          "variantRole": "shared_skin",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-龙炎",
+          "primaryItem": "龙炎",
+          "weaponType": "特殊",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -1350,246 +1677,9 @@
         }
       ]
     },
-    "shotgun_tube_bottom": {
-      "reloadFamilyId": "shotgun_tube_bottom",
-      "dressupCount": 23,
-      "itemCount": 21,
-      "dominantFeedMechanism": "tubular_mag",
-      "dominantActionType": "semi_auto",
-      "dominantShellEjectionTiming": "on_shot",
-      "dominantOffHandRole": "pump_slide",
-      "canonicalStages": [
-        "insert_shell_loop",
-        "rack_bolt_or_slide",
-        "commit_ammo"
-      ],
-      "tubeReloadCount": 19,
-      "customLifecycleCount": 4,
-      "weaponTypes": {
-        "霰弹枪": 21,
-        "特殊": 2
-      },
-      "representativeDressups": [
-        "枪-手枪-Mossberg500",
-        "枪-手枪-SPAS12",
-        "枪-手枪-SPAS12-B2",
-        "枪-手枪-战术版莫斯伯格590",
-        "枪-手枪-无枪托ZUX197",
-        "枪-手枪-超级矮个子"
-      ],
-      "members": [
-        {
-          "dressupId": "枪-手枪-Mossberg500",
-          "primaryItem": "Mossberg500",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-SPAS12",
-          "primaryItem": "SAPS12",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-SPAS12-B2",
-          "primaryItem": "SPAS12-B2",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-战术版莫斯伯格590",
-          "primaryItem": "战术版莫斯伯格590",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": true,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-无枪托ZUX197",
-          "primaryItem": "无枪托ZUX197",
-          "weaponType": "霰弹枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-超级矮个子",
-          "primaryItem": "超级矮子",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Codex-XM1014黑爪",
-          "primaryItem": "XM1014",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-XM1014"
-        },
-        {
-          "dressupId": "枪-长枪-Codex-特勤霰弹枪",
-          "primaryItem": "特勤霰弹枪",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": true,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-FNSLP半自动霰弹枪",
-          "primaryItem": "FNSLP半自动霰弹枪",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-SHRAPNEL",
-          "primaryItem": "SHRAPNEL",
-          "weaponType": "霰弹枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-SPAS12",
-          "primaryItem": "SPAS12",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-SPAS12战术版",
-          "primaryItem": "SPAS12战术版",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-TTI Benelli M4",
-          "primaryItem": "TTI Benelli M4",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-XM1014",
-          "primaryItem": "XM1014",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-XM1014墨冰",
-          "primaryItem": "XM1014",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-XM1014"
-        },
-        {
-          "dressupId": "枪-长枪-XM1014战术版",
-          "primaryItem": "XM1014战术版",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": true,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-XM1014狱火",
-          "primaryItem": "XM1014",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-XM1014"
-        },
-        {
-          "dressupId": "枪-长枪-ZUX197",
-          "primaryItem": "ZUX197",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-毒蛛",
-          "primaryItem": "毒蛛",
-          "weaponType": "特殊",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-雷明登870",
-          "primaryItem": "雷明登870",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-雷明登870急速型",
-          "primaryItem": "雷明登870急速型",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-雷明登870警用型",
-          "primaryItem": "雷明登870双态型",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": true,
-          "variantRole": "shared_skin",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-龙炎",
-          "primaryItem": "龙炎",
-          "weaponType": "特殊",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        }
-      ]
-    },
     "ar_rock_in_mag": {
       "reloadFamilyId": "ar_rock_in_mag",
-      "dressupCount": 21,
+      "dressupCount": 22,
       "itemCount": 19,
       "dominantFeedMechanism": "detachable_box_mag",
       "dominantActionType": "full_auto",
@@ -1604,7 +1694,7 @@
       "tubeReloadCount": 0,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "突击步枪": 21
+        "突击步枪": 22
       },
       "representativeDressups": [
         "枪-手枪-短HK53",
@@ -1715,6 +1805,15 @@
           "inheritsFrom": null
         },
         {
+          "dressupId": "枪-长枪-Codex-AK74圣骸",
+          "primaryItem": "AK74",
+          "weaponType": "突击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-AK74"
+        },
+        {
           "dressupId": "枪-长枪-Codex-AK74黑爪",
           "primaryItem": "AK74",
           "weaponType": "突击步枪",
@@ -1808,7 +1907,7 @@
     },
     "bullpup_rear_mag": {
       "reloadFamilyId": "bullpup_rear_mag",
-      "dressupCount": 15,
+      "dressupCount": 16,
       "itemCount": 13,
       "dominantFeedMechanism": "bullpup_rear_mag",
       "dominantActionType": "full_auto",
@@ -1823,7 +1922,7 @@
       "tubeReloadCount": 1,
       "customLifecycleCount": 2,
       "weaponTypes": {
-        "突击步枪": 10,
+        "突击步枪": 11,
         "反器材武器": 2,
         "狙击步枪": 1,
         "发射器": 1,
@@ -1835,7 +1934,7 @@
         "枪-长枪-AUG",
         "枪-长枪-AUG墨冰全涂装",
         "枪-长枪-AUG狱火",
-        "枪-长枪-Codex-AUG黑爪"
+        "枪-长枪-Codex-AUG圣骸"
       ],
       "members": [
         {
@@ -1876,6 +1975,15 @@
         },
         {
           "dressupId": "枪-长枪-AUG狱火",
+          "primaryItem": "AUG",
+          "weaponType": "突击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-AUG"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-AUG圣骸",
           "primaryItem": "AUG",
           "weaponType": "突击步枪",
           "reloadType": "default",
@@ -1977,7 +2085,7 @@
     },
     "revolver_swing_cylinder": {
       "reloadFamilyId": "revolver_swing_cylinder",
-      "dressupCount": 14,
+      "dressupCount": 15,
       "itemCount": 13,
       "dominantFeedMechanism": "revolver_cylinder",
       "dominantActionType": "revolver",
@@ -1990,10 +2098,10 @@
         "close_cover_or_action",
         "commit_ammo"
       ],
-      "tubeReloadCount": 9,
+      "tubeReloadCount": 10,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "大威力手枪": 11,
+        "大威力手枪": 12,
         "发射器": 1,
         "冲锋枪": 1,
         "手枪": 1
@@ -2001,10 +2109,10 @@
       "representativeDressups": [
         "枪-手枪-BOUNCER LEONE",
         "枪-手枪-COLT PYTHON",
+        "枪-手枪-Codex-韦森686圣骸",
         "枪-手枪-Codex-韦森686黑爪",
         "枪-手枪-FR506",
-        "枪-手枪-S&W M500",
-        "枪-手枪-加农手炮"
+        "枪-手枪-S&W M500"
       ],
       "members": [
         {
@@ -2024,6 +2132,15 @@
           "hasLifecycle": false,
           "variantRole": "shared_skin",
           "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-Codex-韦森686圣骸",
+          "primaryItem": "韦森686",
+          "weaponType": "大威力手枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-手枪-韦森686"
         },
         {
           "dressupId": "枪-手枪-Codex-韦森686黑爪",
@@ -2293,6 +2410,165 @@
         }
       ]
     },
+    "custom_special": {
+      "reloadFamilyId": "custom_special",
+      "dressupCount": 14,
+      "itemCount": 10,
+      "dominantFeedMechanism": "hybrid_or_custom",
+      "dominantActionType": "custom",
+      "dominantShellEjectionTiming": "none",
+      "dominantOffHandRole": "handguard",
+      "canonicalStages": [
+        "open_cover_or_action",
+        "insert_shell_loop",
+        "close_cover_or_action",
+        "spin_or_prime",
+        "commit_ammo"
+      ],
+      "tubeReloadCount": 7,
+      "customLifecycleCount": 1,
+      "weaponTypes": {
+        "特殊": 2,
+        "霰弹枪": 10,
+        "发射器": 2
+      },
+      "representativeDressups": [
+        "枪-手枪-圣诞糖果枪",
+        "枪-手枪-狱之流火铳",
+        "枪-手枪-狱之流火铳简装版",
+        "枪-手枪-霜之流冰铳",
+        "枪-长枪-Antigravity-SBC大炮",
+        "枪-长枪-Codex-白火铳圣骸"
+      ],
+      "members": [
+        {
+          "dressupId": "枪-手枪-圣诞糖果枪",
+          "primaryItem": "圣诞糖果枪",
+          "weaponType": "特殊",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-狱之流火铳",
+          "primaryItem": "狱之流火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-狱之流火铳简装版",
+          "primaryItem": "狱之流火铳简装版",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-手枪-霜之流冰铳",
+          "primaryItem": "霜之流冰铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Antigravity-SBC大炮",
+          "primaryItem": "SBC 大炮",
+          "weaponType": "发射器",
+          "reloadType": "default",
+          "hasLifecycle": true,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Codex-白火铳圣骸",
+          "primaryItem": "白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-白火铳"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-白火铳黑爪",
+          "primaryItem": "白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-白火铳"
+        },
+        {
+          "dressupId": "枪-长枪-双管白火铳",
+          "primaryItem": "双管白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-土豆炮",
+          "primaryItem": "土豆炮",
+          "weaponType": "发射器",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-墨冰白火铳",
+          "primaryItem": "白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-白火铳"
+        },
+        {
+          "dressupId": "枪-长枪-天使铳",
+          "primaryItem": "天使铳",
+          "weaponType": "特殊",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-狱火白火铳",
+          "primaryItem": "白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-白火铳"
+        },
+        {
+          "dressupId": "枪-长枪-白火铳",
+          "primaryItem": "白火铳",
+          "weaponType": "霰弹枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-逻辑工作室一型",
+          "primaryItem": "逻辑工作室一型",
+          "weaponType": "霰弹枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        }
+      ]
+    },
     "smg_grip_mag": {
       "reloadFamilyId": "smg_grip_mag",
       "dressupCount": 13,
@@ -2441,149 +2717,146 @@
         }
       ]
     },
-    "custom_special": {
-      "reloadFamilyId": "custom_special",
+    "dmr_rock_in_mag": {
+      "reloadFamilyId": "dmr_rock_in_mag",
       "dressupCount": 13,
-      "itemCount": 10,
-      "dominantFeedMechanism": "hybrid_or_custom",
-      "dominantActionType": "custom",
-      "dominantShellEjectionTiming": "none",
+      "itemCount": 5,
+      "dominantFeedMechanism": "detachable_box_mag",
+      "dominantActionType": "semi_auto",
+      "dominantShellEjectionTiming": "on_shot",
       "dominantOffHandRole": "handguard",
       "canonicalStages": [
-        "open_cover_or_action",
-        "insert_shell_loop",
-        "close_cover_or_action",
-        "spin_or_prime",
+        "eject_mag",
+        "insert_mag",
+        "rack_bolt_or_slide",
         "commit_ammo"
       ],
-      "tubeReloadCount": 6,
-      "customLifecycleCount": 1,
+      "tubeReloadCount": 0,
+      "customLifecycleCount": 0,
       "weaponTypes": {
-        "特殊": 2,
-        "霰弹枪": 9,
-        "发射器": 2
+        "战斗步枪": 13
       },
       "representativeDressups": [
-        "枪-手枪-圣诞糖果枪",
-        "枪-手枪-狱之流火铳",
-        "枪-手枪-狱之流火铳简装版",
-        "枪-手枪-霜之流冰铳",
-        "枪-长枪-Antigravity-SBC大炮",
-        "枪-长枪-Codex-白火铳黑爪"
+        "枪-长枪-Codex-SVD圣骸",
+        "枪-长枪-Codex-SVD黑爪",
+        "枪-长枪-Codex-m14圣骸",
+        "枪-长枪-Codex-m14黑爪",
+        "枪-长枪-M14墨冰",
+        "枪-长枪-M14狱火"
       ],
       "members": [
         {
-          "dressupId": "枪-手枪-圣诞糖果枪",
-          "primaryItem": "圣诞糖果枪",
-          "weaponType": "特殊",
+          "dressupId": "枪-长枪-Codex-SVD圣骸",
+          "primaryItem": "SVD",
+          "weaponType": "战斗步枪",
           "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-狱之流火铳",
-          "primaryItem": "狱之流火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-狱之流火铳简装版",
-          "primaryItem": "狱之流火铳简装版",
-          "weaponType": "霰弹枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-手枪-霜之流冰铳",
-          "primaryItem": "霜之流冰铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Antigravity-SBC大炮",
-          "primaryItem": "SBC 大炮",
-          "weaponType": "发射器",
-          "reloadType": "default",
-          "hasLifecycle": true,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Codex-白火铳黑爪",
-          "primaryItem": "白火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-白火铳"
+          "inheritsFrom": "枪-长枪-SVD"
         },
         {
-          "dressupId": "枪-长枪-双管白火铳",
-          "primaryItem": "双管白火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-土豆炮",
-          "primaryItem": "土豆炮",
-          "weaponType": "发射器",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-墨冰白火铳",
-          "primaryItem": "白火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
+          "dressupId": "枪-长枪-Codex-SVD黑爪",
+          "primaryItem": "SVD",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-白火铳"
+          "inheritsFrom": "枪-长枪-SVD"
         },
         {
-          "dressupId": "枪-长枪-天使铳",
-          "primaryItem": "天使铳",
-          "weaponType": "特殊",
+          "dressupId": "枪-长枪-Codex-m14圣骸",
+          "primaryItem": "m14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-m14"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-m14黑爪",
+          "primaryItem": "m14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-m14"
+        },
+        {
+          "dressupId": "枪-长枪-M14墨冰",
+          "primaryItem": "m14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-m14"
+        },
+        {
+          "dressupId": "枪-长枪-M14狱火",
+          "primaryItem": "m14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-m14"
+        },
+        {
+          "dressupId": "枪-长枪-QBZ-191 Series",
+          "primaryItem": "QBU-191",
+          "weaponType": "战斗步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
           "inheritsFrom": null
         },
         {
-          "dressupId": "枪-长枪-狱火白火铳",
-          "primaryItem": "白火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-白火铳"
-        },
-        {
-          "dressupId": "枪-长枪-白火铳",
-          "primaryItem": "白火铳",
-          "weaponType": "霰弹枪",
-          "reloadType": "tube",
+          "dressupId": "枪-长枪-SVD",
+          "primaryItem": "SVD",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
           "inheritsFrom": null
         },
         {
-          "dressupId": "枪-长枪-逻辑工作室一型",
-          "primaryItem": "逻辑工作室一型",
-          "weaponType": "霰弹枪",
+          "dressupId": "枪-长枪-SVD墨冰",
+          "primaryItem": "SVD",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-SVD"
+        },
+        {
+          "dressupId": "枪-长枪-SVD狱火",
+          "primaryItem": "SVD",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-SVD"
+        },
+        {
+          "dressupId": "枪-长枪-m14",
+          "primaryItem": "m14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-mini14",
+          "primaryItem": "mini14",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-战术-QBZ-191 Series",
+          "primaryItem": "战术-QBU-191",
+          "weaponType": "战斗步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -2720,13 +2993,13 @@
         }
       ]
     },
-    "dmr_rock_in_mag": {
-      "reloadFamilyId": "dmr_rock_in_mag",
-      "dressupCount": 11,
-      "itemCount": 5,
+    "bolt_detachable_mag": {
+      "reloadFamilyId": "bolt_detachable_mag",
+      "dressupCount": 10,
+      "itemCount": 6,
       "dominantFeedMechanism": "detachable_box_mag",
-      "dominantActionType": "semi_auto",
-      "dominantShellEjectionTiming": "on_shot",
+      "dominantActionType": "bolt_action",
+      "dominantShellEjectionTiming": "on_cycle",
       "dominantOffHandRole": "handguard",
       "canonicalStages": [
         "eject_mag",
@@ -2737,56 +3010,57 @@
       "tubeReloadCount": 0,
       "customLifecycleCount": 0,
       "weaponTypes": {
-        "战斗步枪": 11
+        "狙击步枪": 8,
+        "战斗步枪": 2
       },
       "representativeDressups": [
-        "枪-长枪-Codex-SVD黑爪",
-        "枪-长枪-Codex-m14黑爪",
-        "枪-长枪-M14墨冰",
-        "枪-长枪-M14狱火",
-        "枪-长枪-QBZ-191 Series",
-        "枪-长枪-SVD"
+        "枪-长枪-AWM狙击步枪",
+        "枪-长枪-AWP",
+        "枪-长枪-Codex-Sniper圣骸",
+        "枪-长枪-Codex-Sniper黑爪",
+        "枪-长枪-Scout",
+        "枪-长枪-Scout10"
       ],
       "members": [
         {
-          "dressupId": "枪-长枪-Codex-SVD黑爪",
-          "primaryItem": "SVD",
-          "weaponType": "战斗步枪",
+          "dressupId": "枪-长枪-AWM狙击步枪",
+          "primaryItem": "AWM狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-AWP",
+          "primaryItem": "AWP",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Codex-Sniper圣骸",
+          "primaryItem": "Sniper",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-SVD"
+          "inheritsFrom": "枪-长枪-Sniper"
         },
         {
-          "dressupId": "枪-长枪-Codex-m14黑爪",
-          "primaryItem": "m14",
-          "weaponType": "战斗步枪",
+          "dressupId": "枪-长枪-Codex-Sniper黑爪",
+          "primaryItem": "Sniper",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-m14"
+          "inheritsFrom": "枪-长枪-Sniper"
         },
         {
-          "dressupId": "枪-长枪-M14墨冰",
-          "primaryItem": "m14",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-m14"
-        },
-        {
-          "dressupId": "枪-长枪-M14狱火",
-          "primaryItem": "m14",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-m14"
-        },
-        {
-          "dressupId": "枪-长枪-QBZ-191 Series",
-          "primaryItem": "QBU-191",
+          "dressupId": "枪-长枪-Scout",
+          "primaryItem": "SteyrScout",
           "weaponType": "战斗步枪",
           "reloadType": "default",
           "hasLifecycle": false,
@@ -2794,8 +3068,8 @@
           "inheritsFrom": null
         },
         {
-          "dressupId": "枪-长枪-SVD",
-          "primaryItem": "SVD",
+          "dressupId": "枪-长枪-Scout10",
+          "primaryItem": "SteyrScout10",
           "weaponType": "战斗步枪",
           "reloadType": "default",
           "hasLifecycle": false,
@@ -2803,45 +3077,36 @@
           "inheritsFrom": null
         },
         {
-          "dressupId": "枪-长枪-SVD墨冰",
-          "primaryItem": "SVD",
-          "weaponType": "战斗步枪",
+          "dressupId": "枪-长枪-Sniper",
+          "primaryItem": "Sniper",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Sniper墨冰",
+          "primaryItem": "Sniper",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-SVD"
+          "inheritsFrom": "枪-长枪-Sniper"
         },
         {
-          "dressupId": "枪-长枪-SVD狱火",
-          "primaryItem": "SVD",
-          "weaponType": "战斗步枪",
+          "dressupId": "枪-长枪-Sniper狱火",
+          "primaryItem": "Sniper",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-SVD"
+          "inheritsFrom": "枪-长枪-Sniper"
         },
         {
-          "dressupId": "枪-长枪-m14",
-          "primaryItem": "m14",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-mini14",
-          "primaryItem": "mini14",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-战术-QBZ-191 Series",
-          "primaryItem": "战术-QBU-191",
-          "weaponType": "战斗步枪",
+          "dressupId": "枪-长枪-芬兰之星",
+          "primaryItem": "芬兰之星",
+          "weaponType": "狙击步枪",
           "reloadType": "default",
           "hasLifecycle": false,
           "variantRole": "base",
@@ -2973,6 +3238,118 @@
         }
       ]
     },
+    "bolt_internal_clip": {
+      "reloadFamilyId": "bolt_internal_clip",
+      "dressupCount": 9,
+      "itemCount": 5,
+      "dominantFeedMechanism": "internal_clip_or_bolt",
+      "dominantActionType": "bolt_action",
+      "dominantShellEjectionTiming": "on_cycle",
+      "dominantOffHandRole": "handguard",
+      "canonicalStages": [
+        "open_cover_or_action",
+        "insert_shell_loop",
+        "close_cover_or_action",
+        "commit_ammo"
+      ],
+      "tubeReloadCount": 8,
+      "customLifecycleCount": 0,
+      "weaponTypes": {
+        "战斗步枪": 8,
+        "狙击步枪": 1
+      },
+      "representativeDressups": [
+        "枪-长枪-53式步骑枪",
+        "枪-长枪-53式步骑枪墨冰",
+        "枪-长枪-53式步骑枪狱火",
+        "枪-长枪-Codex-53式步骑枪圣骸",
+        "枪-长枪-Codex-53式步骑枪黑爪",
+        "枪-长枪-KaiShek"
+      ],
+      "members": [
+        {
+          "dressupId": "枪-长枪-53式步骑枪",
+          "primaryItem": "53式步骑枪",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-53式步骑枪墨冰",
+          "primaryItem": "53式步骑枪",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-53式步骑枪"
+        },
+        {
+          "dressupId": "枪-长枪-53式步骑枪狱火",
+          "primaryItem": "53式步骑枪",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-53式步骑枪"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-53式步骑枪圣骸",
+          "primaryItem": "53式步骑枪",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-53式步骑枪"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-53式步骑枪黑爪",
+          "primaryItem": "53式步骑枪",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-53式步骑枪"
+        },
+        {
+          "dressupId": "枪-长枪-KaiShek",
+          "primaryItem": "KaiShek",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-M24SWS",
+          "primaryItem": "M24SWS",
+          "weaponType": "狙击步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-Type56R",
+          "primaryItem": "Type56R",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-毛瑟98k",
+          "primaryItem": "毛瑟98k",
+          "weaponType": "战斗步枪",
+          "reloadType": "tube",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        }
+      ]
+    },
     "launcher_rear_rpg": {
       "reloadFamilyId": "launcher_rear_rpg",
       "dressupCount": 9,
@@ -3079,118 +3456,6 @@
           "weaponType": "发射器",
           "reloadType": "default",
           "hasLifecycle": true,
-          "variantRole": "base",
-          "inheritsFrom": null
-        }
-      ]
-    },
-    "bolt_detachable_mag": {
-      "reloadFamilyId": "bolt_detachable_mag",
-      "dressupCount": 9,
-      "itemCount": 6,
-      "dominantFeedMechanism": "detachable_box_mag",
-      "dominantActionType": "bolt_action",
-      "dominantShellEjectionTiming": "on_cycle",
-      "dominantOffHandRole": "handguard",
-      "canonicalStages": [
-        "eject_mag",
-        "insert_mag",
-        "rack_bolt_or_slide",
-        "commit_ammo"
-      ],
-      "tubeReloadCount": 0,
-      "customLifecycleCount": 0,
-      "weaponTypes": {
-        "狙击步枪": 7,
-        "战斗步枪": 2
-      },
-      "representativeDressups": [
-        "枪-长枪-AWM狙击步枪",
-        "枪-长枪-AWP",
-        "枪-长枪-Codex-Sniper黑爪",
-        "枪-长枪-Scout",
-        "枪-长枪-Scout10",
-        "枪-长枪-Sniper"
-      ],
-      "members": [
-        {
-          "dressupId": "枪-长枪-AWM狙击步枪",
-          "primaryItem": "AWM狙击步枪",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-AWP",
-          "primaryItem": "AWP",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Codex-Sniper黑爪",
-          "primaryItem": "Sniper",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-Sniper"
-        },
-        {
-          "dressupId": "枪-长枪-Scout",
-          "primaryItem": "SteyrScout",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Scout10",
-          "primaryItem": "SteyrScout10",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Sniper",
-          "primaryItem": "Sniper",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Sniper墨冰",
-          "primaryItem": "Sniper",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-Sniper"
-        },
-        {
-          "dressupId": "枪-长枪-Sniper狱火",
-          "primaryItem": "Sniper",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-Sniper"
-        },
-        {
-          "dressupId": "枪-长枪-芬兰之星",
-          "primaryItem": "芬兰之星",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
           "variantRole": "base",
           "inheritsFrom": null
         }
@@ -3533,109 +3798,6 @@
         }
       ]
     },
-    "bolt_internal_clip": {
-      "reloadFamilyId": "bolt_internal_clip",
-      "dressupCount": 8,
-      "itemCount": 5,
-      "dominantFeedMechanism": "internal_clip_or_bolt",
-      "dominantActionType": "bolt_action",
-      "dominantShellEjectionTiming": "on_cycle",
-      "dominantOffHandRole": "handguard",
-      "canonicalStages": [
-        "open_cover_or_action",
-        "insert_shell_loop",
-        "close_cover_or_action",
-        "commit_ammo"
-      ],
-      "tubeReloadCount": 7,
-      "customLifecycleCount": 0,
-      "weaponTypes": {
-        "战斗步枪": 7,
-        "狙击步枪": 1
-      },
-      "representativeDressups": [
-        "枪-长枪-53式步骑枪",
-        "枪-长枪-53式步骑枪墨冰",
-        "枪-长枪-53式步骑枪狱火",
-        "枪-长枪-Codex-53式步骑枪黑爪",
-        "枪-长枪-KaiShek",
-        "枪-长枪-M24SWS"
-      ],
-      "members": [
-        {
-          "dressupId": "枪-长枪-53式步骑枪",
-          "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-53式步骑枪墨冰",
-          "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-53式步骑枪"
-        },
-        {
-          "dressupId": "枪-长枪-53式步骑枪狱火",
-          "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-53式步骑枪"
-        },
-        {
-          "dressupId": "枪-长枪-Codex-53式步骑枪黑爪",
-          "primaryItem": "53式步骑枪",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-53式步骑枪"
-        },
-        {
-          "dressupId": "枪-长枪-KaiShek",
-          "primaryItem": "KaiShek",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-M24SWS",
-          "primaryItem": "M24SWS",
-          "weaponType": "狙击步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-Type56R",
-          "primaryItem": "Type56R",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-毛瑟98k",
-          "primaryItem": "毛瑟98k",
-          "weaponType": "战斗步枪",
-          "reloadType": "tube",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        }
-      ]
-    },
     "antimateriel_heavy_mag": {
       "reloadFamilyId": "antimateriel_heavy_mag",
       "dressupCount": 7,
@@ -3730,6 +3892,100 @@
         }
       ]
     },
+    "dmr_bullpup_mag": {
+      "reloadFamilyId": "dmr_bullpup_mag",
+      "dressupCount": 7,
+      "itemCount": 3,
+      "dominantFeedMechanism": "bullpup_rear_mag",
+      "dominantActionType": "semi_auto",
+      "dominantShellEjectionTiming": "on_shot",
+      "dominantOffHandRole": "handguard",
+      "canonicalStages": [
+        "eject_mag",
+        "insert_mag",
+        "rack_bolt_or_slide",
+        "commit_ammo"
+      ],
+      "tubeReloadCount": 0,
+      "customLifecycleCount": 0,
+      "weaponTypes": {
+        "狙击步枪": 6,
+        "战斗步枪": 1
+      },
+      "representativeDressups": [
+        "枪-长枪-Codex-中国88式狙击步枪圣骸",
+        "枪-长枪-Codex-中国88式狙击步枪黑爪",
+        "枪-长枪-WA2000",
+        "枪-长枪-中国88式狙击步枪",
+        "枪-长枪-中国88式狙击步枪改造版",
+        "枪-长枪-墨冰88式狙击枪"
+      ],
+      "members": [
+        {
+          "dressupId": "枪-长枪-Codex-中国88式狙击步枪圣骸",
+          "primaryItem": "中国88式狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
+        },
+        {
+          "dressupId": "枪-长枪-Codex-中国88式狙击步枪黑爪",
+          "primaryItem": "中国88式狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
+        },
+        {
+          "dressupId": "枪-长枪-WA2000",
+          "primaryItem": "WA2000",
+          "weaponType": "战斗步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-中国88式狙击步枪",
+          "primaryItem": "中国88式狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-中国88式狙击步枪改造版",
+          "primaryItem": "中国88式狙击步枪改造版",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "base",
+          "inheritsFrom": null
+        },
+        {
+          "dressupId": "枪-长枪-墨冰88式狙击枪",
+          "primaryItem": "中国88式狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
+        },
+        {
+          "dressupId": "枪-长枪-狱火88式狙击枪",
+          "primaryItem": "中国88式狙击步枪",
+          "weaponType": "狙击步枪",
+          "reloadType": "default",
+          "hasLifecycle": false,
+          "variantRole": "static_variant",
+          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
+        }
+      ]
+    },
     "minigun_ammo_pack": {
       "reloadFamilyId": "minigun_ammo_pack",
       "dressupCount": 6,
@@ -3812,91 +4068,6 @@
           "hasLifecycle": true,
           "variantRole": "base",
           "inheritsFrom": null
-        }
-      ]
-    },
-    "dmr_bullpup_mag": {
-      "reloadFamilyId": "dmr_bullpup_mag",
-      "dressupCount": 6,
-      "itemCount": 3,
-      "dominantFeedMechanism": "bullpup_rear_mag",
-      "dominantActionType": "semi_auto",
-      "dominantShellEjectionTiming": "on_shot",
-      "dominantOffHandRole": "handguard",
-      "canonicalStages": [
-        "eject_mag",
-        "insert_mag",
-        "rack_bolt_or_slide",
-        "commit_ammo"
-      ],
-      "tubeReloadCount": 0,
-      "customLifecycleCount": 0,
-      "weaponTypes": {
-        "狙击步枪": 5,
-        "战斗步枪": 1
-      },
-      "representativeDressups": [
-        "枪-长枪-Codex-中国88式狙击步枪黑爪",
-        "枪-长枪-WA2000",
-        "枪-长枪-中国88式狙击步枪",
-        "枪-长枪-中国88式狙击步枪改造版",
-        "枪-长枪-墨冰88式狙击枪",
-        "枪-长枪-狱火88式狙击枪"
-      ],
-      "members": [
-        {
-          "dressupId": "枪-长枪-Codex-中国88式狙击步枪黑爪",
-          "primaryItem": "中国88式狙击步枪",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
-        },
-        {
-          "dressupId": "枪-长枪-WA2000",
-          "primaryItem": "WA2000",
-          "weaponType": "战斗步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-中国88式狙击步枪",
-          "primaryItem": "中国88式狙击步枪",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-中国88式狙击步枪改造版",
-          "primaryItem": "中国88式狙击步枪改造版",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "base",
-          "inheritsFrom": null
-        },
-        {
-          "dressupId": "枪-长枪-墨冰88式狙击枪",
-          "primaryItem": "中国88式狙击步枪",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
-        },
-        {
-          "dressupId": "枪-长枪-狱火88式狙击枪",
-          "primaryItem": "中国88式狙击步枪",
-          "weaponType": "狙击步枪",
-          "reloadType": "default",
-          "hasLifecycle": false,
-          "variantRole": "static_variant",
-          "inheritsFrom": "枪-长枪-中国88式狙击步枪"
         }
       ]
     },

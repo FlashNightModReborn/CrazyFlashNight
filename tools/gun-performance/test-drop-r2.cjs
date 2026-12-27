@@ -109,7 +109,7 @@ rt.setPackage('org.flashNight.arki.render.WorkerProjectionPolicy',c.WorkerProjec
 rt.load(base+'scene/StageReturnFlow.as');
 const renderer=rt.load(base+'corpse/DeathEffectRenderer.as');
 root.add2map4=renderer.renderExactCorpse;
-const pilot=rt.load(shoot+'GunAtlasPilot.as');
+const pilot=require('./test-visual-fixture.cjs').loadVisuals(rt).GunAtlasPilot;
 const drop=rt.load(shoot+'GunMagazineDrop.as');
 const stats=()=>drop.inspect(root.gameworld);
 

@@ -31,7 +31,7 @@ function run([name,ms,gx,gy],variant,order,mirror,y=-112,limit=31) {
     const {e,c,u,m,f,xy,dir,aim} = slot==='长枪'
         ? equippedRifle('persistent',mirror,transform)
         : pistolFixture(slot,false,mirror,transform);
-    e.rt.load(shoot+'GunAtlasPilot.as');
+    require('./test-visual-fixture.cjs').loadVisuals(e.rt);
     e.rt.load(shoot+'FireCadenceState.as');
     const id='枪-'+slot+'-'+name;
     const profile=c.GunAtlasPilot.get(id);

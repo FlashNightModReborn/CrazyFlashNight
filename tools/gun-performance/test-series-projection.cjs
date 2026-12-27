@@ -4,15 +4,15 @@
 // Matrix/clip APIs and mod eligibility are controlled inputs. No AVM1 timing,
 // native pixels, projectile spawning or legal-loadout claim.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
+const {loadVisuals} = require('./test-visual-fixture.cjs');
 const {environment} = require('../cfn-107/persistent-tests');
-const tuned = require('./mod-sockets.json');
+const {profiles,expand} = require('./coating-profiles.cjs');
+const tuned = expand(require('./mod-sockets.json'));
 const {dressups, visualMods} = require('../../data/gun-atlas/atlas.v1.json');
 const records = {
     ...require('./pilot-sources.json'),
     ...require('./batch32.json').profiles,
-    ...require('./series.json').profiles
+    ...profiles
 };
 const shoot = 'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/';
 const lengths = {'KM型消声器':68, '脉冲式惯性阻尼器':36, '霰弹枪口收束器':26};
@@ -34,11 +34,8 @@ c.BaseItem = {readInstalledMods: list => Array.from(list)};
 c.ModRegistry = {getModDict: () => registry, activeMods: (item,list) => list};
 rt.setPackage('org.flashNight.arki.item.BaseItem', c.BaseItem);
 rt.setPackage('org.flashNight.arki.item.equipment.ModRegistry', c.ModRegistry);
-for (const file of fs.readdirSync(path.resolve(__dirname, '../..', shoot))) {
-    if (/^GunSeriesPage[A-Z]+\.as$/.test(file)) rt.load(shoot+file);
-}
-for (const name of ['GunAtlasWaveA','GunAtlasWaveB','GunAtlasWaveC','GunAtlasWaveD',
-    'GunSeries','GunAtlasPilot','GunSupplyArt','GunModSockets','GunAtlasMods','GunModLayer','GunCasePolicy','GunPartRig','WeaponFireCore']) {
+loadVisuals(rt);
+for (const name of ['GunSupplyArt','GunAtlasMods','GunModLayer','GunPartRig','WeaponFireCore']) {
     rt.load(shoot+name+'.as');
 }
 
@@ -492,7 +489,7 @@ function followPart(id,modsList,role,accessory,kind) {
 }
 for (const id of Object.keys(records)) carried(id);
 for (const [id,rule] of Object.entries(tuned)) if (rule.mountPx) fittedExtension(id);
-for (const id of ['ASH12.7','CAR','UMP','Codex-UMP墨冰','Codex-UMP狱火','Codex-UMP黑爪'])
+for (const id of ['ASH12.7','CAR','UMP','Codex-UMP墨冰','Codex-UMP狱火','Codex-UMP黑爪','Codex-UMP圣骸'])
     compactLauncher('枪-长枪-'+id);
 turnover();
 removedBeforeReplace();
@@ -523,8 +520,23 @@ for (const [id,r] of Object.entries(records)) {
     });
     if (mounted) followPart(id,['透镜'],'bolt','sight','sight');
 }
-for(const id of ['枪-长枪-OPDW17EXL','枪-手枪-OPDW17EXS'])
-    followPart(id,['透镜'],'mag','sight','sight');
+for(const [id,role] of [['枪-长枪-OPDW17EXL','mag'],['枪-手枪-OPDW17EXS','mag'],['枪-手枪-转换者','bolt']]) {
+    const f=equip(id,['透镜'],dressups[id].identity.slotUse);
+    const skin=f.attach(f.addHolder('枪'));
+    const p=c.GunPartRig.bind(f.unit,f.slot,skin);
+    const piece=p[role], sight=p.modLayer.sight;
+    assert.ok(piece && sight && sight._parent._parent===p.root,id+' fixed front shoe');
+    const spot=project(sight,0,0),tip=project(skin.枪口位置,0,0);
+    piece._x-=17;piece._y+=8;piece._rotation=31;piece._visible=false;
+    c.GunAtlasMods.follow(p);
+    checkPoint(spot,...project(sight,0,0),id+' sight independent of '+role);
+    checkPoint(tip,...project(skin.枪口位置,0,0),id+' muzzle unchanged');
+    const owner=sight._parent;
+    f.installed.length=0;
+    mods.syncUnitSlot(f.unit,f.slot);
+    assert.ok(owner.removed && !p.modLayer,id+' remove fixed sight');
+    c.GunPartRig.release(skin);
+}
 for(const id of ['枪-长枪-勃朗宁725双管霰弹枪','枪-手枪-Webley','枪-长枪-单管霰弹枪'])
     followPart(id,['霰弹枪口收束器'],'barrel','muzzleDevice','muzzle');
 for(const id of ['雷明登870','雷明登870急速型','雷明登870警用型','ZUX197'])

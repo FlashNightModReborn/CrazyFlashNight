@@ -12,17 +12,17 @@
   "counts": {
     "includedItems": 337,
     "excludedItems": 11,
-    "expectedDressups": 386,
-    "annotatedDressups": 386,
+    "expectedDressups": 405,
+    "annotatedDressups": 405,
     "missingDressups": 0,
-    "hardValid": 386,
+    "hardValid": 405,
     "hardErrors": 0,
     "needsHumanReview": 5,
     "arbiterProcessed": 51,
-    "swfMuzzleMisaligned": 249,
+    "swfMuzzleMisaligned": 257,
     "criticAdjusted": 131,
     "criticEscalated": 5,
-    "criticPass": 250
+    "criticPass": 269
   },
   "excludedItems": [
     {
@@ -625,7 +625,8 @@
       "variants": {
         "data_ice": "枪-长枪-53式步骑枪墨冰",
         "data_fire": "枪-长枪-53式步骑枪狱火",
-        "data_claw": "枪-长枪-Codex-53式步骑枪黑爪"
+        "data_claw": "枪-长枪-Codex-53式步骑枪黑爪",
+        "data_relic": "枪-长枪-Codex-53式步骑枪圣骸"
       },
       "sourceFile": "武器_长枪_狙击步枪.xml",
       "slotUse": "长枪",
@@ -721,6 +722,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-53式步骑枪黑爪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "1000",
+            "singleshoot": "true",
+            "power": "8332",
+            "split": "1",
+            "reloadPenalty": "17",
+            "muzzle": "战斗步枪枪火",
+            "reloadType": "tube",
+            "level": 42,
+            "capacity": 5,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-53式步骑枪圣骸",
           "gameplayFlags": {
             "clipname": "突击步枪通用弹药",
             "bullet": "加强普通子弹",
@@ -1063,7 +1093,8 @@
       "variants": {
         "data_ice": "枪-长枪-AK74墨冰",
         "data_fire": "枪-长枪-AK74狱火",
-        "data_claw": "枪-长枪-Codex-AK74黑爪"
+        "data_claw": "枪-长枪-Codex-AK74黑爪",
+        "data_relic": "枪-长枪-Codex-AK74圣骸"
       },
       "sourceFile": "武器_长枪_突击步枪.xml",
       "slotUse": "长枪",
@@ -1165,6 +1196,37 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-AK74黑爪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "120",
+            "singleshoot": "",
+            "power": "615",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 50,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [
+              "下导轨挂点"
+            ],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-AK74圣骸",
           "gameplayFlags": {
             "clipname": "突击步枪通用弹药",
             "bullet": "加强普通子弹",
@@ -1628,7 +1690,8 @@
       "variants": {
         "data_ice": "枪-长枪-AUG墨冰全涂装",
         "data_fire": "枪-长枪-AUG狱火",
-        "data_claw": "枪-长枪-Codex-AUG黑爪"
+        "data_claw": "枪-长枪-Codex-AUG黑爪",
+        "data_relic": "枪-长枪-Codex-AUG圣骸"
       },
       "sourceFile": "武器_长枪_突击步枪.xml",
       "slotUse": "长枪",
@@ -1730,6 +1793,37 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-AUG黑爪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "110",
+            "singleshoot": "",
+            "power": "680",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 43,
+            "capacity": 40,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [
+              "下导轨挂点"
+            ],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-AUG圣骸",
           "gameplayFlags": {
             "clipname": "突击步枪通用弹药",
             "bullet": "加强普通子弹",
@@ -1927,7 +2021,8 @@
       "variants": {
         "data_ice": "枪-手枪-Beretta90TWO墨冰",
         "data_fire": "枪-手枪-Beretta90TWO熔岩",
-        "data_claw": "枪-手枪-Codex-Beretta90TWO黑爪"
+        "data_claw": "枪-手枪-Codex-Beretta90TWO黑爪",
+        "data_relic": "枪-手枪-Codex-Beretta90TWO圣骸"
       },
       "sourceFile": "武器_手枪_手枪.xml",
       "slotUse": "手枪",
@@ -2023,6 +2118,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-Beretta90TWO黑爪",
+          "gameplayFlags": {
+            "clipname": "手枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "150",
+            "singleshoot": "",
+            "power": "1873",
+            "split": "1",
+            "reloadPenalty": "-15",
+            "muzzle": "紧凑手枪枪火",
+            "reloadType": "default",
+            "level": 45,
+            "capacity": 15,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-Beretta90TWO圣骸",
           "gameplayFlags": {
             "clipname": "手枪通用弹药",
             "bullet": "加强普通子弹",
@@ -3179,7 +3303,8 @@
       "variants": {
         "data_ice": "枪-手枪-Glock18墨冰",
         "data_fire": "枪-手枪-Glock18狱火",
-        "data_claw": "枪-手枪-Codex-Glock 18黑爪"
+        "data_claw": "枪-手枪-Codex-Glock 18黑爪",
+        "data_relic": "枪-手枪-Codex-Glock 18圣骸"
       },
       "sourceFile": "武器_手枪_冲锋枪.xml",
       "slotUse": "手枪",
@@ -3275,6 +3400,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-Glock 18黑爪",
+          "gameplayFlags": {
+            "clipname": "手枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "75",
+            "singleshoot": "",
+            "power": "477",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "冲锋枪枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 33,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-Glock 18圣骸",
           "gameplayFlags": {
             "clipname": "手枪通用弹药",
             "bullet": "加强普通子弹",
@@ -3572,7 +3726,8 @@
       "variants": {
         "data_ice": "枪-长枪-HK416墨冰",
         "data_fire": "枪-长枪-HK416狱火",
-        "data_claw": "枪-长枪-Codex-HK416黑爪"
+        "data_claw": "枪-长枪-Codex-HK416黑爪",
+        "data_relic": "枪-长枪-Codex-HK416圣骸"
       },
       "sourceFile": "武器_长枪_突击步枪.xml",
       "slotUse": "长枪",
@@ -3677,6 +3832,38 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-HK416黑爪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "100",
+            "singleshoot": "",
+            "power": "674",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 46,
+            "capacity": 40,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [
+              "下导轨挂点",
+              "侧导轨挂点"
+            ],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-HK416圣骸",
           "gameplayFlags": {
             "clipname": "突击步枪通用弹药",
             "bullet": "加强普通子弹",
@@ -5321,7 +5508,8 @@
       "variants": {
         "data_ice": "枪-长枪-M4A1墨冰",
         "data_fire": "枪-长枪-M4A1狱火",
-        "data_claw": "枪-长枪-Codex-M4A1黑爪"
+        "data_claw": "枪-长枪-Codex-M4A1黑爪",
+        "data_relic": "枪-长枪-Codex-M4A1圣骸"
       },
       "sourceFile": "武器_长枪_突击步枪.xml",
       "slotUse": "长枪",
@@ -5426,6 +5614,38 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-M4A1黑爪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "100",
+            "singleshoot": "",
+            "power": "511",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 41,
+            "capacity": 50,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [
+              "下导轨挂点",
+              "侧导轨挂点"
+            ],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-M4A1圣骸",
           "gameplayFlags": {
             "clipname": "突击步枪通用弹药",
             "bullet": "加强普通子弹",
@@ -6087,7 +6307,8 @@
       "variants": {
         "data_ice": "枪-手枪-MK23墨冰",
         "data_fire": "枪-手枪-MK23狱火",
-        "data_claw": "枪-手枪-Codex-MK23手枪黑爪"
+        "data_claw": "枪-手枪-Codex-MK23手枪黑爪",
+        "data_relic": "枪-手枪-Codex-MK23手枪圣骸"
       },
       "sourceFile": "武器_手枪_手枪.xml",
       "slotUse": "手枪",
@@ -6208,6 +6429,35 @@
             "modslot": null,
             "effectiveModslot": 3
           }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-MK23手枪圣骸",
+          "gameplayFlags": {
+            "clipname": "手枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "100",
+            "singleshoot": "",
+            "power": "1146",
+            "split": "1",
+            "reloadPenalty": "-15",
+            "muzzle": "null",
+            "reloadType": "default",
+            "level": 41,
+            "capacity": 15,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
         }
       },
       "runtimeForms": {}
@@ -6298,7 +6548,8 @@
       "variants": {
         "data_ice": "枪-手枪-MP40墨冰",
         "data_fire": "枪-手枪-MP40狱火",
-        "data_claw": "枪-手枪-Codex-MP40黑爪"
+        "data_claw": "枪-手枪-Codex-MP40黑爪",
+        "data_relic": "枪-手枪-Codex-MP40圣骸"
       },
       "sourceFile": "武器_手枪_冲锋枪.xml",
       "slotUse": "手枪",
@@ -6394,6 +6645,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-MP40黑爪",
+          "gameplayFlags": {
+            "clipname": "冲锋枪达姆弹弹药",
+            "bullet": "加强普通子弹",
+            "interval": "90",
+            "singleshoot": "",
+            "power": "512",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "冲锋枪枪火",
+            "reloadType": "default",
+            "level": 44,
+            "capacity": 64,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-MP40圣骸",
           "gameplayFlags": {
             "clipname": "冲锋枪达姆弹弹药",
             "bullet": "加强普通子弹",
@@ -6825,7 +7105,8 @@
       "variants": {
         "data_ice": "枪-手枪-Codex-Mp5 pdw墨冰",
         "data_fire": "枪-手枪-Codex-Mp5 pdw狱火",
-        "data_claw": "枪-手枪-Codex-Mp5 pdw黑爪"
+        "data_claw": "枪-手枪-Codex-Mp5 pdw黑爪",
+        "data_relic": "枪-手枪-Codex-Mp5 pdw圣骸"
       },
       "sourceFile": "武器_手枪_冲锋枪.xml",
       "slotUse": "手枪",
@@ -6921,6 +7202,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-Mp5 pdw黑爪",
+          "gameplayFlags": {
+            "clipname": "冲锋枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "85",
+            "singleshoot": "",
+            "power": "534",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "冲锋枪枪火",
+            "reloadType": "default",
+            "level": 42,
+            "capacity": 40,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-Mp5 pdw圣骸",
           "gameplayFlags": {
             "clipname": "冲锋枪通用弹药",
             "bullet": "加强普通子弹",
@@ -8804,7 +9114,8 @@
       "variants": {
         "data_ice": "枪-长枪-SVD墨冰",
         "data_fire": "枪-长枪-SVD狱火",
-        "data_claw": "枪-长枪-Codex-SVD黑爪"
+        "data_claw": "枪-长枪-Codex-SVD黑爪",
+        "data_relic": "枪-长枪-Codex-SVD圣骸"
       },
       "sourceFile": "武器_长枪_战斗步枪.xml",
       "slotUse": "长枪",
@@ -8925,6 +9236,35 @@
             "modslot": null,
             "effectiveModslot": 1
           }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-SVD圣骸",
+          "gameplayFlags": {
+            "clipname": "狙击步枪通用弹药",
+            "bullet": "穿刺子弹",
+            "interval": "250",
+            "singleshoot": "true",
+            "power": "1246",
+            "split": "1",
+            "reloadPenalty": "17",
+            "muzzle": "战斗步枪枪火",
+            "reloadType": "default",
+            "level": 45,
+            "capacity": 15,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
         }
       },
       "runtimeForms": {}
@@ -8978,7 +9318,8 @@
       "variants": {
         "data_ice": "枪-长枪-Sniper墨冰",
         "data_fire": "枪-长枪-Sniper狱火",
-        "data_claw": "枪-长枪-Codex-Sniper黑爪"
+        "data_claw": "枪-长枪-Codex-Sniper黑爪",
+        "data_relic": "枪-长枪-Codex-Sniper圣骸"
       },
       "sourceFile": "武器_长枪_狙击步枪.xml",
       "slotUse": "长枪",
@@ -9074,6 +9415,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-Sniper黑爪",
+          "gameplayFlags": {
+            "clipname": "狙击步枪通用弹药",
+            "bullet": "穿刺子弹",
+            "interval": "500",
+            "singleshoot": "true",
+            "power": "2068",
+            "split": "1",
+            "reloadPenalty": "33",
+            "muzzle": "战斗步枪枪火",
+            "reloadType": "default",
+            "level": 41,
+            "capacity": 8,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-Sniper圣骸",
           "gameplayFlags": {
             "clipname": "狙击步枪通用弹药",
             "bullet": "穿刺子弹",
@@ -9389,7 +9759,8 @@
       "variants": {
         "data_ice": "枪-手枪-TTI2011墨冰",
         "data_fire": "枪-手枪-TTI2011狱火",
-        "data_claw": "枪-手枪-Codex-TTI 2011 Combat Master黑爪"
+        "data_claw": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+        "data_relic": "枪-手枪-Codex-TTI 2011 Combat Master圣骸"
       },
       "sourceFile": "武器_手枪_手枪.xml",
       "slotUse": "手枪",
@@ -9485,6 +9856,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+          "gameplayFlags": {
+            "clipname": "手枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "200",
+            "singleshoot": "true",
+            "power": "2432",
+            "split": "1",
+            "reloadPenalty": "-15",
+            "muzzle": "紧凑手枪枪火",
+            "reloadType": "default",
+            "level": 48,
+            "capacity": 22,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master圣骸",
           "gameplayFlags": {
             "clipname": "手枪通用弹药",
             "bullet": "加强普通子弹",
@@ -9923,7 +10323,8 @@
       "variants": {
         "data_ice": "枪-长枪-Codex-UMP墨冰",
         "data_fire": "枪-长枪-Codex-UMP狱火",
-        "data_claw": "枪-长枪-Codex-UMP黑爪"
+        "data_claw": "枪-长枪-Codex-UMP黑爪",
+        "data_relic": "枪-长枪-Codex-UMP圣骸"
       },
       "sourceFile": "武器_长枪_冲锋枪.xml",
       "slotUse": "长枪",
@@ -10019,6 +10420,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-UMP黑爪",
+          "gameplayFlags": {
+            "clipname": "冲锋枪达姆弹弹药",
+            "bullet": "加强普通子弹",
+            "interval": "100",
+            "singleshoot": "",
+            "power": "621",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "冲锋枪枪火",
+            "reloadType": "default",
+            "level": 43,
+            "capacity": 50,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-UMP圣骸",
           "gameplayFlags": {
             "clipname": "冲锋枪达姆弹弹药",
             "bullet": "加强普通子弹",
@@ -10636,7 +11066,8 @@
       "variants": {
         "data_ice": "枪-长枪-XM1014墨冰",
         "data_fire": "枪-长枪-XM1014狱火",
-        "data_claw": "枪-长枪-Codex-XM1014黑爪"
+        "data_claw": "枪-长枪-Codex-XM1014黑爪",
+        "data_relic": "枪-长枪-Codex-XM1014圣骸"
       },
       "sourceFile": "武器_长枪_霰弹枪.xml",
       "slotUse": "长枪",
@@ -10732,6 +11163,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-XM1014黑爪",
+          "gameplayFlags": {
+            "clipname": "12号霰弹弹药",
+            "bullet": "横向联弹-加强普通子弹",
+            "interval": "250",
+            "singleshoot": "true",
+            "power": "370",
+            "split": "7",
+            "reloadPenalty": "0",
+            "muzzle": "霰弹枪枪火",
+            "reloadType": "tube",
+            "level": 45,
+            "capacity": 8,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-XM1014圣骸",
           "gameplayFlags": {
             "clipname": "12号霰弹弹药",
             "bullet": "横向联弹-加强普通子弹",
@@ -11395,7 +11855,8 @@
       "variants": {
         "data_ice": "枪-长枪-M14墨冰",
         "data_fire": "枪-长枪-M14狱火",
-        "data_claw": "枪-长枪-Codex-m14黑爪"
+        "data_claw": "枪-长枪-Codex-m14黑爪",
+        "data_relic": "枪-长枪-Codex-m14圣骸"
       },
       "sourceFile": "武器_长枪_战斗步枪.xml",
       "slotUse": "长枪",
@@ -11491,6 +11952,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-m14黑爪",
+          "gameplayFlags": {
+            "clipname": "狙击步枪通用弹药",
+            "bullet": "穿刺子弹",
+            "interval": "270",
+            "singleshoot": "true",
+            "power": "1340",
+            "split": "1",
+            "reloadPenalty": "17",
+            "muzzle": "战斗步枪枪火",
+            "reloadType": "default",
+            "level": 48,
+            "capacity": 15,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-m14圣骸",
           "gameplayFlags": {
             "clipname": "狙击步枪通用弹药",
             "bullet": "穿刺子弹",
@@ -11766,7 +12256,8 @@
       "variants": {
         "data_ice": "枪-长枪-墨冰88式狙击枪",
         "data_fire": "枪-长枪-狱火88式狙击枪",
-        "data_claw": "枪-长枪-Codex-中国88式狙击步枪黑爪"
+        "data_claw": "枪-长枪-Codex-中国88式狙击步枪黑爪",
+        "data_relic": "枪-长枪-Codex-中国88式狙击步枪圣骸"
       },
       "sourceFile": "武器_长枪_战斗步枪.xml",
       "slotUse": "长枪",
@@ -11862,6 +12353,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-中国88式狙击步枪黑爪",
+          "gameplayFlags": {
+            "clipname": "狙击步枪通用弹药",
+            "bullet": "穿刺子弹",
+            "interval": "550",
+            "singleshoot": "true",
+            "power": "4478",
+            "split": "1",
+            "reloadPenalty": "33",
+            "muzzle": "战斗步枪枪火",
+            "reloadType": "default",
+            "level": 50,
+            "capacity": 10,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-中国88式狙击步枪圣骸",
           "gameplayFlags": {
             "clipname": "狙击步枪通用弹药",
             "bullet": "穿刺子弹",
@@ -14615,7 +15135,8 @@
       "variants": {
         "data_ice": "枪-长枪-墨冰白火铳",
         "data_fire": "枪-长枪-狱火白火铳",
-        "data_claw": "枪-长枪-Codex-白火铳黑爪"
+        "data_claw": "枪-长枪-Codex-白火铳黑爪",
+        "data_relic": "枪-长枪-Codex-白火铳圣骸"
       },
       "sourceFile": "武器_长枪_霰弹枪.xml",
       "slotUse": "长枪",
@@ -14711,6 +15232,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-长枪-Codex-白火铳黑爪",
+          "gameplayFlags": {
+            "clipname": "00号鹿弹",
+            "bullet": "横向联弹-加强普通子弹",
+            "interval": "800",
+            "singleshoot": "true",
+            "power": "1236",
+            "split": "11",
+            "reloadPenalty": "0",
+            "muzzle": "霰弹枪枪火",
+            "reloadType": "tube",
+            "level": 50,
+            "capacity": 1,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 2
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-长枪-Codex-白火铳圣骸",
           "gameplayFlags": {
             "clipname": "00号鹿弹",
             "bullet": "横向联弹-加强普通子弹",
@@ -16009,7 +16559,8 @@
       "variants": {
         "data_ice": "枪-手枪-韦森686墨冰",
         "data_fire": "枪-手枪-韦森686狱火",
-        "data_claw": "枪-手枪-Codex-韦森686黑爪"
+        "data_claw": "枪-手枪-Codex-韦森686黑爪",
+        "data_relic": "枪-手枪-Codex-韦森686圣骸"
       },
       "sourceFile": "武器_手枪_大威力手枪.xml",
       "slotUse": "手枪",
@@ -16105,6 +16656,35 @@
         "data_claw": {
           "blockTag": "data_claw",
           "dressupId": "枪-手枪-Codex-韦森686黑爪",
+          "gameplayFlags": {
+            "clipname": "马格南手枪弹药",
+            "bullet": "加强普通子弹",
+            "interval": "300",
+            "singleshoot": "",
+            "power": "5712",
+            "split": "1",
+            "reloadPenalty": "17",
+            "muzzle": "马格南手枪枪火",
+            "reloadType": "tube",
+            "level": 50,
+            "capacity": 6,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 3
+          }
+        },
+        "data_relic": {
+          "blockTag": "data_relic",
+          "dressupId": "枪-手枪-Codex-韦森686圣骸",
           "gameplayFlags": {
             "clipname": "马格南手枪弹药",
             "bullet": "加强普通子弹",
@@ -19220,6 +19800,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-Beretta90TWO圣骸": {
+      "dressupId": "枪-手枪-Codex-Beretta90TWO圣骸",
+      "identity": {
+        "primaryItem": "Beretta90TWO",
+        "primaryDisplayName": "Beretta90TWO",
+        "items": [
+          "Beretta90TWO"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "手枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-Beretta90TWO"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c07/枪-手枪-Codex-Beretta90TWO圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c07/枪-手枪-Codex-Beretta90TWO圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/c1740a2f_1__a77c3db1c77b004f19f3.png",
+        "zoom": 2.0,
+        "originX": 39.3,
+        "originY": 102.9,
+        "contentBboxFlash": {
+          "xMin": -19.65,
+          "yMin": -35.45,
+          "xMax": 65.35,
+          "yMax": 20.05
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 65.6,
+            "y": -51.45
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "手枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "150",
+        "singleshoot": "",
+        "power": "1873",
+        "split": "1",
+        "reloadPenalty": "-15",
+        "muzzle": "紧凑手枪枪火",
+        "reloadType": "default",
+        "level": 45,
+        "capacity": 15,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_pistol_grip_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Beretta 90-Two",
+        "reloadFamilyId": "pistol_grip_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 16,
+          "x": 6,
+          "y": -27.5
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -120.0,
+          "side": "right_facing",
+          "x": 21.0,
+          "y": -30.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 104,
+            "x": -5,
+            "y": -2
+          },
+          "offHandSupport": {
+            "role": "none",
+            "x": -3,
+            "y": 5
+          },
+          "reloadHandTarget": {
+            "x": -7.5,
+            "y": 19
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -7.5,
+            "y": 20
+          },
+          "detachable": true,
+          "insertDirDeg": -76,
+          "magBbox": {
+            "xMax": 2,
+            "xMin": -16,
+            "yMax": 20,
+            "yMin": 17
+          },
+          "topSeat": {
+            "x": -7,
+            "y": 17.5
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": -7,
+            "y": 17.5
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 25,
+              "x2": 65.3,
+              "y1": -29.5,
+              "y2": -29.5
+            },
+            "mountPoint": {
+              "x": 45,
+              "y": -29.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -16.5,
+              "y": -19
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 104,
+            "mountPoint": {
+              "x": -7.5,
+              "y": 20
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 65.3,
+              "y": -29.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 8,
+              "y": -32.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 0,
+              "x2": 54,
+              "y1": -32.5,
+              "y2": -31.5
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 24,
+              "y": -32
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 46.5,
+              "y": -17.5
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 45.5,
+              "y": -15.5
+            },
+            "occlusion": "behind_frame",
+            "railSpan": {
+              "x1": 35.5,
+              "x2": 55.5,
+              "y1": -15.5,
+              "y2": -15.5
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 65.3,
+            "y": -29.5
+          },
+          "x": 65.6,
+          "y": -51.45
+        },
+        "receiverBbox": {
+          "xMax": 62.5,
+          "xMin": -18.5,
+          "yMax": 4.5,
+          "yMin": -33.5
+        }
+      },
+      "reloadEvents": {
+        "notes": "Standard detachable pistol grip magazine swap followed by rear slide rack/release (inherited from base Beretta 90-Two).",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-Beretta90TWO黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-Beretta90TWO黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-Beretta90TWO黑爪": {
       "dressupId": "枪-手枪-Codex-Beretta90TWO黑爪",
       "identity": {
@@ -19238,7 +20096,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c07/枪-手枪-Codex-Beretta90TWO黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c07/枪-手枪-Codex-Beretta90TWO黑爪.xml",
         "frameCount": 1,
@@ -19498,6 +20356,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-Glock 18圣骸": {
+      "dressupId": "枪-手枪-Codex-Glock 18圣骸",
+      "identity": {
+        "primaryItem": "Glock 18",
+        "primaryDisplayName": "Glock 18",
+        "items": [
+          "Glock 18"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-Glock 18"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c03/枪-手枪-Codex-Glock 18圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c03/枪-手枪-Codex-Glock 18圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/623ae235_1__e97c2fec506941879197.png",
+        "zoom": 2.0,
+        "originX": 64.2,
+        "originY": 71.3,
+        "contentBboxFlash": {
+          "xMin": -32.1,
+          "yMin": -35.65,
+          "xMax": 59.9,
+          "yMax": 72.85
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 77.5,
+            "y": -23.7
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "手枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "75",
+        "singleshoot": "",
+        "power": "477",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "冲锋枪枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 33,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_pistol_grip_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Glock 18 Machine Pistol (33rd Extended Mag)",
+        "reloadFamilyId": "pistol_grip_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 18,
+          "x": -17,
+          "y": -28.5
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 13.5,
+          "y": -31.2
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 101,
+            "x": -12,
+            "y": 8
+          },
+          "offHandSupport": {
+            "role": "none",
+            "x": -10,
+            "y": 14
+          },
+          "reloadHandTarget": {
+            "x": -21,
+            "y": 54
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -24,
+            "y": 72.8
+          },
+          "detachable": true,
+          "insertDirDeg": -81,
+          "magBbox": {
+            "xMax": -10,
+            "xMin": -32.1,
+            "yMax": 72.85,
+            "yMin": 28
+          },
+          "topSeat": {
+            "x": -17,
+            "y": 28
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": -17,
+            "y": 28
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 20,
+              "x2": 59.9,
+              "y1": -28,
+              "y2": -28
+            },
+            "mountPoint": {
+              "x": 40,
+              "y": -28
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -23,
+              "y": -19
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 99,
+            "mountPoint": {
+              "x": -24,
+              "y": 72.8
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 59.9,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": -7,
+              "y": -34
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -19,
+              "x2": 5,
+              "y1": -34,
+              "y2": -34
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": -7,
+              "y": -34
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 46,
+              "y": -18
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 46,
+              "y": -15.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 35,
+              "x2": 56,
+              "y1": -15.5,
+              "y2": -15.5
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 59.9,
+            "y": -28
+          },
+          "x": 77.5,
+          "y": -23.7
+        },
+        "receiverBbox": {
+          "xMax": 59,
+          "xMin": -26,
+          "yMax": -1,
+          "yMin": -34
+        }
+      },
+      "reloadEvents": {
+        "notes": "Drop extended 33-round magazine down-left (99deg) from pistol grip, insert fresh magazine up-right (-81deg) into grip magwell (-17,28), rack slide serrations (-17,-28.5) rearward (180deg) to chamber.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-Glock 18黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-Glock 18黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-Glock 18黑爪": {
       "dressupId": "枪-手枪-Codex-Glock 18黑爪",
       "identity": {
@@ -19516,7 +20652,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c03/枪-手枪-Codex-Glock 18黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c03/枪-手枪-Codex-Glock 18黑爪.xml",
         "frameCount": 1,
@@ -19776,6 +20912,286 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-MK23手枪圣骸": {
+      "dressupId": "枪-手枪-Codex-MK23手枪圣骸",
+      "identity": {
+        "primaryItem": "MK23手枪",
+        "primaryDisplayName": "MK23手枪",
+        "items": [
+          "MK23手枪"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "手枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-MK23手枪"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c06/枪-手枪-Codex-MK23手枪圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c06/枪-手枪-Codex-MK23手枪圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/b137a210_1__0837b082b19975a0acfb.png",
+        "zoom": 2.0,
+        "originX": 43.2,
+        "originY": 74.3,
+        "contentBboxFlash": {
+          "xMin": -21.6,
+          "yMin": -37.15,
+          "xMax": 160.9,
+          "yMax": 26.35
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 165.75,
+            "y": -36.65
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "手枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "100",
+        "singleshoot": "",
+        "power": "1146",
+        "split": "1",
+        "reloadPenalty": "-15",
+        "muzzle": "null",
+        "reloadType": "default",
+        "level": 41,
+        "capacity": 15,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "B",
+        "hasChildBlockers": true,
+        "blockers": [
+          "child_filters"
+        ],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_pistol_grip_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Heckler & Koch Mk 23 SOCOM (Codex Relic skin)",
+        "reloadFamilyId": "pistol_grip_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 20,
+          "x": -7,
+          "y": -27.5
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -125.0,
+          "side": "right_facing",
+          "x": 27.0,
+          "y": -32.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 0,
+            "x": -2.5,
+            "y": -2
+          },
+          "offHandSupport": {
+            "role": "none",
+            "x": -4,
+            "y": 6
+          },
+          "reloadHandTarget": {
+            "x": -8.5,
+            "y": 25
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -8.5,
+            "y": 26
+          },
+          "detachable": true,
+          "insertDirDeg": -77,
+          "magBbox": {
+            "xMax": 9,
+            "xMin": -19,
+            "yMax": 26.3,
+            "yMin": -18
+          },
+          "topSeat": {
+            "x": 1.5,
+            "y": -18
+          },
+          "visibleInArt": false,
+          "wellCenter": {
+            "x": -8,
+            "y": 23
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 79,
+              "x2": 160,
+              "y1": -28,
+              "y2": -28
+            },
+            "mountPoint": {
+              "x": 120,
+              "y": -28
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -16,
+              "y": -19
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 103,
+            "mountPoint": {
+              "x": -8.5,
+              "y": 26
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": true,
+            "mountPoint": {
+              "x": 160.5,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 8,
+              "y": -34.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -4,
+              "x2": 68,
+              "y1": -34.5,
+              "y2": -34.5
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 10,
+              "y": -34.5
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": true,
+            "mountPoint": {
+              "x": 74,
+              "y": -6
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 53,
+              "y": 11
+            },
+            "occlusion": "behind_frame",
+            "railSpan": {
+              "x1": 33,
+              "x2": 72,
+              "y1": 11,
+              "y2": 11
+            },
+            "supported": false
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 160.5,
+            "y": -28
+          },
+          "x": 165.75,
+          "y": -36.65
+        },
+        "receiverBbox": {
+          "xMax": 75,
+          "xMin": -21.5,
+          "yMax": 0,
+          "yMin": -37
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base MK23 pistol grip magazine reload sequence.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-MK23手枪黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-MK23手枪黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-MK23手枪黑爪": {
       "dressupId": "枪-手枪-Codex-MK23手枪黑爪",
       "identity": {
@@ -19794,7 +21210,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c06/枪-手枪-Codex-MK23手枪黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c06/枪-手枪-Codex-MK23手枪黑爪.xml",
         "frameCount": 1,
@@ -20056,6 +21472,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-MP40圣骸": {
+      "dressupId": "枪-手枪-Codex-MP40圣骸",
+      "identity": {
+        "primaryItem": "MP40",
+        "primaryDisplayName": "MP40",
+        "items": [
+          "MP40"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-MP40"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c04/枪-手枪-Codex-MP40圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c04/枪-手枪-Codex-MP40圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/cf9a7fc7_1__d554e65952e0282e03c5.png",
+        "zoom": 2.0,
+        "originX": 219.2,
+        "originY": 94.8,
+        "contentBboxFlash": {
+          "xMin": -109.6,
+          "yMin": -44.9,
+          "xMax": 198.9,
+          "yMax": 68.1
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 199.4,
+            "y": -47.4
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "冲锋枪达姆弹弹药",
+        "bullet": "加强普通子弹",
+        "interval": "90",
+        "singleshoot": "",
+        "power": "512",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "冲锋枪枪火",
+        "reloadType": "default",
+        "level": 44,
+        "capacity": 64,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "MP 40",
+        "reloadFamilyId": "smg_forward_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 50,
+          "x": 72.5,
+          "y": -34
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 98,
+          "y": -35
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 115,
+            "x": -11,
+            "y": 6
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 58,
+            "y": -11
+          },
+          "reloadHandTarget": {
+            "x": 98.3,
+            "y": 35
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 98.3,
+            "y": 68.1
+          },
+          "detachable": true,
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMax": 106,
+            "xMin": 90.5,
+            "yMax": 68.1,
+            "yMin": 1
+          },
+          "topSeat": {
+            "x": 98.3,
+            "y": 1
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 98.3,
+            "y": 0
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 136,
+              "x2": 190,
+              "y1": -33.5,
+              "y2": -33.5
+            },
+            "mountPoint": {
+              "x": 163,
+              "y": -33.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -16,
+              "y": -15
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 98.3,
+              "y": 68.1
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 198.9,
+              "y": -33.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 52,
+              "y": -41
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 8,
+              "x2": 108,
+              "y1": -41,
+              "y2": -41
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 52,
+              "y": -41
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 118,
+              "y": -34
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 56,
+              "y": -8
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 32,
+              "x2": 76,
+              "y1": -8,
+              "y2": -8
+            },
+            "supported": false
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 198.9,
+            "y": -33.5
+          },
+          "x": 199.4,
+          "y": -47.4
+        },
+        "receiverBbox": {
+          "xMax": 124,
+          "xMin": -28,
+          "yMax": 1,
+          "yMin": -41.5
+        }
+      },
+      "reloadEvents": {
+        "notes": "Identical to base MP40: drop vertical forward box mag, insert fresh mag straight up, rack left-side charging handle.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-MP40黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-MP40黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-MP40黑爪": {
       "dressupId": "枪-手枪-Codex-MP40黑爪",
       "identity": {
@@ -20074,7 +21768,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c04/枪-手枪-Codex-MP40黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c04/枪-手枪-Codex-MP40黑爪.xml",
         "frameCount": 1,
@@ -20334,6 +22028,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-Mp5 pdw圣骸": {
+      "dressupId": "枪-手枪-Codex-Mp5 pdw圣骸",
+      "identity": {
+        "primaryItem": "Mp5 pdw",
+        "primaryDisplayName": "MP5-PDW",
+        "items": [
+          "Mp5 pdw"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-Mp5 pdw"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c20/枪-手枪-Codex-Mp5 pdw圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c20/枪-手枪-Codex-Mp5 pdw圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/37173542_1__332d257b70e226360d49.png",
+        "zoom": 2.0,
+        "originX": 79.0,
+        "originY": 110.4,
+        "contentBboxFlash": {
+          "xMin": -39.5,
+          "yMin": -55.2,
+          "xMax": 98.0,
+          "yMax": 49.3
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 112.85,
+            "y": -44.7
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "冲锋枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "85",
+        "singleshoot": "",
+        "power": "534",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "冲锋枪枪火",
+        "reloadType": "default",
+        "level": 42,
+        "capacity": 40,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "HK MP5K-PDW",
+        "reloadFamilyId": "smg_forward_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 16,
+          "x": 68.5,
+          "y": -44
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 24,
+          "y": -37
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 118,
+            "x": -20.5,
+            "y": 9
+          },
+          "offHandSupport": {
+            "role": "foregrip",
+            "x": 66,
+            "y": -7
+          },
+          "reloadHandTarget": {
+            "x": 42,
+            "y": 18
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 56.5,
+            "y": 45.5
+          },
+          "detachable": true,
+          "insertDirDeg": -107,
+          "magBbox": {
+            "xMax": 61.5,
+            "xMin": 28.5,
+            "yMax": 49.3,
+            "yMin": -10.5
+          },
+          "topSeat": {
+            "x": 34.5,
+            "y": -8.5
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 33.5,
+            "y": -12
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 85,
+              "x2": 98,
+              "y1": -29.5,
+              "y2": -29.5
+            },
+            "mountPoint": {
+              "x": 91.5,
+              "y": -29.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -28.5,
+              "y": -18.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 60,
+            "mountPoint": {
+              "x": 56.5,
+              "y": 45.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 98,
+              "y": -29.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 25,
+              "y": -43.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -12,
+              "x2": 52,
+              "y1": -43.5,
+              "y2": -43.5
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 25,
+              "y": -43.5
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 72,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 66,
+              "y": -21
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 56,
+              "x2": 78,
+              "y1": -21,
+              "y2": -21
+            },
+            "supported": false
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 98,
+            "y": -29.5
+          },
+          "x": 112.85,
+          "y": -44.7
+        },
+        "receiverBbox": {
+          "xMax": 55,
+          "xMin": -34,
+          "yMax": -4.5,
+          "yMin": -43.5
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base HK MP5K-PDW forward curved box magazine swap and cocking handle cycle.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-Mp5 pdw黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-Mp5 pdw黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-Mp5 pdw墨冰": {
       "dressupId": "枪-手枪-Codex-Mp5 pdw墨冰",
       "identity": {
@@ -20352,7 +22324,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/Mp5 pdw/墨冰/枪-手枪-Codex-Mp5 pdw墨冰",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/Mp5 pdw/墨冰/枪-手枪-Codex-Mp5 pdw墨冰.xml",
         "frameCount": 1,
@@ -20630,7 +22602,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/Mp5 pdw/狱火/枪-手枪-Codex-Mp5 pdw狱火",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/Mp5 pdw/狱火/枪-手枪-Codex-Mp5 pdw狱火.xml",
         "frameCount": 1,
@@ -20908,7 +22880,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/Mp5 pdw/黑爪/枪-手枪-Codex-Mp5 pdw黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/Mp5 pdw/黑爪/枪-手枪-Codex-Mp5 pdw黑爪.xml",
         "frameCount": 1,
@@ -21168,6 +23140,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-TTI 2011 Combat Master圣骸": {
+      "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master圣骸",
+      "identity": {
+        "primaryItem": "TTI 2011 Combat Master",
+        "primaryDisplayName": "TTI 2011 Combat Master",
+        "items": [
+          "TTI 2011 Combat Master"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "手枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-TTI 2011 Combat Master"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c08/枪-手枪-Codex-TTI 2011 Combat Master圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c08/枪-手枪-Codex-TTI 2011 Combat Master圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/e23b9104_1__5ff922bee8b9a4c4dc9b.png",
+        "zoom": 2.0,
+        "originX": 48.8,
+        "originY": 65.7,
+        "contentBboxFlash": {
+          "xMin": -24.4,
+          "yMin": -32.85,
+          "xMax": 76.1,
+          "yMax": 39.15
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 76.2,
+            "y": -32.85
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "手枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "200",
+        "singleshoot": "true",
+        "power": "2432",
+        "split": "1",
+        "reloadPenalty": "-15",
+        "muzzle": "紧凑手枪枪火",
+        "reloadType": "default",
+        "level": 48,
+        "capacity": 22,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_pistol_grip_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "TTI STI 2011 Combat Master (Relic skin)",
+        "reloadFamilyId": "pistol_grip_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 18,
+          "x": 0,
+          "y": -24.5
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -120.0,
+          "side": "right_facing",
+          "x": 25.0,
+          "y": -26.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 18,
+            "x": -5.0,
+            "y": 8.0
+          },
+          "offHandSupport": {
+            "role": "none",
+            "x": 3,
+            "y": 5
+          },
+          "reloadHandTarget": {
+            "x": -9,
+            "y": 35
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -9,
+            "y": 37.5
+          },
+          "detachable": true,
+          "insertDirDeg": -72,
+          "magBbox": {
+            "xMax": 0.5,
+            "xMin": -17,
+            "yMax": 39.2,
+            "yMin": 27
+          },
+          "topSeat": {
+            "x": -6.5,
+            "y": 28
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": -7,
+            "y": 28.5
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 32,
+              "x2": 75,
+              "y1": -25,
+              "y2": -25
+            },
+            "mountPoint": {
+              "x": 52,
+              "y": -25
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -13,
+              "y": -15
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 108,
+            "mountPoint": {
+              "x": -9,
+              "y": 37.5
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 76.1,
+              "y": -25
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 10,
+              "y": -30
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 0,
+              "x2": 66,
+              "y1": -30,
+              "y2": -30
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 20,
+              "y": -30
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 56,
+              "y": -16.5
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 56,
+              "y": -13
+            },
+            "occlusion": "behind_frame",
+            "railSpan": {
+              "x1": 44,
+              "x2": 68,
+              "y1": -13,
+              "y2": -13
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 76.1,
+            "y": -25
+          },
+          "x": 76.2,
+          "y": -32.85
+        },
+        "receiverBbox": {
+          "xMax": 76.1,
+          "xMin": -15,
+          "yMax": 1.5,
+          "yMin": -32.85
+        }
+      },
+      "reloadEvents": {
+        "notes": "Identical semi-auto 2011 grip magazine reload inherited from base TTI 2011 Combat Master.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-TTI 2011 Combat Master黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-TTI 2011 Combat Master黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-TTI 2011 Combat Master黑爪": {
       "dressupId": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
       "identity": {
@@ -21186,7 +23436,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪.xml",
         "frameCount": 1,
@@ -21464,7 +23714,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/重装特勤/枪-手枪-Codex-特勤沙鹰",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/重装特勤/枪-手枪-Codex-特勤沙鹰.xml",
         "frameCount": 1,
@@ -21742,7 +23992,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/P90-Ti61/枪-手枪-Codex-钛合金P90",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/P90-Ti61/枪-手枪-Codex-钛合金P90.xml",
         "frameCount": 1,
@@ -22010,6 +24260,280 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-Codex-韦森686圣骸": {
+      "dressupId": "枪-手枪-Codex-韦森686圣骸",
+      "identity": {
+        "primaryItem": "韦森686",
+        "primaryDisplayName": "韦森686",
+        "items": [
+          "韦森686"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "大威力手枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-手枪-韦森686"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c05/枪-手枪-Codex-韦森686圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c05/枪-手枪-Codex-韦森686圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/f1022ba1_1__f493c29581cf4e89fff7.png",
+        "zoom": 2.0,
+        "originX": 40.1,
+        "originY": 94.4,
+        "contentBboxFlash": {
+          "xMin": -20.05,
+          "yMin": -47.2,
+          "xMax": 120.95,
+          "yMax": 26.3
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 117.65,
+            "y": -38.65
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "马格南手枪弹药",
+        "bullet": "加强普通子弹",
+        "interval": "300",
+        "singleshoot": "",
+        "power": "5712",
+        "split": "1",
+        "reloadPenalty": "17",
+        "muzzle": "马格南手枪枪火",
+        "reloadType": "tube",
+        "level": 50,
+        "capacity": 6,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "revolver",
+        "barrelAngleDeg": -1,
+        "facingX": 1,
+        "feedMechanism": "revolver_cylinder",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Smith & Wesson Model 686",
+        "reloadFamilyId": "revolver_swing_cylinder",
+        "shellEjectionTiming": "on_reload"
+      },
+      "anchors": {
+        "chargingHandle": null,
+        "ejectionPort": {
+          "ejectDirDeg": 120,
+          "side": "left_facing",
+          "x": 35,
+          "y": -31
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 109,
+            "x": 0,
+            "y": 0
+          },
+          "offHandSupport": {
+            "role": "none",
+            "x": 0,
+            "y": 6
+          },
+          "reloadHandTarget": {
+            "x": 42,
+            "y": -31
+          }
+        },
+        "hasChargingHandle": false,
+        "magazine": {
+          "bottomTip": {
+            "x": 42,
+            "y": -22
+          },
+          "detachable": false,
+          "insertDirDeg": 0,
+          "magBbox": {
+            "xMax": 52.5,
+            "xMin": 31,
+            "yMax": -22,
+            "yMin": -40.5
+          },
+          "topSeat": {
+            "x": 42,
+            "y": -40.5
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 42,
+            "y": -31
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 60,
+              "x2": 120,
+              "y1": -37.5,
+              "y2": -38.7
+            },
+            "mountPoint": {
+              "x": 90,
+              "y": -38.1
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": 12,
+              "y": -25
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 42,
+              "y": -22
+            },
+            "occlusion": "behind_frame",
+            "supported": false
+          },
+          "muzzleDevice": {
+            "angleDeg": -1,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 120.5,
+              "y": -38.7
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 48,
+              "y": -42.8
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 29,
+              "x2": 105,
+              "y1": -42.5,
+              "y2": -43.8
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 48,
+              "y": -42.8
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": -1,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 90,
+              "y": -32
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 88,
+              "y": -28.5
+            },
+            "occlusion": "behind_barrel",
+            "railSpan": {
+              "x1": 62,
+              "x2": 115,
+              "y1": -28,
+              "y2": -29
+            },
+            "supported": false
+          }
+        },
+        "muzzle": {
+          "angleDeg": -1,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 120.5,
+            "y": -38.7
+          },
+          "x": 117.65,
+          "y": -38.65
+        },
+        "receiverBbox": {
+          "xMax": 60,
+          "xMin": 13,
+          "yMax": 2,
+          "yMin": -44
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits swing-out 6-shot cylinder reload sequence from base 韦森686.",
+        "stages": [
+          "open_cover_or_action",
+          "eject_spent_shells",
+          "insert_shell_loop",
+          "close_cover_or_action",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-手枪-Codex-韦森686黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-手枪-Codex-韦森686黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-手枪-Codex-韦森686黑爪": {
       "dressupId": "枪-手枪-Codex-韦森686黑爪",
       "identity": {
@@ -22028,7 +24552,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c05/枪-手枪-Codex-韦森686黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c05/枪-手枪-Codex-韦森686黑爪.xml",
         "frameCount": 1,
@@ -64732,6 +67256,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-53式步骑枪圣骸": {
+      "dressupId": "枪-长枪-Codex-53式步骑枪圣骸",
+      "identity": {
+        "primaryItem": "53式步骑枪",
+        "primaryDisplayName": "53式步骑枪",
+        "items": [
+          "53式步骑枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "战斗步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-53式步骑枪"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c12/枪-长枪-Codex-53式步骑枪圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c12/枪-长枪-Codex-53式步骑枪圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/760acf4a_1__96d70aaf9bf80eb3b949.png",
+        "zoom": 2.0,
+        "originX": 300.3,
+        "originY": 95.0,
+        "contentBboxFlash": {
+          "xMin": -150.15,
+          "yMin": -47.5,
+          "xMax": 279.35,
+          "yMax": 33.0
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 268.75,
+            "y": -39.8
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "1000",
+        "singleshoot": "true",
+        "power": "8332",
+        "split": "1",
+        "reloadPenalty": "17",
+        "muzzle": "战斗步枪枪火",
+        "reloadType": "tube",
+        "level": 42,
+        "capacity": 5,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "bolt_action",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "internal_clip_or_bolt",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Type 53 Carbine (Chinese Mosin-Nagant M44)",
+        "reloadFamilyId": "bolt_internal_clip",
+        "shellEjectionTiming": "on_cycle"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 35,
+          "x": 20,
+          "y": -41
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 36,
+          "y": -39
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 145,
+            "x": -34,
+            "y": -16
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 125,
+            "y": -26
+          },
+          "reloadHandTarget": {
+            "x": 35,
+            "y": -40
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 18,
+            "y": 1
+          },
+          "detachable": false,
+          "insertDirDeg": 90,
+          "magBbox": {
+            "xMax": 65,
+            "xMin": 5,
+            "yMax": 2,
+            "yMin": -17
+          },
+          "topSeat": {
+            "x": 35,
+            "y": -36
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 35,
+            "y": -40
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 237,
+              "x2": 279,
+              "y1": -35,
+              "y2": -35
+            },
+            "mountPoint": {
+              "x": 256,
+              "y": -35
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -24,
+              "y": -12
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 18,
+              "y": 1
+            },
+            "occlusion": "behind_magwell",
+            "supported": false
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 279,
+              "y": -35
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 42,
+              "y": -43
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -10,
+              "x2": 92,
+              "y1": -43,
+              "y2": -43
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 42,
+              "y": -43
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 178,
+              "y": -31
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 178,
+              "y": -23
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 148,
+              "x2": 208,
+              "y1": -23,
+              "y2": -23
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 279,
+            "y": -35
+          },
+          "x": 268.75,
+          "y": -39.8
+        },
+        "receiverBbox": {
+          "xMax": 95,
+          "xMin": -18,
+          "yMax": -17,
+          "yMin": -44
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits Type 53 bolt-action internal-magazine reload sequence from base 枪-长枪-53式步骑枪 (geometry identical).",
+        "stages": [
+          "open_cover_or_action",
+          "insert_shell_loop",
+          "close_cover_or_action",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-53式步骑枪黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-53式步骑枪黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-53式步骑枪黑爪": {
       "dressupId": "枪-长枪-Codex-53式步骑枪黑爪",
       "identity": {
@@ -64750,7 +67552,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c12/枪-长枪-Codex-53式步骑枪黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c12/枪-长枪-Codex-53式步骑枪黑爪.xml",
         "frameCount": 1,
@@ -65028,7 +67830,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/AK47火麒麟/枪-长枪-Codex-AK47火麒麟",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/AK47火麒麟/枪-长枪-Codex-AK47火麒麟.xml",
         "frameCount": 1,
@@ -65294,6 +68096,286 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-AK74圣骸": {
+      "dressupId": "枪-长枪-Codex-AK74圣骸",
+      "identity": {
+        "primaryItem": "AK74",
+        "primaryDisplayName": "AK74",
+        "items": [
+          "AK74"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-AK74"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c16/枪-长枪-Codex-AK74圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c16/枪-长枪-Codex-AK74圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/75337753_1__92b9ce18a6f5b29ffa7c.png",
+        "zoom": 2.0,
+        "originX": 245.9,
+        "originY": 111.6,
+        "contentBboxFlash": {
+          "xMin": -122.95,
+          "yMin": -55.8,
+          "xMax": 289.55,
+          "yMax": 53.7
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 285.9,
+            "y": -30.5
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "120",
+        "singleshoot": "",
+        "power": "615",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 50,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [
+          "下导轨挂点"
+        ],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Kalashnikov AK-74",
+        "reloadFamilyId": "ar_rock_in_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 36,
+          "x": 88,
+          "y": -37
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 70,
+          "y": -39
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 109,
+            "x": -5.5,
+            "y": 6.5
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 132,
+            "y": -25
+          },
+          "reloadHandTarget": {
+            "x": 75,
+            "y": 22
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 86.5,
+            "y": 46
+          },
+          "detachable": true,
+          "insertDirDeg": -105,
+          "magBbox": {
+            "xMax": 98,
+            "xMin": 46,
+            "yMax": 53.7,
+            "yMin": -19
+          },
+          "topSeat": {
+            "x": 60,
+            "y": -19
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 60,
+            "y": -18.5
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 164,
+              "x2": 240,
+              "y1": -30,
+              "y2": -30
+            },
+            "mountPoint": {
+              "x": 202,
+              "y": -30
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -17,
+              "y": -18
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 56,
+            "mountPoint": {
+              "x": 86.5,
+              "y": 46
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 289.5,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 36,
+              "y": -47
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -10,
+              "x2": 81,
+              "y1": -47,
+              "y2": -47
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 36,
+              "y": -47
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 148,
+              "y": -29
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 136,
+              "y": -22
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 110,
+              "x2": 162,
+              "y1": -22,
+              "y2": -22
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 289.5,
+            "y": -30
+          },
+          "x": 285.9,
+          "y": -30.5
+        },
+        "receiverBbox": {
+          "xMax": 96,
+          "xMin": -17,
+          "yMax": -16,
+          "yMin": -47
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits standard AK-74 rock-and-lock curved box magazine reload kinematics.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-AK74黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-AK74黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-AK74黑爪": {
       "dressupId": "枪-长枪-Codex-AK74黑爪",
       "identity": {
@@ -65312,7 +68394,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c16/枪-长枪-Codex-AK74黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c16/枪-长枪-Codex-AK74黑爪.xml",
         "frameCount": 1,
@@ -65574,6 +68656,289 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-AUG圣骸": {
+      "dressupId": "枪-长枪-Codex-AUG圣骸",
+      "identity": {
+        "primaryItem": "AUG",
+        "primaryDisplayName": "AUG",
+        "items": [
+          "AUG"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-AUG"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c15/枪-长枪-Codex-AUG圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c15/枪-长枪-Codex-AUG圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/03ef8c35_1__30e6111c898f5684f0cd.png",
+        "zoom": 2.0,
+        "originX": 262.6,
+        "originY": 137.4,
+        "contentBboxFlash": {
+          "xMin": -131.3,
+          "yMin": -68.7,
+          "xMax": 190.7,
+          "yMax": 42.3
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 181.0,
+            "y": -34.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "110",
+        "singleshoot": "",
+        "power": "680",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 43,
+        "capacity": 40,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [
+          "下导轨挂点"
+        ],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "bullpup_rear_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Steyr AUG A1",
+        "reloadFamilyId": "bullpup_rear_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 32,
+          "x": 76,
+          "y": -34
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55.0,
+          "side": "right_facing",
+          "x": -50.0,
+          "y": -35.0
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 104,
+            "x": 2,
+            "y": 4
+          },
+          "offHandSupport": {
+            "role": "foregrip",
+            "x": 87,
+            "y": 2
+          },
+          "reloadHandTarget": {
+            "x": -40,
+            "y": 20
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -34,
+            "y": 37.5
+          },
+          "detachable": true,
+          "insertDirDeg": -107,
+          "magBbox": {
+            "xMax": -22,
+            "xMin": -60,
+            "yMax": 42.3,
+            "yMin": -7
+          },
+          "topSeat": {
+            "x": -46.5,
+            "y": -4.5
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": -46.5,
+            "y": -4.5
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 106,
+              "x2": 165,
+              "y1": -34.5,
+              "y2": -34.5
+            },
+            "mountPoint": {
+              "x": 136,
+              "y": -34.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -18,
+              "y": -16
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 73,
+            "mountPoint": {
+              "x": -34,
+              "y": 37.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 190.7,
+              "y": -34.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 14,
+              "y": -66.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -28,
+              "x2": 56,
+              "y1": -66.5,
+              "y2": -66.5
+            },
+            "supported": false
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 14,
+              "y": -66.5
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 96,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 85,
+              "y": -22
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 58,
+              "x2": 105,
+              "y1": -20,
+              "y2": -25
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 190.7,
+            "y": -34.5
+          },
+          "x": 181,
+          "y": -34.55
+        },
+        "receiverBbox": {
+          "xMax": 86,
+          "xMin": -85,
+          "yMax": -6,
+          "yMin": -42
+        }
+      },
+      "reloadEvents": {
+        "notes": "Bullpup rear detachable box magazine reload behind pistol grip followed by forward left-side charging handle rack/slap.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-AUG黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-AUG黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "arbiterVerdict": "ARBITER_ADJUSTED",
+        "arbiterDeltaPx": 8.0,
+        "arbiterNotes": "CONFIRMED sibling inconsistency. Static Black Claw reskin shares a 100% identical Steyr AUG A1 silhouette and every other anchor with calibrated base 枪-长枪-AUG, except ejectionPort drifted 8px left to (-58.0, -35.0) vs base (-50, -35). On the full-res sprite (length 322px ≈ 790mm, ~2.45 mm/px), there is no explicit port cutout at x=-58 (only the stock seam/claw graphic edge); the real AUG A1 ejection port sits directly above the bullpup magazine feed lips behind the chamber breech (~200mm from buttpad x=-131.3 -> x≈-50, y=-35 along the bore centerline). Adjusting ejectionPort to (-50, -35) restores exact physical placement and full sibling consistency with base 枪-长枪-AUG. All other anchors (H1, H2, HR, MAG/magBbox, CH, UB, CHM, MZ/visualTip, railBase) are pixel-accurate."
+      }
+    },
     "枪-长枪-Codex-AUG黑爪": {
       "dressupId": "枪-长枪-Codex-AUG黑爪",
       "identity": {
@@ -65592,7 +68957,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c15/枪-长枪-Codex-AUG黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c15/枪-长枪-Codex-AUG黑爪.xml",
         "frameCount": 1,
@@ -65857,6 +69222,287 @@
         "arbiterNotes": "CONFIRMED sibling inconsistency. Static Black Claw reskin shares a 100% identical Steyr AUG A1 silhouette and every other anchor with calibrated base 枪-长枪-AUG, except ejectionPort drifted 8px left to (-58.0, -35.0) vs base (-50, -35). On the full-res sprite (length 322px ≈ 790mm, ~2.45 mm/px), there is no explicit port cutout at x=-58 (only the stock seam/claw graphic edge); the real AUG A1 ejection port sits directly above the bullpup magazine feed lips behind the chamber breech (~200mm from buttpad x=-131.3 -> x≈-50, y=-35 along the bore centerline). Adjusting ejectionPort to (-50, -35) restores exact physical placement and full sibling consistency with base 枪-长枪-AUG. All other anchors (H1, H2, HR, MAG/magBbox, CH, UB, CHM, MZ/visualTip, railBase) are pixel-accurate."
       }
     },
+    "枪-长枪-Codex-HK416圣骸": {
+      "dressupId": "枪-长枪-Codex-HK416圣骸",
+      "identity": {
+        "primaryItem": "HK416",
+        "primaryDisplayName": "HK416",
+        "items": [
+          "HK416"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-HK416"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c17/枪-长枪-Codex-HK416圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c17/枪-长枪-Codex-HK416圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/84797abb_1__2b648167039a9d1facfa.png",
+        "zoom": 2.0,
+        "originX": 239.6,
+        "originY": 136.6,
+        "contentBboxFlash": {
+          "xMin": -119.8,
+          "yMin": -68.3,
+          "xMax": 228.7,
+          "yMax": 39.7
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 230.0,
+            "y": -41.85
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "100",
+        "singleshoot": "",
+        "power": "674",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 46,
+        "capacity": 40,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [
+          "下导轨挂点",
+          "侧导轨挂点"
+        ],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "HK416",
+        "reloadFamilyId": "ar_straight_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 32,
+          "x": -22,
+          "y": -47
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 36.5,
+          "y": -39.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 112,
+            "x": -14,
+            "y": 2
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 108,
+            "y": -30
+          },
+          "reloadHandTarget": {
+            "x": 43,
+            "y": 18
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 49,
+            "y": 35
+          },
+          "detachable": true,
+          "insertDirDeg": -98,
+          "magBbox": {
+            "xMax": 62,
+            "xMin": 25.5,
+            "yMax": 39.7,
+            "yMin": -6
+          },
+          "topSeat": {
+            "x": 39,
+            "y": -6
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 39,
+            "y": -8
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 162,
+              "x2": 211,
+              "y1": -38,
+              "y2": -38
+            },
+            "mountPoint": {
+              "x": 186,
+              "y": -38
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -25,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 70,
+            "mountPoint": {
+              "x": 49,
+              "y": 35
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 228.7,
+              "y": -38
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 34,
+              "y": -51.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 7,
+              "x2": 152,
+              "y1": -51.5,
+              "y2": -51.5
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 34,
+              "y": -51.5
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 134,
+              "y": -38
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 104,
+              "y": -25
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 61,
+              "x2": 147,
+              "y1": -25,
+              "y2": -25
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 228.7,
+            "y": -38
+          },
+          "x": 230,
+          "y": -41.85
+        },
+        "receiverBbox": {
+          "xMax": 59,
+          "xMin": -25,
+          "yMax": -3,
+          "yMin": -51
+        }
+      },
+      "reloadEvents": {
+        "notes": "Identical to base HK416 detachable box magazine reload.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-HK416黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-HK416黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-HK416黑爪": {
       "dressupId": "枪-长枪-Codex-HK416黑爪",
       "identity": {
@@ -65875,7 +69521,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c17/枪-长枪-Codex-HK416黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c17/枪-长枪-Codex-HK416黑爪.xml",
         "frameCount": 1,
@@ -66138,6 +69784,287 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-M4A1圣骸": {
+      "dressupId": "枪-长枪-Codex-M4A1圣骸",
+      "identity": {
+        "primaryItem": "M4A1",
+        "primaryDisplayName": "M4A1",
+        "items": [
+          "M4A1"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-M4A1"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c14/枪-长枪-Codex-M4A1圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c14/枪-长枪-Codex-M4A1圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/78122c69_1__3c3eec2059f6e28c89ce.png",
+        "zoom": 2.0,
+        "originX": 282.8,
+        "originY": 144.1,
+        "contentBboxFlash": {
+          "xMin": -141.4,
+          "yMin": -72.05,
+          "xMax": 263.1,
+          "yMax": 44.95
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 246.95,
+            "y": -37.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "100",
+        "singleshoot": "",
+        "power": "511",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 41,
+        "capacity": 50,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [
+          "下导轨挂点",
+          "侧导轨挂点"
+        ],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 3
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Colt M4A1 Carbine",
+        "reloadFamilyId": "ar_straight_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 32,
+          "x": -23,
+          "y": -46
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 45,
+          "y": -38.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 117,
+            "x": -11,
+            "y": 8
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 118,
+            "y": -28
+          },
+          "reloadHandTarget": {
+            "x": 54,
+            "y": 22
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 58.5,
+            "y": 41.5
+          },
+          "detachable": true,
+          "insertDirDeg": -102,
+          "magBbox": {
+            "xMax": 71,
+            "xMin": 34,
+            "yMax": 44.95,
+            "yMin": -6
+          },
+          "topSeat": {
+            "x": 49,
+            "y": -4
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 49,
+            "y": -4
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 185,
+              "x2": 240,
+              "y1": -37.5,
+              "y2": -37.5
+            },
+            "mountPoint": {
+              "x": 212,
+              "y": -37.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -18,
+              "y": -24
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 78,
+            "mountPoint": {
+              "x": 58.5,
+              "y": 41.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 263.1,
+              "y": -37.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 32,
+              "y": -68.5
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 4,
+              "x2": 60,
+              "y1": -69.5,
+              "y2": -67.5
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 32,
+              "y": -68.5
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 136,
+              "y": -37
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 118,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 82,
+              "x2": 154,
+              "y1": -24,
+              "y2": -24
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 263.1,
+            "y": -37.5
+          },
+          "x": 246.95,
+          "y": -37.55
+        },
+        "receiverBbox": {
+          "xMax": 69,
+          "xMin": -25,
+          "yMax": 2,
+          "yMin": -52
+        }
+      },
+      "reloadEvents": {
+        "notes": "Drop curved STANAG magazine straight out of magwell along 78deg axis, insert fresh magazine along -102deg, pull T-charging handle at (-23,-46) rearward (or release bolt catch) to chamber.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-M4A1黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-M4A1黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-M4A1黑爪": {
       "dressupId": "枪-长枪-Codex-M4A1黑爪",
       "identity": {
@@ -66156,7 +70083,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c14/枪-长枪-Codex-M4A1黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c14/枪-长枪-Codex-M4A1黑爪.xml",
         "frameCount": 1,
@@ -66437,7 +70364,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/QJZ171/枪-长枪-Codex-QJZ171",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/QJZ171/枪-长枪-Codex-QJZ171.xml",
         "frameCount": 1,
@@ -66704,6 +70631,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-SVD圣骸": {
+      "dressupId": "枪-长枪-Codex-SVD圣骸",
+      "identity": {
+        "primaryItem": "SVD",
+        "primaryDisplayName": "SVD",
+        "items": [
+          "SVD"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "战斗步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-SVD"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c11/枪-长枪-Codex-SVD圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c11/枪-长枪-Codex-SVD圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/3ebefbbc_1__d3a4b3991e02c7da69ad.png",
+        "zoom": 2.0,
+        "originX": 215.8,
+        "originY": 148.9,
+        "contentBboxFlash": {
+          "xMin": -107.9,
+          "yMin": -74.45,
+          "xMax": 390.1,
+          "yMax": 24.55
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 388.0,
+            "y": -32.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "狙击步枪通用弹药",
+        "bullet": "穿刺子弹",
+        "interval": "250",
+        "singleshoot": "true",
+        "power": "1246",
+        "split": "1",
+        "reloadPenalty": "17",
+        "muzzle": "战斗步枪枪火",
+        "reloadType": "default",
+        "level": 45,
+        "capacity": 15,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Dragunov SVD (Relic / 圣骸 Variant)",
+        "reloadFamilyId": "dmr_rock_in_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 44,
+          "x": 118,
+          "y": -33
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 96,
+          "y": -35
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 100,
+            "x": 1,
+            "y": -4
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 178,
+            "y": -30
+          },
+          "reloadHandTarget": {
+            "x": 87,
+            "y": 4
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 87.5,
+            "y": 18
+          },
+          "detachable": true,
+          "insertDirDeg": -93,
+          "magBbox": {
+            "xMax": 105,
+            "xMin": 68,
+            "yMax": 22,
+            "yMin": -18
+          },
+          "topSeat": {
+            "x": 85.5,
+            "y": -18
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 85.5,
+            "y": -18
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 274,
+              "x2": 344,
+              "y1": -32.5,
+              "y2": -32.5
+            },
+            "mountPoint": {
+              "x": 310,
+              "y": -32.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -2,
+              "y": -25
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 87,
+            "mountPoint": {
+              "x": 87.5,
+              "y": 18
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 389,
+              "y": -32.55
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 45,
+              "y": -44
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 18,
+              "x2": 72,
+              "y1": -44,
+              "y2": -44
+            },
+            "supported": false
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 180,
+              "y": -45
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 210,
+              "y": -35
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 180,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 128,
+              "x2": 230,
+              "y1": -21,
+              "y2": -27
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 389,
+            "y": -32.55
+          },
+          "x": 388,
+          "y": -32.55
+        },
+        "receiverBbox": {
+          "xMax": 124,
+          "xMin": -3,
+          "yMax": -17,
+          "yMin": -44
+        }
+      },
+      "reloadEvents": {
+        "notes": "Identical mechanical reload to base 枪-长枪-SVD: rock-in detachable box mag and right-side charging handle rack.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-SVD黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-SVD黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-SVD黑爪": {
       "dressupId": "枪-长枪-Codex-SVD黑爪",
       "identity": {
@@ -66722,7 +70927,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c11/枪-长枪-Codex-SVD黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c11/枪-长枪-Codex-SVD黑爪.xml",
         "frameCount": 1,
@@ -66982,6 +71187,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-Sniper圣骸": {
+      "dressupId": "枪-长枪-Codex-Sniper圣骸",
+      "identity": {
+        "primaryItem": "Sniper",
+        "primaryDisplayName": "SSG 04",
+        "items": [
+          "Sniper"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "狙击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-Sniper"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c13/枪-长枪-Codex-Sniper圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c13/枪-长枪-Codex-Sniper圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/44d6834c_1__1890c7a87701d5df74bf.png",
+        "zoom": 2.0,
+        "originX": 232.0,
+        "originY": 126.0,
+        "contentBboxFlash": {
+          "xMin": -116.0,
+          "yMin": -63.0,
+          "xMax": 325.5,
+          "yMax": 19.5
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 325.95,
+            "y": -30.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "狙击步枪通用弹药",
+        "bullet": "穿刺子弹",
+        "interval": "500",
+        "singleshoot": "true",
+        "power": "2068",
+        "split": "1",
+        "reloadPenalty": "33",
+        "muzzle": "战斗步枪枪火",
+        "reloadType": "default",
+        "level": 41,
+        "capacity": 8,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "bolt_action",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Tactical Bolt-Action Sniper Rifle (Blaser R93 LRS2 / SIG SSG 3000 style, Relic skin)",
+        "reloadFamilyId": "bolt_detachable_mag",
+        "shellEjectionTiming": "on_cycle"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 26,
+          "x": 18,
+          "y": -18
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 54,
+          "y": -35
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 10,
+            "x": -7,
+            "y": 3
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 135,
+            "y": -15
+          },
+          "reloadHandTarget": {
+            "x": 54,
+            "y": -2
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 54,
+            "y": 0
+          },
+          "detachable": true,
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMax": 68,
+            "xMin": 40,
+            "yMax": 0,
+            "yMin": -18
+          },
+          "topSeat": {
+            "x": 54,
+            "y": -18
+          },
+          "visibleInArt": false,
+          "wellCenter": {
+            "x": 54,
+            "y": -6
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 187,
+              "x2": 325.5,
+              "y1": -32,
+              "y2": -32
+            },
+            "mountPoint": {
+              "x": 256,
+              "y": -32
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": 5,
+              "y": -22
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 54,
+              "y": 0
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 325.5,
+              "y": -32
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 55,
+              "y": -44
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 33,
+              "x2": 76,
+              "y1": -44,
+              "y2": -44
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 55,
+              "y": -39
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 168,
+              "y": -23
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 140,
+              "y": -11
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 104,
+              "x2": 172,
+              "y1": -10,
+              "y2": -11
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 325.5,
+            "y": -32
+          },
+          "x": 325.95,
+          "y": -30.55
+        },
+        "receiverBbox": {
+          "xMax": 103,
+          "xMin": 10,
+          "yMax": 0,
+          "yMin": -39
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base 枪-长枪-Sniper bolt-action detachable-box magazine reload sequence verbatim.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-Sniper黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-Sniper黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-Sniper黑爪": {
       "dressupId": "枪-长枪-Codex-Sniper黑爪",
       "identity": {
@@ -67000,7 +71483,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c13/枪-长枪-Codex-Sniper黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c13/枪-长枪-Codex-Sniper黑爪.xml",
         "frameCount": 1,
@@ -67260,6 +71743,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-UMP圣骸": {
+      "dressupId": "枪-长枪-Codex-UMP圣骸",
+      "identity": {
+        "primaryItem": "UMP",
+        "primaryDisplayName": "UMP45",
+        "items": [
+          "UMP"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-UMP"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c21/枪-长枪-Codex-UMP圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c21/枪-长枪-Codex-UMP圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/ffe41796_1__be30b1fcbfae84a223e8.png",
+        "zoom": 2.0,
+        "originX": 249.2,
+        "originY": 131.5,
+        "contentBboxFlash": {
+          "xMin": -124.6,
+          "yMin": -65.75,
+          "xMax": 132.9,
+          "yMax": 54.75
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 135.75,
+            "y": -40.7
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "冲锋枪达姆弹弹药",
+        "bullet": "加强普通子弹",
+        "interval": "100",
+        "singleshoot": "",
+        "power": "621",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "冲锋枪枪火",
+        "reloadType": "default",
+        "level": 43,
+        "capacity": 50,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "full_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "HK UMP45",
+        "reloadFamilyId": "smg_forward_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 30,
+          "x": 110,
+          "y": -49
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 44,
+          "y": -38.5
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 115,
+            "x": -8,
+            "y": -2
+          },
+          "offHandSupport": {
+            "role": "foregrip",
+            "x": 84.5,
+            "y": -6
+          },
+          "reloadHandTarget": {
+            "x": 58,
+            "y": 25
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 62,
+            "y": 53.5
+          },
+          "detachable": true,
+          "insertDirDeg": -98,
+          "magBbox": {
+            "xMax": 71,
+            "xMin": 45,
+            "yMax": 54.75,
+            "yMin": -13
+          },
+          "topSeat": {
+            "x": 53,
+            "y": -12
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 53,
+            "y": -14
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 120,
+              "x2": 132.9,
+              "y1": -38,
+              "y2": -38
+            },
+            "mountPoint": {
+              "x": 126,
+              "y": -38
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -18,
+              "y": -25
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 82,
+            "mountPoint": {
+              "x": 62,
+              "y": 53.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 132.9,
+              "y": -38
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 28,
+              "y": -59
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -2,
+              "x2": 58,
+              "y1": -59,
+              "y2": -59
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 28,
+              "y": -59
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 95,
+              "y": -38
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 93,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 72,
+              "x2": 114,
+              "y1": -24,
+              "y2": -24
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 132.9,
+            "y": -38
+          },
+          "x": 135.75,
+          "y": -40.7
+        },
+        "receiverBbox": {
+          "xMax": 120,
+          "xMin": -27,
+          "yMax": -12,
+          "yMin": -56
+        }
+      },
+      "reloadEvents": {
+        "notes": "Identical physical reload kinematics to base 枪-长枪-UMP (forward detachable box magazine + forward upper-tube charging handle).",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-UMP黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-UMP黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-UMP墨冰": {
       "dressupId": "枪-长枪-Codex-UMP墨冰",
       "identity": {
@@ -67278,7 +72039,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/UMP/墨冰/枪-长枪-Codex-UMP墨冰",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/UMP/墨冰/枪-长枪-Codex-UMP墨冰.xml",
         "frameCount": 1,
@@ -67556,7 +72317,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/UMP/狱火/枪-长枪-Codex-UMP狱火",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/UMP/狱火/枪-长枪-Codex-UMP狱火.xml",
         "frameCount": 1,
@@ -67834,7 +72595,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/涂装试点/UMP/黑爪/枪-长枪-Codex-UMP黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/涂装试点/UMP/黑爪/枪-长枪-Codex-UMP黑爪.xml",
         "frameCount": 1,
@@ -68094,6 +72855,283 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-XM1014圣骸": {
+      "dressupId": "枪-长枪-Codex-XM1014圣骸",
+      "identity": {
+        "primaryItem": "XM1014",
+        "primaryDisplayName": "M1014",
+        "items": [
+          "XM1014"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "霰弹枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-XM1014"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c18/枪-长枪-Codex-XM1014圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c18/枪-长枪-Codex-XM1014圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/a8dcb650_1__218f1eeb75ab784a4981.png",
+        "zoom": 2.0,
+        "originX": 203.3,
+        "originY": 97.5,
+        "contentBboxFlash": {
+          "xMin": -101.65,
+          "yMin": -48.75,
+          "xMax": 297.35,
+          "yMax": 31.75
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 297.15,
+            "y": -33.9
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "12号霰弹弹药",
+        "bullet": "横向联弹-加强普通子弹",
+        "interval": "250",
+        "singleshoot": "true",
+        "power": "370",
+        "split": "7",
+        "reloadPenalty": "0",
+        "muzzle": "霰弹枪枪火",
+        "reloadType": "tube",
+        "level": 45,
+        "capacity": 8,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "tubular_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Benelli M4 Super 90 (XM1014)",
+        "reloadFamilyId": "shotgun_tube_bottom",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 21,
+          "x": 87,
+          "y": -34
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": 81,
+          "y": -34
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 110,
+            "x": -5.0,
+            "y": 12.0
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 146,
+            "y": -18
+          },
+          "reloadHandTarget": {
+            "x": 76,
+            "y": -15
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 297,
+            "y": -21
+          },
+          "detachable": false,
+          "insertDirDeg": -75,
+          "magBbox": {
+            "xMax": 297,
+            "xMin": 188,
+            "yMax": -14,
+            "yMin": -27
+          },
+          "topSeat": {
+            "x": 104,
+            "y": -21
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 76,
+            "y": -15
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 190,
+              "x2": 274,
+              "y1": -34,
+              "y2": -34
+            },
+            "mountPoint": {
+              "x": 235,
+              "y": -34
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": 10,
+              "y": -22
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 0,
+            "mountPoint": {
+              "x": 297,
+              "y": -21
+            },
+            "occlusion": "behind_barrel",
+            "supported": false
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 297,
+              "y": -34
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 72,
+              "y": -44
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 40,
+              "x2": 103,
+              "y1": -44,
+              "y2": -44
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 72,
+              "y": -44
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 175,
+              "y": -22
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 147,
+              "y": -12
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 110,
+              "x2": 184,
+              "y1": -12,
+              "y2": -12
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 297,
+            "y": -34
+          },
+          "x": 297.15,
+          "y": -33.9
+        },
+        "receiverBbox": {
+          "xMax": 104,
+          "xMin": 10,
+          "yMax": -15,
+          "yMin": -44
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base XM1014 semi-auto tubular shotgun reload sequence.",
+        "stages": [
+          "insert_shell_loop",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-XM1014黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-XM1014黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 12,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-XM1014黑爪": {
       "dressupId": "枪-长枪-Codex-XM1014黑爪",
       "identity": {
@@ -68112,7 +73150,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c18/枪-长枪-Codex-XM1014黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c18/枪-长枪-Codex-XM1014黑爪.xml",
         "frameCount": 1,
@@ -68371,6 +73409,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-m14圣骸": {
+      "dressupId": "枪-长枪-Codex-m14圣骸",
+      "identity": {
+        "primaryItem": "m14",
+        "primaryDisplayName": "m14",
+        "items": [
+          "m14"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "战斗步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-m14"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c10/枪-长枪-Codex-m14圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c10/枪-长枪-Codex-m14圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/ee0b9975_1__be433bd6a3bba7ac720d.png",
+        "zoom": 2.0,
+        "originX": 246.0,
+        "originY": 117.7,
+        "contentBboxFlash": {
+          "xMin": -123.0,
+          "yMin": -58.85,
+          "xMax": 350.0,
+          "yMax": 26.65
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 349.3,
+            "y": -48.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "狙击步枪通用弹药",
+        "bullet": "穿刺子弹",
+        "interval": "270",
+        "singleshoot": "true",
+        "power": "1340",
+        "split": "1",
+        "reloadPenalty": "17",
+        "muzzle": "战斗步枪枪火",
+        "reloadType": "default",
+        "level": 48,
+        "capacity": 15,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "detachable_box_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Springfield M14",
+        "reloadFamilyId": "dmr_rock_in_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 42,
+          "x": 94,
+          "y": -45
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55.0,
+          "side": "right_facing",
+          "x": 64.0,
+          "y": -47.0
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 128,
+            "x": -12,
+            "y": -16
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 152,
+            "y": -28
+          },
+          "reloadHandTarget": {
+            "x": 68,
+            "y": 4
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": 70,
+            "y": 20
+          },
+          "detachable": true,
+          "insertDirDeg": -96,
+          "magBbox": {
+            "xMax": 86,
+            "xMin": 50,
+            "yMax": 21.5,
+            "yMin": -22
+          },
+          "topSeat": {
+            "x": 66,
+            "y": -20.5
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": 66,
+            "y": -20.5
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 236,
+              "x2": 310,
+              "y1": -45,
+              "y2": -46
+            },
+            "mountPoint": {
+              "x": 274,
+              "y": -45.5
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": 6,
+              "y": -26
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 84,
+            "mountPoint": {
+              "x": 70,
+              "y": 20
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 349.5,
+              "y": -46.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 82,
+              "y": -52
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 40,
+              "x2": 128,
+              "y1": -52,
+              "y2": -52
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 82,
+              "y": -52
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 195,
+              "y": -38
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 156,
+              "y": -26
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 108,
+              "x2": 212,
+              "y1": -24.5,
+              "y2": -27.5
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 349.5,
+            "y": -46.5
+          },
+          "x": 349.3,
+          "y": -48.55
+        },
+        "receiverBbox": {
+          "xMax": 102,
+          "xMin": 8,
+          "yMax": -19,
+          "yMin": -53
+        }
+      },
+      "reloadEvents": {
+        "notes": "Press paddle latch to rock out 20-round box magazine, rock in fresh magazine front-lug first along -96 deg axis, pull right-side operating rod handle rearward and release.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-m14黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-m14黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 12,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-m14黑爪": {
       "dressupId": "枪-长枪-Codex-m14黑爪",
       "identity": {
@@ -68389,7 +73705,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c10/枪-长枪-Codex-m14黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c10/枪-长枪-Codex-m14黑爪.xml",
         "frameCount": 1,
@@ -68649,6 +73965,284 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-中国88式狙击步枪圣骸": {
+      "dressupId": "枪-长枪-Codex-中国88式狙击步枪圣骸",
+      "identity": {
+        "primaryItem": "中国88式狙击步枪",
+        "primaryDisplayName": "C国88式狙击步枪",
+        "items": [
+          "中国88式狙击步枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "狙击步枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-中国88式狙击步枪"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c09/枪-长枪-Codex-中国88式狙击步枪圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c09/枪-长枪-Codex-中国88式狙击步枪圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/71c1ebef_1__d9bb3fb03d93680fe148.png",
+        "zoom": 2.0,
+        "originX": 307.2,
+        "originY": 175.7,
+        "contentBboxFlash": {
+          "xMin": -153.6,
+          "yMin": -87.85,
+          "xMax": 256.4,
+          "yMax": 25.65
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 262.0,
+            "y": -45.2
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "狙击步枪通用弹药",
+        "bullet": "穿刺子弹",
+        "interval": "550",
+        "singleshoot": "true",
+        "power": "4478",
+        "split": "1",
+        "reloadPenalty": "33",
+        "muzzle": "战斗步枪枪火",
+        "reloadType": "default",
+        "level": 50,
+        "capacity": 10,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "semi_auto",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "bullpup_rear_mag",
+        "hasShellEjection": true,
+        "realWorldPrototype": "Norinco QBU-88 (Type 88) Bullpup DMR",
+        "reloadFamilyId": "dmr_bullpup_mag",
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "chargingHandle": {
+          "pullDirDeg": 180,
+          "pullTravelPx": 30,
+          "x": 18,
+          "y": -43
+        },
+        "ejectionPort": {
+          "ejectDirDeg": -55,
+          "side": "right_facing",
+          "x": -62,
+          "y": -40
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 103,
+            "x": -16,
+            "y": 2
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 104,
+            "y": -26
+          },
+          "reloadHandTarget": {
+            "x": -66,
+            "y": 2
+          }
+        },
+        "hasChargingHandle": true,
+        "magazine": {
+          "bottomTip": {
+            "x": -66,
+            "y": 12
+          },
+          "detachable": true,
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMax": -52,
+            "xMin": -80,
+            "yMax": 14,
+            "yMin": -17
+          },
+          "topSeat": {
+            "x": -66,
+            "y": -17
+          },
+          "visibleInArt": true,
+          "wellCenter": {
+            "x": -66,
+            "y": -17
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 172,
+              "x2": 220,
+              "y1": -34,
+              "y2": -34
+            },
+            "mountPoint": {
+              "x": 196,
+              "y": -34
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -44,
+              "y": -20
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": -66,
+              "y": 12
+            },
+            "occlusion": "behind_magwell",
+            "supported": true
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 256.4,
+              "y": -34
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 12,
+              "y": -52
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": -40,
+              "x2": 42,
+              "y1": -52,
+              "y2": -52
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 12,
+              "y": -52
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 132,
+              "y": -36
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 100,
+              "y": -23
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 48,
+              "x2": 144,
+              "y1": -23,
+              "y2": -23
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": true,
+          "visualTip": {
+            "x": 256.4,
+            "y": -34
+          },
+          "x": 262,
+          "y": -45.2
+        },
+        "receiverBbox": {
+          "xMax": 42,
+          "xMin": -145,
+          "yMax": -16,
+          "yMin": -52
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base QBU-88 bullpup magazine reload sequence.",
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-中国88式狙击步枪黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-中国88式狙击步枪黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-中国88式狙击步枪黑爪": {
       "dressupId": "枪-长枪-Codex-中国88式狙击步枪黑爪",
       "identity": {
@@ -68667,7 +74261,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c09/枪-长枪-Codex-中国88式狙击步枪黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c09/枪-长枪-Codex-中国88式狙击步枪黑爪.xml",
         "frameCount": 1,
@@ -68945,7 +74539,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪.xml",
         "frameCount": 1,
@@ -69216,6 +74810,280 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-Codex-白火铳圣骸": {
+      "dressupId": "枪-长枪-Codex-白火铳圣骸",
+      "identity": {
+        "primaryItem": "白火铳",
+        "primaryDisplayName": "白火铳",
+        "items": [
+          "白火铳"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "霰弹枪",
+        "variantRole": "static_variant",
+        "variantKey": "data_relic",
+        "inheritsFrom": "枪-长枪-白火铳"
+      },
+      "provenance": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceConflict": null,
+        "symbolName": "Codex/圣骸系列/c19/枪-长枪-Codex-白火铳圣骸",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/圣骸系列/c19/枪-长枪-Codex-白火铳圣骸.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/09b41077_1__764bffafafaf27e29cf6.png",
+        "zoom": 2.0,
+        "originX": 285.4,
+        "originY": 124.5,
+        "contentBboxFlash": {
+          "xMin": -142.7,
+          "yMin": -62.25,
+          "xMax": 334.8,
+          "yMax": 47.75
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "枪口位置": {
+            "x": 331.45,
+            "y": -33.05
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "00号鹿弹",
+        "bullet": "横向联弹-加强普通子弹",
+        "interval": "800",
+        "singleshoot": "true",
+        "power": "1236",
+        "split": "11",
+        "reloadPenalty": "0",
+        "muzzle": "霰弹枪枪火",
+        "reloadType": "tube",
+        "level": 50,
+        "capacity": 1,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 2
+      },
+      "svgAudit": {
+        "tier": "B",
+        "rootTier": "B",
+        "hasChildBlockers": false,
+        "blockers": [],
+        "layerCount": 2,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "actionType": "custom",
+        "barrelAngleDeg": 0,
+        "facingX": 1,
+        "feedMechanism": "hybrid_or_custom",
+        "hasShellEjection": false,
+        "realWorldPrototype": "Flintlock Musket / Single-Shot Blunderbuss Shotgun (白火铳 Relic skin)",
+        "reloadFamilyId": "custom_special",
+        "shellEjectionTiming": "none"
+      },
+      "anchors": {
+        "chargingHandle": null,
+        "ejectionPort": {
+          "ejectDirDeg": -60,
+          "side": "none",
+          "x": 38,
+          "y": -37
+        },
+        "hands": {
+          "mainHandGrip": {
+            "angleDeg": 138,
+            "x": -24,
+            "y": -14
+          },
+          "offHandSupport": {
+            "role": "handguard",
+            "x": 120,
+            "y": -28
+          },
+          "reloadHandTarget": {
+            "x": 40,
+            "y": -38
+          }
+        },
+        "hasChargingHandle": false,
+        "magazine": {
+          "bottomTip": {
+            "x": 42,
+            "y": -22
+          },
+          "detachable": false,
+          "insertDirDeg": 90,
+          "magBbox": {
+            "xMax": 60,
+            "xMin": 24,
+            "yMax": -22,
+            "yMin": -40
+          },
+          "topSeat": {
+            "x": 42,
+            "y": -40
+          },
+          "visibleInArt": false,
+          "wellCenter": {
+            "x": 42,
+            "y": -34
+          }
+        },
+        "modSockets": {
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 168,
+              "x2": 318,
+              "y1": -34,
+              "y2": -34
+            },
+            "mountPoint": {
+              "x": 242,
+              "y": -34
+            },
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -14,
+              "y": -22
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 42,
+              "y": -22
+            },
+            "occlusion": "behind_receiver",
+            "supported": false
+          },
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 334.5,
+              "y": -34
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 108,
+              "y": -41
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 60,
+              "x2": 156,
+              "y1": -41,
+              "y2": -41
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 108,
+              "y": -41
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 210,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 220,
+              "y": -20
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 170,
+              "x2": 270,
+              "y1": -20,
+              "y2": -20
+            },
+            "supported": true
+          }
+        },
+        "muzzle": {
+          "angleDeg": 0,
+          "swfMarkerMisaligned": false,
+          "visualTip": {
+            "x": 334.5,
+            "y": -34
+          },
+          "x": 331.45,
+          "y": -33.05
+        },
+        "receiverBbox": {
+          "xMax": 74,
+          "xMin": -16,
+          "yMax": -15,
+          "yMin": -43
+        }
+      },
+      "reloadEvents": {
+        "notes": "Inherits base flintlock reload cycle: open frizzen, load single shot, close frizzen, cock hammer, commit ammo.",
+        "stages": [
+          "open_cover_or_action",
+          "insert_shell_loop",
+          "close_cover_or_action",
+          "spin_or_prime",
+          "commit_ammo"
+        ]
+      },
+      "confidence": "high",
+      "notes": "圣骸同模涂装。与 枪-长枪-Codex-白火铳黑爪 的注册点、枪口、2 倍画布和半透明阈值轮廓一致，沿用其活动件和握点。",
+      "audit": {
+        "shardId": "CFN-559",
+        "stage1Model": "inherit",
+        "stage3CriticModel": "inherit",
+        "stage4ArbiterModel": null,
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0,
+        "criticNotes": "同模继承自 枪-长枪-Codex-白火铳黑爪。对照装扮轮廓和注册表，未调整源几何。",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed"
+      }
+    },
     "枪-长枪-Codex-白火铳黑爪": {
       "dressupId": "枪-长枪-Codex-白火铳黑爪",
       "identity": {
@@ -69234,7 +75102,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/黑爪系列/c19/枪-长枪-Codex-白火铳黑爪",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/黑爪系列/c19/枪-长枪-Codex-白火铳黑爪.xml",
         "frameCount": 1,
@@ -69508,7 +75376,7 @@
         "swf": "flashswf/arts/new/Codex专用素材.swf",
         "sourceConflict": null,
         "symbolName": "Codex/QJZ171-Ti61/枪-长枪-Codex-钛合金QJZ171",
-        "swfSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
+        "swfSha256": "6edb6d6e717ba69e30583723f90dccb99044143d160d815fc8387e968c19d0ed",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/QJZ171-Ti61/枪-长枪-Codex-钛合金QJZ171.xml",
         "frameCount": 1,

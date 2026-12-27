@@ -27,6 +27,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     private var _recoil:Array;
     private var _angles:Array;
     private var _fit:Object;
+    private var _solveFrame:Number;
     private var _parts:Array;
     private var _reload:GunReloadDriver;
     private var _skins:Array;
@@ -325,11 +326,37 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
 
     private function solveArm(hand:Number,shiftX:Number,shiftY:Number):Boolean {
         var arm:Object=_arms[hand]; var t:Object=arm.target; var out:Object=arm.solution;
-        if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,t.wx+shiftX,t.wy+shiftY,arm.upper,arm.lower,arm.bend)) return false;
+        var wx:Number=t.wx+shiftX;var wy:Number=t.wy+shiftY;
+        // Each arm owns its output. Reuse only identical, nonzero arguments
+        // (atan2 distinguishes signed zero). Staging and reach checks still run.
+        if (!(out.valid && out.reachable && out.frame===_solveFrame && _solveFrame>=0 &&
+              out.sx===t.sx && out.sy===t.sy && out.wx===wx && out.wy===wy &&
+              out.upper===arm.upper && out.lower===arm.lower && out.bend===arm.bend &&
+              t.sx!=0 && t.sy!=0 && wx!=0 && wy!=0 && arm.bend!=0)) {
+            out.frame=-1;
+            if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,wx,wy,arm.upper,arm.lower,arm.bend)) return false;
+            out.sx=t.sx;out.sy=t.sy;out.wx=wx;out.wy=wy;
+            out.upper=arm.upper;out.lower=arm.lower;out.bend=arm.bend;
+            out.frame=_solveFrame;
+        }
         if (!out.reachable) return false;
         return stagePart(arm.upperIndex,arm.sx,arm.sy,t.sx,t.sy,out.upperAngle-arm.upperAngle)
             && stagePart(arm.foreIndex,_bind[arm.foreIndex].tx,_bind[arm.foreIndex].ty,out.elbowX,out.elbowY,out.lowerAngle-arm.lowerAngle)
             && stagePart(arm.handIndex,_bind[arm.handIndex].tx,_bind[arm.handIndex].ty,out.wristX,out.wristY,arm.angle);
+    }
+
+    private function fitArms(a:Object,b:Object):Boolean {
+        var f:Object=_fit;
+        if (f.valid && f.frame===_solveFrame && _solveFrame>=0 &&
+            f.ax===a.sx && f.ay===a.sy && f.awx===a.wx && f.awy===a.wy && f.au===a.upper && f.al===a.lower &&
+            f.bx===b.sx && f.by===b.sy && f.bwx===b.wx && f.bwy===b.wy && f.bu===b.upper && f.bl===b.lower &&
+            a.sx!=0 && a.sy!=0 && a.wx!=0 && a.wy!=0 && b.sx!=0 && b.sy!=0 && b.wx!=0 && b.wy!=0) return true;
+        f.frame=-1;
+        if (!GunPoseMath.fitSharedGrip(f,a,b)) return false;
+        f.ax=a.sx;f.ay=a.sy;f.awx=a.wx;f.awy=a.wy;f.au=a.upper;f.al=a.lower;
+        f.bx=b.sx;f.by=b.sy;f.bwx=b.wx;f.bwy=b.wy;f.bu=b.upper;f.bl=b.lower;
+        f.frame=_solveFrame;
+        return true;
     }
 
     private function resetMechanisms():Void {
@@ -646,9 +673,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             far.target.wx+=bx2; far.target.wy+=by2;
         }
         var sx:Number=0;var sy:Number=0;
+        _solveFrame=Number(_root.帧计时器.当前帧数);
         // One held long gun / braced pistol has one rigid transform and two grips.
         if (!_basis.independent) {
-            if (!GunPoseMath.fitSharedGrip(_fit,near.target,far.target)) {rejectPose();return;}
+            if (!fitArms(near.target,far.target)) {rejectPose();return;}
             sx=_fit.dx;sy=_fit.dy;
         }
         if (!solveArm(0,sx,sy) || !solveArm(1,sx,sy)) {rejectPose();return;}

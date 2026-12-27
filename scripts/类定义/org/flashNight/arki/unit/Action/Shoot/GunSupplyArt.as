@@ -202,25 +202,36 @@ class org.flashNight.arki.unit.Action.Shoot.GunSupplyArt {
         throat(p,s,false);
     }
 
-    /** The belt leader lives behind the original box. It never becomes a
-     * second cartridge floating at the feed origin while the gun fires. */
+    // Four forward-pointing rounds on a curved strip. The first nose
+    // defines the feed contact, independent of any moving box.
+    private static function leader(s:MovieClip,ap:Boolean):Void {
+        for (var i:Number=3;i>=0;i--) {
+            var x:Number=-i*i*0.62;
+            var y:Number=i*8;
+            piece(s,0x111315,100,[x-36,y-3.8,x-33,y-3.8,x-32,y-3,x-15,y-3,
+                x-12,y-2.3,x-6,y-2.3,x,y,x-6,y+2.3,x-12,y+2.3,x-15,y+3,
+                x-32,y+3,x-33,y+3.8,x-36,y+3.8]);
+            strip(s,ap ? 0x55583a : 0x9d6836,x-33,y-2.6,18,5.2);
+            strip(s,ap ? 0xabad66 : 0xf2c776,x-32,y-2.1,17,1.6);
+            strip(s,0xbd9149,x-35,y-3,1.8,6);
+            strip(s,0x9e8252,x-15,y-1.8,4,3.6);
+            piece(s,ap ? 0x079bd4 : 0xb96539,100,
+                [x-11,y-1.9,x-6,y-1.9,x-1,y,x-6,y+1.9,x-11,y+1.9]);
+            strip(s,0x151819,x-28,y-3.6,8,7.2);
+            strip(s,0x4f5658,x-27,y-2.8,6,5.4);
+            strip(s,0xadb3aa,x-27,y-2.4,6,1.4);
+            if (i>0) strip(s,0x747b78,x-25,y-5.8,5,2.4);
+        }
+    }
+
+    /** Only a gun with a painted detachable box parents its links here. */
     public static function links(p:Object,plate:MovieClip):Void {
         var chain:MovieClip=plate.createEmptyMovieClip("linkedRounds",1);
         p.linkedRounds=chain;
         chain._visible=false;
-        var ap:Boolean=p.profile.supplyFinish=="du";
-        strip(chain,0x1a1d1b,-13,-3,26,7);
-        strip(chain,0x3e4643,-12,-2,24,2);
-        for (var i:Number=0;i<4;i++) {
-            var x:Number=-11+i*5.6;
-            piece(chain,0x0f100f,100,[x,-2,x,-15,x+2,-20,x+5,-15,x+5,-2]);
-            strip(chain,ap ? 0x55583a : 0x64646b,x+.7,-13.5,3.6,11.3);
-            strip(chain,ap ? 0x909459 : 0xb5b7b5,x+1,-13,1.3,10);
-            strip(chain,0xbd9149,x+.6,-3.7,3.8,1.6);
-            piece(chain,ap ? 0x079bd4 : 0xb96539,100,[x+.9,-14,x+2.2,-18,x+4,-14]);
-            strip(chain,0x43494a,x,-9,5.6,3.8);
-            strip(chain,0x7a817e,x+.3,-8.4,4.5,1);
-        }
+        chain._x=20;
+        chain._y=-26;
+        leader(chain,p.profile.supplyFinish=="du");
     }
 
     private static function special(s:MovieClip,kind:String):Void {
@@ -300,7 +311,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunSupplyArt {
         if (kind=="g1111") {cartridge(s);return true;}
         if (r.noRound || kind=="none") return true;
         s._xscale=s._yscale=r.supplyScale*100;
-        if (kind=="heat" || kind=="sleeve") frontRound(p,s,kind=="sleeve");
+        if (kind=="rotary") leader(s,r.supplyFinish=="du");
+        else if (kind=="heat" || kind=="sleeve") frontRound(p,s,kind=="sleeve");
         else if (kind=="rocket") rearRound(p,s);
         else if (kind=="grenade" || kind=="lead") grenade(s,kind=="lead",r.supplyFinish);
         else if (kind=="shell" || kind=="buck" || kind=="breakPair") {
@@ -314,9 +326,6 @@ class org.flashNight.arki.unit.Action.Shoot.GunSupplyArt {
             brass(s,longCase,0,r.supplyFinish);
             if (kind=="loader" || kind=="clip" || (kind=="brass" && r.mechanism!="gate"))
                 cluster(p,s,longCase);
-        } else if (kind=="drum") {
-            disc(s,18,0x1d1512);disc(s,16.5,0x77522f);
-            disc(s,13.5,0xd29c54);disc(s,11,0x55371d);disc(s,5,0x251b1c);
         } else {
             special(s,kind);
             if (kind=="flint") {
@@ -364,13 +373,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunSupplyArt {
         target.reach=reach;
         target.transfer=ease(t);
         if (ballMode) {
-            var forward:Number=ease((t-0.12)/0.31);
-            var lift:Number=ease((t-0.41)/0.20);
-            var seat:Number=ease((t-0.61)/0.21);
-            s.x=-88+121*forward-62*seat;
-            s.y=98+9*forward-107*lift;
+            // Keep the whole ball below the rim on approach. A long
+            // horizontal sweep outruns the wrist during the entry blend.
+            target.reach=ease(t/0.23)*(1-ease((t-0.80)/0.20));
+            target.carryWeight=ease(t/0.22)*(1-ease((t-0.79)/0.21));
+            var forward:Number=ease((t-0.30)/0.19);
+            var lift:Number=ease((t-0.48)/0.16);
+            var seat:Number=ease((t-0.64)/0.15);
+            s.x=-26+59*forward-62*seat;
+            s.y=82+9*forward-91*lift;
             s.angle=44*forward+26*lift-49*seat;
-            s.visible=t>=0.12 && t<0.82;
+            s.visible=t>=0.33 && t<0.80;
             target.tx=f.x+s.x-12+24*seat;
             target.ty=f.y+s.y+15-10*seat;
         } else if (ring) {

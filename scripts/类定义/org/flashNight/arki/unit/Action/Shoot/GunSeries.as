@@ -1,10 +1,7 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.*;
-/** Compact read-only rows. Each page stays below the AVM1 constant pool
- * limit. Parse once per worn skin and only for the selected placement. */
+/** Lazy decoding of the compact series format. Legacy objects have a
+ * separate representation and keep the original property-presence rules. */
 class org.flashNight.arki.unit.Action.Shoot.GunSeries {
-    private static var pages:Object;
-    private static var cache:Object;
-
     private static function pair(data:Array,at:Number):Object {
         return {x:data[at],y:data[at+1]};
     }
@@ -19,33 +16,20 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
     }
 
     public static function get(id:String):Object {
-        if (id==null || id.indexOf("枪-")!=0) return null;
-        if (pages==undefined) {
-            cache={};pages={};
-            GunSeriesPageA.register(pages);
-            GunSeriesPageB.register(pages);
-            GunSeriesPageC.register(pages);
-            GunSeriesPageD.register(pages);
-            GunSeriesPageE.register(pages);
-            GunSeriesPageF.register(pages);
-            GunSeriesPageG.register(pages);
-            GunSeriesPageH.register(pages);
-            GunSeriesPageI.register(pages);
-            GunSeriesPageJ.register(pages);
-            GunSeriesPageK.register(pages);
-            GunSeriesPageL.register(pages);
-            GunSeriesPageM.register(pages);
-            GunSeriesPageN.register(pages);
-        }
-        if (cache[id]!=undefined) return cache[id];
-        var load:Function=pages[id];
-        if (load==null) return null;
-        var raw:String=load(id);
-        if (raw==null) return null;
+        var row:Object=GunVisualData.record(id);
+        if (row==null || row.kind!="S") return null;
+        if (row.profile!==undefined) return row.profile;
+        var raw:String=row.body;
         var groups:Array=raw.split("|");
+        if (groups.length<4) return null;
         var h:Array=vector(groups[1]);
         var m:Array=vector(groups[2]);
         var prop:Array=groups[3].split(",");
+        if ((h.length!=70 && h.length!=76) || m.length!=29 || (prop.length!=7 && prop.length!=9)) return null;
+        var check:Number;
+        for (check=0;check<h.length;check++) if (!isFinite(h[check])) return null;
+        for (check=0;check<m.length;check++) if (!isFinite(m[check])) return null;
+        if (!isFinite(Number(prop[1])+Number(prop[2]))) return null;
         var grip:Object=pair(h,22);
         grip.role=h[24]==1 ? "foregrip" : "handguard";
         var pin:Object=pair(h,0);
@@ -68,13 +52,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
         var recessFor:String=null;
         for (var i:Number=4;i<groups.length;i++) {
             var v:Array=groups[i].split(":");
+            if (v.length!=2 || !v[0].length) return null;
             var q:Array=vector(v[1]);
+            if (q.length%2!=0) return null;
+            for (check=0;check<q.length;check++) if (!isFinite(q[check])) return null;
             if (v[0]=="bridge") bridges.push(q);
             else if (v[0]=="boltWell" || v[0]=="portWell") {
                 recess=q;
                 recessFor=v[0]=="boltWell" ? "bolt" : "port";
             }
             else {
+                if (q.length<8 && !(q.length==2 && v[0]=="mag" && h[25]>0)) return null;
                 var x:Number=Number(q.shift());
                 var y:Number=Number(q.shift());
                 cuts.push([v[0],x,y,q]);
@@ -96,7 +84,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeries {
             p.handoff={start:h[71],duration:h[72],arc:h[73]};
         }
         if (prop.length==9) p.ventStroke={x:Number(prop[6]),y:Number(prop[7])};
-        cache[id]=p;
+        row.profile=p;
         return p;
     }
 }

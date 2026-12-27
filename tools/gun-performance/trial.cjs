@@ -30,6 +30,44 @@ for(const [id,row] of Object.entries(variants)){
   assert(atlas[row.id].identity.items.includes(row.name)&&row.slot===guns[row.id].slot);
   all.push(id);guns[id]={...guns[row.id],...row,n:all.length};
 }
+// #559 keeps the eight shared-art aliases in slots 387–394. The artwork
+// manifest order (c03–c21) fixes the new numbers independently of atlas order.
+const relics=[
+  "枪-手枪-Codex-Glock 18圣骸",
+  "枪-手枪-Codex-MP40圣骸",
+  "枪-手枪-Codex-韦森686圣骸",
+  "枪-手枪-Codex-MK23手枪圣骸",
+  "枪-手枪-Codex-Beretta90TWO圣骸",
+  "枪-手枪-Codex-TTI 2011 Combat Master圣骸",
+  "枪-长枪-Codex-中国88式狙击步枪圣骸",
+  "枪-长枪-Codex-m14圣骸",
+  "枪-长枪-Codex-SVD圣骸",
+  "枪-长枪-Codex-53式步骑枪圣骸",
+  "枪-长枪-Codex-Sniper圣骸",
+  "枪-长枪-Codex-M4A1圣骸",
+  "枪-长枪-Codex-AUG圣骸",
+  "枪-长枪-Codex-AK74圣骸",
+  "枪-长枪-Codex-HK416圣骸",
+  "枪-长枪-Codex-XM1014圣骸",
+  "枪-长枪-Codex-白火铳圣骸",
+  "枪-手枪-Codex-Mp5 pdw圣骸",
+  "枪-长枪-Codex-UMP圣骸"
+];
+const coatings=require('./coating-variants.json');
+assert.equal(all.length,394);
+assert.equal(relics.length,19);
+assert.deepEqual(new Set(Object.keys(coatings)),new Set(relics));
+for(const id of relics){
+  const g=atlas[id], source=guns[coatings[id].source];
+  assert(!Object.hasOwn(guns,id) && source?.tier==='黑爪',id);
+  assert.equal(g.identity.variantKey,'data_relic',id);
+  assert.equal(g.identity.primaryItem,source.name,id);
+  assert.equal(g.identity.slotUse,source.slot,id);
+  all.push(id);
+  guns[id]={...source,id,n:all.length,tier:'圣骸',library:g.provenance.swf,
+    label:g.identity.primaryDisplayName,mods:source.mods.slice()};
+}
+const blades=['大剑','匕首'];
 // Fixed combinations verified in equipment order. Each slot is independent,
 // even for two copies of the same base item. No changes to game data.
 const inspection={
@@ -214,6 +252,9 @@ const inspection={
   }
 };
 function plan(spec){
+  if(spec.blade!==undefined){
+    assert(blades.includes(spec.blade) && !spec.machine && !spec.bladeControl,'invalid independent blade');
+  }
   const custom=Object.hasOwn(inspection,spec.inspection) ? inspection[spec.inspection] : null;
   if (spec.inspection!==undefined) {
     assert(custom,'unknown kit');
@@ -244,6 +285,7 @@ function fixture(d,spec){
     Math.max(0,g.capacity-1):0,reloadCount:0,mods:g.mods.slice(),...(g.tier?{tier:g.tier,certUnlocked:true,certKills:400}:{}),
     ...(g.mods.includes('M203榴弹发射器')?{subweaponShot:0,subweaponReloadCount:0}:{})},lastUpdate:t});
   const eq=d.inventory.装备栏;
+  if(spec.blade)eq.刀={name:spec.blade,value:{level:1,mods:[],tier:'圣骸',certUnlocked:true,certKills:400},lastUpdate:t};
   for(const [slot,g] of [['长枪',rack.long[0]],['手枪',rack.side[0]],['手枪2',rack.off]]){
     if(g)eq[slot]=item(g);else delete eq[slot];
   }

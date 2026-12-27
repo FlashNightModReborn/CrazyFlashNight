@@ -16,4 +16,19 @@ _root.cfn107PersistentComplete=function():Void {
     delete _root.cfn107PersistentComplete;
     trace("FocusedTestRunId gun-part-pixels Complete: __FOCUSED_RUN_ID__");
 };
-org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest.runAllTests();
+var gunHostUrl:String=unescape(_root._url).split("\\").join("/");
+org.flashNight.gesh.path.PathManager.setBasePaths([gunHostUrl.substring(0,gunHostUrl.lastIndexOf("/")+1)]);
+org.flashNight.arki.unit.Action.Shoot.GunVisualData.preload();
+var gunHostWait:MovieClip=_root.createEmptyMovieClip("gunHostWait",30308);
+gunHostWait.onEnterFrame=function():Void {
+    if (!org.flashNight.arki.unit.Action.Shoot.GunVisualData.settled()) return;
+    delete this.onEnterFrame;
+    this.removeMovieClip();
+    var state:Object=org.flashNight.arki.unit.Action.Shoot.GunVisualData.inspect();
+    trace("[GunDataHost] ready="+state.ready+" count="+state.count+" elapsedMs="+state.elapsedMs+" parseMs="+state.parseMs);
+    if (!state.ready || state.count!=405) {
+        _root.cfn107PersistentComplete();
+        return;
+    }
+    org.flashNight.arki.unit.Action.Shoot.tests.GunPartPixelNativeTest.runAllTests();
+};

@@ -3,16 +3,13 @@
 // Runs the production lazy loader, binding, pose, clocks and event gates.
 // Drawing, mods, ammo and physics are observation ports. No CS6 pixel claim.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
+const {loadVisuals} = require('./test-visual-fixture.cjs');
 const {environment} = require('../cfn-107/persistent-tests');
-const {profiles} = require('./series.json');
+const {profiles} = require('./coating-profiles.cjs');
 const atlas = require('../../data/gun-atlas/atlas.v1.json').dressups;
 const ids = Object.keys(profiles);
 const shoot = 'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/';
-const pages = fs.readdirSync(path.resolve(__dirname, '../..', shoot))
-    .filter(f => /^GunSeriesPage[A-Z]+\.as$/.test(f));
-const counts = {profiles:ids.length, pages:pages.length, decoded:0, cuts:0, placements:0,
+const counts = {profiles:ids.length, indexed:0, decoded:0, cuts:0, placements:0,
     shots:0, reloads:0, commits:0, samples:0, drops:0, held:0, gates:0, cancels:0, nativeGuards:0, heldGates:0, doubleDrums:0, service:0, liveRefs:0, dualBores:0, nativeTubes:0, drumLoops:0,
     payloadOnly:0, guardCases:0, restricted:0, reloadOnly:0, drawnOnly:0, nativeSwaps:0};
 const kinds = {};
@@ -26,16 +23,12 @@ const R = c.ReloadManager;
 const near = (a,b,label) => assert.ok(Math.abs(a-b)<0.00051, label+' '+a+' vs '+b);
 
 function install() {
-    for (const file of pages) {
-        const page = rt.load(shoot+file), read = page.row;
-        page.row = id => { counts.decoded++; return read(id); };
-    }
-    for (const letter of 'ABCD') rt.load(shoot+'GunAtlasWave'+letter+'.as');
+    loadVisuals(rt);
     c.Matrix.prototype.createGradientBox=function(w,h,r,x,y) {
         assert.ok(w>0 && h>0 && Number.isFinite(w+h+r+x+y));
         this.gradientBox=true;
     };
-    for (const file of ['GunSeries','GunAtlasPilot','GunSupplyArt','GunSeriesAction','GunCasePolicy','GunPartRig'])
+    for (const file of ['GunSupplyArt','GunSeriesAction','GunPartRig'])
         rt.load(shoot+file+'.as');
     c.BitmapData = class {
         constructor(width,height) { Object.assign(this,{width,height,reads:0,clears:0}); }
@@ -81,10 +74,25 @@ function install() {
 
 // Multiple contours may share a clip, with a single pivot and a single event.
 function validate() {
-    const api = c.GunAtlasPilot;
-    assert.ok(pages.length && ids.length);
+    const api = c.GunAtlasPilot, store = c.GunVisualData;
+    counts.indexed=store.inspect().count;
+    assert.equal(counts.indexed,Object.keys(atlas).length);
+    const series=[];
+    for (const id of Object.keys(atlas)) {
+        const row=store.record(id);
+        assert.ok(row && row===store.record(id),id+' indexed row');
+        assert.deepEqual(Object.keys(row).sort(),['body','cases','kind','mount','tuning'],id+' cold row');
+        assert.ok(Object.values(row).every(v=>typeof v==='string'),id+' lazy fields');
+        if(row.kind!=='S')continue;
+        series.push(id);
+        // Observe actual reads by the production decoder. A cache hit must
+        // neither materialize the body again nor touch a neighbouring row.
+        const body=row.body;
+        Object.defineProperty(row,'body',{get(){counts.decoded++;return body;}});
+    }
+    assert.ok(ids.length);
+    assert.deepEqual(series.sort(),ids.slice().sort(),'series index');
     assert.equal(api.get('枪-长枪-no-such-series-entry'),null);
-    assert.deepEqual(Object.keys(c.GunSeries.pages).sort(),ids.slice().sort(),'page index');
     assert.equal(counts.decoded,0,'no eager reads');
     for (const id of ids) {
         const entry=profiles[id], raw=atlas[id], before=counts.decoded;
@@ -363,10 +371,15 @@ function mount(f,mode,list,mirror) {
         }
         if (profile.payloadOnly) {
             assert.ok(p.texture.width===1 && p.texture.height===1,id+' empty texture lifetime');
-            assert.ok(p.shell.curves>=16 && p.shell.fills>=6,id+' drawn contact prop');
-            if (profiles[id].supply==='sbc')
-                assert.ok(p.shell.gradient && p.shell.mask===p.root.supplyLip && p.shell.mask,id+' masked ball');
-            else assert.ok(!p.shell.mask && p.shell.fills>=15,id+' unmasked cartridge');
+            if (profile.mechanism==='rotary') {
+                assert.ok(!p.mag && !p.linkedRounds && !p.aperture && !p.shell.mask,id+' native motor stays fixed');
+                assert.ok(p.shell.fills>=36 && !profile.noRound && profile.nativeFire && profile.nativeBore,id+' independent belt');
+            } else {
+                assert.ok(p.shell.curves>=16 && p.shell.fills>=6,id+' drawn contact prop');
+                if (profiles[id].supply==='sbc')
+                    assert.ok(p.shell.gradient && p.shell.mask===p.root.supplyLip && p.shell.mask,id+' masked ball');
+                else assert.ok(!p.shell.mask && p.shell.fills>=15,id+' unmasked cartridge');
+            }
         }
         counts.placements++;
     }
@@ -424,7 +437,9 @@ function fire(f,arms) {
             if (p.mag) near(p.mag._x,r.anchors.magazine.topSeat.x,id+' retained mag');
             if (p.bolt && !r.noDrop && r.mechanism!=='bolt') {
                 const h=r.anchors.chargingHandle;
-                near(p.bolt._x,h.x-(r.reciprocates?h.pullTravelPx:0),id+' shot stroke');
+                const cycle=c.GunAtlasPilot.tuning(id)?.cycleMode;
+                const moves=cycle==null?r.reciprocates:cycle==='reciprocating';
+                near(p.bolt._x,h.x-(moves?h.pullTravelPx:0),id+' shot stroke');
             }
             if (r.flint) {
                 near(p.lever._rotation,r.anchors.chargingHandle.pullTravelPx,id+' flint strike');
@@ -502,6 +517,11 @@ function sample(f,arm,progress) {
         progress.hidden ||= !p.mag._visible;
         progress.fresh ||= p.mag._visible && p.newMag;
     }
+    if (r.supplyKind==='drum') {
+        assert.ok(!p.shell._visible,id+' no front disc over side artwork');
+        progress.drumOff ||= !p.cylinder._visible;
+        progress.drumBack ||= progress.drumOff && p.cylinder._visible;
+    }
     if (r.nativeBelt) {
         const b=p.beltArt, m=b.transform.matrix;
         assert.ok(b._visible===arm.beltVisible && b._currentframe===2,id+' preserve native belt');
@@ -547,7 +567,7 @@ function sample(f,arm,progress) {
     if (r.payloadOnly && p.shell._visible) {
         const f=r.anchors.magazine.wellCenter;
         const dx=p.shell._x-f.x,dy=p.shell._y-f.y;
-        progress.carried ||= dy>40;
+        progress.carried ||= r.mechanism==='rotary' ? dy>=0.95*r.supplyTravel && dx<-20 : dy>40;
         if (profiles[id].supply==='sbc') {
             progress.clear ||= dx>25 && dy>0;
             progress.seated ||= dx<0 && Math.abs(dy)<0.01;
@@ -573,6 +593,7 @@ function checkStroke(arm,t,perRound,tactical) {
     if (r.payloadOnly) {
         assert.ok(t.payload && t.carried && t.seated,id+' insert into feed');
         if (profiles[id].supply==='sbc') assert.ok(t.clear,id+' ball clears rim');
+        if (kind==='rotary') assert.ok(!p.mag && !p.texture.reads && !p.aperture,id+' no motor readback or cutout');
     } else if (id===chaos) {
         near(t.lowered,24,id+' lowered drum');
         assert.ok(t.mag>=24 && t.bolt>10 && !t.payload && !t.hidden,id+' retained drum and latch');
@@ -606,9 +627,11 @@ function checkStroke(arm,t,perRound,tactical) {
             if (p.port && r.anchors.chargingHandle.pullTravelPx>0) assert.ok(t.port>0,id+' charge valve');
         }
         if (kind==='rotary') {
+            assert.equal(id,'枪-手枪-XM556-H-Stinger',id+' only windowed box moves');
             assert.ok(t.mag>16 && t.hidden && !t.payload,id+' lifted, exchanged and re-seated real feed box');
             assert.ok(p.linkedRounds && p.linkedRounds.fills>5,id+' replacement feed tongue');
         }
+        if (r.supplyKind==='drum') assert.ok(t.drumOff && t.drumBack,id+' swap one side-view drum');
         if (r.shellRack) assert.ok(t.port>5 && t.payload,id+' strip from side rack');
         if (r.flint) assert.ok(t.lever>5,id+' open pan');
         if (r.doubleDrum && perRound) {

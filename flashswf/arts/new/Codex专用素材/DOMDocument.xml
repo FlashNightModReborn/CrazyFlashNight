@@ -95,8 +95,182 @@
   <DOMFolderItem name="Codex/黑爪系列/c18/原件" itemID="6bca7719-007c3bda"/>
   <DOMFolderItem name="Codex/黑爪系列/c19" itemID="6bca7719-00349401"/>
   <DOMFolderItem name="Codex/黑爪系列/c19/原件" itemID="6bca7719-0017c849"/>
+  <DOMFolderItem name="Codex/圣骸系列" itemID="6bdf0559-d2d3ac24"/>
+  <DOMFolderItem name="Codex/圣骸系列/c01" itemID="6bdf0559-6e8b249c"/>
+  <DOMFolderItem name="Codex/圣骸系列/c01/原件" itemID="6bdf0559-6ea1b5b7"/>
+  <DOMFolderItem name="Codex/圣骸系列/c02" itemID="6bdf0559-0f0e230b"/>
+  <DOMFolderItem name="Codex/圣骸系列/c02/原件" itemID="6bdf0559-83c6c2df"/>
+  <DOMFolderItem name="Codex/圣骸系列/c03" itemID="6bdf0559-e2e0b568"/>
+  <DOMFolderItem name="Codex/圣骸系列/c03/原件" itemID="6bdf0559-f2007d06"/>
+  <DOMFolderItem name="Codex/圣骸系列/c04" itemID="6bdf0559-8d02dca8"/>
+  <DOMFolderItem name="Codex/圣骸系列/c04/原件" itemID="6bdf0559-38277f8c"/>
+  <DOMFolderItem name="Codex/圣骸系列/c05" itemID="6bdf0559-557e6d5e"/>
+  <DOMFolderItem name="Codex/圣骸系列/c05/原件" itemID="6bdf0559-74f81447"/>
+  <DOMFolderItem name="Codex/圣骸系列/c06" itemID="6bdf0559-7bd1a9e0"/>
+  <DOMFolderItem name="Codex/圣骸系列/c06/原件" itemID="6bdf0559-6e7f0f40"/>
+  <DOMFolderItem name="Codex/圣骸系列/c07" itemID="6bdf0559-36981133"/>
+  <DOMFolderItem name="Codex/圣骸系列/c07/原件" itemID="6bdf0559-85128ae9"/>
+  <DOMFolderItem name="Codex/圣骸系列/c08" itemID="6bdf0559-1f771a91"/>
+  <DOMFolderItem name="Codex/圣骸系列/c08/原件" itemID="6bdf0559-3e1e6459"/>
+  <DOMFolderItem name="Codex/圣骸系列/c09" itemID="6bdf0559-2fad8240"/>
+  <DOMFolderItem name="Codex/圣骸系列/c09/原件" itemID="6bdf0559-dd52cecb"/>
+  <DOMFolderItem name="Codex/圣骸系列/c10" itemID="6bdf0559-e7c5c570"/>
+  <DOMFolderItem name="Codex/圣骸系列/c10/原件" itemID="6bdf0559-3491cad7"/>
+  <DOMFolderItem name="Codex/圣骸系列/c11" itemID="6bdf0559-30e3609c"/>
+  <DOMFolderItem name="Codex/圣骸系列/c11/原件" itemID="6bdf0559-674e45da"/>
+  <DOMFolderItem name="Codex/圣骸系列/c12" itemID="6bdf0559-3b02b929"/>
+  <DOMFolderItem name="Codex/圣骸系列/c12/原件" itemID="6bdf0559-8f42820f"/>
+  <DOMFolderItem name="Codex/圣骸系列/c13" itemID="6bdf0559-f1bc4656"/>
+  <DOMFolderItem name="Codex/圣骸系列/c13/原件" itemID="6bdf0559-fd2a7f43"/>
+  <DOMFolderItem name="Codex/圣骸系列/c14" itemID="6bdf0559-4cc0e337"/>
+  <DOMFolderItem name="Codex/圣骸系列/c14/原件" itemID="6bdf0559-f31ea7f1"/>
+  <DOMFolderItem name="Codex/圣骸系列/c15" itemID="6bdf0559-463d7dc5"/>
+  <DOMFolderItem name="Codex/圣骸系列/c15/原件" itemID="6bdf0559-b4c4112f"/>
+  <DOMFolderItem name="Codex/圣骸系列/c16" itemID="6bdf0559-1ead18ab"/>
+  <DOMFolderItem name="Codex/圣骸系列/c16/原件" itemID="6bdf0559-30a379ca"/>
+  <DOMFolderItem name="Codex/圣骸系列/c17" itemID="6bdf0559-9e169289"/>
+  <DOMFolderItem name="Codex/圣骸系列/c17/原件" itemID="6bdf0559-966d0113"/>
+  <DOMFolderItem name="Codex/圣骸系列/c18" itemID="6bdf0559-6463747d"/>
+  <DOMFolderItem name="Codex/圣骸系列/c18/原件" itemID="6bdf0559-1818f163"/>
+  <DOMFolderItem name="Codex/圣骸系列/c19" itemID="6bdf0559-31704caa"/>
+  <DOMFolderItem name="Codex/圣骸系列/c19/原件" itemID="6bdf0559-25fc2f1c"/>
+  <DOMFolderItem name="Codex/圣骸系列/c20" itemID="6bdf0559-3191b2a2"/>
+  <DOMFolderItem name="Codex/圣骸系列/c21" itemID="6bdf0559-55073151"/>
 </folders>
      <symbols>
+  <Include href="Codex/圣骸系列/圣骸总览.xml" itemID="6bdf0559-00803559" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/c01-大剑圣骸总装.xml" itemID="6bdf0559-0430edfc" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/c01-大剑背包特写.xml" itemID="6bdf0559-aed4ce00" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/刀-Codex-大剑圣骸.xml" itemID="6bdf0559-9e837b39" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/原件/c01-01-判定使用.xml" itemID="6bdf0559-a165871e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/原件/c01-02-大剑.xml" itemID="6bdf0559-e418d694" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c01/图标-Codex-大剑圣骸.xml" itemID="6bdf0559-a237cc56" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c02/c02-匕首圣骸总装.xml" itemID="6bdf0559-69fecc85" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c02/刀-Codex-匕首圣骸.xml" itemID="6bdf0559-4e910ded" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c02/原件/c02-01-判定使用.xml" itemID="6bdf0559-e3e2a740" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c02/原件/c02-02-匕首.xml" itemID="6bdf0559-ceed78fe" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c02/图标-Codex-匕首圣骸.xml" itemID="6bdf0559-952cd4f9" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/c03-Glock 18圣骸总装.xml" itemID="6bdf0559-ac9fca0b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/原件/c03-01-Symbol_13.xml" itemID="6bdf0559-c3392dab" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/原件/c03-02-Symbol_12.xml" itemID="6bdf0559-85f04af6" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/原件/c03-03-Symbol_3804.xml" itemID="6bdf0559-088650f6" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/图标-Codex-Glock 18圣骸.xml" itemID="6bdf0559-09fc9da9" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c03/枪-手枪-Codex-Glock 18圣骸.xml" itemID="6bdf0559-c8907481" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c04/c04-MP40圣骸总装.xml" itemID="6bdf0559-d9721fb2" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c04/原件/c04-01-枪口_刀口判定框.xml" itemID="6bdf0559-8e65e241" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c04/原件/c04-02-MP40.xml" itemID="6bdf0559-e7c03aef" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c04/图标-Codex-MP40圣骸.xml" itemID="6bdf0559-f733f59b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c04/枪-手枪-Codex-MP40圣骸.xml" itemID="6bdf0559-b8a6a2ab" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c05/c05-韦森686圣骸总装.xml" itemID="6bdf0559-086e4005" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c05/原件/c05-01-Symbol_13.xml" itemID="6bdf0559-a589cfe7" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c05/原件/c05-02-Symbol_12.xml" itemID="6bdf0559-95b09695" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c05/图标-Codex-韦森686圣骸.xml" itemID="6bdf0559-efcf0273" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c05/枪-手枪-Codex-韦森686圣骸.xml" itemID="6bdf0559-956d4d7b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c06/c06-MK23手枪圣骸总装.xml" itemID="6bdf0559-47897a24" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c06/原件/c06-01-元件_3.xml" itemID="6bdf0559-c73459d0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c06/原件/c06-02-0.area.xml" itemID="6bdf0559-c5d8ef5f" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c06/图标-Codex-MK23手枪圣骸.xml" itemID="6bdf0559-6389b120" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c06/枪-手枪-Codex-MK23手枪圣骸.xml" itemID="6bdf0559-f83d3c51" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c07/c07-Beretta90TWO圣骸总装.xml" itemID="6bdf0559-1763b13e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c07/原件/c07-01-0.area.xml" itemID="6bdf0559-329c6985" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c07/图标-Codex-Beretta90TWO圣骸.xml" itemID="6bdf0559-4c9128a0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c07/枪-手枪-Codex-Beretta90TWO圣骸.xml" itemID="6bdf0559-52c62e4c" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c08/c08-TTI 2011 Combat Master圣骸总装.xml" itemID="6bdf0559-a439d3f5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c08/原件/c08-01-0.area.xml" itemID="6bdf0559-5980d9f0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c08/原件/c08-02-TTI_2011优化.xml" itemID="6bdf0559-bcf2b330" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c08/图标-Codex-TTI 2011 Combat Master圣骸.xml" itemID="6bdf0559-3d96f6ee" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c08/枪-手枪-Codex-TTI 2011 Combat Master圣骸.xml" itemID="6bdf0559-76322abd" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c09/c09-中国88式狙击步枪圣骸总装.xml" itemID="6bdf0559-4e83fd31" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c09/原件/c09-01-0.area.xml" itemID="6bdf0559-30c7ea25" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c09/图标-Codex-中国88式狙击步枪圣骸.xml" itemID="6bdf0559-8042231f" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c09/枪-长枪-Codex-中国88式狙击步枪圣骸.xml" itemID="6bdf0559-e061bf69" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/c10-m14圣骸总装.xml" itemID="6bdf0559-86534d28" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-01-判定使用.xml" itemID="6bdf0559-1a046fda" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-02-M14_7.62x51mm_NATO_.xml" itemID="6bdf0559-1ff98fcd" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-03-7.62x51mm.xml" itemID="6bdf0559-40954ccb" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-04-M14.xml" itemID="6bdf0559-bdcd37cb" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-05-枪栓.xml" itemID="6bdf0559-a72e4b16" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-06-锁扣.xml" itemID="6bdf0559-ad1aead9" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/原件/c10-07-锁扣2.xml" itemID="6bdf0559-3a299586" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/图标-Codex-m14圣骸.xml" itemID="6bdf0559-3c71f7ad" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c10/枪-长枪-Codex-m14圣骸.xml" itemID="6bdf0559-1960f2ce" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c11/c11-SVD圣骸总装.xml" itemID="6bdf0559-e7af92ec" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c11/原件/c11-01-Symbol_13.xml" itemID="6bdf0559-07cbe9e0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c11/原件/c11-02-Symbol_12.xml" itemID="6bdf0559-7756cc72" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c11/图标-Codex-SVD圣骸.xml" itemID="6bdf0559-d58a9c78" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c11/枪-长枪-Codex-SVD圣骸.xml" itemID="6bdf0559-0c1771dd" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/c12-53式步骑枪圣骸总装.xml" itemID="6bdf0559-cdc49e45" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-01-sprite_10.xml" itemID="6bdf0559-d07ce284" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-02-shape_9_Up_Over_Dow.xml" itemID="6bdf0559-c52e828e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-03-调整层.xml" itemID="6bdf0559-8adee2b9" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-04-枪机.xml" itemID="6bdf0559-e16433fd" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-05-枪身.xml" itemID="6bdf0559-2b81100c" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-06-枪管.xml" itemID="6bdf0559-64794373" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/原件/c12-07-弹仓.xml" itemID="6bdf0559-77d04115" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/图标-Codex-53式步骑枪圣骸.xml" itemID="6bdf0559-676af819" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c12/枪-长枪-Codex-53式步骑枪圣骸.xml" itemID="6bdf0559-f09bac64" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/c13-Sniper圣骸总装.xml" itemID="6bdf0559-e7847acc" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/原件/c13-01-Symbol_13.xml" itemID="6bdf0559-3f01ce7a" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/原件/c13-02-Symbol_12.xml" itemID="6bdf0559-7a7003f6" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/原件/c13-03-Symbol_3778.xml" itemID="6bdf0559-162bee7c" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/图标-Codex-Sniper圣骸.xml" itemID="6bdf0559-55cf5177" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c13/枪-长枪-Codex-Sniper圣骸.xml" itemID="6bdf0559-3f9331a8" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/c14-M4A1圣骸总装.xml" itemID="6bdf0559-e97953bc" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-01-Symbol_13.xml" itemID="6bdf0559-7876be61" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-02-Symbol_12.xml" itemID="6bdf0559-d20a9fba" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-03-5.56x45mmNATOx30_ma.xml" itemID="6bdf0559-21d47edd" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-04-5.56x45mm.xml" itemID="6bdf0559-45a4ae1b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-05-M4A1_stadard.xml" itemID="6bdf0559-5858e2c5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-06-AR扳机1.xml" itemID="6bdf0559-cf3f88c8" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-07-AR导气管1.xml" itemID="6bdf0559-15600ea0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-08-AR枪管2.xml" itemID="6bdf0559-877a4a70" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-09-AR消焰器1.xml" itemID="6bdf0559-e5a20cd3" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-10-AR抛壳窗1.xml" itemID="6bdf0559-fee809e7" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-11-M4A1下部分.xml" itemID="6bdf0559-b23c295b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-12-元件_1.xml" itemID="6bdf0559-415b5457" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-13-AR陆军枪托.xml" itemID="6bdf0559-31048b34" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-14-AR排障杆.xml" itemID="6bdf0559-edfc8b5b" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-15-AR手提式机械瞄具.xml" itemID="6bdf0559-a7f77ee5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/原件/c14-16-元件_7.xml" itemID="6bdf0559-49662cbe" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/图标-Codex-M4A1圣骸.xml" itemID="6bdf0559-2f231ae4" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c14/枪-长枪-Codex-M4A1圣骸.xml" itemID="6bdf0559-5f633ab5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/c15-AUG圣骸总装.xml" itemID="6bdf0559-9f50a38c" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/原件/c15-01-Symbol_13.xml" itemID="6bdf0559-25665596" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/原件/c15-02-Symbol_12.xml" itemID="6bdf0559-9584fd47" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/原件/c15-03-Symbol_3844.xml" itemID="6bdf0559-a8306c74" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/原件/c15-04-Symbol_3845.xml" itemID="6bdf0559-6dc61367" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/图标-Codex-AUG圣骸.xml" itemID="6bdf0559-cc49e596" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c15/枪-长枪-Codex-AUG圣骸.xml" itemID="6bdf0559-fca37bd9" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c16/c16-AK74圣骸总装.xml" itemID="6bdf0559-7ba4be28" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c16/原件/c16-01-Symbol_13.xml" itemID="6bdf0559-8479d318" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c16/原件/c16-02-Symbol_12.xml" itemID="6bdf0559-2645ec97" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c16/图标-Codex-AK74圣骸.xml" itemID="6bdf0559-7814203d" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c16/枪-长枪-Codex-AK74圣骸.xml" itemID="6bdf0559-38456e69" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c17/c17-HK416圣骸总装.xml" itemID="6bdf0559-942c4112" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c17/原件/c17-01-枪口_刀口判定框.xml" itemID="6bdf0559-a1a3838a" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c17/原件/c17-02-HK416.xml" itemID="6bdf0559-8ddfa9f7" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c17/图标-Codex-HK416圣骸.xml" itemID="6bdf0559-0d29de65" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c17/枪-长枪-Codex-HK416圣骸.xml" itemID="6bdf0559-d7139c9c" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/c18-XM1014圣骸总装.xml" itemID="6bdf0559-a1ee03cb" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/原件/c18-01-Symbol_13.xml" itemID="6bdf0559-9661cc38" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/原件/c18-02-Symbol_12.xml" itemID="6bdf0559-dd1afdb6" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/原件/c18-03-Symbol_3768.xml" itemID="6bdf0559-cfa502a1" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/图标-Codex-XM1014圣骸.xml" itemID="6bdf0559-74da812e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c18/枪-长枪-Codex-XM1014圣骸.xml" itemID="6bdf0559-26a62af5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/c19-白火铳圣骸总装.xml" itemID="6bdf0559-94eb6a9e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/原件/c19-01-Symbol_13.xml" itemID="6bdf0559-4eb83d76" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/原件/c19-02-Symbol_12.xml" itemID="6bdf0559-8a882bee" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/原件/c19-03-Symbol_3705.xml" itemID="6bdf0559-244e2778" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/图标-Codex-白火铳圣骸.xml" itemID="6bdf0559-ad69bbe0" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c19/枪-长枪-Codex-白火铳圣骸.xml" itemID="6bdf0559-7df7e82e" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c20/Mp5 pdw圣骸总装.xml" itemID="6bdf0559-ce2c8284" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c20/图标-Codex-Mp5 pdw圣骸.xml" itemID="6bdf0559-036d2bc5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c20/枪-手枪-Codex-Mp5 pdw圣骸.xml" itemID="6bdf0559-b6319b3a" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c21/UMP圣骸总装.xml" itemID="6bdf0559-5d7342bf" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c21/图标-Codex-UMP圣骸.xml" itemID="6bdf0559-36d98ef5" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/c21/枪-长枪-Codex-UMP圣骸.xml" itemID="6bdf0559-6c7aa497" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/图标-Codex-圣骸战术涂料.xml" itemID="6bdf0559-0000ca02" loadImmediate="true"/>
+  <Include href="Codex/圣骸系列/圣骸战术涂料罐.xml" itemID="6bdf0559-0000ca01" loadImmediate="true"/>
           <Include href="图标-战术手电.xml" itemID="6bba6b00-00000101"/>
           <Include href="Codex/P90-Ti61/00_图标特写静态.xml" itemIcon="1" loadImmediate="false" itemID="6a9ed100-524b87fd"/>
           <Include href="Codex/P90-Ti61/00_整枪_含共用激光.xml" loadImmediate="false" itemID="6a9e698c-00005529"/>
@@ -951,6 +1125,19 @@
                               <DOMFrame index="0" keyMode="9728">
                                    <elements>
                                         <DOMSymbolInstance libraryItemName="Codex专用素材">
+                                             <transformationPoint>
+                                                  <Point/>
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="圣骸总览" color="#FFA532">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="Codex/圣骸系列/圣骸总览">
                                              <transformationPoint>
                                                   <Point/>
                                              </transformationPoint>

@@ -7,8 +7,9 @@ const assert = require('node:assert/strict');
 const {environment} = require('../cfn-107/persistent-tests');
 const {equippedRifle, pistolFixture} = require('../cfn-107/test-aim-rig-integration');
 const batch = require('./batch32.json');
+const mechanics = require('./mechanics.json');
 const atlas = require('../../data/gun-atlas/atlas.v1.json').dressups;
-const shoot = 'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/';
+const {loadVisuals} = require('./test-visual-fixture.cjs');
 const ids = batch.waves.flat();
 const rifles = ids.filter(id => atlas[id].identity.slotUse === '长枪');
 const pistols = ids.filter(id => atlas[id].identity.slotUse === '手枪');
@@ -30,10 +31,7 @@ function verifyRest(p) {
 }
 function ports(e, enabled=true) {
     const {c,rt}=e, drops=[];
-    for(const letter of 'ABCD') rt.load(shoot+'GunAtlasWave'+letter+'.as');
-    for(const letter of 'ABCDEFGHIJKLMN')rt.load(shoot+'GunSeriesPage'+letter+'.as');
-    rt.load(shoot+'GunSeries.as');
-    rt.load(shoot+'GunAtlasPilot.as');
+    loadVisuals(rt);
     const api=c.GunAtlasPilot;
     const expose=(name,value)=>{
         c[name]=value;
@@ -71,7 +69,10 @@ function validateData(api) {
         assert.equal(p.dressupId,id);
         assert.equal(api.get(id),p,id+' stable lookup');
         assert.equal(p.mechanism,entry.mechanism);
+        // Body retains the original geometry default. Effective movement
+        // is independently authored in the tuning column.
         assert.equal(p.reciprocates,!entry.paths.port);
+        assert.equal(api.tuning(id).cycleMode,mechanics[id]?.cycleMode,id+' authored handle');
         assert.deepEqual(Array.from(p.cuts,c=>c[0]).sort(),Object.keys(entry.paths).sort());
         const [ox,oy,z]=entry.registration;
         for(const [role,x,y,contour] of p.cuts) {
@@ -143,10 +144,10 @@ function fire(mode,mirror,enabled) {
                 if(p) {
                     const h=profile.anchors.chargingHandle;
                     assert.equal(p.active,true,id+' active');
-                    if(p.port){
-                        near(p.bolt._x,h.x,id+' non-reciprocating');
-                        assert.ok(p.port._x<profile.anchors.ejectionPort.x,id+' moving port');
-                    } else assert.ok(p.bolt._x<h.x,id+' moving bolt');
+                    const mode=mechanics[id]?.cycleMode;
+                    const moves=mode==null?profile.reciprocates:mode==='reciprocating';
+                    near(p.bolt._x,h.x-(moves?h.pullTravelPx:0),id+' handle motion');
+                    if(p.port)near(p.port._x,profile.anchors.ejectionPort.x-14,id+' window motion');
                     near(p.mag._x,profile.anchors.magazine.topSeat.x,id+' retained mag');
                     assert.equal(p.mag._visible,true);
                     if(arms.length===2)verifyRest(arms[1-index].skin.__gunParts);

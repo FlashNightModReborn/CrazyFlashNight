@@ -225,6 +225,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         if (tier == "墨冰") return "蓝色魅影";
         if (tier == "狱火") return "烈焰残焰";
         if (tier == "黑爪") return "幽红幻刃";
+        if (tier == "圣骸") return "圣骸余辉";
         return "金色余辉";
     }
 
@@ -485,6 +486,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordPro
         }
         if (tier == "狱火") {
             return {readyFill: 0xEB8A3C, activeFill: 0xFFE082, readyAlpha: 72, activeAlpha: 92, light: 0xFF5A22};
+        }
+        // 圣骸 c01 的琥珀纹、红色眼芯和金色环境光。亮度与黑爪一致。
+        if (tier == "圣骸") {
+            return {readyFill: 0xB3641A, activeFill: 0xFF3323, readyAlpha: 76, activeAlpha: 94, light: 0xFFBE36};
         }
         if (tier == "黑爪") {
             return {readyFill: 0xDE4360, activeFill: 0xFF8CA1, readyAlpha: 76, activeAlpha: 94, light: 0xFF2E55};

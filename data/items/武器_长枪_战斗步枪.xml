@@ -533,6 +533,20 @@
           <inputDigest>fnv1a32:9ca53ceb</inputDigest>
           <auditRef>weapon:中国88式狙击步枪:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1.5</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:0aafdcc9</inputDigest>
+          <auditRef>weapon:中国88式狙击步枪:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -567,6 +581,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>50</level>
+      <dressup>枪-长枪-Codex-中国88式狙击步枪圣骸</dressup>
+      <icon>Codex-中国88式狙击步枪圣骸</icon>
+      <power>4478</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="战斗步枪">
     <name>HSR10</name>
@@ -717,6 +739,20 @@
           <inputDigest>fnv1a32:feeb289b</inputDigest>
           <auditRef>weapon:m14:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:fd8581db</inputDigest>
+          <auditRef>weapon:m14:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -751,6 +787,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>48</level>
+      <dressup>枪-长枪-Codex-m14圣骸</dressup>
+      <icon>Codex-m14圣骸</icon>
+      <power>1340</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="狙击步枪">
     <name>中国88式狙击步枪改造版</name>
@@ -952,6 +996,20 @@
           <inputDigest>fnv1a32:02da1b8f</inputDigest>
           <auditRef>weapon:SVD:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>2.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:2681ac60</inputDigest>
+          <auditRef>weapon:SVD:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -985,6 +1043,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>45</level>
+      <dressup>枪-长枪-Codex-SVD圣骸</dressup>
+      <icon>Codex-SVD圣骸</icon>
+      <power>1246</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="战斗步枪">
     <name>HSR10tac</name>

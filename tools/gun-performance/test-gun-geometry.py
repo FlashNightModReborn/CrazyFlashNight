@@ -1,4 +1,4 @@
-"""Audit 386 original silhouettes against reviewed cutouts, sockets and bores.
+"""Audit 405 original silhouettes against reviewed cutouts, sockets and bores.
 
     python -B tools/gun-performance/test-gun-geometry.py
     python -B tools/gun-performance/test-gun-geometry.py --manifest tmp/gun-performance/equipment-.../manifest.json
@@ -18,6 +18,7 @@ import tempfile
 
 import numpy as np
 from PIL import Image
+from gun_coatings import expand, variants
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -215,6 +216,13 @@ def audit(key, r, g, alpha, stats, held_root):
     def distance(point):
         return math.sqrt(float(np.min((x+.5-point[0])**2+(y+.5-point[1])**2)))/z
 
+    if (r.get("mechanism") == "rotary" or r.get("supplyKind") == "drum"
+            or (r.get("mechanism") == "pod" and r.get("rearFeed"))):
+        require(distance(r["feedPx"]) < 1, key+" feed target outside first-frame artwork")
+        stats["feedContacts"] += 1
+        if r.get("mechanism") == "rotary" and r.get("payloadOnly"):
+            require(not paths and r["nativeFire"] and r["nativeBore"], key+" motor must remain fixed")
+            stats["fixedMotorFeeds"] += 1
     gap = distance(tip)
     # A two-prong muzzle can end in the narrow gap between its prongs.
     # A live native gun may be folded or use a completely different frame.
@@ -258,9 +266,10 @@ def main():
     cli.add_argument("--report", type=Path, help="Optional detailed JSON output")
     args = cli.parse_args()
     atlas = read(ROOT / "data/gun-atlas/atlas.v1.json")["dressups"]
-    series = read(HERE / "series.json")["profiles"]
+    series = expand(ROOT, read(HERE / "series.json")["profiles"], profiles=True)
+    coatings = variants(ROOT)
     rows = {**read(HERE / "pilot-sources.json"), **read(HERE / "batch32.json")["profiles"], **series}
-    require(len(rows) == 386 and set(rows) == set(atlas), "incomplete gun registry")
+    require(len(rows) == 405 and set(rows) == set(atlas), "incomplete gun registry")
     path = args.manifest
     if not path:
         repository = ROOT / "tmp/gun-performance"
@@ -274,6 +283,11 @@ def main():
     for key, r in rows.items():
         g = atlas[key]
         alpha = source(path.parent, manifest, key, r, g)
+        if key in coatings:
+            donor = coatings[key]["source"]
+            expected = source(path.parent, manifest, donor, series[donor], atlas[donor])
+            require(np.array_equal(alpha >= 128, expected >= 128), key+" changed coating silhouette")
+            stats["coatingPairs"] += 1
         rows_out[key] = audit(key, r, g, alpha, stats, args.held_root)
     summary = {"pass": True, "skins": len(rows), **stats, "scope": "static PNG and local contour geometry"}
     if args.report:

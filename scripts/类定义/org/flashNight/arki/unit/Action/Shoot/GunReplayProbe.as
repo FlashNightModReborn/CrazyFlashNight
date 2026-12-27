@@ -1,4 +1,5 @@
 ﻿import flash.geom.Matrix;
+import org.flashNight.arki.unit.Action.Shoot.GunVisualData;
 import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
 /**
  * Read-only observations for the isolated artwork trial. No keys, elapsed
@@ -87,10 +88,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunReplayProbe {
                 burden:j.burden,nearWrist:Math.sqrt(j.nh.peak),nearElbow:Math.sqrt(j.nf.peak),
                 farWrist:Math.sqrt(j.fh.peak),farElbow:Math.sqrt(j.ff.peak),nearAt:j.nf.at,farAt:j.ff.at};
         }
+        row.gunData=GunVisualData.inspect();
+        var audio:Object=unit.man.__gunPoseProbe;
+        row.gunRack={played:audio.rackSounds|0,muted:audio.rackSkips|0};
         var parts:Array=[];
         var blade:Object={borrowed:RuntimeEquipmentProjection.hasActiveAlias(unit,"刀","长枪"),
             equipped:unit.刀!=null,canonical:RuntimeEquipmentProjection.getCanonicalRef(unit,"刀")!=null,
-            tracked:0,shown:0};
+            tracked:0,shown:0,held:0};
+        // The harness observes the selected equipment and active placements
+        // separately. No movie clip or equipment reference leaves the actor.
+        if (unit.刀!=null && !blade.borrowed) {
+            blade.item=String(unit.刀.name);
+            blade.id=String(unit.刀_装扮);
+            if (unit.刀.value!=null && unit.刀.value.tier!=null)
+                blade.tier=String(unit.刀.value.tier);
+        }
         row.gunBlade=blade;
         var table:Object=unit.dressupRegistry;
         for (var k:String in table) {
@@ -101,7 +113,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunReplayProbe {
             if (entry.role=="backBlade") {
                 ++blade.tracked;
                 if (active(skin,unit)) ++blade.shown;
-            }
+            } else if (unit.攻击模式=="兵器" && entry.baseReferenceName=="刀_引用"
+                    && active(skin,unit)) ++blade.held;
             if (skin.__gunAtlasId==null) continue;
             var st:Object=entry.identity.__staticGun;
             var dyn:Object=skin.__gunParts;

@@ -248,6 +248,20 @@
           <inputDigest>fnv1a32:35956b54</inputDigest>
           <auditRef>weapon:UMP:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:66e2f8af</inputDigest>
+          <auditRef>weapon:UMP:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -282,6 +296,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-UMP圣骸</dressup>
+      <icon>Codex-UMP圣骸</icon>
+      <power>621</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="冲锋枪">
     <name>M1A1SMG</name>

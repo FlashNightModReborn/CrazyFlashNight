@@ -11,8 +11,8 @@ $focusedRun = @{
     SuiteRelativePaths = @('scripts\类定义\org\flashNight\arki\unit\UnitComponent\Initializer\test\UnifiedType61RuntimeTest.as', 'scripts\类定义\org\flashNight\arki\unit\UnitComponent\Initializer\test\UnifiedType61AssetTest.as', 'scripts\类定义\org\flashNight\arki\item\equipment\ClosedModPolicyTest.as')
     SuiteFqns = @('org.flashNight.arki.unit.UnitComponent.Initializer.test.UnifiedType61RuntimeTest', 'org.flashNight.arki.unit.UnitComponent.Initializer.test.UnifiedType61AssetTest', 'org.flashNight.arki.item.equipment.ClosedModPolicyTest')
     AdditionalAsRelativePaths = @('scripts\类定义\org\flashNight\arki\unit\UnitComponent\Initializer\UnifiedType61Runtime.as', 'scripts\逻辑\装备函数\统合61套装.as', 'scripts\逻辑\单位函数\单位函数_fs_aka_玩家模板迁移.as', 'scripts\逻辑\单位函数\单位函数_fs_装备生命周期配置.as', 'scripts\类定义\org\flashNight\arki\unit\Action\Shoot\ReloadManager.as', 'scripts\类定义\org\flashNight\arki\unit\Action\Shoot\WeaponAmmoRuntime.as')
-    ExpectedTracePatterns = @('(?m)^UnifiedType61RuntimeTest Tests Passed: 99\r?$', '(?m)^UnifiedType61RuntimeTest Tests Failed: 0\r?$', '(?m)^UnifiedType61AssetTest Tests Passed: 107\r?$', '(?m)^UnifiedType61AssetTest Tests Failed: 0\r?$', '(?m)^ClosedModPolicyTest Tests Passed: 4032\r?$', '(?m)^ClosedModPolicyTest Tests Failed: 0\r?$')
-    SuccessSummary = '统合61式4238项：逻辑与HUD99、原生资产与生产切枪107、封闭插件4032'
+    ExpectedTracePatterns = @('(?m)^UnifiedType61RuntimeTest Tests Passed: 99\r?$', '(?m)^UnifiedType61RuntimeTest Tests Failed: 0\r?$', '(?m)^UnifiedType61AssetTest Tests Passed: 107\r?$', '(?m)^UnifiedType61AssetTest Tests Failed: 0\r?$', '(?m)^ClosedModPolicyTest Tests Passed: 4042\r?$', '(?m)^ClosedModPolicyTest Tests Failed: 0\r?$')
+    SuccessSummary = '统合61式4248项：逻辑与HUD99、原生资产与生产切枪107、封闭插件4042'
     TimeoutSeconds = $TimeoutSeconds
     AsyncBehaviorTimeoutSeconds = 120
 }

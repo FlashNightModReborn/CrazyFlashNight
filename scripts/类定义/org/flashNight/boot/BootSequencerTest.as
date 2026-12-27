@@ -27,6 +27,14 @@ class org.flashNight.boot.BootSequencerTest {
         var lightLoader:Object = org.flashNight.gesh.xml.LoadXml.LightProfilesLoader;
         var originalLightStart:Function = lightLoader.start;
         var originalLightSettled:Function = lightLoader.settled;
+        var gunLoader:Object = org.flashNight.arki.unit.Action.Shoot.GunVisualData;
+        var originalGunPreload:Function = gunLoader.preload;
+        var originalGunSettled:Function = gunLoader.settled;
+        gunLoader.preload = function():Void {
+            var boot:Object = _root.__boot;
+            boot.testGunLoads = boot.testGunLoads == undefined ? 1 : boot.testGunLoads + 1;
+        };
+        gunLoader.settled = function():Boolean { return _root.__boot.testGunPending != true; };
         lightLoader.start = function():Void {};
         lightLoader.settled = function():Boolean { return true; };
         try {
@@ -47,7 +55,7 @@ class org.flashNight.boot.BootSequencerTest {
             this.test_s7_badCatalog([]);
             this.test_s7_badCatalog([null]);
             this.test_crafting_emitsEvent();
-            this.test_lightProfilesGate();
+            this.test_visualLoadersGate();
             this.test_crafting_dependencyFailureHalts();
             this.test_crafting_catalogLoaderFailureHalts();
             this.test_itemDataWaitsForEquipmentConfigSettlement();
@@ -66,6 +74,8 @@ class org.flashNight.boot.BootSequencerTest {
         } finally {
             lightLoader.start = originalLightStart;
             lightLoader.settled = originalLightSettled;
+            gunLoader.preload = originalGunPreload;
+            gunLoader.settled = originalGunSettled;
         }
     }
 
@@ -472,9 +482,10 @@ class org.flashNight.boot.BootSequencerTest {
             inst.step();
             this.assert(this._calls.craftStarted == true
                 && this._calls.catalogStarted == true
+                && inst.b.testGunLoads == 1
                 && this._calls.arenaStarted == true &&
                 inst.state == BootSequencer.S_CRAFTING,
-                "(S9) 同 tick 发起合成表/材料目录/竞技场掉落三个加载，未就绪不 handoff");
+                "(S9) 同 tick 发起合成表、材料目录、枪械演出及竞技场掉落加载，未就绪不 handoff");
             catalogOk(materialCatalog);
             inst.step();
             this.assert(inst.state == BootSequencer.S_CRAFTING,
@@ -501,6 +512,7 @@ class org.flashNight.boot.BootSequencerTest {
             _root.__boot.shopCatalogReady = true;
             _root.__boot.kshopCatalogReady = true;
             inst.step();
+            this.assert(inst.b.testGunLoads == 1, "(S9) 等待其他数据期间只发起一次枪械演出加载");
             installedCrafting = _root.改装清单;
             installedDict = _root.改装清单对象;
             installedOrder = _root.改装分类顺序;
@@ -542,7 +554,7 @@ class org.flashNight.boot.BootSequencerTest {
             "(S9) 显式 v2 停用店空 catalog 仍提供 identity；其余依赖 ready 后进入 S_HANDOFF");
     }
 
-    private function test_lightProfilesGate():Void {
+    private function test_visualLoadersGate():Void {
         var host = this.freshEnv();
         var inst:BootSequencer = new BootSequencer(host);
         var lightLoader:Object = org.flashNight.gesh.xml.LoadXml.LightProfilesLoader;
@@ -563,8 +575,12 @@ class org.flashNight.boot.BootSequencerTest {
             inst.step();
             this.assert(inst.state == BootSequencer.S_CRAFTING, "(S9 light) waits for lighting loader settlement");
             inst.b.testLightReady = true;
+            inst.b.testGunPending = true;
             inst.step();
-            this.assert(inst.state == BootSequencer.S_HANDOFF, "(S9 light) settled loader releases the final boot barrier");
+            this.assert(inst.state == BootSequencer.S_CRAFTING, "(S9 guns) waits for gun visual loader settlement");
+            inst.b.testGunPending = false;
+            inst.step();
+            this.assert(inst.state == BootSequencer.S_HANDOFF, "(S9) settled visual loaders release the final boot barrier");
         } finally {
             lightLoader.settled = originalSettled;
             _root.shops = oldShops;

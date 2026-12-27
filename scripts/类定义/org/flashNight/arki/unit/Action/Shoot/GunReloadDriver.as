@@ -152,6 +152,27 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         _man.__gunPoseProbe.reloadPosition=position;
     }
 
+    // Filter only the designated rack sample on a live visual mechanism.
+    // Keep the XFL cursor, time pins and native/manual subweapon owners.
+    private function allowCue(frame:Number):Boolean {
+        if (_mechanisms==null || _magTicket==null) return true;
+        var motion:GunMechanismPose=_mechanisms[_hand];
+        if (motion==null || (_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man))) return true;
+        var unit:MovieClip=_man._parent;
+        var slot:String=_magTicket.slot;
+        var skin:MovieClip=unit[slot+"_引用"];
+        if (skin==null || skin.__gunParts==null || !motion.allowReload(unit,slot)) return true;
+        var rule:Object=skin.__gunParts.visualTuning;
+        if (rule==null || frame!=(_dual ? rule.dualRack : rule.rack)) return true;
+        var sound:Boolean=motion.rackCue(_magTicket.empty);
+        if (_root._agentHarnessActive) {
+            var p:Object=_man.__gunPoseProbe;
+            if (sound) p.rackSounds=(p.rackSounds|0)+1;
+            else p.rackSkips=(p.rackSkips|0)+1;
+        }
+        return sound;
+    }
+
     private function eventAt(n:Number):Void {
         var man:MovieClip=_man;
         var probe:Object=man.__gunPoseProbe;
@@ -189,6 +210,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         for (var i:Number=0;i<sounds.length;i++) {
             if (n==sounds[i][0] && man.__reloadSounds!=null) {
                 // A stopped, audio-only subclip. It never moves the firing container.
+                if (!allowCue(sounds[i][1])) return;
                 man.__reloadSounds.gotoAndStop(sounds[i][1]);
                 probe.reloadCue=n;
                 return;

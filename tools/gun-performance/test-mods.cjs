@@ -73,16 +73,10 @@ class Clip {
 
 const records = Object.fromEntries(atlas.visualMods.map(m => [m.name, {tagValue: m.tag}]));
 const registry = {getModDict: () => records, activeMods: (_, mods) => mods};
-const sockets = new Function(source('GunModSockets') + '\nreturn {resolve,pivot};')();
+const {GunModSockets:sockets, GunAtlasPilot:pilot} = require('./test-visual-fixture.cjs').loadVisuals();
 const mods = new Function('BaseItem', 'ModRegistry','GunModSockets',source('GunAtlasMods') + '\nreturn {sync, release, follow};')(
     {readInstalledMods: Object.values}, registry, sockets);
-const waveNames = ['GunAtlasWaveA', 'GunAtlasWaveB', 'GunAtlasWaveC', 'GunAtlasWaveD'];
-const waveClasses = waveNames.map((name, i) => {
-    assert.equal(batch.waves[i].length, 8);
-    const methods = batch.waves[i].map((_, index) => 'profile' + index);
-    return new Function(source(name) + '\nreturn {' + methods.join(',') + '};')();
-});
-const pilot = new Function(...waveNames, source('GunAtlasPilot') + '\nreturn {get};')(...waveClasses);
+for (const wave of batch.waves) assert.equal(wave.length, 8);
 const world = new Clip({}, 'gameworld');
 const nativeCalls = [];
 const pending = [];
@@ -286,6 +280,38 @@ assert.equal(pending.length, 0);
 // do not grant the synthetic conflict cases any in-game installation rights.
 const fixedGrips = new Set(['UMP', 'KRISS突击版', 'MK17', 'Mp5 pdw', 'TMP']);
 const near = (v, expected) => assert(Math.abs(v-expected) < 1e-6, v + ' vs ' + expected);
+// The lens stays on the fixed front shoe. Only the extension travels with the cassette.
+for (const [item, slot] of [['OPDW17EXS','手枪'],['OPDW17EXS','手枪2'],['OPDW17EXL','长枪']]) {
+    for (const model of ['透镜','小型液晶屏','突击型光学瞄具']) {
+        const {parts,skin} = setup(item,slot,[model,'加长弹匣']);
+        const sight = parts.modLayer.sight;
+        assert.equal(sight._parent._parent,parts.root,item+' fixed sight');
+        assert.equal(parts.modExtra._parent,parts.mag,item+' magazine extension');
+        const pose=[sight._x,sight._y,sight._xscale];
+        parts.mag._x-=29;
+        parts.mag._y-=37;
+        parts.mag._rotation=16;
+        parts.mag._visible=false;
+        mods.follow(parts);
+        assert.deepEqual([sight._x,sight._y,sight._xscale],pose,item+' sight during release');
+        assert.equal(sight._parent._parent,parts.root);
+        mods.release(skin);
+        assert(!sight._parent._parent);
+    }
+}
+{
+    const name=atlas.dressups['枪-长枪-MP40BLACK'].identity.primaryItem;
+    const {parts}=setup(name,'长枪',['战术导轨','战术握把']);
+    near(parts.modLayer.lower._y,parts.profile.anchors.modSockets.underbarrelRail.mountPoint.y+1);
+    for (const model of ['M203榴弹发射器','下挂霰弹枪','下挂冲锋枪']) {
+        const attach=setup(name,'长枪',['战术导轨',model]).parts;
+        assert(attach.modLayer.lower._y<parts.modLayer.lower._y,model+' mounted at barrel height');
+        const palm=attach.profile.anchors.hands.offHandSupport;
+        near(attach.grip.x,palm.x);
+        near(attach.grip.y,palm.y);
+        assert(attach.grip.x<attach.profile.anchors.magazine.topSeat.x,model+' support behind magazine');
+    }
+}
 function checkGrip(parts, support) {
     assert(parts.grip);
     near(parts.grip.x, support.x);

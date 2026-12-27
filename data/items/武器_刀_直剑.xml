@@ -1018,6 +1018,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>45</level>
+      <dressup>刀-Codex-大剑圣骸</dressup>
+      <icon>Codex-大剑圣骸</icon>
+      <power>509</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
     <lifecycle>
       <attr_0>
         <skillInteraction>bound</skillInteraction>
@@ -1061,7 +1069,7 @@
       <marketPrice>65400</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:9e8fe621</inputDigest>
-      <sourceDigest>sha256:986f36190e7401e92d9a5d7d6179a95c0429a58bf44228f36cdd0634d123b52e</sourceDigest>
+      <sourceDigest>sha256:1e5ca1596ec452ecbdd19e06b4485edc47f496dfd6ed00ddf627974bc1d2a99f</sourceDigest>
       <auditRef>melee:大剑</auditRef>
     </balance>
   </item>

@@ -523,6 +523,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         layer.transform.matrix=skin.transform.matrix;
         layer.__atlasOwner=skin.__dressupPlacementIdentity;
         p={root:layer,owner:layer.__atlasOwner,profile:profile,id:profile.dressupId,skin:skin,active:false};
+        p.visualTuning=GunAtlasPilot.tuning(p.id);
         p.stamp={};
         layer.__gunArtGeneration=p.stamp;
         delete skin.__pendingGunArt;
@@ -574,8 +575,27 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
         var clipFrame:Number=window==null ? 0 : (window._currentframe|0);
         var loading:Boolean=p.sampleReload===true;
         var changed:Boolean=current!=p.artFrame || animation!=p.beltFrame || clipFrame!=p.windowFrame;
-        var due:Boolean=p.copiedAt===undefined || (isFinite(now) && (now-p.copiedAt>10 || now<p.copiedAt));
-        if (!changed && !due && (!loading || p.wasLoading===true)) return;
+        // Only audited trees (skin + the two named clocks) may omit the
+        // periodic sample. Unknown or scripted overlays keep their bound.
+        // Still refresh on a newly attached child, re-entry into reload,
+        // clock reset or any actual advancement, even in the same tick.
+        var known:Boolean=p.visualTuning!=null && p.visualTuning.clockDriven===true;
+        if (known && !changed) {
+            changed=belt!==p.sourceBelt || window!==p.sourceWindow ||
+                (belt!=null && (belt._visible!==p.beltShown || belt._alpha!==p.beltAlpha)) ||
+                (window!=null && (window._visible!==p.windowShown || window._alpha!==p.windowAlpha));
+        }
+        var due:Boolean=p.copiedAt===undefined ||
+            (isFinite(now) && (now<p.copiedAt || (!known && now-p.copiedAt>10)));
+        if (!changed && !due && (!loading || p.wasLoading===true)) {
+            p.wasLoading=loading;
+            return;
+        }
+        if (known) {
+            p.sourceBelt=belt;p.sourceWindow=window;
+            if (belt!=null) {p.beltShown=belt._visible;p.beltAlpha=belt._alpha;}
+            if (window!=null) {p.windowShown=window._visible;p.windowAlpha=window._alpha;}
+        }
         if (masked) skin.setMask(null);
         p.texture.fillRect(p.texture.rectangle,0);
         p.texture.draw(skin,p.camera);

@@ -481,6 +481,20 @@
           <inputDigest>fnv1a32:4f768b52</inputDigest>
           <auditRef>weapon:XM1014:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>7</shotgun>
+          <magPrice>150</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:1d408c74</inputDigest>
+          <auditRef>weapon:XM1014:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -517,6 +531,16 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>45</level>
+      <dressup>枪-长枪-Codex-XM1014圣骸</dressup>
+      <icon>Codex-XM1014圣骸</icon>
+      <bullet>横向联弹-加强普通子弹</bullet>
+      <bulletrename>加强普通子弹</bulletrename>
+      <power>370</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="霰弹枪">
     <name>FNSLP半自动霰弹枪</name>
@@ -665,6 +689,20 @@
           <inputDigest>fnv1a32:ad243e1e</inputDigest>
           <auditRef>weapon:白火铳:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>11</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b4d492ec</inputDigest>
+          <auditRef>weapon:白火铳:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -702,6 +740,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>50</level>
+      <dressup>枪-长枪-Codex-白火铳圣骸</dressup>
+      <icon>Codex-白火铳圣骸</icon>
+      <power>1236</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="霰弹枪">
     <name>ZUX197</name>

@@ -37,6 +37,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
     public var ty:Number;
     public var reach:Number;
     public var transfer:Number;
+    // Weight of a two-arm adjustment to keep long loads within palm reach.
+    // A position sample owns the complete weight, including all early exits.
+    public var carryWeight:Number;
 
     public function GunSeriesAction(p:Object,parts:Object) {
         _p=p;_r=p.profile;_kind=_r.mechanism;_s=parts.shell;
@@ -64,6 +67,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
 
     /** The cycle is driven by the original shot frame, never projectile count. */
     public function cycle(age:Number):Void {
+        carryWeight=0;
         _eject=false;
         _s.visible=false;
         _linked=_priming=false;
@@ -100,6 +104,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         var c:Number=Math.cos(angle);var s:Number=Math.sin(angle);
         tx=item.ox+item.x+c*(x-item.ox)-s*(y-item.oy);
         ty=item.oy+item.y+s*(x-item.ox)+c*(y-item.oy);
+    }
+
+    // The lever ring and its hinge are distinct authored points. Evaluate
+    // the handle in the same rigid transform as the sampled artwork.
+    private function handle(item:Object,weight:Number):Void {
+        if (!(weight>0)) return;
+        var x:Number=tx;var y:Number=ty;
+        var grip:Object=_r.anchors.chargingHandle;
+        aim(item,grip.x,grip.y);
+        tx=x+(tx-x)*weight;
+        ty=y+(ty-y)*weight;
     }
 
     /** Lift one cartridge or a small loader along an arc. Consume nothing.
@@ -152,6 +167,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         var axis:Number=_r.anchors.magazine.insertDirDeg*0.01745329252;
         var old:Boolean=t<0.47;
         var slide:Number=old ? ease((t-0.15)/0.24) : 1-ease((t-0.51)/0.235);
+        if (old && _rocket && _r.rearFeed) slide=ease((t-0.29)/0.115);
         var out:Number=_r.supplyTravel*slide;
         var lift:Number=ease((slide-0.64)/0.36);
         var seat:Number=pulse(t,0.735,0.768,0.81);
@@ -176,33 +192,61 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         }
     }
 
+    // The motor housing stays in the native timeline. Lift the belt on
+    // the near side, then push its first nose straight into the feed.
+    private function feedBelt(t:Number):Void {
+        var raise:Number=ease((t-0.34)/0.20);
+        var push:Number=ease((t-0.54)/0.19);
+        _s.x=-23*(1-push);
+        _s.y=_r.supplyTravel*(1-raise);
+        _s.angle=-7*(1-raise);
+        _s.visible=t>=0.33 && t<0.78;
+        aim(_s,_feed.x-21*_r.supplyScale,_feed.y+12*_r.supplyScale);
+        var seat:Number=ease((t-0.73)/0.10);
+        tx+=(_feed.x-tx)*seat;
+        ty+=(_feed.y-ty)*seat;
+    }
+
     private function loadTube(t:Number):Void {
         var front:Boolean=_r.supplyKind=="heat" || _r.supplyKind=="sleeve";
-        var lift:Number=ease((t-0.18)/0.255);
+        var lift:Number=front ? ease((t-0.245)/0.19) : ease((t-0.18)/0.255);
         var seat:Number=ease((t-0.435)/0.265);
         var lead:Number=1-lift;
         _s.angle=(front ? 12 : -13)*lead;
         _s.x=front ? _r.supplyTravel*(1-seat) : -17+(_r.supplyTravel+17)*seat;
         _s.y=lead*(front ? 56 : 51);
-        _s.visible=t>=0.18 && t<(front ? 1 : 0.71);
+        _s.visible=t>=(front ? 0.325 : 0.18) && t<(front ? 1 : 0.71);
         if (front) {
             var head:MovieClip=_p.skin.弹头;
             if (head!=null && head._parent===_p.skin && head._visible) _s.visible=false;
         }
-        tx=_feed.x+_s.x+(front ? 8 : -43)*_r.supplyScale;
-        ty=_feed.y+_s.y+5;
+        if (front) {
+            // The hand starts under the shaft and slides to the shoulder
+            // before the narrow tail vanishes behind the mouth mask.
+            var palm:Number=(-19+23*seat)*_r.supplyScale;
+            var rot:Number=_s.angle*0.01745329252;
+            tx=_feed.x+_s.x+palm*Math.cos(rot)-4*Math.sin(rot);
+            ty=_feed.y+_s.y+palm*Math.sin(rot)+4*Math.cos(rot);
+            carryWeight=ease(t/0.21)*(1-ease((t-0.68)/0.22));
+        } else {
+            tx=_feed.x+_s.x-43*_r.supplyScale;
+            ty=_feed.y+_s.y+5;
+        }
     }
 
     private function charge(t:Number):Void {
         var open:Number=ease((t-0.055)/0.205)*(1-ease((t-0.735)/0.18));
         var back:Number=pulse(t,0.67,0.81,0.94);
         _cover.angle=_r.coverAngle*open;
+        if (_rocket && _r.rearFeed)
+            carryWeight=ease(t/0.22)*(1-ease((t-0.72)/0.21));
         _bolt.x=-_travel*back;
         if (_r.ventStroke!=null) {
             _port.x=_r.ventStroke.x*open;
             _port.y=_r.ventStroke.y*open;
         } else _port.x=-Math.min(8,_travel)*open;
-        if (_p.mag!=null) exchange(t);
+        if (_rotary && _r.payloadOnly) feedBelt(t);
+        else if (_p.mag!=null) exchange(t);
         else if (_r.noRound) {
             // The sealed casing and the native timeline own the projectile.
             // The wrist follows the actual lock instead of carrying empty air.
@@ -238,7 +282,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         var cycle:Number=(p-section.loop)/(section.gate-section.loop);
         var after:Boolean=p>=section.commit;
         tx=_feed.x;ty=_feed.y;
-        reach=0;transfer=0;_eject=false;
+        reach=0;transfer=0;carryWeight=0;_eject=false;
         _s.visible=false;_linked=_priming=false;
         _paired=!perRound && ticket!=null && ticket.empty;
         _strip=!perRound && (ticket==null || ticket.empty) && _kind!="gate";
@@ -287,6 +331,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         var opened:Number=loop ? (first ? ease((cycle+0.14)/0.37) : 1)
             : (closing ? 1-close : ease(t/(_r.doubleDrum ? 0.24 : 0.22))*(1-ease((t-0.74)/0.16)));
         var q:Number=loop ? (first ? (cycle-0.12)/0.88 : cycle) : (t-0.23)/0.53;
+        var manual:Boolean=_kind=="internal" && _r.manualBolt;
+        var leverCycle:Boolean=_kind=="lever" && !_r.flint && !perRound && (ticket==null || ticket.empty);
+        if (manual && !perRound) {
+            // Reserve both ends for a hand on the bolt. Only the presentation
+            // fraction changes. The driver still owns the gate and commit.
+            opened=ease((t-0.25)/0.075)*(1-ease((t-0.75)/0.11));
+            q=(t-0.415)/0.25;
+        } else if (manual && loop && first) {
+            opened=ease((cycle-0.24)/0.28);
+            q=(cycle-0.60)/0.38;
+        } else if (leverCycle) q=(t-0.21)/0.44;
         if (!perRound && repeats(ticket)==2) {
             if (q>=0.5) q=(q-0.5)*2;
             else q*=2;
@@ -335,6 +390,17 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
             // Store this frame's port, after the active cylinder / barrel
             // has moved and before the loading hand moves toward the round.
             if (_eject) {_spillX=tx;_spillY=ty;}
+            if (_r.supplyKind=="drum") {
+                // Reuse the side-view cylinder and its end rings. The
+                // ejection gate stays on the axle when the drum comes off.
+                var away:Number=ease((t-0.19)/0.21)*(1-ease((t-0.50)/0.23));
+                _cylinder.x-=13*away;
+                _cylinder.y+=_r.supplyTravel*away;
+                _cylinder.angle-=6*away;
+                _cylinder.visible=t<0.41 || t>=0.50;
+                aim(_cylinder,_cylinder.ox,_cylinder.oy);
+                return;
+            }
             if (!closing && q>0 && q<1) {
                 var longRound:Boolean=_r.supplyKind=="grenade" || _r.supplyKind=="lead";
                 var offset:Number=longRound ? 46 : 30;
@@ -346,11 +412,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
         } else {
             if (_kind=="internal") {
                 _bolt.x=-_travel*opened;
-                if (_r.manualBolt) _bolt.angle=-20*(closing ? opened :
-                    (loop ? (first ? ease((cycle+0.15)/0.20) : 1) :
-                    ease(t/0.12)*(1-ease((t-0.85)/0.13))));
+                if (manual) _bolt.angle=-20*(closing ? opened :
+                    (loop ? (first ? ease((cycle-0.16)/0.23) : 1) :
+                    ease((t-0.24)/0.06)*(1-ease((t-0.83)/0.07))));
                 _port.x=-11*opened;
-                if (!closing && q>0 && q<1) {
+                if (!closing && (manual || (q>0 && q<1))) {
                     // Clip-fed open sights accept a stack from above. Use
                     // the near loading port for actions with a fixed scope.
                     if (_r.supplyKind=="clip") {
@@ -365,10 +431,22 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
                         }
                     } else round(q,-7,-24,21);
                 }
+                if (manual) {
+                    if (closing) {
+                        handle(_bolt,1);
+                        reach=1-ease((close-0.85)/0.15);
+                    } else if (loop) {
+                        if (first) handle(_bolt,1-ease((cycle-0.52)/0.08));
+                    } else {
+                        handle(_bolt,1-ease((t-0.325)/0.09)+ease((t-0.665)/0.085));
+                        reach=ease(t/0.12)*(1-ease((t-0.89)/0.11));
+                    }
+                }
             } else {
                 if (!closing && q>0 && q<1) round(q,-8,-36,35);
                 var retained:Boolean=ticket!=null && !ticket.empty;
                 var pull:Number=perRound || retained ? 0 : pulse(t,0.72,0.84,0.96);
+                if (leverCycle) pull=pulse(t,0.73,0.81,0.90);
                 if (_kind=="pump") _pump.x=-_travel*pull;
                 if (_kind=="lever") _lever.angle=-_travel*pull;
                 _bolt.x=-(_kind=="lever" ? 15 : _travel)*pull;
@@ -395,8 +473,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunSeriesAction {
                     tx=_s.visible ? _feed.x+_s.x : _port.ox+_port.x;
                     ty=_s.visible ? _feed.y+_s.y : _port.oy+_port.y;
                 }
-                if (pull>0) {
-                    var active:Object=_p.pump!=null ? _pump : (_p.lever!=null ? _lever : _bolt);
+                if (leverCycle) {
+                    handle(_lever,ease((t-0.61)/0.12));
+                    if (t>0.73) reach=1-ease((t-0.90)/0.10);
+                } else if (pull>0) {
+                    var active:Object=_p.pump!=null ? _pump : _bolt;
                     var w:Number=ease((t-0.72)/0.12);
                     tx+=(active.ox+active.x-tx)*w;ty+=(active.oy-ty)*w;
                 }

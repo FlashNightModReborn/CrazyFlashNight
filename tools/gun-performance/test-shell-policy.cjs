@@ -25,7 +25,7 @@ const renders={CombatFxBridge:{
 const schedule={I(){return this;},addGameFrameTask(f,d,args){queue.push({f,d,args});return 1;}};
 const shell=new Function('org','EnhancedCooldownWheel','_root','Stage','maps',text+
     '\nshellMap=maps;initialized=true;isUpdateLoopRunning=true;maxShellCount=128;'+
-    'shellPools={brass:{getObject:()=>({swapDepths(){}})}};return {launchShell,releaseHeld,activeShells,caseInfo,updateAllShells,limit:n=>maxShellCount=n};')(
+    'shellPools={brass:{getObject:()=>({swapDepths(){}})}};return {shellPools,launchShell,releaseHeld,activeShells,caseInfo,updateAllShells,limit:n=>maxShellCount=n};')(
     {flashNight:{arki:{render:renders}}},schedule,root,{width:1400,height:900},stock);
 function sample(name,side=1){
  const key=Object.keys(atlas).find(id=>id.slice(5)===name);assert(key,name);
@@ -118,6 +118,76 @@ for(let j=0;j<60;j++)shell.updateAllShells();
 assert.deepEqual(state(),beforePause);
 root.暂停=false; shell.updateAllShells();
 assert(shell.activeShells.every((s,i)=>s._y>beforePause[i][1] && s.存活帧>beforePause[i][2]));
+
+// A held casing uses attachMovie, while an immediate or delayed casing can use
+// CombatFxBridge. Check the stock SWF's ExportAssets and the native atlas.
+const fx=require('../../data/combat_visuals/effects.v1.json');
+const stockSWF=fx.sourceLibraries.find(lib=>lib.key==='stock').swf;
+const bytes=fs.readFileSync(path.resolve(scripts,'..',stockSWF));
+const sig=bytes.toString('ascii',0,3);
+assert.ok(sig==='FWS'||sig==='CWS');
+const body=sig==='CWS'?require('node:zlib').inflateSync(bytes.subarray(8)):bytes.subarray(8);
+const exported=new Set();
+for (let pos=Math.ceil((5+(body[0]>>3)*4)/8)+4;pos+2<=body.length;) {
+    const header=body.readUInt16LE(pos);pos+=2;
+    let size=header&63;
+    if (size===63) {size=body.readUInt32LE(pos);pos+=4;}
+    assert.ok(pos+size<=body.length);
+    if ((header>>6)===56) {
+        const n=body.readUInt16LE(pos);
+        let at=pos+2;
+        for (let i=0;i<n;i++) {
+            const end=body.indexOf(0,at+2);
+            assert.ok(end>=at+2 && end<pos+size);
+            exported.add(body.toString('utf8',at+2,end));at=end+1;
+        }
+    }
+    pos+=size;
+}
+const overrides=require('./case-overrides.json');
+const brass='榴弹弹壳',heavy='加强榴弹弹壳',energy='能量榴弹弹壳';
+const selected={M79式榴弹发射器:brass,'Milkor MGL榴弹发射器':brass,中国湖榴弹发射器:brass,
+    FM92刺弹炮:brass,战术版MGL:brass,加农手炮:heavy,XM25:energy};
+assert.equal(Object.keys(overrides).length,Object.keys(selected).length);
+for(const name of new Set(Object.values(selected))) {
+    assert.ok(exported.has(name),name+' missing AS2 linkage');
+    assert.ok(fx.styles.some(v=>v.linkage===name && v.kind==='casing' && v.frames.length),name+' missing atlas');
+    shell.shellPools[name]={getObject:()=>({swapDepths(){}})};
+}
+shell.limit(128);
+const routed={on_reload:0,on_cycle:0,on_shot:0};
+for(const [name,expected] of Object.entries(selected)) {
+    const x=sample(name), id=x.rig.id, a=atlas[id], kind=a.gameplayFlags.bullet;
+    const timing=a.classification.shellEjectionTiming;
+    assert.deepEqual(overrides[id],{bullet:kind,clipname:a.gameplayFlags.clipname,casing:expected});
+    const before=shell.activeShells.length, native=nativeCalls.length;
+    assert.equal(shell.caseInfo(kind,null),undefined,id+' no exception without player ownership');
+    x.fire({子弹种类:kind},{}); // unrelated template
+    assert.equal(x.rig.caseDisplay,undefined);
+    x.fire({子弹种类:kind});
+    assert.equal(x.rig.caseDisplay,expected,id+' exact skin and primary bullet');
+    if(timing==='on_reload'){
+        assert.equal(x.rig.cases,1);
+        assert.equal(shell.activeShells.length,before);
+        shell.releaseHeld(x.hero,x.rig);shell.releaseHeld(x.hero,x.rig);
+        assert.equal(shell.activeShells.length,before+1,id+' exactly one held case');
+        assert.equal(shell.activeShells.at(-1).弹壳种类,expected);
+        assert.equal(nativeCalls.length,native);
+    }else{
+        if(timing==='on_cycle') {
+            assert.equal(queue.length,1);
+            const task=queue.pop();assert.equal(task.d,x.rig.profile.delayEject);
+            task.f(...task.args);
+        }
+        assert.equal(nativeCalls.length,native+1,id+' bridge event');
+        assert.equal(nativeCalls.at(-1)[0],expected);
+    }
+    assert.equal(queue.length,0);
+    routed[timing]++;
+}
+assert.deepEqual(routed,{on_reload:4,on_cycle:1,on_shot:2});
+assert.equal(sample('沧蓝陨铁手炮').rig.caseArt.弹壳,energy,'shared rocket keeps its own finish');
+assert.equal(sample('Antigravity-A24毁灭者').rig.caseArt.弹壳,energy,'preserve native path');
 console.log('PASS',JSON.stringify({profiles:table.length,suppressed:no.length,spilled:held.rig.spawnedCases,
-  budget:mirror.rig.spawnedCases,delayed:paid.d,pause:60}));
+  budget:mirror.rig.spawnedCases,delayed:paid.d,pause:60,routed}));
 

@@ -316,6 +316,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         var pt:Object=rail.mountPoint;
         var x:Number=grip ? config.gripX : config.lowerX;
         var y:Number=pt.y+(config.lowerDy || 0)+(base?1:-1);
+        // A barrel clamp ahead of the magazine can sit higher than the rear grip rail.
+        if (!grip && config.launcherDy!=undefined) y+=config.launcherDy;
         var scale:Number=grip ? 1 : config.lowerScale;
         var part:MovieClip;
         if (config.fixed && grip) {
@@ -347,7 +349,11 @@ class org.flashNight.arki.unit.Action.Shoot.GunAtlasMods {
         } else {
             part._xscale=part._yscale=100*scale;
             underGun(part,model,c);
-            if (!config.fixed) p.grip={x:x+14*scale,y:y+20*scale};
+            if (!config.fixed && config.launcherGrip=="handguard") {
+                // Barrel-mounted hardware can sit beyond the support arm's reach.
+                var hold:Object=p.profile.anchors.hands.offHandSupport;
+                p.grip={x:hold.x,y:hold.y};
+            } else if (!config.fixed) p.grip={x:x+14*scale,y:y+20*scale};
         }
     }
 

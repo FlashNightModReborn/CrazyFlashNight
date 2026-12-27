@@ -24,7 +24,7 @@ async function run(root,seedSlot,group,spec){
   const candidateRoot=path.resolve(root,JSON.parse(fs.readFileSync(path.join(root,'tmp/runtime-dev/active.v1.json'),'utf8')).candidateRelativePath);
   assert.equal(path.dirname(candidateRoot),path.join(root,'tmp/runtime-candidates/v2'));
   assert.equal(candidateRoot,path.resolve(A.resolveRuntimeExecutable(root,'isolated_candidate').deploymentRoot));
-  const inputs=()=>Object.fromEntries(['scripts/asLoader.swf','scripts/asLoaderShared.swf','scripts/asLoaderLogic.swf','flashswf/arts/things.swf','flashswf/arts/new/变体武器.swf','flashswf/arts/things0.swf','flashswf/arts/new/3XD的素材.swf','flashswf/arts/new/原体融合生物.swf','tools/gun-performance/kit.cjs','tools/gun-performance/batch32.json','tools/gun-performance/series.json','tools/gun-performance/trial.cjs','tools/gun-performance/trial-aliases.json','tools/gun-performance/pilot-sources.json','data/gun-atlas/atlas.v1.json',...artFiles].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
+  const inputs=()=>Object.fromEntries(['data/weapon-animations/gun-performance.txt','scripts/asLoader.swf','scripts/asLoaderShared.swf','scripts/asLoaderLogic.swf','flashswf/arts/things.swf','flashswf/arts/new/变体武器.swf','flashswf/arts/things0.swf','flashswf/arts/new/3XD的素材.swf','flashswf/arts/new/原体融合生物.swf','tools/gun-performance/kit.cjs','tools/gun-performance/batch32.json','tools/gun-performance/series.json','tools/gun-performance/trial.cjs','tools/gun-performance/trial-aliases.json','tools/gun-performance/coating-variants.json','tools/gun-performance/pilot-sources.json','data/gun-atlas/atlas.v1.json',...artFiles].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
   const report={version:spec?.emitter?'special-view':spec?'series':'wave32',spec,group,slot,candidate:path.basename(candidateRoot),inputs:inputs(),passed:false,shots:[]};
   fs.mkdirSync(path.dirname(runDir),{recursive:true});fs.mkdirSync(runDir);
   const save=()=>fs.writeFileSync(path.join(runDir,'summary.json'),JSON.stringify(report,null,spec?0:2));
@@ -61,7 +61,7 @@ async function run(root,seedSlot,group,spec){
   const world=async()=>{const w=(await call('world_snapshot')).data;assert.equal(w.slot,slot);return w;};
   const row=w=>({frame:w.frame,mode:w.hero.attackMode,state:w.hero.state,paused:w.paused,ready:w.hero.gunPose?.ready,
     pos:w.hero.gunPose?.reloadPosition,spent:w.hero.gunPose?.mainSpent,off:w.hero.gunPose?.offSpent,
-    blade:w.hero.gunBlade,travel:w.hero.gunTravel,mem:w.hero.gunMemory,virtual:w.hero.virtualMask,
+    rack:w.hero.gunRack,blade:w.hero.gunBlade,travel:w.hero.gunTravel,mem:w.hero.gunMemory,virtual:w.hero.virtualMask,
     drop:w.hero.magazineDrops,shots:w.hero.gunPose?.commits,reload:w.hero.reloading,art:w.hero.gunArt});
   async function wait(check,name,ms=14000){
     const end=Date.now()+ms; let v;
@@ -108,6 +108,42 @@ async function run(root,seedSlot,group,spec){
     }finally{await call('panel_close',{timeoutMs:14000});}
     await wait(w=>!w.paused&&(slot!=='长枪'||w.hero.combatResources?.longGun?.name===(spec?to.name:to)),'equipped '+label(to));
     await delay(280);
+  }
+  // Optional #559 blade check on the same isolated clone as its gun pair.
+  // A state sample does not prove the pixels or the exact knife-tip path.
+  async function exerciseBlade(){
+    const expected='刀-Codex-'+spec.blade+'圣骸';
+    const direction=spec.left?'左':'右';
+    const ready=w=>!w.paused && w.hero.attackMode==='兵器' && w.hero.state==='兵器站立' &&
+      w.hero.gunBlade?.held>0;
+    const proof=report.bladeCheck=[];
+    const record=async (name,w)=>{
+      const {state,attackMode,gunBlade:b}=w.hero;
+      assert(b?.equipped && b.canonical && !b.borrowed,name+' independent blade');
+      assert.equal(b.item,spec.blade,name+' item');
+      assert.equal(b.tier,'圣骸',name+' tier');
+      assert.equal(b.id,expected,name+' appearance');
+      if(name==='back')assert(b.tracked===1 && b.shown===1,name+' visible sheath');
+      else assert(b.held>0,name+' missing active blade');
+      proof.push({name,frame:w.frame,mode:attackMode,state,direction:w.hero.direction,blade:b});
+      save();
+      const key='blade-'+name;
+      await snap(key);
+      assert(fs.statSync(path.join(runDir,key+'.png')).size>0,key+' screenshot');
+    };
+    if((await world()).hero.attackMode!=='兵器')await key('key:50',5);
+    await wait(ready,'blade ready');
+    await key(spec.left?'left':'right',1);
+    await record('held',await wait(w=>ready(w)&&w.hero.direction===direction,'blade direction'));
+    await act('hold_keys',{keys:['attack'],durationFrames:12});
+    try{
+      await record('attack',await wait(w=>!w.paused && w.hero.attackMode==='兵器' &&
+        w.hero.state.startsWith('兵器攻击') && w.hero.gunBlade?.held>0,'blade attack',4500));
+    }finally{await act('release_all');}
+    await wait(ready,'blade recovery');
+    await key('key:52',5);
+    await record('back',await wait(w=>!w.paused && w.hero.state==='长枪站立' &&
+      w.hero.gunPose?.ready && w.hero.gunBlade?.shown===1,'blade on back'));
   }
   async function exercise(mode,index=0){
     const rifle=mode==='长枪',dual=mode==='双枪',code=rifle?'key:52':'key:51';
@@ -510,8 +546,11 @@ async function run(root,seedSlot,group,spec){
     entered=true;assert.equal(start.slot,slot);assert.equal(start.runtimeMode,'isolated_candidate');
     assert.equal(start.runtimeIdentity.processPath.toLowerCase(),identity.processPath.toLowerCase());
     for(const k of ['coreSha256','buildIdentity','payloadClosure']){assert.equal(start.runtimeIdentity[k]?.toUpperCase(),identity[k].toUpperCase());report[k]=identity[k];}
-    const v=await world();report.stage=v.scene.stageFlag;console.log('entered',report.stage,start.corePid);save();
+    const v=await world();report.gunData=v.hero.gunData;
+    assert(report.gunData?.ready && report.gunData.count===405 && report.gunData.count===Object.keys(atlas).length && report.gunData.generation===1,'gun table was not installed exactly once');
+    report.stage=v.scene.stageFlag;console.log('entered',report.stage,start.corePid);save();
     assert.equal(report.stage,'房间');await wait(w=>!w.paused&&w.frame>v.frame+65,'initial admission',24000);
+    if(spec?.blade)await exerciseBlade();
     if(spec?.cycles){
       // Bounded real navigation in one isolated process. Query private
       // bytes of the verified core, not all players or the launcher UI.
@@ -576,7 +615,10 @@ async function run(root,seedSlot,group,spec){
         if((await world()).hero.attackMode!==mode)await key(code,4);
         await wait(w=>!w.paused && w.hero.attackMode===mode,'switch to '+mode);
         await delay(450);
-        const view=await world();
+        // attackMode changes before the new held clips exist. Verify
+        // ownership only after the switch animation actually settled.
+        const view=await wait(w=>!w.paused && w.hero.attackMode===mode && w.hero.state===mode+'站立' &&
+          (mode==='空手' || w.hero.gunPose?.ready),'settle carried weapons '+mode);
         const mark='carry-'+(moves.length+1);
         moves.push({mode,state:view.hero.state,frame:view.frame,prefix:mark,mem:view.hero.gunMemory,
           art:view.hero.gunArt,placements:view.hero.gunPlacements||[]});

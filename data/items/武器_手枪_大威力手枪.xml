@@ -148,6 +148,20 @@
             <inputDigest>fnv1a32:9b085922</inputDigest>
             <auditRef>weapon:韦森686:data_ice</auditRef>
           </data_ice>
+          <data_relic>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>300</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:59511dde</inputDigest>
+            <auditRef>weapon:韦森686:data_relic</auditRef>
+          </data_relic>
         </profiles>
       </balance>
       <data_ice>
@@ -184,6 +198,14 @@
         <damagetype>破击</damagetype>
         <magictype>精英</magictype>
       </data_claw>
+      <data_relic>
+        <level>50</level>
+        <dressup>枪-手枪-Codex-韦森686圣骸</dressup>
+        <icon>Codex-韦森686圣骸</icon>
+        <power>5712</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_relic>
     </item>
   <item weapontype="大威力手枪">
       <name>N99</name>
