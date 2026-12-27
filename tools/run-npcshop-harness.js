@@ -94,14 +94,10 @@ function audit(){
   if(!panel.includes('NpcShopSecondaryPages.selectionPayload(')||!secondary.includes("scope:'same_name'")||!secondary.includes("policy:'plain_only'"))throw new Error('same-name protected bulk sale flow missing');
   const workbenchComponents=fs.readFileSync(WORKBENCH_COMPONENTS_SOURCE,'utf8');
   const workbenchComponentsCss=fs.readFileSync(path.join(WEB,'css','workbench','components.css'),'utf8');
-  if(!secondary.includes('new this._components.QuantityControl')
-      ||!secondary.includes('showPlusFive:true')||!secondary.includes('showMax:true')||!secondary.includes('showRange:true')
-      ||!workbenchComponents.includes("this.numberInput.type = 'number'")
+  if(!workbenchComponents.includes("this.numberInput.type = 'number'")
       ||!workbenchComponents.includes("this.rangeInput.type = 'range'"))throw new Error('shared numeric and slider quantity control missing');
-  if(!secondary.includes('sliderMax:authorityMaximum')
-      ||!secondary.includes('presetMax:effective')
-      ||!secondary.includes("maxLabel:'可用'")
-      ||!secondary.includes('this._lineRecords = {purchase:{}, sale:{}}')
+  if(!secondary.includes('data-live-qty-max') || !panel.includes('onPurchaseMaximum:usePurchaseMaximum')
+      ||!secondary.includes("this._qtySlider.addEventListener('keydown'")
       ||!workbenchComponents.includes('Math.log(quantity - this._min + 1)')
       ||!workbenchComponents.includes('linearSliderThreshold || 200')
       ||!workbenchComponents.includes("this.rangeInput.setAttribute('aria-valuetext'")
@@ -213,6 +209,193 @@ async function probeReducedSecondaryPages(page, origin, contractQuantity) {
       pass:isReducedTerminal(active,true)&&isReducedTerminal(inactive,false)});
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
+  return results;
+}
+// #594: exercise the mounted control, not the retired settlement template.
+async function probeLiveMaximum(page,origin,contractQuantity){
+  const viewport=page.viewportSize(),results=[];
+  const check=(name,ok,detail)=>results.push({name,ok:!!ok,detail:ok?'':JSON.stringify(detail)});
+  const product=i=>page.locator('.npcshop-catalog-card[data-catalog-index="'+i+'"]');
+  const bag=i=>page.locator('.npcshop-bag-view .inventory-slot-card[data-physical-slot="'+i+'"]');
+  const max=page.locator('[data-live-qty-max]'),input=page.locator('[data-live-qty-input]');
+  const slider=page.locator('[data-live-qty-slider]'),commit=page.locator('[data-live-commit]');
+  const plus=page.locator('[data-live-qty-plus]'),minus=page.locator('[data-live-qty-minus]');
+  const modal=page.locator('[data-modal-kind="npcshop-purchase-confirm"]');
+  const events=()=>page.evaluate(()=>__sent.filter(m=>m.type==='panel'&&m.domain==='npcshop'&&/^trade/.test(m.cmd)));
+  const edit=async n=>{await input.fill(String(n));await input.press('Enter')};
+  const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-live-qty-input]').disabled);
+  async function open(amount,rate=1000,longProduct=false){
+    await page.evaluate(([money,rate,longProduct])=>{
+      Panels.close();balance=money;buyRatePermille=rate;
+      window.__sent.length=window.__toasts.length=0;
+      window.__lastTrade=null;
+      Object.assign(catalog[1],{itemName:'普通hp药剂',displayName:'普通hp药剂',basePrice:100,maxQuantity:999999});
+      Object.assign(catalog[6],{itemName:'普通mp药剂',displayName:longProduct?'射手专用大容量通用补给弹药箱（测试长名称）':'普通mp药剂',
+        basePrice:longProduct?12345:50,maxQuantity:999999});
+      Panels.open('npcshop',{shopId:'前治安官'});
+    },[amount,rate,longProduct]);
+    await page.waitForFunction(()=>NpcShop.debugState().inventory.ready&&document.querySelector('.npcshop-catalog-card'));
+  }
+  async function inspectFooter(){
+    return page.evaluate(()=>{
+      const bar=document.querySelector('.npcshop-live-trade-bar');
+      const parts=[...bar.children].filter(el=>el.offsetWidth);
+      const fit=parts.every((el,i)=>el.scrollWidth<=el.clientWidth+1&&
+        (!i||parts[i-1].getBoundingClientRect().right<=el.getBoundingClientRect().left+1));
+      const hit=bar.querySelector('[data-live-qty-max]'),r=hit.getBoundingClientRect();
+      return {fits:fit&&bar.scrollWidth<=bar.clientWidth+1&&hit.scrollWidth<=hit.clientWidth+1
+          &&bar.querySelector('[data-live-focus-name]').clientWidth>=48
+          &&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===hit,
+        parts:parts.map(el=>[el.clientWidth,el.scrollWidth]),text:bar.innerText};
+    });
+  }
+  await page.setViewportSize({width:1024,height:576});
+  try{
+    await page.goto(origin+'/modules/npcshop/dev/harness.html?visual=keeper');
+    await page.waitForFunction(()=>window.__visualReady);
+    await open(193,970);
+    await product(1).click();await product(6).click();await edit(2);
+    let layout=await inspectFooter();
+    check('compact budget is marginal and floor-rounded; over-budget draft permits maximum without automatic requests',
+      layout.fits&&await max.isEnabled()&&await max.innerText()==='可用 ≈1'&&await commit.isDisabled()
+      &&(await events()).length===0&&await slider.getAttribute('aria-valuemax')==='999999',layout);
+    await page.evaluate(()=>{window.__holdNextQuote=true});
+    await max.click();
+    check('quantity-only preview visibly locks editing, clear, protection and checkout',
+      await max.isDisabled()&&await input.isDisabled()&&await slider.isDisabled()&&await plus.isDisabled()
+      &&await page.locator('[data-live-clear]').isDisabled()&&await commit.isDisabled()
+      &&await page.locator('[data-purchase-protection]').isDisabled());
+    await page.evaluate(()=>window.__releaseQuote());
+    await ready();
+    let sent=await events();
+    check('non-committable quotation restores only MP quantity, unlocks checkout and never buys',
+      sent.length===1&&sent[0].cmd==='tradePreview'&&sent[0].payload.purchases[1].quantity===2
+      &&await input.inputValue()==='1'&&await max.innerText()==='可用 1'&&await commit.isEnabled()
+      &&await product(1).locator('.npcshop-intent-qty').innerText()==='×1'&&await modal.count()===0
+      &&await page.evaluate(()=>!__lastTrade.canCommit&&balance===193),sent);
+    await product(1).click();await plus.click();await product(6).click();
+    await max.press('Enter');await ready();
+    check('zero feasible quantity reports the constraint without removing or zeroing the selected item',
+      await max.innerText()==='可用 0'&&await max.isDisabled()&&await input.inputValue()==='1'
+      &&await page.evaluate(()=>__toasts.some(t=>t.includes('可用 0')&&t.includes('金币不足'))&&NpcShop.debugState().purchaseCount===2));
+    await open(194,970);
+    await page.locator('.item-grid-mode-toggle [data-layout-mode="full"]').click();
+    await product(1).click();await product(6).click();
+    await page.evaluate(()=>{const original=window.tradePreview;window.tradePreview=function(payload){
+      window.tradePreview=original;const q=original(payload);q.purchaseLines.reverse();return q;
+    }});
+    await max.press('Space');await ready();
+    layout=await inspectFooter();
+    check('full layout uses catalog identity despite reversed rows and the one-coin boundary',
+      layout.fits&&await input.inputValue()==='2'&&await max.innerText()==='可用 2'
+      &&(await events()).length===1&&await slider.getAttribute('aria-valuenow')==='2'
+      &&await slider.evaluate(el=>el===document.activeElement),layout);
+    await commit.click();
+    check('filling a maximum gives no checkout authority and keeps purchase protection',
+      await modal.isVisible()&&(await events()).length===1&&await modal.innerText().then(t=>t.includes('普通mp药剂」×2')));
+    await modal.locator('[data-action="confirm"]').click();
+    await page.waitForFunction(()=>!NpcShop.debugState().busy&&!NpcShop.debugState().purchaseCount);
+    sent=await events();
+    check('explicit checkout re-previews the filled cart and commits only the replacement token',
+      sent.map(m=>m.cmd).join(',')==='tradePreview,tradePreview,tradeCommit'
+      &&sent[1].payload.purchases[1].quantity===2&&await page.evaluate(()=>balance===0
+        &&__sent.find(m=>m.cmd==='tradeCommit').payload.expectedTradeToken===__lastTrade.tradeToken
+        &&__tradeSeq>=2),sent);
+    await open(50*contractQuantity);
+    await product(6).click();await slider.press('End');await slider.press('ArrowLeft');
+    check('log slider End and ArrowLeft adjust by a real unit above budget',
+      await input.inputValue()==='999998'&&await commit.isDisabled()&&await max.isEnabled());
+    await max.click();await ready();
+    const filled=await input.inputValue();
+    await slider.press('ArrowLeft');await slider.press('Shift+ArrowRight');
+    const over=await input.inputValue();
+    await max.click();await ready();
+    check('large contract quantity recovers twice after -1 and +5 without a write',
+      +filled===contractQuantity&&+over===contractQuantity+4&&+await input.inputValue()===contractQuantity
+      &&await slider.evaluate(el=>el.classList.contains('has-preset'))&&(await events()).length===2
+      &&(await events()).every(m=>m.cmd==='tradePreview'));
+    await slider.press('Home');await slider.press('PageUp');await plus.click({modifiers:['Shift']});
+    check('keyboard magnitude and shift step preserve local-only editing',
+      await input.inputValue()==='7'&&(await events()).length===2);
+    await open(50000000000,1000,true);
+    await bag(0).click();await page.locator('[data-live-sale-scope]').click();
+    await bag(3).click();await product(6).click();await edit(999999);
+    layout=await inspectFooter();
+    check('six-digit maximum with a long product and mixed sale stays inside the minimum footer',
+      layout.fits&&await input.inputValue()==='999999',layout);
+    await open(10000);
+    await product(0).click();await edit(3);await max.click();await ready();
+    check('capacity beats local affordability, including a blocked cart',
+      await input.inputValue()==='2'&&await max.innerText()==='可用 2'&&(await max.getAttribute('title')).includes('背包空间不足')
+      &&await page.evaluate(()=>__lastTrade.purchaseLines[0].maxAffordable===10&&!__lastTrade.canCommit));
+    await page.locator('.npcshop-organize-btn').click();
+    await page.locator('[data-space-back]').click();
+    await page.waitForFunction(()=>!NpcShop.debugState().organizingSpace);
+    check('organizer round trip drops cached capacity without losing the purchase draft',
+      await input.inputValue()==='2'&&await max.isEnabled()&&await max.innerText()==='可用 ≈10'&&(await events()).length===1);
+    await open(100);
+    await page.locator('[data-purchase-protection]').click();
+    await bag(3).click();await minus.click();await max.click();
+    check('all restores the original stack locally without a sale or quote',
+      await input.inputValue()==='5'&&await max.innerText()==='全部 5'&&(await events()).length===0);
+    await product(6).click();
+    check('unknown sale price suppresses the estimate but keeps maximum usable',await max.innerText()==='可用');
+    await commit.click();
+    await page.waitForFunction(()=>document.querySelector('[data-live-commit]').textContent==='确认交易');
+    const original=await page.evaluate(()=>__lastTrade.tradeToken);
+    await max.click();await ready();
+    check('unchanged cart reuses the authoritative bound, then discards the old confirmation after filling',
+      await input.inputValue()==='7'&&(await events()).length===1&&await commit.innerText()==='完成交易');
+    await commit.click();
+    await page.waitForFunction(()=>document.querySelector('[data-live-commit]').textContent==='确认交易');
+    const replacement=await page.evaluate(()=>__lastTrade.tradeToken);
+    await commit.click();
+    await page.waitForFunction(()=>!NpcShop.debugState().busy&&!NpcShop.debugState().purchaseCount);
+    sent=await events();
+    check('protected sale re-confirms after a maximum, consuming only the newly priced token',
+      original!==replacement&&sent.map(m=>m.cmd).join(',')==='tradePreview,tradePreview,tradeCommit'
+      &&sent[2].payload.expectedTradeToken===replacement,sent);
+    await open(100);
+    await page.locator('.item-grid-mode-toggle [data-layout-mode="compact"]').click();
+    await bag(0).click();await page.locator('[data-live-sale-scope]').click();await product(6).click();
+    const unknown=await max.innerText();
+    await max.click();await ready();layout=await inspectFooter();
+    sent=await events();
+    check('bulk sale contributes actual proceeds without changing its scope, even with purchase protection off',
+      unknown==='可用'&&await input.inputValue()==='12'&&sent.length===1&&sent[0].payload.sales[0].scope==='same_name'
+      &&await page.locator('[data-purchase-protection]').getAttribute('aria-pressed')==='false'&&layout.fits,layout);
+    await bag(0).click();await page.locator('[data-live-sale-scope]').click();await product(6).click();
+    check('changing sale scope invalidates the earlier bound',await max.isEnabled()&&await max.innerText()==='可用');
+    await max.click();await ready();
+    check('replacing bulk with the original slot shrinks the maximum without a commit',
+      await input.inputValue()==='7'&&(await events()).length===2&&(await events()).every(m=>m.cmd==='tradePreview'));
+    await open(500);
+    await product(6).click();await edit(4);
+    await page.evaluate(()=>{window.__dropNextTradePreview=true});
+    await max.click();await ready();
+    check('read timeout leaves the same editable draft with no reconciliation or replay',
+      await input.inputValue()==='4'&&await max.isEnabled()&&(await events()).length===1
+      &&await page.evaluate(()=>!NpcShop.debugState().needsReconcile&&__toasts.some(s=>s.includes('超时'))
+        &&__sent.some(m=>m.type==='debug'&&m.event==='client_timeout'&&m.cmd==='tradePreview')),await events());
+    await page.evaluate(()=>{const original=window.tradePreview;window.tradePreview=function(payload){
+      window.tradePreview=original;const q=original(payload);q.purchaseLines[0].maxPurchasable=999999;return q;
+    }});
+    await max.click();await ready();
+    check('malformed bound cannot overwrite a quantity or poison the next read',
+      await input.inputValue()==='4'&&await max.isEnabled()&&await page.evaluate(()=>__toasts.some(s=>s.includes('响应无效'))));
+    await max.click();await ready();
+    check('manual retry recovers and never posts a trade',
+      await input.inputValue()==='10'&&(await events()).map(m=>m.cmd).join(',')==='tradePreview,tradePreview,tradePreview');
+    await plus.click();
+    await page.evaluate(()=>{window.__holdNextQuote=true});
+    await max.click();
+    await page.evaluate(()=>{Panels.close();Panels.open('npcshop',{shopId:'前治安官'})});
+    await page.waitForFunction(()=>NpcShop.debugState().inventory.ready&&document.querySelector('.npcshop-catalog-card'));
+    await product(6).click();await edit(3);
+    await page.evaluate(()=>window.__releaseQuote());
+    check('late bound after close and reopen cannot fill the same product in a new session',
+      await input.inputValue()==='3'&&await max.isEnabled()&&(await events()).every(m=>m.cmd==='tradePreview'));
+  }finally{await page.setViewportSize(viewport);}
   return results;
 }
 // Exercise the actual compact footer before any density preference has been set.
@@ -376,7 +559,8 @@ async function run(){
       debug:result.debug,sent:result.sent,toasts:result.toasts}));
     if(!MATERIAL_NAVIGATION_ONLY&&result.result){
       const gestures=(await probeSaleScope(page,origin,contractQuantity)).concat(
-        await probeTradeGestures(page,origin,contractQuantity));
+        await probeTradeGestures(page,origin,contractQuantity),
+        await probeLiveMaximum(page,origin,contractQuantity));
       result.result.checks.push(...gestures);
       result.result.total+=gestures.length;
       result.result.passed+=gestures.filter(c=>c.ok).length;

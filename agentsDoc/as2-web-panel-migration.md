@@ -133,15 +133,15 @@ NPC 场景菜单迁入 NativeHud，两个开发占位保留兼容接口，AS2 �
 
 **技能教师首次直学目标等级**：`SkillPanelService` 与 `SkillLoadoutService` 允许未学技能（`Lv.0`）按 `UnlockSP + (N-1)*UpgradeSP` 单事务预览并直学到 `Lv.1..MaxLevel`。
 
-- NPC 单件快捷交易有独立草稿。单件预览、改量、撤回和提交都只针对这笔交易。返回普通购物车后，单槽出售按物品和槽租约核对，同名全售按同名普通物品重新绑定，材料按当前持有量核对。
-- NPC 普通清单最多选 40 种购买、50 组出售。达到上限后可删减草稿或退出。首次核算失败时，明细保留每一行供删减，金额和容量显示待核算。重新取得与当前草稿匹配的报价后才可确认。同名全售使用普通装备槽作起点，同时保留玩家明确选择的强化、进阶和带插件装备。
+- NPC 单件快捷交易只核算所点商品或格子，报价有变化时单独确认。取消不会改写主清单。刷新时，单格出售按物品和槽租约核对，同名全售按同名普通物品重新绑定，材料按当前持有量核对。
+- NPC 主清单最多选 40 种购买、50 组出售。达到上限后仍可调量、删减或退出。同名全售使用普通装备槽作起点，同时保留玩家明确选择的强化、进阶和带插件装备。
 - 大额NPC预览可在当次请求协商私有行数组。Host校验真实报价的身份、行数、类型、金额与持有上限后，再将原有具名明细交给Web。旧Flash继续返回原格式，旧Host发出的请求仍收到具名明细。小单、写请求及失败回包沿用原协议。
 - 六一书中商店的「技能点」和「K点」直接计入角色。NPC 报价以 `scalar` 表示这类到账位置，单行可加数量由同单其他行与原有持有量共同决定。该类商品不占用背包格。已配置的商品仍按商店实际金币报价结算。交易失败时须复原技能点数及其原有字段状态。金币自购和会触发升级的经验值在 NPC 扣款前拒绝。任务等系统继续使用既有经验发放流程。
 
 - `ItemUtil.previewAcquire` 接受调用方提供的预计消耗。背包与药槽逐格核对原实例及数量，材料、情报和标量按有符号变化投影。过期引用返回 `stale_state`。这次预览的临时视图保留真实药剂目录和耗尽槽的亲和规则。正常成交仍由实时获取流程复核。
 - 资产快照在捕获时深拷贝容器的可变内容，同时记录实例归属。恢复时核对原持有者或本次事务已确认的候选对象，并读回字段。K 商店的确定性未保存错误码为 `cart_not_saved`，超过单笔种类数的提示带实际草稿行数。
 - NPC 与 K 点预览共用 `ItemUtil` 的获取规则。NPC 以卖出后的槽位、材料和返还配件计算容量。合成以实际扣料后的只读状态预测产物去向。合成、六个独立工坊与平板的远程代购先核可购子集的资金和交付条件，失败报价清除该域旧 token，提交时再核实时状态。
-- NPC 调量先锁定本次草稿版本并投递预览。等待期间保留当前行与键盘焦点；响应只更新变化的金额、数量和可操作状态。较宽的成功报价在一次序列化内复用已转义的字段名，Web 与 Host 收到的业务字段保持原有格式。
+- NPC 底栏的常规调量只改本地草稿。“可用”按需核算整单，见下文 NPC 商店交易约定。较宽的成功报价在一次序列化内复用已转义的字段名，Web 与 Host 收到的业务字段保持原有格式。
 - K 点混合清单的容量原因来自 AS2 整单规划。背包已满时，仍有持有额度的情报不会把提示改为“情报已满”；同名情报多行合计确实超过持有额度时显示对应容量提示。资金不足仍优先显示。
 
 - 战宠快照为每个可升级槽位提供 `levelUpToken` 和逐级费用。Web 确认时随 `level_up` 发送 `levelQuote` 的 token、起止等级及总石耗。Flash 核对宠物记录、费用和目标后扣石；Host 和 Web 核对成功回执中的同一 token 和金额。
@@ -552,7 +552,7 @@ clamp。预览逐行返回 `maxAffordable/maxByCapacity/maxPurchasable`，整单
 只保留既有存档的 `shopClaim` 兼容；legacy `shopCheckout` 也复用同一 `finalizeCheckout` 直接交付、不再产生新的待领取债务，并和新入口一样允许精确余额结账。新 Web 只展示并领取既有历史记录。
 
 KShop 目录的普通单击或 `+` 直接把商品加购 1 件；拖到“拖拽加购”区域仍作为可选的精细交互保留，不能再把拖拽作为唯一主路径。购物车主页面只显示 `×N`、小计和整行移除，不提供 `− / +`；旧目录数量弹层与购物车数量编辑均已退役。唯一精确数量入口是“核对并结账”的二级页，它必须使用共享
-`SecondaryPage` 的 dialog/inert/focus/Esc/opener 闭环，并与 NPC 商店复用 `workbench-components.js` 的 `QuantityControl`。数量控件以目录/preview 的合法上限 `A` 提供数字输入、完整 range
+`SecondaryPage` 的 dialog/inert/focus/Esc/opener 闭环，并使用 `workbench-components.js` 的 `QuantityControl`。数量控件以目录/preview 的合法上限 `A` 提供数字输入、完整 range
 和真实数量键盘步进，以 `maxPurchasable=E` 提供“可用”预设与轨道标记；`A>200` 只改变为对数位置映射，不改变真实数量或 ARIA 上限。空值、小数、负数和越界草稿本地报错且零 preview，第一次 Esc 只撤销草稿。preview 重算必须按商品 key
 复用行/控件并恢复滚动与字段焦点；关闭和销毁再统一释放 listener。控件只产生本地数量意图，权威价格、容量、动态上限和可提交性仍由下一次 preview 裁决。商城顶栏统一使用共享 `HelpAction`，说明上述单击/拖拽/结算分工，开闭帮助不得产生业务消息。
 
@@ -570,25 +570,19 @@ Web stale/采用和 client timeout/send failure；当前只证明并封闭非法
 |---------|-----------|-------------|-------------------|---------------|------------|--------|
 | `snapshot` | `npcShopSnapshot` | `NPC商店WebView.executeSnapshot` | `npcshop_response` | `panel_resp domain=npcshop cmd=snapshot` | `NpcShopRequestMux` callback | 读 |
 | `tooltip` | `npcShopTooltip` | `executeTooltip` | `npcshop_response` | `panel_resp domain=npcshop cmd=tooltip` | tooltip callback | 读 |
-| `tradePreview` | `npcShopTradePreview` | `executeTradePreview` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradePreview` | 主界面直结 callback | 读；铸造单次 trade token |
+| `tradePreview` | `npcShopTradePreview` | `executeTradePreview` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradePreview` | 主界面“可用”或直结回调 | 读，替换交易计划。只有结算流程可使用单次令牌 |
 | `tradeCommit` | `npcShopTradeCommit` | `executeTradeCommit` | `npcshop_response` | `panel_resp domain=npcshop cmd=tradeCommit` | 主界面直结 callback | 背包/材料 + 实际买入容器 + 金钱原子写 |
 
 NPC 目录对象的 `purchaseLimit` 仅在策划显式配置时生效，合法域为 `1..999999`；未配置的装备以当前背包技术容量为上限，普通堆叠物品使用 `999999` 技术护栏，情报再取实时剩余容量。snapshot、trade preview、commit 与 legacy buy
 必须复用同一上限解析；Web 对 `maxQuantity=0` 必须呈现“已达持有上限”并禁止创建购买意图。金额、收集栏容量任一不足均须在写前失败，禁止先扣全额再让 collection clamp 丢弃超额部分。
 
-Host 的 `1..999999` 只是 NPC 购买数量的 transport 护栏，不是业务配额；AS2 返回的 `purchaseLimit/maxAffordable/maxByCapacity/maxPurchasable` 才是动态有效上限。其中 `purchaseLimit` 是合法
-preview 输入的硬上限，`maxPurchasable` 是当前余额、容量与整单条件下可直接提交的快捷上限：`+ / +5` 可以在 `purchaseLimit` 内构造暂时不可提交的计划，以便追加待售项或进入“整理空间”，但 preview 必须返回
-`canCommit=false + blockingError` 并保持加减、返回和“可用”可操作；“可用”以 `reason=maximum` 精确回到当前 `maxPurchasable`，不能把越界 preview 错当写成功或界面冻结。re-preview 在途时数量行必须与 handler
-gate 一致地可见禁用，回包后再重绘开放；禁止保留看似可点、实际被 `_previewBusy` 静默吞掉的按钮。Host 不得复制固定 100/999 上限，但必须对成功 `tradePreview` 严格校验 token、总额、容量、
-`projectedBalance/missingSlots/canCommit/blockingError` 自洽、slot/same_name 计数、行类型/小计，以及买入/卖出行与归一化请求的物品身份、数量、scope 一致性；畸形读回包不得污染写门。Web 用 preview epoch
-屏蔽关闭/重开前的迟到回包，每次成功 preview 把精确请求与 settlement 绑成 checkpoint：普通读 timeout、断线或畸形回包恢复最近 checkpoint 并保持加减/返回可操作；
-`stale_state/shop_not_found/item_not_found/locked/invalid_price/invalid_quantity/insufficient_quantity/nothing_to_sell/sell_forbidden` 必须获取 fresh authority
+NPC 主界面由 `LiveTradeBar` 调量，旧结算页已退役。Host 的 `1..999999` 约束传输范围。目录给出的 `maxQuantity` 对应合法预览上限 `purchaseLimit`。步进、输入和滑块可在该范围内保留超预算计划。普通编辑、卡片聚焦和首次单击候选均不发核价请求。已知净支出超过金币时仅禁用“完成交易”，玩家仍可调量、追加待售或点“可用”。
 
-snapshot；只有 Host 明示 `requiresReconcile` 的写 timeout/send failure、`reconcile_required` 或畸形 commit 才进对账，绝不自动重放 token；`tradeCommit` 在途必须同时锁住返回、加减、可用、批售、移除与重复提交。
-
-NPC 购买/出售结算同样使用共享 `QuantityControl`。购买的合法上限 `A=purchaseLimit` 供普通数字输入、range、`+ / +5` 和键盘使用；当前可直接提交上限 `E=maxPurchasable` 只供“可用”预设与轨道标记，`reason=maximum`
-必须精确使用 `E`，两类上限不能在 UI 组件里合并。出售的 `A/E` 都来自权威 `maxQuantity`。数字草稿在 change/Enter 前允许保留；空值、小数、负数和越界值显示错误且不发 preview，第一次 Esc 恢复已提交值，不能在玩家按退格时立即跳回最小值或把 Esc
-冒泡成关闭结算。
+- “≈”只按当前资金、已知待售收入和其他行的整行折后金额估算，未计容量。未知售价或同名全售未核定时隐藏估算。当前可购数量 `maxPurchasable` 取单笔限额、资金上限 `maxAffordable` 和容量上限 `maxByCapacity` 的最小值，由游戏在其他行不变的条件下给出。
+- 点击“可用”可复用同一面板、核价代次和草稿版本的有效数量，缺失时按整单发一次 `tradePreview`。合法的 `success=true, canCommit=false` 也可用于修正超额草稿。按 `catalogIndex` 定位当前行，正数按 `reason=maximum` 填入，零保留草稿并提示原因。填入后只保留本行上限，其他行随预算变化失效。“全部”只恢复当前单格待售数量。
+- 每次新核价都先废弃待确认报价。数量查询只保存上限和原因，禁止提交、确认或保留本次令牌。改量使旧确认失效，结算继续走买卖保护、报价漂移复核与单次提交。核价期间可见锁定，恢复时核对实例、代次和版本，丢弃迟到响应。整理背包、接受新快照或重开面板后重新核定。
+- Host 继续校验 token、金额、容量、`projectedBalance/missingSlots/canCommit/blockingError`、slot/same_name 计数、行类型、小计、物品身份、数量与 scope。读超时或畸形回包不得触发写入或重放。
+- 遇到 `stale_state/shop_not_found/item_not_found/locked/invalid_price/invalid_quantity/insufficient_quantity/nothing_to_sell/sell_forbidden` 刷新权威快照。提交在途禁止关闭、调量与重复提交，写结果不明时按 `requiresReconcile` / `reconcile_required` 对账。
 
 情报奖励按每个情报物品自身配置的 `maxvalue` 结算，不存在全局“四个”上限。`ItemUtil.planRewardAcquire/acquireReward` 在同一奖励批次内为重复情报共享剩余容量：可接受部分正常入账，超出部分按该物品非负整数 `price` 精确折算进金币；`price=0`
 的剧情情报只截断并明确提示，不制造无价值拾取物。敌人掉落在生成时先分流一次，实际拾取时再复核并发占用；折算金币标记为 exact currency，不再经过随机转 K 点、等级或模式倍率。任务、成就与 `GrantItemEffect` 都必须走奖励入口。商城与合成仍使用严格容量预检，超上限交易/配方整体拒绝，

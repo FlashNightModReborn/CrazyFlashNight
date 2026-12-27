@@ -680,7 +680,7 @@
             + '<button type="button" data-help-close data-audio-cue="back" aria-label="关闭 NPC 商店">×</button></header>'
             + '<div class="npcshop-help-grid">'
             + helpCard('01','选购与聚焦','左栏单击商品加入待购，右栏单击背包或材料加入待售；再次单击已选卡片可聚焦该物品以便调数。对应保护关闭时，双击或右键可直接单件快捷交易。','按 / 可快速搜索商品名称（Esc 清空）；只有点击图标右上角的“×”才会取消选中，未完成交易前不会扣钱。','单击选中 / 聚焦','点 × 取消')
-            + helpCard('02','调数与交易保护','选中物品后，左下角显示当前聚焦物品的名称、数量与可拖动滑块；可直接拖动滑块、点 − / + 或输入数字改数（Enter 确认、Esc 还原）。','购买保护开启时会先确认物品；出售保护关闭时可一步售出。报价变化仍需确认，可在底栏分别开关保护。','滑块 / 输入调数','完成交易')
+            + helpCard('02','调数与交易保护','「可用」按整单核价，仅填入当前商品最多可买件数。≈ 是预算估算，实际还要看容量。「全部」填满本格待售数量。','拖滑块、点 − / + 或输入数量（Enter 确认、Esc 还原）。按住 Shift 点 − / + 或按滑块方向键可调 5 件。底栏可分别开关买卖保护，报价变化需再确认。','可用只调数量','完成交易')
             + helpCard('03','同名全售','选中背包普通装备，点底栏“同名全售”。点“只售此格”可切回原格。完整布局也可悬停点选。','全售跳过强化、进阶和带插件的装备。核价前显示组数，点“×”可取消该组。','同名匹配','保护特殊装备')
             + helpCard('04','整理背包','随时可从顶栏“整理背包”在背包与战备箱之间快速转移物品。','返回后请核对清单，点击“完成交易”重新核价。商品不会直接购买到战备箱。','整理背包','返回重算')
             + '</div><footer class="npcshop-help-rules"><b>记住三件事</b><span>选择 ≠ 交易</span><span>最大数量会动态变化</span><span>移动后的待售项可能被安全移除</span>'
@@ -1134,6 +1134,35 @@
         return Math.round((Math.log(qty) / Math.log(sliderMax)) * LIVE_SLIDER_LOG_STEPS);
     }
 
+    // Budget hint only. A price, even for one unit, cannot certify delivery or a sale.
+    function budgetHint(item, rate, budget, limit) {
+        if (!Number.isSafeInteger(budget) || !Number.isSafeInteger(item.basePrice)
+                || item.basePrice < 0 || !Number.isSafeInteger(rate) || rate < 0) return null;
+        if (budget < 0) return 0;
+        var low = 0, high = limit;
+        while (low < high) {
+            var mid = Math.ceil((low + high) / 2);
+            var cost = computePurchaseLineTotal(item, mid, rate);
+            if (!Number.isSafeInteger(cost)) return null;
+            if (cost <= budget) low = mid;
+            else high = mid - 1;
+        }
+        return low;
+    }
+
+    // Native arrow steps on a logarithmic track are positions, not item counts.
+    function pageQuantity(st, up) {
+        var next = up ? st.cap : 1;
+        function include(n) {
+            if (up ? n > st.quantity && n < next : n < st.quantity && n > next) next = n;
+        }
+        if (st.preset > 0) include(st.preset);
+        for (var n = 1; n <= st.cap; n *= 10) {
+            include(n); include(n * 2); include(n * 5);
+        }
+        return next;
+    }
+
     function LiveTradeBar(options) {
         options = options || {};
         this._document = options.document || document;
@@ -1142,6 +1171,7 @@
             onDirectTrade:requirePort(options, 'onDirectTrade'),
             onToggleProtection:requirePort(options, 'onToggleProtection'),
             onToggleSaleScope:requirePort(options, 'onToggleSaleScope'),
+            onPurchaseMaximum:requirePort(options, 'onPurchaseMaximum'),
             onSetQuantity:requirePort(options, 'onSetQuantity')
         };
         this._focusState = null;
@@ -1159,7 +1189,7 @@
             + '<input type="text" inputmode="numeric" size="5" class="npcshop-live-quantity-input" data-live-qty-input data-browser-native="1" aria-label="数量">'
             + '<button type="button" class="npcshop-live-quantity-step workbench-mode-btn" data-live-qty-plus aria-label="增加数量">+</button>'
             + '<input type="range" class="npcshop-live-qty-slider" data-live-qty-slider min="1" max="1" step="1" value="1" aria-label="拖动调整数量">'
-            + '<span class="npcshop-live-qty-cap" data-live-qty-cap></span>'
+            + '<button type="button" class="npcshop-live-qty-cap workbench-mode-btn" data-live-qty-max></button>'
             + '</div>'
             + '<span class="npcshop-live-qty-fixed" data-live-qty-fixed hidden></span>'
             + '<button type="button" class="workbench-mode-btn npcshop-sale-scope-btn" data-live-sale-scope hidden></button>'
@@ -1181,7 +1211,7 @@
         this._qtyInput = this.root.querySelector('[data-live-qty-input]');
         this._qtyPlus = this.root.querySelector('[data-live-qty-plus]');
         this._qtySlider = this.root.querySelector('[data-live-qty-slider]');
-        this._qtyCap = this.root.querySelector('[data-live-qty-cap]');
+        this._qtyMax = this.root.querySelector('[data-live-qty-max]');
         this._qtyFixed = this.root.querySelector('[data-live-qty-fixed]');
         this._saleScope = this.root.querySelector('[data-live-sale-scope]');
         this._summary = this.root.querySelector('[data-live-trade-summary]');
@@ -1196,13 +1226,34 @@
             if (!st || st.disabled || !st.editable) return;
             self._ports.onSetQuantity(st.kind, st.key, val);
         }
-        this._onMinus = function() {
+        this._onMinus = function(event) {
             var st = self._focusState;
-            if (st) applyValue(st.quantity - 1);
+            if (st) applyValue(st.quantity - (event.shiftKey ? 5 : 1));
         };
-        this._onPlus = function() {
+        this._onPlus = function(event) {
             var st = self._focusState;
-            if (st) applyValue(st.quantity + 1);
+            if (st) applyValue(st.quantity + (event.shiftKey ? 5 : 1));
+        };
+        this._onMax = function(event) {
+            var st = self._focusState;
+            if (!st || st.disabled || !st.editable || self._qtyMax.disabled || event.detail > 1) return;
+            if (event.detail === 0) self._returnToSlider = st;
+            if (st.kind === 'purchase') self._ports.onPurchaseMaximum(st.key);
+            else applyValue(st.cap);
+        };
+        this._onSliderKeydown = function(event) {
+            var st = self._focusState;
+            if (!st || st.disabled || !st.editable || event.isComposing) return;
+            var next = st.quantity, step = event.shiftKey ? 5 : 1;
+            switch (event.key) {
+                case 'ArrowUp': case 'ArrowRight': next += step; break;
+                case 'ArrowDown': case 'ArrowLeft': next -= step; break;
+                case 'Home': next = 1; break;
+                case 'End': next = st.cap; break;
+                case 'PageUp': case 'PageDown': next = pageQuantity(st, event.key === 'PageUp'); break;
+                default: return;
+            }
+            event.preventDefault(); event.stopPropagation(); applyValue(next);
         };
         this._onSliderInput = function() {
             var st = self._focusState;
@@ -1235,6 +1286,8 @@
         };
         this._qtyMinus.addEventListener('click', this._onMinus);
         this._qtyPlus.addEventListener('click', this._onPlus);
+        this._qtyMax.addEventListener('click', this._onMax);
+        this._qtySlider.addEventListener('keydown', this._onSliderKeydown);
         this._qtySlider.addEventListener('input', this._onSliderInput);
         this._qtyInput.addEventListener('compositionstart', this._onCompStart);
         this._qtyInput.addEventListener('compositionend', this._onCompEnd);
@@ -1254,9 +1307,11 @@
         if (options.host) options.host.appendChild(this.root);
     }
 
-    LiveTradeBar.prototype._renderFocus = function(focused, purchases, sales, balance, rate, disabled) {
+    LiveTradeBar.prototype._renderFocus = function(state, purchases, sales, budget, disabled) {
+        var focused = state.focused;
         this._saleScope.hidden = true;
         if (!focused) {
+            this._returnToSlider = null;
             this._focusState = null;
             this._qtyInput.value = '';
             this._hint.hidden = false;
@@ -1278,8 +1333,7 @@
         var quantity = Math.max(1, Math.floor(Number(line.quantity) || 1));
         var cap = runtime.tradeQuantityLimit(kind, line, 'live');
         var editable = runtime.canEditLiveQuantity(kind, line);
-        var sliderMax = editable
-            ? computeLiveSliderMax(kind, key, line, purchases, sales, balance, rate) : 1;
+        var sliderMax = editable ? computeLiveSliderMax(kind, key, line) : 1;
 
         this._focusState = {kind:kind, key:key, quantity:quantity, cap:cap, sliderMax:sliderMax, editable:editable, disabled:disabled};
         this._hint.hidden = true;
@@ -1316,9 +1370,32 @@
         var pct = sMax > sMin ? Math.max(0, Math.min(100, ((sliderVal - sMin) / (sMax - sMin)) * 100)) : 100;
         this._qtySlider.style.setProperty('--npcshop-slider-progress', pct.toFixed(1) + '%');
         this._qtySlider.setAttribute('aria-label', name + (buying ? '购买数量滑块' : '出售数量滑块'));
+        this._qtySlider.setAttribute('aria-valuemin', '1');
+        this._qtySlider.setAttribute('aria-valuemax', String(cap));
+        this._qtySlider.setAttribute('aria-valuenow', String(quantity));
         this._qtySlider.setAttribute('aria-valuetext', quantity + ' / ' + cap);
-        this._qtySlider.title = '拖动范围 1–' + sliderMax;
-        this._qtyCap.textContent = '/ ' + cap;
+        this._qtySlider.title = '单笔上限 ' + cap + ' · 方向键调整 1 件，按住 Shift 调整 5 件';
+        this._qtyMinus.title = '减少 1 件，按住 Shift 减少 5 件';
+        this._qtyPlus.title = '增加 1 件，按住 Shift 增加 5 件';
+        var bound = buying && state.purchaseBounds && state.purchaseBounds[key];
+        var estimate = buying && !bound && budget != null
+            ? budgetHint(item, state.buyRatePermille, budget, cap) : null;
+        var preset = buying ? (bound ? bound.quantity : null) : cap;
+        this._focusState.preset = preset;
+        var label = !buying ? '全部 ' + cap : state.previewBusy ? '核价中…'
+            : bound ? '可用 ' + preset : estimate == null ? '可用' : '可用 ≈' + estimate;
+        var detail = !buying ? '填入本格全部可售数量。'
+            : bound ? '其他条目不变，当前最多可买 ' + preset + ' 件。' + (bound.reason ? '再增加会超限。' + errorMessage(bound.reason) : '')
+            : (estimate == null ? '待核价。' : '按预算估算，未计容量。') + '点击按整单核价并填入最多可买数量，不会成交。';
+        this._qtyMax.textContent = label;
+        this._qtyMax.title = detail + ' 单笔上限 ' + cap;
+        this._qtyMax.setAttribute('aria-label', name + ' ' + label + '。' + detail);
+        this._qtyMax.disabled = disabled || preset === 0 || preset === quantity;
+        this._qtySlider.classList.toggle('has-preset', !!bound && preset > 0);
+        if (bound && preset > 0) {
+            var mark = (quantityToLiveSlider(preset, sliderMax) - sMin) / (sMax - sMin);
+            this._qtySlider.style.setProperty('--npcshop-slider-bound', (100 * mark).toFixed(1) + '%');
+        }
         this._qtyInput.setAttribute('aria-label', name + (buying ? '购买数量' : '出售数量'));
         this._qtyMinus.setAttribute('aria-label', name + '减少 1');
         this._qtyPlus.setAttribute('aria-label', name + '增加 1');
@@ -1329,6 +1406,14 @@
         this._qtyMinus.disabled = disabled || quantity <= 1;
         this._qtyPlus.disabled = disabled || quantity >= cap;
         this._qtySlider.disabled = disabled || sliderMax <= 1;
+        // The activated preset can become disabled. Return keyboard users to a live control.
+        if (!disabled && this._returnToSlider) {
+            var origin = this._returnToSlider, active = this._document.activeElement;
+            this._returnToSlider = null;
+            if (origin.kind === kind && origin.key === key && (active === this._document.body || active === this._qtyMax)) {
+                this._qtySlider.focus({preventScroll:true});
+            }
+        }
     };
 
     LiveTradeBar.prototype.consumeEditorEscape = function() {
@@ -1495,7 +1580,14 @@
             effectiveNet = sellTotal - buyTotal;
         }
         var insufficientFunds = totalLines > 0 && hasBalance && effectiveNet != null && effectiveNet < 0 && (-effectiveNet) > balanceVal;
-        this._renderFocus(state.focused || null, purchases, sales, state.balance, state.buyRatePermille, blocked);
+        var focus = state.focused, current = focus && focus.kind === 'purchase' && purchases[focus.key];
+        var budget = null;
+        if (current && hasBalance && !hasBulk && !hasUnknownSellPrice
+                && Number.isSafeInteger(balanceVal + sellTotal) && Number.isSafeInteger(buyTotal)) {
+            var otherCosts = buyTotal - computePurchaseLineTotal(current.item, current.quantity, state.buyRatePermille);
+            budget = balanceVal + sellTotal - otherCosts;
+        }
+        this._renderFocus(state, purchases, sales, budget, blocked);
         if (authTrade) {
             buyTotal = Number(authTrade.buyTotal);
             sellTotal = Number(authTrade.sellTotal);
@@ -1538,6 +1630,8 @@
         this._saleScope.removeEventListener('click', this._onToggleSaleScope);
         this._qtyMinus.removeEventListener('click', this._onMinus);
         this._qtyPlus.removeEventListener('click', this._onPlus);
+        this._qtyMax.removeEventListener('click', this._onMax);
+        this._qtySlider.removeEventListener('keydown', this._onSliderKeydown);
         this._qtySlider.removeEventListener('input', this._onSliderInput);
         this._qtyInput.removeEventListener('compositionstart', this._onCompStart);
         this._qtyInput.removeEventListener('compositionend', this._onCompEnd);
@@ -2048,6 +2142,7 @@
         buildSingleTrade:buildSingleTrade,
         computePurchaseLineTotal:computePurchaseLineTotal,
         computeLiveSliderMax:computeLiveSliderMax,
+        budgetHint:budgetHint,
         intentQuantityBadgeText:intentQuantityBadgeText,
         captureDirectQuote:captureDirectQuote,
         describeQuoteDrift:describeQuoteDrift,

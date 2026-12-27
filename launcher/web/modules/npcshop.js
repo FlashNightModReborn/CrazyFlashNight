@@ -7,7 +7,7 @@ var NpcShop = (function() {
     var _scaleHandle = null, _retryButton, _organizeHeaderBtn, _liveTradeBar = null, _helpButton, _helpAction;
     var _purchaseIntents = {}, _saleIntents = {}, _focusedIntent = null;
     var _tradeProtection = {purchase:true, sale:true};
-    var _previewBusy = false, _previewEpoch = 0, _pendingDirectQuote = null;
+    var _previewBusy = false, _previewEpoch = 0, _pendingDirectQuote = null, _purchaseBounds = null;
     var _tooltipCache = {}, _tooltipScope = null;
     var _layoutMode = 'full', _densityController = null, _layoutToggle = null;
     var _spacePresenter = null, _spaceBusy = false, _spaceMutated = false, _spaceFromSettlement = false;
@@ -133,6 +133,7 @@ var NpcShop = (function() {
             document:document, host:root,
             onClear:clearAllIntents, onDirectTrade:quickDirectTrade,
             onToggleProtection:toggleTradeProtection, onToggleSaleScope:toggleSaleScope,
+            onPurchaseMaximum:usePurchaseMaximum,
             onSetQuantity:function(kind, id, qty) { setIntentQuantity(kind, id, qty, 'live'); }
         });
         switchRightView(_activeRight); refreshControls();
@@ -421,6 +422,7 @@ var NpcShop = (function() {
     function inventoryWriteUnavailable() { return !_inventoryState.ready || !!_inventoryState.busyOwner || !!_inventoryState.refreshRequired; }
     function resetPreviewCycle() {
         _cardClick = null; _previewEpoch++; _previewBusy = false; _pendingDirectQuote = null;
+        _purchaseBounds = null;
     }
     function handlePreviewError(response, shortcut) {
         var error = String(response && response.error || 'invalid_response');
@@ -439,7 +441,10 @@ var NpcShop = (function() {
                 || _owner.needsReconcile || inventoryWriteUnavailable()) return;
         if (!NpcShopRuntime.canEditLiveQuantity(kind, line)) return;
         if (!NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason || 'live')) return;
+        var bounds = reason === 'maximum' && currentPurchaseBounds();
         _draftRevision++;
+        // Peers changed budget. Only the edited line still has exactly the same peers.
+        if (bounds) _purchaseBounds = {epoch:_previewEpoch, revision:_draftRevision, rows:{[identity]:bounds[identity]}};
         if (kind === 'purchase') syncCatalogIntentCard(line.item);
         else syncAllIntentCards();
         refreshControls();
@@ -546,19 +551,61 @@ var NpcShop = (function() {
         if (result.dropped) toast('有 ' + result.dropped + ' 项待售物品已变化，已从清单移除。');
     }
 
-    function executeDirectTrade(payload, clearIntents, shortcutIntent) {
-        if (_materialNavigation.isReturning() || _busy || _previewBusy || _owner.needsReconcile || inventoryWriteUnavailable()) return;
+    function currentPurchaseBounds() {
+        return _purchaseBounds && _purchaseBounds.epoch === _previewEpoch
+            && _purchaseBounds.revision === _draftRevision && !(_cardClick && _cardClick.addition)
+            ? _purchaseBounds.rows : null;
+    }
+    function usePurchaseMaximum(key) {
+        var item = _purchaseIntents[key];
+        if (!item || !NpcShopRuntime.canEditLiveQuantity('purchase', item) || _shell.hasModal()
+                || _busy || _previewBusy || _spaceBusy || _materialNavigation.isReturning()
+                || _owner.needsReconcile || inventoryWriteUnavailable()) return;
+        function fill() {
+            var focus = getFocusedIntent(), rows = currentPurchaseBounds(), bound = rows && rows[key];
+            if (!focus || focus.kind !== 'purchase' || focus.key !== key || item !== _purchaseIntents[key]) return;
+            if (!bound) { handlePreviewError({error:'invalid_response'}); return; }
+            if (!bound.quantity) {
+                toast('当前可用 0 件。' + errorMessage(bound.reason)
+                    + (bound.reason === 'inventory_full' ? '可从顶栏整理背包。' : '请调整清单。'), 'warning');
+                return;
+            }
+            if (item.quantity === bound.quantity) return;
+            setIntentQuantity('purchase', key, bound.quantity, 'maximum');
+        }
+        var known = currentPurchaseBounds();
+        if (known && known[key]) fill();
+        else requestTradePreview(selectionPayload(), null, fill);
+    }
+    // Both intents share one in-flight request and one owner. Only the checkout callback can commit.
+    function requestTradePreview(payload, shortcutIntent, onReady) {
+        if (_materialNavigation.isReturning() || _busy || _previewBusy || _spaceBusy
+                || _owner.needsReconcile || inventoryWriteUnavailable()) return;
         var sizeError = NpcShopRuntime.tradeRequestError(payload);
         if (sizeError) { toast(sizeError, 'warning'); cue('rejected'); return; }
-        var epoch = ++_previewEpoch, draftRev = _draftRevision, expectedQuote = NpcShopSecondaryPages.captureDirectQuote(payload, _purchaseIntents, _saleIntents, shortcutIntent, _state);
-        // Every preview attempt replaces the Host's previous authority, even on rejection.
+        var epoch = ++_previewEpoch, draftRev = _draftRevision, owner = _owner.panelInstanceId;
         _pendingDirectQuote = null;
+        _purchaseBounds = null;
         _previewBusy = true; refreshControls();
-        request('tradePreview', payload, function(preview) {
-            if (epoch !== _previewEpoch) return;
-            _previewBusy = false; refreshControls();
-            if (draftRev !== _draftRevision) return;
-            if (!preview || !preview.success) { handlePreviewError(preview || {}, !!shortcutIntent); return; }
+        function receive(preview) {
+            if (epoch !== _previewEpoch || owner !== _owner.panelInstanceId || !_previewBusy) return;
+            _previewBusy = false;
+            if (draftRev !== _draftRevision) { refreshControls(); return; }
+            if (!preview || !preview.success) {
+                refreshControls(); handlePreviewError(preview || {}, !!shortcutIntent); return;
+            }
+            if (!shortcutIntent && payload.purchases.length) {
+                _purchaseBounds = {epoch:epoch, revision:draftRev,
+                    rows:NpcShopRuntime.purchaseBounds(preview, _purchaseIntents, _saleIntents)};
+            }
+            refreshControls();
+            onReady(preview, epoch, draftRev);
+        }
+        if (!request('tradePreview', payload, receive)) receive({success:false,error:'disconnected'});
+    }
+    function executeDirectTrade(payload, clearIntents, shortcutIntent) {
+        var expectedQuote = NpcShopSecondaryPages.captureDirectQuote(payload, _purchaseIntents, _saleIntents, shortcutIntent, _state);
+        requestTradePreview(payload, shortcutIntent, function(preview, epoch, draftRev) {
             var drift = NpcShopSecondaryPages.describeQuoteDrift(expectedQuote, preview, {
                 allowUnknownSalePrice:!_tradeProtection.sale
             });
@@ -819,7 +866,7 @@ var NpcShop = (function() {
             balance:_state && _state.balance,
             buyRatePermille:_state && _state.buyRatePermille,
             disabled:draftBlocked || inventoryWriteUnavailable(),
-            preview:quote && quote.preview,
+            preview:quote && quote.preview, purchaseBounds:currentPurchaseBounds(), previewBusy:_previewBusy,
             pendingConfirmation:!!quote,
             confirmationLabel:quote && quote.confirmationLabel,
             purchaseProtection:_tradeProtection.purchase, saleProtection:_tradeProtection.sale

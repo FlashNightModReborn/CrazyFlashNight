@@ -192,6 +192,35 @@
         return {sales:next};
     }
 
+    // Only keep the per-line hints. A quantity lookup must never grant commit authority.
+    // Host verifies economics. Bind the projected bounds to this entire cart, not response order.
+    function purchaseBounds(preview, purchases, sales) {
+        if (!preview || preview.success !== true || typeof preview.tradeToken !== 'string' || !preview.tradeToken
+                || typeof preview.canCommit !== 'boolean' || !Array.isArray(preview.purchaseLines)
+                || !Array.isArray(preview.saleLines) || preview.purchaseLines.length !== Object.keys(purchases).length
+                || preview.saleLines.length !== Object.keys(sales).length) return null;
+        var rows = Object.create(null), seen = new Set();
+        for (var i = 0; i < preview.purchaseLines.length; i++) {
+            var row = preview.purchaseLines[i], item = row && purchases[row.catalogIndex];
+            if (!item || !item.item || rows[row.catalogIndex] || item.catalogIndex !== row.catalogIndex
+                    || row.itemName !== item.item.itemName || row.quantity !== item.quantity
+                    || row.purchaseLimit !== item.maxQuantity || !Number.isInteger(row.maxAffordable)
+                    || !Number.isInteger(row.maxByCapacity) || row.maxAffordable > row.purchaseLimit
+                    || row.maxByCapacity > row.purchaseLimit || row.maxPurchasable < 0
+                    || row.maxPurchasable !== Math.min(row.maxAffordable, row.maxByCapacity)
+                    || (preview.canCommit && row.maxPurchasable < row.quantity)) return null;
+            rows[row.catalogIndex] = {quantity:row.maxPurchasable, reason:row.limitingReason};
+        }
+        for (var j = 0; j < preview.saleLines.length; j++) {
+            var sale = preview.saleLines[j], line = sale && sales[sale.sourceIdentity];
+            if (!line || seen.has(sale.sourceIdentity) || line.scope !== sale.scope
+                    || !line.item || line.item.name !== sale.itemName
+                    || (line.scope === 'slot' && line.quantity !== sale.quantity)) return null;
+            seen.add(sale.sourceIdentity);
+        }
+        return rows;
+    }
+
     function tradeQuantityLimit(kind, line, reason) {
         var rawLimit = kind === 'purchase' && reason !== 'live' && line.purchaseLimit != null
             ? line.purchaseLimit : line.maxQuantity;
@@ -652,6 +681,7 @@
         validateInitData:function(value) { return !!parseInitData(value); },
         isShopCatalogIndex:shopCatalogIndex,
         isPlainProjectedItem:isPlainProjectedItem,
+        purchaseBounds:purchaseBounds,
         tradeQuantityLimit:tradeQuantityLimit,
         MAX_PURCHASE_LINES:MAX_PURCHASE_LINES, MAX_SALE_INTENTS:MAX_SALE_INTENTS,
         canAddIntent:canAddIntent, tradeSizeError:tradeSizeError, selectSingleSale:selectSingleSale, includedInBulkSale:includedInBulkSale, withBulkSale:withBulkSale,
