@@ -26,6 +26,11 @@ namespace CF7Launcher.Guardian.Handlers
         {
             if (bootForm == null) return;
             long? requestId = ReadRequestId(msg);
+            if (DevSwfBackend.Enabled)
+            {
+                PostErrorResp(bootForm, "flash_storage_status_resp", "not_applicable", requestId, false);
+                return;
+            }
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
@@ -45,6 +50,11 @@ namespace CF7Launcher.Guardian.Handlers
         {
             if (bootForm == null) return;
             long? requestId = ReadRequestId(msg);
+            if (DevSwfBackend.Enabled)
+            {
+                PostErrorResp(bootForm, "flash_storage_set_resp", "not_applicable", requestId, false);
+                return;
+            }
             JToken limitTok = msg != null ? msg["limitKb"] : null;
             if (limitTok == null || (limitTok.Type != JTokenType.Float && limitTok.Type != JTokenType.Integer))
             {
@@ -110,7 +120,7 @@ namespace CF7Launcher.Guardian.Handlers
 
         private static bool CanModify(GameLaunchFlow launchFlow)
         {
-            if (launchFlow == null) return false;
+            if (CF7Launcher.Config.DevSwfBackend.Enabled || launchFlow == null) return false;
             return launchFlow.CurrentState == "Idle" || launchFlow.IsInSilentPrewarm;
         }
 

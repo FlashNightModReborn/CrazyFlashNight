@@ -67,6 +67,15 @@ class org.flashNight.gesh.tooltip.TooltipInputProjection {
             obtainRecords:obtainRecords(name)
         };
         if (equipment) {
+            // Use the resolved dressup (including the tier). A missing motion
+            // table leaves the original two labels untouched.
+            if (itemData.use=="长枪" || itemData.use=="手枪") {
+                var skinId:String=calculated!=null && calculated.data!=null && calculated.data.dressup
+                    ? calculated.data.dressup : baseline.dressup;
+                var motion:Object=org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot.tuning(skinId);
+                if (motion!=null && typeof motion.motionLabel=="string" && motion.motionLabel.length>0)
+                    projection.gunMotion=motion.motionLabel;
+            }
             projection.tierOptions = copy(TierSystem.getAllTierOptionsByName(name), 0);
             var level = value.level ? value.level : 1;
             projection.levelMultiplier = copy(EquipmentUtil.levelStatList[level], 0);

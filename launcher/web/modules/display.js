@@ -82,6 +82,9 @@
     var ambChk = document.getElementById('display-ambient');
     var pauseChk = document.getElementById('display-pm19-pause');
     var motionNote = document.getElementById('display-motion-note');
+    var storageSection = document.getElementById('display-storage-section');
+    var fpSaveHint = document.getElementById('display-fp-save-hint');
+    var devSaveHint = document.getElementById('display-dev-save-hint');
     var storagePill = document.getElementById('display-storage-pill');
     var storageUsage = document.getElementById('display-storage-usage');
     var storageFill = document.getElementById('display-storage-fill');
@@ -111,6 +114,11 @@
 
     function syncStorage(snap) {
       if (!_container) return;
+      var isolated = !!snap && snap.applicable === false;
+      if (storageSection) storageSection.hidden = isolated;
+      if (fpSaveHint) fpSaveHint.hidden = isolated;
+      if (devSaveHint) devSaveHint.hidden = !isolated;
+      if (isolated) return;
       var app = window.BootstrapApp || {};
       var st = snap && snap.status;
       var busy = !!(snap && snap.busy);

@@ -283,6 +283,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var cadence:Object = ShootCore.getCadence(core, params);
         if (!ShootCore.prepareCadence(core, cadence, attackMode, shootSpeed, effectiveInterval)) return false;
+        var preparedPoseToken:Object = null;
         try {
 
         var controlTarget:Object = root.控制目标;
@@ -343,74 +344,115 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         core[shootStateName] = false;
 
         var fired:Boolean = false;
-        var pointerShot:Boolean=request==null && core.__tacticalAimSession!=null
-            && (core.攻击模式=="双枪"
-                ? ((attackMode=="手枪" && params===ShootCore.primaryParams)
-                    || (attackMode=="手枪2" && (params===ShootCore.secondaryParams || params===ShootCore.cowboySecondaryParams)))
-                : (core.攻击模式==attackMode && params===ShootCore.primaryParams))
-            && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
-        if (request != null || core[actionFlagName] || pointerShot) {
-            // Capture an ordinary identity before callbacks or prepare can retire
-            // this placement. MovieClip path rebinding must not authorize a shot.
-            var preparedPoseToken:Object = man.__gunPoseToken;
-            dispatcher.publish(attackMode + "射击");
-            // _root.发布消息(attackMode + "射击");
-            // #530 仅本次键盘长枪主攻借出转身许可。不能让待机、借枪或副武器的姿势采样转身。
-            var scope:Object = core.__tacticalAimSession;
-            if (scope!=null && scope.scope!=null && preparedPoseToken!=null && !preparedPoseToken.retired
-                    && attackMode=="长枪" && params===ShootCore.primaryParams && request==null
-                    && !pointerShot && core.动作A && man.__gunPoseToken===preparedPoseToken && core.man===man) {
-                scope.turnToken=preparedPoseToken;
-            } else scope=null;
-            if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose(jumpFrameName);
-            else man.gotoAndPlay(jumpFrameName);
+        var volleyRemain:Number = Number(cadence.volleyRemain);
+        if (!(volleyRemain > 0) || !isFinite(volleyRemain)) volleyRemain = 0;
+        volleyRemain = Math.floor(volleyRemain);
+        cadence.volleyRemain = 0;
+        var volleyTotal:Number = 1 + volleyRemain;
+        var gunRef:Object = null;
+        var bulletAttr:Object = null;
+        var pointerShot:Boolean = false;
+        for (var volleyIndex:Number = 0; volleyIndex < volleyTotal; volleyIndex++) {
+            var followUp:Boolean = volleyIndex > 0;
+            pointerShot = false;
+            if (followUp) {
+                // 同一次扣扳机内同步补射：每发仍独立扣弹/散射/表现，但复用同一通道当帧提交。
+                if (_root.暂停 || core.hp <= 0 || ShootCore.isPresentationControlled(core)) break;
+                if (man.换弹标签 || !man.射击许可标签) break;
+                if (core[CADENCE_PREFIX + params.taskName] !== cadence || cadence.retired || cadence.clock !== _root.server) break;
+                if (core[attackMode] == null || core[attackMode] !== cadence.candidateWeapon) break;
+                cadence.busy = true;
+                cadence.consumed = false;
+                cadence.stopAfterCommit = false;
+                cadence.weaponType = attackMode;
+                cadence.candidateCount = cadence.count + 1;
+            } else {
+                pointerShot = request==null && core.__tacticalAimSession!=null
+                    && (core.攻击模式=="双枪"
+                        ? ((attackMode=="手枪" && params===ShootCore.primaryParams)
+                            || (attackMode=="手枪2" && (params===ShootCore.secondaryParams || params===ShootCore.cowboySecondaryParams)))
+                        : (core.攻击模式==attackMode && params===ShootCore.primaryParams))
+                    && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
+                if (!(request != null || core[actionFlagName] || pointerShot)) break;
 
-            var turnLost:Boolean = scope!=null && scope.turnToken!==preparedPoseToken;
-            if (scope!=null) scope.turnToken=null;
-            if (turnLost || (preparedPoseToken != null && (preparedPoseToken.retired === true
-                    || man.__gunPoseToken !== preparedPoseToken || core.man !== man))
-                    || (man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true)) {
-                ShootCore.finishCadence(core, cadence, false);
-                ShootCore.removeStoredTask(core, config.taskName);
-                return false;
-            }
+                // Capture an ordinary identity before callbacks or prepare can retire
+                // this placement. MovieClip path rebinding must not authorize a shot.
+                preparedPoseToken = man.__gunPoseToken;
+                dispatcher.publish(attackMode + "射击");
+                // _root.发布消息(attackMode + "射击");
+                // #530 仅本次键盘长枪主攻借出转身许可。不能让待机、借枪或副武器的姿势采样转身。
+                var scope:Object = core.__tacticalAimSession;
+                if (scope!=null && scope.scope!=null && preparedPoseToken!=null && !preparedPoseToken.retired
+                        && attackMode=="长枪" && params===ShootCore.primaryParams && request==null
+                        && !pointerShot && core.动作A && man.__gunPoseToken===preparedPoseToken && core.man===man) {
+                    scope.turnToken=preparedPoseToken;
+                } else scope=null;
+                if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose(jumpFrameName);
+                else man.gotoAndPlay(jumpFrameName);
 
-            // 利用缓存的 gunPathArray 快速获取枪口位置引用
-            var gunRef:Object = man;
-            var gunPath:Array = config.gunPathArray;
-            var pathLen:Number = gunPath.length;
-            for (var p:Number = 0; p < pathLen; p++) {
-                gunRef = gunRef[gunPath[p]];
-            }
-            // 调用具体射击方法，并将结果缓存
-            var shootBulletAttrKey:String = config.shootBulletAttrKey;
-            var bulletAttr:Object = man[shootBulletAttrKey];
-            // Validate after preparation but before processShot can debit ammo or commit a weapon effect.
-            if (pointerShot && (!ShootCore.triggerHeld(core,actionFlagName)
-                    || bulletAttr.固定枪口方向===true || isFinite(bulletAttr.fixedRotation)
-                    || org.flashNight.arki.unit.Action.Shoot.TacticalAimController.manualShotPoint(core,man,attackMode,true)==null)) {
-                ShootCore.finishCadence(core,cadence,false);
-                ShootCore.removeStoredTask(core,config.taskName);
-                return false;
+                var turnLost:Boolean = scope!=null && scope.turnToken!==preparedPoseToken;
+                if (scope!=null) scope.turnToken=null;
+                if (turnLost || (preparedPoseToken != null && (preparedPoseToken.retired === true
+                        || man.__gunPoseToken !== preparedPoseToken || core.man !== man))
+                        || (man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true)) {
+                    break;
+                }
+
+                // 利用缓存的 gunPathArray 快速获取枪口位置引用
+                gunRef = man;
+                var gunPath:Array = config.gunPathArray;
+                var pathLen:Number = gunPath.length;
+                for (var p:Number = 0; p < pathLen; p++) {
+                    gunRef = gunRef[gunPath[p]];
+                }
+                // 调用具体射击方法，并将结果缓存
+                var shootBulletAttrKey:String = config.shootBulletAttrKey;
+                bulletAttr = man[shootBulletAttrKey];
+                // Validate after preparation but before processShot can debit ammo or commit a weapon effect.
+                if (pointerShot && (!ShootCore.triggerHeld(core,actionFlagName)
+                        || bulletAttr.固定枪口方向===true || isFinite(bulletAttr.fixedRotation)
+                        || org.flashNight.arki.unit.Action.Shoot.TacticalAimController.manualShotPoint(core,man,attackMode,true)==null)) {
+                    break;
+                }
             }
             // _root.发布消息(bulletAttr.子弹种类, bulletAttr.击中地图)
+            // ShootingAngleCalculator 对左朝向射手会改写共享 bulletAttr.角度偏移（取反），
+            // 同帧齐射复用同一 bulletAttr 时须逐发恢复本次姿态偏移，否则后续枪管角度翻转。
+            for (var oi:Number = 0; oi < len; oi++) {
+                man[bulletAttrKeys[oi]].角度偏移 = offset;
+            }
             ShootCore.exposeCadence(core, cadence);
-            fired = core[shootMethodName](gunRef, bulletAttr);
-            ShootCore.finishCadence(core, cadence, fired);
-            core[shootStateName] = fired && !cadence.stopAfterCommit;
-            if (fired && !cadence.stopAfterCommit) ShootCore.setLaneRecoil(core, config.taskName, true);
-
-            // 更新弹匣剩余子弹数量
-            var magazineRemaining:Number = bulletAttr.ammoCost * (core[magazineCapName] - core[attackMode].value.shot);
-            dispatcher.publish("updateBullet", core, shootStateName, magazineRemaining, config.playerBulletField, attackMode);
-            if (fired && !cadence.stopAfterCommit && !core[shootStateName]) {
-                ShootCore.scheduleRecoil(core, config.taskName, Math.min(shootSpeed, 300), null);
-            } else if (core[shootStateName] && shootSpeed > 300) {
-                ShootCore.scheduleRecoil(core, config.taskName, 300, null);
+            var shotFired:Boolean = core[shootMethodName](gunRef, bulletAttr);
+            if (core.__pendingFireCadence === cadence) {
+                delete core.__pendingFireCadence;
+                core.__pendingFireInterval = 0;
+            }
+            if (shotFired) fired = true;
+            if (!shotFired || cadence.stopAfterCommit) {
+                if (cadence.busy) ShootCore.finishCadence(core, cadence, false);
+                break;
             }
         }
+        if (cadence.busy) ShootCore.finishCadence(core, cadence, false);
+        cadence.consumed = false;
 
-        if (!fired) ShootCore.finishCadence(core, cadence, false);
+        if (!fired) {
+            core[shootStateName] = false;
+            ShootCore.removeStoredTask(core, config.taskName);
+            return false;
+        }
+        core[shootStateName] = !cadence.stopAfterCommit;
+        if (core[shootStateName]) ShootCore.setLaneRecoil(core, config.taskName, true);
+
+        // 更新弹匣剩余子弹数量
+        var magazineRemaining:Number = bulletAttr.ammoCost * (core[magazineCapName] - core[attackMode].value.shot);
+        dispatcher.publish("updateBullet", core, shootStateName, magazineRemaining, config.playerBulletField, attackMode);
+        if (!cadence.stopAfterCommit && !core[shootStateName]) {
+            ShootCore.scheduleRecoil(core, config.taskName, Math.min(shootSpeed, 300), null);
+        } else if (core[shootStateName] && shootSpeed > 300) {
+            ShootCore.scheduleRecoil(core, config.taskName, 300, null);
+        }
+
         // 根据当前状态返回是否仍在持续射击中，并清理任务
         if (core[shootStateName]) {
             return true;
@@ -425,6 +467,12 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             try { ShootCore.finishCadence(core, cadence, false); }
             catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
             throw error;
+        } finally {
+            // The ballistic pose is a synchronous sample. A rejected pointer,
+            // empty transaction or delegated shot may have no pose receipt.
+            if (preparedPoseToken!=null && !preparedPoseToken.retired && core.man===man
+                    && man.__gunPoseToken===preparedPoseToken && typeof man.restoreGunPresentation=="function")
+                man.restoreGunPresentation();
         }
     }
 
@@ -456,6 +504,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         var cadence:Object = ShootCore.getCadence(core, params);
         if (!ShootCore.prepareCadence(core, cadence, weaponType, interval, effectiveInterval)) return false;
+        var preparedPoseToken:Object = null;
         try {
         ShootCore.setLaneRecoil(core, config.taskName, false);
 
@@ -486,7 +535,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var pointerShot:Boolean=weaponType=="长枪副武器" && params===ShootCore.subweaponParams
             && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
         if (core[actionFlagName] || pointerShot) {
-            var preparedPoseToken:Object = man.__gunPoseToken;
+            preparedPoseToken = man.__gunPoseToken;
             if (context.preFireEventName != null) {
                 dispatcher.publish(context.preFireEventName, core, weaponType, context);
             }
@@ -557,6 +606,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             try { ShootCore.finishCadence(core, cadence, false); }
             catch (cleanupError) { trace("[ShootCore] cadence cleanup fault: " + cleanupError); }
             throw error;
+        } finally {
+            if (preparedPoseToken!=null && !preparedPoseToken.retired && core.man===man
+                    && man.__gunPoseToken===preparedPoseToken && typeof man.restoreGunPresentation=="function")
+                man.restoreGunPresentation();
         }
     }
 
@@ -734,6 +787,33 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     }
 
     /**
+     * 半自动点射（burst>1）按住连发锁：lockMs 到期后若按键仍按住，自动再打下一组同帧点射；
+     * 若已松键则仅清锁。与 armSemiLock 共用锁标记/owner 清理路径。
+     */
+    public static function armBurstLock(core:Object, taskName:String, interval:Number, actionFlagName:String, params:Object):Void {
+        var lockProp:String = SEMI_LOCK_PREFIX + taskName;
+        var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
+        ShootCore._cleanupSemiLock(core, wheel, lockProp);
+        var owner:Object = {};
+        core[lockProp + "_owner"] = owner;
+        core[lockProp] = true;
+        owner.pendingId = wheel.addTask(ShootCore._onBurstCooldownDone, interval, false,
+            core, lockProp, actionFlagName, owner, params);
+    }
+
+    public static function _onBurstCooldownDone(core:Object, lockProp:String, actionFlagName:String, owner:Object, params:Object):Void {
+        if (core[lockProp + "_owner"] !== owner) return;
+        owner.pendingId = null;
+        if (!core[lockProp]) return;
+        delete core[lockProp];
+        delete core[lockProp + "_owner"];
+        if (core.hp <= 0 || params == null || !ShootCore.triggerHeld(core, actionFlagName)) return;
+        var man:Object = core.man;
+        if (man == null) return;
+        ShootCore.startShooting(core, man, params, null);
+    }
+
+    /**
      * 半自动后摇结束回调：清除后摇状态和射击状态
      * @param core 自机对象
      * @param shootingStateName 射击状态属性名（如"主手射击中"）
@@ -853,12 +933,13 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var lane:Object = core[prop];
         if (lane == null || lane.clock !== _root.server) {
             if (lane != null) {
+                lane.volleyRemain = 0;
                 ShootCore.removeStoredTask(core, params.taskName);
                 ShootCore.retireRateLimit(core, params.taskName);
             }
             lane = {params:params, phase:new FireCadenceState(), clock:_root.server,
                 due:0, manualDue:0, lastFrame:-1, count:0, busy:false, chain:false,
-                mode:"auto", manual:false, retired:false};
+                mode:"auto", manual:false, retired:false, volleyRemain:0};
             core[prop] = lane;
         }
         return lane;
@@ -1064,9 +1145,11 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     public static function startChannel(core:Object, man:Object, params:Object, weaponType:String,
             interval:Number, semi:Boolean, request:Object):Void {
         var lane:Object = ShootCore.getCadence(core, params);
-        var gs:Boolean = semi && core.被动技能.枪械师 && core.被动技能.枪械师.启用;
+        var burst:Number = (semi && request == null) ? ShootCore.resolveBurstCount(core, weaponType) : 1;
+        var gs:Boolean = semi && burst <= 1 && core.被动技能.枪械师 && core.被动技能.枪械师.启用;
         var held:Boolean = lane.handoff && ShootCore.triggerHeld(core,params.actionFlagName);
         if (core[params.taskName] != null || core[GUNSLINGER_CHAIN_PREFIX + params.taskName] != null
+            || lane.volleyRemain > 0
             || ShootCore.isRateLimited(core, params.taskName, held)) return;
         lane.mode = gs ? "hold" : (semi ? "tap" : "auto");
         lane.manual = !held; lane.handoff = false; lane.context = null;
@@ -1080,10 +1163,19 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             for (var field:String in request.template) projectile[field] = request.template[field];
             request.projectile = projectile; man.子弹属性 = projectile;
         }
-        if (!ShootCore.continuousShoot(core, weaponType, interval, params, stamp, true, request) || lane.stopAfterCommit) return;
+        lane.volleyRemain = burst > 1 ? burst - 1 : 0;
+        var volleyOk:Boolean = ShootCore.continuousShoot(core, weaponType, interval, params, stamp, true, request);
+        lane.volleyRemain = 0;
+        if (!volleyOk || lane.stopAfterCommit) return;
         if (semi) {
+            // XML interval 为等效单发间隔（平衡公式按每发间隔建模），burst 发同帧齐射，
+            // 因此半自动扳机锁 = interval × burst，一次扣扳机打出 burst 发、整体节奏仍为 1/interval 发每秒。
+            var lockMs:Number = Number(interval) * (burst > 1 ? burst : 1);
             ShootCore.scheduleRecoil(core, params.taskName, Math.min(interval, 300) * (gs ? calcGunslingerRecoilMultiplier(level) : 1), params.shootingStateName);
-            if (!gs) ShootCore.armSemiLock(core, params.taskName, interval, params.actionFlagName);
+            if (!gs) {
+                if (burst > 1 && request == null) ShootCore.armBurstLock(core, params.taskName, lockMs, params.actionFlagName, params);
+                else ShootCore.armSemiLock(core, params.taskName, lockMs, params.actionFlagName);
+            }
         }
         if (request != null) {
             lane.chain = false;
@@ -1093,6 +1185,20 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             return;
         }
         if (gs || !semi && core[params.shootingStateName]) ShootCore.scheduleCadence(core, lane);
+    }
+
+    /** 武器 data.burst 声明的点射发数；缺省/非法为 1，不影响既有一发一扣弹。 */
+    public static function resolveBurstCount(core:Object, weaponType:String):Number {
+        if (core == null || weaponType == null) return 1;
+        var profile:Object = core[weaponType + "属性"];
+        if (profile == null) return 1;
+        var raw = profile.burst;
+        if (raw == undefined || raw == null || raw === "") return 1;
+        var count:Number = Number(raw);
+        if (!isFinite(count) || !(count > 1)) return 1;
+        count = Math.floor(count);
+        if (count > 16) count = 16;
+        return count > 1 ? count : 1;
     }
 
     private static function scheduleCadence(core:Object, lane:Object):Void {
@@ -1185,6 +1291,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         ShootCore.removeStoredTask(core, params.taskName);
         var cadence:Object = core[CADENCE_PREFIX + params.taskName];
         if (cadence != null) {
+            cadence.volleyRemain = 0;
             cadence.chain = false;
             // committed/post-fire 回调也可能停止射击；外层不得在回调返回后复活此链。
             cadence.stopAfterCommit = true;

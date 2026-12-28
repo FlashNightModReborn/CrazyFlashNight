@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <BaseOutputPath>obj/checks/</BaseOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+    <DefineConstants>$(DefineConstants);CF7_HOST_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../DevStorage.cs" Link="DevStorage.cs" />
+    <Compile Include="../ProjectorSession.cs" Link="ProjectorSession.cs" />
+  </ItemGroup>
+</Project>

@@ -197,6 +197,10 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
     private bool _poisePulseIsRisk;
     private int _lastBank = -1;
     private int _bankSwitchPulseMs = -1;
+    private PlayerHudWeaponForm? _weaponForm;
+    private const int FormPulseMs = 180;
+    private int _formPulseLeft;
+    internal bool FormHighlight => _formPulseLeft > 0;
     private static readonly float[] ReadyAlpha = [1, 0.828125f, 0.671875f, 0.5f, 0.328125f, 0.171875f, 0, 0];
     private long _epoch;
     private PlayerHudVitals? _lastDeckVitals;
@@ -246,7 +250,7 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
         return coldSkills;
     }
     public override bool WantsAnimationTick => Visible && Snapshot is { } s &&
-        (s.Vitals.Hp > 0 && !s.Vitals.Paused && (_denial.Active || Array.Exists(_readyFlash, t => t >= 0 && t < 180))
+        (s.Vitals.Hp > 0 && !s.Vitals.Paused && (FormHighlight || _denial.Active || Array.Exists(_readyFlash, t => t >= 0 && t < 180))
         || Array.Exists(_readyFlash, time => time >= 0 && time < 180)
         || (_poisePulseMs >= 0 && _poisePulseMs < PoisePulseDurationMs)
         || (_bankSwitchPulseMs >= 0 && _bankSwitchPulseMs < BankSwitchPulseDurationMs));
@@ -288,6 +292,8 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             _poisePulseMs = -1;
             _poisePulseIsRisk = false;
             _lastBank = -1;
+            _weaponForm = null;
+            _formPulseLeft = 0;
             _bankSwitchPulseMs = -1;
             Array.Clear(_observedAmmoCapacity);
             Array.Fill(_readyFlash, -1);
@@ -299,6 +305,13 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             ObserveCombatAmmo(current.Combat);
             _criticalHp = PlayerHudMotionSettings.IsCritical(current.Vitals, _criticalHp);
             var suspended = current.Vitals.Paused || current.Vitals.Hp <= 0 || !Visible;
+            var form = current.Combat.Form;
+            // A new binding / reconnect establishes a baseline. Full packets may carry the same serial.
+            if (suspended || _feedbackSuspended || form == null || _weaponForm?.Binding != form.Binding)
+                _formPulseLeft = 0;
+            else if (form.Serial > _weaponForm.Serial && PlayerHudMotionSettings.EventStrength > 0f)
+                _formPulseLeft = FormPulseMs;
+            _weaponForm = form;
             if (suspended || _feedbackSuspended || _lastBank != current.Loadout.Bank || _lastLoadoutRevision != current.Loadout.Revision)
             {
                 _lastCooldowns = null; _lastColdSkills = null;
@@ -366,6 +379,11 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
         var stepMs = Math.Max(0, deltaMs);
         // Names and idle corners are static; only event clocks advance.
         var changed = _denial.Advance(stepMs);
+        if (_formPulseLeft > 0)
+        {
+            _formPulseLeft = Math.Max(0, _formPulseLeft - stepMs);
+            changed = true;
+        }
         for (var i = 0; i < _readyFlash.Length; i++)
         {
             if (_readyFlash[i] < 0 || _readyFlash[i] >= 180) continue;
@@ -656,6 +674,24 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
         g.Restore(saved);
     }
 
+    // Only the primary round icon yields space. The chamber bar, reserve, weapon key and second row keep their slots.
+    private float PaintLoadedPrefix(Graphics g, PlayerHudWeaponForm? form, float left, float top, Color ammoColor)
+    {
+        if (form == null)
+        {
+            PlayerHudAmmoPainter.PaintBulletIcon(g, left, top + PlayerHudAmmoPainter.IconOffsetY, Scale, ammoColor);
+            return left + PlayerHudAmmoPainter.IconWidth + PlayerHudAmmoPainter.IconToNumberGap;
+        }
+        float strength = _formPulseLeft / (float)FormPulseMs * PlayerHudMotionSettings.EventStrength;
+        var color = strength > 0.25f ? NativeHudTheme.AnchorAmber : NativeHudTheme.AnchorCyan;
+        var box = new RectangleF(left - 1.5f, top + 1.5f, 24f, 12f);
+        using var fill = new SolidBrush(Color.FromArgb(30 + (int)(100 * strength), color));
+        using var ink = new SolidBrush(color);
+        g.FillRectangle(fill, box);
+        g.DrawString(form.Label, _poiseLabel, ink, new RectangleF(left, top, 24f, 15f), _rawTextFormat);
+        return left + 25f;
+    }
+
     private void PaintCombat(Graphics g, PlayerHudCombat combat)
     {
         var mode = Array.IndexOf(CombatModes, combat.Mode);
@@ -674,8 +710,8 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             var contentLeft = cardLeft + PlayerHudAmmoPainter.ContentPadX;
             var contentRight = cardRight - PlayerHudAmmoPainter.ContentPadX;
             var barWidth = contentRight - contentLeft;
-            var numberLeft = contentLeft + PlayerHudAmmoPainter.IconWidth + PlayerHudAmmoPainter.IconToNumberGap;
-            var availableNumWidth = Math.Max(20f, contentRight - numberLeft);
+            var reserveLeft = contentLeft + PlayerHudAmmoPainter.IconWidth + PlayerHudAmmoPainter.IconToNumberGap;
+            var availableNumWidth = Math.Max(20f, contentRight - reserveLeft);
 
             var slot = AmmoSlotIndex(combat.Mode, 0);
             var observedCap = slot >= 0 ? _observedAmmoCapacity[slot] : 0;
@@ -688,10 +724,11 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             // Row 0: Primary Chamber Card (Icon + Loaded Count + Magazine Capacity Bar)
             var row0Top = PlayerHudAmmoPainter.Row0Top;
             PlayerHudAmmoPainter.PaintTacticalCard(g, new RectangleF(cardLeft, row0Top, cardWidth, PlayerHudAmmoPainter.CardHeight), Scale, ammoColor);
-            PlayerHudAmmoPainter.PaintBulletIcon(g, contentLeft, row0Top + PlayerHudAmmoPainter.IconOffsetY, Scale, ammoColor);
+            var numberLeft = PaintLoadedPrefix(g, combat.Form, contentLeft, row0Top, ammoColor);
+            float loadedWidth = contentRight - numberLeft;
             var capAnchor = Math.Max(detail?.Capacity ?? 0, observedCap);
-            var primary = PlayerHudAmmoPainter.FormatPrimaryLoaded(AmmoValue(combat.Ammo[0]), Measure, availableNumWidth, capAnchor);
-            DrawRawText(g, primary.Text, ammoInk, new RectangleF(numberLeft, row0Top + PlayerHudAmmoPainter.TextOffsetY, availableNumWidth + 2f, 14f));
+            var primary = PlayerHudAmmoPainter.FormatPrimaryLoaded(AmmoValue(combat.Ammo[0]), Measure, loadedWidth, capAnchor);
+            DrawRawText(g, primary.Text, ammoInk, new RectangleF(numberLeft, row0Top + PlayerHudAmmoPainter.TextOffsetY, loadedWidth + 2f, 14f));
             PlayerHudAmmoPainter.PaintMagazineBar(g, new RectangleF(contentLeft, row0Top + PlayerHudAmmoPainter.BarOffsetY, barWidth, PlayerHudAmmoPainter.BarHeight), Scale, detail, combat.Ammo[0], observedCap);
 
             // Row 1: Reserve Magazine Card (Vertically centered Icon + Reserve Count; no 10-slot bar to avoid confusion with magazine capacity bar)
@@ -699,7 +736,7 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             PlayerHudAmmoPainter.PaintTacticalCard(g, new RectangleF(cardLeft, row1Top, cardWidth, PlayerHudAmmoPainter.CardHeight), Scale, reserveColor);
             PlayerHudAmmoPainter.PaintMagazineIcon(g, contentLeft, row1Top + PlayerHudAmmoPainter.ReserveRowIconOffsetY, Scale, reserveColor);
             var reserve = PlayerHudAmmoPainter.FormatReserveWithYield(AmmoValue(combat.Ammo[1]), Measure, availableNumWidth);
-            DrawRawText(g, reserve, reserveInk, new RectangleF(numberLeft, row1Top + PlayerHudAmmoPainter.ReserveRowTextOffsetY, availableNumWidth + 2f, 14f));
+            DrawRawText(g, reserve, reserveInk, new RectangleF(reserveLeft, row1Top + PlayerHudAmmoPainter.ReserveRowTextOffsetY, availableNumWidth + 2f, 14f));
         }
         else if (mode >= 6)
         {
@@ -709,7 +746,6 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
             var contentLeft = cardLeft + PlayerHudAmmoPainter.ContentPadX;
             var contentRight = cardRight - PlayerHudAmmoPainter.ContentPadX;
             var barWidth = contentRight - contentLeft;
-            var primaryNumX = contentLeft + PlayerHudAmmoPainter.IconWidth + PlayerHudAmmoPainter.IconToNumberGap;
 
             for (var row = 0; row < 2; row++)
             {
@@ -727,7 +763,7 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
                 using var reserveInk = new SolidBrush(reserveColor);
 
                 PlayerHudAmmoPainter.PaintTacticalCard(g, new RectangleF(cardLeft, cardTop, cardWidth, PlayerHudAmmoPainter.CardHeight), Scale, ammoColor);
-                PlayerHudAmmoPainter.PaintBulletIcon(g, contentLeft, iconY, Scale, ammoColor);
+                var primaryNumX = PaintLoadedPrefix(g, row == 0 ? combat.Form : null, contentLeft, cardTop, ammoColor);
 
                 var capAnchor = Math.Max(detail?.Capacity ?? 0, observedCap);
                 var primary = PlayerHudAmmoPainter.FormatPrimaryLoaded(AmmoValue(loadedText), Measure, 36f, capAnchor);
@@ -1075,7 +1111,7 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
         }
     }
     private void Cancel() { _down = null; _upMatches = false; _hover = null; Controller.HideTooltip(); Repaint(); }
-    public override void SetHostSuppressed(bool suppressed) { if (suppressed) { _denial.Clear(); _feedbackSuspended = true; Array.Fill(_readyFlash,-1); _poisePulseMs = _bankSwitchPulseMs = -1; Cancel(); } base.SetHostSuppressed(suppressed); }
+    public override void SetHostSuppressed(bool suppressed) { if (suppressed) { _denial.Clear(); _feedbackSuspended = true; _formPulseLeft = 0; Array.Fill(_readyFlash,-1); _poisePulseMs = _bankSwitchPulseMs = -1; Cancel(); } base.SetHostSuppressed(suppressed); }
     public override void Dispose()
     {
         _quietCold.Dispose();

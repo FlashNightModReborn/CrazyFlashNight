@@ -69,7 +69,30 @@
  * 机时按预期倍率折算后再比对。
  * ============================================================================
  */
+import org.flashNight.arki.unit.Action.Shoot.GunModLayer;
+import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
+import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
+
 class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
+
+    // A gun borrowing an empty blade slot is still one piece of equipment.
+    // Its canonical blade reference can be hidden by the weapon script, but
+    // a persistent back holder is a different placement. Keep real blades.
+    private static function borrowedBackBlade(unit:MovieClip,entry:Object):Boolean {
+        return entry!=null && entry.role=="backBlade" && unit.长枪!=null && unit.长枪===unit.刀 &&
+            RuntimeEquipmentProjection.hasActiveAlias(unit,"刀","长枪");
+    }
+
+    private static function detachPlacement(identity:Object,skin:MovieClip):Void {
+        if (identity!=null) {
+            if ((identity.__gunWear!=null || identity.__staticGun!=null) && typeof GunModLayer!="undefined")
+                GunModLayer.forget(identity);
+            if (identity.__gunArt!=null) GunPartRig.releaseIdentity(identity);
+        }
+        // Legacy holders and old source ports may not own a lease.
+        if (skin!=null && skin.__dressupPlacementIdentity===identity && skin.__gunParts!=null)
+            org.flashNight.arki.unit.Action.Shoot.GunPartRig.release(skin);
+    }
 
     // ====================================================================
     // Lookup tables（原 _root.装备引用配置 的 5 张表，全部下沉）
@@ -124,6 +147,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
     public static var refNameAliases:Object = {
         小腿1_引用: "小腿_引用",
         脚1_引用:   "脚_引用",
+        // The special forces' back holder has an independent reference but
+        // the same weapon appearance as the hand. Do not alias its slot ref.
+        长枪_背负_引用: "长枪_引用",
         上臂1_引用: "上臂_引用"
     };
 
@@ -143,7 +169,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         // AVM1 同名属性有时指向其他挂点，只移除本挂点的旧装扮。
         var previousSkin:MovieClip = mc[instanceName];
         var hadOwnedSkin:Boolean = previousSkin != undefined && previousSkin._parent === mc;
-        if (hadOwnedSkin) previousSkin.removeMovieClip();
+        if (hadOwnedSkin) {
+            detachPlacement(previousSkin.__dressupPlacementIdentity,previousSkin);
+            previousSkin.removeMovieClip();
+        } else if (placement && placement.mc===mc && placement.identity!=null) {
+            detachPlacement(placement.identity,null);
+        }
 
         var splitPart:Object = splitFistParts[baseRefName];
         var splitDressup:String = splitPart ? unit.手部装备数据.data.splitFistDressup[splitPart.side] : null;
@@ -220,7 +251,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             mc._visible = false;
             delete unit[referenceName];
         } else {
-            if (placement && placement.role != undefined) mc._visible = true;
+            if (placement && placement.role != undefined) mc._visible = !borrowedBackBlade(unit,placement);
             unit[referenceName] = skin || mc.基本款 || mc;
         }
 
@@ -230,6 +261,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             placement.identity = nextIdentity;
             placement.referenceValue = unit[referenceName];
             if (skin) skin.__dressupPlacementIdentity = placement.identity;
+            if (skin && (baseRefName=="长枪_引用" || baseRefName=="手枪_引用" || baseRefName=="手枪2_引用")) {
+                skin.__gunAtlasId=skinConfig;
+                if (typeof GunModLayer!="undefined") GunModLayer.place(unit,placement,skin);
+            }
             if (skin && baseRefName == "手枪_引用" && skinConfig == "枪-手枪-dominator") {
                 // 捕获 attach 时的实例。迟到的 load 不能重新认领后继装备或身体。
                 placement.identity.actor = unit;
@@ -275,6 +310,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             // 不能继续占用规范引用，否则所有按 unit[referenceName] 驱动的生命周期都会
             // 更新隐藏武器。dead entry 仍交给下方既有判活路径回收。
             if (oldMc && oldMc._parent && oldMc._parent._parent !== activeMan) {
+                detachPlacement(entry.identity,null);
                 delete registry[key];
             }
         }
@@ -335,6 +371,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         while (unit.dressupRegistry[regKey]) {
             var oldEntry:Object = unit.dressupRegistry[regKey];
             if (!oldEntry.mc || !oldEntry.mc._parent) {
+                detachPlacement(oldEntry.identity,null);
                 delete unit.dressupRegistry[regKey];
                 break;
             }
@@ -349,7 +386,27 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
 
         var baseRefName:String = refNameAliases[referenceName] || referenceName;
         // 挂点的归属在脱到基本款后仍然有效。同一挂点的其他槽位重新登记时接管它。
+        // If a timeline already removed the child, doConfig can no longer
+        // discover its lease through mc[instanceName]. Recover it by the
+        // holder's own registry key before overwriting that key. Keep only a
+        // string on the stamp, never a reference to a unit or its old skin.
+        var priorOwner:Object = movieClip["__dressupOwner_" + instanceName];
+        if (priorOwner!=null && priorOwner.gunKey!=undefined) {
+            var prior:Object = unit.dressupRegistry[priorOwner.gunKey];
+            if (prior!=null && prior.owner===priorOwner && prior.mc===movieClip) {
+                var previous:MovieClip = movieClip[instanceName];
+                if (prior.identity!=null && (!previous || previous._parent!==movieClip
+                        || previous.__dressupPlacementIdentity!==prior.identity))
+                    detachPlacement(prior.identity,null);
+                if (priorOwner.gunKey!=regKey) {
+                    if (unit[prior.referenceName]===prior.referenceValue) delete unit[prior.referenceName];
+                    delete unit.dressupRegistry[priorOwner.gunKey];
+                }
+            }
+        }
         var owner:Object = {};
+        if (baseRefName=="长枪_引用" || baseRefName=="手枪_引用" || baseRefName=="手枪2_引用")
+            owner.gunKey=regKey;
         movieClip["__dressupOwner_" + instanceName] = owner;
         unit.dressupRegistry[regKey] = {
             mc: movieClip,
@@ -378,11 +435,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             var mc:MovieClip = entry.mc;
             if (mc["__dressupOwner_" + entry.instanceName] !== entry.owner) continue;
             entry.enabled = visible;
-            mc._visible = visible;
+            mc._visible = visible && !borrowedBackBlade(unit,entry);
             if (!visible) delete unit[entry.referenceName];
             else {
                 unit[entry.referenceName] = mc[entry.instanceName] || mc.基本款 || mc;
                 entry.referenceValue = unit[entry.referenceName];
+                if (entry.referenceValue.__gunAtlasId!=null && typeof GunModLayer!="undefined")
+                    GunModLayer.place(unit,entry,entry.referenceValue);
                 if (unit.syncRefs[entry.referenceName]) unit.dispatcher.publish(entry.referenceName,unit);
             }
         }
@@ -393,6 +452,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         for (var key:String in unit.dressupRegistry) {
             var entry:Object = unit.dressupRegistry[key];
             if (entry.manToken !== expected) continue;
+            detachPlacement(entry.identity,entry.referenceValue);
             var current:Object = unit[entry.referenceName];
             if (current != null && (current.__dressupPlacementIdentity === entry.identity
                     || (entry.mc["__dressupOwner_" + entry.instanceName] === entry.owner
@@ -420,11 +480,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
 
             // AVM1 可把旧引用重定向到同路径新剪辑。即使新槽位也为空，仍以挂点登记为准。
             if (!mc || !mc._parent || mc["__dressupOwner_" + entry.instanceName] !== entry.owner) {
+                detachPlacement(entry.identity,null);
                 delete registry[regKey];
                 continue;
             }
             if (entry.manToken != undefined && (entry.manToken.retired
                     || unit.__persistentGunToken !== entry.manToken)) {
+                detachPlacement(entry.identity,null);
                 delete registry[regKey];
                 continue;
             }

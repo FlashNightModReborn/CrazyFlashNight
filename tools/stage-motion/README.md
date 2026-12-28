@@ -36,9 +36,11 @@ AS2 负责暂停、对白优先、改键、按键边沿、换场和退场。stag
 
 ## 构建和验证
 
-运行包随 flashswf/_swf2es 本地分发。构建使用 npm 锁定的 @swf2es/player、@swf2es/codegen 0.1.63 和 esbuild 0.25.12。更换 SWF 后检查脚本、帧数、画幅、音轨及导出结果，更新 runner.js 的摘要与各端的结束条件，再重新构建。运行包内 LICENSES.txt 保留上游许可。构建会刷新 runtime-manifest.json，记录四份运行文件及全部 17 部登记影片的体积、SHA-256 与合计字节数。提交前审阅清单差异。
+运行包随 `flashswf/_swf2es` 本地分发。过场单独锁定 `@swf2es/player`、`@swf2es/codegen`、`@swf2es/format` 0.1.75 和 esbuild 0.25.12。构建前核对锁文件与实际安装的 swf2es 组件版本，并据此写入 `LICENSES.txt` 的版本行，保留上游许可。构建会刷新 `runtime-manifest.json`，记录四份运行文件及 17 部登记影片的体积、SHA-256 和合计字节数。更换 SWF 时还要检查脚本、帧数、画幅、音轨和导出结果，更新 runner.js 的准入摘要与各端的结束条件。
 
-只读校验可直接运行 `node tools/stage-motion/verify.mjs`，无须安装构建依赖。每日 ZIP 在暂存和解压后还会用同一逻辑核对包内实际文件。播放器目录仅允许清单中的四件，影片逐份核对准入摘要、帧数和帧率。此检查不代替下列浏览器播放和游戏内验收。
+回退到 0.1.63 时，在隔离目录使用对应版本的构建源与锁文件重建，按下列命令复测。四件运行文件和清单须与目标版本逐一对账。0.1.63 的 21 项合计 6,135,240 字节，0.1.71 合计 6,274,065 字节，0.1.75 合计 6,922,613 字节，17 部影片与 runner.html 未变。切换时整套替换，保留独立的原版副本，避免混用不同版本的 JS 和 WASM。
+
+只读校验可直接运行 `node tools/stage-motion/verify.mjs`，无须安装构建依赖。该命令核对依赖声明、锁文件和许可版本行。每日 ZIP 在暂存和解压后还会复用资产清单校验。播放器目录仅允许清单中的四件，影片逐份核对准入摘要、帧数和帧率。此检查不代替下列浏览器播放和游戏内验收。
 
 ```powershell
 Push-Location tools/stage-motion
@@ -53,6 +55,8 @@ powershell.exe -ExecutionPolicy Bypass -File scripts/run-cutscene-tests.ps1 -Tim
 powershell.exe -ExecutionPolicy Bypass -File launcher/tests/run_tests.ps1 -Filter "FullyQualifiedName~StageMotion|FullyQualifiedName~StageFilm|FullyQualifiedName~NativeHud"
 ```
 
-浏览器回归需要 launcher/perf 的 Playwright 和本机 Edge。AS2 测试核对 18 个关卡入口、16 部登记影片和独立的 FakeStageClear 路径，逐帧检查透明度、暂停单步和缓冲释放。AS3 测试核对资料影片、自然结束、按键、强关、迟到回调及音轨增益。两套测试使用正式播放器和模拟的宿主桥，不依赖工具菜单。故意请求一次缺失的 SWF 验证失败清理。Host 日志中 received 表示收到的帧数，paints 是绘制次数，均不等同于显示器实际呈现。webFocusFrames 仅统计收到帧时的 WebView 焦点状态。
+浏览器回归需要 launcher/perf 的 Playwright 和本机 Edge。AS2 测试核对 18 个关卡入口、16 部登记影片和独立的 FakeStageClear 路径，逐帧检查透明度、暂停单步和缓冲释放。地铁站另测宿主延迟后合并出图，开阴影时取 8 个目标帧对比逐帧播放，逐像素要求 alpha 一致、每个 RGB 通道绝对差不超过 1。两个版本在本机第 125 帧均出现过 1 级色差，脚本会输出差异通道数。AS3 测试核对资料影片、自然结束、按键、强关、迟到回调及音轨增益，并故意请求一次缺失的 SWF 验证失败清理。
+
+两套测试使用真实播放器和模拟的宿主桥。进入 WebView2 后仍需观察隐藏首帧唤醒、连续故障转场、切场释放和资料片结束后的 BGM 恢复。Host 日志中的 received 表示收到的帧数，paints 表示绘制次数，两者均不能代表显示器实际呈现。webFocusFrames 仅统计收到帧时的 WebView 焦点状态。
 
 隔离测试可在已绑定的 cf7_agent_ 槽位使用 world.act，指定 act 为 preview_cutscene，expectedSlot 为完全匹配的当前槽名，target 限上述 16 个登记名（不含目录及后缀），或 general、rock、glitch、glitch_live。前三个别名分别对应将军、摇滚和暂停故障，最后一个复现不暂停调用。走同一个加载入口，不代替关卡事件。暂停、对白、面板状态、退场后移动和真键盘失焦恢复应分别验收。

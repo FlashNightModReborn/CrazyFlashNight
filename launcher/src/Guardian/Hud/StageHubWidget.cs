@@ -133,8 +133,7 @@ namespace CF7Launcher.Guardian.Hud
         /// <summary>作战信息是否应处于冻结态（victory / failure / 非 none 结算）。</summary>
         internal bool IsCombatFrozen =>
             _stageOutcomeState != null
-            && (_stageOutcomeState.Outcome == "victory"
-                || _stageOutcomeState.Outcome == "failure"
+            && (_stageOutcomeState.Outcome != "active"
                 || _stageOutcomeState.Settlement != "none");
 
         /// <summary>结算已接管（prepared / web_active / claimed 等），绝不因 !ShouldDisplay 回闪作战条。</summary>
@@ -209,7 +208,12 @@ namespace CF7Launcher.Guardian.Hud
             }
             if (ShowsCombatBar)
             {
-                return _objective.HasSubRow ? CombatSubWidthBase : CombatCompactWidthBase;
+                // 长标题叠加倒计时才借用决策宽度，避免共用前缀的关名只剩一两个字。
+                int nameLength = _objective.HasLocation ? _stageOutcomeState.StageName.Length : 0;
+                bool timed = _objective.HasLocation && _objective.Wave?.HasTimer == true;
+                if (timed && nameLength > 8) return Math.Min(DecisionInlineWidthBase, MaxWidthBase);
+                bool wide = _objective.HasSubRow || timed || nameLength > 10;
+                return wide ? CombatSubWidthBase : CombatCompactWidthBase;
             }
             return 0;
         }
@@ -360,12 +364,30 @@ namespace CF7Launcher.Guardian.Hud
 
         // ---- IStageObjectiveSink（可从 socket 线程调用，自动 marshal 到 UI 线程） ----
 
+        public void ApplyStageLocation(StageLocationSnapshot location)
+        {
+            if (location == null || MarshalToUi(() => ApplyStageLocation(location))) return;
+            if (IsCombatFrozen || _stageOutcomeState?.RunId != location.RunId) return;
+            var previous = _objective.Location;
+            int prevH = ComputeHeightBase();
+            int prevW = ComputeWidthBase();
+            if (!_objective.ApplyLocation(location)) return;
+            if (FocusTrace.Enabled && (previous?.Index != location.Index || previous?.State != location.State
+                || previous?.Wave?.Wave != location.Wave?.Wave))
+                FocusTrace.Record("stage.location", new { location.RunId, location.Index, location.Total,
+                    phase = location.State.ToString(), wave = location.Wave?.Wave, waves = location.Wave?.TotalWaves,
+                    visible = Visible, progress = _objective.HasLocation ? LocationProgress() : "" });
+            if (prevH != ComputeHeightBase() || prevW != ComputeWidthBase()) FireBounds();
+            else FireRepaint();
+            FireAnimState();
+        }
+
         public void ApplyWaveUpdate(StageWaveSnapshot wave)
         {
             if (wave == null) return;
             if (MarshalToUi(() => ApplyWaveUpdate(wave))) return;
             // R9：进入胜利/失败或非 none 结算后，忽略迟到 W 报文
-            if (IsCombatFrozen) return;
+            if (IsCombatFrozen || _objective.Location != null) return;
             bool hadDemandBefore = ShowsCombatBar;
             int prevH = ComputeHeightBase();
             int prevW = ComputeWidthBase();
@@ -381,7 +403,8 @@ namespace CF7Launcher.Guardian.Hud
         public void ClearWave()
         {
             if (MarshalToUi(ClearWave)) return;
-            if (IsCombatFrozen) return;
+            // 已绑定子图由同局的 cleared / leave 收口，旧 W隐藏 不能清掉新房。
+            if (IsCombatFrozen || _objective.Location != null) return;
             bool hadDemandBefore = ShowsCombatBar;
             int prevH = ComputeHeightBase();
             bool cleared = _objective.ClearWave();
@@ -398,7 +421,7 @@ namespace CF7Launcher.Guardian.Hud
         {
             if (string.IsNullOrEmpty(id)) return;
             if (MarshalToUi(() => UpsertTimerPool(id, remainingSeconds, label))) return;
-            if (IsCombatFrozen) return;
+            if (IsCombatFrozen || _objective.RoomEnded) return;
             bool hadDemandBefore = ShowsCombatBar;
             int prevH = ComputeHeightBase();
             int prevW = ComputeWidthBase();
@@ -461,7 +484,7 @@ namespace CF7Launcher.Guardian.Hud
         public void UpsertSecondaryObjective(string id, string label, string statusText, StageSecondaryObjectiveKind kind)
         {
             if (MarshalToUi(() => UpsertSecondaryObjective(id, label, statusText, kind))) return;
-            if (IsCombatFrozen) return;
+            if (IsCombatFrozen || _objective.RoomEnded) return;
             bool hadDemandBefore = ShowsCombatBar;
             int prevH = ComputeHeightBase();
             _objective.UpsertSecondaryObjective(id, label, statusText, kind);

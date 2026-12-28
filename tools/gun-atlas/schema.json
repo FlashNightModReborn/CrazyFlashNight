@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CF7 Gun Structural & Anchor Atlas v1",
+  "description": "Durable, inheritable per-dressup firearm structural classification, Flash-local coordinate anchors, hand grip targets, mod visual sockets, reload skeleton, and multi-pass verification provenance.",
+  "version": "1.0.0",
+  "coordinateSystem": {
+    "space": "flash_dressup_local_px",
+    "origin": "Dressup symbol registration point (0, 0), matching AS2 localToGlobal({x:0, y:0}) and XFL Matrix tx/ty",
+    "xAxis": "+X right (standard barrel forward for facingX=+1)",
+    "yAxis": "+Y down (Flash standard)",
+    "anglesDeg": "0 = +X (right), 90 = +Y (down), -90 = -Y (up), 180 or -180 = -X (left)"
+  },
+  "enums": {
+    "feedMechanism": [
+      "detachable_box_mag",
+      "detachable_drum_mag",
+      "detachable_pistol_grip_mag",
+      "bullpup_rear_mag",
+      "top_horizontal_mag",
+      "side_mag",
+      "tubular_mag",
+      "revolver_cylinder",
+      "belt_fed",
+      "internal_clip_or_bolt",
+      "break_action",
+      "launcher_tube_or_pod",
+      "energy_cell_or_caseless",
+      "hybrid_or_custom"
+    ],
+    "actionType": [
+      "semi_auto",
+      "full_auto",
+      "bolt_action",
+      "pump_action",
+      "lever_action",
+      "revolver",
+      "break_action",
+      "rotary_minigun",
+      "single_shot_launcher",
+      "energy_directed",
+      "flamethrower",
+      "custom"
+    ],
+    "reloadFamilyId": [
+      "ar_straight_mag",
+      "ar_rock_in_mag",
+      "bullpup_rear_mag",
+      "smg_forward_mag",
+      "smg_grip_mag",
+      "smg_top_p90",
+      "smg_side_mag",
+      "smg_drum_mag",
+      "pistol_grip_mag",
+      "pistol_front_mag_mauser",
+      "revolver_swing_cylinder",
+      "revolver_top_break",
+      "revolver_gate_load",
+      "shotgun_tube_bottom",
+      "shotgun_box_mag",
+      "shotgun_drum_mag",
+      "shotgun_break_double",
+      "shotgun_break_single",
+      "shotgun_lever_tube",
+      "shotgun_revolver_cylinder",
+      "bolt_detachable_mag",
+      "bolt_internal_clip",
+      "dmr_straight_mag",
+      "dmr_rock_in_mag",
+      "dmr_bullpup_mag",
+      "antimateriel_heavy_mag",
+      "lmg_top_cover_belt",
+      "lmg_box_or_drum_mag",
+      "minigun_ammo_pack",
+      "launcher_break_single",
+      "launcher_revolver_mgl",
+      "launcher_tube_pump",
+      "launcher_rear_rpg",
+      "launcher_disposable_or_pod",
+      "energy_cell_side_or_bottom",
+      "energy_cell_top_or_rear",
+      "flamethrower_canister",
+      "custom_special"
+    ],
+    "shellEjectionTiming": [
+      "on_shot",
+      "on_cycle",
+      "on_reload",
+      "none"
+    ],
+    "ejectionSide": [
+      "right_facing",
+      "left_facing",
+      "top",
+      "bottom",
+      "none"
+    ],
+    "offHandRole": [
+      "handguard",
+      "foregrip",
+      "pump_slide",
+      "magwell",
+      "under_grip",
+      "top_carry_handle",
+      "none"
+    ],
+    "occlusionLayer": [
+      "front",
+      "behind_frame",
+      "behind_barrel",
+      "behind_handguard",
+      "behind_magwell",
+      "behind_receiver"
+    ],
+    "reloadStage": [
+      "open_cover_or_action",
+      "eject_mag",
+      "eject_spent_shells",
+      "insert_mag",
+      "insert_shell_loop",
+      "load_belt_or_rocket",
+      "swap_energy_cell",
+      "close_cover_or_action",
+      "rack_bolt_or_slide",
+      "pump_forend",
+      "spin_or_prime",
+      "commit_ammo"
+    ],
+    "confidence": [
+      "high",
+      "medium",
+      "low"
+    ]
+  },
+  "workerOutputSchema": {
+    "type": "object",
+    "required": [
+      "shardId",
+      "guns"
+    ],
+    "properties": {
+      "shardId": {
+        "type": "string"
+      },
+      "guns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "dressupId",
+            "fiducialMuzzleReadback",
+            "classification",
+            "anchors",
+            "reloadEvents",
+            "confidence"
+          ],
+          "properties": {
+            "dressupId": { "type": "string" },
+            "inheritsFrom": { "type": ["string", "null"] },
+            "variantGeometryChanged": { "type": "boolean" },
+            "fiducialMuzzleReadback": {
+              "type": "object",
+              "required": ["x", "y"],
+              "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" }
+              }
+            },
+            "classification": {
+              "type": "object",
+              "required": [
+                "realWorldPrototype",
+                "facingX",
+                "barrelAngleDeg",
+                "feedMechanism",
+                "actionType",
+                "reloadFamilyId",
+                "hasShellEjection",
+                "shellEjectionTiming"
+              ],
+              "properties": {
+                "realWorldPrototype": { "type": "string" },
+                "facingX": { "type": "integer", "enum": [1, -1] },
+                "barrelAngleDeg": { "type": "number" },
+                "feedMechanism": { "type": "string" },
+                "actionType": { "type": "string" },
+                "reloadFamilyId": { "type": "string" },
+                "hasShellEjection": { "type": "boolean" },
+                "shellEjectionTiming": { "type": "string" }
+              }
+            },
+            "anchors": {
+              "type": "object",
+              "required": [
+                "muzzle",
+                "magazine",
+                "ejectionPort",
+                "hands",
+                "receiverBbox",
+                "modSockets"
+              ],
+              "properties": {
+                "muzzle": {
+                  "type": "object",
+                  "required": ["x", "y", "angleDeg"],
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "angleDeg": { "type": "number" },
+                    "swfMarkerMisaligned": { "type": "boolean" },
+                    "visualTip": {
+                      "type": ["object", "null"],
+                      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+                    }
+                  }
+                },
+                "magazine": {
+                  "type": "object",
+                  "required": ["detachable", "visibleInArt", "wellCenter", "topSeat", "bottomTip", "insertDirDeg"],
+                  "properties": {
+                    "detachable": { "type": "boolean" },
+                    "visibleInArt": { "type": "boolean" },
+                    "wellCenter": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                    "topSeat": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                    "bottomTip": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                    "insertDirDeg": { "type": "number" },
+                    "magBbox": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "xMin": { "type": "number" },
+                        "yMin": { "type": "number" },
+                        "xMax": { "type": "number" },
+                        "yMax": { "type": "number" }
+                      }
+                    }
+                  }
+                },
+                "ejectionPort": {
+                  "type": "object",
+                  "required": ["x", "y", "ejectDirDeg", "side"],
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "ejectDirDeg": { "type": "number" },
+                    "side": { "type": "string" }
+                  }
+                },
+                "chargingHandle": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "pullDirDeg": { "type": "number" },
+                    "pullTravelPx": { "type": "number" }
+                  }
+                },
+                "hands": {
+                  "type": "object",
+                  "required": ["mainHandGrip", "offHandSupport", "reloadHandTarget"],
+                  "properties": {
+                    "mainHandGrip": {
+                      "type": "object",
+                      "required": ["x", "y", "angleDeg"],
+                      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "angleDeg": { "type": "number" } }
+                    },
+                    "offHandSupport": {
+                      "type": "object",
+                      "required": ["x", "y", "role"],
+                      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "role": { "type": "string" } }
+                    },
+                    "reloadHandTarget": {
+                      "type": "object",
+                      "required": ["x", "y"],
+                      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+                    }
+                  }
+                },
+                "receiverBbox": {
+                  "type": "object",
+                  "required": ["xMin", "yMin", "xMax", "yMax"],
+                  "properties": {
+                    "xMin": { "type": "number" },
+                    "yMin": { "type": "number" },
+                    "xMax": { "type": "number" },
+                    "yMax": { "type": "number" }
+                  }
+                },
+                "modSockets": {
+                  "type": "object",
+                  "required": [
+                    "opticRail",
+                    "muzzleDevice",
+                    "underbarrelRail",
+                    "sideRail",
+                    "magExtension",
+                    "railBase",
+                    "barrelPeripheral",
+                    "charm"
+                  ],
+                  "properties": {
+                    "opticRail": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "occlusion", "builtInOptic"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "railSpan": { "type": ["object", "null"], "properties": { "x1": { "type": "number" }, "y1": { "type": "number" }, "x2": { "type": "number" }, "y2": { "type": "number" } } },
+                        "occlusion": { "type": "string" },
+                        "builtInOptic": { "type": "boolean" }
+                      }
+                    },
+                    "muzzleDevice": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "angleDeg", "occlusion", "builtInSuppressor"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "angleDeg": { "type": "number" },
+                        "occlusion": { "type": "string" },
+                        "builtInSuppressor": { "type": "boolean" }
+                      }
+                    },
+                    "underbarrelRail": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "occlusion", "hasBuiltInSubweapon"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "railSpan": { "type": ["object", "null"], "properties": { "x1": { "type": "number" }, "y1": { "type": "number" }, "x2": { "type": "number" }, "y2": { "type": "number" } } },
+                        "occlusion": { "type": "string" },
+                        "hasBuiltInSubweapon": { "type": "boolean" }
+                      }
+                    },
+                    "sideRail": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "emitDirDeg", "occlusion", "hasBuiltInLaserOrLight"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "emitDirDeg": { "type": "number" },
+                        "occlusion": { "type": "string" },
+                        "hasBuiltInLaserOrLight": { "type": "boolean" }
+                      }
+                    },
+                    "magExtension": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "extendDirDeg", "occlusion"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "extendDirDeg": { "type": "number" },
+                        "occlusion": { "type": "string" }
+                      }
+                    },
+                    "railBase": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
+                      }
+                    },
+                    "barrelPeripheral": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "barrelSpan": { "type": ["object", "null"], "properties": { "x1": { "type": "number" }, "y1": { "type": "number" }, "x2": { "type": "number" }, "y2": { "type": "number" } } }
+                      }
+                    },
+                    "charm": {
+                      "type": "object",
+                      "required": ["supported", "mountPoint", "hangDirDeg", "occlusion"],
+                      "properties": {
+                        "supported": { "type": "boolean" },
+                        "mountPoint": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+                        "hangDirDeg": { "type": "number" },
+                        "occlusion": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "reloadEvents": {
+              "type": "object",
+              "required": ["stages", "notes"],
+              "properties": {
+                "stages": { "type": "array", "items": { "type": "string" } },
+                "notes": { "type": "string" }
+              }
+            },
+            "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -298,7 +298,7 @@ namespace CF7Launcher.Tools.HitNumberVisualHarness
                     accumulator.Snapshot(now),
                     now,
                     HitNumberCamera.Identity,
-                    24);
+                    24, misses: HitNumberMissProjection.Select(sorted, 0, now));
                 string framePath = Path.Combine(
                     frameRoot,
                     "frame-" + frameIndex.ToString("0000", CultureInfo.InvariantCulture) + ".png");
@@ -660,7 +660,7 @@ namespace CF7Launcher.Tools.HitNumberVisualHarness
                     totals.Snapshot(nowSeconds),
                     nowSeconds,
                     HitNumberCamera.Identity,
-                    worldRowLimit);
+                    worldRowLimit, HitNumberMissProjection.Select(segments, 0, nowSeconds));
             }
 
             HitNumberLayoutCandidate candidate = mode == HitNumberDisplayMode.Detail

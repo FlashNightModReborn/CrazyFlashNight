@@ -80,6 +80,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         private readonly HitNumberLedgerStore _ledger = new HitNumberLedgerStore();
         private readonly HitNumberBalancedAccumulator _balanced = new HitNumberBalancedAccumulator();
         private readonly HitNumberTotalAccumulator _totals = new HitNumberTotalAccumulator();
+        private readonly HitNumberMissProjection _misses = new();
         private readonly HealNumberAccumulator _heals = new HealNumberAccumulator();
         private readonly List<HealNumberEvent> _newHeals = new List<HealNumberEvent>();
         internal int PendingHealCountForTests => _heals.PendingCount;
@@ -164,6 +165,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                     _ledger.AddRange(_segments, firstNewSegment, accepted);
                     _balanced.AddRange(_segments, firstNewSegment, accepted);
                     _totals.AddRange(_segments, firstNewSegment, accepted);
+                    _misses.Update(_segments, _head, firstNewSegment, now);
                 }
             }
 
@@ -202,16 +204,15 @@ namespace CF7Launcher.Guardian.HitNumbers
             _heals.Advance(now);
             var balancedLanes = _options.Mode == HitNumberDisplayMode.Balanced ? _balanced.Snapshot(now) : null;
             var totals = _options.Mode == HitNumberDisplayMode.Total ? _totals.Snapshot(now) : null;
-            var totalMissFlashes = _options.Mode == HitNumberDisplayMode.Total ? _totals.SnapshotMissFlashes(now) : null;
+            var misses = _options.Mode is HitNumberDisplayMode.Total or HitNumberDisplayMode.Balanced ? _misses.Items : null;
             var healing = _heals.Snapshot(now, _options.Mode == HitNumberDisplayMode.Detail || _options.Mode == HitNumberDisplayMode.Classic);
             bool hasDamageState = _head < _segments.Count
                 || (balancedLanes != null && balancedLanes.Count > 0)
-                || (totals != null && totals.Count > 0)
-                || (totalMissFlashes != null && totalMissFlashes.Count > 0);
+                || (totals != null && totals.Count > 0);
             if (!hasDamageState && !_heals.HasState)
                 return TakeDismissSnapshotIfNeeded();
             HitNumberLayoutFrame frame = HitNumberLayoutEngine.BuildCombatFrame(
-                _segments, _head, balancedLanes, totals, totalMissFlashes, healing,
+                _segments, _head, balancedLanes, totals, misses, healing,
                 _options.Mode, _camera, now, _options.WorldRowLimit);
             bool hasVisuals = frame.WorldRows.Count > 0 || frame.Items.Count > 0;
             if (!hasVisuals) return TakeDismissSnapshotIfNeeded();
@@ -255,6 +256,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         private void ClearEvents()
         {
             _segments.Clear();
+            _misses.Clear();
             _head = 0;
             if (_nextSequence == int.MaxValue) _nextSequence = 0;
         }

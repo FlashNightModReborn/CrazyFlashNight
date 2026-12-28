@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace CF7Launcher.Guardian
 {
@@ -25,6 +26,16 @@ namespace CF7Launcher.Guardian
         private static extern bool PostMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 
         private Process _flashProcess;
+        private string _devStopId;
+        internal bool ExitConfirmed { get; private set; }
+        private Process _ownedFpStop;
+        internal bool ForcedFpStop { get; private set; }
+        // Serialize the error worker, Reset and shutdown without holding the process
+        // lock while WaitForExit raises callbacks.
+        private readonly object _projectorStopLock = new object();
+        // Includes the separate projector UI's 2500ms WebView teardown budget
+        // and time for disposal. The Guardian's 8s exit guard remains the backstop.
+        private const int DevExitGraceMs = 4000;
         private readonly object _lock = new object();
         private readonly string _flashPlayerPath;
         private readonly string _swfPath;
@@ -58,6 +69,10 @@ namespace CF7Launcher.Guardian
                 psi.UseShellExecute = false;
                 if (_configureStart != null) _configureStart(psi);
                 else CF7Launcher.Config.FlashStorageEnvironment.Prepare(psi);
+                string devStopId = null;
+                if (CF7Launcher.Config.DevSwfBackend.Enabled &&
+                    string.Equals(psi.FileName, CF7Launcher.Config.DevSwfBackend.Projector, StringComparison.OrdinalIgnoreCase))
+                    psi.Environment["CF7_DEV_STOP_ID"] = devStopId = Guid.NewGuid().ToString("N");
                 string flashTemp = psi.Environment["TEMP"];
                 LogManager.Log("[FlashStorage] child TEMP/TMP=" + flashTemp + " environment="
                     + CF7Launcher.Config.FlashStorageEnvironment.Snapshot().ToString(Newtonsoft.Json.Formatting.None));
@@ -66,7 +81,15 @@ namespace CF7Launcher.Guardian
 
                 lock (_lock)
                 {
+                    if (_devStopId != null && _flashProcess != null &&
+                        (!_flashProcess.HasExited || _flashProcess.ExitCode != 0))
+                    {
+                        LogManager.Log("event=dev_projector_stop phase=restart_blocked");
+                        return false;
+                    }
+                    _ownedFpStop = null;
                     _flashProcess = OwnedChildProcessJob.Start(psi, showWithoutActivating);
+                    _devStopId = devStopId;
                     if (_flashProcess == null)
                         return false;
 
@@ -88,7 +111,7 @@ namespace CF7Launcher.Guardian
         private void OnProcessExited(object sender, EventArgs e)
         {
             Process exited = sender as Process;
-            int exitCode = -1;
+            int? exitCode = null;
             TimeSpan uptime = TimeSpan.Zero;
 
             // Phase 1d：sender 校验——仅当 sender 是当前追踪的 _flashProcess 才传播事件。
@@ -106,7 +129,7 @@ namespace CF7Launcher.Guardian
                 try { uptime = DateTime.Now - _flashProcess.StartTime; } catch { }
             }
 
-            LogManager.Log("[Guardian] Flash Player exited, code=" + exitCode
+            LogManager.Log("[Guardian] Flash Player exited, code=" + (exitCode?.ToString() ?? "unknown")
                 + ", uptime=" + uptime.TotalSeconds.ToString("F1") + "s");
 
             if (uptime.TotalSeconds < 5)
@@ -131,8 +154,17 @@ namespace CF7Launcher.Guardian
         internal void KillFlash(Process target)
         {
             if (target == null) return;
+            string devStopId;
             lock (_lock)
+            {
                 if (!ReferenceEquals(target, _flashProcess)) return;
+                devStopId = _devStopId;
+            }
+            if (devStopId != null)
+            {
+                TryStopDevelopmentProjector(target);
+                return;
+            }
             try
             {
                 if (!target.HasExited)
@@ -145,11 +177,57 @@ namespace CF7Launcher.Guardian
                     if (!target.WaitForExit(2000))
                     {
                         target.Kill();
-                        try { target.WaitForExit(1000); } catch { }
+                        if (target.WaitForExit(1000)) lock (_lock) _ownedFpStop = target;
                     }
                 }
             }
             catch { }
+        }
+
+        // The projector may be hidden, disabled or still reparented. CloseMainWindow
+        // is not a delivery guarantee. Signal only this launch and wait on the OS
+        // process, never on a socket reply or callback on the launcher's UI thread.
+        // A clean process exit is necessary for automatic restart. Save durability
+        // still requires a matching projector acknowledgement and storage digest.
+        internal bool TryStopDevelopmentProjector(Process target)
+        {
+            lock (_projectorStopLock)
+            {
+                string id;
+                lock (_lock)
+                {
+                    if (target == null || !ReferenceEquals(target, _flashProcess) ||
+                        !Guid.TryParseExact(_devStopId, "N", out _)) return false;
+                    id = _devStopId;
+                }
+                return StopDevelopmentProjector(target, id);
+            }
+        }
+
+        private static bool StopDevelopmentProjector(Process target, string id)
+        {
+            long start = Environment.TickCount64;
+            try
+            {
+                if (target.HasExited) return target.ExitCode == 0;
+                using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\CF7DevStop_" + id);
+                if (!stop.Set()) throw new InvalidOperationException();
+                LogManager.Log($"event=dev_projector_stop phase=signal pid={target.Id} tick={start}");
+                if (!target.WaitForExit(DevExitGraceMs) && !target.HasExited)
+                {
+                    LogManager.Log($"event=dev_projector_stop phase=forced_unknown pid={target.Id} elapsed={Environment.TickCount64 - start}");
+                    target.Kill();
+                    target.WaitForExit(500);
+                    return false;
+                }
+                LogManager.Log($"event=dev_projector_stop phase=exited pid={target.Id} code={target.ExitCode} elapsed={Environment.TickCount64 - start}");
+                return target.ExitCode == 0;
+            }
+            catch (Exception ex)
+            {
+                LogManager.Log($"event=dev_projector_stop phase=unknown error={ex.GetType().Name}");
+                return false;
+            }
         }
 
         internal static bool TryPostUnpublishedBootstrapClose(
@@ -170,7 +248,13 @@ namespace CF7Launcher.Guardian
 #if CF7_TEST_SEAMS
             if (CloseStartupFlashForTests is { } close) return close(target, window, phase);
 #endif
-            if (target == null || !ReferenceEquals(target, FlashProcess)) return false;
+            string devStopId;
+            lock (_lock)
+            {
+                if (target == null || !ReferenceEquals(target, _flashProcess)) return false;
+                devStopId = _devStopId;
+            }
+            if (devStopId != null) return TryStopDevelopmentProjector(target);
             try
             {
                 if (target.HasExited) return true;
@@ -207,22 +291,36 @@ namespace CF7Launcher.Guardian
 
         public void Dispose()
         {
+            Process devTarget;
+            lock (_lock) devTarget = _devStopId != null ? _flashProcess : null;
+            if (devTarget != null) KillFlash(devTarget);
             lock (_lock)
             {
                 if (_flashProcess != null)
                 {
                     try
                     {
-                        if (!_flashProcess.HasExited)
+                        if (_devStopId == null && !_flashProcess.HasExited)
                         {
                             _flashProcess.CloseMainWindow();
                             if (!_flashProcess.WaitForExit(3000))
+                            {
                                 _flashProcess.Kill();
+                                if (_flashProcess.WaitForExit(500)) _ownedFpStop = _flashProcess;
+                            }
                         }
                     }
                     catch { }
+                    try
+                    {
+                        ForcedFpStop = _devStopId == null && ReferenceEquals(_ownedFpStop, _flashProcess)
+                            && _flashProcess.HasExited && _flashProcess.ExitCode == -1;
+                        ExitConfirmed = _flashProcess.HasExited && (_flashProcess.ExitCode == 0 || ForcedFpStop);
+                    }
+                    catch { ExitConfirmed = false; }
                     _flashProcess.Dispose();
                     _flashProcess = null;
+                    _devStopId = null;
                 }
             }
         }

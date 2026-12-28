@@ -32,10 +32,16 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     private var _blending:Boolean;
     private var _reloadReturn:Number;
     private var _reloadEntry:Boolean;
+    private var _recover:Boolean;
+    private var _preview:Boolean;
+    private var _history:Object;
+    private var _other:Object;
+    private var _guide:Boolean;
     public var breath:Number;
 
     public function GunPoseTransition(mode:String, probe:Object, names:Array, live:Array) {
         _mode=mode;_probe=probe;_live=live;_id={};
+        _history={tick:-1};_other={tick:-1};
         _from=[];_to=[];_safe=[];_safeValid=false;_fit={};
         for (var i:Number=0;i<names.length;i++) {
             _id[names[i]]=i;
@@ -50,7 +56,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     public function reset():Void {
         _lastBusy=-1;_seen=false;_hover=false;_down=false;_blending=false;
-        _reloadReturn=-1;_reloadEntry=false;
+        _reloadReturn=-1;_reloadEntry=false;_guide=false;_recover=false;_preview=false;
         _weight=0;breath=0;_probe.restPhase=0;
     }
 
@@ -109,11 +115,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     /** Return true to request the relaxed destination. Preparation always wins,
      * even on the same tick as the first hover or an earlier rest sample. */
     public function begin(frame:Number, unit:Object, controlled:Boolean):Boolean {
-        if (_reloadReturn>=0 && frame>=_reloadReturn && !controlled
+        if (_reloadReturn>=0 && frame>=_reloadReturn && (_recover || (!controlled
                 && !unit.动作A && !unit.动作B && !unit.主手射击中 && !unit.副手射击中
                 && !unit.副武器射击中 && unit.__borrowedLongGunShot==null
-                && unit.__手枪搓招输入==null && unit.__手枪搓招方向守卫==null) {
-            _time=(frame-_reloadReturn+1)/8;
+                && unit.__手枪搓招输入==null && unit.__手枪搓招方向守卫==null))) {
+            _preview=_recover && controlled;
+            _time=(frame-_reloadReturn+1)/(_recover ? _duration : 8);
             if (_time<1) return false;
         }
         if (_reloadReturn>=0) reset();
@@ -315,8 +322,10 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     public function enterReload():Void {
         var seen:Boolean=_seen || _reloadReturn>=0;
+        if (_preview) restore();
         reset();
         _reloadEntry=seen;
+        _history.tick=_other.tick=-1;
         if (seen) copyPose(_from,_live);
     }
 
@@ -328,6 +337,30 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     // Magazine changes release the support grip. Preserve the trigger wrist
     // and solve the other arm independently during the two short transitions.
+    public function recoverAfterReload(frame:Number):Void {
+        leaveReload(frame);
+        _recover=true;
+        var free:Matrix=_from[_far.h];
+        var shoulder:Matrix=_from[_far.u];
+        _duration=_mode!="双枪" && (free.tx<shoulder.tx-54 || free.ty<shoulder.ty-48) ? 12 : (_mode=="长枪" ? 9 : 8);
+    }
+
+    public function previewing():Boolean {
+        return _preview;
+    }
+
+    public function projected(i:Number):Matrix {
+        return _safe[i];
+    }
+
+    /** Restore the accepted presentation after the caller sampled the bore. */
+    public function completePreview():Boolean {
+        if (!_preview) return false;
+        _preview=false;
+        restore();
+        return true;
+    }
+
     private function reloadBlend(progress:Number):Boolean {
         var p:Number=ease(progress);
         copyPose(_to,_live);
@@ -357,7 +390,82 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         if (_mode=="双枪") grip(_id["枪2"],_far,p,true);
         // The magazine arm is explicitly free here; the pistol2 handoff also
         // transfers the carrier. Both must still produce fresh finite solutions.
-        return finish(solve(_near,p,nearHeld) && solve(_far,p,farHeld));
+        if (!solve(_near,p,nearHeld) || !solve(_far,p,farHeld)) return finish(false);
+        if (_guide && (!farHeld || _mode=="双枪")) limitReach(_live);
+        return finish(true);
+    }
+
+    /**
+     * Cache the last accepted links, never a pending sample. Replaying the same
+     * frame (including a rejected attempt) must not advance the visual reach.
+     * The authored shoulder is fixed. We rotate both segments in their own
+     * bases, so even a clipped tube-loop seek keeps the original joint seams.
+     */
+    public function guideReload(rows:Array,elapsed:Number,free:Boolean,burden:Number,carrier:Number):Void {
+        _guide=free && _safeValid;
+        if (!_guide) return;
+        var dual:Boolean=_mode=="双枪";
+        remember(_history,_far,elapsed,burden,dual && carrier!=0 ? _id["枪2"] : -1);
+        remember(_other,_near,elapsed,burden,carrier!=1 ? _id["枪"] : -1);
+        if (!_reloadEntry || elapsed>=8) limitReach(rows);
+    }
+
+    private function remember(h:Object,arm:Object,elapsed:Number,burden:Number,gun:Number):Void {
+        h.gun=gun;
+        if (h.tick!=elapsed) {
+            var u:Matrix=_safe[arm.u];var e:Matrix=_safe[arm.f];var w:Matrix=_safe[arm.h];
+            h.tick=elapsed;h.ex=e.tx;h.ey=e.ty;h.wx=w.tx;h.wy=w.ty;
+            h.ax=e.tx-u.tx;h.ay=e.ty-u.ty;h.bx=w.tx-e.tx;h.by=w.ty-e.ty;
+            h.m=w.a;h.n=w.b;
+            h.pace=burden>100 ? 100/burden : 1;
+        }
+    }
+
+    private function limitReach(rows:Array):Void {
+        guideArm(rows,_history,_far);
+        guideArm(rows,_other,_near);
+    }
+
+    private function guideArm(rows:Array,h:Object,arm:Object):Void {
+        var u:Matrix=rows[arm.u];var e:Matrix=rows[arm.f];var w:Matrix=rows[arm.h];
+        var x:Number=e.tx-h.ex;var y:Number=e.ty-h.ey;
+        var dx:Number=w.tx-h.wx;var dy:Number=w.ty-h.wy;
+        // The entrance traverses the idle grip in eight game ticks.
+        // Decelerate at the handoff, then follow the authored timeline.
+        var cap:Number=h.tick<8 ? Math.max(47,Math.min(54,84*h.pace)) : (h.tick==8 ? 38 : 46);
+        var stride:Number=h.tick<8 ? 48 : Math.max(18,Math.min(36,46*h.pace));
+        if (_mode=="双枪" || h.gun>=0) {cap=52;stride=43;}
+        var elbow2:Number=stride*stride;
+        var da:Number=0;var db:Number=0;
+        var ex:Number=e.tx;var ey:Number=e.ty;var wx:Number=w.tx;var wy:Number=w.ty;
+        if (x*x+y*y>elbow2 || dx*dx+dy*dy>cap*cap) {
+            var ax:Number=e.tx-u.tx;var ay:Number=e.ty-u.ty;
+            var bx:Number=w.tx-e.tx;var by:Number=w.ty-e.ty;
+            var a:Number=Math.atan2(h.ax*ay-h.ay*ax,h.ax*ax+h.ay*ay);
+            var b:Number=Math.atan2(h.bx*by-h.by*bx,h.bx*bx+h.by*by);
+            var k:Number=1;
+            for (var j:Number=0;j<3;j++) {
+                var q:Number=Math.max((x*x+y*y)/elbow2,(dx*dx+dy*dy)/(cap*cap));
+                if (!(q>1)) break;
+                k*=0.97/Math.sqrt(q);
+                da=a*(k-1);db=b*(k-1);
+                var ca:Number=Math.cos(da);var sa:Number=Math.sin(da);
+                var cb:Number=Math.cos(db);var sb:Number=Math.sin(db);
+                ex=u.tx+ca*ax-sa*ay;ey=u.ty+sa*ax+ca*ay;
+                wx=ex+cb*bx-sb*by;wy=ey+sb*bx+cb*by;
+                x=ex-h.ex;y=ey-h.ey;dx=wx-h.wx;dy=wy-h.wy;
+            }
+            GunPoseMath.writeDelta(u,u,u.tx,u.ty,u.tx,u.ty,da);
+            GunPoseMath.writeDelta(e,e,e.tx,e.ty,ex,ey,db);
+        }
+        var dw:Number=Math.atan2(h.m*w.b-h.n*w.a,h.m*w.a+h.n*w.b);
+        dw=dw>0.95 ? 0.95-dw : (dw<-0.95 ? -0.95-dw : 0);
+        if (da!=0 || db!=0 || dw!=0) {
+            // A hand may leave the parked weapon, but the working wrist
+            // and its receiver must keep a rigid grip on every sample.
+            if (h.gun>=0) GunPoseMath.writeDelta(rows[h.gun],rows[h.gun],w.tx,w.ty,wx,wy,dw);
+            GunPoseMath.writeDelta(w,w,w.tx,w.ty,wx,wy,dw);
+        }
     }
 
     public function sampleReload(elapsed:Number):Boolean {
@@ -367,7 +475,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     /** Both adapters call this before their single display-list commit. */
     public function apply():Boolean {
-        if (_reloadReturn>=0) return reloadBlend(_time);
+        if (_reloadReturn>=0) {
+            if (!reloadBlend(_time)) return false;
+            // _safe now contains the display pose. Only the synchronous
+            // ballistic sample sees the unblended aim in _to.
+            if (_preview) copyPose(_live,_to);
+            return true;
+        }
         if (!_blending) return finish(true);
         // Reversing after one tick can mean a completely different cursor
         // direction. Give that angular distance its own time budget.

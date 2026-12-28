@@ -313,7 +313,7 @@ namespace CF7Launcher.Save
             return string.Equals((string)character["0"][0], expectedName, StringComparison.Ordinal) ? character : null;
         }
 
-        private static bool TryNormalizeFlushedV3(JObject so, JObject mydata, out bool dualWriteOk)
+        internal static bool TryNormalizeFlushedV3(JObject so, JObject mydata, out bool dualWriteOk)
         {
             // Compare raw top-level and nested data before merging: a mismatch identifies a broken SOL reference.
             dualWriteOk = SaveMigrator.ValidateDualWriteConsistency(so, out List<string> mismatches);
@@ -364,6 +364,13 @@ namespace CF7Launcher.Save
                 + " seedAuthority=" + seeded
                 + " target=" + (targetPath ?? "n/a")
                 + (error != null ? " error=" + error : string.Empty));
+        }
+
+        internal SolResolveResult FromHandoff(string slot, JObject data)
+        {
+            SaveMigrator.NormalizeResolvedSnapshot(data);
+            if (!SaveMigrator.ValidateResolvedSnapshot(data)) return SolResolveResult.NewCorrupt("handoff_invalid");
+            return NewSnapshotResult(slot, data, "json_shadow", false);
         }
 
         private SolResolveResult NewSnapshotResult(string slot, JObject snapshot, string source, bool seedShadow = true)

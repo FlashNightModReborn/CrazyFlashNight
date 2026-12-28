@@ -74,6 +74,14 @@ const parser = new XMLParser({
 
 const MIN_SEMI_AUTO_BASE_INTERVAL_MS = 200;
 
+/** Wolfenstein II weapons keep the authored Wolf2 cadence. */
+const WOLF2_SEMI_AUTO_BASE_INTERVALS = new Map<string, number>([
+  ["武器_长枪_冲锋枪.xml / MP61冲锋枪 / data", 65.7],
+  ["武器_长枪_冲锋枪.xml / MP61冲锋枪-满配 / data", 133.3],
+  ["武器_长枪_突击步枪.xml / STG61突击步枪-满配 / data", 166],
+  ["武器_长枪_霰弹枪.xml / 重锤爆弹枪-满配 / data", 128]
+]);
+
 /** WBR-FIRE-003 uses authored data, including variants without a balance profile. */
 export function checkWeaponBaseFireIntervals(source: string, filename: string): string[] {
   const failures: string[] = [];
@@ -91,6 +99,13 @@ export function checkWeaponBaseFireIntervals(source: string, filename: string): 
       // This one test profile is kept at its existing interval and mode.
       if (filename === "武器_长枪_特殊.xml" && itemName === "双面雷神" &&
           key === "data" && runtimeInputs.interval === 168) {
+        continue;
+      }
+      // Wolfenstein II profiles keep their authored interval; named values only.
+      const wolf2Interval = WOLF2_SEMI_AUTO_BASE_INTERVALS.get(
+        `${filename} / ${itemName} / ${key}`
+      );
+      if (wolf2Interval === runtimeInputs.interval) {
         continue;
       }
       failures.push(
@@ -220,6 +235,10 @@ export function resolveWeaponItemEffectiveProfile(
     weight: toFiniteNumber(effectiveData.weight),
     impact: toFiniteNumber(effectiveData.impact)
   };
+  const ammoCostPerShot = readLifecycleAmmoCostPerShot(effectiveLifecycle);
+  if (ammoCostPerShot !== undefined) {
+    runtimeInputs.ammoCostPerShot = ammoCostPerShot;
+  }
   const mechanicalInputs: WeaponBalanceMechanicalInputs = {
     bullet: effectiveData.bullet,
     clipname: effectiveData.clipname,
@@ -718,6 +737,20 @@ function normalizeOptionalScalar(value: unknown): string | undefined {
   }
   const parsed = String(value).trim();
   return parsed.length > 0 ? parsed : undefined;
+}
+
+function readLifecycleAmmoCostPerShot(lifecycle: unknown): number | undefined {
+  if (!isObject(lifecycle)) return undefined;
+  for (const attr of Object.values(lifecycle)) {
+    if (!isObject(attr)) continue;
+    const init = (attr as Record<string, unknown>).init;
+    if (!isObject(init)) continue;
+    const initParam = (init as Record<string, unknown>).initParam;
+    if (!isObject(initParam)) continue;
+    const cost = toFiniteNumber((initParam as Record<string, unknown>).ammoCostPerShot);
+    if (Number.isFinite(cost) && cost > 1) return cost;
+  }
+  return undefined;
 }
 
 function toFiniteNumber(value: unknown): number {

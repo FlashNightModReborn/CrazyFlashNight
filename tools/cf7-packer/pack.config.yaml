@@ -252,6 +252,18 @@ layers:
       - "webview2/004.cabpart"
       - "webview2/005.cabpart"
       - "webview2/006.cabpart"
+      # Git 版主片的 swf2es 宿主随 runtime 清单整组校验。非 Git 版仍只开放 FP20。
+      - "swf2es/CF7.Swf2Es.Dev.exe"
+      - "swf2es/CF7.Swf2Es.Dev.dll"
+      - "swf2es/CF7.Swf2Es.Dev.deps.json"
+      - "swf2es/CF7.Swf2Es.Dev.runtimeconfig.json"
+      - "swf2es/Microsoft.Web.WebView2.Core.dll"
+      - "swf2es/Microsoft.Web.WebView2.WinForms.dll"
+      - "swf2es/WebView2Loader.dll"
+      - "swf2es/player/index.html"
+      - "swf2es/player/player.js"
+      - "swf2es/player/codegen.wasm"
+      - "swf2es/player/LICENSES.txt"
       # Vortice.DXGI（GPU 适配器枚举 — GpuPreferenceManager 检测独显）
       - "Vortice.DXGI.dll"
       - "Vortice.DirectX.dll"

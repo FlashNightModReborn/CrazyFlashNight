@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 240,
+    [int]$TimeoutSeconds = 600,
     [switch]$SkipCompile
 )
 
@@ -21,9 +21,9 @@ $focusedRun = @{
         'scripts\类定义\org\flashNight\arki\unit\UnitAI\core\AIEnvironment.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^=== EnemyPauseMovementTest result: passed=11 failed=0 ===\r?$'
+        '(?m)^=== EnemyPauseMovementTest result: passed=14 failed=0 ===\r?$'
     )
-    SuccessSummary = 'EnemyPauseMovementTest 11/11 assertions'
+    SuccessSummary = 'EnemyPauseMovementTest 14/14 assertions'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

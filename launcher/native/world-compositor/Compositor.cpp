@@ -3,7 +3,7 @@
 #include "Compositor.h"
 #include "RayPassBuckets.h"
 #include <d3d11.h>
-#include <dxgi1_2.h>
+#include <dxgi1_3.h>
 #include <CompositorShaders.g.h>
 #include <dcomp.h>
 #include <windows.graphics.capture.interop.h>
@@ -30,6 +30,8 @@
 #include "CasSourceStage.h"
 #include "NightVisionStage.h"
 #include "FrameSyncSurface.h"
+#include "DevVisualSource.h"
+#include "DevFramePacing.h"
 #define CF7_WORLD_SHAKE_D3D11
 #include "WorldShakeStage.h"
 #undef CF7_WORLD_SHAKE_D3D11
@@ -518,17 +520,62 @@ private:
 
 class Capture {
 public:
-    Capture(HWND source, DWORD pid, HWND output, uint32_t vendor, int fps = 0, bool borderless = false, IUnknown* target = nullptr)
-        : source_(source), pid_(pid), output_(output), vendor_(vendor), fps_(fps), borderless_(borderless) {
+    enum class Route { Normal, DirectVisual };
+    Capture(HWND source, DWORD pid, HWND output, uint32_t vendor, int fps = 0, bool borderless = false,
+            IUnknown* target = nullptr, Route route = Route::Normal, HANDLE hudSurface = nullptr)
+        : source_(source), output_(output), pid_(pid), vendor_(vendor), route_(route), fps_(fps), borderless_(borderless) {
         stats_.size = sizeof(ProbeStats);
         bulletSyncStats_.submittedOrdinaryEpoch=bulletSyncStats_.submittedOrdinaryFrame
             =bulletSyncStats_.submittedChainEpoch=bulletSyncStats_.submittedChainFrame=-1;
         bulletSyncStats_.presentedOrdinaryEpoch=bulletSyncStats_.presentedOrdinaryFrame
             =bulletSyncStats_.presentedChainEpoch=bulletSyncStats_.presentedChainFrame=-1;
         if (target) check_hresult(target->QueryInterface(__uuidof(IDCompositionVisual), externalVisual_.put_void()));
+        if (hudSurface) {
+            if (route!=Route::DirectVisual || target) throw hresult_invalid_argument();
+            check_bool(DuplicateHandle(GetCurrentProcess(), hudSurface, GetCurrentProcess(),
+                devHudSurface_.put(), 0, FALSE, DUPLICATE_SAME_ACCESS));
+        }
         worker_ = std::thread([this] { Run(); });
     }
     ~Capture() { stop_ = true; Signal(); if (worker_.joinable()) worker_.join(); }
+    bool SetDevTextureId(const wchar_t* id) {
+        if(route_!=Route::DirectVisual || !DevVisualSource::ValidId(id)) return false;
+        std::lock_guard guard(mutex_);
+        if(!devTextureName_.empty() || pacingOwner_) return false; // one producer identity per session
+        devTextureName_=std::wstring(L"Local\\CF7Tex_")+id;
+        Signal();
+        return true;
+    }
+    bool SetDevHeight(int height) {
+        if(route_!=Route::DirectVisual || height<0 || height>4096)return false;
+        std::lock_guard guard(mutex_);
+        if(devHeight_!=height) {
+            devHeight_=height;
+            devShownAt_=0;devShownW_=devShownH_=0;
+            Signal();
+        }
+        return true;
+    }
+    bool GetDevShown(int& width,int& height,double& stamp) {
+        if(route_!=Route::DirectVisual)return false;
+        std::lock_guard guard(mutex_);
+        width=devShownW_;height=devShownH_;stamp=devShownAt_;
+        return true;
+    }
+    void SourceCounters(ProbeSourceCounters& result) {
+        std::lock_guard guard(mutex_);result=sourceCounters_;
+    }
+    bool EnablePacing(bool arrival) {
+        std::lock_guard guard(mutex_);
+        if(fps_!=30 || pacingOwner_ || !devTextureName_.empty())return false;
+        pacingOwner_=std::make_unique<DevFramePacing>(arrival);
+        pacing_.store(pacingOwner_.get());
+        return true;
+    }
+    int ReadPacing(uint64_t after,DevPacingSample* rows,int capacity) {
+        std::lock_guard guard(mutex_);
+        return pacingOwner_?pacingOwner_->Read(after,rows,capacity):-1;
+    }
     void Mode(int mode) { if(mode_!=std::clamp(mode,0,2))++historyEpoch_; mode_ = std::clamp(mode, 0, 2); Signal(); }
     void Active(bool active) {
         {
@@ -1272,6 +1319,7 @@ public:
         });
     }
     bool RefreshCaptureItem(uint64_t generation,uint64_t extentRevision) {
+        if(route_==Route::DirectVisual)return false;
         return CommitGeometryTransaction(true,true,[&](const ViewportGeometryState&,ViewportGeometryState& next) {
             if (!next.held || !generation || generation!=captureStatus_.generation
                 || extentRevision!=captureStatus_.extentRevision || refreshItem_) return false;
@@ -1283,6 +1331,13 @@ public:
 
 private:
     void Signal() { ++wakeVersion_; wake_.notify_all(); }
+    void SignalArrival() {
+        if(auto* pacing=pacing_.load()) {
+            std::lock_guard guard(waitMutex_);
+            pacing->NotifyArrival();
+        }
+        Signal();
+    }
     void State(uint32_t value, HRESULT error, const wchar_t* message) {
         std::lock_guard guard(mutex_);
         stats_.state = value; stats_.error = error;
@@ -1311,7 +1366,8 @@ private:
     void CaptureLoop() {
         State(0,S_OK,L"Creating capture device");
         if (!ValidSource() || !IsWindow(output_)) throw hresult_error(E_INVALIDARG, L"Invalid source/output HWND or PID");
-        if (!GraphicsCaptureSession::IsSupported()) throw hresult_error(E_NOTIMPL, L"WGC unsupported");
+        const bool visualOnly=route_==Route::DirectVisual;
+        if (!visualOnly && !GraphicsCaptureSession::IsSupported()) throw hresult_error(E_NOTIMPL, L"WGC unsupported");
 
         com_ptr<IDXGIFactory1> factory;
         check_hresult(CreateDXGIFactory1(__uuidof(IDXGIFactory1), factory.put_void()));
@@ -1339,21 +1395,33 @@ private:
         { std::lock_guard guard(mutex_); stats_.featureLevel = level; }
 
         auto dxgiDevice = device.as<IDXGIDevice>();
-        com_ptr<IInspectable> inspectable;
-        check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgiDevice.get(), inspectable.put()));
-        auto runtimeDevice = inspectable.as<IDirect3DDevice>();
-        auto interop = get_activation_factory<GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
+        IDirect3DDevice runtimeDevice{nullptr};
+        com_ptr<IGraphicsCaptureItemInterop> interop;
         GraphicsCaptureItem item{nullptr};
-        check_hresult(interop->CreateForWindow(source_, guid_of<GraphicsCaptureItem>(), put_abi(item)));
-        auto size = item.Size();
-        ValidateSize(size.Width, size.Height);
-        auto pool = Direct3D11CaptureFramePool::CreateFreeThreaded(runtimeDevice,
-            DirectXPixelFormat::B8G8R8A8UIntNormalized, 2, size);
+        winrt::Windows::Graphics::SizeInt32 size{};
+        Direct3D11CaptureFramePool pool{nullptr};
         GraphicsCaptureSession session{nullptr};
-        auto arrived = pool.FrameArrived(auto_revoke, [this](auto const&, auto const&) { Signal(); });
+        Direct3D11CaptureFramePool::FrameArrived_revoker arrived{};
+        if(!visualOnly) {
+            com_ptr<IInspectable> inspectable;
+            check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgiDevice.get(), inspectable.put()));
+            runtimeDevice=inspectable.as<IDirect3DDevice>();
+            interop=get_activation_factory<GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
+            check_hresult(interop->CreateForWindow(source_, guid_of<GraphicsCaptureItem>(), put_abi(item)));
+            size=item.Size();
+            ValidateSize(size.Width, size.Height);
+            pool=Direct3D11CaptureFramePool::CreateFreeThreaded(runtimeDevice,
+                DirectXPixelFormat::B8G8R8A8UIntNormalized, 2, size);
+            arrived=pool.FrameArrived(auto_revoke, [this](auto const&, auto const&) { SignalArrival(); });
+        }
         auto frameSignature=[&] { return std::make_tuple(IsZoomed(source_)!=FALSE,
             GetWindowLongW(source_,GWL_STYLE)&(WS_CAPTION|WS_THICKFRAME),GetDpiForWindow(source_)); };
-        auto sessionFrame=frameSignature();
+        decltype(frameSignature()) sessionFrame{};
+        ProbeSourceCounters counters{sizeof(ProbeSourceCounters)};
+        if(visualOnly) {
+            counters.mode=5u;
+            counters.reason=DevVisualSource::Waiting;
+        }
         auto invalidateCapture=[&] {
             std::lock_guard presentation(presentationMutex_);
             std::lock_guard guard(mutex_);
@@ -1366,6 +1434,8 @@ private:
             refreshItem_=false;
         };
         auto startSession = [&] {
+            if(visualOnly)throw hresult_error(E_UNEXPECTED,L"WGC disabled for DComp world");
+            ++counters.wgcSessionAttempts;
             sessionFrame=frameSignature();
             session = pool.CreateCaptureSession(item);
             if (auto cursor = session.try_as<IGraphicsCaptureSession2>()) cursor.IsCursorCaptureEnabled(false);
@@ -1382,11 +1452,18 @@ private:
         swapDesc.Width = 1; swapDesc.Height = 1; swapDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
         swapDesc.SampleDesc.Count = 1; swapDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
         swapDesc.BufferCount = 2; swapDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-        swapDesc.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
+        swapDesc.AlphaMode = visualOnly ? DXGI_ALPHA_MODE_PREMULTIPLIED : DXGI_ALPHA_MODE_IGNORE;
         com_ptr<IDCompositionDevice> composition;
         com_ptr<IDCompositionTarget> compositionTarget;
         com_ptr<IDCompositionVisual> visual;
-        if (externalVisual_) {
+        if (devHudSurface_) {
+            if (!visualOnly) throw hresult_invalid_argument();
+            swapDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+            swapDesc.Scaling = DXGI_SCALING_STRETCH;
+            auto media = factory.as<IDXGIFactoryMedia>();
+            check_hresult(media->CreateSwapChainForCompositionSurfaceHandle(device.get(), devHudSurface_.get(),
+                &swapDesc, nullptr, swap.put()));
+        } else if (externalVisual_) {
             swapDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
             swapDesc.Scaling = DXGI_SCALING_STRETCH;
             check_hresult(factory2->CreateSwapChainForComposition(device.get(), &swapDesc, nullptr, swap.put()));
@@ -1532,9 +1609,12 @@ private:
         int appliedMode = -1;
         float appliedSharpness=-1;
         double frameQpcMs = 0;
-        State(0,S_OK,L"Starting WGC capture");
+        DevVisualSource direct;
+        std::wstring textureName;
+        uint64_t sourceSerial=0,lastPresentedSerial=0;
+        State(0,S_OK,visualOnly ? L"Waiting for DComp world" : L"Starting WGC capture");
         invalidateCapture();
-        startSession();
+        if(!visualOnly)startSession();
         uint64_t appliedSettings = 0;
         // lut-set-v1 工作线程状态：纹理惰性创建，版本驱动的 UpdateSubresource（变更才上传）。
         com_ptr<ID3D11Texture3D> lutTexture;
@@ -1600,12 +1680,15 @@ private:
             if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
             if(hudCostSampler.Started())hudCostSampler.Poll(context.get(),recordHudGpuCost);
             if (!active_) {
+                if(auto* probe=pacing_.load())probe->Suspend();
                 if(shakeResetRequested_.exchange(false))resetShakeStage(false,false);
                 feedbackHistory.Reset(postprocessWork,true);
                 casSource.Reset(casStageWork);
                 previousTimingPresent=0;
                 lightCacheValid=false;
-                if (session) {
+                if (visualOnly) {
+                    invalidateCapture();
+                } else if (session) {
                     invalidateCapture();
                     session.Close(); session=nullptr; arrived.revoke(); pool.Close();
                 }
@@ -1613,9 +1696,10 @@ private:
                 wake_.wait(lock,[this] { return stop_.load() || active_.load() || grabRequested_.load(); });
                 if (stop_) break;
                 if (!active_) { ServiceGrab(nullptr,nullptr,nullptr,0,0); continue; }
+                if (visualOnly) continue;
                 size=item.Size(); ValidateSize(size.Width,size.Height);
                 pool=Direct3D11CaptureFramePool::CreateFreeThreaded(runtimeDevice,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size);
-                arrived=pool.FrameArrived(auto_revoke,[this](auto const&, auto const&) { Signal(); });
+                arrived=pool.FrameArrived(auto_revoke,[this](auto const&, auto const&) { SignalArrival(); });
                 startSession();
             }
             uint64_t observedWake=wakeVersion_.load();
@@ -1656,10 +1740,13 @@ private:
                 || sourceTagRequested_.load() || frameTagSampler.Pending()) ? 30 : 0);
             // Preserve independent HUD animation responsiveness; static HUD does not force redraw.
             if(hudVisible && observedHudVersion!=appliedHudVersion)paceFps=60;
+            auto* pacing=pacing_.load();
             if (paceFps>0) {
                 if(shakeNeedsFrame && previousTimingPresent==0)nextPresent=std::chrono::steady_clock::now();
                 std::unique_lock lock(waitMutex_);
-                wake_.wait_until(lock,nextPresent,[this] { return stop_.load() || !active_.load() || grabRequested_.load(); });
+                auto interrupted=[this] { return stop_.load() || !active_.load() || grabRequested_.load(); };
+                if(pacing)pacing->Wait(wake_,lock,nextPresent,interrupted);
+                else wake_.wait_until(lock,nextPresent,interrupted);
                 if (stop_) break;
                 if (!active_) continue;
             }
@@ -1670,7 +1757,7 @@ private:
             if (!IsWindow(output_)) break;
             bool freshItem;
             { std::lock_guard guard(mutex_); freshItem=refreshItem_; }
-            if(!IsIconic(source_) && (freshItem || frameSignature()!=sessionFrame)) {
+            if(!visualOnly && !IsIconic(source_) && (freshItem || frameSignature()!=sessionFrame)) {
                 // Recreate the WGC session, not just its buffers. On this path a
                 // pool-only resize can retain the old non-client capture origin
                 // even though ContentSize already reports the maximized size.
@@ -1684,13 +1771,50 @@ private:
                 }
                 size=item.Size();ValidateSize(size.Width,size.Height);
                 pool=Direct3D11CaptureFramePool::CreateFreeThreaded(runtimeDevice,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size);
-                arrived=pool.FrameArrived(auto_revoke,[this](auto const&,auto const&) {Signal();});
+                arrived=pool.FrameArrived(auto_revoke,[this](auto const&,auto const&) {SignalArrival();});
                 startSession();
                 RedrawWindow(source_,nullptr,nullptr,RDW_INVALIDATE|RDW_ALLCHILDREN);
                 continue;
             }
             std::unique_lock presentation(presentationMutex_);
-            auto frame=pool.TryGetNextFrame();
+            // T keeps WGC for geometry/recovery; T0 observes only the input
+            // client's extent. Neither the extent nor a mapping is a receipt.
+            DevVisualSource::Layout layout{};
+            if(textureName.empty()) {
+                std::lock_guard guard(mutex_);
+                if(!devTextureName_.empty()) textureName=devTextureName_;
+            }
+            bool directFresh=false;
+            double directStamp=0;
+            RECT sourceBounds{};
+            if(!textureName.empty()) {
+                const bool sized=GetClientRect(source_,&sourceBounds)!=FALSE;
+                {
+                    std::lock_guard guard(mutex_);
+                    if(visualOnly) {
+                        int w=sized ? sourceBounds.right : 0,h=sized ? sourceBounds.bottom : 0;
+                        if(w>0 && h>0) ValidateSize(w,h);
+                        if(w!=captureStatus_.width || h!=captureStatus_.height) {
+                            ++captureStatus_.extentRevision;
+                            captureStatus_.width=w;captureStatus_.height=h;
+                            captureStatus_.frameQpcMs=0;
+                            captureStatus_.acceptedMapping=0;
+                            if(geometry_.mapping)geometry_.held=true;
+                        }
+                    }
+                    const auto& g=geometry_;
+                    const bool sameBounds=g.clientWidth==sourceBounds.right && g.clientHeight==sourceBounds.bottom;
+                    layout={g.CroppedWidth(),g.CroppedHeight(),g.clientWidth,g.clientHeight,g.clientOffsetX,g.clientOffsetY,
+                        g.notBefore,!g.held && g.mapping && g.mapping==captureStatus_.acceptedMapping &&
+                        g.captureWidth==captureStatus_.width && g.captureHeight==captureStatus_.height && sized && sameBounds};
+                    if(visualOnly)layout.renderHeight=devHeight_;
+                }
+                const double now=QpcMs();
+                directFresh=direct.ObserveVisual(textureName,layout,now,frameQpcMs,directStamp,counters);
+            }
+            Direct3D11CaptureFrame frame{nullptr};
+            if(pacing)pacing->BeforeTake();
+            if(!visualOnly) frame=pool.TryGetNextFrame();
             uint64_t drained=0;
             if(frame) {
                 for(int i=0;i<2;++i) {
@@ -1699,14 +1823,18 @@ private:
                     frame.Close();frame=newer;++drained;
                 }
             }
-            auto content=frame ? frame.ContentSize() : decltype(size){};
+            const double takenAt=pacing && frame ? QpcMs() : 0.;
+            if(pacing)pacing->Drained(drained);
+            if(frame) counters.wgcFrames+=1+drained;
             double incomingQpcMs=frame ? static_cast<double>(frame.SystemRelativeTime().count())/10000.0 : 0;
+            auto content=frame ? frame.ContentSize() : decltype(size){};
             bool hasExtent=content.Width>0 && content.Height>0;
             if(frame && hasExtent)ValidateSize(content.Width,content.Height);
             bool held,textureStale,retryPresent;
             uint64_t generation,extentRevision,mapping;
             {
                 std::lock_guard guard(mutex_);
+                sourceCounters_=counters;
                 if(frame) {
                     if(content.Width!=captureStatus_.width || content.Height!=captureStatus_.height) {
                         ++captureStatus_.extentRevision;
@@ -1715,6 +1843,9 @@ private:
                         if(geometry_.mapping)geometry_.held=true;
                     }
                     captureStatus_.frameQpcMs=incomingQpcMs;
+                    ++captureStatus_.observedFrames;
+                } else if(visualOnly && directFresh) {
+                    captureStatus_.frameQpcMs=directStamp;
                     ++captureStatus_.observedFrames;
                 }
                 generation=captureStatus_.generation;extentRevision=captureStatus_.extentRevision;
@@ -1732,19 +1863,23 @@ private:
                 resizePool(content);
                 continue;
             }
-            if(held || (!frame && textureStale)) {
+            const bool fresh=directFresh || static_cast<bool>(frame);
+            if(held || (!fresh && textureStale)) {
                 if(frame)frame.Close();
                 if(grabRequested_.load())ServiceGrab(device.get(),context.get(),nullptr,0,0);
                 previousTimingPresent=0;
                 presentation.unlock();
                 std::unique_lock lock(waitMutex_);
+                const double idleAt=pacing?QpcMs():0.;
                 wake_.wait_for(lock,std::chrono::milliseconds(100),[this,observedWake] {return stop_.load() || wakeVersion_.load()!=observedWake;});
+                if(pacing)pacing->Idle(QpcMs()-idleAt,true);
                 continue;
             }
             RECT client{}; GetClientRect(output_, &client);
-            bool fresh = static_cast<bool>(frame);
             const bool sourceTagNeedsFrame = sourceTagRequested_.load() || frameTagSampler.Pending();
-            if (!frame && (!texture || (!retryPresent && !shakeNeedsFrame && appliedPostprocess==postprocessVersion && !feedbackHistory.Pending()
+            const bool rawIdle=!sourceSerial || (!retryPresent && outputW==client.right && outputH==client.bottom
+                && appliedHudVersion==observedHudVersion);
+            if (!fresh && (visualOnly ? rawIdle : (!texture || (!retryPresent && !shakeNeedsFrame && appliedPostprocess==postprocessVersion && !feedbackHistory.Pending()
                     && appliedMode == mode_.load() && !proofRequested_ && !grabRequested_
                     && outputW == client.right && outputH == client.bottom && appliedSettings==settingsVersion
                     && appliedSharpness==sharpness_.load() && appliedLut==lutVersion
@@ -1753,11 +1888,15 @@ private:
                     && appliedBullet==bulletVersion && appliedBulletAtlas==bulletAtlasObserved
                     && appliedRay==rayVersion && appliedFx==fxVersion && appliedFxAtlas==fxAtlasVersion
                     && !sourceTagNeedsFrame
-                    && sceneGpu.version==observedSceneLightVersion && appliedHudVersion==observedHudVersion && vision[0]==0))) {
+                    && sceneGpu.version==observedSceneLightVersion && appliedHudVersion==observedHudVersion && vision[0]==0)))) {
                 previousTimingPresent=0;
                 presentation.unlock();
                 std::unique_lock lock(waitMutex_);
-                wake_.wait_for(lock,std::chrono::milliseconds(100),[this,observedWake] { return stop_.load() || wakeVersion_.load()!=observedWake; });
+                // Shared slots have no event; the normal frame limiter above
+                // still bounds this poll when no native animation is running.
+                const double idleAt=pacing?QpcMs():0.;
+                wake_.wait_for(lock,std::chrono::milliseconds(textureName.empty()?100:3),[this,observedWake] { return stop_.load() || wakeVersion_.load()!=observedWake; });
+                if(pacing)pacing->Idle(QpcMs()-idleAt,false);
                 continue;
             }
             uint64_t measuredHudEpoch=hudCostSampling_.load()?hudCostEpoch_.load():0;
@@ -1779,7 +1918,11 @@ private:
                 else if(appliedHudVersion!=observedHudVersion) presentationWake=PresentationWakeReason::HudVersion;
             }
             double start = QpcMs();
-            if (frame) {
+            if(directFresh) {
+                textureW=layout.w;textureH=layout.h;frameQpcMs=directStamp;
+                textureGeneration=generation;textureExtentRevision=extentRevision;textureMapping=mapping;
+                ++sourceSerial;
+            } else if (frame) {
                 auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
                 com_ptr<ID3D11Texture2D> sourceTexture;
                 check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D), sourceTexture.put_void()));
@@ -1825,6 +1968,8 @@ private:
                 // Release WGC pool frame promptly. Commands on this one immediate context are ordered.
                 sourceTexture = nullptr; access = nullptr; frame.Close();
                 textureGeneration=generation;textureExtentRevision=extentRevision;textureMapping=mapping;
+                ++counters.wgcConsumed;++sourceSerial;
+                if(pacing)pacing->Accepted(takenAt);
             }
             int w = client.right, h = client.bottom;
             if (w <= 0 || h <= 0 || IsIconic(output_)) {
@@ -1959,7 +2104,29 @@ private:
             float stageScale=std::min(static_cast<float>(fullClientW)/1024.f,static_cast<float>(fullClientH)/576.f)*scale;
             D3D11_VIEWPORT contentViewport{clientLeft+(fullClientW*scale-1024.f*stageScale)/2.f,
                 clientTop+(fullClientH*scale-576.f*stageScale)/2.f,1024.f*stageScale,576.f*stageScale,0,1};
+            bool lightDrawn=false,lightCacheHit=false;
+            uint64_t fxUploads=0;
+            int32_t shakeDx=0,shakeDy=0;
+            bool useShakeStage=false;
+            WorldShakeStage::AllocationSample shakeAllocation;
+            uint64_t bulletDraws=0,bulletUploads=0,rayDraws=0,rayUploads=0;
+            PresentGeometryContext presentGeo{w,h,contentViewport,
+                WorldShakeStage::ContentPixels(contentViewport,w,h),0,0};
             bool proof = proofRequested_.exchange(false);
+            if(visualOnly) {
+                // WebView2 owns the world. This path only submits the transparent HUD.
+                proof=false;
+                contentRequested_.store(false);
+                auto back=rtv.get();
+                    // HudRasterGpu inherits the geometry state normally primed by the world draw.
+                    context->RSSetState(raster.get());
+                    context->IASetInputLayout(nullptr);
+                    context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+                    const float transparent[4]{};
+                    context->ClearRenderTargetView(back,transparent);
+                context->OMSetRenderTargets(1,&back,nullptr);
+                if(measureHudGpu)hudCostSampler.BeforeShakeBlit(context.get());
+            } else { // Full world pipeline
             int syncIdentity[4]{bulletFrame->ordinaryEpoch,bulletFrame->ordinaryFrame,bulletFrame->chainEpoch,bulletFrame->chainFrame};
             bool syncActive=!proof && bulletFrame->ordinaryEpoch>=0 && bulletFrame->ordinaryFrame>=0
                 && bulletFrame->chainEpoch>=0 && bulletFrame->chainFrame>=0;
@@ -1999,8 +2166,6 @@ private:
             bool sceneRebuilt=sceneGpu.Prepare(sceneSnapshot,sceneVersion),sceneOn=sceneGpu.Bind(!proof);
             {std::lock_guard guard(mutex_);sceneLightStats_.builds+=sceneRebuilt?1:0;sceneLightStats_.cacheHits+=sceneOn && !sceneRebuilt?1:0;
                 sceneLightStats_.width=sceneGpu.width;sceneLightStats_.height=sceneGpu.height;}
-            bool lightDrawn=false,lightCacheHit=false;
-            uint64_t fxUploads=0;
             float palette[3]{1,1,1};
             // Production uses LUT only for ambient "光照". Direct gunfire must not
             // inherit its blue darkness; night vision uses the separate matrix path.
@@ -2056,14 +2221,11 @@ private:
             auto resource=casSource.Apply(device.get(),context.get(),vs.get(),srv.get(),textureW,textureH,
                 postprocessWork.casEnabled && casStage==1 && imageScale>=1.5f,fresh,adjustedCas,casStageWork);
             if(sourceNeighborhood)casStageWork.appliedStage=2;
-            int32_t shakeDx=0,shakeDy=0;
             {
                 std::lock_guard guard(mutex_);
                 if(shakeEngine_.NeedsFrame())shakeEngine_.Sample(QpcMs()/1000.0,stageScale,shakeDx,shakeDy);
             }
-            bool useShakeStage=false;
             D3D11_RECT shakeSamples{};
-            WorldShakeStage::AllocationSample shakeAllocation;
             if(!proof && (shakeDx!=0 || shakeDy!=0)) {
                 shakeSamples=WorldShakeStage::SamplePixels(contentViewport,viewport,w,h);
                 if(shakeSamples.left<shakeSamples.right && shakeSamples.top<shakeSamples.bottom) {
@@ -2074,8 +2236,7 @@ private:
                 }
             }
             if(!useShakeStage)shakeDx=shakeDy=0;
-            const PresentGeometryContext presentGeo{w,h,contentViewport,
-                WorldShakeStage::ContentPixels(contentViewport,w,h),shakeDx,shakeDy};
+            presentGeo.shakeDx=shakeDx;presentGeo.shakeDy=shakeDy;
             com_ptr<ID3D11Texture2D> back;
             if(!useShakeStage)check_hresult(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),back.put_void()));
             auto worldTexture=useShakeStage?shakeStage.Texture():back.get();
@@ -2183,7 +2344,6 @@ private:
             // cbuffer and LUT resource stay bound for the bullet grade.
             // All retained pictures use this composition's immutable style table.
             // Lazy upload keeps the zero-bullet path free of GPU updates.
-            uint64_t bulletDraws=0,bulletUploads=0,rayDraws=0,rayUploads=0;
             auto drawBulletSnapshot=[&](const BulletFrameSnapshot& snapshot,const int* identity) {
                 const int itemCount=snapshot.count();
                 if(itemCount==0 || bulletStyles.count==0 || !texture || proof)return;
@@ -2287,6 +2447,7 @@ private:
             context->PSSetShaderResources(1,1,&empty);
             if(measureHudGpu)hudCostSampler.BeforeShakeBlit(context.get());
             if(useShakeStage)shakeStage.BlitToBackbuffer(context.get(),rtv.get(),presentGeo,shakeSamples);
+            } // Full world pipeline
             if(measureHudGpu)hudCostSampler.WorldComplete(context.get(),useShakeStage);
             std::array<HudRasterFrame,HudRasterLayerCount> hudFrames;
             {std::lock_guard guard(mutex_);hudFrames=hudFrames_;appliedHudVersion=hudVersion_;}
@@ -2314,11 +2475,20 @@ private:
             HRESULT present = swap->Present(1, 0);
             check_hresult(present);
             double end = QpcMs();
-            if (paceFps>0) nextPresent=std::max(nextPresent+std::chrono::microseconds(1000000/paceFps),std::chrono::steady_clock::now());
+            if(pacing && paceFps>0) nextPresent=pacing->AfterPresent(nextPresent,std::chrono::steady_clock::now(),paceFps);
+            else if (paceFps>0) nextPresent=std::max(nextPresent+std::chrono::microseconds(1000000/paceFps),std::chrono::steady_clock::now());
             {
                 std::lock_guard guard(mutex_);
-                stats_.received += fresh ? 1 + drained : 0; stats_.superseded += drained;
+                // Preserve the old received/superseded counters as WGC only.
+                if(fresh && !directFresh) { stats_.received+=1+drained;stats_.superseded+=drained; }
                 if (present == S_OK) {
+                    if(pacing)pacing->Present(sourceSerial,sourceSerial!=lastPresentedSerial,frameQpcMs,end);
+                    if(sourceSerial!=lastPresentedSerial) ++counters.freshPresents;
+                    else ++counters.repeatPresents;
+                    if(visualOnly && directFresh && layout.renderHeight==devHeight_) {
+                        devShownAt_=frameQpcMs;devShownW_=counters.width;devShownH_=counters.height;
+                    }
+                    lastPresentedSerial=sourceSerial;
                     captureStatus_.presentedGeneration=textureGeneration;
                     captureStatus_.presentedExtentRevision=textureExtentRevision;
                     captureStatus_.presentedMapping=textureMapping;
@@ -2349,6 +2519,7 @@ private:
                 }
                 stats_.submitMs = submit - start; stats_.presentMs = end - presentStart;
                 stats_.lastFrameQpcMs = frameQpcMs;
+                sourceCounters_=counters;
                 ++workStats_.compositions;
                 if(measuredHudEpoch && measuredHudEpoch==hudCostEpoch_) {
                     auto& diag=presentationDiagStats_;
@@ -2380,9 +2551,11 @@ private:
             presentation.unlock();
             if (present == DXGI_STATUS_OCCLUDED) std::this_thread::sleep_for(std::chrono::milliseconds(40));
         }
-        arrived.revoke();
-        if (session) session.Close();
-        pool.Close();
+        if(!visualOnly) {
+            arrived.revoke();
+            if (session) session.Close();
+            pool.Close();
+        }
         context->ClearState(); context->Flush();
         { std::lock_guard guard(mutex_); if (stats_.state == 1) stats_.state = 2; }
     }
@@ -2519,13 +2692,21 @@ private:
             throw hresult_error(E_INVALIDARG, L"Capture/output dimensions outside prototype bounds");
     }
     HWND source_, output_; DWORD pid_; uint32_t vendor_;
+    const Route route_;
     com_ptr<IDCompositionVisual> externalVisual_;
+    winrt::handle devHudSurface_;
     std::atomic<bool> stop_{false}; std::atomic<int> mode_{0};
     std::atomic<bool> proofRequested_{false};
     std::atomic<bool> contentRequested_{false};
     ProbeContentStats contentStats_{sizeof(ProbeContentStats)};
     int32_t presentedOutputW_=0,presentedOutputH_=0;
     std::thread worker_; std::mutex mutex_; ProbeStats stats_{};
+    std::wstring devTextureName_;
+    std::unique_ptr<DevFramePacing> pacingOwner_;
+    std::atomic<DevFramePacing*> pacing_{nullptr};
+    int devHeight_=0,devShownW_=0,devShownH_=0;
+    double devShownAt_=0.;
+    ProbeSourceCounters sourceCounters_{sizeof(ProbeSourceCounters)};
     bool casEnabled_=false,feedbackEnabled_=false;
     float casSharpness_=0;
     int casStage_=0;
@@ -2706,9 +2887,27 @@ void* __cdecl ProbeStartVisual(HWND source, DWORD sourcePid, HWND output, IUnkno
     if (!visual) return nullptr;
     try { return new Capture(source, sourcePid, output, 0, 30, false, visual); } catch (...) { return nullptr; }
 }
+// Development opt-in. Keep every existing caller's pacing and ABI unchanged.
+void* __cdecl ProbeStartInterpolatedWorldVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, int borderless, IUnknown* visual) {
+    if (!visual) return nullptr;
+    try { return new Capture(source, sourcePid, output, vendor, 60, borderless != 0, visual); } catch (...) { return nullptr; }
+}
 void* __cdecl ProbeStartWorldVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, int borderless, IUnknown* visual) {
     if (!visual) return nullptr;
     try { return new Capture(source, sourcePid, output, vendor, 30, borderless != 0, visual); } catch (...) { return nullptr; }
+}
+void* __cdecl ProbeStartDevHudVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, HANDLE surface) {
+    auto flag=[](const wchar_t* key) {
+        wchar_t value[2]{};
+        return GetEnvironmentVariableW(key,value,2)==1 && value[0]==L'1';
+    };
+    wchar_t selected[32]{};
+    DWORD count=GetEnvironmentVariableW(L"CF7_DEV_MAIN_SOURCE",selected,32);
+    if (!surface || !count || count>=32 || wcscmp(selected,L"texture-only")!=0 ||
+        !flag(L"CF7_DEV_COMPARE") || !flag(L"CF7_DEV_VISUAL") || !flag(L"CF7_DEV_VISUAL_HUD")) return nullptr;
+    try {
+        return new Capture(source, sourcePid, output, vendor, 30, false, nullptr, Capture::Route::DirectVisual, surface);
+    } catch (...) { return nullptr; }
 }
 void* __cdecl ProbeStart(HWND source, DWORD sourcePid, HWND output, uint32_t vendor) {
     try { return new Capture(source, sourcePid, output, vendor); } catch (...) { return nullptr; }
@@ -2773,6 +2972,28 @@ int __cdecl ProbeGetWorkStats(void* handle, ProbeWorkStats* stats) {
 int __cdecl ProbeGetTimingStats(void* handle, ProbeTimingStats* stats) {
     if(!handle || !stats || stats->size!=sizeof(ProbeTimingStats))return 0;
     static_cast<Capture*>(handle)->TimingStats(*stats);return 1;
+}
+int __cdecl ProbeSetDevTextureId(void* handle,const wchar_t* id) {
+    if(!handle) return 0;
+    try {return static_cast<Capture*>(handle)->SetDevTextureId(id)?1:0;} catch(...) {return 0;}
+}
+int __cdecl ProbeSetDevRenderHeight(void* handle,int height) {
+    return handle && static_cast<Capture*>(handle)->SetDevHeight(height);
+}
+int __cdecl ProbeGetDevPresentedSize(void* handle,int* w,int* h,double* stamp) {
+    return handle && w && h && stamp && static_cast<Capture*>(handle)->GetDevShown(*w,*h,*stamp);
+}
+int __cdecl ProbeGetSourceCounters(void* handle,ProbeSourceCounters* stats) {
+    if(!handle || !stats || stats->size!=sizeof(ProbeSourceCounters))return 0;
+    static_cast<Capture*>(handle)->SourceCounters(*stats);return 1;
+}
+extern "C" __declspec(dllexport) int __cdecl ProbeEnableDevPacing(void* handle,int mode) {
+    if(!handle || (mode!=1 && mode!=2))return 0;
+    try { return static_cast<Capture*>(handle)->EnablePacing(mode==2)?1:0; } catch(...) { return 0; }
+}
+extern "C" __declspec(dllexport) int __cdecl ProbeReadDevPacingV1(void* handle,uint64_t after,DevPacingSample* rows,int capacity,int stride) {
+    if(!handle || !rows || capacity<1 || capacity>1024 || stride!=sizeof(DevPacingSample))return -1;
+    return static_cast<Capture*>(handle)->ReadPacing(after,rows,capacity);
 }
 int __cdecl ProbeSetHudRaster(void* handle,int layer,const void* pixels,int width,int height,int stride,int x,int y) {
     if(!handle)return 0;

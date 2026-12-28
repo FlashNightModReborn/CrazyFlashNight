@@ -665,21 +665,49 @@ var TooltipEngine;
                 }
             }
             TooltipEngine.TooltipFormatter.upgradeLine(result, data, equipData, "power", TooltipEngine.TooltipConstants.LBL_BULLET_POWER, null);
-            if (TooltipEngine.as2Greater(splitValue, 1) || TooltipEngine.as2Greater(baseSplit, 1)) {
-                var splitLabel = isNotMultiShot ? TooltipEngine.TooltipConstants.LBL_BURST_COUNT : TooltipEngine.TooltipConstants.LBL_PELLET_COUNT;
-                if (equipData && TooltipEngine.as2NotEqual(splitValue, baseSplit)) {
-                    result.push(splitLabel, "：<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>", splitValue, "</FONT> (←", baseSplit, ")<BR>");
-                }
-                else {
-                    result.push(splitLabel, "：", splitValue, "<BR>");
+            // 点射发数：非纵向联弹武器用 burst 表示同时开火的枪管/发数；纵向弹沿用 split 显示点射弹数。
+            var baseBurst = TooltipEngine.as2Number(data.burst);
+            if (TooltipEngine.as2IsNaN(baseBurst) || TooltipEngine.as2LessEqual(baseBurst, 1)) {
+                baseBurst = 1;
+            }
+            var burstValue = baseBurst;
+            if (equipData && TooltipEngine.as2NotEqual(equipData.burst, undefined)) {
+                var eqBurst = TooltipEngine.as2Number(equipData.burst);
+                if (!TooltipEngine.as2IsNaN(eqBurst) && TooltipEngine.as2GreaterEqual(eqBurst, 1)) {
+                    burstValue = eqBurst;
                 }
             }
+            // 非纵向武器的「弹丸数量」= 每根枪管弹丸数(split) × 同次开火枪管数(burst)，即一次扣扳机的弹丸总数。
+            // 例：三管爆弹枪 split=5、burst=3 → 弹丸数量 15、点射弹数 3。
+            var basePelletTotal = isNotMultiShot ? baseSplit : baseSplit * baseBurst;
+            var pelletTotal = isNotMultiShot ? splitValue : splitValue * burstValue;
+            if (TooltipEngine.as2Greater(pelletTotal, 1) || TooltipEngine.as2Greater(basePelletTotal, 1)) {
+                var splitLabel = isNotMultiShot ? TooltipEngine.TooltipConstants.LBL_BURST_COUNT : TooltipEngine.TooltipConstants.LBL_PELLET_COUNT;
+                if (equipData && TooltipEngine.as2NotEqual(pelletTotal, basePelletTotal)) {
+                    result.push(splitLabel, "：<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>", pelletTotal, "</FONT> (←", basePelletTotal, ")<BR>");
+                }
+                else {
+                    result.push(splitLabel, "：", pelletTotal, "<BR>");
+                }
+            }
+            if (!isNotMultiShot && (TooltipEngine.as2Greater(burstValue, 1) || TooltipEngine.as2Greater(baseBurst, 1))) {
+                if (equipData && TooltipEngine.as2NotEqual(burstValue, baseBurst)) {
+                    result.push(TooltipEngine.TooltipConstants.LBL_BURST_COUNT, "：<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>", burstValue, "</FONT> (←", baseBurst, ")<BR>");
+                }
+                else {
+                    result.push(TooltipEngine.TooltipConstants.LBL_BURST_COUNT, "：", burstValue, "<BR>");
+                }
+            }
+            // 面板「射速」按扣扳机频率显示：非纵向武器的 burst 发同帧齐射（一次扳机占 interval×burst 毫秒），
+            // 需除以 burst。例：interval=128、burst=3 → 10000/384 截断 → 射速 2.6发/秒（每扳机 3 发，弹丸发射节奏 7.8发/秒）。
+            var baseBurstDivisor = (!isNotMultiShot && TooltipEngine.as2Greater(baseBurst, 1)) ? baseBurst : 1;
+            var burstDivisor = (!isNotMultiShot && TooltipEngine.as2Greater(burstValue, 1)) ? burstValue : 1;
             var baseInterval = TooltipEngine.as2Number(data.interval);
             var finalInterval = (equipData && equipData.interval) ? TooltipEngine.as2Number(equipData.interval) : baseInterval;
             if (!TooltipEngine.as2IsNaN(finalInterval) && TooltipEngine.as2Greater(finalInterval, 0)) {
-                var finalRate = Math.floor(10000 / finalInterval) * magazineCapacity / 10;
+                var finalRate = Math.floor(10000 / (finalInterval * burstDivisor)) * magazineCapacity / 10;
                 if (equipData && !TooltipEngine.as2IsNaN(baseInterval) && TooltipEngine.as2Greater(baseInterval, 0) && TooltipEngine.as2NotEqual(finalInterval, baseInterval)) {
-                    var baseRate = Math.floor(10000 / baseInterval) * magazineCapacity / 10;
+                    var baseRate = Math.floor(10000 / (baseInterval * baseBurstDivisor)) * magazineCapacity / 10;
                     var rateDelta = Math.round((finalRate - baseRate) * 10) / 10;
                     var sign = TooltipEngine.as2GreaterEqual(rateDelta, 0) ? " + " : " - ";
                     if (TooltipEngine.as2Less(rateDelta, 0))
@@ -1568,7 +1596,7 @@ var TooltipEngine;
                 return;
             if (Array.isArray(extras.rail)) {
                 var rail = [];
-                for (var i = 0; i < extras.rail.length && i < 2; i++) {
+                for (var i = 0; i < extras.rail.length && i < 3; i++) {
                     var text = safeText(extras.rail[i]);
                     if (text == null)
                         continue;
@@ -2925,6 +2953,11 @@ var TooltipEngine;
                 var bottomText = String(bottom);
                 if (TooltipEngine.as2Equal(rail.length, 0) || TooltipEngine.as2NotEqual(rail[0], bottomText))
                     rail.push(bottomText);
+            }
+            const motion = ctx.projection.gunMotion;
+            if (TooltipEngine.ItemUseTypes.isGun(item.use) && typeof motion === "string" &&
+                /^[一-鿿A-Za-z0-9·]{1,8}$/.test(motion) && rail.indexOf(motion) < 0) {
+                rail.push(motion);
             }
             return TooltipEngine.as2Greater(rail.length, 0) ? rail : null;
         }

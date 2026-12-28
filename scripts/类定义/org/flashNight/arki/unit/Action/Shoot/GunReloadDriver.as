@@ -13,9 +13,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
     private var _plan:Object;
     private var _section:Object;
     private var _tracks:Array;
+    private var _mechanisms:Array;
+    private var _transition:GunPoseTransition;
+    private var _carrier:Number;
     private var _cowboyRifle:Boolean;
     private var _dual:Boolean;
     private var _hand:Number;
+    private var _magTicket:Object;
     private var _last:Number;
     private var _serial:Number;
     private var _priming:Boolean;
@@ -47,6 +51,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         man.__reloadDriver=this;
     }
 
+    // The persistent rig owns these two slots. Cowboy rifle/legacy paths leave them absent.
+    public function useMechanisms(slots:Array,transition:GunPoseTransition):Void {
+        _transition=transition;
+        _mechanisms=slots;
+    }
+
     public function owns():Boolean {
         return _man!=null && _man.__reloadDriver===this && _man.__gunPoseToken===_token
             && _man._parent.man===_man && _man._parent.攻击模式==_mode && !_token.retired;
@@ -56,15 +66,31 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         return _active && owns() && _man.换弹标签 && _man.__reloadIdentity===_identity;
     }
 
+    // A flying magazine is cosmetic. Only a successful commit may stamp it on the ground.
+    private function discardPending():Void {
+        if (_magTicket!=null && _magTicket.decal!=null && _magTicket.decal.state===0)
+            _magTicket.decal.state=-1;
+    }
+
+    // ReloadManager stops this driver before calling the pose cancellation
+    // hook. Position survives stop(), unlike the active flag and the ticket.
+    public function betweenGrips():Boolean {
+        return _section!=null && elapsed>0 && position<_section.commit;
+    }
+
     public function stop():Void {
+        discardPending();
         _serial++;
         _active=false;
+        _magTicket=null;
         _identity=null;
     }
 
     public function dispose():Void {
         stop();
         if (_man.__reloadDriver===this) delete _man.__reloadDriver;
+        _mechanisms=null;
+        _transition=null;
         _man=null;
     }
 
@@ -89,6 +115,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
     }
 
     private function section(index:Number):Void {
+        discardPending();
         _hand=index;
         _section=_plan.sections[index];
         _serial++;
@@ -101,6 +128,15 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         } else {
             ReloadManager.initReloadBurden(_man,position,_section.gate,_section.loop,_section.limit,_section.audio);
         }
+        // New only on a real hand boundary, never on a seek or a visual
+        // refresh. Tactical and empty magazine changes use the same path.
+        var slot:String=_dual ? (index==0 ? "手枪" : "手枪2") : _mode;
+        var item:Object=_man._parent[slot].value;
+        var skin:MovieClip=_man._parent[slot+"_引用"];
+        _magTicket={value:item,slot:slot,consumed:false,loops:0,casesDone:false,gatePassed:false,
+            spent:item!=null ? Math.max(0,item.shot|0) : 0,
+            rearFirst:skin.枪口位置1!=null && skin.枪口位置===skin.枪口位置1,
+            empty:item!=null && item.shot>=_man._parent[slot+"弹匣容量"]};
     }
 
     /** Synchronous destinations selected by the existing ammo rules. No target
@@ -111,8 +147,30 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         _carry=0;
         _priming=false;
         _limited=destination==_section.loop;
+        if (_limited && _magTicket!=null) _magTicket.loops++;
         position=frameIndex=destination=="换弹结束" ? _plan.tail : Number(destination);
         _man.__gunPoseProbe.reloadPosition=position;
+    }
+
+    // Filter only the designated rack sample on a live visual mechanism.
+    // Keep the XFL cursor, time pins and native/manual subweapon owners.
+    private function allowCue(frame:Number):Boolean {
+        if (_mechanisms==null || _magTicket==null) return true;
+        var motion:GunMechanismPose=_mechanisms[_hand];
+        if (motion==null || (_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man))) return true;
+        var unit:MovieClip=_man._parent;
+        var slot:String=_magTicket.slot;
+        var skin:MovieClip=unit[slot+"_引用"];
+        if (skin==null || skin.__gunParts==null || !motion.allowReload(unit,slot)) return true;
+        var rule:Object=skin.__gunParts.visualTuning;
+        if (rule==null || frame!=(_dual ? rule.dualRack : rule.rack)) return true;
+        var sound:Boolean=motion.rackCue(_magTicket.empty);
+        if (_root._agentHarnessActive) {
+            var p:Object=_man.__gunPoseProbe;
+            if (sound) p.rackSounds=(p.rackSounds|0)+1;
+            else p.rackSkips=(p.rackSkips|0)+1;
+        }
+        return sound;
     }
 
     private function eventAt(n:Number):Void {
@@ -120,14 +178,23 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         var probe:Object=man.__gunPoseProbe;
         probe.reloadPosition=n;
         if (n==_section.gate) {
+            // Only this event can choose the paid insert loop on a hybrid
+            // feed. Interpolated poses can be a fraction of a frame ahead.
+            if (_magTicket!=null) _magTicket.gatePassed=true;
             if (_dual) ReloadManager.handleDualGunReloadGate(man);
             else ReloadManager.handleReloadGate(man);
             return;
         }
         if (n==_section.commit) {
+            // The callback can redirect, retire the pose or advance to another hand.
+            var op:Object=_magTicket;
+            var oldSpent:Number=op.value.shot;
+            var actor:MovieClip=man._parent;
             if (!_dual) man.换弹匣();
             else if (_hand==0) man.主手换弹匣();
             else man.副手换弹匣();
+            if (op.decal!=null) op.decal.state=actor!=null && actor[op.slot]!=null
+                && op.value!=null && op.value===actor[op.slot].value && op.value.shot<oldSpent ? 1 : -1;
             return;
         }
         if (_dual && _hand==0 && n==_plan.sections[1].start) {
@@ -143,6 +210,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         for (var i:Number=0;i<sounds.length;i++) {
             if (n==sounds[i][0] && man.__reloadSounds!=null) {
                 // A stopped, audio-only subclip. It never moves the firing container.
+                if (!allowCue(sounds[i][1])) return;
                 man.__reloadSounds.gotoAndStop(sounds[i][1]);
                 probe.reloadCue=n;
                 return;
@@ -216,18 +284,27 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
      * basis so a mirrored or skewed arm cannot collapse mid-turn. */
     public function sample(out:Array,dx:Number,dy:Number):Boolean {
         if (_tracks==null || _tracks.length!=out.length || !active()) return false;
+        // One guard pose for both hands. The original two-arm dip would
+        // otherwise play a second time underneath the individual hand motion.
+        // Gate the arm target as well as the moving artwork. A transformed
+        // or skill-owned native gun must retain its own authored body track.
+        var motion:GunMechanismPose=_mechanisms==null ? null : _mechanisms[_hand];
+        var activeHand:Boolean=motion!=null && motion.allowReload(_man._parent,_magTicket.slot)
+            && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man));
+        var paired:Boolean=_dual && activeHand;
+        var poseAt:Number=paired ? _plan.sections[0].start : position;
         for (var i:Number=0;i<out.length;i++) {
             var r:Array=_tracks[i];
             var a:Number=0;
-            while (a+8<r.length && r[a+8]<=position) a+=8;
+            while (a+8<r.length && r[a+8]<=poseAt) a+=8;
             var b:Number=a+8;
             var m:Matrix=out[i];
-            if (b>=r.length || position<=r[a] || r[a+1]==2) {
+            if (b>=r.length || poseAt<=r[a] || r[a+1]==2) {
                 m.a=r[a+2]; m.b=r[a+3]; m.c=r[a+4]; m.d=r[a+5];
                 m.tx=dx+r[a+6]; m.ty=dy+r[a+7];
                 continue;
             }
-            var t:Number=(position-r[a])/(r[b]-r[a]);
+            var t:Number=(poseAt-r[a])/(r[b]-r[a]);
             t+=r[a+1]*t*(1-t);
             var k:Number=1-t;
             var delta:Number=Math.atan2(r[a+2]*r[b+3]-r[a+3]*r[b+2],r[a+2]*r[b+2]+r[a+3]*r[b+3]);
@@ -239,6 +316,28 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
             m.d=sa*r[a+4]+ca*r[a+5]+sb*r[b+4]+cb*r[b+5];
             m.tx=dx+k*r[a+6]+t*r[b+6];m.ty=dy+k*r[a+7]+t*r[b+7];
         }
+        // Keep sampling repeatable, including the guide-track oracle. The render
+        // owner publishes the parts only after approving the whole upper pose.
+        // Blend towards the final working wrist from the entry frame.
+        // Delaying IK until the blend expires creates a large one-frame jump.
+        if (activeHand) motion.sampleReload(out,position,_section,_man.perRoundReload==true,true,_magTicket.empty,_magTicket);
+        _carrier=paired && motion.braced() ? _hand : -1;
+        if (_transition!=null) _transition.guideReload(out,elapsed,activeHand,_man.reloadBurden,_carrier);
         return true;
+    }
+
+    public function showMechanisms(rows:Array):Void {
+        if (_mechanisms==null) return;
+        for (var i:Number=0;i<_mechanisms.length;i++) {
+            var motion:GunMechanismPose=_mechanisms[i];
+            if (motion==null) continue;
+            if (i==_hand && !(_mode=="长枪" && LongGunSubWeaponCore.isManualReloadRequest(_man))) {
+                if (_dual) motion.alignBelt(rows,false);
+                motion.showReload(_man._parent,_magTicket.slot,_magTicket);
+            } else {
+                motion.reset();
+                if (_dual && _carrier==_hand) motion.alignBelt(rows,true);
+            }
+        }
     }
 }

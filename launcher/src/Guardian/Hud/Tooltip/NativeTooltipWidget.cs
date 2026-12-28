@@ -73,6 +73,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
         //   插条文字用 UI 现成的思源宋体（web.workbench.title 同源 face），
         //   黑字 85% 不透明度；淡入淡出走 16ms 动画 tick（见 WantsAnimationTick）。
         private const string RailFontRole = "web.workbench.title";
+        private static readonly Color MotionRailFill = Color.FromArgb(162, 236, 229);
         private static readonly Color RailFill = Color.FromArgb(255, 255, 255);   // 白色条体
         private static readonly Color RailText = Color.FromArgb(217, 0, 0, 0);    // 黑字 85%
 
@@ -1245,10 +1246,12 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
         private void PaintRail(Graphics g, NativeTooltipLayout.Plan plan,
             int ox, int oy)
         {
+            int position = 0;
             foreach (NativeTooltipLayout.Plan.RailBlock block in plan.RailBlocks)
             {
                 Rectangle r = Offset(block.Rect, ox, oy);
-                using (SolidBrush b = new SolidBrush(Fade(RailFill)))
+                Color fill = ++position == 3 ? MotionRailFill : RailFill;
+                using (SolidBrush b = new SolidBrush(Fade(fill)))
                     g.FillRectangle(b, r);
                 if (string.IsNullOrEmpty(block.Text)) continue;
 

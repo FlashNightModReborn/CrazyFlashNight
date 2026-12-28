@@ -38,7 +38,9 @@ internal sealed record PlayerHudCombat(string Mode, string[] Ammo, bool WeaponVi
     PlayerHudAmmoDetail?[]? AmmoDetails = null)
 {
     internal PlayerHudDeckFacts? Deck { get; init; }
+    internal PlayerHudWeaponForm? Form { get; init; }
 }
+internal sealed record PlayerHudWeaponForm(string Label, long Binding, long Serial);
 internal sealed record PlayerHudDeckFacts(double Points, double Initial, string Equipment, double Power);
 internal sealed record PlayerHudEffectSource(string Kind, string Key, int Slot = -1);
 internal sealed record PlayerHudAmmoDetail(int Capacity, int Loaded, int Normal, int Chamber,
@@ -332,7 +334,7 @@ internal sealed partial class PlayerHudState
 
     private static PlayerHudCombat ReadCombat(JToken token)
     {
-        var o = Object(token); Keys(o, "mode", "ammo", "weapon", "ammoDetails", "deck");
+        var o = Object(token); Keys(o, "mode", "ammo", "weapon", "ammoDetails", "deck", "weaponForm");
         var mode = Text(o["mode"], 32);
         if (!new[] { "", "手枪", "手枪2", "长枪", "兵器", "手雷", "空手", "双枪", "长枪副武器" }.Contains(mode)) throw new FormatException("mode");
         var ammo = Array(o["ammo"], 4).Select(t => Text(t, 64)).ToArray();
@@ -340,7 +342,17 @@ internal sealed partial class PlayerHudState
         return new(mode, ammo, Boolean(weapon["visible"]), Text(weapon["name"], 128), Text(weapon["key"], 32),
             Number(weapon["mp"]), Number(weapon["cooldownMs"]), OptionalText(weapon["iconKey"], 128),
             OptionalText(weapon["itemIconKey"], 128), OptionalText(weapon["sourceItem"], 128), ReadAmmoDetails(o["ammoDetails"]))
-            { Deck = ReadDeck(o["deck"]) };
+            { Deck = ReadDeck(o["deck"]), Form = ReadWeaponForm(mode, o["weaponForm"]) };
+    }
+    private static PlayerHudWeaponForm? ReadWeaponForm(string mode, JToken? token)
+    {
+        if (token == null) return null;
+        var form = Object(token);
+        Keys(form, "label", "id", "seq");
+        string label = Text(form["label"], 2);
+        if (mode is not ("长枪" or "长枪副武器") || label.Length == 0 || !label.All(char.IsLetterOrDigit))
+            throw new FormatException("weapon form");
+        return new(label, Integer(form["id"], 1, 9007199254740991), Integer(form["seq"], 0, 9007199254740991));
     }
     private static PlayerHudDeckFacts? ReadDeck(JToken? token)
     {

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
 物品ID已自动生成，无需手动维护-->
 <root>
@@ -533,6 +533,20 @@
           <inputDigest>fnv1a32:9ca53ceb</inputDigest>
           <auditRef>weapon:中国88式狙击步枪:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1.5</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:0aafdcc9</inputDigest>
+          <auditRef>weapon:中国88式狙击步枪:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -567,6 +581,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>50</level>
+      <dressup>枪-长枪-Codex-中国88式狙击步枪圣骸</dressup>
+      <icon>Codex-中国88式狙击步枪圣骸</icon>
+      <power>4478</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="战斗步枪">
     <name>HSR10</name>
@@ -717,6 +739,20 @@
           <inputDigest>fnv1a32:feeb289b</inputDigest>
           <auditRef>weapon:m14:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:fd8581db</inputDigest>
+          <auditRef>weapon:m14:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -751,6 +787,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>48</level>
+      <dressup>枪-长枪-Codex-m14圣骸</dressup>
+      <icon>Codex-m14圣骸</icon>
+      <power>1340</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="狙击步枪">
     <name>中国88式狙击步枪改造版</name>
@@ -952,6 +996,20 @@
           <inputDigest>fnv1a32:02da1b8f</inputDigest>
           <auditRef>weapon:SVD:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>2.5</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:2681ac60</inputDigest>
+          <auditRef>weapon:SVD:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -985,6 +1043,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>45</level>
+      <dressup>枪-长枪-Codex-SVD圣骸</dressup>
+      <icon>Codex-SVD圣骸</icon>
+      <power>1246</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="战斗步枪">
     <name>HSR10tac</name>
@@ -1355,5 +1421,149 @@
         </data>
       </profiles>
     </balance>
+  </item>
+  <item weapontype="战斗步枪">
+    <name>激光动力枪</name>
+    <displayname>激光动力枪</displayname>
+    <icon>激光动力枪</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>480000</price>
+    <description>由科学家研制的一种轻型单兵激光武器，该武器可以发射高能量激光束，命中目标时产生的高温杀伤能瞬间熔化金属装甲，不论是对付轻型目标、重型装甲还是机械敌人都相当有效。</description>
+    <data>
+      <level>40</level>
+      <weight>10</weight>
+      <dressup>枪-长枪-激光动力枪</dressup>
+      <capacity>100</capacity>
+      <split>1</split>
+      <burst>1</burst>
+      <diffusion>3</diffusion>
+      <interval>1000</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>80</velocity>
+      <bullet>能量激光束</bullet>
+      <sound>wolf2_lk_fire.wav</sound>
+      <muzzle>铁枪能量弹枪火</muzzle>
+      <bullethit>铁枪能量弹火花</bullethit>
+      <clipname>能量电池</clipname>
+      <bulletsize>30</bulletsize>
+      <power>1500</power>
+      <impact>5</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>能</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>3</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:f5b0d501</inputDigest>
+          <auditRef>weapon:激光动力枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>激光动力枪初始化</initRoutines>
+          <initParam>
+            <chargeEnabled>false</chargeEnabled>
+            <ammoCostPerShot>10</ammoCostPerShot>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>激光动力枪周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="战斗步枪">
+    <name>激光动力枪-满配</name>
+    <displayname>激光动力枪-满配</displayname>
+    <icon>激光动力枪满配</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>960000</price>
+    <description>装备配件后，激光动力枪会变为一把战术远程武器，既能当作一把狙击枪，还增加了增载模式，可以积蓄能量发射一束极强的激光束对沿途敌人造成打击。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【狙击镜】&lt;/font&gt;大幅增加激光动力枪的精度。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【电池升级】&lt;/font&gt;增加激光动力枪的双倍电池容量。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【超级增载】&lt;/font&gt;按住射击键可以积蓄能量，积蓄一定能量时可发射超强激光束。</description>
+    <blockedTags>瞄具</blockedTags>
+    <data>
+      <level>50</level>
+      <weight>10</weight>
+      <dressup>枪-长枪-激光动力枪满配</dressup>
+      <capacity>200</capacity>
+      <split>1</split>
+      <burst>1</burst>
+      <diffusion>1</diffusion>
+      <interval>1000</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>80</velocity>
+      <bullet>能量激光束</bullet>
+      <sound>wolf2_lk_fire.wav</sound>
+      <muzzle>铁枪能量弹枪火</muzzle>
+      <bullethit>铁枪能量弹火花</bullethit>
+      <clipname>能量电池</clipname>
+      <bulletsize>10</bulletsize>
+      <power>1800</power>
+      <impact>2</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>能</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>3</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>2</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:2b20377c</inputDigest>
+          <auditRef>weapon:激光动力枪-满配:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>激光动力枪初始化</initRoutines>
+          <initParam>
+            <chargeEnabled>true</chargeEnabled>
+            <chargeToggleAllowed>true</chargeToggleAllowed>
+            <ammoCostPerShot>10</ammoCostPerShot>
+            <chargeRoundsPerSecond>20</chargeRoundsPerSecond>
+            <maxChargeRounds>50</maxChargeRounds>
+            <minChargeRounds>1</minChargeRounds>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>激光动力枪周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
   </item>
 </root>

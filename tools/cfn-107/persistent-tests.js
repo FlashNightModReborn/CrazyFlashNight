@@ -38,9 +38,12 @@ function environment(mutant){
  c.TargetCacheManager={findHero(){return null;}};
  c.WeaponAmmoRuntime={beginReload(){}};
  c.LongGunSubWeaponCore={isManualReloadRequest(){return false;},isLinkedReloadRequest(){return false;},clearReloadRequest(){}};
+ // Optional pilot assets are an explicit source port in test-motion.js.
+ c.GunPartRig={bind(){return null;},release(skin){delete skin.__gunParts;}};
+ rt.setPackage('org.flashNight.arki.unit.Action.Shoot.GunPartRig',c.GunPartRig);
  rt.load(SHOOT+'ReloadManager.as');
  for(const f of ['SkinReadyClass','DressupReferenceManager'])rt.load(DRESS+f+'.as');
- for(const f of ['GunRigPolicy','PlayerGunPoseProfile','GunPoseMath','GunPoseTransition','GunReloadData','GunReloadDriver','GunRecoilState','PersistentGunRig'])rt.load(SHOOT+f+'.as');
+ for(const f of ['GunRigPolicy','PlayerGunPoseProfile','GunPoseMath','GunPoseTransition','GunReloadData','GunMechanismPose','GunReloadDriver','GunRecoilState','PersistentGunRig'])rt.load(SHOOT+f+'.as');
  for(const f of ['ContainerSpec','RoutingRuntime','ContainerAttachAction','RoutingIntent','PersistentGunMan','StateTransitionCore','StateTransitionPlan','StateTransition'])rt.load(ROUTE+f+'.as');
  function clip(name,parent,m=new Matrix()){
   const o={_name:name,_parent:parent,_matrix:m,_x:m.tx,_y:m.ty,_visible:true};o.transform={};

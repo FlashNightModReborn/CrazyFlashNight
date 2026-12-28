@@ -22,6 +22,7 @@ import org.flashNight.gesh.json.LoadJson.CraftingListLoader;
 import org.flashNight.gesh.xml.LoadXml.MaterialCatalogLoader;
 import org.flashNight.gesh.xml.LoadXml.ArenaDropRulesLoader;
 import org.flashNight.gesh.xml.LoadXml.LightProfilesLoader;
+import org.flashNight.arki.unit.Action.Shoot.GunVisualData;
 
 class org.flashNight.boot.BootSequencer {
     static var S_INIT:Number = 0;
@@ -341,6 +342,7 @@ class org.flashNight.boot.BootSequencer {
         if (this.b.craftFired != true) {
             this.b.craftFired = true;
             LightProfilesLoader.start();
+            GunVisualData.preload();
             var self:BootSequencer = this;
             CraftingListLoader.getInstance().loadCraftingList(
                 function(data:Object):Void {
@@ -427,7 +429,9 @@ class org.flashNight.boot.BootSequencer {
             this.halt("arena_drop_rules_failed");
             return;
         }
-        if (LightProfilesLoader.settled() && this.b.craftReady == true && this.b.materialCatalogReady == true
+        // 首次穿装同步查询枪械表。等到表就绪或明确降级，两个可选加载器分别检查超时。
+        var gunVisualsSettled:Boolean = GunVisualData.settled();
+        if (LightProfilesLoader.settled() && gunVisualsSettled && this.b.craftReady == true && this.b.materialCatalogReady == true
                 && this.b.mapDomainReady == true
                 && this.b.arenaDropRulesReady == true
                 && this.b.itemDataReady == true

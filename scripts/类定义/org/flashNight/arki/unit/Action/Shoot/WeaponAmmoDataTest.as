@@ -26,7 +26,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoDataTest {
     public static function runAllTests():Void {
         passed=0;failed=0;index=0;items={};mods=[];
         paths=["武器_长枪_霰弹枪.xml","武器_手枪_霰弹枪.xml","武器_长枪_反器材武器.xml",
-            "武器_长枪_机枪.xml","武器_长枪_战斗步枪.xml",
+            "武器_长枪_机枪.xml","武器_长枪_战斗步枪.xml","武器_长枪_狙击步枪.xml",
             "武器_手枪_手枪.xml","equipment_mods/中等材料_枪械专用.xml","equipment_mods/高等材料_枪械专用.xml"];
         config={levelStatList:EquipmentConfigManager.getLevelStatList(),
             tierNameToKeyDict:EquipmentConfigManager.getTierNameToKeyDict()};
@@ -65,6 +65,9 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoDataTest {
     private static function runCases():Void {
         ModRegistry.loadModData(mods);
         testReportedPlainWeapons();
+        testSniper("芬兰之星",10,5.8,700,2100);
+        testSniper("AWP",10,6.5,1000,3642);
+        testSniper("AWM狙击步枪",5,7,1100,4400);
         var inner:String="枪械内构强化套件";
         var choke:String="霰弹枪口收束器";
         var nonbolt:String="非栓式机构";
@@ -124,6 +127,37 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoDataTest {
         }
         same(50,shotguns,"all shotgun records covered");
         same(9,ghosts,"ghost whitelist not inferred from tube or semi-auto");
+    }
+
+    // #597：普通弹匣决定每包产出，提前换匣只能保留已有的一发。
+    private static function testSniper(name:String, cap:Number, weight:Number, interval:Number, power:Number):Void {
+        var data:Object=calc(name,[],1,null);
+        same(cap,data.capacity,name+" ordinary capacity");
+        same(weight,data.weight,name+" weight");
+        same(interval,data.interval,name+" shot interval");
+        same(power,data.power,name+" base power");
+        var u:Object=actor(data);
+        var state:Object=WeaponAmmoRuntime.ensure(u,"长枪");
+        same(1,WeaponAmmoRuntime.chamberLimit(u,"长枪"),name+" chamber quota");
+        same(0,WeaponAmmoRuntime.ghostLimit(u,"长枪"),name+" no ghost load");
+        same(0,state.chamber,name+" no free initial chamber");
+        same(2,WeaponAmmoRuntime.quoteInventoryPacks(cap+1,0,data.capacity),name+" one pack cannot supply the extra round");
+
+        var value:Object=u.长枪.value;
+        value.shot=cap;
+        WeaponAmmoRuntime.beginReload(u,"长枪");
+        check(WeaponAmmoRuntime.fillMagazine(u,"长枪",data.clipname,false),name+" empty reload commits");
+        same(cap,cap-value.shot,name+" empty reload yields one ordinary magazine");
+        value.shot=cap-1;
+        WeaponAmmoRuntime.beginReload(u,"长枪");
+        same(1,state.chamber,name+" preserves the last round");
+        same(0,WeaponAmmoRuntime.normal(value,cap),name+" retained round leaves the magazine");
+        check(WeaponAmmoRuntime.fillMagazine(u,"长枪",data.clipname,false),name+" tactical reload commits");
+        same(cap+1,cap-value.shot,name+" loaded magazine plus retained round");
+        check(!WeaponAmmoRuntime.canReload(u,"长枪",true),name+" no second top-up");
+        var extended:Object=calc(name,["加长弹匣"],1,null);
+        same(cap*1.2,extended.capacity,name+" extension applies to ordinary magazine");
+        same(1,WeaponAmmoRuntime.chamberLimit(actor(extended),"长枪"),name+" extension leaves chamber quota intact");
     }
 
     private static function testReportedPlainWeapons():Void {

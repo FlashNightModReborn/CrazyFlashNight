@@ -106,7 +106,15 @@ function createFixture(options = {}) {
     sceneNS.Cf6Type61Service = {queueField() {}, finishField() {}};
     sceneNS.Cf6SoldierRoster = {prepare() {}};
     sceneNS.WarlordActionEncounterService = {retryPendingTerminal() {}};
-    c.StageRunSession = sceneNS.StageRunSession = {supportsStageHub:() => true, tick() { facts.runFrames++; }};
+    if (sourceRef) {
+        c.StageRunSession = sceneNS.StageRunSession = {supportsStageHub:() => true};
+    } else {
+        // Keep the v5 fixture but exercise the production wave projection, including opt-in room frames.
+        rt.load(BASE + 'arki/scene/StageRunSession.as');
+        c.StageRunSession._projectionVersion = 5;
+        c.StageRunSession._stageHubSocket = r.server.xmlSocket;
+    }
+    c.StageRunSession.tick = () => { facts.runFrames++; };
     rt.setPackage('org.flashNight.arki.hud.FocusTargetHudService', {stampSpawn() {}});
     rt.setPackage('org.flashNight.arki.key.KeyManager', {getKeySetting:() => 69});
     r.加载游戏世界人物 = (id, name, d, init) => {

@@ -351,6 +351,20 @@
             <inputDigest>fnv1a32:6406a350</inputDigest>
             <auditRef>weapon:MK23手枪:data_ice</auditRef>
           </data_ice>
+          <data_relic>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>50</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:ee07316f</inputDigest>
+            <auditRef>weapon:MK23手枪:data_relic</auditRef>
+          </data_relic>
         </profiles>
       </balance>
       <data_ice>
@@ -390,6 +404,15 @@
         <damagetype>破击</damagetype>
         <magictype>精英</magictype>
       </data_claw>
+      <data_relic>
+        <level>41</level>
+        <dressup>枪-手枪-Codex-MK23手枪圣骸</dressup>
+        <icon>Codex-MK23手枪圣骸</icon>
+        <bullet>加强普通子弹</bullet>
+        <power>1146</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_relic>
     </item>
   <item weapontype="手枪">
       <name>m9</name>
@@ -803,6 +826,7 @@
     </item>
   <item weapontype="手枪">
       <name>WaltherP99C</name>
+      <gunMotion ref="pistol_grip_mag"/>
       <displayname>P99改</displayname>
       <icon>WaltherP99C</icon>
       <type>武器</type>
@@ -941,6 +965,20 @@
             <inputDigest>fnv1a32:0188cabe</inputDigest>
             <auditRef>weapon:Beretta90TWO:data_ice</auditRef>
           </data_ice>
+          <data_relic>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>50</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:9f350e08</inputDigest>
+            <auditRef>weapon:Beretta90TWO:data_relic</auditRef>
+          </data_relic>
         </profiles>
       </balance>
       <data_ice>
@@ -980,6 +1018,15 @@
         <damagetype>破击</damagetype>
         <magictype>精英</magictype>
       </data_claw>
+      <data_relic>
+        <level>45</level>
+        <dressup>枪-手枪-Codex-Beretta90TWO圣骸</dressup>
+        <icon>Codex-Beretta90TWO圣骸</icon>
+        <bullet>加强普通子弹</bullet>
+        <power>1873</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_relic>
     </item>
   <item weapontype="手枪">
       <name>TTI 2011 Combat Master</name>
@@ -1071,6 +1118,20 @@
             <inputDigest>fnv1a32:ac8f1496</inputDigest>
             <auditRef>weapon:TTI 2011 Combat Master:data_ice</auditRef>
           </data_ice>
+          <data_relic>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>50</magPrice>
+            <weightLayers>1.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:75433b18</inputDigest>
+            <auditRef>weapon:TTI 2011 Combat Master:data_relic</auditRef>
+          </data_relic>
         </profiles>
       </balance>
       <data_ice>
@@ -1106,6 +1167,15 @@
         <damagetype>破击</damagetype>
         <magictype>精英</magictype>
       </data_claw>
+      <data_relic>
+        <level>48</level>
+        <dressup>枪-手枪-Codex-TTI 2011 Combat Master圣骸</dressup>
+        <icon>Codex-TTI 2011 Combat Master圣骸</icon>
+        <bullet>加强普通子弹</bullet>
+        <power>2432</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_relic>
     </item>
   <item weapontype="手枪">
       <name>TTI Glock 19</name>

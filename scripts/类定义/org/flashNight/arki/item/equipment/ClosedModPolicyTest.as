@@ -146,8 +146,10 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
             var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
             sniper.value.mods = ["非栓式机构"];
             var automatic:Object = sniper.getData();
-            check(automatic.data.interval == 300 && automatic.data.singleshoot == false
-                && automatic.data.reloadType == "tube", "生产狙击非栓的 400→300 与旧装填合同");
+            // Compare against the authored rifle, not the pre-SSG04-rebalance interval.
+            var baseInterval:Number=Number(ItemUtil.itemDataDict.Sniper.data.interval);
+            check(baseInterval>0 && automatic.data.interval == Math.round(baseInterval*0.75) && automatic.data.singleshoot == false
+                && automatic.data.reloadType == "tube", "生产狙击非栓的间隔缩短四分之一与旧装填合同");
             testOrderedConversion();
             testConversionProfiles();
             testShotDamagePair();
@@ -221,15 +223,18 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         var config:Object = EquipmentConfigManager.getFullConfig();
         var count:Number = 0;
         var clawCount:Number = 0;
+        var relicCount:Number = 0;
         for (var key:String in config.rifleConversionProfiles) {
             var parts:Array = key.split(":");
             var item = itemFor(ItemUtil.itemDataDict[parts[0]]);
             item.value.tier = config.tierKeyToNameDict[parts[1]];
-            if (parts[1] == "data_claw") {
+            if (parts[1] == "data_claw" || parts[1] == "data_relic") {
                 var nativeData:Object = item.getData().data;
-                check(item.value.tier == "黑爪" && nativeData.damagetype == "破击"
-                        && nativeData.magictype == "精英", "黑爪基础精英破击 " + key);
-                clawCount++;
+                var expectedTier:String = parts[1] == "data_claw" ? "黑爪" : "圣骸";
+                check(item.value.tier == expectedTier && nativeData.damagetype == "破击"
+                        && nativeData.magictype == "精英", expectedTier + "基础精英破击 " + key);
+                if (parts[1] == "data_claw") clawCount++;
+                else relicCount++;
             }
             item.value.mods = ["强化金属管"];
             var data:Object = item.getData().data;
@@ -237,7 +242,7 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
                     && data.magictype === undefined, "审核过的原生配置 " + key);
             count++;
         }
-        check(count == 47 && clawCount == 5, "成功装载 42 项原有准入键与 5 项黑爪进阶键");
+        check(count == 52 && clawCount == 5 && relicCount == 5, "成功装载原有 47 项准入键与 5 项圣骸进阶键");
     }
 
     private static function testOrderedConversion():Void {
@@ -248,9 +253,12 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         var rail:String = "战术鱼骨零件";
         var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
         sniper.value.tier = "墨冰";
+        // +7% barrel and +15/+25% refund share the first operator.
+        // A separate rifle factor of 1.05 is rounded after that stage.
+        var rawIce:Number=Number(ItemUtil.itemDataDict.Sniper.data_ice.power);
         var scenarios:Array = [
-            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:2139},
-            {mods:[scope,barrel], damage:"物理", refund:25, power:2314},
+            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:Math.round(Math.round(rawIce*1.22)*1.05)},
+            {mods:[scope,barrel], damage:"物理", refund:25, power:Math.round(Math.round(rawIce*1.32)*1.05)},
             {mods:[barrel,coating], damage:"破击", element:"毒", refund:0},
             {mods:[coating,barrel], damage:"物理", refund:25},
             {mods:[scope,ray,coating], damage:"破击", element:"毒", refund:0, bullet:"热能射线"},

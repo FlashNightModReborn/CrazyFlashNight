@@ -4,6 +4,7 @@ using System.Diagnostics;
 using CF7Launcher.Diagnostic;
 using CF7Launcher.Bus;
 using CF7Launcher.Guardian;
+using CF7Launcher.Guardian.Hud;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -131,7 +132,12 @@ namespace CF7Launcher.Tasks
                 ["v"] = 5
             };
             if (!string.IsNullOrEmpty(syncId)) command["syncId"] = syncId;
-            TrySend(command);
+            // 旧 v5 仍可识别第一条完整请求。子图只在普通握手时升级，关联查询只核对决策。
+            if (TrySend(command) && string.IsNullOrEmpty(syncId) && _presenter is IStageObjectiveSink)
+            {
+                command["stageLocation"] = true;
+                TrySend(command);
+            }
         }
 
         private void OnIntentRequested(

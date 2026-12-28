@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
 物品ID已自动生成，无需手动维护-->
 <root>
@@ -55,6 +55,7 @@
   </item>
   <item weapontype="突击步枪">
     <name>AK47</name>
+    <gunMotion ref="ar_rock_in_mag"/>
     <displayname>AK47</displayname>
     <icon>AK47</icon>
     <type>武器</type>
@@ -211,6 +212,7 @@
   </item>
   <item weapontype="突击步枪">
     <name>M4A1</name>
+    <gunMotion ref="ar_straight_mag" travel="6.4"/>
     <displayname>M4A1</displayname>
     <icon>M4A1</icon>
     <type>武器</type>
@@ -301,6 +303,20 @@
           <inputDigest>fnv1a32:0ea049bc</inputDigest>
           <auditRef>weapon:M4A1:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b579561c</inputDigest>
+          <auditRef>weapon:M4A1:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -338,6 +354,15 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>41</level>
+      <dressup>枪-长枪-Codex-M4A1圣骸</dressup>
+      <icon>Codex-M4A1圣骸</icon>
+      <bullet>加强普通子弹</bullet>
+      <power>511</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>G36</name>
@@ -535,6 +560,20 @@
           <inputDigest>fnv1a32:caab2534</inputDigest>
           <auditRef>weapon:AUG:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:1cfa6b9c</inputDigest>
+          <auditRef>weapon:AUG:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -572,6 +611,15 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-AUG圣骸</dressup>
+      <icon>Codex-AUG圣骸</icon>
+      <bullet>加强普通子弹</bullet>
+      <power>680</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>AK200</name>
@@ -982,6 +1030,20 @@
           <inputDigest>fnv1a32:1b3a18b5</inputDigest>
           <auditRef>weapon:AK74:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b48dc67a</inputDigest>
+          <auditRef>weapon:AK74:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -1021,6 +1083,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>40</level>
+      <dressup>枪-长枪-Codex-AK74圣骸</dressup>
+      <icon>Codex-AK74圣骸</icon>
+      <power>615</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <allowedModTags>等级校正</allowedModTags>
@@ -1460,6 +1530,20 @@
           <inputDigest>fnv1a32:d26e7e57</inputDigest>
           <auditRef>weapon:HK416:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:be7f4de0</inputDigest>
+          <auditRef>weapon:HK416:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -1494,6 +1578,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>46</level>
+      <dressup>枪-长枪-Codex-HK416圣骸</dressup>
+      <icon>Codex-HK416圣骸</icon>
+      <power>674</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="突击步枪">
     <name>HK33A2</name>
@@ -3499,5 +3591,111 @@
         </cycle>
       </attr_0>
     </lifecycle>
+  </item>
+  <item weapontype="突击步枪">
+    <name>STG61突击步枪</name>
+    <displayname>STG61突击步枪</displayname>
+    <icon>STG61突击步枪</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>156000</price>
+    <description>由STG44突击步枪改进而来，在原基础上改进了枪身厚度，更厚更结实的枪管使其成为十分可靠的武器，同时还采用了威力更大的毛瑟步枪弹，相比旧款式拥有更强的单兵火力和压制力。</description>
+    <data>
+      <level>40</level>
+      <weight>15</weight>
+      <dressup>枪-长枪-STG61突击步枪</dressup>
+      <capacity>30</capacity>
+      <split>1</split>
+      <diffusion>6</diffusion>
+      <interval>100</interval>
+      <velocity>40</velocity>
+      <bullet>加强普通子弹</bullet>
+      <sound>wolf2_stg61_fire.wav</sound>
+      <muzzle>突击步枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>突击步枪通用弹药</clipname>
+      <bulletsize>50</bulletsize>
+      <power>640</power>
+      <impact>20</impact>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>200</magPrice>
+          <weightLayers>0</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:a92aec66</inputDigest>
+          <auditRef>weapon:STG61突击步枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+  </item>
+  <item weapontype="突击步枪">
+    <name>STG61突击步枪-满配</name>
+    <displayname>STG61突击步枪-满配</displayname>
+    <icon>STG61突击步枪满配</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>532800</price>
+    <description>满配件的STG61突击步枪虽然放弃了射速优势，但变成更加精准且更具杀伤的战斗步枪，能够轻易击穿敌人厚重的装甲。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【神射手瞄准镜】&lt;/font&gt;大幅增加精度，但也舍弃了全自动功能。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【穿刺装甲子弹】&lt;/font&gt;子弹能够轻易击穿厚重的装甲，针对重甲和机械敌人颇为有效。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【双层弹匣】&lt;/font&gt;将两个弹匣拼接在一起，增加双倍弹容量。</description>
+    <blockedTags>瞄具,弹药,弹匣</blockedTags>
+    <data>
+      <level>45</level>
+      <weight>18</weight>
+      <dressup>枪-长枪-STG61突击步枪满配</dressup>
+      <capacity>60</capacity>
+      <split>1</split>
+      <diffusion>2</diffusion>
+      <interval>166</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>55</velocity>
+      <bullet>次级穿刺子弹</bullet>
+      <bulletrename>常规穿甲弹</bulletrename>
+      <sound>wolf2_stg61_fire_full.wav</sound>
+      <muzzle>突击步枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>突击步枪钨芯穿甲弹</clipname>
+      <bulletsize>20</bulletsize>
+      <power>800</power>
+      <impact>10</impact>
+      <damagetype>破击</damagetype>
+      <magictype>装甲</magictype>
+      <reloadPenalty>17</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1.5</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>500</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:f6ac8c11</inputDigest>
+          <auditRef>weapon:STG61突击步枪-满配:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
   </item>
 </root>

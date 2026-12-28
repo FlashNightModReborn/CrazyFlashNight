@@ -213,6 +213,41 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
         }
     }
 
+    private static function g1111Forms(functions:Object):Void {
+        caseName="G1111-forms";
+        var u:MovieClip=fixture(false,false);
+        u.长枪.name="G1111"; u.syncRefs={};
+        var ref:Object={自机:u,装备类型:"长枪",装备名称:u.长枪.name,是否为主角:true,
+            inputItem:u.长枪,版本号:u.version,标签名:"cadence-forms",生命周期函数列表:[]};
+        GunLifecycleBinding.begin(ref);
+        functions.G1111初始化(ref,{});
+        var form:Object=u.__weaponForm;
+        check(form.display.label=="步枪" && form.display.seq===0 && form.chip==null,"G1111 silent bind");
+        ref.isTransforming=true; ref.transformToRock=true; ref.currentFrame=ref.TRANSFORM_END-1;
+        ticks(); functions.G1111周期(ref);
+        check(ref.isTransforming && form.display.seq===0 && form.chip==null,"G1111 wait for real completion");
+        ticks(); functions.G1111周期(ref);
+        var cue:MovieClip=form.chip;
+        check(ref.isRocketMode && u.长枪.value.isRocketMode && form.display.seq===1
+            && form.display.label=="导弹" && cue.caption.text=="导弹","G1111 natural completion");
+        ref.isTransforming=true; ref.transformToRock=false; ref.fireRequest=true;
+        ticks(); functions.G1111周期(ref);
+        check(!ref.isRocketMode && !u.长枪.value.isRocketMode && form.display.seq===2
+            && form.display.label=="步枪" && form.chip===cue && cue.caption.text=="步枪","G1111 fire interrupts transition once");
+        ticks(); functions.G1111周期(ref);
+        check(form.display.seq===2,"G1111 no repeated commit on next firing frame");
+        u.攻击模式="空手"; ref.isTransforming=true; ref.transformToRock=true;
+        ticks(); functions.G1111周期(ref); cue.onEnterFrame();
+        check(!ref.isTransforming && !ref.isRocketMode && form.display.seq===2 && form.chip==null,"G1111 holster cancels");
+        GunLifecycleBinding.retire(ref.gunBinding);
+        check(u.__weaponForm==null,"G1111 retire");
+        u.cf6UnitIdentity="cf6"; u.cf6G1111FixedMode=true;
+        GunLifecycleBinding.begin(ref); functions.G1111初始化(ref,{});
+        check(ref.cf6FixedNpc && ref.isRocketMode && u.__weaponForm==null,"G1111 fixed NPC does not bind");
+        GunLifecycleBinding.retire(ref.gunBinding);
+        finishCase(u);
+    }
+
     private static function chargedRifleEffects():Void {
         var functions:Object = _root.装备生命周期函数;
         var savedRead:Function = functions.读取持久值;
@@ -220,6 +255,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadCadenceTest {
         functions.读取持久值 = function(value:Object,key:String,fallback) { return fallback; };
         _root.按键输入检测 = function():Boolean { return false; };
         try {
+            g1111Forms(functions);
             for (var scenario:Number=0; scenario<3; scenario++) {
                 var allow:Number=scenario==2 ? 1 : 0;
                 caseName = "G1111-" + ["no-stone","empty","accepted"][scenario];

@@ -53,6 +53,9 @@ internal static partial class Program
             }
             await Tests(root);
             Console.WriteLine("PASS " + _passed + " tooltip host checks (production C#; fake surfaces are protocol evidence only)");
+            // V8 engines are disposed on their owning worker threads; drain them so process exit never races native teardown.
+            var drain = Stopwatch.StartNew();
+            while (TooltipService.ActiveWorkers > 0 && drain.Elapsed < TimeSpan.FromSeconds(15)) Thread.Sleep(5);
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }

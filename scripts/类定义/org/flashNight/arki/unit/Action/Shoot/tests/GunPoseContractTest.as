@@ -1,6 +1,8 @@
 ﻿import flash.geom.Matrix;
 import org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement;
 import org.flashNight.arki.bullet.BulletComponent.Movement.FreeFallLinearMovement;
+import org.flashNight.arki.bullet.BulletComponent.Lifecycle.NormalBulletLifecycle;
+import org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
 import org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig;
@@ -209,6 +211,9 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
     private static function manualDepth():Void {
         var dot:MovieClip=_root.createEmptyMovieClip("__cfn107Depth",_root.getNextHighestDepth());
         try {
+            #include "../macros/STATE_AIM_LANDED.as"
+            #include "../macros/STATE_HIT_MAP.as"
+            dot.stateFlags=0;
             dot._x=0; dot._y=200; dot.Z轴坐标=300;
             var aim:Object={frames:3.5,z:340,step:40/3.5,x:105,ground:true};
             var motion:LinearBulletMovement=LinearBulletMovement.create(30,40,0,300,aim);
@@ -218,17 +223,54 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
                 check(dot._y<dot.Z轴坐标 && near(dot.Z轴坐标,300+aim.step*(i+1)),"no premature impact "+i);
             }
             motion.updateMovement(dot);
-            check(near(dot._x,105) && dot._y>dot.Z轴坐标 && near(dot.Z轴坐标,340),"one twip across ground");
+            check(near(dot._x,105) && near(dot._y,340) && near(dot.Z轴坐标,340)
+                && (dot.stateFlags & STATE_AIM_LANDED) != 0 && NormalBulletLifecycle.BASIC.shouldDestroy(dot)
+                && (dot.stateFlags & STATE_HIT_MAP) != 0,"fractional final step is a map hit");
+
+            // Flash 对缇的量化会把旧 z+0.05 读回 z。以同一个真实剪辑对照，不改全局 Y/Z 比较。
+            var oldFailures:Number=0, failures:Number=0;
+            aim={frames:1,z:0,x:488,ground:true,step:0};
+            for(i=0;i<8400;i++) {
+                aim.z=300+i/20;
+                dot._y=aim.z+0.05;
+                if (!(dot._y>aim.z)) oldFailures++;
+                dot.stateFlags=8;
+                motion.bindAimDepth(aim,true);
+                motion.updateMovement(dot);
+                if (dot.Z轴坐标!=aim.z || Math.abs(dot._y-aim.z)>0.051
+                    || (dot.stateFlags & STATE_AIM_LANDED)==0 || !PierceBulletLifecycle.BASIC.shouldDestroy(dot)
+                    || (dot.stateFlags & (STATE_HIT_MAP|8))!=(STATE_HIT_MAP|8)) failures++;
+            }
+            trace("[CFN569] twip grid=8400 oldFailures="+oldFailures+" newFailures="+failures);
+            check(oldFailures>0 && failures==0,"twip grid includes 511.95,512,512.05,698.05");
+
+            var plane:MovieClip=dot.createEmptyMovieClip("projection",1);
+            plane._yscale=83.7; plane._y=12.25;
+            var roundTrip:Object={x:488,y:698.05};
+            plane.localToGlobal(roundTrip); plane.globalToLocal(roundTrip);
+            aim.z=roundTrip.y; aim.frames=1.5;
+            dot.stateFlags=0; dot._y=500;
+            motion.bindAimDepth(aim,true);
+            motion.updateMovement(dot);
+            check((dot.stateFlags & STATE_AIM_LANDED)==0,"round trip still in flight");
+            motion.updateMovement(dot);
+            check(PierceBulletLifecycle.BASIC.shouldDestroy(dot) && near(dot.Z轴坐标,roundTrip.y),
+                "round trip lands on second step");
+            dot.stateFlags=0;
             dot._x=0; dot._y=200; dot.Z轴坐标=300;
             aim={frames:3,z:240,step:-20,x:-90,ground:false};
             motion=LinearBulletMovement.create(-30,0,0,300,aim);
             for (i=0;i<4;i++) motion.updateMovement(dot);
             check(near(dot._x,-120) && near(dot._y,200) && near(dot.Z轴坐标,240),"horizontal depth without steering");
+            check(dot.stateFlags==0,"non-ground depth continues beyond target");
+            aim.ground=true;
             dot._x=0; dot._y=200; dot.Z轴坐标=300;
             var grenade:FreeFallLinearMovement=FreeFallLinearMovement.create(30,0,0);
             grenade.bindAimDepth(aim);
             grenade.updateMovement(dot);
             check(near(dot._x,30) && near(dot._y,195) && near(dot.Z轴坐标,280),"grenade preserves ballistic lift");
+            check(dot.stateFlags==0,"gravity uses the depth plane without a hard cursor landing");
+            aim.ground=false;
             dot._y=200;
             motion=LinearBulletMovement.create(10,5,0.5,50);
             motion.updateMovement(dot);

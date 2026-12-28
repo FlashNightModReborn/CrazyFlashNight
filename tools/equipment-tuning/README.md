@@ -52,7 +52,7 @@ node tools/equipment-tuning/verify-journey.js `
   --timeout-ms 180000
 ```
 
-开始点击前必须把确认方式切换为“逐次确认”，不得使用会在 preview 后自动提交的“单件快捷”。当 verifier 显示 `waiting_for_computer_use_preview` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时，才回退 Codex computer-use。真实点击一个可用的进阶候选并等待权威 preview，也可以手动选一次强化等级。避开会直接提交的单件配件操作。verifier 增量读取本轮日志，不控制 UI、不调用业务命令、不写存档。
+配件页已取消确认偏好。此门只接受手动预览。当 verifier 显示 `waiting_for_computer_use_preview` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时，才回退 Codex computer-use。真实点击一个可用的进阶候选并等待权威 preview，也可以手动选一次强化等级。不要点击配件候选、卸下控件或拖放配件，这些操作可能直接提交。verifier 增量读取本轮日志，不控制 UI、不调用业务命令、不写存档。
 
 verifier 从 opener 报告锁定并 fail-closed 核对：
 
@@ -62,7 +62,7 @@ verifier 从 opener 报告锁定并 fail-closed 核对：
 - `panelInstanceId`、`viewSessionId`、source、candidate、operation、intent 和 Web callId 为同一个精确 tuple；
 - 候选必须有 `candidate_hit`，人工选级必须有同一目标的 `scheduled` 证据。两者都须串起 `user_selection`、`preview_issued`、实际发给 Flash 的请求、Host `equipment_tuning_preview_settled` 和 `preview_adopted`。
 - Host outcome 为 `success`；最终 adopted 状态必须为 `pendingCount=0`、`tokenPresent=true`、`commitReady=true`。
-- Web 诊断必须明确投影 `confirmationMode=safe`、`autoCommitPending=false`；最终 adopted 还必须是 `writeState=idle`、`needsReconcile=false`。
+- 诊断中的确认方式描述本次动作，已不读取配件偏好。Web 诊断必须明确投影 `confirmationMode=safe`、`autoCommitPending=false`；最终 adopted 还必须是 `writeState=idle`、`needsReconcile=false`。
 - preview 闭环后继续观察至少 1 秒；同一 panel/view 出现 Web commit、inventory refresh、reconcile 或 Host `equipment_tuning_commit_settled` 即失败，不能签发 preview-only 收据。
 
 跨 session、candidate 或 callId 的响应、缺事件、旧水位前事件、日志截断/重置、任一运行身份字段漂移均失败。`--open-report` 在读取任何 JSON 前就被限制为 `tmp/equipment-tuning/unattended/<run>/run-report.json`；玩家档或任意目录文件不能被当作 report 读取。收据固定写入：
@@ -83,7 +83,7 @@ node tools/equipment-tuning/verify-commit-journey.js `
   --open-report tmp/equipment-tuning/unattended/<run>/run-report.json
 ```
 
-verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时才回退 Codex computer-use。保持“逐次确认”，完成两个独立动作：选择能手动确认的进阶候选并等待权威预览，再单独点击“提交”。不要使用“单件快捷”。本门保留 `candidate_hit` 要求，自动强化预览、单独选级或自动确认均不签发。
+verifier 显示 `waiting_for_computer_use_safe_commit` 后，使用 Launcher Agent Runtime computer-use；该入口不具备合格输入能力时才回退 Codex computer-use。点击可用的进阶候选，等待权威预览，再单独点击“确认进阶”。不要使用配件页。本门保留 `candidate_hit` 要求，自动强化预览、单独选级或自动确认均不签发。
 
 内存提交阶段必须按同一 panel/view/source/candidate/intent 串联：
 

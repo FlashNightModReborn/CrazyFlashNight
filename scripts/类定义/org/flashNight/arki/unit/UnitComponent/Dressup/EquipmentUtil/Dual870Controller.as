@@ -2,6 +2,8 @@
 import org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager;
 import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.KeyEdgeTrigger;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent;
+import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentTick;
 
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller {
@@ -15,6 +17,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
         ref.remaining = 0;
         ref.held = _root.按键输入检测(actor, _root.武器变形键) ? true : false;
         actor.__dual870 = ref;
+        WeaponFormIntent.bind(ref, "dual870", ref.item.value.slugMode === true ? "slug" : "scatter");
         ref.shot = function():Void {
             if (!owns(ref) || actor.攻击模式 != "长枪") return;
             // The shot can arrive before this frame's equipment tick.
@@ -57,6 +60,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
         item.update();
         if (ref.是否为主角 && typeof _root.存档系统.markDirty == "function") _root.存档系统.markDirty();
         ref.remaining = TRANSITION_FRAMES;
+        WeaponFormIntent.commit(ref, item.value.slugMode === true ? "slug" : "scatter");
         DressupReferenceManager.refreshAll(actor, "长枪_装扮");
         pose(ref);
         return true;
@@ -79,10 +83,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Contro
 
     private static function pose(ref:Object):Void {
         var skin:MovieClip = ref.自机.长枪_引用;
-        if (skin && skin.枪口位置) skin._rotation = 12 * ref.remaining / TRANSITION_FRAMES;
+        if (!skin || !skin.枪口位置) return;
+        skin._rotation = 12 * ref.remaining / TRANSITION_FRAMES;
+        GunPartRig.syncSkinTransform(skin);
     }
 
     public static function dispose(ref:Object):Void {
+        WeaponFormIntent.unbind(ref);
         var actor:MovieClip = ref.自机;
         ref.shotDispatcher.unsubscribe("长枪射击", ref.shot, ref);
         if (actor.__dual870 === ref) {

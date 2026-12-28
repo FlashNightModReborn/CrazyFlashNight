@@ -262,14 +262,15 @@
     {
       "id": "launcher-dialogs",
       "scope": "system",
-      "role": "启动失败、DPI 兼容提醒、路径选择、渲染故障和退出失败提示；含 native Bootstrap 的系统 MessageBox。",
-      "topology": "临时系统/框架或诊断窗。正常有 owner 时由启动根/当前表面所有，错误前尚无宿主时可无 owner。可激活为模态用途。",
+      "role": "启动失败、DPI 兼容提醒、路径选择、渲染故障和退出失败提示。含 native Bootstrap 的系统 MessageBox 及开发候选退出后的切换失败提示。",
+      "topology": "临时系统/框架或诊断窗。正常有 owner 时由启动根/当前表面所有，启动时尚无宿主或开发切换时已释放原宿主，失败提示可无 owner。可激活为模态用途。",
       "lifetime": "明确诊断、选择或失败时发生；逐入口创建，关闭后返回调用方。系统内部 HWND 数未知。",
       "input": "系统输入焦点仅属于当次对话框，不能承接游戏会话键盘。",
       "disposal": "ShowDialog/MessageBox 返回后由 Win32/WinForms 与调用方 using/Close 释放。",
       "retirement": "保留必要系统、文件/故障交互，不将其扩展为新游戏窗。",
       "sites": {
         "launcher/native/bootstrap/bootstrap.cpp": ["api:MessageBoxW intchoice=(NULL)","api:MessageBoxW (NULL)","api:MessageBoxW intchoice=(NULL)"],
+        "launcher/src/Guardian/DevBackendSwitch.cs": ["api:SystemDialog.Show MessageBox.()"],
         "launcher/src/Diagnostic/StartupFailureReporter.cs": ["new:StartupFailureDialog using(StartupFailureDialogdialog=","api:SystemDialog.Show MessageBox.(report.BuildDialogBody)","class:StartupFailureDialog Form","api:SystemDialog.Show MessageBox.(this)","api:SystemDialog.Show MessageBox.(this)"],
         "launcher/src/Guardian/BootstrapPanel.cs": ["new:OpenFileDialog using(OpenFileDialogdlg=","new:SaveFileDialog using(SaveFileDialogdlg="],
         "launcher/src/Guardian/HighDpiCompatibilityDetector.cs": ["new:Form Formdialog="],

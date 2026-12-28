@@ -449,13 +449,13 @@ Host/SWF 必须由同一 immutable candidate 绑定同一 build identity/payload
 - `launcher/tests/run_tests.ps1`（C# 直接消费同一 `panel-contracts.v2.json` 的 NPC/Crafting/KShop 边界向量）。
 - `powershell -ExecutionPolicy Bypass -File scripts/run-item-panel-tests.ps1 -TimeoutSeconds 240`（机器钉死阈值见 [库存、背包与批量转移](#suite-inventory)）。
 
-NPC/KShop 共享固定覆盖：严格整数输入、完整 authority range、线性/对数边界、真实数量键盘步进、`A=purchaseLimit` / `E=maxPurchasable` 标记、草稿首个 Esc、本地拒绝零 preview、稳定行/滚动/焦点、无偏好初始紧凑与保存偏好优先；「大数可用→减一→+5 超出当前可提交上限→权威阻塞→可用恢复」的双上限状态机和 re-preview 在途控件可见锁/回包重开；
+NPC/KShop 都须覆盖完整合法范围、线性/对数边界、真实数量键盘步进、草稿首个 Esc、紧凑与完整布局、稳定焦点及数量预设。KShop 二级页另测严格整数校验、无效输入零请求、行复用与滚动位置，以及“大数可用→减一→+5 超额→权威阻塞→可用恢复”。NPC 以现役底栏实测为准。
 close→reopen 旧 epoch 回包隔离、读 timeout/畸形回包恢复 checkpoint、全部库存/数量权威分歧 fresh snapshot、commit 在途返回/数量/重复提交锁、畸形 commit reconcile/零重放，以及生产 `readPhysicalInventorySurface` 的首批 `背包 0/50 + 战备箱 0/100`、按 `A` 补页、exact 十键 response、完整 raw-window/merged receipt 在首次打开与成功提交后刷新均被实际消费。
 KShop 另固定单击加购、拖拽可选、真实 SecondaryPage、共享数量控件、稳定结算行/焦点/滚动与紧凑偏好、结算 × 恒在页头最右端（§5.5 位置契约几何断言）；共享 Tooltip 另覆盖 dense 浮层零命中、1 秒检视、轨迹抢占与 owner wheel，以及商品显式激活后的 pinned 右栏、hover 不覆盖和关闭生命周期。二级页 × 恒在页头最右端（结算/帮助/整理三页几何断言）。KShop、材料与战备箱还须覆盖共享 `HelpAction` 的唯一入口、领域文案、modal inert/Esc 与 opener focus restore。
 
-**数量上限合同**：Host 对 NPC 购买数量只做 `1..999999` 技术护栏；`purchaseLimit` 是普通数字/range/步进的合法 preview 输入硬上限，`maxPurchasable` 是当前可直接提交上限和「可用」目标/轨道标记。超过后必须返回一致的 `canCommit=false/blockingError`，保持数量/返回/可用可操作且绝不允许提交；re-preview 在途必须让数量控件可见禁用，禁止把点击静默吞掉；成功 preview 仍须通过 schema/身份/数量/scope/总额/容量/commit-state 一致性校验。
+**NPC 数量上限（#594）**：用 `node tools/run-npcshop-harness.js` 在 1024×576 的紧凑和完整布局实际点击 `[data-live-qty-max]`。普通编辑和聚焦不请求，滑块按 `purchaseLimit` 保留规划范围。“可用”可从超额草稿读取 `canCommit=false` 的有效 `maxPurchasable`，仅调整目标行。验证折后整行取整、可购数为零、容量限制、长名大数、未知售价、全售切回单格、旧报价失效、超时重试、畸形数据和关窗重开。核价在途锁定，回包后键盘可继续操作。必须区分诊断日志和真实请求，填量零提交，正式确认只使用匹配的新报价。退役页的源码字符串和单测不足以证明入口存在。
 NPC 的 UI 仍只投影背包 50 格与战备箱前 40 格；取证 receipt 必须保留 `50+A` 全物理可访问面，A 仅允许 `0,40,…,240`，同阶段 owner/sessionNonce/metadata/epoch/version/facets 一致且合并后有序无缺口。场景 NPC 主入口变更才发布主 XFL；纯 AS2 服务改动发布 `-Target publish -VerifySwf scripts/asLoader.swf`。
-真机覆盖 Pig 等单 use 多 subtype 目录、配置人工 section 的类别/套装/专柜切换、目录与背包 drilldown 返回、数字输入/range/可用混合买卖结算、帮助页/结算页无漏层、交易与断线对账；agent 克隆槽进档须等待本轮新鲜 `[BootstrapAS] event=handoff` 后再调用 `agentEnterResolvedSave()`。
+真机覆盖 Pig 等单 use 多 subtype 目录、配置人工 section 的类别/套装/专柜切换、目录与背包 drilldown 返回、数字输入/range/可用混合买卖结算、帮助页与整理背包无漏层、交易与断线对账；agent 克隆槽进档须等待本轮新鲜 `[BootstrapAS] event=handoff` 后再调用 `agentEnterResolvedSave()`。
 
 **NPC snapshot 数量污染与诊断专项**：机械/协议门运行 `node tools/test-panel-runtime.js`、`node tools/test-npcshop-runtime.js`、`node tools/validate-panel-contracts.js` 与 `node tools/test-panel-contracts.js`；browser 必须完整运行 `node tools/run-npcshop-harness.js`，不能只用 material-navigation 子集代签。#536 直结出售固定覆盖未知售价和报价漂移：主界面保留权威报价与“确认出售”，仅草稿 epoch/revision 未变时允许用对应 `tradeToken` 提交；增删物品或修改数量作废旧报价并重新核价，禁止只刷新快照却不给提交出口。普通单卖、双击快卖、混合买卖、购买/取消/焦点切换、异常恢复及零重放均须覆盖。#537 交易保护固定覆盖购买/出售独立本机偏好默认开启与重开保留：购买保护禁止右键/双击请求并在完成交易前列出物品和数量，取消零请求、确认仅提交一次；出售保护禁止单件快捷出售，关闭后右键/双击未知售价单卖及多件清单均一步成交，但真实报价漂移仍须确认，底栏调量时开关不得横向溢出。
 用真实浏览器 `locator.dblclick()` 或完整两轮按下、抬起、单击加双击重放。断言保护拦截前后清单、数量、焦点、待确认报价及请求数不变，无选中与拒绝双重反馈。
@@ -1052,6 +1052,9 @@ AS2 只发送逐段结算事实，C# `HitNumberRuntime` / `HitNumberOverlay` 是
 ### AS2 战斗与输入 runner
 
 按 [Flash 编译核心](#flash-core) 三层先选 `-Target publish|test|main`。
+
+- 敌人和战宠的通用走跑暂停（#357、#605）用 [run-enemy-pause-tests.ps1](../scripts/run-enemy-pause-tests.ps1) 验证。复测时在随从已收到方向、仍处于站立的那一帧开关构筑面板。外层状态帧应保持由 `gotoAndStop` 控制，同状态恢复只续播具名 `man`，不得自行播到消失帧。另测行走中暂停、恢复后继续追击。
+  单位自带的 `onClipEvent(enterFrame)` 侦测可能在暂停时触发近战（如辫子姑娘、狂野玫瑰马尾姑娘）。Lady、袁望和方舟爪豪的走跑元件没有 `man` 实例名。以上行为需按素材分别复测，坐标不变不能证明攻击和动画也已冻结。
 
 <a id="fire-cadence"></a>
 - 分数射击周期、有效游戏帧时间轮与动态周期：先运行 `node tools/fire-cadence/cloud-verify.js --output <证据目录>`，它只签源码/数学证据；原生追加 `scripts/run-fire-cadence-timer-tests.ps1`、`scripts/run-fire-cadence-warmup-tests.ps1`，再运行下列装填/射击时间轴与受影响的扩散、联弹、装备 runner。单持手枪2、hold/tap切换、旧owner回调和副武器输入/timer先后顺序必须保留竞争断言；不可用Node耗时代签AVM1性能。合同与原生采集见 [射击周期候选及交接](../docs/research/fire-cadence-pro-r0r6/README.md)。

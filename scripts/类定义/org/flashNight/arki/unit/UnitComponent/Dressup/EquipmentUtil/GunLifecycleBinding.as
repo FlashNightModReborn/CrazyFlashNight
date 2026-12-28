@@ -115,6 +115,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleB
     public static function retire(binding:Object):Void {
         if (binding == null || !binding.active) return;
         binding.active = false;
+        if (binding.weaponForm != null)
+            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent.release(binding.weaponForm);
         if (binding.registry[binding.label] === binding) delete binding.registry[binding.label];
         if (binding.shotBindings[binding.slot] === binding) delete binding.shotBindings[binding.slot];
         stopCycle(binding);

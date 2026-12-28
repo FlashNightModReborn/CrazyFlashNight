@@ -13,10 +13,12 @@
  * • bit 3: STATE_LONG_RANGE        - 远距离不消失
  * • bit 4: STATE_GRENADE_XML       - XML配置的手雷标记
  * • bit 5: STATE_HIT_MAP           - 击中地图（运行期状态）
- * • bit 6-30: 保留扩展
+ * • bit 6: STATE_LOCK_SHOOTER（BulletComponent/macros 局部宏）
+ * • bit 7: STATE_AIM_LANDED      - 点地直线运动已到达（运行期状态）
+ * • bit 8-30: 保留扩展
  *
  * 使用方式：
- * • 整包引入：#include "StateFlags.as" (注入全部6个常量)
+ * • 整包引入：#include "StateFlags.as" (注入通用状态常量)
  * • 按需引入：#include "STATE_NO_STUN.as" (只注入需要的常量)
  *
  * 推荐：按需引入，避免无谓的变量声明开销
@@ -32,10 +34,11 @@
  * • 副作用隔离：XML配置污染不影响类型缓存系统
  */
 
-// 整包引入：将6个状态位常量全部注入当前作用域
+// 整包引入通用状态位
 #include "STATE_NO_STUN.as"
 #include "STATE_REVERSE_KNOCKBACK.as"
 #include "STATE_FRIENDLY_FIRE.as"
 #include "STATE_LONG_RANGE.as"
 #include "STATE_GRENADE_XML.as"
 #include "STATE_HIT_MAP.as"
+#include "STATE_AIM_LANDED.as"

@@ -340,6 +340,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             reference=body.createEmptyMovieClip("__cfn107Reference",body.getNextHighestDepth());
             current.nearX=body.nearHand._x;current.nearY=body.nearHand._y;
             current.farX=body.farHand._x;current.farY=body.farHand._y;
+            // The sentinel has no fire transaction or held-open latch.
+            // Exercise both an actual empty M4A1 stroke and a retained round.
+            current.emptyRifle=current.mode=="长枪" && index%2==1;
+            if (current.emptyRifle) hero.长枪.value.shot=hero.长枪弹匣容量;
             body.换弹标签=true;body.startReloadPose(current.mode=="双枪"?"主手换弹匣":"换弹匣");
             if (index%2==1) body.reloadBurden=150;
             body.__nativeFinish=body.结束换弹;
@@ -418,8 +422,13 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             check(index%2==0 || current.fractional,"native fractional playback "+index);
             if (!current.cowboy) {
                 var bank:MovieClip=body.__reloadSounds;
-                var cues:Array=GunReloadData.schedule(current.mode).sounds;
-                check(bank!=null && bank._currentframe==cues[cues.length-1][1],"independent last sound key "+index);
+                // Independent XFL keys. Retained rifles and both pistol
+                // slots stay on the insert cue. The dual tail belongs to hand 2.
+                var lastKey:Number=current.mode=="长枪" ? (current.emptyRifle ? 4 : 3) : 5;
+                var lastBeat:Number=current.emptyRifle ? 64 : (current.mode=="双枪" ? 96 : 56);
+                trace("[CFN107-AUDIO] case="+index+" mode="+current.mode+" key="+bank._currentframe+" cue="+body.__gunPoseProbe.reloadCue);
+                check(bank!=null && bank._currentframe==lastKey,"independent last sound key "+index);
+                check(body.__gunPoseProbe.reloadCue==lastBeat,"independent last sound event "+index);
             }
             var spent:Number=commits;
             var gunSlot:String=current.mode=="双枪"?"手枪2":slot;

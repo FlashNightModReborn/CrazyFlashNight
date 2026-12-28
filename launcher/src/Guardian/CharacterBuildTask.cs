@@ -2405,6 +2405,7 @@ namespace CF7Launcher.Guardian
             if (entry.Command == "snapshot")
             {
                 parameters["appearanceVersion"] = 1;
+                parameters["gunModsVersion"] = 1;
                 parameters["emergencyInjectionVersion"] = 1;
             }
             JObject flash = PanelBridge.BuildFlashCommand(

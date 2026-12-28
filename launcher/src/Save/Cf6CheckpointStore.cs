@@ -24,7 +24,7 @@ namespace CF7Launcher.Save
 
         internal Cf6CheckpointStore(string projectRoot)
         {
-            _directory = Path.Combine(projectRoot, "saves", "book-checkpoints");
+            _directory = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves", "book-checkpoints");
         }
 
         internal static bool IsMap(string id) => Array.IndexOf(Maps, id) >= 0;

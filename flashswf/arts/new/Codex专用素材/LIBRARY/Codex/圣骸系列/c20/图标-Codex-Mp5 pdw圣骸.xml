@@ -1,0 +1,73 @@
+<DOMSymbolItem name="Codex/圣骸系列/c20/图标-Codex-Mp5 pdw圣骸" itemID="6bdf0559-036d2bc5" linkageExportForAS="true" linkageIdentifier="图标-Codex-Mp5 pdw圣骸" lastModified="1720533000" xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <timeline>
+    <DOMTimeline name="图标-Codex-Mp5 pdw圣骸">
+      <layers>
+        <DOMLayer name="Script Layer" color="#79C4F3">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 2" color="#D15B57" locked="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/图标底影" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#34F48B" parentLayerIndex="1" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/圣骸系列/c20/枪-手枪-Codex-Mp5 pdw圣骸" centerPoint3DX="84.3" centerPoint3DY="63.6">
+                  <matrix>
+                    <Matrix a="0.255388954" b="-0.141564409" c="0.141564409" d="0.255388954" tx="-5.44254552" ty="11.864126022"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#CF46B1" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/图标底影" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/圣骸系列/c20/枪-手枪-Codex-Mp5 pdw圣骸" centerPoint3DX="74.3" centerPoint3DY="67.6">
+                  <matrix>
+                    <Matrix a="0.335342407226563" b="0.033782958984375" c="-0.033782958984375" d="0.335342407226563" tx="-17.55" ty="14.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

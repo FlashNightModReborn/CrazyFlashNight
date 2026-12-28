@@ -34,7 +34,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private SharedInputStateView _state;
         private bool _closing,_ended;
         private Task<bool> _closeTask;
-        internal bool IsAlive { get {lock(_gate)return !_closing && !_ended;} }
+        private DevPointerEndpoint _dev;
+        internal bool IsAlive { get {if (_dev != null) return _dev.IsAlive; lock(_gate)return !_closing && !_ended;} }
         internal ulong SessionIdentity => _cookie;
         private NativePointerBridge(IntPtr source) {
             _source=source;_message=RegisterWindowMessage("CF7.WorldPointer.Packet.v4");
@@ -46,6 +47,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             if (mode != PassiveFlashInputMode.Disabled)
                 throw new ArgumentOutOfRangeException(nameof(mode));
+            // A WebView projector consumes pointer input itself. Never load the
+            // FP-specific bridge into it, or fall back to it on a failed bind.
+            if (CF7Launcher.Config.DevSwfBackend.Enabled) {
+                var shim = new NativePointerBridge(source);
+                if (shim._pid == 0 || GetAncestor(source, 2) != owner ||
+                    GetWindowThreadProcessId(owner, out uint pid) == 0 || pid != Environment.ProcessId)
+                    throw new InvalidOperationException("Invalid developer projector window");
+                shim._dev = await DevPointerEndpoint.Connect(source, shim._pid, shim._cookie);
+                return shim;
+            }
             string exe=Path.Combine(AppContext.BaseDirectory,"FlashInputBroker.exe");
             if(!File.Exists(exe) || !File.Exists(Path.Combine(AppContext.BaseDirectory,"FlashInputBridge.dll")))throw new FileNotFoundException("Missing paired input bridge",exe);
             var bridge=new NativePointerBridge(source);
@@ -145,6 +156,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         public PointerPostStatus Send(in PointerPacket packet,Point point)
         {
+            if (_dev != null) return _dev.Send(packet,point);
             lock(_gate) {
                 if(_closing || _ended || _state==null || _state.ReadAtomic(36)!=0)return PointerPostStatus.BridgeClosed;
                 if(GetWindowThreadProcessId(_source,out uint pid)==0 || pid!=_pid)return PointerPostStatus.SourceGone;
@@ -156,16 +168,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         public bool RaiseMinEpoch(uint epoch)
         {
+            if (_dev != null) return _dev.RaiseMinEpoch(epoch);
             lock(_gate) {
                 if(_closing || _ended || _state==null || epoch>WorldPointerMapper.EpochLimit+1)return false;
                 _state.WriteMinEpoch(epoch);
                 return _state.RequestCancellation()>0;
             }
         }
-        internal int CancelAck {get {lock(_gate)return _state?.ReadAtomic(108) ?? -1;}}
+        internal int CancelAck {get {if (_dev != null) return _dev.CancelAck; lock(_gate)return _state?.ReadAtomic(108) ?? -1;}}
         private bool _retirementConfirmed;
         internal Func<bool> BeginSemanticCancel()
         {
+            if (_dev != null) return _dev.BeginSemanticCancel();
             lock(_gate) {
                 int ticket=0;
                 if(_state!=null && !_closing) {
@@ -181,10 +195,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 };
             }
         }
-        public long EndpointConsumedSeq {get {lock(_gate)return _state?.ReadConsumedSeq() ?? -1;}}
-        public long EndpointCompletedSeq {get {lock(_gate)return _state?.ReadAtomic(120) ?? -1;}}
+        public long EndpointConsumedSeq {get {if (_dev != null) return _dev.EndpointConsumedSeq; lock(_gate)return _state?.ReadConsumedSeq() ?? -1;}}
+        public long EndpointCompletedSeq {get {if (_dev != null) return _dev.EndpointConsumedSeq; lock(_gate)return _state?.ReadAtomic(120) ?? -1;}}
+        internal Task<double> RepaintDevTextureAsync(int height,double after,double deadline,CancellationToken target)
+        {
+            if (_dev == null || height is < 1 or > 4096) throw new InvalidOperationException("Developer texture repaint requires an active projector");
+            return _dev.RepaintAsync(after,deadline,target,height);
+        }
         internal async Task<double> RepaintAsync(double after,double deadline,CancellationToken target)
         {
+            if (_dev != null) return await _dev.RepaintAsync(after,deadline,target);
             int RemainingMs() {
                 double remaining=deadline-Stopwatch.GetTimestamp()*1000.0/Stopwatch.Frequency;
                 if(remaining<=0)throw new TimeoutException("Capture repaint deadline expired");
@@ -214,6 +234,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         internal Task<bool> CloseAsync(bool graceful=false)
         {
+            if (_dev != null) return _dev.CloseAsync(graceful);
             lock(_gate) {
                 if(_closeTask!=null)return _closeTask;
                 _closing=true;
@@ -253,7 +274,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             } finally {_paintGate.Release();}
         }
         private void ReleaseMapping() {lock(_gate){_state?.Dispose();_state=null;_broker?.Dispose();}}
-        public void Dispose() {if(_broker!=null)_=CloseAsync();}
+        public void Dispose() {if(_dev!=null || _broker!=null)_=CloseAsync();}
         [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern uint RegisterWindowMessage(string name);
         [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd,uint message,IntPtr wp,IntPtr lp);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);

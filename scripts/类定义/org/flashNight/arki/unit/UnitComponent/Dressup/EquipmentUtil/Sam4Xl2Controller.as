@@ -2,6 +2,7 @@
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.KeyEdgeTrigger;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent;
 import org.flashNight.arki.render.Sam4DeathRayVisual;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
@@ -36,6 +37,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
             var factor:Number = Number(param.rayIntervalScale);
             ref.rayIntervalScale = factor > 0 && isFinite(factor) ? factor : 0.5;
             binding.intervalForShot = intervalForShot;
+            WeaponFormIntent.bind(ref, "xl2", deathRayActive(ref) ? "ray" : "pulse");
         }
         ref.wasTransformKeyDown = ref.hasDeathRay && _root.按键输入检测(unit, _root.武器变形键);
         ref.rayHot = false;
@@ -91,9 +93,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         Sam4DeathRayVisual.retireSource(ref.gunBinding);
         ref.item.value.xl2DeathRayMode = !deathRayActive(ref);
         if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
-        if (typeof _root.发布消息 == "function") {
-            _root.发布消息(deathRayActive(ref) ? "已切换为死亡激光模式" : "已切换为慢光脉冲模式");
-        }
+        WeaponFormIntent.commit(ref, deathRayActive(ref) ? "ray" : "pulse");
         resetPulse(ref);
     }
 

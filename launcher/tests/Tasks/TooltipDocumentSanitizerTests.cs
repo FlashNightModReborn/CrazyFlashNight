@@ -621,13 +621,14 @@ namespace CF7Launcher.Tests.Tasks
                 "长枪", "长枪",                        // 重复项丢弃
                 1234,                                 // 非字符串丢弃
                 new string('长', 25),                  // 超 24 字符：整项丢弃
-                "突击步枪", "第三项丢弃"
+                "突击步枪", "直插弹匣", "第四项丢弃"
             };
             JObject output;
             Assert.True(TooltipDocumentSanitizer.TrySanitize(doc, out output));
             JArray rail = (JArray)output["rail"];
             Assert.NotNull(rail);
-            Assert.Equal(2, rail.Count);
+            Assert.Equal(3, rail.Count);
+            Assert.Equal("直插弹匣", (string)rail[2]);
             Assert.Equal("长枪", (string)rail[0]);
             Assert.Equal("突击步枪", (string)rail[1]);
         }

@@ -55,6 +55,9 @@ namespace CF7Launcher.Config
 
         internal static JObject Snapshot(string roamingAppData = null)
         {
+            // Startup diagnostics can run before the dev admission check.
+            if (Environment.GetEnvironmentVariable("CF7_DEV_MAIN_BACKEND") == DevSwfBackend.Mode)
+                return new JObject { ["mode"] = "isolated-dev", ["flashQuotaApplicable"] = false };
             var result = new JObject
             {
                 ["processTemp"] = Environment.GetEnvironmentVariable("TEMP"),

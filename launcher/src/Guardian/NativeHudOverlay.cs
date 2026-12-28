@@ -1729,6 +1729,8 @@ namespace CF7Launcher.Guardian
 
         #region IStageObjectiveSink
 
+        public void ApplyStageLocation(StageLocationSnapshot location) => _stageHubWidget?.ApplyStageLocation(location);
+
         public void ApplyWaveUpdate(StageWaveSnapshot wave)
         {
             _stageHubWidget?.ApplyWaveUpdate(wave);

@@ -90,7 +90,21 @@ try {
         -not $repositoryRuntimeInputSet.Contains(('launcher/native/' + ([string]$_).Replace('\', '/')))
     })
     Assert-Equal 'every Audio v2 materialized native input enters the immutable runtime request bundle' 0 $missingAudioMaterializedInputs.Count
-    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
+    # The native audit covers the entire host tree. New host files need an explicit owner.
+    $hostPaths = @(& git -C $ProjectRoot -c core.quotepath=false ls-files -- tools/swf2es-dev-host/)
+    if ($LASTEXITCODE -ne 0 -or !$hostPaths.Count) { throw 'Cannot enumerate tracked Git player files.' }
+    foreach ($hostPath in $hostPaths) {
+        Assert-Equal "Git player audit owns $hostPath" $true $repositoryRuntimeInputSet.Contains($hostPath)
+    }
+    foreach ($metadata in @('.gitignore', 'README.md', 'player/.gitignore', 'player/README.md',
+            'pointer-tests/.gitignore', 'tests/.gitignore')) {
+        Assert-Equal "Git player metadata stays policy-only: $metadata" 'policy' $repositoryInputOwners["tools/swf2es-dev-host/$metadata"]
+    }
+    foreach ($playerInput in @('build.ps1','Projector.cs','ProjectorSession.cs','player/package-lock.json','player/player.mjs')) {
+        Assert-Equal "Git player source enters the immutable runtime request: $playerInput" $true `
+            $repositoryRuntimeInputSet.Contains('tools/swf2es-dev-host/' + $playerInput)
+    }
+    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','DevVisualSource.h','DevFramePacing.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
         Assert-Equal "world compositor input is bound to the immutable request: $worldInput" $true `
             $repositoryRuntimeInputSet.Contains('launcher/native/world-compositor/' + $worldInput)
     }

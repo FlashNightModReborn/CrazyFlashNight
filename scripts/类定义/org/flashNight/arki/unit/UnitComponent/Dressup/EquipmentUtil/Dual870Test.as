@@ -14,6 +14,8 @@ import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.unit.UnitComponent.Initializer.RuntimeEquipmentProjection;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Controller;
+import org.flashNight.arki.unit.Action.Shoot.GunPartRig;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent;
 import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter;
 import org.flashNight.gesh.object.ObjectUtil;
 import org.flashNight.gesh.xml.XMLParser;
@@ -134,9 +136,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         var slow:BaseItem = new BaseItem("雷明登870",{level:1,mods:[slug]});
         check(slow.getData().data.velocity == 80, "15-speed host reaches the same baseline");
         var many:BaseItem = new BaseItem("DBHshotgun",{level:1,mods:[slug]});
-        check(many.getData().data.power == 356, "round 95 x 15 / 4 on the base panel");
+        check(many.getData().data.power == Math.round(guns.DBHshotgun.data.power * 15 / 4), "fold fifteen pellets from the live base panel");
         var three:BaseItem = new BaseItem("ZUX197",{level:1,mods:[slug]});
-        check(three.getData().data.power == 900, "three pellets convert below the original single-pellet power");
+        check(three.getData().data.power == Math.round(guns.ZUX197.data.power * 3 / 4), "three pellets convert below the original single-pellet power");
         host.value.level = 3;
         var expected:Number = Math.round(1120 * EquipmentConfigManager.getLevelMultiplier(3)) + 10;
         host.value.mods = [slug,"fixturePower"];
@@ -158,6 +160,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         var tier:Object = EquipmentCalculator.calculatePure(tierGun,{level:1,tier:"选档",mods:[slug]},cfg,ModRegistry.getModDict());
         check(tier.data.power == 229 && tier.data.split == 1, "tier count before conversion");
         check(tier.data.velocity == 100, "already-faster tier retains its base velocity");
+    }
+
+    private static function aligned(skin:MovieClip, layer:MovieClip):Boolean {
+        var muzzle:Object = {x:300,y:-33};
+        var masked:Object = {x:300,y:-33};
+        skin.localToGlobal(muzzle);
+        layer.localToGlobal(masked);
+        return Math.abs(muzzle.x-masked.x) < 0.1 && Math.abs(muzzle.y-masked.y) < 0.1;
     }
 
     private static function checkCombat(u:MovieClip):Void {
@@ -188,8 +198,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         var releases:Number = 0;
         u.主动战技 = {长枪:{名字:u.长枪数据.skill.skillname,冷却时间:u.长枪数据.skill.cd}};
         u.释放主动战技 = function():Boolean { releases++; return true; };
-        var ref:Object = {自机:u,版本号:1,是否为主角:true,生命周期函数列表:[]};
+        var ref:Object = {自机:u,装备类型:"长枪",版本号:1,是否为主角:true,生命周期函数列表:[]};
         _root.装备生命周期函数.双态870初始化(ref);
+        check(WeaponFormIntent.current(u) == null, "bystander cannot own the player HUD");
+        _root.控制目标 = u._name;
+        var original:Object = WeaponFormIntent.current(u);
+        check(original.label == "霰弹" && original.seq === 0 && u.__weaponForm.chip == null, "initial scatter is silent");
+        _root.控制目标 = "other";
         shot(u);
         check(rounds[0].split == 8 && (rounds[0].flags & 2) != 0 && gun.value.shot == 3, "scatter shot spends one");
         check(rounds[0].speed == 30, "buckshot fired at the original speed");
@@ -199,17 +214,36 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         shot(u);
         check(rounds.length == 1 && gun.value.shot == 3 && lane.manualDue == firstDue,
             "same-frame input cannot repeat the complete shot or erase the first deadline");
-        tickForm(ref,firstDue - _root.server.gameFrame);
+        // At firstDue the key edge must precede the single allowed equipment tick.
+        tickForm(ref,firstDue - _root.server.gameFrame - 1);
+        advanceClock();
         var oldTemplate:Object = u.man.子弹属性;
         pressed = true;
         _root.装备生命周期函数.双态870周期(ref);
+        var display:Object = u.__weaponForm.display;
+        check(display.label == "独头" && display.seq === 1 && original.label == "霰弹" && original.seq === 0,
+            "new committed immutable state even without ammo change");
+        check(u.__weaponForm.chip == null, "uncontrolled actor cannot show a cue");
         check(gun.value.slugMode === true && ref.remaining > 0 && gun.value.shot == 3, "Q sets target during transition");
         check(releases == 0 && ManualCooldownService.isReady(ManualCooldownService.WEAPON_SKILL_KEY),
             "Q does not use the attached skill or start the shared cooldown");
         check(u.长枪 === gun && gun.value.ammoState === state && state.reserve == 4, "same tube and paid reserve");
         check(u.man.子弹属性 !== oldTemplate && u.长枪_装扮 == "枪-长枪-雷明登870急速型", "target body and fresh firing template");
         check(gun.getData().icon == "雷明登870急速型" && u.长枪数据.data.power == 1120, "instance panel and icon");
+        // 重现持枪系统在 12 度抬枪时才绑定同级分件、随后开火立即放平的时序。
+        var owner:Object = {};
+        skin.__dressupPlacementIdentity = owner;
+        var layer:MovieClip = holder.createEmptyMovieClip("__gunPartsLayer",2);
+        var parts:Object = {skin:skin,owner:owner,root:layer,stamp:{}};
+        skin.__gunParts = parts;
+        layer.__atlasOwner = owner; layer.__gunArtGeneration = parts.stamp;
+        layer.transform.matrix = skin.transform.matrix;
+        var pump:MovieClip = layer.createEmptyMovieClip("pump",1);
+        pump._x = 143;
+        check(Math.abs(layer._rotation-12)<0.1, "parts attached during lift");
         shot(u);
+        check(aligned(skin,layer) && Math.abs(layer._rotation)<0.1 && pump._x==143,
+            "firing settles the aperture without resetting the pump");
         check(rounds[1].bullet == "巴雷特子弹" && rounds[1].split == 1 && (rounds[1].flags & 2) == 0, "mid-transition slug clears chain flag");
         check(rounds[1].speed == 80 && u.长枪属性.velocity == 80, "live slug reaches 80 on the first shot");
         check(Math.abs(rounds[1].power - (1120 * 1.53 + 30)) < 0.01, "passive flat added once");
@@ -234,8 +268,24 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
             && ShootCore.isRateLimited(u,"keepshooting",false),
             "form switch and early input preserve the channel deadline and consume no extra round");
         // 不发射地结束此转换并切回 slug，再构造原本的合法同 tick 反向末发。
-        tickForm(ref,6); pressed = false; tickForm(ref,1);
+        check(aligned(skin,layer) && layer._rotation>11, "reverse lift keeps police barrel inside aperture");
+        for (var step:Number=0;step<6;step++) {
+            tickForm(ref,1);
+            check(aligned(skin,layer),"reverse return keeps muzzle inside aperture "+step);
+        }
+        pressed = false; tickForm(ref,1);
         pressed = true; tickForm(ref,1); tickForm(ref,6);
+        check(aligned(skin,layer) && Math.abs(layer._rotation)<0.1, "normal slug return clears the lift");
+        layer.__gunArtGeneration = {};
+        layer._rotation = 7;
+        GunPartRig.syncSkinTransform(skin);
+        check(Math.abs(layer._rotation-7)<0.1,"do not move a replaced sibling");
+        delete skin.__gunParts;
+        layer.removeMovieClip();
+        var mount:MovieClip = holder.createEmptyMovieClip("__gunStaticMods",3);
+        owner.__staticGun = {skin:skin,owner:owner,root:mount,carried:true,stamp:{}};
+        mount.__atlasOwner = owner;
+        mount.__gunMount = owner.__staticGun.stamp;
         check(gun.value.slugMode === true && gun.value.shot == 4,
             "preparing the later reverse shot changes form without spending ammunition");
         pressed = false; tickForm(ref,1);
@@ -249,7 +299,25 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Dual870Test {
         tickForm(ref,lane.manualDue - _root.server.gameFrame);
         shot(u);
         check(rounds.length == 3 && state.reserve == 4, "empty tube rejects free shot");
+        // 原数值夹具走非主控属性刷新。单独进入主控提示分支，避免依赖完整存档和玩家属性协调器。
+        pressed = false; tickForm(ref,1);
+        _root.控制目标 = u._name;
+        pressed = true; tickForm(ref,1);
+        check(aligned(skin,mount) && mount._rotation>11, "static mods follow the transform before parts bind");
+        display = WeaponFormIntent.current(u);
+        var cue:MovieClip = u.__weaponForm.chip;
+        check(cue._parent === _root && cue.caption.text == "独头", "one real head cue outside collision bounds");
+        WeaponFormIntent.commit(ref,"slug");
+        check(WeaponFormIntent.current(u) === display && u.__weaponForm.chip === cue, "duplicate form ignored");
+        u.攻击模式 = "空手";
+        WeaponFormIntent.place(cue);
+        check(WeaponFormIntent.current(u) == null && u.__weaponForm.chip == null, "holster clears both displays");
+        u.攻击模式 = "长枪";
+        check(WeaponFormIntent.current(u) === display && u.__weaponForm.chip == null, "redraw is silent");
+        _root.控制目标 = "other";
         Dual870Controller.dispose(ref);
+        check(aligned(skin,mount) && Math.abs(mount._rotation)<0.1, "retirement restores static mods");
+        check(u.__weaponForm == null, "form retired with equipment");
         check(!Dual870Controller.canSwitch(u), "disposed weapon cannot switch");
     }
 

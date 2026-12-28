@@ -98,7 +98,7 @@ test('a refreshed bulk group never falls back to selling a different slot as an 
     }
 });
 
-test('low-risk shortcut boundaries use only the reviewed sale lines', () => {
+test('retired settlement review classifier retains its historical boundaries', () => {
     const sc = {kind:'sale',intent:{item:{name:'石',itemKind:'stack'}}};
     const payload = {sales:[{scope:'slot',quantity:1}]};
     for (const [total, review] of [[49999,false],[50000,true],[60000,true]]) {
@@ -306,18 +306,16 @@ test('NPC facade delegates active secondary pages and uses direct trade without 
     assert(!/Bridge\.send|RequestMux|InventoryCoordinator/.test(presenterSource), 'presenters must not own transport or authority');
 });
 
-test('settlement quantities use the shared number and slider control', () => {
+test('mounted quantity actions use the live draft controller', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop.js'), 'utf8');
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
-    assert(presenterSource.includes('new this._components.QuantityControl'));
-    assert(presenterSource.includes('onSetQuantity(kind, identity, value, reason)'));
-    assert(presenterSource.includes('sliderMax:authorityMaximum'));
-    assert(presenterSource.includes('presetMax:effective'));
-    assert(presenterSource.includes('this._lineRecords = {purchase:{}, sale:{}}'));
+    assert(presenterSource.includes("self._ports.onPurchaseMaximum(st.key)"));
+    assert(presenterSource.includes("self._ports.onSetQuantity(st.kind, st.key, val)"));
     assert(presenterSource.includes("onSetQuantity:requirePort(options, 'onSetQuantity')"));
     assert(source.includes("setIntentQuantity(kind, id, qty, 'live')"));
     assert(source.includes("NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason || 'live')"));
-    assert(!presenterSource.includes('onPurchaseMax'));
+    assert(presenterSource.includes('data-live-qty-max'));
+    assert(source.includes('onPurchaseMaximum:usePurchaseMaximum'));
     assert(!presenterSource.includes('onAdjust'));
 });
 
@@ -467,6 +465,46 @@ test('live trade bar focuses selected item with slider, removes adjust-draft and
         {quantity:1, maxQuantity:999999, item:{basePrice:8000, unitPrice:8000}},
         {'0':{quantity:1501, maxQuantity:999999, item:{basePrice:1000, unitPrice:1000}}, '1':{quantity:1, maxQuantity:999999, item:{basePrice:8000, unitPrice:8000}}},
         {}, 1501095, 1000), 999999);
+});
+
+test('budget estimates use the whole discounted line, including zero, free and capped items', () => {
+    const mp = {basePrice:50, unitPrice:48};
+    assert.strictEqual(Pages.budgetHint(mp, 970, 96, 999999), 1);
+    assert.strictEqual(Pages.budgetHint(mp, 970, 97, 999999), 2);
+    assert.strictEqual(Pages.budgetHint(mp, 970, 47, 999999), 0);
+    assert.strictEqual(Pages.budgetHint(mp, 970, 5000, 4), 4);
+    assert.strictEqual(Pages.budgetHint(mp, 0, 0, 999999), 999999);
+    assert.strictEqual(Pages.budgetHint({basePrice:0}, 970, -1, 500), 0);
+    assert.strictEqual(Pages.budgetHint({}, 970, 200, 50), null);
+    assert.strictEqual(Pages.budgetHint(mp, null, 200, 50), null);
+    for (const price of [0, 1, 50, 101, 5000]) {
+        for (const rate of [0, 700, 970, 1000]) {
+            for (let budget = 0; budget < 1000; budget += 13) {
+                let last = 0;
+                while (last < 37 && Math.floor(price * (last + 1) * rate / 1000) <= budget) last++;
+                assert.strictEqual(Pages.budgetHint({basePrice:price}, rate, budget, 37), last);
+            }
+        }
+    }
+});
+
+test('only complete cart bounds can fill a quantity, even when the original draft cannot commit', () => {
+    const purchases = {3:{catalogIndex:3, item:{itemName:'药剂'}, quantity:3, maxQuantity:999999}};
+    const sales = {'bag:2':{item:{name:'短刀'}, scope:'same_name'}};
+    const row = {catalogIndex:3, quantity:3, itemName:'药剂', purchaseLimit:999999,
+        maxAffordable:8, maxByCapacity:2, maxPurchasable:2, limitingReason:'inventory_full'};
+    const quote = {success:true, tradeToken:'opaque', canCommit:false, purchaseLines:[row],
+        saleLines:[{sourceIdentity:'bag:2', scope:'same_name', itemName:'短刀', quantity:4}]};
+    const read = q => Runtime.purchaseBounds(q, purchases, sales);
+    assert.deepStrictEqual(read(quote)[3], {quantity:2, reason:'inventory_full'});
+    assert.strictEqual(read(quote).tradeToken, undefined);
+    for (const bad of [{catalogIndex:4},{itemName:'短刀'},{quantity:1},{maxPurchasable:0},
+        {maxPurchasable:-1,maxByCapacity:-1},{maxPurchasable:1.5,maxByCapacity:1.5},
+        {purchaseLimit:100},{maxAffordable:1000000},{maxByCapacity:null}]) {
+        assert.strictEqual(read({...quote, purchaseLines:[{...row,...bad}]}), null);
+    }
+    for (const bad of [{tradeToken:''},{saleLines:[]},{purchaseLines:[row,row]},{canCommit:true},
+        {saleLines:[{...quote.saleLines[0],scope:'slot'}]}]) assert.strictEqual(read({...quote,...bad}), null);
 });
 
 test('unchanged settlement rows refresh their quotes without reading layout; a reorder preserves scroll', () => {

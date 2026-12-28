@@ -216,10 +216,13 @@ var EquipmentTuningRender = (function() {
                 : ready ? '材料与结果已确认，可以提交。'
                     : '当前条件暂不满足提交。';
         }
-        if (!status) status = '选择操作后查看材料与结果。';
+        var modTab = isModOperation(this._operation);
+        if (!status) status = modTab ? '配件直接生效。拆换基座可能连带卸下其他配件。'
+            : '选择操作后查看材料与结果。';
+        bar.primaryButton.hidden = modTab && !ready;
         bar.update({
             label:this._busy ? '提交中…'
-                : ready ? commitLabel(this._preview) : '等待预览',
+                : ready ? (modTab ? '确认' : '') + commitLabel(this._preview) : '等待预览',
             status:status,
             busy:projection.phase === 'write_pending',
             canCommit:projection.commit,
@@ -285,6 +288,18 @@ var EquipmentTuningRender = (function() {
         if (!intent || !intent.phase) return true;
         root.setAttribute('data-tuning-intent-phase', intent.phase);
         if (intent.phase === 'preview_ready') return true;
+        if (intent.operation === 'detach_all_mods') {
+            var installed = root.querySelectorAll(
+                '.equipment-tuning-installed-entry[data-mod-slot-state="installed"]'
+            );
+            for (i = 0; i < installed.length; i++) {
+                installed[i].classList.add('is-intent-pending');
+                installed[i].setAttribute('data-pending-action', 'detach');
+                installed[i].setAttribute('data-pending-phase', intent.phase);
+                installed[i].setAttribute('aria-busy', 'true');
+            }
+            return true;
+        }
         var candidateNodes = root.querySelectorAll('[data-candidate-key]');
         var candidateNode = null;
         var replaceNode = null;
@@ -457,77 +472,6 @@ var EquipmentTuningRender = (function() {
         return header;
     };
 
-    TuningView.prototype._renderConfirmationControl = function() {
-        if (!this._confirmationControl) {
-            var document = this._root.ownerDocument;
-            var control = document.createElement('section');
-            control.className = 'equipment-tuning-confirmation';
-            var choiceId = ('equipment-tuning-confirmation-' + this.instanceKey)
-                .replace(/[^A-Za-z0-9_-]/g, '-');
-            var boundary = document.createElement('p');
-            boundary.className = 'equipment-tuning-confirmation-boundary';
-            boundary.id = choiceId + '-boundary';
-            var reason = document.createElement('p');
-            reason.className = 'equipment-tuning-confirmation-reason';
-            reason.id = choiceId + '-reason';
-            reason.setAttribute('role', 'status');
-            reason.setAttribute('aria-live', 'polite');
-            var self = this;
-            var choices = Confirmation.CHOICES.map(function(choice) {
-                return {
-                    value:choice.value,
-                    label:choice.label,
-                    ariaLabel:choice.ariaLabel,
-                    className:'equipment-tuning-confirmation-option',
-                    dataAttribute:'data-confirmation-mode'
-                };
-            });
-            this._confirmationChoice = new Components.ChoiceGroup({
-                document:document,
-                className:'equipment-tuning-confirmation-toggle',
-                ariaLabel:'配件提交确认方式',
-                value:this._modConfirmationMode,
-                choices:choices,
-                onChange:function(mode) { return self.setModConfirmationMode(mode); }
-            });
-            this._confirmationChoice.root.id = choiceId;
-            this._confirmationChoice.root.setAttribute(
-                'aria-describedby', boundary.id + ' ' + reason.id);
-            control.appendChild(this._confirmationChoice.root);
-            control.appendChild(boundary);
-            control.appendChild(reason);
-            this._confirmationControl = control;
-            this._confirmationBoundary = boundary;
-            this._confirmationReason = reason;
-        }
-        var state = this.getConfirmationState();
-        this._confirmationChoice.update({value:state.value, disabled:state.disabled});
-        this._confirmationBoundary.textContent = state.boundaryText;
-        this._confirmationReason.textContent = state.reason;
-        this._confirmationReason.hidden = !state.reason;
-        this._confirmationControl.setAttribute('role', 'group');
-        this._confirmationControl.setAttribute('aria-label', '配件提交确认方式');
-        this._confirmationControl.setAttribute(
-            'data-confirmation-disabled', state.disabled ? 'true' : 'false');
-        this._confirmationControl.setAttribute(
-            'aria-disabled', state.disabled ? 'true' : 'false');
-        if (state.disabled) {
-            this._confirmationControl.tabIndex = 0;
-            this._confirmationControl.setAttribute('data-tuning-lock-reason', state.reason);
-        } else {
-            this._confirmationControl.removeAttribute('tabindex');
-            this._confirmationControl.removeAttribute('data-tuning-lock-reason');
-        }
-        for (var i = 0; i < Confirmation.CHOICES.length; i++) {
-            var button = this._confirmationChoice.getButton(
-                Confirmation.CHOICES[i].value);
-            if (button) button.setAttribute(
-                'aria-describedby',
-                this._confirmationBoundary.id + ' ' + this._confirmationReason.id);
-        }
-        return this._confirmationControl;
-    };
-
     TuningView.prototype._renderInfoPanel = function() {
         var panel = element('section', 'equipment-tuning-info-panel');
         panel.hidden = !this._infoPanelOpen;
@@ -562,9 +506,8 @@ var EquipmentTuningRender = (function() {
         } else if (operation === 'install_tier') {
             detail = '当前进阶 ' + String(equipment.tier || '无')
                 + ' · 进阶后不可拆卸 · 聚焦候选可读取条件、分类与用途。';
-        } else if (operation === 'install_mod') {
-            detail = '已安装 ' + (equipment.mods instanceof Array ? equipment.mods.length : 0)
-                + ' 个配件 · 聚焦候选可读取条件、分类与用途。';
+        } else if (isModOperation(operation)) {
+            detail = Confirmation.MOD_HELP;
         } else {
             detail = '当前强化 +' + Number(equipment.level || item.enhancementLevel || 0)
                 + ' · 选择同类装备后先预览双向交换结果。';
@@ -1236,7 +1179,6 @@ var EquipmentTuningRender = (function() {
                     candidateName:candidate.itemName,
                     replaceCandidateKey:self._replaceCandidateKey,
                     replaceCandidateName:self._replaceCandidateName,
-                    quickCommit:modOp,
                     directQuickCommit:modOp
                 });
                 else {
@@ -1269,7 +1211,6 @@ var EquipmentTuningRender = (function() {
                     candidateName:candidate.itemName,
                     replaceCandidateKey:self._replaceCandidateKey,
                     replaceCandidateName:self._replaceCandidateName,
-                    quickCommit:modOp,
                     directQuickCommit:modOp
                 });
             });
@@ -1460,7 +1401,6 @@ var EquipmentTuningRender = (function() {
                         origin:'user_selection',
                         candidateKey:candidateKey,
                         candidateName:String(name),
-                        quickCommit:true,
                         directQuickCommit:true
                     });
                 });
@@ -1481,7 +1421,6 @@ var EquipmentTuningRender = (function() {
                         origin:'user_selection',
                         candidateKey:candidateKey,
                         candidateName:String(name),
-                        quickCommit:true,
                         directQuickCommit:true
                     });
                 });
@@ -1542,7 +1481,9 @@ var EquipmentTuningRender = (function() {
                     'plugin-batch'
                 );
                 var all = actionButton('卸下全部', function() {
-                    self.requestPreview('detach_all_mods', {origin:'user_selection'});
+                    self.requestPreview('detach_all_mods', {
+                        origin:'user_selection', directQuickCommit:true
+                    });
                 });
                 all.classList.add('danger', 'equipment-tuning-detach-all');
                 all.setAttribute('aria-label','卸下全部已安装配件');
@@ -2177,7 +2118,6 @@ var EquipmentTuningRender = (function() {
                         candidateName:String(rawCandidate.itemName || ''),
                         replaceCandidateKey:'',
                         replaceCandidateName:'',
-                        quickCommit:true,
                         directQuickCommit:true
                     });
                 } else if (intent.operationId === 'replace_mod' && intent.targetRef) {
@@ -2187,7 +2127,6 @@ var EquipmentTuningRender = (function() {
                         candidateName:String(rawCandidate.itemName || ''),
                         replaceCandidateKey:String(intent.targetRef.installedCandidateKey || ''),
                         replaceCandidateName:String(intent.targetRef.installedItemName || ''),
-                        quickCommit:true,
                         directQuickCommit:true
                     });
                 }

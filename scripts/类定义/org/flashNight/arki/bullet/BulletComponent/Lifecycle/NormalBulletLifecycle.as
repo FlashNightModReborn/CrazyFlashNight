@@ -42,11 +42,16 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.NormalBulletLifecycle
         // === 宏展开：实例状态标志位 ===
         #include "../macros/STATE_LONG_RANGE.as"
         #include "../macros/STATE_HIT_MAP.as"
+        #include "../macros/STATE_AIM_LANDED.as"
 
         // 获取发射者对象
         var shooter:MovieClip = _root.gameworld[target.发射者名];
         // 读取实例状态标志位（提前读取，用于多处判断）
         var sf:Number = target.stateFlags | 0;
+        if ((sf & STATE_AIM_LANDED) != 0) {
+            target.stateFlags = sf | STATE_HIT_MAP;
+            return true;
+        }
 
         //  发射者不存在：使用主角作为发射者校验射程
         if(!shooter) {

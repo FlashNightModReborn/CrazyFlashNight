@@ -18,8 +18,9 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle
     public function shouldDestroy(target:MovieClip):Boolean {
         if (target._currentframe > 1) {
             #include "../macros/STATE_HIT_MAP.as"
+            #include "../macros/STATE_AIM_LANDED.as"
             // 父类地图检测为 private；保持同一 Y/Z 与像素判定，并写权威状态位。
-            var hitMap:Boolean = target._y > target.Z轴坐标
+            var hitMap:Boolean = (target.stateFlags & STATE_AIM_LANDED) != 0 || target._y > target.Z轴坐标
                 || _root.collisionLayer.hitTest(target._x, target.Z轴坐标, true);
             if (hitMap) target.stateFlags |= STATE_HIT_MAP;
             return hitMap;

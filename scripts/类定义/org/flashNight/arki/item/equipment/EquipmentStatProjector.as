@@ -90,17 +90,28 @@ class org.flashNight.arki.item.equipment.EquipmentStatProjector {
         var interval:Number = Number(data.interval);
         if (!isNaN(interval) && isFinite(interval) && interval > 0) {
             var shotMultiplier:Number = 1;
+            var isVerticalBullet:Boolean = false;
             if (data.bullet != undefined && data.bullet != null
                     && BulletTypeUtil.isVertical(String(data.bullet))) {
+                isVerticalBullet = true;
                 var split:Number = Number(data.split);
                 if (!isNaN(split) && isFinite(split) && split >= 1) {
                     shotMultiplier = split;
                 }
             }
+            // 面板「射速」按扣扳机频率显示：非纵向武器的 burst 发同帧齐射，
+            // 一次扳机占 interval×burst 毫秒，因此需除以 burst 才能与 GunStatsBuilder 一致。
+            var burstDivisor:Number = 1;
+            if (!isVerticalBullet) {
+                var burst:Number = Number(data.burst);
+                if (!isNaN(burst) && isFinite(burst) && burst > 1) {
+                    burstDivisor = burst;
+                }
+            }
             keyed.push({
                 key:"fireRate",
                 label:TooltipConstants.LBL_FIRE_RATE + "（" + TooltipConstants.SUF_FIRE_RATE + "）",
-                value:Math.floor(10000 / interval) * 0.1 * shotMultiplier,
+                value:Math.floor(10000 / (interval * burstDivisor)) * 0.1 * shotMultiplier,
                 priority:Number(priorities.interval)
             });
         }

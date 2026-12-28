@@ -19,7 +19,7 @@ window.CF7_SHOP_PORTRAIT_ROOT='../../../assets/shop-portraits/';
 window.__npcshopHarnessScenario=new URLSearchParams(location.search).get('scenario')||'';
 window.__contractPurchaseProbe=Number(new URLSearchParams(location.search).get('contractQuantity'))||4549;
 window.__sent=[];window.__toasts=[];window.__handlers={};window.__tradeSeq=0;window.__lastTrade=null;window.__malformedCommit=false;
-window.__tradePreviewQuantityCeiling=null;window.__tradePreviewMaxOverride=null;window.__nextTradePreviewDelay=0;window.__nextTradeCommitDelay=0;window.__dropNextTradePreview=false;window.__nextTradePreviewError='';window.__rejectedTradePreviews=0;
+window.__tradePreviewQuantityCeiling=null;window.__nextTradePreviewDelay=0;window.__nextTradeCommitDelay=0;window.__dropNextTradePreview=false;window.__nextTradePreviewError='';window.__rejectedTradePreviews=0;
 window.__nextInventoryDelay=0;window.__nextNpcSnapshotDelay=0;window.__nextNpcSnapshotError='';window.__failNextFilteredInventory=false;
 window.__driftNextFilteredInventoryVersion=false;
 window.__failNextPhysicalInventory=false;
@@ -63,6 +63,11 @@ window.Bridge={
       return true
     }
     if(message.domain==='inventory'&&__holdNextInventory){__holdNextInventory=false;__heldInventoryMessage=JSON.parse(JSON.stringify(message));return true}
+    if(message.cmd==='tradePreview'&&window.__holdNextQuote){
+      window.__holdNextQuote=false;
+      window.__releaseQuote=function(){window.__releaseQuote=null;respond(message)};
+      return true;
+    }
     if(message.cmd==='tradePreview'&&__dropNextTradePreview){__dropNextTradePreview=false;return}
     var delay=message.domain==='inventory'?Number(__nextInventoryDelay||0):
       (message.cmd==='snapshot'?Number(__nextNpcSnapshotDelay||0):
@@ -227,10 +232,26 @@ function state(shopId){var resolvedShopId=typeof shopId==='string'&&shopId?shopI
 function emit(data){(__handlers.panel_resp||[]).forEach(function(fn){fn(data)})}
 function tradePreview(payload){
   var capacityMax=spaceFreed?3:2;
-  var purchaseLines=payload.purchases.map(function(line){var item=catalog.filter(function(x){return x.catalogIndex===line.catalogIndex})[0],override=Number(window.__tradePreviewMaxOverride),unitPrice=floorPermilleTotal(item.basePrice,1,buyRatePermille);var maxPurchasable=isFinite(override)&&override>0?override:Math.min(5,capacityMax),maxByCapacity=item.majorType==='武器'?capacityMax:item.maxQuantity;return{catalogIndex:item.catalogIndex,itemName:item.itemName,displayName:item.displayName,icon:item.icon,itemKind:item.majorType==='武器'?'equipment':'stack',quantity:line.quantity,unitPrice:unitPrice,total:floorPermilleTotal(item.basePrice,line.quantity,buyRatePermille),maxQuantity:item.maxQuantity,purchaseLimit:item.maxQuantity,maxAffordable:maxPurchasable,maxByCapacity:maxByCapacity,maxPurchasable:maxPurchasable,destinationView:item.use==='材料'?'material':'bag',limitingReason:maxPurchasable<item.maxQuantity?(maxByCapacity<=maxPurchasable?'inventory_full':'insufficient_money'):''}});
+  var purchaseLines=payload.purchases.map(function(line){
+    var item=catalog.find(function(x){return x.catalogIndex===line.catalogIndex});
+    return {catalogIndex:item.catalogIndex,itemName:item.itemName,displayName:item.displayName,icon:item.icon,
+      itemKind:item.majorType==='武器'?'equipment':'stack',quantity:line.quantity,
+      unitPrice:floorPermilleTotal(item.basePrice,1,buyRatePermille),total:floorPermilleTotal(item.basePrice,line.quantity,buyRatePermille),
+      maxQuantity:item.maxQuantity,purchaseLimit:item.maxQuantity,destinationView:item.use==='材料'?'material':'bag'};
+  });
   var saleLines=payload.sales.map(function(line){var material=line.source.viewId==='material';if(material)return{itemName:'强化石',displayName:'强化石',icon:'强化石',itemKind:'stack',quantity:line.quantity,total:safeMultiply(25,line.quantity,'material sale total'),sourceIdentity:'material:'+line.source.key,scope:'slot',matchedCount:1,eligibleCount:1,protectedCount:0};var bulk=line.scope==='same_name',item=bagItems[line.source.slot];return{itemName:item.name,displayName:item.displayName||item.name,icon:item.name,itemKind:item.itemKind,quantity:bulk?2:line.quantity,total:bulk?500:250,sourceIdentity:'bag:'+line.source.slot,scope:bulk?'same_name':'slot',matchedCount:bulk?3:1,eligibleCount:bulk?2:1,protectedCount:bulk?1:0}});
   var buyTotal=purchaseLines.reduce(function(n,x){return safeAdd(n,x.total,'buy total')},0),sellTotal=saleLines.reduce(function(n,x){return safeAdd(n,x.total,'sell total')},0);
   var requested=purchaseLines.reduce(function(n,x){return safeAdd(n,x.itemKind==='equipment'?x.quantity:0,'required slots')},0),missing=Math.max(0,requested-capacityMax),availableMoney=safeAdd(balance,sellTotal,'available money'),moneyOk=availableMoney>=buyTotal,netDelta=safeSubtract(sellTotal,buyTotal,'net delta'),projectedBalance=safeAdd(balance,netDelta,'projected balance');
+  // Independent integer oracle for the fixture. Keep peers fixed and include actual sale proceeds.
+  purchaseLines.forEach(function(line){
+    var item=catalog.find(function(x){return x.catalogIndex===line.catalogIndex});
+    var budget=projectedBalance+line.total,scale=item.basePrice*buyRatePermille,limit=line.purchaseLimit;
+    line.maxAffordable=budget<0?0:!scale?limit:Math.min(limit,Math.floor((budget*1000+999)/scale));
+    line.maxByCapacity=line.itemKind==='equipment'?Math.min(limit,Math.max(0,capacityMax-requested+line.quantity))
+      :(missing?0:limit);
+    line.maxPurchasable=Math.min(line.maxAffordable,line.maxByCapacity);
+    line.limitingReason=line.maxPurchasable===limit?'':line.maxAffordable<line.maxByCapacity?'insufficient_money':'inventory_full';
+  });
   return{success:true,v:1,shopId:payload.shopId,tradeToken:'npctrade.'+(++__tradeSeq),purchaseLines:purchaseLines,saleLines:saleLines,buyTotal:buyTotal,sellTotal:sellTotal,netDelta:netDelta,projectedBalance:projectedBalance,requiredSlots:requested,availableSlots:capacityMax,missingSlots:missing,canCommit:moneyOk&&missing===0,blockingError:!moneyOk?'insufficient_money':missing?'inventory_full':''};
 }
 function inventoryResponse(message){var result={type:'panel_resp',domain:'inventory',panel:message.panel,

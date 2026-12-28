@@ -128,6 +128,14 @@
         <damagetype>破击</damagetype>
         <magictype>精英</magictype>
       </data_claw>
+      <data_relic>
+        <level>40</level>
+        <dressup>刀-Codex-匕首圣骸</dressup>
+        <icon>Codex-匕首圣骸</icon>
+        <power>448</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_relic>
       <balance>
         <formulaFamily>melee</formulaFamily>
         <schemaVersion>1</schemaVersion>
@@ -143,7 +151,7 @@
         <marketPrice>5300</marketPrice>
         <status>unresolved</status>
         <inputDigest>fnv1a32:b3291068</inputDigest>
-        <sourceDigest>sha256:da2a166663369ea74ecfd38bec9d5760d9c455293282f367b9d4accae38837ae</sourceDigest>
+        <sourceDigest>sha256:abb23c1803201df365b3da7ff5cf48709915a06a1d0516e7c1c84645e6e198b6</sourceDigest>
         <auditRef>melee:匕首</auditRef>
       </balance>
     </item>

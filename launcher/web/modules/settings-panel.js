@@ -1866,8 +1866,6 @@
             [{value: 'rich', label: '完整'}, {value: 'brief', label: '缩略'}]));
         hgrid.appendChild(webPrefSegmented('cf7.workbench.keyHints', '按钮键位提示',
             [{value: 'on', label: '显示'}, {value: 'off', label: '隐藏'}]));
-        hgrid.appendChild(webPrefSegmented('cf7.equipmentTuning.modConfirmationMode', '配件调制确认',
-            [{value: 'safe', label: '逐步确认'}, {value: 'fast', label: '快捷确认'}]));
         hgrid.appendChild(diagnosticsModeSwitch());
         habits.appendChild(hgrid);
         _content.appendChild(habits);

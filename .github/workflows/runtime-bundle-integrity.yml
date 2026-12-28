@@ -128,6 +128,7 @@ on:
       - tools/runtime-**
       - tools/runtime-build-v2-common.ps1
       - tools/runtime-webview-paths.ps1
+      - tools/swf2es-dev-host/**
       - tools/test-invoke-runtime-**
       - tools/test-main-branch-**
       - tools/test-main-branch-admission.ps1

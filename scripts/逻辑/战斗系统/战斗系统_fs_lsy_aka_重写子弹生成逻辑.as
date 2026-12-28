@@ -128,11 +128,17 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     var shootY:Number = Obj.shootY;
     var xscale:Number = shooter._xscale;
     var flashAngle:Number = isFinite(Obj.__tacticalMuzzle) ? Obj.__tacticalMuzzle : Obj.角度偏移;
-    if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, shootX, shootY, xscale, flashAngle)) {
-        var effect:MovieClip = EffectSystem.Effect(Obj.发射效果, shootX, shootY, xscale);
+    var artTip:Object = Obj.发射效果 !== "" && shooter.man.__gunPoseToken != null
+        ? ShellSystem.flashPoint(shooter,Obj,shotReceipt) : null;
+    if (_root._agentHarnessActive && shooter.man.__gunPoseToken != null)
+        ShellSystem.observeBore(shooter,Obj,shotReceipt,bulletInstance,artTip,shootingAngle);
+    var flashX:Number = artTip == null ? shootX : artTip.x;
+    var flashY:Number = artTip == null ? shootY : artTip.y;
+    if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, flashX, flashY, xscale, flashAngle)) {
+        var effect:MovieClip = EffectSystem.Effect(Obj.发射效果, flashX, flashY, xscale);
         if(effect) effect._rotation = flashAngle;
     }
-    ShellSystem.launchShell(bulletInstance, shootX, shootY, xscale);
+    ShellSystem.launchShell(bulletInstance, shootX, shootY, xscale, false, shooter, Obj, shotReceipt);
     // 连发采样的间隙显式传空串，不向音频桥登记空 ID。
     if (Obj.声音 !== "") _root.soundEffectManager.playSound(Obj.声音);
 
@@ -256,8 +262,3 @@ _root.子弹系统.发射暗器 = function(relayClip:MovieClip, weaponKind:Strin
 
 
 */
-
-
-
-
-

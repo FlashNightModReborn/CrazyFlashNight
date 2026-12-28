@@ -95,6 +95,102 @@ class org.flashNight.neur.Server.AgentHarnessService {
 
     private static function syncRootFlag():Void {
         _root._agentHarnessActive = (_bound === true);
+        // Exclusive only on the named, authenticated gun-replay clone.
+        // Standard play, manual acceptance, bookrun and all other clients
+        // keep the existing keyboard and virtual-input merge.
+        _root.__gunReplaySlot=(_bound===true && _boundSlot.indexOf("cf7_agent_guns_")==0) ? _boundSlot : "";
+    }
+
+    // Keep fixture-only code out of the boot frame. Original timer
+    // methods still own admission, polling and projection of the mask.
+    public static function mergeControlMask(unit:Object,raw:Number,virtualMask:Number):Number {
+        if (_root.__gunReplaySlot && _root.savePath===_root.__gunReplaySlot && _root._agentHarnessActive===true) {
+            if ((raw & ~virtualMask)!=0) unit.__gunIgnoredFrames=(unit.__gunIgnoredFrames|0)+1;
+            unit.__gunIsolatedTicks=(unit.__gunIsolatedTicks|0)+1;
+            return virtualMask;
+        }
+        return raw | virtualMask;
+    }
+
+    public static function ensureR1GatePointerFixture():Void {
+        var cell:Object = _root.GameInput;
+        if (cell == null || cell.passiveActive !== true) return;
+        var saveSlot:String = String(_root.savePath || "");
+        if (saveSlot.indexOf("cf7_agent_r1_gate_") !== 0) return;
+        if (cell.r1PointerCounts == undefined) {
+            cell.r1PointerCounts = {button:0, mc:0, npc:0, door:0, wheel:0};
+        }
+        if (cell.r1UiWrapped !== true && typeof _root.加载外部UI == "function") {
+            var origLoadUi:Function = _root.加载外部UI;
+            cell.r1OrigLoadUi = origLoadUi;
+            _root.加载外部UI = function(url:String) {
+                if (String(_root.savePath || "").indexOf("cf7_agent_r1_gate_") === 0 && _root.GameInput.passiveActive === true) {
+                    var targetUrl:String = String(url || "");
+                    if (targetUrl.indexOf("睡觉界面.swf") >= 0) {
+                        if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.button;
+                        return;
+                    }
+                    if (targetUrl.indexOf("书架界面.swf") >= 0) {
+                        if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.mc;
+                        return;
+                    }
+                }
+                return origLoadUi.apply(this, arguments);
+            };
+            cell.r1UiWrapped = true;
+        }
+        if (cell.r1MouseListener == undefined) {
+            var listener:Object = {};
+            listener.onMouseWheel = function(delta:Number):Void {
+                if (delta != 0 && !_root.暂停 && _root.GameInput.gateOpen === true) {
+                    ++_root.GameInput.r1PointerCounts.wheel;
+                }
+            };
+            listener.onMouseDown = function():Void {
+                var c:Object = _root.GameInput;
+                c.r1DoorArmed = (!_root.暂停 && c.gateOpen === true && c.r1DoorClip != null
+                    && _root.鼠标代理 != undefined && _root.鼠标代理.命中目标(c.r1DoorClip, false) === true);
+            };
+            listener.onMouseUp = function():Void {
+                var c:Object = _root.GameInput;
+                if (c.r1DoorArmed === true && !_root.暂停 && c.gateOpen === true && c.r1DoorClip != null
+                        && _root.鼠标代理 != undefined && _root.鼠标代理.命中目标(c.r1DoorClip, false) === true) {
+                    ++c.r1PointerCounts.door;
+                }
+                c.r1DoorArmed = false;
+            };
+            Mouse.addListener(listener);
+            cell.r1MouseListener = listener;
+        }
+        if (_root.gameworld != undefined && (cell.r1StageTargets == null || cell.r1StageTargets._parent !== _root)) {
+            var holder:MovieClip = _root.createEmptyMovieClip("__r1PointerTargets", 65528);
+            var npc:MovieClip = holder.createEmptyMovieClip("npc", 1);
+            npc._x = 460;
+            npc._y = 500;
+            var npcArea:MovieClip = npc.createEmptyMovieClip("area", 1);
+            npcArea.beginFill(0x000000, 0);
+            npcArea.moveTo(0, 0);
+            npcArea.lineTo(48, 0);
+            npcArea.lineTo(48, 48);
+            npcArea.lineTo(0, 48);
+            npcArea.endFill();
+            npcArea.useHandCursor = false;
+            npcArea.onRelease = function():Void {
+                if (!_root.暂停 && _root.GameInput.gateOpen === true) ++_root.GameInput.r1PointerCounts.npc;
+            };
+            var door:MovieClip = holder.createEmptyMovieClip("door", 2);
+            door._x = 540;
+            door._y = 500;
+            door.beginFill(0x000000, 0);
+            door.moveTo(0, 0);
+            door.lineTo(48, 0);
+            door.lineTo(48, 48);
+            door.lineTo(0, 48);
+            door.endFill();
+            cell.r1StageTargets = holder;
+            cell.r1NpcClip = npc;
+            cell.r1DoorClip = door;
+        }
     }
 
     public static function resetVirtualInput():Void {
@@ -316,6 +412,10 @@ class org.flashNight.neur.Server.AgentHarnessService {
                     }
                     heroObj.scopeShots=shots;
                 }
+                // Read-only snapshots of the currently bound visual components.
+                // No MovieClip escapes the harness and no driver is advanced.
+                heroObj.magazineDrops=org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop.inspect(gw);
+                org.flashNight.arki.unit.Action.Shoot.GunPartRig.inspect(hero,heroObj);
                 var pose:Object = hero.man.__gunPoseProbe;
                 var aim:Object = hero.__tacticalAimSession;
                 heroObj.gunPose = {

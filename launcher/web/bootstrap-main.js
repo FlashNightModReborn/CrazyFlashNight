@@ -45,6 +45,7 @@
   var _launchInFlight = false;
   function setLaunchInFlight(flag) {
     _launchInFlight = flag;
+    refreshBackendSwitch();
     if (flag) document.body.classList.add('launch-in-flight');
     else document.body.classList.remove('launch-in-flight');
   }
@@ -60,6 +61,84 @@
 
   var lastSlotsFromLauncher = [];
   var _lastLaunchState = 'Idle';
+  // 主片、档案根和重启资格都由宿主决定。网页只请求切换，不转交槽位或启动参数。
+  var backendBox = document.getElementById('dev-backend');
+  var modeButtons = Array.from(backendBox.querySelectorAll('[data-player]'));
+  var backendNote = document.getElementById('dev-backend-note');
+  var backend = null, available = {}, backendBusy = false, backendTimer = null;
+  var trialLocked = false, rememberChoice = false, backendNotice = '';
+  var labels = { 'fp20':'FP20', 'swf2es-0.1.75':'swf2es 0.1.75 WGC 窗口捕获',
+    'swf2es-0.1.75-visual':'swf2es 0.1.75 DComp 直显（实验）' };
+  var visualWarning = document.getElementById('dev-visual-warning');
+  var interpolationBox = document.getElementById('dev-interpolation');
+
+  function refreshBackendSwitch() {
+    if (!backend) return;
+    var locked = backendBusy || _launchInFlight || _lastLaunchState !== 'Idle';
+    btnConfirmStart.disabled = btnSwitchSlot.disabled = btnWelcomeNew.disabled = retryBtn.disabled = backendBusy;
+    modeButtons.forEach(function(button) {
+      var key = button.dataset.player, current = key === backend;
+      button.hidden = trialLocked && !current;
+      button.setAttribute('aria-pressed', String(current));
+      button.disabled = trialLocked || current || locked || !available[key];
+      button.title = labels[key] + (trialLocked ? ' · 试验槽已锁定主片' : current ? ' · 当前主片' : available[key] ? ' · 切换并重启' : ' · 请更新播放器组件');
+    });
+  }
+
+  function showBackendState(busy, error) {
+    backendBusy = busy;
+    backendBox.hidden = false;
+    backendBox.dataset.state = busy ? 'busy' : error ? 'error' : 'idle';
+    // Keep the visual limitation visible even while locked, switching or reporting an error.
+    visualWarning.hidden = backend !== 'swf2es-0.1.75-visual';
+    interpolationBox.hidden = backend === 'fp20';
+    var profile = trialLocked ? '试验槽 · 主片已锁定' : '角色进度互通 · SOL 独立';
+    if (backend !== 'fp20') profile += ' · 插帧关';
+    var memory = trialLocked ? '' : rememberChoice ? ' · 预热或启动成功后记住选择' : ' · 仅本次';
+    backendNote.textContent = busy ? '正在校验并重启…' : error || backendNotice || profile;
+    backendNote.title = error || [backendNotice, labels[backend], profile].filter(Boolean).join(' · ') + memory;
+    clearTimeout(backendTimer);
+    if (busy) backendTimer = setTimeout(function() {
+      backendNote.textContent = '仍在等待重启，请勿重复启动';
+    }, 60000);
+    refreshBackendSwitch();
+  }
+
+  function acceptBackendStatus(msg) {
+    if (msg.type !== 'bootstrap' || typeof msg.backend !== 'string'
+        || !Object.prototype.hasOwnProperty.call(labels, msg.backend)
+        || typeof msg.available !== 'boolean' || typeof msg.busy !== 'boolean') return;
+    var error = typeof msg.error === 'string' ? msg.error : '';
+    if (backendBusy && msg.backend === backend && !msg.busy && !error) return;
+    var failed = backendBusy && !msg.busy && error;
+    backend = msg.backend;
+    available = { 'fp20':msg.fpAvailable === true, 'swf2es-0.1.75':msg.wgcAvailable === true,
+      'swf2es-0.1.75-visual':msg.visualAvailable === true };
+    trialLocked = msg.trialLocked === true;
+    rememberChoice = msg.remember === true;
+    backendNotice = typeof msg.notice === 'string' ? msg.notice : '';
+    setFlashStorageApplicable(backend === 'fp20');
+    showBackendState(msg.busy, error);
+    if (failed && window.BootstrapAlert) window.BootstrapAlert(error, {title:'主片切换未完成'});
+  }
+
+  modeButtons.forEach(function(button) {
+    button.onclick = async function() {
+      if (!backend || trialLocked || button.disabled || viewWelcome.hidden || !window.BootstrapConfirm) return;
+      var target = button.dataset.player, from = backend;
+      var ok = await window.BootstrapConfirm('主片将从 ' + labels[from] + ' 切换至 ' + labels[target] + '。', {
+        title:'切换主运行时并重启',
+        detail:'FP20 与 swf2es 角色进度互通 · SOL 独立。'
+          + (rememberChoice ? '预热或启动成功后，本机将记住此项目的选择。' : '本次切换不会修改已记住的选择。')
+          + (target === 'swf2es-0.1.75-visual' ? '直显仍在实验中，世界特效尚不完整。' : '')
+          + '校验期间请勿重复启动。',
+        okText:'切换并重启', danger:false
+      });
+      if (!ok || trialLocked || button.disabled || viewWelcome.hidden || backend !== from) return;
+      showBackendState(true, '');
+      if (!send({cmd:'dev_backend_switch', backend:target})) showBackendState(false, '未能发送切换请求，请重试');
+    };
+  });
   var _welcomeSlot = null;        // 当前欢迎页展示的默认槽位对象
   var _introActive = false;       // 片头视频是否正在播
   var _characterCreatePrepToken = null; // 建角揭幕租约；只允许当前 openRequestId 解除
@@ -353,6 +432,10 @@
 
   function openCharacterCreate(mode, slotKey) {
     if (!window.BootstrapCharacterCreate) return false;
+    if (mode === 'rebuild' && window.BootstrapApp.getSlotMeta(slotKey)?.runtimeHandoffProtected === true) {
+      window.BootstrapAlert(window.BootstrapSaveManager.handoffNotice);
+      return false;
+    }
     createOrigin = activeView();
     createOpener = document.activeElement;
     return window.BootstrapCharacterCreate.open(mode, slotKey);
@@ -805,7 +888,7 @@
   }
 
   function launchSlot(slot) {
-    if (_launchInFlight) return;
+    if (_launchInFlight || backendBusy) return;
     var character = slotPrimaryName(slot);
     var display = slotDisplayName(slot);
     lastLaunchTitle = character + (display !== character ? ' · ' + display : '');
@@ -821,6 +904,10 @@
   var pendingUndo = null;
 
   function runSlotAction(action, s, catalogLabel) {
+    if ((action === 'delete' || action === 'rebuild' || action === 'reset') && s.runtimeHandoffProtected === true) {
+      saveNotice(window.BootstrapSaveManager.handoffNotice);
+      return;
+    }
     var isDeleted = window.BootstrapSaveManager.isDeleted;
     var name = isDeleted(s) && catalogLabel ? catalogLabel : slotDisplayName(s);
     if (action === 'start' && !isDeleted(s) && !s.corrupt && !_launchInFlight) {
@@ -864,6 +951,10 @@
         archive:true, title:label, danger:true, okText:label, detail:detail
       }).then(function (ok) {
         var current = window.BootstrapApp.getSlotMeta(s.slot);
+        if (ok && current?.runtimeHandoffProtected === true) {
+          saveNotice(window.BootstrapSaveManager.handoffNotice);
+          return;
+        }
         if (!ok || !current || _deletePending || (cleanup ? !(current.inconsistent || current.cleanupPending) || current.rebuildPending || current.rebuildInProgress : isDeleted(current))) return;
         _deletePending = s.slot;
         _deleteOp = cleanup ? 'reset' : 'delete';
@@ -921,6 +1012,8 @@
   function friendlyErrorSummary(msg) {
     var raw = String(msg || '').trim();
     if (!raw) return '可重试或查看日志。';
+    if (raw === 'runtime_handoff_conflict')
+      return '存档交接已暂停。同一槽位两端各有进度，或上次写入尚未确认。两端数据均已保留，请查看启动日志，勿手动覆盖 SOL。';
     if (/timeout/i.test(raw)) return '游戏响应超时，可重试或查看日志。';
     if (/handshake/i.test(raw)) return '与游戏连接握手失败，可重试或查看日志。';
     if (/exit|crash|terminated/i.test(raw)) return '游戏进程意外退出，可重试或查看日志。';
@@ -938,6 +1031,7 @@
     }
     var prevState = _lastLaunchState;
     _lastLaunchState = state;
+    refreshBackendSwitch();
     // 音频反馈: Error 进入时 tap, Idle 从非 Idle 回来时恢复 ambient.
     // Ready 不单独播 — flash_ready 消息专门负责 ready 和弦 (更精确的时机).
     if (Audio) {
@@ -953,7 +1047,7 @@
       var span = node.querySelector('span');
       if (span) {
         span.textContent = errorSummary;
-        span.title = msg || errorSummary;
+        span.title = msg === 'runtime_handoff_conflict' ? errorSummary : msg || errorSummary;
       }
     });
     stateBadge.className = 'state-badge';
@@ -996,6 +1090,10 @@
       // 建角遮罩由 exact openRequestId 的 character_create_state/snapshot 收口；
       // 全局 Error 不得误关 cancel/reopen 后的新租约。
       if (!_characterCreatePrepToken) hideLaunchOverlay();
+      // The one-line welcome banner may truncate the data-preservation warning.
+      if (!_characterCreatePrepToken && msg === 'runtime_handoff_conflict'
+          && prevState !== 'Error' && window.BootstrapAlert)
+        window.BootstrapAlert(errorSummary, {title:'存档交接已暂停'});
       // 错误后 welcome 再可见, 确认按钮 .retry 样式 + 顶栏重试按钮
     }
   }
@@ -1073,6 +1171,7 @@
   }
 
   // ── Flash 本地存储配额状态（#local\settings.sol + #SharedObjects\*\localhost）──
+  var _flashStorageApplicable = true;
   var _flashStorageStatus = null;
   var _flashStorageBusy = false;
   var _flashStorageLastSetResult = null;
@@ -1127,13 +1226,32 @@
     return '暂时无法确认 Flash 存储配置，请重新读取或检查诊断日志。';
   }
 
-  function notifyFlashStorageListeners() {
-    var snap = {
+  // 仅由明确的开发主片状态改变适用性。配额读取失败不能证明当前是隔离存档。
+  function setFlashStorageApplicable(applicable) {
+    if (_flashStorageApplicable === applicable) return;
+    _flashStorageApplicable = applicable;
+    clearFlashStorageTimer('status');
+    clearFlashStorageTimer('set');
+    _flashStorageStatusReqId = _flashStorageInFlightReqId = null;
+    _flashStorageStatus = _flashStorageLastSetResult = null;
+    _flashStorageBusy = false;
+    renderWelcomeStorageAlert();
+    notifyFlashStorageListeners();
+    if (applicable) requestFlashStorageStatus();
+  }
+
+  function flashStorageSnapshot() {
+    return {
+      applicable: _flashStorageApplicable,
       status: _flashStorageStatus,
       busy: _flashStorageBusy,
       error: _flashStorageStatus && _flashStorageStatus.error,
       lastSetResult: _flashStorageLastSetResult
     };
+  }
+
+  function notifyFlashStorageListeners() {
+    var snap = flashStorageSnapshot();
     for (var i = 0; i < _flashStorageListeners.length; i++) {
       try { _flashStorageListeners[i](snap); } catch (e) {}
     }
@@ -1142,7 +1260,7 @@
   function renderWelcomeStorageAlert() {
     if (!storageAlertEl) return;
     var st = _flashStorageStatus;
-    if (!st || (!st.needsAttention && (!_flashStorageLastSetResult || _flashStorageLastSetResult.ok))) {
+    if (!_flashStorageApplicable || !st || (!st.needsAttention && (!_flashStorageLastSetResult || _flashStorageLastSetResult.ok))) {
       storageAlertEl.hidden = true;
       return;
     }
@@ -1184,7 +1302,7 @@
   }
 
   function requestFlashStorageStatus() {
-    if (_flashStorageBusy || _flashStorageStatusReqId != null) return false;
+    if (!_flashStorageApplicable || _flashStorageBusy || _flashStorageStatusReqId != null) return false;
     var reqId = _flashStorageNextReqId++;
     _flashStorageStatusReqId = reqId;
     clearFlashStorageTimer('status');
@@ -1205,7 +1323,7 @@
   }
 
   function setFlashStorageLimit(limitKb) {
-    if (_flashStorageBusy) return false;
+    if (!_flashStorageApplicable || _flashStorageBusy) return false;
     var reqId = _flashStorageNextReqId++;
     _flashStorageBusy = true;
     _flashStorageInFlightReqId = reqId;
@@ -1242,7 +1360,7 @@
   }
 
   function applyFlashStorageResponse(msg, isSet) {
-    if (!msg) return;
+    if (!_flashStorageApplicable || !msg) return;
     var reqId = typeof msg.requestId === 'number' ? msg.requestId : null;
     if (isSet) {
       if (_flashStorageInFlightReqId == null || reqId !== _flashStorageInFlightReqId) return;
@@ -1485,6 +1603,7 @@
     logLine('tag-in', '← ' + JSON.stringify(msg));
 
     if (msg.cmd === 'state')            applyState(msg.state, msg.msg);
+    else if (msg.cmd === 'dev_backend_status_resp') acceptBackendStatus(msg);
     else if (msg.cmd === 'fullscreen_state' && typeof msg.enabled === 'boolean') {
       hostFullscreen = msg.enabled;
       displayFullscreen(hostFullscreen);
@@ -1894,14 +2013,7 @@
     getUiFontScalePresets: function() { return []; },
     setUiFontScale: function() {},
     // Flash 本地存储配额 API（供 display.js 等模块消费）
-    getFlashStorageState: function() {
-      return {
-        status: _flashStorageStatus,
-        busy: _flashStorageBusy,
-        error: _flashStorageStatus && _flashStorageStatus.error,
-        lastSetResult: _flashStorageLastSetResult
-      };
-    },
+    getFlashStorageState: flashStorageSnapshot,
     refreshFlashStorageStatus: requestFlashStorageStatus,
     setFlashStorageLimit: setFlashStorageLimit,
     formatFlashStorageSize: fmtStorageSize,
@@ -1979,6 +2091,7 @@
   };
 
   btnConfirmStart.onclick = function() {
+    if (backendBusy) return;
     // Error 态 → retry 协议 + loading overlay 覆盖等待期
     if (_lastLaunchState === 'Error') {
       showLoadingOverlay();
@@ -2094,7 +2207,9 @@
     TT.bind(document.getElementById('welcome-slot-sig'), function () {
       return ['存档指纹', document.getElementById('welcome-slot-sig').dataset.lineLabel].filter(Boolean).join(' · ');
     });
-    TT.bind(document.getElementById('btn-display'), '设置：音频、背景动态、Flash 本地存储与启动选项');
+    TT.bind(document.getElementById('btn-display'), function() {
+      return _flashStorageApplicable ? '设置：音频、背景动态、Flash 本地存储与启动选项' : '设置：音频、背景动态与启动选项';
+    });
     TT.bind(document.getElementById('btn-fullscreen'), '全屏：切换窗口全屏');
     TT.bind(document.getElementById('btn-about'), '关于与帮助：项目说明、作者与致谢、版本记录、音频与诊断日志');
     TT.bind(retryBtn, '重试：按上次参数重新启动');

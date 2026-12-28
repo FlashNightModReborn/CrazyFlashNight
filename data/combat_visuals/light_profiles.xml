@@ -19,6 +19,7 @@
         <Profile id="支援飞弹爆炸" radius="285" energy="1.85" color="#FFA048" forwardOffset="0" offsetY="-95" totalFrames="10" isExplosion="true" />
         <Profile id="g1炮弹击中" radius="195" energy="1.45" color="#FFD58A" forwardOffset="0" offsetY="-20" totalFrames="6" isExplosion="true" />
         <Profile id="小火焰爆炸" radius="215" energy="1.55" color="#FFA24A" forwardOffset="0" offsetY="-25" totalFrames="13" isExplosion="true" />
+        <Profile id="战斗手枪爆炸" radius="215" energy="1.55" color="#FFA24A" forwardOffset="0" offsetY="-25" totalFrames="13" isExplosion="true" />
         <Profile id="高爆爆炸" radius="210" energy="1.5" color="#FFA24A" forwardOffset="0" offsetY="-20" totalFrames="8" isExplosion="true" />
         <Profile id="加强电球" radius="145" energy="1.15" color="#78D8FF" forwardOffset="0" offsetY="0" totalFrames="53" isExplosion="false" stageFrame="7" stageRadius="245" stageEnergy="1.65" stageOffsetY="-35" />
         <Profile id="量子爆弹" radius="130" energy="0.95" color="#8CE8FF" forwardOffset="0" offsetY="-60" totalFrames="52" isExplosion="false" stageFrame="33" stageRadius="305" stageEnergy="1.85" stageOffsetY="-120" />
@@ -130,6 +131,7 @@
         <Binding kind="asset" key="支援飞弹爆炸" profile="支援飞弹爆炸" />
         <Binding kind="asset" key="g1炮弹击中" profile="g1炮弹击中" />
         <Binding kind="asset" key="小火焰爆炸" profile="小火焰爆炸" />
+        <Binding kind="asset" key="战斗手枪爆炸" profile="战斗手枪爆炸" />
         <Binding kind="asset" key="高爆爆炸" profile="高爆爆炸" />
         <Binding kind="asset" key="加强电球" profile="加强电球" />
         <Binding kind="asset" key="量子爆弹" profile="量子爆弹" />

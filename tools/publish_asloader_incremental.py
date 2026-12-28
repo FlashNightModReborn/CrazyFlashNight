@@ -199,6 +199,14 @@ def main():
         if result.returncode:
             raise ValueError(f'{label} exited {result.returncode}. See {run/(label+".log")}')
 
+    def check_sizes(base):
+        # Check the actual staged files (including copied modules) before
+        # commit. Reuse of a complete installation follows the same rule.
+        for name in ORDER:
+            command('size-' + name, ['node', 'tools/swf-function-sizes.js',
+                                     str(base / plan['modules'][name]['swf']),
+                                     '--max', '60000', '--top', '3'], source)
+
     try:
         prior = timed('readActive', artifact.read_status, destination, diagnostic=args.plan_only)
         if prior.get('state') == 'INVALID':
@@ -281,6 +289,7 @@ def main():
             command('reward-final-check', [sys.executable,'-B','-X','utf8','tools/build-choice-rewards.py','--check'], source)
             if artifact.read_status(destination) != prior:
                 raise ValueError('Active set changed during no-op plan')
+            check_sizes(destination)
             receipt['modules'] = old_rows
             timed('settingsEvidence', settings_compat.export, destination, LAB, active,
                   details, settings_capture, origin_valid)
@@ -329,6 +338,7 @@ def main():
                      **evidence}
             receipt['modules'][name] = {'sha256':sha,'buildKey':row['buildKey'],
                                         'origin':{'proofHash':identity(proof),'proof':proof}}
+        check_sizes(workspace)
         command('ownership',['node','tools/audit-as2-class-embedding.js','--swf','scripts/asLoader.swf','--no-cache'],workspace)
         command('inheritance',['node','tools/check-as2-inheritance-order.js','--modules'],workspace)
         final_toolchain, _ = timed('verifyToolchain', inspect, ROOT, args.flash, args.loader)

@@ -92,6 +92,11 @@ PowerShell 先 `chcp.com 65001`；文本直接用 UTF-8 中文，不无故改成
 → [Host 验证](agentsDoc/testing-guide.md#host)。进程、通信或存档所有权不明确时再读
 [架构职责链](agentsDoc/architecture.md#runtime-chains)。仅显式部署任务进入发布路线。
 
+### 枪械演出 / 换弹 / 持姿 / 插件跟随
+
+施工或复盘从[按现象查经验](agentsDoc/art-direction/README.md)选一行，核对相应源码和验证即可。只在取舍有疑问时看案例与偏好。
+若任务是盲测，直接使用[题包](docs/archive/gun-performance-r4/blind/README.md)，不要提前读案例和答案。
+
 ### 美术 / XFL / 图标 / 头像
 
 先 [美术装配](agentsDoc/art-asset-assembly.md) → [美术验证](agentsDoc/testing-guide.md#art)。

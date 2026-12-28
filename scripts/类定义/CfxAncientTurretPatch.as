@@ -209,6 +209,9 @@ class CfxAncientTurretPatch {
     static function boot(scope:Object):Void {
         if (scope == undefined || scope == null) scope = _root;
         scope._lockroot = false;
+        // Wolf2 patches share this independent boot entry; guard for isolated turret fixtures.
+        if (typeof CfxBattlePistolPatch != "undefined") CfxBattlePistolPatch.boot(scope);
+        if (typeof CfxLkwdkwPatch != "undefined") CfxLkwdkwPatch.boot(scope);
         CfxAncientTurretPatch.ensureShotGate();
         CfxAncientTurretPatch.chaosLib();
         CfxAncientTurretPatch.patchDressupHook();

@@ -233,6 +233,42 @@ describe("weapon balance project evidence", () => {
     });
   });
 
+  it("distinguishes generated gun identities from acquisition in the same files", () => {
+    withFixtureRepository(root => {
+      const { record, context } = highPriceFixture(root);
+      const check = () => validateWeaponBalanceEvidence(record.itemName, record, buildWeaponAcquisitionIndex(root), context);
+      const name = "QJZ171", id = "枪-长枪-Codex-QJZ171";
+      const member = { dressupId: id, primaryItem: name };
+      const gameplayFlags = { subweaponName: name };
+      const files = {
+        "atlas.v1.json": {
+          itemsIndex: { [name]: { itemName: name, baseDressup: id, forms: { data: { gameplayFlags } } } },
+          dressups: { [id]: { dressupId: id, gameplayFlags,
+            identity: { primaryItem: name, primaryDisplayName: name, items: [name] } } }
+        },
+        "reload-families.v1.json": { families: { belt: { members: [member] } } },
+        "svg-feasibility.v1.json": { packages: [{ dressups: [member] }] }
+      };
+      for (const [file, data] of Object.entries(files)) {
+        const location = "data/gun-atlas/" + file;
+        const metadata = { schemaVersion: "1.0.0", ...data };
+        writeJson(root, location, metadata);
+        expect(check().issues).toEqual([]);
+        for (const extra of [{ rewards: [[name, 1]] }, { schemaVersion: "2.0.0" }]) {
+          writeJson(root, location, { ...metadata, ...extra });
+          expect(check().issues).toContainEqual(expect.objectContaining({
+            code: "high_price_unreviewed_acquisition", message: expect.stringContaining(file)
+          }));
+        }
+        writeJson(root, location, metadata);
+      }
+      writeJson(root, "data/gun-atlas/new.json", { schemaVersion: "1.0.0", ...files["atlas.v1.json"] });
+      expect(check().issues).toContainEqual(expect.objectContaining({
+        code: "high_price_unreviewed_acquisition", message: expect.stringContaining("new.json")
+      }));
+    });
+  });
+
   it("accepts the display catalog, recipe input and task requirements while retaining other generated reward checks", () => {
     withFixtureRepository(root => {
       const { record, context } = highPriceFixture(root);

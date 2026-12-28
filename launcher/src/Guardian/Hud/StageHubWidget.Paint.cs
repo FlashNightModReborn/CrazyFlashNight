@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using CF7Launcher.Guardian;
 using CF7Launcher.Guardian.Hud.Loot;
+using CF7Launcher.Guardian.Hud.PlayerInfo;
 
 namespace CF7Launcher.Guardian.Hud
 {
@@ -36,7 +37,8 @@ namespace CF7Launcher.Guardian.Hud
         private float _paintFontScale;
         private Font _tagFont;
         private Font _labelFont;
-        private Font _numFont;
+        private Font _stageNameFont;
+        private PlayerHudTextCache _stageDigits;
         private Font _smallNumFont;
         private Font _titleFont;
         private Font _buttonFont;
@@ -102,7 +104,7 @@ namespace CF7Launcher.Guardian.Hud
 
             // 1. 左侧模式斜切标签
             ResolveModeTag(wave, out string tagText, out Color tagInk, out Color tagBorder);
-            int tagH = Px(13, scale);
+            int tagH = Px(14, scale);
             int tagY = Math.Max(2, (mainH - tagH - Px(2, scale)) / 2);
             SizeF tagMeasure = g.MeasureString(tagText, _tagFont, PointF.Empty, FmtNearNoWrap);
             int tagW = Math.Max(Px(28, scale), (int)Math.Ceiling(tagMeasure.Width) + Px(12, scale));
@@ -151,8 +153,8 @@ namespace CF7Launcher.Guardian.Hud
                 }
             }
 
-            // 3. 中部阶段读数 或 1.1s 短闪播报（严格裁切至 leftCursor..rightCursor，不侵入右侧读数）
-            int midW = Math.Max(0, rightCursor - leftCursor - Px(6, scale));
+            // 3. 先固定右侧目标，再给图号 / 波号留位。短闪只改变强调色，不盖住位置。
+            int midW = Math.Max(0, rightCursor - leftCursor - Px(9, scale));
             if (midW > Px(18, scale))
             {
                 if (wave != null && (wave.HasTimer || wave.EnemyCount > 0 || wave.HasReliableRemainingToKill))
@@ -165,33 +167,14 @@ namespace CF7Launcher.Guardian.Hud
                 g.SetClip(midRect, CombineMode.Intersect);
                 try
                 {
-                    if (_objective.HasActiveAnnounce)
+                    if (_objective.HasLocation)
                     {
-                        using (SolidBrush ab = new SolidBrush(NativeHudTheme.AnchorCyan))
-                            g.DrawString(_objective.AnnounceText, _labelFont, ab, midRect, FmtNearNoWrap);
+                        PaintLocation(g, midRect, scale, false);
                     }
-                    else if (wave != null && wave.TotalWaves > 1)
+                    else if (wave != null && (wave.TotalWaves > 1 || wave.SubStageCount > 1))
                     {
-                        string phasePrefix = wave.SubStageCount > 1
-                            ? "图" + wave.SubStageIndex + "/" + wave.SubStageCount + " · 波次 "
-                            : "波次 ";
-                        SizeF preSz = g.MeasureString(phasePrefix, _labelFont, PointF.Empty, FmtNearNoWrap);
-                        using (SolidBrush lb = new SolidBrush(NativeHudTheme.TextSecondary))
-                            g.DrawString(phasePrefix, _labelFont, lb, midRect, FmtNearNoWrap);
-
-                        float numX = leftCursor + preSz.Width + Px(1, scale);
-                        string curStr = wave.Wave.ToString("00", CultureInfo.InvariantCulture);
-                        string totStr = "/" + wave.TotalWaves.ToString(CultureInfo.InvariantCulture);
-                        DrawSlantedNumeral(g, numX, 0, textAreaH, curStr, _numFont, NativeHudTheme.TextPrimary, out float numW);
-                        using (SolidBrush tb = new SolidBrush(NativeHudTheme.TextSecondary))
-                            g.DrawString(totStr, _smallNumFont, tb,
-                                new RectangleF(numX + numW - Px(1, scale), Px(1, scale), Math.Max(1, midRect.Right - numX - numW), textAreaH),
-                                FmtNearNoWrap);
-                    }
-                    else if (wave != null && wave.SubStageCount > 1)
-                    {
-                        using var lb = new SolidBrush(NativeHudTheme.TextSecondary);
-                        g.DrawString($"阶段 {wave.SubStageIndex}/{wave.SubStageCount}", _labelFont, lb, midRect, FmtNearNoWrap);
+                        // 兼容帧没有关名。沿用同一套进度数字，避免切换连接时换字形。
+                        PaintProgress(g, midRect, scale, false);
                     }
                     else if (wave == null && _objective.HasSubRow)
                     {
@@ -236,6 +219,127 @@ namespace CF7Launcher.Guardian.Hud
                     }
                 }
             }
+        }
+
+        private (string Room, string Wave, string Status) ProgressFields()
+        {
+            var location = _objective.Location;
+            var wave = _objective.Wave;
+            int count = location?.Total ?? wave?.SubStageCount ?? 0;
+            int index = location?.Index ?? wave?.SubStageIndex ?? 0;
+            string room = count > 1 ? $"{index}/{count}" : "";
+            if (wave != null)
+                return wave.TotalWaves > 1 ? (room, $"{wave.Wave}/{wave.TotalWaves}", "") : (room, "", "单波");
+            string status = location?.State switch
+            {
+                StageLocationSnapshot.Phase.Enter => "待开波",
+                StageLocationSnapshot.Phase.Cleared => "已通过",
+                _ => ""
+            };
+            return (room, "", status);
+        }
+
+        internal string LocationProgress()
+        {
+            if (!_objective.HasLocation) return "";
+            var (room, wave, status) = ProgressFields();
+            string phase = wave.Length > 0 ? "波" + wave : status;
+            return room.Length == 0 ? phase : "图" + room + (phase.Length > 0 ? " · " + phase : "");
+        }
+
+        // 此控件用物理像素布局。Aero 字形本身已有斜度，不再叠加 GDI shear。
+        // 保留同一位数的宽度，避免计时走到 11 / 10 时带动相邻文字跳动。
+        private int DigitWidth(string value, float size) =>
+            (int)Math.Ceiling(_stageDigits.Width(value, size, float.MaxValue, double.PositiveInfinity));
+
+        private int ReadoutWidth(string value, float size) => DigitWidth(value.Replace('1', '8'), size);
+
+        private int PaintDigits(Graphics g, string value, int right, float center, float size, Color ink)
+        {
+            int width = DigitWidth(value, size);
+            // 缓存位图按实际像素烘焙，左上角对齐整数，避免非整数缩放下二次插值。
+            float top = (float)Math.Round(center - size * 0.65f);
+            _stageDigits.Draw(g, value, right - width, top + size, size, 1f, float.MaxValue,
+                ink, compactThreshold: double.PositiveInfinity);
+            return width;
+        }
+
+        private int PaintProgress(Graphics g, Rectangle bounds, float scale, bool header)
+        {
+            var (room, wave, status) = ProgressFields();
+            int cursor = bounds.Right;
+            float center = bounds.Top + bounds.Height / 2f;
+            bool dense = bounds.Width < Px(178, scale);
+            int gap = Px(dense ? 5 : 7, scale);
+            Color emphasis = _objective.HasActiveAnnounce || _objective.RoomEnded
+                ? NativeHudTheme.AnchorCyan : NativeHudTheme.TextPrimary;
+            float size = Pxf(dense ? 10.5f : header ? 11.5f : 12f, scale);
+            void Label(string text, Color color)
+            {
+                int w = (int)Math.Ceiling(g.MeasureString(text, _labelFont, PointF.Empty, FmtNearNoWrap).Width) + Px(1, scale);
+                cursor -= w;
+                using var ink = new SolidBrush(color);
+                g.DrawString(text, _labelFont, ink, new Rectangle(cursor, bounds.Top, w, bounds.Height), FmtNearNoWrap);
+            }
+            void Pair(string label, string digits, Color color)
+            {
+                int w = PaintDigits(g, digits, cursor, center, size, color);
+                cursor -= w + Px(2, scale);
+                Label(label, NativeHudTheme.TextSecondary);
+            }
+
+            if (header && _objective.Wave != null)
+            {
+                string details = BuildCombatHeaderSummary(includeWave: false);
+                if (details.Length > 0)
+                {
+                    Label(details, NativeHudTheme.TextSecondary);
+                    cursor -= gap;
+                }
+            }
+            if (wave.Length > 0) Pair("波", wave, emphasis);
+            else if (status.Length > 0) Label(status, emphasis);
+            if (room.Length > 0)
+            {
+                if (wave.Length > 0 || status.Length > 0) cursor -= gap;
+                Pair("图", room, NativeHudTheme.TextPrimary);
+            }
+            return cursor;
+        }
+
+        private void PaintLocation(Graphics g, Rectangle bounds, float scale, bool header)
+        {
+            int split = PaintProgress(g, bounds, scale, header);
+            int available = split - Px(6, scale) - bounds.X;
+            if (available <= 0) return;
+            string name = _stageOutcomeState.StageName;
+            bool compact = available < Px(106, scale);
+            string mode = (compact ? "  " : " · ") + _stageOutcomeState.Difficulty;
+            Font nameFont = header || compact ? _tagFont : _stageNameFont;
+            float MeasureName(string text) => g.MeasureString(text, nameFont, PointF.Empty, FmtNearNoWrap).Width;
+            float modeWidth = Math.Min(g.MeasureString(mode, _labelFont, PointF.Empty, FmtNearNoWrap).Width
+                + Px(2, scale), available * 0.50f);
+            float nameSpace = available - modeWidth;
+            if (MeasureName(name) > nameSpace)
+            {
+                // 同前缀的关卡常靠“内部 / 外围”或等级区分，按字素保留两端。
+                int[] starts = StringInfo.ParseCombiningCharacters(name);
+                int lo = 0, hi = starts.Length - 1;
+                string best = "…";
+                while (lo < hi)
+                {
+                    int keep = (lo + hi + 1) / 2;
+                    string candidate = name[..starts[keep / 2]] + "…" + name[starts[starts.Length - (keep + 1) / 2]..];
+                    if (MeasureName(candidate) <= nameSpace) { lo = keep; best = candidate; }
+                    else hi = keep - 1;
+                }
+                name = best;
+            }
+            float nameWidth = Math.Min(nameSpace, MeasureName(name) + Px(1, scale));
+            using (var ink = new SolidBrush(NativeHudTheme.TextPrimary))
+                g.DrawString(name, nameFont, ink, new RectangleF(bounds.X, bounds.Y, nameWidth, bounds.Height), FmtNearNoWrap);
+            using (var ink = new SolidBrush(NativeHudTheme.TextSecondary))
+                g.DrawString(mode, _labelFont, ink, new RectangleF(bounds.X + nameWidth, bounds.Y, modeWidth, bounds.Height), FmtNearNoWrap);
         }
 
         private void PaintCombatSubRow(Graphics g, Rectangle row, float scale)
@@ -303,8 +407,8 @@ namespace CF7Launcher.Guardian.Hud
             }
 
             string timeStr = StageWaveSnapshot.FormatSeconds(timer.RemainingSeconds);
-            SizeF timeSz = g.MeasureString(timeStr, _smallNumFont, PointF.Empty, FmtFarNoWrap);
-            int timeW = (int)Math.Ceiling(timeSz.Width) + Px(6, scale);
+            float timeSize = Pxf(11f, scale);
+            int timeW = ReadoutWidth(timeStr, timeSize) + Px(6, scale);
 
             int tagH = Px(11, scale);
             int tagW = Px(24, scale);
@@ -325,10 +429,7 @@ namespace CF7Launcher.Guardian.Hud
                         new Rectangle(labelX, rect.Y, labelW, rect.Height - Px(2, scale)), FmtNearNoWrap);
             }
 
-            using (SolidBrush nb = new SolidBrush(ink))
-                g.DrawString(timeStr, _smallNumFont, nb,
-                    new Rectangle(rect.Right - timeW, rect.Y, timeW - Px(2, scale), rect.Height - Px(2, scale)),
-                    FmtFarNoWrap);
+            PaintDigits(g, timeStr, rect.Right - Px(3, scale), rect.Top + rect.Height / 2f - scale, timeSize, ink);
 
             // 极细 1.5px 剩余比例底轨
             float frac = timer.ObservedMaxSeconds > 0
@@ -444,21 +545,23 @@ namespace CF7Launcher.Guardian.Hud
                 rightX -= fzW + Px(6, scale);
             }
 
-            string summary = BuildCombatHeaderSummary();
             int textX = padX + tagW + Px(6, scale);
-            using (SolidBrush sb = new SolidBrush(NativeHudTheme.TextSecondary))
-                g.DrawString(summary, _detailFont, sb,
-                    new Rectangle(textX, 0, Math.Max(1, rightX - textX), headerH), FmtNearNoWrap);
+            var textBounds = new Rectangle(textX, 0, Math.Max(1, rightX - textX), headerH);
+            if (_objective.HasLocation)
+                PaintLocation(g, textBounds, scale, true);
+            else
+                using (SolidBrush sb = new SolidBrush(NativeHudTheme.TextSecondary))
+                    g.DrawString(BuildCombatHeaderSummary(), _detailFont, sb, textBounds, FmtNearNoWrap);
 
             using (Pen sep = new Pen(NativeHudTheme.Separator, NativeHudTheme.StrokePx(scale)))
                 g.DrawLine(sep, padX, headerH - 1, w - padX, headerH - 1);
         }
 
-        private string BuildCombatHeaderSummary()
+        private string BuildCombatHeaderSummary(bool includeWave = true)
         {
             var parts = new List<string>(3);
             StageWaveSnapshot wave = _objective.Wave;
-            if (wave != null && wave.TotalWaves > 1)
+            if (includeWave && wave != null && wave.TotalWaves > 1)
                 parts.Add("波次 " + wave.Wave.ToString("00", CultureInfo.InvariantCulture) + "/" + wave.TotalWaves);
             if (wave != null && wave.HasTimer)
                 parts.Add((wave.IsPureTimedOrEventWave ? "坚守 " : IsCombatFrozen || wave.IsFinalWave || wave.TotalWaves == 1 ? "剩余 " : "下一波 ") + StageWaveSnapshot.FormatSeconds(wave.RemainingSeconds));
@@ -467,7 +570,7 @@ namespace CF7Launcher.Guardian.Hud
                 parts.Add(timers[0].Label + " " + StageWaveSnapshot.FormatSeconds(timers[0].RemainingSeconds));
             if (wave != null && (wave.EnemyCount > 0 || wave.HasReliableRemainingToKill))
                 parts.Add((wave.HasReliableRemainingToKill ? "还差 " : "残敌 ") + wave.RemainingToKill);
-            return parts.Count > 0 ? string.Join(" · ", parts) : "作战态势";
+            return parts.Count > 0 ? string.Join(" · ", parts) : includeWave ? "作战态势" : "";
         }
 
         private void PaintDecisionBody(Graphics g, Rectangle bounds, int bodyY, int w, int bodyH, float scale, StageOutcomeState state)
@@ -703,9 +806,9 @@ namespace CF7Launcher.Guardian.Hud
         private int DrawRightMetric(Graphics g, int rightEdge, int top, int height, float scale,
             string label, string value, Color labelColor, Color valueColor, bool criticalBg)
         {
-            SizeF valSz = g.MeasureString(value, _numFont, PointF.Empty, FmtFarNoWrap);
+            float numberSize = Pxf(13f, scale);
             SizeF lblSz = g.MeasureString(label, _labelFont, PointF.Empty, FmtFarNoWrap);
-            int valW = (int)Math.Ceiling(valSz.Width) + Px(3, scale);
+            int valW = ReadoutWidth(value, numberSize) + Px(1, scale);
             int lblW = (int)Math.Ceiling(lblSz.Width) + Px(2, scale);
             int totalW = lblW + Px(2, scale) + valW;
             int left = rightEdge - totalW;
@@ -719,26 +822,8 @@ namespace CF7Launcher.Guardian.Hud
 
             using (SolidBrush lb = new SolidBrush(labelColor))
                 g.DrawString(label, _labelFont, lb, new Rectangle(left, top, lblW, height), FmtFarNoWrap);
-            DrawSlantedNumeral(g, left + lblW + Px(2, scale), top, height, value, _numFont, valueColor, out _);
+            PaintDigits(g, value, rightEdge, top + height / 2f, numberSize, valueColor);
             return left - Px(4, scale);
-        }
-
-        private static void DrawSlantedNumeral(Graphics g, float x, float top, float height,
-            string text, Font font, Color color, out float width)
-        {
-            SizeF sz = g.MeasureString(text, font, PointF.Empty, FmtNearNoWrap);
-            width = sz.Width;
-            GraphicsState st = g.Save();
-            try
-            {
-                // 按 ADR D2 12.5° 斜切数字
-                g.TranslateTransform(x, top + height / 2f);
-                using (Matrix shear = new Matrix(1f, 0f, -NativeHudTheme.SlantTan, 1f, 0f, 0f))
-                    g.MultiplyTransform(shear);
-                using (SolidBrush b = new SolidBrush(color))
-                    g.DrawString(text, font, b, new RectangleF(0f, -height / 2f, sz.Width + 6f, height), FmtNearNoWrap);
-            }
-            finally { g.Restore(st); }
         }
 
         private float ComputeBreathAlpha()
@@ -755,7 +840,13 @@ namespace CF7Launcher.Guardian.Hud
         {
             if (wave == null)
             {
-                text = _objective.Timers.Count > 0 ? "限时" : "目标";
+                text = _objective.Timers.Count > 0 ? "限时" : _objective.HasLocation ? "关卡" : "目标";
+                if (_objective.HasLocation)
+                {
+                    ink = NativeHudTheme.AnchorCyan;
+                    border = NativeHudTheme.AnchorRimMuted;
+                    return;
+                }
                 ink = NativeHudTheme.AnchorAmber;
                 border = NativeHudTheme.AnchorAmber;
                 return;
@@ -815,11 +906,12 @@ namespace CF7Launcher.Guardian.Hud
 
         private void EnsurePaintFonts(float scale)
         {
-            if (_numFont != null && Math.Abs(_paintFontScale - scale) < 0.001f) return;
+            if (_stageNameFont != null && Math.Abs(_paintFontScale - scale) < 0.001f) return;
             DisposeFonts();
-            _tagFont = NativeHudFonts.CreateUiFont(Pxf(9f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
-            _labelFont = NativeHudFonts.CreateUiFont(Pxf(9.5f, scale), FontStyle.Regular, GraphicsUnit.Pixel);
-            _numFont = NativeHudFonts.CreateRoleFont("native.hud.mono", Pxf(13.5f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
+            _stageDigits ??= new PlayerHudTextCache();
+            _tagFont = NativeHudFonts.CreateUiFont(Pxf(9.5f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
+            _labelFont = NativeHudFonts.CreateUiFont(Pxf(10f, scale), FontStyle.Regular, GraphicsUnit.Pixel);
+            _stageNameFont = NativeHudFonts.CreateUiFont(Pxf(11f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
             _smallNumFont = NativeHudFonts.CreateRoleFont("native.hud.mono", Pxf(11f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
             _titleFont = NativeHudFonts.CreateUiFont(Pxf(11.5f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
             _buttonFont = NativeHudFonts.CreateUiFont(Pxf(11f, scale), FontStyle.Bold, GraphicsUnit.Pixel);
@@ -830,15 +922,17 @@ namespace CF7Launcher.Guardian.Hud
 
         private void DisposeFonts()
         {
-            _tagFont?.Dispose(); _labelFont?.Dispose(); _numFont?.Dispose(); _smallNumFont?.Dispose();
+            _tagFont?.Dispose(); _labelFont?.Dispose(); _stageNameFont?.Dispose(); _smallNumFont?.Dispose();
             _titleFont?.Dispose(); _buttonFont?.Dispose(); _keycapFont?.Dispose(); _detailFont?.Dispose();
-            _tagFont = _labelFont = _numFont = _smallNumFont = _titleFont = _buttonFont = _keycapFont = _detailFont = null;
+            _tagFont = _labelFont = _stageNameFont = _smallNumFont = _titleFont = _buttonFont = _keycapFont = _detailFont = null;
         }
 
         private void DisposePaintResources()
         {
             _cachedPlate?.Dispose();
             _cachedPlate = null;
+            _stageDigits?.Dispose();
+            _stageDigits = null;
             DisposeFonts();
         }
     }

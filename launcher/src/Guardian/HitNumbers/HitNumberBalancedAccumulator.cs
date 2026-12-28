@@ -8,20 +8,17 @@ namespace CF7Launcher.Guardian.HitNumbers
     internal readonly struct BalancedLaneKey : IEquatable<BalancedLaneKey>
     {
         internal BalancedLaneKey(
-            bool isMiss,
             int colorId,
             bool isCrush,
             bool hasExecute,
             string effectKey)
         {
-            IsMiss = isMiss;
-            ColorId = isMiss ? 0 : colorId;
-            IsCrush = !isMiss && isCrush;
-            HasExecute = !isMiss && hasExecute;
-            EffectKey = isMiss ? string.Empty : (effectKey ?? string.Empty);
+            ColorId = colorId;
+            IsCrush = isCrush;
+            HasExecute = hasExecute;
+            EffectKey = effectKey ?? string.Empty;
         }
 
-        internal bool IsMiss { get; }
         internal int ColorId { get; }
         internal bool IsCrush { get; }
         internal bool HasExecute { get; }
@@ -29,7 +26,6 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal string ToLaneId()
         {
-            if (IsMiss) return "#lane:miss";
             return "#lane:" + ColorId.ToString(CultureInfo.InvariantCulture)
                 + (IsCrush ? ":P:" : ":")
                 + EffectKey
@@ -38,8 +34,7 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         public bool Equals(BalancedLaneKey other)
         {
-            return IsMiss == other.IsMiss
-                && ColorId == other.ColorId
+            return ColorId == other.ColorId
                 && IsCrush == other.IsCrush
                 && HasExecute == other.HasExecute
                 && string.Equals(EffectKey, other.EffectKey, StringComparison.Ordinal);
@@ -51,7 +46,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         {
             unchecked
             {
-                int hash = IsMiss ? 17 : 31;
+                int hash = 31;
                 hash = hash * 397 ^ ColorId;
                 hash = hash * 397 ^ (IsCrush ? 1 : 0);
                 hash = hash * 397 ^ (HasExecute ? 2 : 0);
@@ -71,8 +66,6 @@ namespace CF7Launcher.Guardian.HitNumbers
         internal const double QuietSeconds = 0.72;
         internal const double FadeSeconds = 0.36;
         internal const double LifetimeSeconds = QuietSeconds + FadeSeconds;
-        internal const double MissLaneLifetimeSeconds = 0.65;
-        internal const double RecentHitMissSuppressSeconds = 0.35;
         internal const int LanesPerTarget = 3;
         internal const int MaximumTargets = 512;
 
@@ -136,9 +129,6 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal static BalancedLaneKey BuildLaneKey(HitNumberSegment segment)
         {
-            bool isMiss = HitNumberPacking.IsMiss(segment.Packed);
-            if (isMiss) return new BalancedLaneKey(true, 0, false, false, string.Empty);
-
             int flags = HitNumberPacking.Flags(segment.Packed);
             int colorId = (segment.Packed >> 18) & 15;
             bool hasExecute = (flags & 4) != 0;
@@ -146,16 +136,16 @@ namespace CF7Launcher.Guardian.HitNumbers
                 ? string.Empty
                 : segment.EffectText.Trim();
             if ((flags & 8) != 0 && trimmed.Length > 0)
-                return new BalancedLaneKey(false, colorId, false, hasExecute, trimmed);
+                return new BalancedLaneKey(colorId, false, hasExecute, trimmed);
             if ((flags & 16) != 0 && trimmed.Length > 0)
-                return new BalancedLaneKey(false, colorId, true, hasExecute, trimmed);
-            return new BalancedLaneKey(false, colorId, false, hasExecute, string.Empty);
+                return new BalancedLaneKey(colorId, true, hasExecute, trimmed);
+            return new BalancedLaneKey(colorId, false, hasExecute, string.Empty);
         }
 
         private void Add(HitNumberSegment segment)
         {
-            if (segment == null) return;
-            string targetId = ResolveTargetId(segment);
+            if (segment == null || HitNumberPacking.IsMiss(segment.Packed)) return;
+            string targetId = segment.DisplayTarget;
             if (!_byTarget.TryGetValue(targetId, out TargetLaneTable table))
             {
                 if (_byTarget.Count >= MaximumTargets) EvictOldestTarget();
@@ -165,22 +155,8 @@ namespace CF7Launcher.Guardian.HitNumbers
 
             BalancedLaneKey key = BuildLaneKey(segment);
             double now = segment.ArrivalSeconds;
-            if (key.IsMiss)
-            {
-                foreach (HitNumberBalancedLane existing in table.Lanes.Values)
-                {
-                    if (!existing.IsMissLane && now - existing.LastArrivalSeconds < RecentHitMissSuppressSeconds)
-                        return;
-                }
-            }
-            else
-            {
-                table.Lanes.Remove(new BalancedLaneKey(true, 0, false, false, string.Empty));
-            }
-
-            double laneLife = key.IsMiss ? MissLaneLifetimeSeconds : LifetimeSeconds;
             bool isNew = !table.Lanes.TryGetValue(key, out HitNumberBalancedLane lane)
-                || now - lane.LastArrivalSeconds >= laneLife;
+                || now - lane.LastArrivalSeconds >= LifetimeSeconds;
 
             if (isNew)
             {
@@ -206,8 +182,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 _expiredKeys.Clear();
                 foreach (KeyValuePair<BalancedLaneKey, HitNumberBalancedLane> lanePair in table.Lanes)
                 {
-                    double life = lanePair.Value.IsMissLane ? MissLaneLifetimeSeconds : LifetimeSeconds;
-                    if (nowSeconds - lanePair.Value.LastArrivalSeconds >= life)
+                    if (nowSeconds - lanePair.Value.LastArrivalSeconds >= LifetimeSeconds)
                         _expiredKeys.Add(lanePair.Key);
                 }
 
@@ -266,9 +241,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             {
                 HitNumberBalancedLane lane = pair.Value;
                 double age = Math.Max(0.0, nowSeconds - lane.LastArrivalSeconds);
-                double score = lane.IsMissLane
-                    ? -1.0 - age
-                    : ((lane.Flags & 4) != 0 ? 1e12 : 0.0) + lane.TotalDamage / (1.0 + age * 3.0);
+                double score = ((lane.Flags & 4) != 0 ? 1e12 : 0.0) + lane.TotalDamage / (1.0 + age * 3.0);
                 if (!hasCandidate || score < worstScore)
                 {
                     hasCandidate = true;
@@ -292,15 +265,6 @@ namespace CF7Launcher.Guardian.HitNumbers
                 }
             }
             if (oldestKey != null) _byTarget.Remove(oldestKey);
-        }
-
-        private static string ResolveTargetId(HitNumberSegment segment)
-        {
-            if (!string.IsNullOrEmpty(segment.PresentationTargetId)) return segment.PresentationTargetId;
-            return string.IsNullOrEmpty(segment.TargetId)
-                ? "@" + segment.TargetX.ToString("0.###", CultureInfo.InvariantCulture)
-                  + ":" + segment.TargetY.ToString("0.###", CultureInfo.InvariantCulture)
-                : segment.TargetId;
         }
 
         private sealed class TargetLaneTable
@@ -339,7 +303,6 @@ namespace CF7Launcher.Guardian.HitNumbers
             TargetId = targetId ?? string.Empty;
             Key = key;
             LaneId = key.ToLaneId();
-            IsMissLane = key.IsMiss;
             SlotIndex = slotIndex;
             FirstSequence = first.Sequence;
             LastSequence = first.Sequence;
@@ -359,7 +322,6 @@ namespace CF7Launcher.Guardian.HitNumbers
         internal string TargetId { get; }
         internal BalancedLaneKey Key { get; }
         internal string LaneId { get; }
-        internal bool IsMissLane { get; }
         internal int SlotIndex { get; private set; }
         internal float TargetX { get; private set; }
         internal float TargetY { get; private set; }
@@ -398,7 +360,6 @@ namespace CF7Launcher.Guardian.HitNumbers
         {
             get
             {
-                if (IsMissLane) return HitNumberPacking.Create(0, true, 14, 0);
                 int packed = (_representativePacked & ~1023) | (Flags & 511);
                 return packed & ~(1 << 9);
             }
@@ -420,12 +381,6 @@ namespace CF7Launcher.Guardian.HitNumbers
             TargetY = segment.TargetY;
             LastArrivalSeconds = Math.Max(LastArrivalSeconds, now);
             LastSequence = Math.Max(LastSequence, segment.Sequence);
-
-            if (IsMissLane || HitNumberPacking.IsMiss(segment.Packed))
-            {
-                ExpectedHitCount = Math.Max(1, ExpectedHitCount);
-                return;
-            }
 
             int segFlags = HitNumberPacking.Flags(segment.Packed);
             int segDamageSize = HitNumberPacking.FontSize(segment.Packed);
@@ -487,7 +442,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             {
                 _lastVisualUpdateSeconds = nowSeconds;
 
-                if (!IsMissLane && HitCount > 0)
+                if (HitCount > 0)
                 {
                     double virtualFrames = _virtualFrameCarry + elapsed * VirtualFramesPerSecond;
                     int wholeFrames = (int)Math.Min(64.0, Math.Floor(virtualFrames + 1e-9));
@@ -526,7 +481,7 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal float ComputeSlideInOffsetY(double nowSeconds)
         {
-            if (IsMissLane || SlotIndex <= 0) return 0f;
+            if (SlotIndex <= 0) return 0f;
             double bornAge = Math.Max(0.0, nowSeconds - BornSeconds);
             if (bornAge >= HitNumberBalancedAccumulator.SlideInDurationSeconds) return 0f;
             float progress = (float)(bornAge / HitNumberBalancedAccumulator.SlideInDurationSeconds);
@@ -536,7 +491,6 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal Color ComputeDisplayMainColor(double nowSeconds)
         {
-            if (IsMissLane) return Color.FromArgb(0xD8, 0xE2, 0xEC);
             Color baseColor = HitNumberPainter.ResolveColorId(MainColorId);
             if (nowSeconds >= FlashUntilSeconds || FlashPeak <= 0f) return baseColor;
             float rem = (float)Math.Clamp((FlashUntilSeconds - nowSeconds) / 0.065, 0.0, 1.0);
@@ -559,7 +513,6 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal float ComputeFontSize()
         {
-            if (IsMissLane) return 13.5f;
             float sizeMul = Math.Clamp(0.82f + ((MaxDamageSize - 18f) / 20f) * 0.33f, 0.82f, 1.15f);
             float rankMul = SlotIndex == 0 ? 1.0f : 0.88f;
             return 18f * sizeMul * rankMul;
@@ -567,19 +520,17 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal float ComputeScale()
         {
-            if (IsMissLane) return 1.0f;
             return 1.0f + Math.Clamp(ImpactEnergy, 0f, 1.15f) * HitNumberBalancedAccumulator.ImpactPeakBonus;
         }
 
         internal float ComputeBlur()
         {
-            if (IsMissLane) return 1.8f;
             return 2.4f + Math.Clamp(ImpactEnergy, 0f, 1.15f) * 1.45f;
         }
 
         internal void ComputeShake(double nowSeconds, out float dx, out float dy)
         {
-            if (IsMissLane || nowSeconds >= ShakeUntilSeconds)
+            if (nowSeconds >= ShakeUntilSeconds)
             {
                 dx = 0f;
                 dy = 0f;

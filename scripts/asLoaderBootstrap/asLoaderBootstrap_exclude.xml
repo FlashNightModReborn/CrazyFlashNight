@@ -249,6 +249,19 @@
   <asset name="org.flashNight.arki.unit.Action.Shoot.GunReloadDriver"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.GunRigPolicy"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.GunRecoilState"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunVisualData"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunSeries"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunSeriesAction"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunSupplyArt"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunReplayProbe"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunCasePolicy"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunModLayer"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunModSockets"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunPartRig"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunAtlasMods"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunMagazineDrop"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunMechanismPose"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.AimPointResolver"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.TacticalAimController"/>
@@ -260,6 +273,7 @@
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponFireCore"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.BorrowedLongGunShot"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponStateManager"/>
@@ -385,6 +399,8 @@
   <asset name="org.flashNight.arki.render.Sam4DisplayLayer"/>
   <asset name="org.flashNight.arki.render.Sam4SbcFlameVisual"/>
   <asset name="org.flashNight.arki.audio.Sam4SbcSoundVoice"/>
+  <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.RicochetProfile"/>
+  <asset name="org.flashNight.arki.render.LkwdEnergyBeamVisual"/>
   <asset name="org.flashNight.arki.component.Buff.Component.IBuffComponent"/>
   <asset name="org.flashNight.arki.component.Buff.Component.TickComponent"/>
   <asset name="org.flashNight.arki.component.Buff.MetaBuff"/>
@@ -855,4 +871,11 @@
   <asset name="CfxAncientBoot"/>
   <asset name="CfxAncientTurretPatch"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"/>
+  <asset name="CfxBattlePistolPatch"/>
+  <asset name="CfxLkwdkwPatch"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4BattlePistolController"/>
+  <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.Ricochet"/>
+  <asset name="org.flashNight.arki.lkwdkw.LkwdShotSupport"/>
+  <asset name="org.flashNight.arki.lkwdkw.LkwdLaserChargeController"/>
+  <asset name="org.flashNight.arki.lkwdkw.LkwdDieselController"/>
 </excludeAssets>

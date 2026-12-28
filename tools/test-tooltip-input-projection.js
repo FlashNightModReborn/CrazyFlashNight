@@ -36,6 +36,8 @@ function loadStaticClass(file, exports, context) {
 
 function fixture() {
   const calls = [];
+  const motions = new Map();
+  const pilot = {tuning:id => motions.get(id) || null};
   const state = {ready:true, records:[{kind:'drop', dropType:'enemy', enemyType:'enemy.known', variants:[{unused:true}], probability:20}]};
   const item = {name:'test.gun', displayname:'配置名', icon:'base.icon', price:900, type:'武器', use:'长枪',
     weapontype:'霰弹枪', data:{power:100, bullet:'普通子弹', level:2, modslot:2}};
@@ -64,6 +66,7 @@ function fixture() {
   };
   const context = vm.createContext({Array,Object,Number,String,Boolean,Math,isFinite,isNaN,
     MovieClip:function MovieClip(){}, ItemUtil:itemUtil, EquipmentUtil:equipment, ModRegistry:registry,
+    org:{flashNight:{arki:{unit:{Action:{Shoot:{GunAtlasPilot:pilot}}}}}},
     TagManager:{buildPresentTagsDict:(mods, data) => { calls.push(['tags',data.icon]); return {'电力':true}; }},
     TierSystem:{getAllTierOptionsByName:name => [{name:'二阶', available:true, material:'强化石'}]},
     SubweaponDataUtil:{normalizeSubweapon:value => value ? {name:value.name, normalizedByDomain:true} : null},
@@ -78,7 +81,7 @@ function fixture() {
   });
   const api = loadStaticClass(packageDir+'TooltipInputProjection.as',
     ['forItem','preview','loadoutSkill','learningSkill','body'], context);
-  return {api,context,calls,state,item,mod,calculated,instance,items,equipment};
+  return {api,context,calls,state,item,mod,calculated,instance,items,equipment,motions};
 }
 
 test('real calculated values, baseline, branch decisions and narrow identity survive detached projection', () => {
@@ -106,6 +109,47 @@ test('real calculated values, baseline, branch decisions and narrow identity sur
   assert.equal(JSON.stringify([f.item,f.instance.value,f.calculated,f.mod]),before);
   input.value.mods.push('mutated dto'); input.projection.calculated.data.power = 0;
   assert.equal(f.instance.value.mods.length,2); assert.equal(f.calculated.data.power,333);
+});
+
+test('gun motion uses the calculated instance skin and exports only its label', () => {
+  const f = fixture();
+  f.item.data.dressup = '枪-长枪-原装';
+  f.calculated.data.dressup = '枪-长枪-实例';
+  f.motions.set(f.item.data.dressup,{motionLabel:'直插弹匣'});
+  f.motions.set(f.calculated.data.dressup,{motionLabel:'泵动装填',motionRef:'pump',travel:32});
+  const wire = plain(f.api.forItem(f.item.name,{},f.instance,'inventory'));
+  assert.strictEqual(wire.projection.gunMotion,'泵动装填');
+  assert(!Object.hasOwn(wire.projection,'motionRef'));
+  assert(!Object.hasOwn(wire.projection,'travel'));
+});
+
+test('gun preview uses tier-resolved baseline without instantiating equipment', () => {
+  const f = fixture();
+  f.item.use = '手枪';
+  f.item.data.dressup = '枪-手枪-原装';
+  f.context.TooltipDataSelector.getEquipmentData = (item,tier) => {
+    assert.strictEqual(tier,'二阶');
+    return {...item.data,dressup:'枪-手枪-二阶'};
+  };
+  f.motions.set('枪-手枪-二阶',{motionLabel:'握把弹匣'});
+  const wire = plain(f.api.forItem(f.item.name,{tier:'二阶'},null,'web'));
+  assert.strictEqual(wire.projection.gunMotion,'握把弹匣');
+  assert.strictEqual(wire.projection.calculated,null);
+  assert(!f.calls.includes('getData'));
+});
+
+test('missing or invalid motion labels leave gunMotion absent and preserve weapon classification', () => {
+  const f = fixture();
+  f.item.data.dressup = '枪-长枪-原装';
+  f.calculated.data.dressup = '枪-长枪-实例';
+  f.motions.set(f.item.data.dressup,{motionLabel:'直插弹匣'});
+  for (const entry of [null,{}, {motionLabel:''}, {motionLabel:42}]) {
+    f.motions.set(f.calculated.data.dressup,entry);
+    const wire = plain(f.api.forItem(f.item.name,{},f.instance,'native'));
+    assert(!Object.hasOwn(wire.projection,'gunMotion'));
+    assert.strictEqual(wire.projection.calculated.use,'长枪');
+    assert.strictEqual(wire.projection.calculated.weapontype,'霰弹枪');
+  }
 });
 
 test('only discovered source records cross wire and runtime enemy name is frozen', () => {

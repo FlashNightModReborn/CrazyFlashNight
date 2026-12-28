@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { load, catalog, input, repo } = require('./helpers.cjs');
+const { load, catalog, input, docText, repo } = require('./helpers.cjs');
 const { catalogText } = require('../fixtures.cjs');
 const E = load();
 const { regressionCatalog } = require('./source-fixtures.cjs');
@@ -396,4 +396,24 @@ test('Issue #588/#589/#590: early snipers classify as 狙击步枪, expose 潜�
     };
     const subRes = E.buildProjection(input(synthSub, 'SteyrScout', { presentation: 'native' }), synthSub);
     assert.ok(!subRes.descHTML.includes('潜行瞄准'), 'subweapon must suppress implicit default stealth snipe');
+});
+
+test('Issue #597: sniper tooltips separate magazine capacity from the chamber bonus', () => {
+    const current = JSON.parse(catalogText());
+    for (const [name, capacity, weight, power] of [
+        ['芬兰之星', 10, 5.8, 2100],
+        ['AWP', 10, 6.5, 3642],
+        ['AWM狙击步枪', 5, 7, 4400]
+    ]) {
+        for (const presentation of ['native', 'inventory', 'web']) {
+            const { document } = E.buildProjection(input(current, name, { presentation }), current);
+            const text = docText(document);
+            const lines = text.split('\n');
+            const label = name + ' / ' + presentation;
+            assert.ok(lines.includes('弹夹容量：' + capacity + ' +1'), label + ' magazine + chamber');
+            assert.ok(lines.includes('重量：' + weight + 'kg'), label + ' weight');
+            assert.ok(lines.includes('子弹威力：' + power), label + ' power');
+            if (name === '芬兰之星') assert.ok(text.includes('使用' + capacity + '发.338'), label + ' CSOL description');
+        }
+    }
 });

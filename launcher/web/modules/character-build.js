@@ -239,8 +239,8 @@ function(Debug, SessionModule, ViewModule, TuningModule, Mutation, Pose, Project
     CharacterBuildController.prototype._loadManifest = function() {
         if (this._ports.loadManifest) return this._ports.loadManifest();
         if (!manifestPromise) {
-            var pending = global.DressupDollRenderer.loadManifest(
-                this._ports.manifestUrl || MANIFEST_URL);
+            var pending = global.DressupDollRenderer.loadManifest(this._ports.manifestUrl || MANIFEST_URL,
+                this._ports.manifestUrl ? null : {gunModsUrl:'assets/dressup/gun-mods.json'});
             manifestPromise = pending;
             pending.catch(function() {
                 if (manifestPromise === pending) manifestPromise = null;

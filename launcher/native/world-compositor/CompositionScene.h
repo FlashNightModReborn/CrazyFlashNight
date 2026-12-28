@@ -17,6 +17,7 @@ __declspec(dllexport) HRESULT __cdecl CompositionSceneUploadHud(void* handle, co
 __declspec(dllexport) HRESULT __cdecl CompositionSceneSnapshot(void* handle, const void* pixels, int width, int height, int stride);
 __declspec(dllexport) HRESULT __cdecl CompositionScenePresentation(void* handle, int modal, int frozen, int width, int height);
 __declspec(dllexport) HRESULT __cdecl CompositionSceneCommit(void* handle);
+__declspec(dllexport) HRESULT __cdecl CompositionSceneBindDevHud(void* handle, HANDLE surface);
 __declspec(dllexport) HRESULT __cdecl CompositionSceneDestroy(void* handle);
 
 #ifdef __cplusplus

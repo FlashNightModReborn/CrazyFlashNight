@@ -50,7 +50,7 @@ const owners=new Set(['resident','shared','boot'].flatMap(k=>catalog[k].classes)
 for(const n of ['CfxBoot','CfxA24Patch','CfxSalvoPatch','CfxXl2Patch','CfxRocketTrailPatch','CfxBeamLightningPatch','CfxSbcPatch','CfxSbcDiag']) {
   check(!owners.has(n)&&!fs.existsSync(path.join(ROOT,'scripts/类定义/'+n+'.as')),n+' retired, not a source shell');
 }
-for(const n of ['Sam4Xpml21Controller','Sam4PierceDetonate','Sam4Xl2Controller','Sam4SbcCannonController'])
+for(const n of ['Sam4Xpml21Controller','Sam4PierceDetonate','WeaponFormIntent','Sam4Xl2Controller','Sam4SbcCannonController'])
   check(owners.has('org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.'+n),n+' has production ownership');
 function install(f,omitted) {
   const {r,c,rt,load}=f;
@@ -68,7 +68,7 @@ function install(f,omitted) {
   load('arki/render/Sam4DisplayLayer');
   load('arki/audio/Sam4SbcSoundVoice');
   load('arki/render/Sam4SbcFlameVisual');
-  for(const name of ['Sam4PierceDetonate','Sam4Xl2Controller','Sam4SbcCannonController','KeyEdgeTrigger','VisualSync','EquipmentTick'])
+  for(const name of ['Sam4PierceDetonate','WeaponFormIntent','Sam4Xl2Controller','Sam4SbcCannonController','KeyEdgeTrigger','VisualSync','EquipmentTick'])
     load('arki/unit/UnitComponent/Dressup/EquipmentUtil/'+name);
   load('arki/unit/UnitComponent/Dressup/DressupSubscriber');
   load('arki/render/Sam4DeathRayVisual');

@@ -16,6 +16,30 @@ namespace CF7Launcher.Tests.Guardian;
 
 public sealed partial class OpaqueHudGpuTests
 {
+    // DrawImageUnscaled(image,x,y) preserves physical dimensions. At 144 DPI
+    // a 96 DPI fixture silently arrives magnified. Specify both rectangles in
+    // pixels instead, keeping the subsequent whole-frame equality check strict.
+    private static void DrawFrozenBitmap(Graphics g,Bitmap bitmap) =>
+        g.DrawImage(bitmap,new Rectangle(Point.Empty,bitmap.Size),
+            0,0,bitmap.Width,bitmap.Height,GraphicsUnit.Pixel);
+
+    [Fact]
+    public void FrozenCasInputPreservesPixelsAcrossDisplayDpi()
+    {
+        using var bitmap=new Bitmap(37,21,PixelFormat.Format24bppRgb);
+        bitmap.SetResolution(96,96);
+        for(int y=0;y<bitmap.Height;y++)for(int x=0;x<bitmap.Width;x++)
+            bitmap.SetPixel(x,y,Color.FromArgb(x*7,y*11,(31*x+7*y)%256));
+        foreach(int dpi in new[]{96,120,144,192})
+        {
+            using var target=new Bitmap(bitmap.Width,bitmap.Height);
+            target.SetResolution(dpi,dpi);
+            using(var g=Graphics.FromImage(target))DrawFrozenBitmap(g,bitmap);
+            for(int y=0;y<bitmap.Height;y++)for(int x=0;x<bitmap.Width;x++)
+                Assert.Equal(bitmap.GetPixel(x,y).ToArgb(),target.GetPixel(x,y).ToArgb());
+        }
+    }
+
     [SharedWorldGpuFact(requireDisplayOn:true)]
     public void CasSourceCostAbbaAtLowResolution()
     {
@@ -25,7 +49,7 @@ public sealed partial class OpaqueHudGpuTests
         Run((world,scene,output,source)=> {
             foreach(var target in new[]{(Name:"360L",Size:new Size(800,450)),(Name:"540L",Size:new Size(1200,675))}) {
                 using var bitmap=new Bitmap(Path.Combine(dir,target.Name+"-source.png"));int marker=0;
-                ((Window)source).FixturePaint=g=> {g.DrawImageUnscaled(bitmap,0,0);
+                ((Window)source).FixturePaint=g=> {DrawFrozenBitmap(g,bitmap);
                     if(marker!=0)g.FillRectangle(marker%2==0?Brushes.Red:Brushes.Lime,0,0,3,3);};
                 world.HoldViewport();source.ClientSize=target.Size;
                 world.Crop(new Rectangle(Point.Empty,target.Size));world.Viewport(new Rectangle(Point.Empty,target.Size),0);
@@ -47,7 +71,7 @@ public sealed partial class OpaqueHudGpuTests
                 }
                 world.Postprocess(false,0,false);((Window)source).FixturePaint=null;
             }
-        },new Size(1600,900),TimeSpan.FromSeconds(100));
+        },new Size(1600,900),TimeSpan.FromSeconds(100),exactPhysicalSize:true);
         File.WriteAllText(Path.Combine(dir,"gpu","costs-abba.json"),JsonConvert.SerializeObject(new {rows,
             source="frozen screenshot replay with 30 Hz marker",physicalScanoutVerified=false},Formatting.Indented));
     }
@@ -65,7 +89,7 @@ public sealed partial class OpaqueHudGpuTests
                 Assert.Equal(target.Size,bitmap.Size);
                 int marker=0;
                 ((Window)source).FixturePaint=g=> {
-                    g.DrawImageUnscaled(bitmap,0,0);
+                    DrawFrozenBitmap(g,bitmap);
                     if(marker!=0)g.FillRectangle(marker%2==0?Brushes.Red:Brushes.Lime,0,0,3,3);
                 };
                 world.HoldViewport();source.ClientSize=target.Size;
@@ -137,9 +161,9 @@ public sealed partial class OpaqueHudGpuTests
                 Pump(()=>world.ReadCasStage().TextureBytes==0,scene,"source texture released");
                 ((Window)source).FixturePaint=null;
             }
-        },new Size(1600,900),TimeSpan.FromSeconds(140));
+        },new Size(1600,900),TimeSpan.FromSeconds(140),exactPhysicalSize:true);
         File.WriteAllText(Path.Combine(gpuDir,"results.json"),JsonConvert.SerializeObject(new {
-            source="frozen user screenshot resampled; not raw Flash capture",rows,
+            source="resampled frozen fixture; no raw Flash capture",rows,
             gameplayExecuted=false,physicalScanoutVerified=false,
             candidate=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE")},Formatting.Indented));
     }
@@ -153,7 +177,7 @@ public sealed partial class OpaqueHudGpuTests
             // H/M continue to use the existing output CAS at 1:1. Bind their
             // exact processed pixels to the independent arithmetic oracle.
             using var reference=new Bitmap(Path.Combine(dir,"360L-source.png"));
-            ((Window)source).FixturePaint=g=>g.DrawImageUnscaled(reference,0,0);
+            ((Window)source).FixturePaint=g=>DrawFrozenBitmap(g,reference);
             world.HoldViewport();output.ClientSize=reference.Size;source.ClientSize=reference.Size;source.BringToFront();
             world.Crop(new Rectangle(Point.Empty,source.ClientSize));world.Viewport(new Rectangle(Point.Empty,source.ClientSize),0);
             world.Postprocess(false,0,false);source.Refresh();
@@ -170,7 +194,7 @@ public sealed partial class OpaqueHudGpuTests
                 Assert.InRange(max,0,2);Assert.Equal(0ul,world.ReadCasStage().TextureBytes);
             }
             world.Postprocess(false,0,false);((Window)source).FixturePaint=null;
-        },new Size(800,450),TimeSpan.FromSeconds(30));
+        },new Size(800,450),TimeSpan.FromSeconds(30),exactPhysicalSize:true);
     }
 
     private static byte[] ResizeBilinearReference(Frame frame,int width,int height)

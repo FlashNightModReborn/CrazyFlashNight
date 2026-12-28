@@ -20,6 +20,7 @@ import org.flashNight.arki.merc.ArenaController;
 import org.flashNight.arki.merc.ArenaCalibrationService;
 import org.flashNight.arki.merc.ArenaPanelService;
 import org.flashNight.arki.scene.StageManager;
+import org.flashNight.arki.scene.StageTimePoolController;
 import org.flashNight.arki.scene.StageInfo;
 import org.flashNight.arki.scene.WaveSpawner;
 import org.flashNight.arki.stageSelect.StageSelectPanelService;
@@ -4994,6 +4995,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 testSceneReviveFailures();
                 testSceneReviveIdentityAndSettlement();
                 testProjectionV5EnterHotkeyBlocked();
+                testStageLocation();
             } finally {
                 restoreWorld();
             }
@@ -5088,6 +5090,62 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertEquals("return_in_progress",StageRunSession.requestReviveLocal("settings").error,"scene transition blocks direct payment");
         assertEquals(1,ItemUtil.getTotal(REVIVE),"scene transition rejection is zero-write");
         _root.场景转换中=false;
+    }
+
+    private static function testStageLocation():Void {
+        resetWorld(1);
+        var frames:Array = [];
+        _root.server = {isSocketConnected:true, xmlSocket:{},
+            sendSocketMessage:function(frame:String):Void { frames.push(frame); },
+            sendTaskToNode:function():Void {}};
+        assertTrue(StageRunSession.begin("制霸黑铁会","普通"), "location fixture starts a run");
+        var prefix:String = "W#|" + StageRunSession.getCurrentRunId() + "|4|9|";
+        var sync:Object = {task:"cmd", action:"stageOutcomeSync", v:5};
+        var upgrade:Object = {task:"cmd", action:"stageOutcomeSync", v:5, stageLocation:true};
+        _root.gameCommands.stageOutcomeSync(upgrade);
+        assertFalse(StageRunSession.supportsStageLocation(), "upgrade requires v5 on this socket");
+        _root.gameCommands.stageOutcomeSync(sync);
+        StageRunSession.enterStageLocation(4, 9, true);
+        assertEquals(0, frames.length, "v5 without opt-in receives no location frames");
+        _root.gameCommands.stageOutcomeSync(upgrade);
+        assertEquals(prefix+"enter", frames[0], "ready before wave commit");
+        var wave:String = "2|1|1|0|0|0|5|5|single|4|9";
+        StageRunSession.commitStageWave(wave);
+        assertEquals(prefix+wave, frames[1], "bound W2");
+        _root.server.isSocketConnected = false;
+        wave = "2|1|1|0|0|0|5|3|single|4|9";
+        StageRunSession.commitStageWave(wave);
+        assertEquals(2, frames.length, "offline wave cached without writes");
+        _root.server.xmlSocket = {};
+        _root.server.isSocketConnected = true;
+        _root.gameCommands.stageOutcomeSync(sync);
+        assertFalse(StageRunSession.supportsStageLocation(), "new socket renegotiates location");
+        StageRunSession.commitStageWave(wave);
+        assertEquals("W"+wave, frames[2], "legacy v5 retains plain W2");
+        _root.gameCommands.stageOutcomeSync(upgrade);
+        assertEquals(prefix+wave, frames[3], "reconnect restores committed wave");
+        StageRunSession.clearStageLocation();
+        assertEquals(prefix+"cleared", frames[4], "cleared room keeps its position");
+        StageRunSession.commitStageWave(wave);
+        assertEquals(5, frames.length, "late wave cannot reopen cleared room");
+        _root.gameCommands.stageOutcomeSync(upgrade);
+        assertEquals(prefix+"cleared", frames[5], "reconnect restores clear phase");
+        StageRunSession.leaveStageLocation();
+        assertEquals(prefix+"leave", frames[6], "retire room before next");
+        _root.gameCommands.stageOutcomeSync(upgrade);
+        assertEquals(7, frames.length, "left room not replayed");
+        StageRunSession.enterStageLocation(5, 9, false);
+        assertEquals("W#|"+StageRunSession.getCurrentRunId()+"|5|9|area", frames[7], "no invented wave");
+        StageRunSession.leaveStageLocation();
+        var timer:StageTimePoolController = new StageTimePoolController();
+        assertTrue(timer.initialize([{Id:"limit", DisplayName:"撤离", DurationSeconds:60,
+            TimeoutResult:"FailStage"}], [["limit"]]), "reconnect timer fixture");
+        timer.enterStage(0);
+        timer.drainUiCommands();
+        timer.tick(true);
+        timer.replayActiveTimers();
+        assertEquals(1799, timer.getRemainingFrames("limit"), "replay never restarts timer");
+        assertEquals(60, timer.drainUiCommands()[0].remainingSeconds, "timer replay uses current clock");
     }
 
     private static function testProjectionV5EnterHotkeyBlocked():Void {

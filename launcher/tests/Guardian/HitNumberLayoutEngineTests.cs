@@ -1174,24 +1174,20 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void BalancedB1_MissLaneSuppressedDuringActiveHitsAndShownOnEmptyTarget()
+        public void BalancedMissDoesNotEvictOrDisplaceDamageLanes()
         {
             var acc = new HitNumberBalancedAccumulator();
-            HitNumberSegment missEmpty = Segment(1, "m1", 1.00, 0);
-            missEmpty.Packed = HitNumberPacking.Create(0, true, 24, 0);
-            acc.AddRange(new[] { missEmpty }, 0, 1);
-            Assert.True(Assert.Single(acc.Snapshot(1.10)).IsMissLane);
-
-            // 命中后立刻清掉 MISS 轨；活跃命中后 0.35s 内的 MISS 被抑制。
-            HitNumberSegment hit = Segment(2, "h1", 1.15, 220);
-            hit.Packed = HitNumberPacking.Create(0, false, 28, 1);
-            HitNumberSegment suppressedMiss = Segment(3, "m2", 1.25, 0);
-            suppressedMiss.Packed = HitNumberPacking.Create(0, true, 24, 0);
-            acc.AddRange(new[] { hit, suppressedMiss }, 0, 2);
-
-            var active = acc.Snapshot(1.26);
-            Assert.DoesNotContain(active, l => l.IsMissLane);
-            Assert.Single(active);
+            var miss = Segment(1,"m",1.00,0);
+            miss.Packed = HitNumberPacking.Create(0,true,24,0);
+            acc.AddRange(new[]{miss},0,1);
+            Assert.Empty(acc.Snapshot(1.10));
+            var hit = Segment(2,"h",1.15,220);
+            acc.AddRange(new[]{hit},0,1);
+            var lane = Assert.Single(acc.Snapshot(1.20));
+            Assert.Equal(0,lane.SlotIndex);
+            var frame = HitNumberLayoutEngine.BuildFrame(new[]{miss,hit},1.20,HitNumberLayoutCandidate.BalancedSummary);
+            Assert.Equal(2,frame.Items.Count);
+            Assert.Single(frame.WorldRows,r=>r.SuppressTargetAnchor && r.HitCount==0);
         }
 
         [Theory]
@@ -1460,7 +1456,7 @@ namespace CF7Launcher.Tests.Guardian
                 1.35,
                 HitNumberCamera.Identity,
                 24,
-                missTotals.SnapshotMissFlashes(1.35));
+                HitNumberMissProjection.Select(new[] { missCrit }, 0, 1.35));
             Assert.Equal(string.Empty, Assert.Single(missTotal.WorldRows).AttributeSummary);
             Assert.Equal('0', Assert.Single(missTotal.Items).FlagScales[6]);
         }

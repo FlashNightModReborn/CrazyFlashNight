@@ -62,6 +62,8 @@ export interface WeaponBalanceRuntimeInputs {
   capacity: number;
   weight: number;
   impact: number;
+  /** 每次射击占用的弹匣弹药数；仅用于运行时 DPS 折算，不参与输入摘要。 */
+  ammoCostPerShot?: number;
 }
 
 export interface WeaponBalanceMechanicalInputs {

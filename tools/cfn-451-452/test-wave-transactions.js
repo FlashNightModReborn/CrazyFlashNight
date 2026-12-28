@@ -27,6 +27,38 @@ if (sourceRef) {
     process.exit(0);
 }
 
+if (!sourceRef) {
+    const f = fixture(), run = f.c.StageRunSession;
+    run._run = {runId:'run.596', outcome:'active'};
+    f.manager.stageInfoList = [f.info, f.info];
+    run.handleSync({task:'cmd',action:'stageOutcomeSync',v:5,stageLocation:true});
+    run.enterStageLocation(1, 2, true);
+    f.start([f.wave([f.entry({Delay:300})], {FinishRequirement:0})], () => f.dialogue('AfterStart'));
+    check(f.facts.hud.join() === 'W#|run.596|1|2|enter', 'only the room is known while Start is paused');
+    f.c.NativeDialogueService.finishSession();
+    f.step();
+    check(f.facts.hud[1] === 'W#|run.596|1|2|2|1|1|0|0|0|1|1|single|1|2',
+        'real spawner emits a bound single-wave snapshot only after commit');
+    // Use the actual clear/close paths. Only presentation hooks and unrelated encounter policies are ports.
+    f.manager.stageMode = 'action';
+    f.manager.bindStageExit = () => {};
+    f.info.basicInfo.Animation = {Load:1};
+    const scene = f.c.org.flashNight.arki.scene;
+    for (const kind of ['LeeAssaultService','BaseSiegeController','NewcomerRescueController','Cf6MapMechanism'])
+        scene[kind] = {interceptClear:() => false};
+    scene.WastelandRecruitService = {shouldFinishAtCap:() => false};
+    scene.Cf6ExitGuideService = {hasClearCue:() => true};
+    scene.DefenseElevatorController = {closeForStage() {}};
+    f.c.TargetCacheManager = {findHero:() => f.world.hero};
+    f.c.org.flashNight.arki.hud.FocusTargetHudService.endEncounter = () => {};
+    f.c.StageManager.prototype.clearStage.call(f.manager);
+    check(f.manager.isCleared && f.world.允许通行, 'projection preserves normal passage');
+    f.step(30);
+    check(f.facts.hud.length === 3 && f.facts.hud[2] === 'W#|run.596|1|2|cleared',
+        'clock tick cannot overwrite the cleared state');
+    f.manager.closeStage();
+    check(f.facts.hud[3] === 'W#|run.596|1|2|leave', 'world close retires only its own location');
+}
 {
     const f = fixture();
     const gate = f.start([f.wave([f.entry({Delay:300})])], () => f.dialogue('AfterStart'));

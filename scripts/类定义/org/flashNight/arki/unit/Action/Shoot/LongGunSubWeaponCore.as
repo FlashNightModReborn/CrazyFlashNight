@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.equipment.SubweaponDataUtil;
+import org.flashNight.arki.bullet.BulletComponent.Shell.ShellSystem;
 import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
@@ -203,6 +204,8 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
         // 清除可复用模板的旧引用，避免旋转导弹窄相位一直停在枪口。
         delete bulletProps.区域定位area;
 
+        // 只在本次同步发射中识别副武器。共享弹种和技能不能凭子弹名冒领弹壳。
+        state.__caseTemplate = bulletProps;
         var ok:Boolean = org.flashNight.arki.unit.Action.Shoot.WeaponFireCore.executeShot(
             unit,
             "长枪副武器",
@@ -210,6 +213,7 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             bulletProps,
             LongGunSubWeaponCore.commitFireCosts
         );
+        delete state.__caseTemplate;
         if (!ok) {
             updateAmmoDisplay(unit);
             return false;
@@ -470,6 +474,11 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
 
         var state:Object = unit.长枪副武器状态;
         var count:Number = clampFiredCount(fired, getStateCapacity(state));
+        // 直接补满（含免费补给）只清账。实装提交在归零前取走本组实射记录。
+        if (state.__caseTray != null && count < state.__caseTray.count) {
+            if (count == 0) delete state.__caseTray;
+            else state.__caseTray.count = count;
+        }
         if (unit.长枪副武器 && unit.长枪副武器.value) {
             unit.长枪副武器.value.shot = count;
         }
@@ -817,9 +826,18 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
             state.groupPaid = true;
         }
 
+        var tray:Object = state.__caseTray;
+        if (tray != null) {
+            tray.count = Math.min(tray.count, getFiredCount(unit));
+            delete state.__caseTray;
+        }
         setFiredCount(unit, 0);
         ensureRuntimeStatsFresh(unit);
         updateAmmoDisplay(unit);
+        if (tray != null && unit.长枪副武器状态 === state) {
+            var caseOwner = unit;
+            ShellSystem.releaseSubweapon(caseOwner, tray);
+        }
         return true;
     }
 

@@ -63,47 +63,6 @@
 .equipment-tuning-summary-copy { min-width:0; display:flex; flex-direction:column; gap:4px; }
 .equipment-tuning-summary-copy b { color:#d9dee2; font:700 12px/1.2 "Microsoft YaHei",sans-serif; }
 .equipment-tuning-summary-copy small { color:var(--wb-muted); font:11px/1.35 "Microsoft YaHei",sans-serif; }
-.equipment-tuning-confirmation {
-    grid-column:1/-1;
-    min-width:0;
-    padding-top:6px;
-    display:grid;
-    grid-template-columns:max-content minmax(0,1fr);
-    align-items:center;
-    gap:4px 8px;
-    border-top:1px solid var(--wb-line);
-}
-.equipment-tuning-confirmation-toggle { align-self:start; }
-.equipment-tuning-confirmation-option {
-    min-height:30px;
-    padding:0 9px;
-    border:1px solid var(--wb-line);
-    color:var(--wb-muted);
-    background:var(--wb-bg);
-    font:700 11px/1.2 "Microsoft YaHei",sans-serif;
-}
-.equipment-tuning-confirmation-option:hover:not(:disabled),
-.equipment-tuning-confirmation-option:focus-visible {
-    color:var(--wb-text);
-    border-color:var(--wb-focus);
-}
-.equipment-tuning-confirmation-option[aria-pressed="true"] {
-    color:var(--wb-bg);
-    border-color:var(--wb-accent);
-    background:var(--wb-accent);
-    box-shadow:var(--tuning-active-glow);
-}
-.equipment-tuning-confirmation-boundary,
-.equipment-tuning-confirmation-reason {
-    min-width:0;
-    margin:0;
-    color:var(--wb-muted);
-    font:600 11px/1.35 "Microsoft YaHei",sans-serif;
-}
-.equipment-tuning-confirmation-reason {
-    grid-column:1/-1;
-    color:var(--wb-warning);
-}
 .equipment-tuning-mod-search {
     width:100%;
     height:26px;
@@ -759,6 +718,7 @@
 .equipment-tuning-removed-item + .equipment-tuning-removed-item::before { content:'、'; margin-right:1px; }
 .equipment-tuning-removed-item em { font-style:normal; }
 .equipment-tuning-removed-item.is-unknown { color:var(--wb-muted); }
+.equipment-tuning-commit[hidden] { display:none; }
 .equipment-tuning-commit {
     width:100%; min-height:40px;
     border-color:var(--dls-crystal-deep); color:#d8f9ff;

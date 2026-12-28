@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
 物品ID已自动生成，无需手动维护-->
 <root>
@@ -164,6 +164,7 @@
   </item>
   <item weapontype="霰弹枪">
     <name>勃朗宁725双管霰弹枪</name>
+    <gunMotion ref="shotgun_break_double"/>
     <displayname>勃朗宁725双管霰弹枪</displayname>
     <icon>勃朗宁725双管霰弹枪</icon>
     <type>武器</type>
@@ -481,6 +482,20 @@
           <inputDigest>fnv1a32:4f768b52</inputDigest>
           <auditRef>weapon:XM1014:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>7</shotgun>
+          <magPrice>150</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:1d408c74</inputDigest>
+          <auditRef>weapon:XM1014:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -517,6 +532,16 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>45</level>
+      <dressup>枪-长枪-Codex-XM1014圣骸</dressup>
+      <icon>Codex-XM1014圣骸</icon>
+      <bullet>横向联弹-加强普通子弹</bullet>
+      <bulletrename>加强普通子弹</bulletrename>
+      <power>370</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="霰弹枪">
     <name>FNSLP半自动霰弹枪</name>
@@ -665,6 +690,20 @@
           <inputDigest>fnv1a32:ad243e1e</inputDigest>
           <auditRef>weapon:白火铳:data_ice</auditRef>
         </data_ice>
+        <data_relic>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>11</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:b4d492ec</inputDigest>
+          <auditRef>weapon:白火铳:data_relic</auditRef>
+        </data_relic>
       </profiles>
     </balance>
     <data_ice>
@@ -702,6 +741,14 @@
       <damagetype>破击</damagetype>
       <magictype>精英</magictype>
     </data_claw>
+    <data_relic>
+      <level>50</level>
+      <dressup>枪-长枪-Codex-白火铳圣骸</dressup>
+      <icon>Codex-白火铳圣骸</icon>
+      <power>1236</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_relic>
   </item>
   <item weapontype="霰弹枪">
     <name>ZUX197</name>
@@ -2135,4 +2182,142 @@
       </attr_equipmentLight>
     </lifecycle>
     </item>
+  <item weapontype="霰弹枪">
+    <name>重锤爆弹枪</name>
+    <displayname>重锤爆弹枪</displayname>
+    <icon>重锤爆弹枪</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>374400</price>
+    <description>这把霰弹枪在设计之初参考了MG42的机匣和STG44的发射装置和握把，以庞大的体积作为代价换来了十分恐怖的火力和压制力，但相对的只有身体素质强大的战士才能发挥这把武器的上限。</description>
+    <data>
+      <level>40</level>
+      <weight>20</weight>
+      <dressup>枪-长枪-重锤爆弹枪</dressup>
+      <capacity>20</capacity>
+      <split>5</split>
+      <diffusion>10</diffusion>
+      <interval>200</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>25</velocity>
+      <bullet>加强普通子弹</bullet>
+      <sound>wolf2_shx_fire.wav</sound>
+      <muzzle>霰弹枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>00号鹿弹</clipname>
+      <bulletsize>50</bulletsize>
+      <power>360</power>
+      <impact>14</impact>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>5</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:21dc059d</inputDigest>
+          <auditRef>weapon:重锤爆弹枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <!-- 纯视觉：成功主长枪射击驱动「动画」sprite 内三管枪管旋转位图帧；帧 1/末帧为静态矢量 comp。 -->
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>长枪射击动画初始化</initRoutines>
+          <initParam>
+            <fireStart>2</fireStart>
+            <fireEnd>7</fireEnd>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>长枪射击动画周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="霰弹枪">
+    <name>重锤爆弹枪-满配</name>
+    <displayname>重锤爆弹枪-满配</displayname>
+    <icon>重锤爆弹枪满配</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>748800</price>
+    <description>满配件的爆弹枪拥有更强的爆发力和续航，使用的霰弹不但更具穿透力，还能对周围敌人造成二次伤害。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【旋转弹仓】&lt;/font&gt;可以爆弹枪的三根枪管迅速填装，三根枪管同时开火，每根枪管喷射五枚弹丸，一次扣动扳机共射出十五枚弹丸，达到最高伤害输出和爆发力。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【跳弹】&lt;/font&gt;霰弹击中敌人或碰上坚硬表面时会变成跳弹，对附近范围内的敌人造成额外伤害。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【扩充弹匣】&lt;/font&gt;增加爆弹枪的弹容量，提高续航能力。</description>
+    <blockedTags>弹匣,枪管</blockedTags>
+    <data>
+      <level>50</level>
+      <weight>20</weight>
+      <dressup>枪-长枪-重锤爆弹枪满配</dressup>
+      <capacity>40</capacity>
+      <split>5</split>
+      <burst>3</burst>
+      <diffusion>8</diffusion>
+      <interval>128</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>30</velocity>
+      <bullet>横向联弹-跳弹加强普通子弹</bullet>
+      <bulletrename>跳弹</bulletrename>
+      <sound>wolf2_shx_fire_full.wav</sound>
+      <muzzle>霰弹枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>00号鹿弹</clipname>
+      <bulletsize>50</bulletsize>
+      <power>100</power>
+      <impact>8</impact>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>5</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:e0053b91</inputDigest>
+          <auditRef>weapon:重锤爆弹枪-满配:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <!-- 纯视觉：成功主长枪射击驱动「动画」sprite 内三管枪管旋转位图帧；帧 1/末帧为静态矢量 comp。 -->
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>长枪射击动画初始化</initRoutines>
+          <initParam>
+            <fireStart>2</fireStart>
+            <fireEnd>11</fireEnd>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>长枪射击动画周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
 </root>

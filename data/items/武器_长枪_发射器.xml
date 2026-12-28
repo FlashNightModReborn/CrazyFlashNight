@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
 物品ID已自动生成，无需手动维护-->
 <root>
@@ -236,6 +236,7 @@
   </item>
   <item weapontype="发射器">
     <name>M202火箭发射器</name>
+    <gunMotion ref="rear_pod"/>
     <displayname>M202</displayname>
     <icon>M202火箭发射器</icon>
     <type>武器</type>
@@ -1509,6 +1510,167 @@
         </init>
         <cycle>
           <cycleRoutines>王国毁灭者周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="发射器">
+    <name>柴油动力枪</name>
+    <displayname>柴油动力枪</displayname>
+    <icon>柴油动力枪</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>300000</price>
+    <description>使用柴油作为弹药的特殊自制武器，能够发射充满柴油的小型黏着式油罐。这些油罐会附着于墙壁、地面和敌人身上，可以遥控引爆，适合用于布置战场陷阱。</description>
+    <skill>
+      <skillname>遥控引爆</skillname>
+      <description>快速引爆布置的黏着式油罐。</description>
+      <cd>500</cd>
+      <mp>0</mp>
+      <skillLocked>true</skillLocked>
+    </skill>
+    <data>
+      <level>35</level>
+      <weight>10</weight>
+      <dressup>枪-长枪-柴油动力枪</dressup>
+      <capacity>10</capacity>
+      <split>1</split>
+      <diffusion>5</diffusion>
+      <interval>222.2</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>20</velocity>
+      <bullet>黏着式油罐</bullet>
+      <sound>wolf2_dkw_fire.wav</sound>
+      <muzzle>发射器枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>榴弹弹药</clipname>
+      <bulletsize>40</bulletsize>
+      <power>1250</power>
+      <impact>0</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>冲</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>2500</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:28228614</inputDigest>
+          <auditRef>weapon:柴油动力枪:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>柴油动力枪初始化</initRoutines>
+          <initParam>
+            <maxChargeRounds>1</maxChargeRounds>
+            <chargeIntervalFrames>12</chargeIntervalFrames>
+            <attachTimeoutMs>5000</attachTimeoutMs>
+            <orangeGlow>true</orangeGlow>
+            <directAllowed>false</directAllowed>
+            <blastRange>80</blastRange>
+            <fireRange>120</fireRange>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>柴油动力枪周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="发射器">
+    <name>柴油动力枪-满配</name>
+    <displayname>柴油动力枪-满配</displayname>
+    <icon>柴油动力枪满配</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>600000</price>
+    <description>装备配件后，柴油动力枪会变为一把榴弹发射器。可切换第二种发射模式，柴油罐命中敌人后会直接爆炸，并在地面残留火焰，同时柴油动力枪还可以积蓄发射多发柴油罐。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【点燃式油罐】&lt;/font&gt;可从黏着式油罐切换为点燃式油罐，油罐不再会附着，击中敌人会直接爆炸，并在地面留下火焰。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【超级增载】&lt;/font&gt;按住射击键可以积蓄能量，一次最多可发射5发柴油罐。
+    &lt;BR&gt;&lt;font color="#FFCC00"&gt;【扩充油缸】&lt;/font&gt;使柴油动力枪的柴油缸增加双倍容量。</description>
+    <skill>
+      <skillname>遥控引爆</skillname>
+      <description>快速引爆布置的黏着式油罐。</description>
+      <cd>500</cd>
+      <mp>0</mp>
+      <skillLocked>true</skillLocked>
+    </skill>
+    <data>
+      <level>50</level>
+      <weight>18</weight>
+      <dressup>枪-长枪-柴油动力枪满配</dressup>
+      <capacity>20</capacity>
+      <split>1</split>
+      <diffusion>5</diffusion>
+      <interval>222.2</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>20</velocity>
+      <bullet>柴油油罐</bullet>
+      <sound>wolf2_dkw_fire.wav</sound>
+      <muzzle>发射器枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>榴弹弹药</clipname>
+      <bulletsize>40</bulletsize>
+      <power>1600</power>
+      <impact>0</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>冲</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>2500</magPrice>
+          <weightLayers>2</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:44171734</inputDigest>
+          <auditRef>weapon:柴油动力枪-满配:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>柴油动力枪初始化</initRoutines>
+          <initParam>
+            <maxChargeRounds>5</maxChargeRounds>
+            <chargeIntervalFrames>15</chargeIntervalFrames>
+            <attachTimeoutMs>5000</attachTimeoutMs>
+            <orangeGlow>true</orangeGlow>
+            <directAllowed>true</directAllowed>
+            <blastRange>80</blastRange>
+            <fireRange>120</fireRange>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>柴油动力枪周期</cycleRoutines>
         </cycle>
       </attr_0>
     </lifecycle>

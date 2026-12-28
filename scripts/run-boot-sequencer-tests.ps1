@@ -68,10 +68,10 @@ $focusedRun = @{
         'org.flashNight.neur.Server.test.BootstrapHandshakeTest'
     )
     ExpectedTracePatterns = @(
-        '(?m)^=== BootSequencerTest: 120 passed, 0 failed ===\r?$'
+        '(?m)^=== BootSequencerTest: 122 passed, 0 failed ===\r?$'
         '(?m)^========== BootstrapHandshakeTest END: 12/12 passed, 0 failed ==========\r?$'
     )
-    SuccessSummary = 'BootSequencerTest 120/120 + BootstrapHandshakeTest 12/12'
+    SuccessSummary = 'BootSequencerTest 122/122 + BootstrapHandshakeTest 12/12'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

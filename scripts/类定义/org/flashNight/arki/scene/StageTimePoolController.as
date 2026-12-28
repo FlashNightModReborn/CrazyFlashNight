@@ -150,6 +150,14 @@ class org.flashNight.arki.scene.StageTimePoolController {
         }
     }
 
+    /** 重新握手只发送当前剩余时间，不改变计时进度。 */
+    public function replayActiveTimers():Void {
+        for (var i:Number = 0; i < activeIds.length; i++) {
+            var pool:Object = poolsById[activeIds[i]];
+            if (pool != null && !pool.expired) queueSet(pool);
+        }
+    }
+
     /** 离开当前 SubStage：暂停扣时并清除当前 HUD 行。 */
     public function leaveStage():Void {
         for (var i:Number = 0; i < activeIds.length; i++) {

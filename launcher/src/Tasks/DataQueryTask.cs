@@ -93,7 +93,8 @@ namespace CF7Launcher.Tasks
             // 按存档的 Agent 对话覆盖层（阶段四 G4-4）：在 base 之后、TaskRequirement 过滤之前套用。
             // 只读当前绑定槽位的增量文件，返回的是新字典（base 缓存永不被就地修改）；
             // 未绑定槽位或该存档没有覆盖层文件时原样返回 base，行为与现状逐字一致。
-            index = _overrides.Apply(CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey, index);
+            if (!CF7Launcher.Config.DevSwfBackend.Enabled)
+                index = _overrides.Apply(CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey, index);
 
             // NPC 不存在 → success:true, result:[]
             List<DialogueGroup> groups;

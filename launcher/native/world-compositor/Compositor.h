@@ -30,6 +30,15 @@ struct ProbeStats {
     wchar_t adapter[128];
     wchar_t message[256];
 };
+// Optional ABI 13 extension. Counts source textures separately from successful
+// swap-chain submissions. None of these counters is physical scan-out.
+struct ProbeSourceCounters {
+    uint32_t size, mode, generation, sequence; // 0 WGC, 1 shared, 2 WGC fallback, 3 texture only, 4 WGC + discard
+    uint32_t width, height, reason, wgcSessionAttempts; // formerly reserved
+    uint64_t wgcFrames, wgcConsumed, gpuFrames, gpuDiscarded, gpuConsumed;
+    uint64_t freshPresents, repeatPresents, fallbacks, failures;
+};
+static_assert(sizeof(ProbeSourceCounters)==104,"Source counter ABI");
 // Optional diagnostic extension; the stats/layout are unchanged in ABI 5.
 struct ProbeContentStats {
     uint32_t size, count, proofCount, width, height, maxRgbError;
@@ -228,6 +237,10 @@ __declspec(dllexport) void* __cdecl ProbeStartWorld(HWND source, DWORD sourcePid
 // unchanged from ABI 3; new visual style exports require paired ABI 5 binaries.
 __declspec(dllexport) void* __cdecl ProbeStartVisual(HWND source, DWORD sourcePid, HWND output, IUnknown* visual);
 __declspec(dllexport) void* __cdecl ProbeStartWorldVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, int borderless, IUnknown* visual);
+// Opt-in paired developer entry. In texture-only mode source is the player
+// client HWND (input geometry/liveness only), not the captured owner window.
+__declspec(dllexport) void* __cdecl ProbeStartDevHudVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, HANDLE surface);
+__declspec(dllexport) void* __cdecl ProbeStartInterpolatedWorldVisual(HWND source, DWORD sourcePid, HWND output, uint32_t vendor, int borderless, IUnknown* visual);
 __declspec(dllexport) int __cdecl ProbeRequestBorderless();
 __declspec(dllexport) int __cdecl ProbeSetMatrix(void* handle, const float* settings);
 // Additive ABI-12 camera extension; paired Host/DLL required. Scene fenced, 16 finite floats.
@@ -308,6 +321,10 @@ __declspec(dllexport) int __cdecl ProbeGetContentStats(void* handle, ProbeConten
 __declspec(dllexport) int __cdecl ProbeGetStats(void* handle, ProbeStats* stats);
 __declspec(dllexport) int __cdecl ProbeGetWorkStats(void* handle, ProbeWorkStats* stats);
 __declspec(dllexport) int __cdecl ProbeGetTimingStats(void* handle, ProbeTimingStats* stats);
+__declspec(dllexport) int __cdecl ProbeSetDevTextureId(void* handle, const wchar_t* id);
+__declspec(dllexport) int __cdecl ProbeSetDevRenderHeight(void* handle, int height);
+__declspec(dllexport) int __cdecl ProbeGetDevPresentedSize(void* handle, int* width, int* height, double* frameQpcMs);
+__declspec(dllexport) int __cdecl ProbeGetSourceCounters(void* handle, ProbeSourceCounters* stats);
 __declspec(dllexport) int __cdecl ProbeGetCaptureStatus(void* handle, ProbeCaptureStatus* status);
 __declspec(dllexport) int __cdecl ProbeCommitCaptureViewport(void* handle, uint64_t generation, uint64_t extentRevision,
     uint64_t mapping, int x, int y, int width, int height, int offsetX, int offsetY, int fullWidth, int fullHeight,

@@ -53,7 +53,7 @@ namespace CF7Launcher.Tasks
         internal const int MaxProfileChars = 16;
         internal const int MaxFontFaceChars = 64;
         // 结构部件上界：插条最多 2 段书签文本、弹夹名/子弹类型单行有界
-        internal const int MaxRailTexts = 2;
+        internal const int MaxRailTexts = 3;
         internal const int MaxRailTextChars = 24;
         internal const int MaxMagazineNameChars = 64;
         internal const int MaxMagazineAmmoChars = 64;

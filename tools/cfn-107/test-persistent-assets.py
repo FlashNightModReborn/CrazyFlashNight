@@ -30,6 +30,12 @@ for row in meta:
     candidate=b.ET.fromstring(outputs[Path(row['candidate'])],b.PARSER)
     plan=b.rt.events(original,{})
     check(row["reload"]["sections"]==plan["sections"] and row["reload"]["finish"]==plan["finish"], "same authored event sections")
+    if row['mode']=="长枪":
+        check([64,4] in row["reload"]["sounds"],'rifle rack retains the fourth audio-only frame')
+        palette=b.ET.fromstring(outputs[b.LIB/(b.SOUND_SYMBOL+".xml")],b.PARSER)
+        scripts=[(int(f.get("index",0)),s.text) for f in palette.iter(b.N+"DOMFrame")
+                 for s in f.iter(b.N+"script")]
+        check(scripts==[(0,"stop();"),(3,b.rt.RACK_CUE)],'known rifle clip only, no extra actions')
     check(max(int(f.get("index"))+int(f.get("duration",1)) for f in candidate.iter(b.N+"DOMFrame"))==2, "static placement")
     check(not any("换弹" in (s.text or "") for s in candidate.iter(b.N+"script")), "no native reload script")
     check(b.rt.SOUNDS in [p.get("libraryItemName") for p in candidate.iter(b.N+"DOMSymbolInstance")], "sound bank")
@@ -75,9 +81,12 @@ for row in meta:
     in_front(('pelvis',),('body',))
     in_front(('body',),('farUpper',))
     if row['mode']=='双枪':
-        offhand=('farHand','farFore','枪2')
+        offhand=('farHand','枪2')
         in_front(near+('head',),offhand)
         in_front(offhand,leg)
+        in_front(('farHand',),('枪2',))
+        in_front(('body',),('farFore',))
+        in_front(('farFore',),('farUpper',))
     else:
         in_front(('body',),('farHand','farFore'))
     for role in ('nearHand','farHand','枪','holsterPrimary','holsterSecondary','nearShin','farFoot'):
@@ -112,6 +121,12 @@ def wrong_role(root):
     for p in root.iter(b.N+'DOMSymbolInstance'):
         if p.get('name')=='枪2':p.set('name','lostSecondary')
 catch('missing secondary gun role',lambda:mutate_build('移动射击动画层/双枪上身',wrong_role))
+def unknown_audio():
+    source=b.read_symbol(b.ROOT,"移动射击动画层/长枪上身")
+    cue=next(s for s in source.iter(b.N+"script") if s.text==b.rt.RACK_CUE)
+    cue.text += "stop();"
+    b.rt.events(source,{})
+catch('unexpected additional audio code',unknown_audio)
 def big_matrix(root):next(root.iter(b.N+'Matrix')).set('tx','100000000')
 catch('out-of-bounds source matrix',lambda:mutate_build('移动射击动画层/双枪上身',big_matrix))
 def wrong_reference(root):

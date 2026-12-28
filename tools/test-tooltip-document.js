@@ -542,14 +542,14 @@ test('截断上限：超长 run.text 截断不抛', () => {
 
 // ── 结构部件：左侧插条 rail ──
 
-test('normalize rail：最多 2 项、相邻去重、非纯文本丢弃', () => {
+test('normalize rail：最多 3 项、相邻去重、非纯文本丢弃', () => {
     const doc = Doc.normalize({ version: 1, rail: ['长枪', '突击步枪'],
         sections: [{ role: 'intro', runs: [{ text: 'x' }] }] });
     assert.deepStrictEqual(doc.rail, ['长枪', '突击步枪']);
 
-    const capped = Doc.normalize({ version: 1, rail: ['a', 'b', 'c'],
+    const capped = Doc.normalize({ version: 1, rail: ['a', 'b', 'c', 'd'],
         sections: [{ role: 'intro', runs: [{ text: 'x' }] }] });
-    assert.deepStrictEqual(capped.rail, ['a', 'b'], '超出 2 项截断');
+    assert.deepStrictEqual(capped.rail, ['a', 'b', 'c'], '超出 3 项截断');
 
     const dup = Doc.normalize({ version: 1, rail: ['长枪', '长枪'],
         sections: [{ role: 'intro', runs: [{ text: 'x' }] }] });

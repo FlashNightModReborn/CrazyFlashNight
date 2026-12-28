@@ -53,22 +53,22 @@
         unit.行走();
         check(unit._x == 106 && !unit.右行 && !unit.左行 && !unit.上行 && !unit.下行,
             "pause blocks displacement and clears direction flags");
-        check(rootStops == 1 && manStops == 1 && unit.状态 == "空手行走",
-            "pause freezes the current walking timelines once");
+        check(rootStops == 0 && manStops == 1 && unit.状态 == "空手行走",
+            "pause freezes the walking animation without touching the state selector");
         unit.行走();
-        check(rootStops == 1 && manStops == 1 && unit._x == 106,
+        check(rootStops == 0 && manStops == 1 && unit._x == 106,
             "repeated paused frames do not retrigger stop or movement");
 
         _root.暂停 = false;
         unit.行走();
-        check(rootPlays == 1 && manPlays == 1 && unit._x == 106,
-            "resume plays only the frozen timelines");
+        check(rootPlays == 0 && manPlays == 1 && unit._x == 106,
+            "resume plays only the frozen walking animation");
         check(unit.状态 == "空手站立" && unit.__enemyPauseWalkState == undefined,
             "resume settles to standing after clearing movement input");
 
         _root.暂停 = true;
         unit.行走();
-        check(rootStops == 1 && manStops == 1,
+        check(rootStops == 0 && manStops == 1,
             "standing pause does not stop unrelated timelines");
 
         _root.暂停 = false;
@@ -78,12 +78,12 @@
         check(unit._x == 118 && unit.状态 == "空手跑", "ordinary running keeps its existing movement speed");
         _root.暂停 = true;
         unit.行走();
-        check(rootStops == 2 && manStops == 2 && unit.状态 == "空手跑" && unit._x == 118,
+        check(rootStops == 0 && manStops == 2 && unit.状态 == "空手跑" && unit._x == 118,
             "running uses the same pause freeze contract");
         _root.暂停 = false;
         unit.行走();
-        check(rootPlays == 2 && manPlays == 2 && unit.状态 == "空手站立",
-            "running resumes its own frozen timelines");
+        check(rootPlays == 0 && manPlays == 2 && unit.状态 == "空手站立",
+            "running resumes its own body animation");
 
         unit.右行 = true;
         unit.行走();
@@ -92,8 +92,34 @@
         unit.状态 = "击倒";
         _root.暂停 = false;
         unit.行走();
-        check(rootPlays == 2 && manPlays == 2,
+        check(rootPlays == 0 && manPlays == 2,
             "state changed during pause is not revived by stale playback");
+
+        // #605 AI 已给出跟随方向，行走元件尚未消费。恢复后同状态不会重新 gotoAndStop。
+        unit.状态 = "空手站立";
+        unit.下行 = true;
+        var xBefore:Number = unit._x;
+        var zBefore:Number = unit.Z轴坐标;
+        _root.暂停 = true;
+        unit.行走();
+        check(!unit.下行 && unit.状态 == "空手站立" && unit.Z轴坐标 == zBefore,
+            "pause clears pending follow intent before the first step");
+        _root.暂停 = false;
+        unit.行走();
+        check(rootPlays == 0 && rootStops == 0 && unit.状态 == "空手站立"
+            && unit.__enemyPauseWalkState == undefined,
+            "same-state resume cannot start the outer timeline toward the vanish frame");
+        var beforeFollow:Number = manPlays;
+        unit.右行 = true;
+        unit.行走();
+        _root.暂停 = true;
+        unit.行走();
+        _root.暂停 = false;
+        unit.右行 = true;
+        unit.行走();
+        check(unit._x == xBefore + 12 && unit.状态 == "空手行走" && rootPlays == 0
+            && manPlays == beforeFollow + 1 && unit.__enemyPauseWalkState == undefined,
+            "fresh follow input on resume keeps walking with no outer playback");
 
         trace("=== EnemyPauseMovementTest result: passed=" + passed + " failed=" + failed + " ===");
         _root.暂停 = oldPause;

@@ -459,6 +459,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         return function():Boolean {
             // === 宏展开：实例状态标志位（闭包内也可使用，编译期文本替换） ===
             #include "../macros/STATE_HIT_MAP.as"
+            #include "../macros/STATE_AIM_LANDED.as"
 
             var x:Number = this._x;
             var y:Number = this.Z轴坐标;
@@ -478,6 +479,9 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
             if (!detectionArea) {
                 // 仅执行位移更新，不参与碰撞检测
                 this.updateMovement(this);
+                if ((this.stateFlags & STATE_AIM_LANDED) != 0) {
+                    BulletQueueProcessor.finishBullet(this, 0, this.__sam4PierceFlight === true);
+                }
                 // _root.服务器.发布服务器消息("BulletQueueProcessor: skip non-combat bullet " + this._name);
                 return false;
             }
@@ -682,6 +686,41 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
             trace("[BulletQueueProcessor] map hit hook failed: " + mapHookError);
         }
         return false;
+    }
+
+    /** 正常队列和无 area / 空扫描窗的点地末步共用同一退场出口。 */
+    private static function finishBullet(bullet:Object, killFlags:Number, sam4PierceFlight:Boolean):Void {
+        #include "../macros/STATE_HIT_MAP.as"
+        #include "../macros/STATE_AIM_LANDED.as"
+        var state:Number = bullet.stateFlags | 0;
+        var landed:Boolean = (state & STATE_AIM_LANDED) != 0;
+        // 直接穿刺弹在点地途中撞墙，消失帧同样异步执行。停止本发后续扫描，不能再飞向旧准星。
+        var aimStop:Boolean = landed || ((state & STATE_HIT_MAP) != 0
+            && bullet.__pierceProfile != null && bullet.__tacticalDepth.ground === true);
+        if (aimStop) {
+            // 真实素材可能在消失动画中重新出现 area，旧落点不再参与下一帧扫描。
+            if (bullet.__aimStopHandled === true) return;
+            bullet.__aimStopHandled = true;
+            delete bullet.onEnterFrame;
+            state |= STATE_HIT_MAP;
+            bullet.stateFlags = state;
+        }
+        var hitMap:Boolean = (state & STATE_HIT_MAP) != 0;
+        var remove:Boolean = (killFlags & KF_MODE_REMOVE) != 0;
+        if (hitMap) {
+            EffectSystem.Effect(bullet.击中地图效果, bullet._x, bullet._y, 100, undefined, true);
+            var sam4Vanish:Boolean = sam4PierceFlight && !remove;
+            var hadCollider:Boolean = aimStop && bullet.aabbCollider != null;
+            if ((!sam4PierceFlight || sam4Vanish) && fireMapHitHook(bullet, sam4Vanish)) return;
+            // 次级穿刺的默认地图回调可能已经安全移除并归还碰撞器。
+            if (hadCollider && bullet.aabbCollider == null) return;
+        }
+        // 消弹 REMOVE 最高优先级。碰撞器仍只在 bindSafeRemove 的实际移除点归还。
+        if (!remove && ((killFlags & KF_MODE_VANISH) != 0 || hitMap || bullet.__timedDetonation.timeoutRequested)) {
+            bullet.gotoAndPlay("消失");
+        } else {
+            bullet.removeMovieClip();
+        }
     }
 
     /** 新模式专用入口：预算/几何/身份守门先于 RNG、伤害与任何命中副作用。 */
@@ -2964,6 +3003,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 实例状态标志位（用于硬直免疫检测和击中地图检测）
         #include "../macros/STATE_NO_STUN.as"
         #include "../macros/STATE_HIT_MAP.as"
+        #include "../macros/STATE_AIM_LANDED.as"
         
         // 批处理前的通用初始化
         var gameWorld:MovieClip = _root.gameworld;
@@ -3402,6 +3442,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                     bounceShooter = cancelBounceShooter ? cancelBounceShooter[bulletIndex] : null;
                     BulletCancelQueueProcessor.handleBounce(bullet, bounceShooter);
                     bullet.updateMovement(bullet);
+                    if ((bullet.stateFlags & STATE_AIM_LANDED) != 0) finishBullet(bullet, 0, sam4PierceFlight);
                     continue;
                 }
                 if (tokenMode == 1 || tokenMode == 2) {
@@ -3499,6 +3540,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                                 if (needsDeferScatter) {
                                     __commitDeferScatter(bullet);
                                 }
+                                if ((bullet.stateFlags & STATE_AIM_LANDED) != 0) finishBullet(bullet, 0, sam4PierceFlight);
                                 continue;
                             }
                         }
@@ -3916,51 +3958,13 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                     }
                 } // end if (!skipUnits)
 
-                // 与原实现一致：执行段末尾做一次位移更新
-                if (!movementDone) bullet.updateMovement(bullet);
+                // 已在本步被墙、消弹或非穿刺命中截停的点地弹，不能再抢跑到准星处触发第二次命中。
+                if (!movementDone && (killFlags == 0 || bullet.__tacticalDepth.ground !== true
+                        || (flags & FLAG_GRENADE) != 0)) bullet.updateMovement(bullet);
                 
                 // ---------------- 单出口收尾 ----------------
                 if (killFlags != 0 || wantDestroy || bullet.shouldDestroy(bullet)) {
-                    // 碰撞器回收已迁移至 BulletLifecycle.bindSafeRemove()
-                    // 通过重写子弹的 removeMovieClip 方法，在子弹真正销毁时才回收碰撞器
-                    // 这解决了消失动画期间碰撞器被提前回收导致的AABB污染问题
-
-                    // 读取实例状态标志位，检测击中地图标志（用于收尾判断）
-                    var sfFinal:Number = bullet.stateFlags | 0;
-                    var hitMapFinal:Boolean = (sfFinal & STATE_HIT_MAP) != 0;
-
-                    // 地图命中表现（收尾统一触发）
-                    // 注意：消弹token决策（tokenMode=1/2）优先级高于单位命中流程
-                    // 已在前面设置击中地图标志的情况下，此处统一处理表现
-                    if (hitMapFinal) {
-                        FX.Effect(bullet.击中地图效果, bullet._x, bullet._y, 100, undefined, true);
-                        var sam4MapVanish:Boolean = sam4PierceFlight && (killFlags & MODE_REMOVE) == 0;
-                        if ((!sam4PierceFlight || sam4MapVanish) && fireMapHitHook(bullet, sam4MapVanish)) continue;
-                    }
-
-                    // 子弹终止优先级处理表：
-                    // ┌──────────────────┬────────────────┬──────────────┐
-                    // │ 条件              │ 处理方式       │ 优先级        │
-                    // ├──────────────────┼────────────────┼──────────────┤
-                    // │ MODE_REMOVE      │ removeMovieClip│ 最高（1）    │
-                    // │ MODE_VANISH      │ gotoAndPlay    │ 次高（2）    │
-                    // │ STATE_HIT_MAP    │ gotoAndPlay    │ 中等（3）    │
-                    // │ shouldDestroy    │ removeMovieClip│ 最低（4）    │
-                    // └──────────────────┴────────────────┴──────────────┘
-                    if ((killFlags & MODE_REMOVE) != 0) {
-                        // 优先级1：直接移除（强力消弹+穿透弹）
-                        // _root.发布消息("rank 1: removeMovieClip");
-                        bullet.removeMovieClip();
-                    } else if ((killFlags & MODE_VANISH) != 0 || hitMapFinal
-                            || bullet.__timedDetonation.timeoutRequested) {
-                        // 优先级2-3：播放消失动画（普通消弹或击中地图）
-                        // _root.发布消息("rank 2/3: gotoAndPlay 消失");
-                        bullet.gotoAndPlay("消失");
-                    } else {
-                        // 优先级4：其他情况默认移除
-                        // _root.发布消息("rank 4: removeMovieClip by shouldDestroy");
-                        bullet.removeMovieClip();
-                    }
+                    finishBullet(bullet, killFlags, sam4PierceFlight);
                 }
             }
             // === 内联 executeLogic 遍历结束 ===

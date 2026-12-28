@@ -653,7 +653,7 @@ namespace CF7Launcher.Bus
 
                 // 对齐 ArchiveTask.SanitizeSlotName：非法字符替换为 _ 而非删除
                 string safeName = System.Text.RegularExpressions.Regex.Replace(slot, @"[^a-zA-Z0-9_\-]", "_");
-                string filePath = Path.Combine(_projectRoot, "saves", safeName + ".json");
+                string filePath = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(_projectRoot), "saves", safeName + ".json");
                 if (!File.Exists(filePath))
                 {
                     ctx.Response.StatusCode = 404;

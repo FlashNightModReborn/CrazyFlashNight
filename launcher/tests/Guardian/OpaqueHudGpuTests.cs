@@ -39,6 +39,10 @@ namespace CF7Launcher.Tests.Guardian
                 e.Graphics.FillRectangle(background,0,0,size.Width,size.Height);
                 e.Graphics.FillRectangle(Brushes.Red,size.Width*3/4,0,size.Width-size.Width*3/4,size.Height/2);
                 e.Graphics.FillRectangle(Brushes.Lime,size.Width*3/4,size.Height/2,size.Width-size.Width*3/4,size.Height-size.Height/2);
+                // A stale image from another crop also has red and green at the right.
+                // Include a distinct per-extent sentinel away from the HUD and probes.
+                using var marker=new SolidBrush(Color.FromArgb(size.Width,40,size.Height));
+                e.Graphics.FillRectangle(marker,size.Width/8,size.Height/8,size.Width/8,size.Height/8);
             }
         }
         private sealed record Raster(byte[] Pixels,int Width,int Height,int X,int Y);
@@ -61,6 +65,40 @@ namespace CF7Launcher.Tests.Guardian
             }
             public void ClearHud(IntPtr transparent) { _next.ClearHud(transparent);Current=null; }
         }
+        // The historical BuffPresentation slot now carries focus/ally plates.
+        // Buff cards are part of the bottom HUD. Exercise both independently.
+        private static JObject FrozenHudWithTarget(PlayerHudController commands)
+        {
+            var state=PlayerHudStateTests.Full();
+            state["groups"]["vitals"]["hp"]=new JArray(0,1000);
+            state["groups"]["vitals"]["paused"]=true;
+            state["groups"]["focusTarget"]=new JArray(new JObject {
+                ["id"]=1,["role"]="boss",["name"]="guard",["hp"]=new JArray(100,100) });
+            commands.TakeUiData("pi:"+PlayerHudStateTests.Encode(state));
+            var snapshot=commands.State.Snapshot;
+            Assert.NotNull(snapshot);
+            Assert.Equal(1L,snapshot.Sequence);
+            Assert.Equal("1:buff",Assert.Single(snapshot.BuffCards).Id);
+            Assert.Equal(1L,Assert.Single(snapshot.TargetList).Id);
+            Assert.True(snapshot.Vitals.Paused);
+            return state;
+        }
+
+        private static int ChangedRgb(Frame before,Frame after,Rectangle region)
+        {
+            Assert.Equal((before.Width,before.Height),(after.Width,after.Height));
+            Assert.True(new Rectangle(0,0,before.Width,before.Height).Contains(region));
+            int changed=0;
+            for(int y=region.Top;y<region.Bottom;y++)
+            for(int x=region.Left;x<region.Right;x++)
+            {
+                int i=(y*before.Width+x)*4;
+                for(int c=0;c<3;c++)
+                    if(Math.Abs(before.Pixels[i+c]-after.Pixels[i+c])>4){changed++;break;}
+            }
+            return changed;
+        }
+
         [SharedWorldGpuFact(requireDisplayOn:true)]
         public void RealPlayerInfoUnitPreservesMpAndBuffPixelsAndRetiresAllThreeLegacyDisplays()
         {
@@ -70,12 +108,9 @@ namespace CF7Launcher.Tests.Guardian
                 RuntimeFontCatalog.Configure(root);
                 Control anchor=output;
                 using var commands=new PlayerHudController(_=>true,()=>true,a=>a());
-                var state=PlayerHudStateTests.Full();
                 // Frozen real state makes the CPU alpha oracle and GPU frame comparable.
                 // This is not an animation/physical-input qualification.
-                state["groups"]["vitals"]["hp"]=new JArray(0,1000);
-                state["groups"]["vitals"]["paused"]=true;
-                commands.TakeUiData("pi:"+PlayerHudStateTests.Encode(state));
+                var state=FrozenHudWithTarget(commands);
                 using var resources=PlayerInfoSplitSurface.CreateLive(output,anchor,commands.State);
                 using var main=new NativeHudOverlay(output,anchor);
                 using var coordinator=new WorldCompositorController(output,anchor,()=>IntPtr.Zero,()=>false,_=>{},root,()=>false,_=>{});
@@ -84,20 +119,21 @@ namespace CF7Launcher.Tests.Guardian
                 foreach(var surface in runtime.PresentationSurfaces)surface.SetCommitObserver(legacyCommits);
                 var bottom=new RecordedScene(new OpaqueHudRasterScene(world,2));
                 var resource=new RecordedScene(new OpaqueHudRasterScene(world,1));
-                var buffs=new RecordedScene(new OpaqueHudRasterScene(world,3));
+                var focus=new RecordedScene(new OpaqueHudRasterScene(world,3));
                 var bounds=new Rectangle(output.PointToScreen(Point.Empty),output.ClientSize);
                 coordinator.ResourcePresentation.Adopt(resource,bounds,true);
                 coordinator.BottomPresentation.Adopt(bottom,bounds,true);
-                coordinator.BuffPresentation.Adopt(buffs,bounds,true);
+                coordinator.BuffPresentation.Adopt(focus,bounds,true);
                 runtime.SetSharedWorld(coordinator);runtime.SetReady();
-                Pump(()=>bottom.Current!=null && resource.Current!=null && buffs.Current!=null,scene,"real HUD rasters");
-                var expected=ComposeRasters(1024,576,bottom.Current,resource.Current,buffs.Current);
+                Pump(()=>bottom.Current!=null && resource.Current!=null && focus.Current!=null,scene,"real HUD rasters",
+                    ()=>$"bottom={bottom.Current!=null}, resources={resource.Current!=null}, focus={focus.Current!=null}");
+                var expected=ComposeRasters(1024,576,bottom.Current,resource.Current,focus.Current);
                 var frame=PixelsUntil(world,scene,p=>SamePixels(p,expected),"complete production HUD alpha/order");
                 Assert.Equal(3u,world.ReadHudRaster().VisibleLayers);
                 Assert.All(runtime.PresentationSurfaces,surface=>Assert.False(surface.Visible));
                 Assert.Equal(0,resources.Counters.CommitCount);
                 Assert.Equal(0,legacyCommits.Count);
-                var noResources=ComposeRasters(1024,576,bottom.Current,buffs.Current);
+                var noResources=ComposeRasters(1024,576,bottom.Current,focus.Current);
                 var mp=PlayerHudResourceLayout.MpBar;
                 int mpPixels=0;
                 for(int y=(int)Math.Floor(mp.Top);y<Math.Ceiling(mp.Bottom);y++)
@@ -110,17 +146,31 @@ namespace CF7Launcher.Tests.Guardian
                 // authored bar region and reject the actual reversed-order image.
                 Console.WriteLine(JsonConvert.SerializeObject(new {mp,mpPixels,resourceBounds=new {resource.Current.X,resource.Current.Y,resource.Current.Width,resource.Current.Height}}));
                 Assert.True(mpPixels>0,"MP ink must remain visible above the opaque bottom.");
-                Assert.False(SamePixels(frame,ComposeRasters(1024,576,resource.Current,bottom.Current,buffs.Current)),"Reversing bottom/resources must fail the pixel oracle.");
-                string evidence=Path.Combine(root,"tmp","hud-opaque-pilot","player-info-rasters");
-                Directory.CreateDirectory(evidence);
-                File.WriteAllText(Path.Combine(evidence,"rasters.json"),JsonConvert.SerializeObject(new {
-                    candidate=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE"),
-                    width=1024,height=576,layers=new[]{bottom.Current,resource.Current,buffs.Current}},Formatting.Indented));
+                Assert.False(SamePixels(frame,ComposeRasters(1024,576,resource.Current,bottom.Current,focus.Current)),"Reversing bottom/resources must fail the pixel oracle.");
+                Assert.False(SamePixels(frame,ComposeRasters(1024,576,bottom.Current,resource.Current)),"Focus plate must contribute pixels.");
+                Raster[] initialLayers={bottom.Current,resource.Current,focus.Current};
                 ulong resourceUploads=coordinator.ResourcePresentation.Uploads;
                 state["seq"]=2;state["groups"]["buffs"]=new JArray();
                 commands.TakeUiData("pi:"+PlayerHudStateTests.Encode(state));
-                Pump(()=>world.ReadHudRaster().VisibleLayers==2,scene,"empty Buff retirement");
-                Assert.Null(buffs.Current);Assert.Equal(resourceUploads,coordinator.ResourcePresentation.Uploads);
+                Assert.Equal(2L,commands.State.Snapshot.Sequence);
+                Assert.Empty(commands.State.Snapshot.BuffCards);
+                Assert.Equal(1L,Assert.Single(commands.State.Snapshot.TargetList).Id);
+                Pump(()=>bottom.Current!=null && !ReferenceEquals(initialLayers[0],bottom.Current)
+                    && focus.Current!=null && world.ReadHudRaster().VisibleLayers==3,scene,"Buff rail retirement on bottom");
+                var withoutBuff=ComposeRasters(1024,576,bottom.Current,resource.Current,focus.Current);
+                var railRetired=PixelsUntil(world,scene,p=>SamePixels(p,withoutBuff),"Buff retired and focus retained");
+                int buffPixels=ChangedRgb(frame,railRetired,Rectangle.Round(PlayerHudBuffWidget.SlotRect(0)));
+                Assert.True(buffPixels>0,"Removing the Buff must change its own slot in the physical output.");
+                Assert.False(SamePixels(railRetired,ComposeRasters(1024,576,bottom.Current,resource.Current)),"Removing the Buff must leave the focus plate visible.");
+                Assert.Equal(resourceUploads,coordinator.ResourcePresentation.Uploads);
+                state["seq"]=3;state["groups"]["focusTarget"]=new JArray();
+                commands.TakeUiData("pi:"+PlayerHudStateTests.Encode(state));
+                Assert.Equal(3L,commands.State.Snapshot.Sequence);
+                Assert.Empty(commands.State.Snapshot.TargetList);
+                Pump(()=>focus.Current==null && world.ReadHudRaster().VisibleLayers==2,scene,"empty focus/ally retirement");
+                var withoutFocus=ComposeRasters(1024,576,bottom.Current,resource.Current);
+                PixelsUntil(world,scene,p=>SamePixels(p,withoutFocus),"no stale focus pixels");
+                Assert.Equal(resourceUploads,coordinator.ResourcePresentation.Uploads);
                 runtime.Suspend();
                 Pump(()=>world.ReadHudRaster().VisibleLayers==0,scene,"whole HUD suspension");
                 Assert.All(runtime.PresentationSurfaces,surface=>Assert.False(surface.Visible));
@@ -131,14 +181,21 @@ namespace CF7Launcher.Tests.Guardian
                 // One unavailable member retires the whole group, never resources alone.
                 coordinator.BuffPresentation.Adopt(null,Rectangle.Empty,false);
                 Pump(()=>world.ReadHudRaster().VisibleLayers==0 && resources.Counters.CommitCount>0,scene,"group fallback");
-                coordinator.BuffPresentation.Adopt(buffs,bounds,true);
+                coordinator.BuffPresentation.Adopt(focus,bounds,true);
                 Pump(()=>world.ReadHudRaster().VisibleLayers==2,scene,"group re-adoption");
+                Assert.Null(focus.Current);
+                PixelsUntil(world,scene,p=>SamePixels(p,withoutFocus),"re-adoption preserves retired focus and Buff state");
                 Assert.All(runtime.PresentationSurfaces,surface=>Assert.False(surface.Visible));
+                string evidence=Path.Combine(root,"tmp","hud-opaque-pilot","player-info-rasters");
+                Directory.CreateDirectory(evidence);
+                File.WriteAllText(Path.Combine(evidence,"rasters.json"),JsonConvert.SerializeObject(new {
+                    candidate=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE"),
+                    width=1024,height=576,layers=initialLayers},Formatting.Indented));
                 Console.WriteLine(JsonConvert.SerializeObject(new {phase="player_hud_complete_unit",stats=world.ReadHudRaster(),
-                    fullUnitLayers=3,afterBuffRemoval=2,afterSuspension=0,
+                    fullUnitLayers=3,afterBuffRemoval=3,afterFocusRemoval=2,buffPixels,afterSuspension=0,
                     exactRgbTolerance=2,mpAboveBottom=true,allThreeLegacyDisplaysHidden=true,gameplayExecuted=false,physicalInputVerified=false}));
                 resources.BeginShutdown().GetAwaiter().GetResult();
-            },new Size(1024,576));
+            },new Size(1024,576),exactPhysicalSize:true);
         }
         private static byte[] ComposeRasters(int width,int height,params Raster[] rasters)
         {
@@ -234,14 +291,17 @@ namespace CF7Launcher.Tests.Guardian
         [SharedWorldGpuFact(requireDisplayOn:true)]
         public void SmallerSourceViewportsPreserveWorldGeometryAndPhysicalHudPixels()
         {
+            var physical=new Size(192,128);
             Run((world,scene,output,source)=>
             {
                 var painted=(Window)source;
+                Assert.Equal(physical,source.ClientSize);
+                Assert.Equal(physical,output.ClientSize);
                 byte[] tile=Tile(24,16,96,32,64,128,255);
                 WithPixels(tile,p=>world.SetHudRaster(1,p,24,16,96,110,90));
                 PixelsUntil(world,scene,p=>Pixel(p,120,98,32,64,128),"HUD before viewport handoff");
                 ulong uploads=world.ReadHudRaster().Uploads;
-                foreach(var size in new[]{new Size(192,128),new Size(163,109),new Size(144,96),new Size(129,86)})
+                foreach(var size in new[]{physical,new Size(163,109),new Size(144,96),new Size(129,86)})
                 {
                     world.HoldViewport();
                     ulong held=world.Read().Presented;
@@ -249,22 +309,54 @@ namespace CF7Launcher.Tests.Guardian
                     painted.PaintedViewport=size;source.Refresh();Application.DoEvents();
                     Assert.Equal(held,world.Read().Presented);
                     world.Viewport(new Rectangle(Point.Empty,size),fence);
+                    // HoldViewport may drain WGC frames without presenting them. Publish
+                    // the same, already-painted geometry once more after releasing it.
+                    source.Refresh();
                     Pump(()=>{var stats=world.Read();return stats.Width==size.Width && stats.Height==size.Height
                         && stats.LastFrameQpcMs>=fence && stats.Presented>held;},scene,"fresh viewport "+size);
                     // The source renders its new geometry synchronously here.
                     // This checks crop/output math, not Flash's asynchronous paint fence.
-                    var frame=PixelsUntil(world,scene,p=>p.Width==192 && p.Height==128
-                        && Pixel(p,170,16,0,0,255) && Pixel(p,170,110,0,255,0)
-                        && Pixel(p,50,50,140,80,30) && Pixel(p,120,98,32,64,128),"source extent "+size);
+                    Frame raw=default,frame=default;
+                    bool Marker(Frame p)=>Pixel(p,p.Width*3/16,p.Height*3/16,size.Height,40,size.Width);
+                    Pump(()=>
+                    {
+                        raw=Grab(world,false);
+                        return raw.Width==size.Width && raw.Height==size.Height && Marker(raw)
+                            && Pixel(raw,raw.Width*7/8,raw.Height/8,0,0,255)
+                            && Pixel(raw,raw.Width*7/8,raw.Height*7/8,0,255,0)
+                            && Pixel(raw,50,50,140,80,30);
+                    },scene,"raw source extent "+size,()=>ViewportSamples(raw,false));
+                    Pump(()=>
+                    {
+                        frame=Grab(world);
+                        return frame.Width==physical.Width && frame.Height==physical.Height && Marker(frame)
+                            && Pixel(frame,170,16,0,0,255) && Pixel(frame,170,110,0,255,0)
+                            && Pixel(frame,50,50,140,80,30) && Pixel(frame,120,98,32,64,128);
+                    },scene,"source extent "+size,()=>ViewportSamples(frame,true));
                     Assert.True(Pixel(frame,109,98,140,80,30));
                     Assert.True(Pixel(frame,134,98,140,80,30));
                     Assert.Equal(uploads,world.ReadHudRaster().Uploads);
                     Assert.Equal(1u,world.ReadHudRaster().VisibleLayers);
-                    var raw=Grab(world,false);Assert.Equal(size.Width,raw.Width);Assert.Equal(size.Height,raw.Height);
+                    Assert.Equal(physical,output.ClientSize);
+                    raw=Grab(world,false);Assert.Equal(size.Width,raw.Width);Assert.Equal(size.Height,raw.Height);
+                    Assert.True(Marker(raw));
                 }
                 Console.WriteLine(JsonConvert.SerializeObject(new {phase="hud_source_scale_handoff",sourceScales=new[]{1,.85,.75,.67},
                     unchangedOutput=new {width=192,height=128},hudPixelsRetained=true,flashPaintFenceVerified=false,physicalScanoutVerified=false}));
-            });
+            },physical,exactPhysicalSize:true);
+        }
+        private static string ViewportSamples(Frame frame,bool composite)
+        {
+            int w=frame.Width,h=frame.Height;
+            string Bgr(int x,int y)
+            {
+                if((uint)x>=(uint)w || (uint)y>=(uint)h)return "outside";
+                int i=(y*w+x)*4;
+                return $"{frame.Pixels[i]}/{frame.Pixels[i+1]}/{frame.Pixels[i+2]}";
+            }
+            return $"{w}x{h} B/G/R marker={Bgr(w*3/16,h*3/16)} background={Bgr(50,50)} "
+                +(composite?$"red={Bgr(170,16)} green={Bgr(170,110)} HUD={Bgr(120,98)}"
+                    :$"red={Bgr(w*7/8,h/8)} green={Bgr(w*7/8,h*7/8)}");
         }
 
         private sealed class LegacyResource : Form
@@ -390,7 +482,7 @@ namespace CF7Launcher.Tests.Guardian
 
         private static double Percentile(List<double> values) {values.Sort();return values[(int)Math.Ceiling(values.Count*.95)-1];}
         private static void Run(Action<NativeCompositorSession,CompositionSceneHost,Form,Form> action,Size? outputSize=null,
-            TimeSpan? timeout=null,bool requireWorldFrame=true,string nativeModule=null,uint vendor=0)
+            TimeSpan? timeout=null,bool requireWorldFrame=true,string nativeModule=null,uint vendor=0,bool exactPhysicalSize=false)
         {
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             uint resolvedVendor=vendor;
@@ -439,6 +531,12 @@ namespace CF7Launcher.Tests.Guardian
                         AutoScaleMode=AutoScaleMode.None,StartPosition=FormStartPosition.Manual,Location=Fit(350,70),
                         ClientSize=size};
                     source.Show();output.Show();Application.DoEvents();
+                    if(exactPhysicalSize)
+                    {
+                        // Resolve any first-show DPI transition before WGC or DComp bind.
+                        source.ClientSize=size;output.ClientSize=size;Application.DoEvents();
+                        Assert.Equal(size,source.ClientSize);Assert.Equal(size,output.ClientSize);
+                    }
                     using var scene=CompositionSceneHost.Create(output.Handle,module);
                     IntPtr visual=scene.AcquireVisual(0);
                     NativeCompositorSession world;
@@ -512,12 +610,12 @@ namespace CF7Launcher.Tests.Guardian
             int p=(y*frame.Width+x)*4;
             return Math.Abs(frame.Pixels[p]-b)<=2 && Math.Abs(frame.Pixels[p+1]-g)<=2 && Math.Abs(frame.Pixels[p+2]-r)<=2;
         }
-        private static void Pump(Func<bool> condition,CompositionSceneHost scene,string phase)
+        private static void Pump(Func<bool> condition,CompositionSceneHost scene,string phase,Func<string> details=null)
         {
             var watch=Stopwatch.StartNew();
             do {Application.DoEvents();scene.Commit();if(condition())return;Thread.Sleep(5);}
             while(watch.Elapsed<TimeSpan.FromSeconds(6));
-            Assert.Fail("Opaque HUD fixture did not reach "+phase);
+            Assert.Fail("Opaque HUD fixture did not reach "+phase+(details==null?"":" — "+details()));
         }
     }
 }

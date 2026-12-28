@@ -129,6 +129,11 @@ namespace TooltipEngine {
                 if (as2Equal(rail.length, 0) || as2NotEqual(rail[0], bottomText))
                     rail.push(bottomText);
             }
+            const motion = ctx.projection.gunMotion;
+            if (ItemUseTypes.isGun(item.use) && typeof motion === "string" &&
+                /^[一-鿿A-Za-z0-9·]{1,8}$/.test(motion) && rail.indexOf(motion) < 0) {
+                rail.push(motion);
+            }
             return as2Greater(rail.length, 0) ? rail : null;
         }
         export function getMagazineInfo(ctx: Context, baseItem?: Instance, item?: any, externalValue?: any): any {
