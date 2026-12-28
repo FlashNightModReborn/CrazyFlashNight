@@ -413,7 +413,7 @@ try {
 
     Write-Host 'Build deterministic world compositor and Flash input bridge...' -ForegroundColor Yellow
     $canonicalWorldSource = Join-Path $jobTemp 'world-compositor-source'
-    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','InputTrace.h','ShaderSources.h','ShaderBake.cpp','NightVisionShader.h','NightVisionStage.h','RayShader.h','RayStyleShader.h','RayFlameShader.h','RayPassBuckets.h','FeedbackHistory.h','FrameSyncSurface.h','FocusFillGpu.h','MapForegroundGpu.h','FocusFillShader.h','CasSourceStage.h','WorldShakeStage.h','CAS-LICENSE.txt')) {
+    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','DevVisualSource.h','DevFramePacing.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','InputTrace.h','ShaderSources.h','ShaderBake.cpp','NightVisionShader.h','NightVisionStage.h','RayShader.h','RayStyleShader.h','RayFlameShader.h','RayPassBuckets.h','FeedbackHistory.h','FrameSyncSurface.h','FocusFillGpu.h','MapForegroundGpu.h','FocusFillShader.h','CasSourceStage.h','WorldShakeStage.h','CAS-LICENSE.txt')) {
         Copy-Cf7CanonicalLfFile `
             -Source (Join-Path $launcherDir ('native\world-compositor\' + $worldInput)) `
             -Destination (Join-Path $canonicalWorldSource $worldInput)
@@ -466,6 +466,17 @@ try {
         Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $runtimeDir $_.Name) -Force
     }
 
+    # Git tester and local candidate use the same verified host. Place it inside
+    # the recursive runtime payload before computing its manifest and closure.
+    & (Join-Path $projectRoot 'tools\swf2es-dev-host\build.ps1') -RuntimeDirectory $runtimeDir
+    if (!$?) { throw 'Main player build failed.' }
+    foreach ($piece in @('CF7.Swf2Es.Dev.exe','CF7.Swf2Es.Dev.dll','CF7.Swf2Es.Dev.runtimeconfig.json',
+            'CF7.Swf2Es.Dev.deps.json','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
+            'WebView2Loader.dll','player/index.html','player/player.js','player/codegen.wasm','player/LICENSES.txt')) {
+        if (!(Test-Path -LiteralPath (Join-Path $runtimeDir "swf2es/$piece") -PathType Leaf)) {
+            throw "Missing Git main player artifact: $piece"
+        }
+    }
     & (Join-Path $projectRoot 'tools\stage-fixed-webview-runtime.ps1') -ProjectRoot $projectRoot -DestinationDirectory (Join-Path $runtimeDir 'webview2') -CacheDirectory $WebView2CacheDirectory
 
     foreach ($nativeName in @('miniaudio.dll','sol_parser.dll','FlashCompositorNative.dll','FlashInputBridge.dll','FlashInputBroker.exe')) {

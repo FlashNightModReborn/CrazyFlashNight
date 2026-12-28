@@ -115,6 +115,8 @@ namespace CF7Launcher
             return new CoreWebView2EnvironmentOptions(StorageSharingBrowserArguments);
         }
 
+        internal static string DevelopmentBrowserFolder => Prepared.Value.GetAwaiter().GetResult();
+
         internal static string EnsureAvailable()
         {
             string folder = Prepared.Value.GetAwaiter().GetResult();

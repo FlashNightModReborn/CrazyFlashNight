@@ -453,6 +453,13 @@ try {
             if ([string]::IsNullOrWhiteSpace($mainModulePath)) {
                 throw 'Guardian MainModule.FileName is not available yet.'
             }
+            # On a newly created candidate, MainModule can briefly expose only the
+            # system loader. Retry under the original deadline. Never admit a DLL.
+            if ($CandidateRoot -and $mainModulePath.Equals(
+                    [IO.Path]::Combine([Environment]::SystemDirectory, 'ntdll.dll'),
+                    [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'Guardian MainModule still points to the system loader.'
+            }
             $actualProcessPath = [IO.Path]::GetFullPath($mainModulePath)
         } catch {
             if ($_.Exception.Message -like 'Guardian exited before process path verification*') { throw }

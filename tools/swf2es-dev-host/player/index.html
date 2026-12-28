@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'; img-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CF7 · swf2es 开发播放器</title>
+<style>
+html,body { background:#000; width:100%; height:100%; margin:0; overflow:hidden }
+body { display:grid; place-items:center; user-select:none }
+canvas { display:block; width:min(100vw,177.77777778vh); height:min(100vh,56.25vw); touch-action:none }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1024" height="576" aria-label="CF7 开发舞台"></canvas>
+<script src="/player.js"></script>
+</body>
+</html>

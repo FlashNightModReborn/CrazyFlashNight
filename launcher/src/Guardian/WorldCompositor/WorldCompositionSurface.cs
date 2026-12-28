@@ -111,12 +111,19 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
         protected override bool ShowWithoutActivation => true;
         protected override CreateParams CreateParams {
-            get { var cp=base.CreateParams; cp.ExStyle=(cp.ExStyle|0x08000000|0x80|0x80000)&~(0x40000|0x20); return cp; }
+            get {
+                var cp=base.CreateParams;
+                // A no-redirection target retains the existing input surface but
+                // lets the embedded visual show through transparent HUD pixels.
+                bool visual=CF7Launcher.Config.DevSwfBackend.DirectVisual;
+                cp.ExStyle=(cp.ExStyle|0x08000000|0x80|(visual?0x00200000:0x80000))&~(0x40000|0x20);
+                return cp;
+            }
         }
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            if (!SetLayeredWindowAttributes(Handle,0,255,2)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            if (!CF7Launcher.Config.DevSwfBackend.DirectVisual && !SetLayeredWindowAttributes(Handle,0,255,2)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
         }
         // Called on the UI thread by the existing WH_MOUSE_LL hook. Never focus,
         // capture, or synchronously call the Flash thread from inside that hook.

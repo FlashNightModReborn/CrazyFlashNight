@@ -65,7 +65,12 @@ assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=1
     budgets['前线基地过场动画_AS3']=674;
     assert.deepEqual(Object.fromEntries(admitted.map(r=>[r.key,r.frames])),budgets,
         'admission must match the AVM1 routes, isolated sample and frontline film');
-    cases.push(['movie_gk_11_4',191,true]);
+    const shadowFrames=[60,76,81,90,110,125,150,175];
+    // WebOverlayForm.TickMotion may request a later target after a delayed
+    // paint. The dropped presentations must not drop intervening AVM1 actions.
+    const subway='movie_gk_11_4';
+    cases.push([subway,budgets[subway],true],
+        [subway,budgets[subway],true,[1,...shadowFrames,budgets[subway]]]);
     console.log('PASS 18 motion routes, 1 legacy FakeStageClear, 16 AS2/Host frame budgets');
     const browser = await browserHost.launch();
     try {
@@ -115,9 +120,9 @@ assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=1
             if (released!==3 || packets.length) throw Error('unstarted buffer leak');
         });
         let shadowOff;
-        for (const [movie,total,shadow=false] of cases) {
+        for (const [movie,total,shadow=false,targets] of cases) {
             await page.waitForTimeout(280);
-            const stats=await page.evaluate(async({movie,total,shadow,testTimeout})=>{
+            const stats=await page.evaluate(async({movie,total,shadow,testTimeout,shadowFrames,targets})=>{
                 const buffer=new ArrayBuffer(1024*576*4), data=new Uint8Array(buffer);
                 const order=released+1, instance='test-'+movie+'-'+order, start=performance.now();
                 const result={movie,partial:0,clear:0,ink:0,count:0};
@@ -126,7 +131,8 @@ assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=1
                 if (bound?.event!=='bound'||bound.frame!==0||bound.instance!==instance) throw Error('bind');
                 hooks.stageMotion({instance,order,event:'play'});
                 hooks.stageMotion({instance,order,event:'play'});
-                for (let frame=1;frame<=total;frame++) {
+                for (let i=0;i<(targets?.length ?? total);i++) {
+                    const frame=targets ? targets[i] : i+1;
                     while (!packets.length && performance.now()-start<testTimeout) await new Promise(resolve=>setTimeout(resolve,2));
                     const m=packets.shift();
                     if (!m || m.instance!==instance || m.frame!==frame || m.event!==(frame===total?'ended':'frame'))
@@ -154,11 +160,26 @@ assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=1
                     }
                     if (movie==='电子战过场' && frame===71 && (!alpha(10,10) || !alpha(1010,560)))
                         throw Error('electronic warfare stage bounds');
-                    if (movie==='movie_gk_11_4' && [60,76,81,90,110,125,150,175].includes(frame)) {
-                        // Signature only for comparing the two FlashVars runs.
+                    if (movie==='movie_gk_11_4' && shadowFrames.includes(frame)) {
+                        // Compare FlashVars and tick schedules on this renderer.
                         let sum=0;
                         for (let i=0;i<data.length;i++) sum=(Math.imul(sum,31)+data[i])>>>0;
                         (result.signature ||= []).push(sum);
+                        if (shadow && !targets) (window.motionSamples ||= new Map()).set(frame,data.slice());
+                        if (targets) {
+                            const expected=window.motionSamples.get(frame);
+                            // Both 0.1.63 and 0.1.71 show one RGB quantization
+                            // step at frame 125. Hit testing requires exact alpha.
+                            let changed=0;
+                            for (let j=0;j<data.length;j++) {
+                                if (data[j]===expected[j]) continue;
+                                if (j%4===3 || Math.abs(data[j]-expected[j])>1)
+                                    throw Error('coalesced frame '+frame+' differs at byte '+j);
+                                changed++;
+                            }
+                            (result.changedChannels ||= []).push(changed);
+                            window.motionSamples.delete(frame);
+                        }
                     }
                     let clear=0,partial=0,ink=0,low=255,high=0;
                     for (let i=3;i<data.length;i+=4) {
@@ -176,21 +197,26 @@ assert(Number.isSafeInteger(testTimeout) && testTimeout>=30000 && testTimeout<=1
                     result.partial=Math.max(partial,result.partial);
                     result.ink=Math.max(ink,result.ink);
                     hooks.stageMotion({instance:'old',order:order-1,event:'stop'});
-                    hooks.stageMotion({instance,order,event:'tick',target:frame+1});
+                    hooks.stageMotion({instance,order,event:'tick',target:targets ? targets[i+1] : frame+1});
                 }
                 hooks.stageMotion({instance,order,event:'stop'});
                 result.ms=Math.round(performance.now()-start);
                 return result;
-            },{movie,total,shadow,testTimeout});
-            console.log(movie,shadow,stats.count,stats.first,stats.ms,stats.mixed,stats.signature?.join(','));
-            if (movie==='movie_gk_11_4') {
-                if (!shadow) shadowOff=stats.signature;
+            },{movie,total,shadow,testTimeout,shadowFrames,targets});
+            console.log(targets ? 'coalesced-'+movie : movie,shadow,stats.count,stats.first,stats.ms,stats.mixed,stats.signature?.join(','));
+            if (movie===subway) {
+                assert.equal(stats.signature.length,shadowFrames.length);
+                if (targets) {
+                    assert.equal(stats.changedChannels.length,shadowFrames.length);
+                    console.log('coalesced RGB channels differing by one',stats.changedChannels.join(','));
+                }
+                else if (!shadow) shadowOff=stats.signature;
                 else {
                     assert.equal(stats.signature[0],shadowOff[0]);
                     assert.notDeepEqual(stats.signature,shadowOff,'shadow flag must affect a later frame');
                 }
             }
-            assert.equal(stats.count,total-1);
+            assert.equal(stats.count,(targets?.length ?? total)-1);
             assert(stats.ink>100);
             if (movie==='movie_gk_21_5') assert(stats.partial>100); // full plate with authored fade
             else if (movie==='movie_gk_15_5' || movie==='故障转场') assert(stats.clear>100 && stats.mixed);

@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  var handoffNotice = '跨运行时存档受保护，暂不可删除、清理或原槽重建。';
+
   function isDeleted(slot) {
     return !!(slot.tombstoned || slot.inconsistent);
   }
@@ -172,6 +174,8 @@
       var meta = document.getElementById('save-character-meta');
       meta.textContent = !pieces.length && typeof hair === 'string' && !/^\d+$/.test(hair)
         ? hair.replace(/^发型-[男女]式-/, '') : '';
+      if (slot && slot.runtimeHandoffProtected === true)
+        meta.textContent = [handoffNotice, meta.textContent].filter(Boolean).join(' ');
       meta.hidden = !meta.textContent;
     }
 
@@ -237,7 +241,10 @@
       Array.from(buttons.children).forEach(function (button) {
         var action = button.dataset.action;
         button.hidden = !available[action];
-        button.disabled = busy || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);
+        var destructive = action === 'delete' || action === 'rebuild' || action === 'reset';
+        var handoffLocked = destructive && slot.runtimeHandoffProtected === true;
+        button.disabled = busy || handoffLocked || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);
+        if (destructive) button.title = handoffLocked ? handoffNotice : '';
         if (action === 'edit') button.textContent = protectedSlot ? '查看副本' : '编辑';
         if (action === 'delete') button.textContent = protectedSlot ? '清理残留' : actions.canDeleteFiles() ? '删除' : '移出列表';
         if (action === 'rename') button.textContent = slot.slot === pendingRename ? '重命名中…' : '重命名';
@@ -414,5 +421,5 @@
     };
   }
 
-  window.BootstrapSaveManager = { create: create, isDeleted: isDeleted, needsAttention:needsAttention, localTime:localTime, relativeTime:relativeTime, progressLabel:progressLabel, paintSignature:paintSignature };
+  window.BootstrapSaveManager = { handoffNotice: handoffNotice, create: create, isDeleted: isDeleted, needsAttention:needsAttention, localTime:localTime, relativeTime:relativeTime, progressLabel:progressLabel, paintSignature:paintSignature };
 })();

@@ -854,10 +854,13 @@ class Program
             try { LogManager.Log("[Guardian] Unhandled exception:\n" + ue.ExceptionObject); } catch { }
         };
 
+        bool completed = false;
         try
         {
             workerPolicy?.Claim();
-            return Run(args, isolatedRuntimeCandidate, audioQualificationRunId, workerPolicy, harnessPolicy);
+            int result = Run(args, isolatedRuntimeCandidate, audioQualificationRunId, workerPolicy, harnessPolicy);
+            completed = result == 0;
+            return result;
         }
         catch (Exception ex)
         {
@@ -885,6 +888,8 @@ class Program
             StartupDiagnostics.Mark("core.main_exit");
             mutex.ReleaseMutex();
             mutex.Dispose();
+            if (completed && DevSwfBackend.CanChoose)
+                CF7Launcher.Guardian.DevBackendSwitch.RestartAfterExit();
         }
     }
 
@@ -1080,6 +1085,15 @@ class Program
 
         bool busOnly = Array.IndexOf(args, "--bus-only") >= 0;
         bool arenaWorker = workerPolicy != null || harnessPolicy != null;
+        DevSwfBackend.Configure(projectRoot, isolatedRuntimeCandidate,
+            !arenaWorker && !busOnly && !IsLegacyHttpAutomationMode(args) && audioQualificationRunId == null
+            && unattendedBootstrapRequest == null && args.Length == 0
+            && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CF7_ARENA_ACCEPTANCE_SLOT")));
+        string stateRoot = DevSwfBackend.StateRoot(projectRoot);
+        if (DevSwfBackend.Enabled)
+            LogManager.Log("[DevMain] " + DevSwfBackend.Mode + " isolated profile=" + stateRoot
+                + " source=" + DevSwfBackend.FrameSource
+                + " compare=" + DevSwfBackend.Comparing);
         SessionInputAuthority r1 = null;
         if (!busOnly && !arenaWorker)
             r1 = new SessionInputAuthority(PassiveFlashInputMode.Disabled,
@@ -1160,6 +1174,7 @@ class Program
         long configStart = Stopwatch.GetTimestamp();
         StartupDiagnostics.Mark("config.load_start");
         AppConfig config = new AppConfig(projectRoot);
+        string selectedPlayer = DevSwfBackend.Enabled ? DevSwfBackend.Projector : config.FlashPlayerPath;
         workerPolicy?.ValidateApplicationPaths(config);
         PerfTrace.Duration("config.load", configStart);
         StartupDiagnostics.Mark("config.load_ok",
@@ -1168,7 +1183,7 @@ class Program
             + " webView2DisableGpu=" + config.WebView2DisableGpu
             + " webView2DeveloperMode=" + config.WebView2DeveloperMode
             + " gpuPreference=" + config.GpuPreference);
-        StartupDiagnostics.ProbeProjectFiles(projectRoot, config.FlashPlayerPath, config.SwfPath, !busOnly);
+        StartupDiagnostics.ProbeProjectFiles(projectRoot, selectedPlayer, config.SwfPath, !busOnly);
 
         string bootstrapWebDir = busOnly ? null : Path.Combine(projectRoot, "launcher", "web");
         long formStart = Stopwatch.GetTimestamp();
@@ -1251,8 +1266,8 @@ class Program
             ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(workerPolicy.StateRoot, "preferences"))
             : (harnessPolicy != null
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
-                : new CF7Launcher.Config.UserPrefs(projectRoot, acceptanceSlot == null ? null
-                    : Path.Combine(projectRoot, "tmp", "cfn520", acceptanceSlot, "preferences")));
+                : new CF7Launcher.Config.UserPrefs(stateRoot, DevSwfBackend.TrialPreferences(projectRoot) ?? (DevSwfBackend.Enabled ? stateRoot : acceptanceSlot == null ? null
+                    : Path.Combine(projectRoot, "tmp", "cfn520", acceptanceSlot, "preferences"))));
         if (acceptanceSlot != null) userPrefs.LastPlayedSlot = acceptanceSlot;
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
         void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
@@ -1315,7 +1330,7 @@ class Program
         // Flash Player 本地信任配置（确保 SWF 可访问网络）
         // 使用 try/finally 确保所有退出路径都调用 RevokeTrust
         StartupDiagnostics.Mark("flash_trust.start");
-        bool trustAcquired = workerPolicy != null ? workerPolicy.AcquireTrust() : FlashTrustManager.EnsureTrust(projectRoot);
+        bool trustAcquired = workerPolicy != null ? workerPolicy.AcquireTrust() : DevSwfBackend.Enabled || FlashTrustManager.EnsureTrust(projectRoot);
         if (workerPolicy != null && !trustAcquired) throw new InvalidOperationException("Worker trust lease failed.");
         if (!trustAcquired)
         {
@@ -1332,7 +1347,7 @@ class Program
 
         if (!busOnly)
         {
-            if (!File.Exists(config.FlashPlayerPath))
+            if (!File.Exists(selectedPlayer))
             {
                 LogManager.Log("[Guardian] FATAL: flash_player_missing — exiting with code 1; path=" + config.FlashPlayerPath);
                 StartupFailureReporter.ReportTerminalFailure(
@@ -1365,7 +1380,7 @@ class Program
                 return 1;
             }
 
-            LogManager.Log("[Guardian] Flash: " + config.FlashPlayerPath);
+            LogManager.Log("[Guardian] Flash: " + selectedPlayer);
             LogManager.Log("[Guardian] SWF: " + config.SwfPath);
         }
 
@@ -1904,7 +1919,7 @@ class Program
         // === AI 聊天终端（CFN-RAG exe）装配 ===
         // Host 侧承担 exe 发现/静默拉起/健康轮询与存档绑定；socket 断连时 best-effort 解绑。
         CF7Launcher.RagTerminal.RagTerminalService ragTerminalService = null;
-        if (workerPolicy == null && harnessPolicy == null)
+        if (workerPolicy == null && harnessPolicy == null && !DevSwfBackend.Enabled)
         {
             ragTerminalService = new CF7Launcher.RagTerminal.RagTerminalService(projectRoot, config.RagTerminalExePath);
             ragTerminalService.AutoStartPreferenceProvider = () => userPrefs.RagTerminalAutoStart;
@@ -2386,7 +2401,7 @@ class Program
         worldCompositor.PerformanceRestoredAfterFault=perfEngine.ResetRenderSource;
         var initialRender=RenderSchedule.Stages(userPrefs.Performance,windowManager.AvailableFlashSourceHeight)[0];
         worldCompositor.ApplyRenderSelection(initialRender,workerPolicy==null ? renderSettings.Sharpness : 0);
-        windowManager.SetFlashRenderHeight(initialRender.Height);
+        windowManager.SetFlashRenderHeight(DevSwfBackend.InternalDrs ? 0 : initialRender.Height);
         perfEngine.ConfigureRenderSchedule(renderSettings,
             (command,selection) => { if (!form.IsDisposed) form.BeginInvoke(new Action(() => {
                 if(!perfEngine.IsCurrentRenderRequest(command)) return;
@@ -3100,7 +3115,7 @@ class Program
         ArchiveTask archiveTask;
         using (PerfTrace.Scope("task.archive_init"))
         {
-            archiveTask = new ArchiveTask(projectRoot);
+            archiveTask = new ArchiveTask(stateRoot);
         }
         object transitionProgressLock = new object();
         string lastTransitionProgressSlot = null;
@@ -3137,23 +3152,42 @@ class Program
             return snap;
         });
 
-        CF7Launcher.Save.SolFileLocator solLocator = new CF7Launcher.Save.SolFileLocator();
+        CF7Launcher.Save.SolFileLocator solLocator = DevSwfBackend.Enabled
+            ? new CF7Launcher.Save.SolFileLocator(Path.Combine(stateRoot, "SharedObjects"))
+            : new CF7Launcher.Save.SolFileLocator();
         CF7Launcher.Save.SettingsWriteJournal settingsJournal = null;
         string settingsMetadataError = null;
         try {
-            settingsJournal = new CF7Launcher.Save.SettingsWriteJournal(Path.Combine(
+            settingsJournal = new CF7Launcher.Save.SettingsWriteJournal(DevSwfBackend.Enabled
+                ? Path.Combine(stateRoot, "SettingsWriteJournal")
+                : Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CF7FlashNight", "SettingsWriteJournal",
-                CF7Launcher.Save.SettingsCanonical.Digest(Path.GetFullPath(projectRoot).ToUpperInvariant())));
+                CF7Launcher.Save.SettingsCanonical.Digest(Path.GetFullPath(stateRoot).ToUpperInvariant())));
         } catch (Exception ex) {
             settingsMetadataError = "settings_metadata_unavailable";
             LogManager.Log("[SettingsRecovery] metadata admission blocked: " + ex.GetType().Name);
         }
         var settingsRecovery = new CF7Launcher.Save.SettingsRecoveryGate(settingsJournal,
-            new CF7Launcher.Save.SettingsRawSolReader(solLocator,new CF7Launcher.Save.NativeSolParser(),Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CF7FlashNight","SettingsWriteJournalRaw")),
+            new CF7Launcher.Save.SettingsRawSolReader(solLocator,new CF7Launcher.Save.NativeSolParser(),DevSwfBackend.Enabled
+                ? Path.Combine(stateRoot, "SettingsWriteJournalRaw")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CF7FlashNight","SettingsWriteJournalRaw")),
             projectRoot,config.SwfPath,settingsMetadataError);
         archiveTask.SettingsWriteAdmission = settingsRecovery.MayWrite;
-        form.FormClosed += delegate { settingsJournal?.Dispose(); };
+        CF7Launcher.Save.SolResolver solResolver = new CF7Launcher.Save.SolResolver(
+            solLocator, archiveTask, new CF7Launcher.Save.NativeSolParser(), archiveTask);
+        CF7Launcher.Save.SaveResolutionContext saveCtx = new CF7Launcher.Save.SaveResolutionContext(
+            solLocator, solResolver, archiveTask, config.SwfPath, projectRoot);
+        saveCtx.SettingsRecovery=settingsRecovery;
+        if (DevSwfBackend.CanChoose)
+        {
+            archiveTask.Handoff = new CF7Launcher.Save.RuntimeHandoff(saveCtx, DevSwfBackend.Enabled, DevSwfBackend.TrialSlot);
+            if (DevSwfBackend.TrialActive) saveCtx.LegacySeeder.SettingsWriteAdmission = archiveTask.CanMutateSlot;
+            var last = archiveTask.Handoff.LastSlot();
+            if (last != null && userPrefs != null && acceptanceSlot == null) userPrefs.LastPlayedSlot = last;
+        }
+
+        // Git handoff admission still reads the journal after the projector and socket have drained.
+        form.FormClosed += delegate { if (!DevSwfBackend.CanChoose) settingsJournal?.Dispose(); };
 
         // INV-2: 旧版反污染 gate. 检测玩家是否曾在 launcher 修复版之前用过本机.
         // 命中提示后立刻写回 marker, 让二次启动沉默. 不阻塞启动 (gate 失败仅丢日志).
@@ -3163,7 +3197,7 @@ class Program
             versionGate = (workerPolicy == null && harnessPolicy == null)
                 ? CF7Launcher.Save.LauncherVersionGate.Check(archiveTask.SavesDir)
                 : new CF7Launcher.Save.LauncherVersionGate.GateResult { Reason = workerPolicy != null ? "arena_worker_no_marker_write" : "agent_harness_no_marker_write" };
-            if (workerPolicy == null && harnessPolicy == null) CF7Launcher.Save.LauncherVersionGate.WriteMarker(archiveTask.SavesDir);
+            if (workerPolicy == null && harnessPolicy == null && !DevSwfBackend.TrialActive) CF7Launcher.Save.LauncherVersionGate.WriteMarker(archiveTask.SavesDir);
             if (versionGate.ShouldShowToast)
             {
                 LogManager.Log("[VersionGate] WARN reason=" + versionGate.Reason
@@ -3190,7 +3224,8 @@ class Program
         {
             using (PerfTrace.Scope("save.auto_repair"))
             {
-                CF7Launcher.Save.SaveAutoRepairService.RunAll(projectRoot, archiveTask);
+                if (!DevSwfBackend.TrialActive)
+                    CF7Launcher.Save.SaveAutoRepairService.RunAll(projectRoot, archiveTask);
             }
         }
         catch (Exception ex)
@@ -3266,7 +3301,7 @@ class Program
             // 任务前插话的临时新增奖励落在按存档覆盖层：每组装一次上下文就从磁盘重读任务目录，
             // 避免进程内 Catalog 缓存沿用旧 rewards，与 AS2 TaskRewardCommit 实时读到的覆盖层同源。
             // 只用重读出来的 Catalog 做上下文，不替换 mapDomainTask.Content，不换投影会话。
-            CF7Launcher.Data.MapTaskCatalog catalog = content.ReloadTasks(projectRoot, slot).Catalog;
+            CF7Launcher.Data.MapTaskCatalog catalog = content.ReloadTasks(projectRoot, DevSwfBackend.Enabled ? null : slot).Catalog;
             return CF7Launcher.Tasks.DialogueTaskContext.Build(catalog, save, taskId, kind);
         };
         nativeDialogueTask.LoadPortraitWithRect = dialoguePortraits.LoadPortrait;
@@ -3838,8 +3873,10 @@ class Program
         string flashLaunchTarget = r1 == null ? config.SwfPath
             : new UriBuilder(new Uri(config.SwfPath)) { Query = "cf7R1PassiveInput=1" }.Uri.AbsoluteUri;
         ProcessManager processManager = new ProcessManager(
-            config.FlashPlayerPath, flashLaunchTarget,
-            workerPolicy == null ? null : workerPolicy.ConfigureFlashStart);
+            selectedPlayer, flashLaunchTarget,
+            DevSwfBackend.Enabled
+                ? psi => DevSwfBackend.Prepare(psi, projectRoot, socketPort, httpPort)
+                : workerPolicy == null ? null : workerPolicy.ConfigureFlashStart);
         if (workerPolicy != null)
             arenaCalibrationTask.TransportPoisoned += _ => ThreadPool.QueueUserWorkItem(__ => processManager.KillFlash());
 
@@ -3882,14 +3919,10 @@ class Program
         // Phase C: 存档决议依赖链。SolFileLocator 缓存 hash 子目录 + variant；SolResolver
         // 通过 ArchiveTask 的 sync API 读 tombstone / shadow。SaveResolutionContext 只是 DI 聚合。
 
-        CF7Launcher.Save.SolResolver solResolver = new CF7Launcher.Save.SolResolver(
-            solLocator, archiveTask, new CF7Launcher.Save.NativeSolParser(), archiveTask);
-        CF7Launcher.Save.SaveResolutionContext saveCtx = new CF7Launcher.Save.SaveResolutionContext(
-            solLocator, solResolver, archiveTask, config.SwfPath, projectRoot);
-        saveCtx.SettingsRecovery=settingsRecovery;
         settingsTask.ConfigureAuthority(settingsJournal,settingsRecovery);
 
         bookshelfTask.SetSaveContext(saveCtx);
+        if (DevSwfBackend.TrialActive) bookshelfTask.SetAutomationSlotAdmission(archiveTask.Handoff.Allowed);
 
         // 注入诊断打包依赖：HttpApiServer 的 /diagnostic 端点需要 SOL 解析器复制原件
         httpServer.SetDiagnosticDeps(config.SwfPath, solLocator);
@@ -4142,6 +4175,8 @@ class Program
         };
         if (form.BootstrapPanel != null)
         {
+            if (DevSwfBackend.CanChoose)
+                _ = new CF7Launcher.Guardian.DevBackendSwitch(projectRoot, config.FlashPlayerPath, form, launchFlow);
             Action<string> routeBootstrap = delegate(string json)
             {
                 CF7Launcher.Guardian.BootstrapMessageHandler.Handle(
@@ -4871,6 +4906,9 @@ class Program
         try { blackMarketTask.Dispose(); } catch { }
         try { socketServer.Dispose(); } catch { }
         try { httpServer.Dispose(); } catch { }
+        try { archiveTask.Handoff?.Finish(processManager.ExitConfirmed, processManager.ForcedFpStop); }
+        catch (Exception ex) { LogManager.Log("event=runtime_handoff phase=blocked reason=" + ex.Message); }
+        finally { settingsJournal?.Dispose(); }
         try { if (panelHost != null) panelHost.Dispose(); } catch { }
         if (playerHudRuntime != null) playerHudRuntime.Dispose();
         else playerHudController?.Dispose();
@@ -4904,7 +4942,7 @@ class Program
             catch { }
             // 统一出口：无论正常退出还是早退（Flash/SWF 缺失、端口失败等），
             // 都确保清理本次写入的信任条目，不留残留
-            if (trustAcquired && workerPolicy == null)
+            if (trustAcquired && workerPolicy == null && !DevSwfBackend.Enabled)
                 FlashTrustManager.RevokeTrust();
 
             // UserGpuPreferences 注册表条目一律在退出时清理，避免玩家卸载后残留。

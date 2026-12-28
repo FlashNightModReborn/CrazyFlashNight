@@ -14,6 +14,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly ReadDelegate _read;
         private readonly WorkReadDelegate _readWork;
         private readonly TimingReadDelegate _readTiming;
+        private readonly SourceReadDelegate _readSource;
         private readonly HudRasterDelegate _hudRaster;
         private readonly HudRasterRectsDelegate _hudRasterRects;
         private readonly uint _hudRasterRectLayerMask;
@@ -68,7 +69,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly SceneLightsReadDelegate _sceneLightsRead;
 
         internal NativeCompositorSession(string modulePath, IntPtr source, uint pid, IntPtr output, uint vendor = 0, bool borderless = false,
-            IntPtr sharedWorldVisual = default)
+            IntPtr sharedWorldVisual = default, bool interpolateMotion = false, bool textureOnly = false,
+            Microsoft.Win32.SafeHandles.SafeFileHandle hudSurface = null)
         {
             try
             {
@@ -77,6 +79,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _stop = Export<StopDelegate>("ProbeStop"); _read = Export<ReadDelegate>("ProbeGetStats");
                 _readWork=TryExport<WorkReadDelegate>("ProbeGetWorkStats");
                 _readTiming=TryExport<TimingReadDelegate>("ProbeGetTimingStats");
+                _readSource=TryExport<SourceReadDelegate>("ProbeGetSourceCounters");
                 _readPresentationDiag = TryExport<PresentationDiagReadDelegate>("ProbeGetPresentationDiagStats");
                 _hudRaster=TryExport<HudRasterDelegate>("ProbeSetHudRaster");
                 _hudRasterRects=TryExport<HudRasterRectsDelegate>("ProbeSetHudRasterRects");
@@ -127,9 +130,15 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 _mapPose=TryExport<MapPoseDelegate>("ProbeSetMapPose");
                 _mapStats=TryExport<MapStatsDelegate>("ProbeReadMapStats");
                 _unitMask=NativeUnitMaskBinding.Resolve(TryExportAddress);
-                _session = sharedWorldVisual == IntPtr.Zero
+                if (textureOnly) {
+                    if (sharedWorldVisual == IntPtr.Zero || interpolateMotion || hudSurface == null || hudSurface.IsInvalid)
+                        throw new InvalidOperationException("DComp requires the shared HUD surface");
+                    _session=Export<StartDevHudDelegate>("ProbeStartDevHudVisual")
+                        (source,pid,output,vendor,hudSurface);
+                } else _session = sharedWorldVisual == IntPtr.Zero
                     ? Export<StartDelegate>("ProbeStartWorld")(source,pid,output,vendor,borderless ? 1 : 0)
-                    : Export<StartVisualDelegate>("ProbeStartWorldVisual")(source,pid,output,vendor,borderless ? 1 : 0,sharedWorldVisual);
+                    : Export<StartVisualDelegate>(interpolateMotion ? "ProbeStartInterpolatedWorldVisual" : "ProbeStartWorldVisual")
+                        (source,pid,output,vendor,borderless ? 1 : 0,sharedWorldVisual);
                 if (_session == IntPtr.Zero) throw new InvalidOperationException("Compositor initialization failed");
             }
             catch { Dispose(); throw; }
@@ -252,6 +261,88 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (_readTiming==null || _session==IntPtr.Zero) return null;
             var value=new TimingStats { Size=(uint)Marshal.SizeOf<TimingStats>() };
             return _readTiming(_session,ref value)==1 ? value : null;
+        }
+        internal bool TryAttachDevSource(string id)
+        {
+            if (_session==IntPtr.Zero || _readSource==null || id?.Length!=32) return false;
+            return TryExport<SourceAttachDelegate>("ProbeSetDevTextureId")?.Invoke(_session,id)==1;
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DevHeight(IntPtr s,int height);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DevShown(IntPtr s,out int width,out int height,out double stamp);
+        private DevHeight _devHeight;
+        private DevShown _devShown;
+        internal void SetDevRenderHeight(int height)
+        {
+            if(_session==IntPtr.Zero || (_devHeight ??= Export<DevHeight>("ProbeSetDevRenderHeight"))(_session,height)!=1)
+                throw new InvalidOperationException("Development render height refused.");
+        }
+        internal (int Width,int Height,double FrameQpcMs) ReadDevPresentedSize()
+        {
+            if(_session==IntPtr.Zero || (_devShown ??= Export<DevShown>("ProbeGetDevPresentedSize"))(_session,out int w,out int h,out double stamp)!=1)
+                return default;
+            return (w,h,stamp);
+        }
+        internal SourceCounters? ReadSource()
+        {
+            if (_readSource==null || _session==IntPtr.Zero) return null;
+            var value=new SourceCounters { Size=(uint)Marshal.SizeOf<SourceCounters>() };
+            return _readSource(_session,ref value)==1 ? value : null;
+        }
+        // An optional, versioned side channel. Never required for ordinary WGC.
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PacingSample
+        {
+            internal ulong Sequence,Source,Arrivals,Drained,IdleVisits,HeldVisits,Early,Flags;
+            internal double PresentMs,Interval,TakeMs,AgeMs,IdleMs,GateMs;
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int PacingEnable(IntPtr session,int mode);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private unsafe delegate int PacingRead(IntPtr session,ulong after,PacingSample* samples,int capacity,int size);
+        private PacingRead _pacingRead;
+        private string _pacingMode;
+        private ulong _pacingCursor;
+        internal bool TryEnableDevPacing(string mode)
+        {
+            if (_session==IntPtr.Zero || _pacingRead!=null || (mode!="baseline" && mode!="arrival")) return false;
+            var read=TryExport<PacingRead>("ProbeReadDevPacingV1");
+            if(read==null || TryExport<PacingEnable>("ProbeEnableDevPacing")?.Invoke(_session,mode=="arrival"?2:1)!=1)return false;
+            _pacingMode=mode;
+            _pacingRead=read;
+            return true;
+        }
+        internal unsafe string ReadDevPacingLog()
+        {
+            if(_pacingRead==null || _session==IntPtr.Zero)return null;
+            const int limit=256;
+            PacingSample* rows=stackalloc PacingSample[limit];
+            int count=_pacingRead(_session,_pacingCursor,rows,limit,sizeof(PacingSample));
+            if(count==0)return null;
+            if(count<0 || count>limit)return "event=dev_frame_pacing error=read";
+            var end=rows[count-1];
+            ulong missed=rows[0].Sequence-_pacingCursor-1;
+            _pacingCursor=end.Sequence;
+            var values=new System.Text.StringBuilder();
+            int fresh=0,long100=0,long250=0;
+            // One entry per source's first successful Present. Negative marks
+            // an unknown/first interval. A repeated frame never resets this clock.
+            for(int i=0;i<count;++i) {
+                var p=rows[i];
+                if((p.Flags&1)==0)continue;
+                if(p.Interval>=100)long100++;
+                if(p.Interval>=250)long250++;
+                if(fresh++>0)values.Append(',');
+                values.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0:F2}/{1:F2}/{2:F2}/{3:F2}/{4}",p.PresentMs,p.Interval,p.TakeMs,p.AgeMs,p.Flags);
+            }
+            return FormattableString.Invariant($"event=dev_frame_pacing mode={_pacingMode} seq={end.Sequence} source={end.Source} missed={missed} fresh={fresh} repeat={count-fresh} long100={long100} long250={long250} arrivals={end.Arrivals} early={end.Early} drained={end.Drained} idle={end.IdleVisits} held={end.HeldVisits} idleMs={end.IdleMs:F2} samples={values}");
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct SourceCounters
+        {
+            internal uint Size,Mode,Generation,Sequence,Width,Height,Reason,WgcSessionAttempts;
+            internal ulong WgcFrames,WgcConsumed,GpuFrames,GpuDiscarded,GpuConsumed;
+            internal ulong FreshPresents,RepeatPresents,Fallbacks,Failures;
         }
         internal void SetHudRaster(int layer,IntPtr pixels,int width,int height,int stride,int x,int y)
         {
@@ -693,10 +784,13 @@ namespace CF7Launcher.Guardian.WorldCompositor
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void ActiveDelegate(IntPtr handle,int active);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartDelegate(IntPtr source,uint pid,IntPtr output,uint vendor,int borderless);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartVisualDelegate(IntPtr source,uint pid,IntPtr output,uint vendor,int borderless,IntPtr visual);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr StartDevHudDelegate(IntPtr source, uint pid, IntPtr output, uint vendor, Microsoft.Win32.SafeHandles.SafeFileHandle hudSurface);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void StopDelegate(IntPtr handle);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ReadDelegate(IntPtr handle,ref Stats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int WorkReadDelegate(IntPtr handle,ref WorkStats stats);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int TimingReadDelegate(IntPtr handle,ref TimingStats stats);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SourceReadDelegate(IntPtr handle,ref SourceCounters stats);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SourceAttachDelegate(IntPtr handle,[MarshalAs(UnmanagedType.LPWStr)] string id);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int CaptureSizeDelegate(IntPtr handle,out int width,out int height,out ulong generation);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int CropDelegate(IntPtr handle,int x,int y,int width,int height);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ClientGeometryDelegate(IntPtr handle,int offsetX,int offsetY,int fullWidth,int fullHeight);

@@ -48,6 +48,10 @@ namespace CF7Launcher.Guardian
             _humanOnlySecurityScopeFactory;
 
         public event Action<string> OnJsMessage;
+        internal event Action<JObject> DevBackendCommand;
+        internal bool DevBackendChanging;
+        internal bool DevDocumentActive => _documentReady && Visible && !_disposed && !_webViewRetired
+            && TryGetCoreWebView2()?.Source == BootstrapDocumentUrl;
         public event Action InitialNavigationCompleted;
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         internal Func<string> CheckoutEquipmentReference { get; set; }
@@ -468,6 +472,21 @@ namespace CF7Launcher.Guardian
                 }
             }
 
+            if (DevBackendCommand != null && raw.Length <= 512 && raw.Contains("dev_backend_", StringComparison.Ordinal))
+            {
+                if (e.Source != BootstrapDocumentUrl || !DevDocumentActive) return;
+                JObject command;
+                try { command = JObject.Parse(raw); }
+                catch (Newtonsoft.Json.JsonException) { return; }
+                if (command["type"]?.Type == JTokenType.String && (string)command["type"] == "bootstrap"
+                    && command["cmd"]?.Type == JTokenType.String
+                    && (string)command["cmd"] is "dev_backend_status" or "dev_backend_switch")
+                {
+                    DevBackendCommand(command);
+                    return;
+                }
+            }
+            if (DevBackendChanging) return;
             LogManager.Log("[Bootstrap] JS→C#: " + raw);
 
             if (OnJsMessage != null)

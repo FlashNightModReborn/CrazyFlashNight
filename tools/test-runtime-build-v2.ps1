@@ -90,7 +90,11 @@ try {
         -not $repositoryRuntimeInputSet.Contains(('launcher/native/' + ([string]$_).Replace('\', '/')))
     })
     Assert-Equal 'every Audio v2 materialized native input enters the immutable runtime request bundle' 0 $missingAudioMaterializedInputs.Count
-    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
+    foreach ($playerInput in @('build.ps1','Projector.cs','ProjectorSession.cs','player/package-lock.json','player/player.mjs')) {
+        Assert-Equal "Git player source enters the immutable runtime request: $playerInput" $true `
+            $repositoryRuntimeInputSet.Contains('tools/swf2es-dev-host/' + $playerInput)
+    }
+    foreach ($worldInput in @('Compositor.cpp','Compositor.h','CompositionScene.cpp','CompositionScene.h','DevVisualSource.h','DevFramePacing.h','InputBridge.cpp','InputBridge.h','InputBroker.cpp','build.bat')) {
         Assert-Equal "world compositor input is bound to the immutable request: $worldInput" $true `
             $repositoryRuntimeInputSet.Contains('launcher/native/world-compositor/' + $worldInput)
     }

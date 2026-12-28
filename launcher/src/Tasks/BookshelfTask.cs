@@ -103,7 +103,7 @@ namespace CF7Launcher.Tasks
                 { RejectAndRemember(call, "wastelandRecruitDelete", instance, "invalid_target"); return; }
                 try
                 {
-                    var enrollment = _resolveSource != null ? _resolveSource(origin) : _saves.Resolver.Resolve(origin, _saves.SwfPath);
+                    var enrollment = ResolveRole(origin);
                     var active = enrollment.Snapshot?["ext"]?["wastelandRecruit"]?["active"] as JObject;
                     if (enrollment.Kind != DecisionKind.Snapshot || active == null
                         || Text(active["originSlot"]) != origin || Text(active["slot"]) != target
@@ -180,7 +180,7 @@ namespace CF7Launcher.Tasks
         private JObject CheckpointEnrollment(string origin)
         {
             if (!IsPermanentSlot(origin) || _checkpoints == null || (_automationSlotAdmission != null && !_automationSlotAdmission(origin))) return null;
-            var decision = _resolveSource != null ? _resolveSource(origin) : _saves.Resolver.Resolve(origin, _saves.SwfPath);
+            var decision = ResolveRole(origin);
             var active = decision.Snapshot?["ext"]?["bookshelf"]?["active"] as JObject;
             return decision.Kind == DecisionKind.Snapshot && Text(active?["originSlot"]) == origin ? active : null;
         }
@@ -284,6 +284,9 @@ namespace CF7Launcher.Tasks
         }
         internal static bool IsPermanentSlot(string slot) => SaveSlotKey.IsValidExisting(slot)
             && !slot.StartsWith("bookrun_", StringComparison.OrdinalIgnoreCase);
+        private SolResolveResult ResolveRole(string slot) => _resolveSource != null ? _resolveSource(slot)
+            : _saves.Archive?.Handoff?.Begin(slot, inGame: true) ?? _saves.Resolver.Resolve(slot, _saves.SwfPath);
+
         private JArray Catalog()
         {
             if (_catalogSource != null) return _catalogSource();
@@ -294,10 +297,12 @@ namespace CF7Launcher.Tasks
             if (Directory.Exists(_saves.Archive.SavesDir))
                 foreach (var path in Directory.GetFiles(_saves.Archive.SavesDir, "*.json"))
                     slots.Add(Path.GetFileNameWithoutExtension(path));
+            var handoff = _saves.Archive.Handoff;
+            if (handoff != null) slots.UnionWith(handoff.PeerSlots());
             foreach (var slot in slots.Where(IsPermanentSlot).OrderBy(s => s, StringComparer.Ordinal))
             {
                 if (_automationSlotAdmission != null && !_automationSlotAdmission(slot)) continue;
-                if (_saves.Archive.IsTombstoned(slot)) continue;
+                if (_saves.Archive.IsTombstoned(slot) || handoff?.Allowed(slot) == false) continue;
                 names.TryGetValue(slot, out var label);
                 if (string.IsNullOrEmpty(label) && _saves.Archive.TryLoadShadowSync(slot, out JObject snapshot, out _))
                     label = Text((snapshot["0"] as JArray)?.First);
@@ -370,7 +375,7 @@ namespace CF7Launcher.Tasks
                         else if (kind == "checkpoint" && SaveSlotKey.IsValidExisting(target)
                             && target.StartsWith("bookrun_", StringComparison.Ordinal))
                         {
-                            var enrollment = _resolveSource != null ? _resolveSource(_activeSlot) : _saves.Resolver.Resolve(_activeSlot, _saves.SwfPath);
+                            var enrollment = ResolveRole(_activeSlot);
                             var active = enrollment.Snapshot?["ext"]?["wastelandRecruit"]?["active"] as JObject;
                             if (enrollment.Kind != DecisionKind.Snapshot || active == null || Text(active["originSlot"]) != _activeSlot
                                 || Text(active["slot"]) != target || Text(active["bookId"]) != "wasteland-recruit"
@@ -400,7 +405,9 @@ namespace CF7Launcher.Tasks
                             if(_saves?.SettingsRecovery!=null && !_saves.CanMutate(target)) {
                                 RejectAndRemember(callId,cmd,instance,"settings_recovery_required");return;
                             }
-                            var resolved = _resolveSource != null ? _resolveSource(target) : _saves.Resolver.Resolve(target, _saves.SwfPath);
+                            if (_saves?.Archive?.Handoff?.Allowed(target) == false)
+                            { RejectAndRemember(callId, cmd, instance, "trial_slot_only"); return; }
+                            var resolved = ResolveRole(target);
                             if (kind == "settle" && _automationSlotAdmission != null
                                 && !_automationSlotAdmission(Text(resolved.Snapshot?["ext"]?["bookRun"]?["originSlot"])))
                             { RejectAndRemember(callId, cmd, instance, "automation_slot_denied"); return; }

@@ -4,6 +4,27 @@ import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { strict as assert } from 'node:assert';
 
+// The release check also runs in clean checkouts without node_modules.
+// A local build additionally checks what esbuild will actually resolve.
+export function stageNotice({installed = false} = {}) {
+    const json = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
+    const {dependencies} = json('package.json');
+    const {packages} = json('package-lock.json');
+    const version = dependencies['@swf2es/player'];
+    assert.match(version, /^\d+\.\d+\.\d+$/, 'pin the stage player to an exact version');
+    for (const name of ['@swf2es/player', '@swf2es/codegen', '@swf2es/format']) {
+        assert.equal(dependencies[name], version, name);
+        assert.equal(packages[''].dependencies[name], version, 'lock declaration: ' + name);
+        assert.equal(packages['node_modules/' + name]?.version, version, 'lock entry: ' + name);
+    }
+    for (const [dir, entry] of Object.entries(packages)) {
+        if (!dir.startsWith('node_modules/@swf2es/')) continue;
+        assert.equal(entry.version, version, 'mixed stage runtime: ' + dir);
+        if (installed) assert.equal(json(dir + '/package.json').version, version, 'run npm ci: ' + dir);
+    }
+    return 'CF7 stage motion. swf2es ' + version + ' https://github.com/swf2es/swf2es';
+}
+
 // runner.js owns the audited admission table. Build-time readers consume its
 // literal only; neither eval nor a second manually maintained list is needed.
 export function readCatalog(source = fs.readFileSync(new URL('runner.js',import.meta.url),'utf8')) {

@@ -1,0 +1,22 @@
+{
+  "name": "cf7-swf2es-dev-projector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Git test WebView2 player for the original AVM1 main movie",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "@swf2es/codegen": "0.1.75",
+    "@swf2es/player": "0.1.75"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

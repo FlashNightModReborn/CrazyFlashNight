@@ -52,7 +52,9 @@ namespace CF7Launcher.Save
         private static JObject ReadShadowFields(string jsonPath, string slot, ArchiveTask archive, bool? archiveListHasShadow = null)
         {
             bool archiveList = archiveListHasShadow.HasValue;
-            bool hasShadow = archiveListHasShadow ?? true;
+            string peer = archive.Handoff?.Preview(slot);
+            if (peer != null) jsonPath = peer;
+            bool hasShadow = peer != null || (archiveListHasShadow ?? true);
             bool corrupt = false;
             string mainProgress = null, characterName = null, lastModified = null, readError = null;
             long size = 0;
@@ -65,7 +67,8 @@ namespace CF7Launcher.Save
                     var file = new FileInfo(jsonPath);
                     size = file.Length;
                     lastModified = file.LastWriteTimeUtc.ToString("o");
-                    if (archive.TryLoadShadowSync(slot, out JObject data, out readError))
+                    JObject data = peer == null ? null : JObject.Parse(File.ReadAllText(peer));
+                    if (data != null || archive.TryLoadShadowSync(slot, out data, out readError))
                     {
                         SaveMigrator.NormalizeResolvedSnapshot(data);
                         corrupt = !SaveMigrator.ValidateResolvedSnapshot(data);

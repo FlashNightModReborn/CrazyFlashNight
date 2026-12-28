@@ -118,7 +118,7 @@ namespace CF7Launcher.Tasks
                     // 这条路径已经算出了当前槽位：同批记进进程级上下文，NPC 日常对话覆盖层据此按存档定位（空值＝未绑定，清除）。
                     CF7Launcher.RagTerminal.AgentSaveContext.Set(slotKey);
                     // 磁盘重读与校验在会话锁外完成；失败直接抛出，旧内容原样保留，不半应用。
-                    MapRuntimeContent reloaded = snapshot.ReloadTasks(projectRoot, slotKey);
+                    MapRuntimeContent reloaded = snapshot.ReloadTasks(projectRoot, CF7Launcher.Config.DevSwfBackend.Enabled ? null : slotKey);
                     JObject sync = null;
                     bool Sync()
                     {

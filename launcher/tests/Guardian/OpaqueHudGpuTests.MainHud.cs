@@ -34,8 +34,7 @@ public sealed partial class OpaqueHudGpuTests
             RuntimeFontCatalog.Configure(root);
             using var icons=new LootIconCatalog(Path.Combine(root,"launcher","web","icons"));
             using var commands=new PlayerHudController(_=>true,()=>true,a=>a());
-            var state=PlayerHudStateTests.Full();state["groups"]["vitals"]["hp"]=new JArray(0,1000);state["groups"]["vitals"]["paused"]=true;
-            commands.TakeUiData("pi:"+PlayerHudStateTests.Encode(state));
+            FrozenHudWithTarget(commands);
             using var resources=PlayerInfoSplitSurface.CreateLive(output,output,commands.State);
             using var main=new NativeHudOverlay(output,output);
             var router=new LauncherCommandRouter(null,_=>{},()=>{},()=>{},()=>{},_=>{});
@@ -64,28 +63,25 @@ public sealed partial class OpaqueHudGpuTests
             foreach(var surface in runtime.PresentationSurfaces)surface.SetCommitObserver(observed);
             var bottom=new RecordedScene(new OpaqueHudRasterScene(world,2));
             var resource=new RecordedScene(new OpaqueHudRasterScene(world,1));
-            var buff=new RecordedScene(new OpaqueHudRasterScene(world,3));
+            var focus=new RecordedScene(new OpaqueHudRasterScene(world,3));
             var top=new RecordedScene(new OpaqueHudRasterScene(world,4));
             Rectangle bounds=output.RectangleToScreen(output.ClientRectangle);
             coordinator.BottomPresentation.Adopt(bottom,bounds,true);coordinator.ResourcePresentation.Adopt(resource,bounds,true);
-            coordinator.BuffPresentation.Adopt(buff,bounds,true);coordinator.MainHudPresentation.Adopt(top,bounds,true);
+            coordinator.BuffPresentation.Adopt(focus,bounds,true);coordinator.MainHudPresentation.Adopt(top,bounds,true);
             runtime.SetSharedWorld(coordinator);runtime.SetReady();main.SetReady();
-            Pump(()=>bottom.Current!=null&&resource.Current!=null&&buff.Current!=null&&top.Current!=null,scene,"complete main HUD rasters");
+            Pump(()=>bottom.Current!=null&&resource.Current!=null&&focus.Current!=null&&top.Current!=null,scene,"complete main HUD rasters",
+                ()=>$"bottom={bottom.Current!=null}, resources={resource.Current!=null}, focus={focus.Current!=null}, main={top.Current!=null}");
             // Freeze fixture animation only after the actual painters submitted.
             // This is a pixel/submit oracle; gameplay animation has separate gates.
             FreezeHudTimers(main);Application.DoEvents();FreezeHudTimers(main);
-            Raster[] layers={bottom.Current,resource.Current,buff.Current,top.Current};
+            Raster[] layers={bottom.Current,resource.Current,focus.Current,top.Current};
             byte[] expected=ComposeRasters(fixtureSize.Width,fixtureSize.Height,layers);
             var frame=PixelsUntil(world,scene,p=>SamePixels(p,expected),"complete HUD composition");
-            Assert.False(SamePixels(frame,ComposeRasters(fixtureSize.Width,fixtureSize.Height,top.Current,bottom.Current,resource.Current,buff.Current)),"Main dialogue must remain above resources and bottom.");
+            Assert.False(SamePixels(frame,ComposeRasters(fixtureSize.Width,fixtureSize.Height,top.Current,bottom.Current,resource.Current,focus.Current)),"Main dialogue must remain above resources and bottom.");
+            Assert.False(SamePixels(frame,ComposeRasters(fixtureSize.Width,fixtureSize.Height,bottom.Current,resource.Current,top.Current)),"Focus must contribute to the four-layer composition.");
             Assert.Equal(4u,world.ReadHudRaster().VisibleLayers);Assert.False(main.Visible);
             Assert.All(runtime.PresentationSurfaces,p=>Assert.False(p.Visible));Assert.Equal(0,observed.Count);Assert.Equal(0,resources.Counters.CommitCount);
             var captured=Grab(world,false);Assert.True(Pixel(captured,50,50,140,80,30));
-            string directory=Environment.GetEnvironmentVariable("CF7_HUD_PIXEL_REPORT_DIRECTORY")
-                ?? Path.Combine(root,"tmp","hud-main-unit");Directory.CreateDirectory(directory);
-            File.WriteAllText(Path.Combine(directory,fixtureSize.Width==1024?"rasters.json":$"rasters-{fixtureSize.Width}x{fixtureSize.Height}.json"),JsonConvert.SerializeObject(new {
-                candidate=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE"),width=fixtureSize.Width,height=fixtureSize.Height,layers,
-                registeredWidgets=widgets.Select(w=>w.GetType().Name),frozenAnimation=true},Formatting.Indented));
 
             // Compare actual partial painter bytes with a forced full repaint of
             // the exact same state, before testing the complete native output.
@@ -121,7 +117,7 @@ public sealed partial class OpaqueHudGpuTests
             for(int step=0;step<6;step++) {combo.Tick(33);notch.Tick(33);CheckDamage("overlapping widgets "+step);}
             foreach(var widget in widgets.Where(w=>w.Visible))VerifyPainterKeepsCallerClip(widget,output);
             tooltip.Hide("damage-tip");CheckDamage("tooltip disappears");
-            var current=ComposeRasters(fixtureSize.Width,fixtureSize.Height,bottom.Current,resource.Current,buff.Current,top.Current);
+            var current=ComposeRasters(fixtureSize.Width,fixtureSize.Height,bottom.Current,resource.Current,focus.Current,top.Current);
             PixelsUntil(world,scene,p=>SamePixels(p,current),"partial main HUD native composition");FreezeHudTimers(main);
 
             // A failed lower member cannot leave main HUD underneath legacy HWNDs.
@@ -137,10 +133,15 @@ public sealed partial class OpaqueHudGpuTests
             main.Resume();runtime.Resume();
             Pump(()=>world.ReadHudRaster().VisibleLayers==4,scene,"panel recovery");FreezeHudTimers(main);
             Assert.False(main.Visible);Assert.All(runtime.PresentationSurfaces,p=>Assert.False(p.Visible));
+            string directory=Environment.GetEnvironmentVariable("CF7_HUD_PIXEL_REPORT_DIRECTORY")
+                ?? Path.Combine(root,"tmp","hud-main-unit");Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory,fixtureSize.Width==1024?"rasters.json":$"rasters-{fixtureSize.Width}x{fixtureSize.Height}.json"),JsonConvert.SerializeObject(new {
+                candidate=Environment.GetEnvironmentVariable("CF7_TEST_SHARED_WORLD_CANDIDATE"),width=fixtureSize.Width,height=fixtureSize.Height,layers,
+                registeredWidgets=widgets.Select(w=>w.GetType().Name),frozenAnimation=true},Formatting.Indented));
             Console.WriteLine(JsonConvert.SerializeObject(new {phase="complete_main_hud",registeredWidgets=widgets.Length,visibleNativeLayers=4,
                 allLegacyDisplaysHidden=true,exactRgbTolerance=2,sourceFeedback=false,physicalInputVerified=false,gameplayExecuted=false}));
             resources.BeginShutdown().GetAwaiter().GetResult();
-        },fixtureSize);
+        },fixtureSize,exactPhysicalSize:true);
     }
     private static void VerifyPainterKeepsCallerClip(INativeHudWidget widget,Form output)
     {

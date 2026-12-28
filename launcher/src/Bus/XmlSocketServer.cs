@@ -828,6 +828,10 @@ namespace CF7Launcher.Bus
                 TrySendIfGen(response + "\0", respGen);
         }
 
+        // Optional comparison trace. No packet contents, save data, or per-tick output.
+        private readonly bool _traceWorldWave = Environment.GetEnvironmentVariable("CF7_DEV_WAVE_TRACE") == "1";
+        private (int Map, int Wave, int Enemies)? _tracedWave;
+
         /// <summary>W 前缀后的波次、隐藏指令或封闭的关卡目标代码。</summary>
         internal bool HandleStageWaveFastLane(string payload)
         {
@@ -842,6 +846,24 @@ namespace CF7Launcher.Bus
             }
             if (!CF7Launcher.Guardian.Hud.StageWaveSnapshot.TryParseFrame(payload, out bool clear, out var wave))
                 return false;
+            if (_traceWorldWave)
+            {
+                if (clear)
+                {
+                    if (_tracedWave.HasValue) LogManager.Log("event=dev_world_wave clear=1");
+                    _tracedWave = null;
+                }
+                else
+                {
+                    var key = (wave.SubStageIndex, wave.Wave, wave.EnemyCount);
+                    if (_tracedWave != key)
+                    {
+                        _tracedWave = key;
+                        LogManager.Log($"event=dev_world_wave map={wave.SubStageIndex} maps={wave.SubStageCount}"
+                            + $" wave={wave.Wave} waves={wave.TotalWaves} initial={wave.InitialEnemies} enemies={wave.EnemyCount}");
+                    }
+                }
+            }
             if (clear) sink.ClearWave();
             else sink.ApplyWaveUpdate(wave);
             return true;

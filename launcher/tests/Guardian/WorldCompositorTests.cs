@@ -710,6 +710,20 @@ namespace CF7Launcher.Tests.Guardian {
             old=status; old.PresentSerial=0; Assert.False(Ready(old));
             old=status; old.Width=0; Assert.False(Ready(old));
         }
+        [Fact] public void DirectVisualUsesObservedPlayerClientAndIndependentOutput() {
+            var output=new Rectangle(-1920,40,1920,1200);
+            var client=new Rectangle(-1700,80,640,400);
+            Assert.True(WorldCompositorController.TryResolveTextureGeometry(output,client,client.Size,out var geometry));
+            Assert.False(geometry.IsClientClipped);
+            Assert.Equal(client,geometry.CaptureFrame);
+            Assert.Equal(new Rectangle(0,0,640,400),geometry.Crop);
+            Assert.Equal(new RectangleF(0,20,640,360),geometry.ComputeSourceStageRect());
+            Assert.Equal(new RectangleF(0,0,1920,1200),geometry.ComputeOutputViewport(output.Size));
+            Assert.False(WorldCompositorController.TryResolveTextureGeometry(output,client,new Size(639,400),out _));
+            Assert.False(WorldCompositorController.TryResolveTextureGeometry(output,client,Size.Empty,out _));
+            Assert.False(WorldCompositorController.TryResolveTextureGeometry(Rectangle.Empty,client,client.Size,out _));
+            Assert.Equal(104,System.Runtime.InteropServices.Marshal.SizeOf<NativeCompositorSession.SourceCounters>());
+        }
         [Fact] public void ClippedClientGeometryPreservesFullStageAlignmentAcrossTopLeftAndBottomRight() {
             var capture=new Rectangle(100,50,1024,576);
             var topLeftClippedSource=new Rectangle(98,48,1024,576);

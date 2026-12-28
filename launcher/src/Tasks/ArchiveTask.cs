@@ -43,10 +43,12 @@ namespace CF7Launcher.Tasks
         private readonly SaveSlotCatalog _slotCatalog;
         private readonly ArchiveEditHistory _editorHistory;
         private readonly RebuildBackupStore _rebuildBackups;
+        internal RuntimeHandoff Handoff;
+        internal void DrainShadows() => RunOnFifo(() => true);
         internal Func<string,bool> SettingsWriteAdmission;
         internal bool CanMutateSlot(string slot)
         {
-            try { return SettingsWriteAdmission?.Invoke(slot) ?? true; } catch { return false; }
+            try { return (Handoff?.Allowed(slot) ?? true) && (SettingsWriteAdmission?.Invoke(slot) ?? true); } catch { return false; }
         }
 
         // R3a 顺序门：全局单 FIFO 消费者。入队顺序 == HandleAsync 调用顺序 == 消息到达顺序。
@@ -109,6 +111,17 @@ namespace CF7Launcher.Tasks
         /// </summary>
         public bool TrySeedShadowSync(string slot, JObject data, out string targetPath, out string error)
         {
+            if (Handoff?.Protected(slot) == true)
+            {
+                targetPath = null;
+                error = "runtime_handoff_protected";
+                return false;
+            }
+            return TryAdoptShadowSync(slot, data, null, out targetPath, out error);
+        }
+
+        internal bool TryAdoptShadowSync(string slot, JObject data, string expectedHash, out string targetPath, out string error)
+        {
             targetPath = null;
             error = null;
             if (data == null)
@@ -133,6 +146,11 @@ namespace CF7Launcher.Tasks
                 {
                     string path;
                     string writeError;
+                    if (expectedHash != null && RuntimeHandoff.Stamp(Path.Combine(_savesDir, safeName + ".json")) != expectedHash)
+                    {
+                        rejectedError = "handoff_target_changed";
+                        return false;
+                    }
                     if (!TryWriteShadowAtomicLocked(safeName, json, out path, out writeError))
                     {
                         rejectedError = writeError;
@@ -208,6 +226,7 @@ namespace CF7Launcher.Tasks
             string exact;
             if (!SaveSlotKey.TryValidateExisting(slot, out exact))
                 throw new ArgumentException("invalid slot key", "slot");
+            if (Handoff?.Allowed(exact) == false) return false;
             bool physicalExists;
             lock (_lock)
             {
@@ -220,7 +239,7 @@ namespace CF7Launcher.Tasks
             // AS2 remains the save authority, so a successful local flush may
             // outlive the best-effort shadow projection. Durable Host metadata
             // is therefore also a known slot identity for the next bootstrap.
-            return _slotCatalog.ReadAll().ContainsKey(exact);
+            return _slotCatalog.ReadAll().ContainsKey(exact) || Handoff?.HasPeerSlot(exact) == true;
         }
 
         /// <summary>
@@ -339,6 +358,7 @@ namespace CF7Launcher.Tasks
             {
                 string key = Path.GetFileNameWithoutExtension(path);
                 if (!SaveSlotKey.IsValidExisting(key)) continue;
+                if (Handoff?.Allowed(key) == false || Handoff?.Protected(key) == true) continue;
                 try { PublishConfirmedRebuild(key, resolver, swfPath); }
                 catch (Exception ex) { LogManager.Log("[ArchiveTask] rebuild remains protected slot=" + key + " " + ex.Message); }
             }
@@ -617,6 +637,25 @@ namespace CF7Launcher.Tasks
             if (op == null)
                 return BuildError("missing op");
 
+            string slot = payload.Value<string>("slot");
+            if (Handoff != null && SaveSlotKey.IsValidExisting(slot))
+            {
+                if (!Handoff.Allowed(slot)) return BuildError("trial_slot_only");
+                if (Handoff.Protected(slot))
+                {
+                    if (op is "delete" or "reset") return BuildError("runtime_handoff_protected");
+                    if (op == "undo_edit" || op == "shadow" && payload.Value<bool>("userEdit"))
+                    {
+                        try { return Handoff.Edit(slot, () => op == "shadow" ? HandleShadow(payload) : UndoEditorSave(payload)); }
+                        catch (Exception ex)
+                        {
+                            LogManager.Log("[ArchiveTask] handoff edit blocked: " + ex.Message);
+                            return BuildError("runtime_handoff_conflict");
+                        }
+                    }
+                }
+            }
+
             switch (op)
             {
                 case "shadow":
@@ -860,6 +899,7 @@ namespace CF7Launcher.Tasks
             string targetPath = Path.Combine(_savesDir, safeName + ".json");
             string tombPath = Path.Combine(_savesDir, safeName + ".tombstone");
             string data;
+            targetPath = Handoff?.Preview(safeName) ?? targetPath;
             lock (_lock)
             {
                 // tombstoned 优先判定：即便 .json 存在（inconsistent），也不加载，交给 Flash preload 走自清流程
@@ -1001,10 +1041,12 @@ namespace CF7Launcher.Tasks
             }
 
             slotNames.UnionWith(displayNames.Keys);
+            if (Handoff != null) slotNames.UnionWith(Handoff.PeerSlots());
             foreach (string slot in slotNames)
             {
                 // 内部临时角色只承载局内事务/结果，不是可续玩的常驻档案。
                 if (slot.StartsWith("bookrun_", StringComparison.OrdinalIgnoreCase)) continue;
+                if (Handoff?.Allowed(slot) == false) continue;
                 slots.Add(BuildListEntry(slot, displayNames, catalog));
             }
 
@@ -1026,6 +1068,7 @@ namespace CF7Launcher.Tasks
 
             JObject entry = new JObject();
             entry["slotKey"] = slot;
+            if (Handoff?.Protected(slot) == true) entry["runtimeHandoffProtected"] = true;
             entry["slot"] = slot;
             // 不变式 4：.json 与 .tombstone 并存 == tombstoned（语义同 inconsistent，用单独字段区分 UX 表现）
             entry["tombstoned"] = hasTomb;
@@ -1053,7 +1096,7 @@ namespace CF7Launcher.Tasks
 
             entry.Merge(SlotProfileReader.ReadArchiveFields(jsonPath, slot, hasJson, this));
 
-            if (hasJson && !hasTomb)
+            if (hasJson && !hasTomb && Handoff?.Preview(slot) == null)
             {
                 try
                 {
@@ -1139,6 +1182,7 @@ namespace CF7Launcher.Tasks
             string jsonPath = Path.Combine(_savesDir, safeName + ".json");
             string tombPath = Path.Combine(_savesDir, safeName + ".tombstone");
 
+            jsonPath = Handoff?.Preview(safeName) ?? jsonPath;
             string rawData;
             bool tombstoned;
             lock (_lock)

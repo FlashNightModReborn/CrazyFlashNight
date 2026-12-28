@@ -7,6 +7,50 @@
    加载顺序 tokens.css → bootstrap.css → welcome.css; welcome.css 的 .modal-content 覆盖优先级更高,
    本文件 modal 段落作为与其一致的 token 化 fallback。 */
 
+/* 只有 Git 版宿主回复后才在欢迎页替换顶栏副标，不占用启动卡高度。 */
+#launcher-stage #dev-backend { display: none; }
+body[data-fd-view="welcome"] .topbar:has(#dev-backend:not([hidden])) .brand-sub { display: none; }
+body[data-fd-view="welcome"] #launcher-stage #dev-backend:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-left: 6px;
+  white-space: nowrap;
+  color: var(--wb-muted);
+  font-size: var(--fs-xs);
+}
+#launcher-stage .dev-modes {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--dls-crystal) 38%, transparent);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#launcher-stage .dev-modes button {
+  border: 0; border-radius: 0; background: transparent;
+  padding: 3px 9px; line-height: 1.45; min-height: 25px; font-size: var(--fs-xs);
+  color: var(--bone); cursor: pointer; white-space: nowrap;
+}
+#launcher-stage .dev-modes button + button { border-left: 1px solid #465557; }
+#launcher-stage .dev-modes button:hover:enabled { background: #304141; color: var(--dls-crystal-bright); }
+#launcher-stage .dev-modes button:focus-visible { outline-offset: -2px; }
+#launcher-stage .dev-modes button:disabled { cursor: default; color: var(--wb-muted); }
+#launcher-stage .dev-modes button[aria-pressed="true"] {
+  background: var(--dls-crystal-bright); color: #112124; font-weight: 700; opacity: 1;
+}
+#dev-backend-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#dev-backend[data-state="busy"] #dev-backend-note,
+#dev-backend[data-state="error"] #dev-backend-note { color: var(--wb-semantic-warning); }
+#dev-visual-warning { flex: none; color: var(--wb-semantic-warning); }
+#launcher-stage .dev-modes button[hidden] { display: none; }
+/* 两层网格都按设置面板的可用宽度排版，长字体清单换行并为操作按钮留出空间。 */
+#display-options-slot, #display-options { grid-template-columns: minmax(0, 1fr); }
+#welcome-fontpack-text { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+#welcome-fontpack .welcome-fontpack-row > button { flex: none; }
+#launcher-stage #view-welcome .hero-link:disabled { opacity: .5; pointer-events: none; }
+
 /* ── 固定画布字号体系 ──
    前门已通过 PanelScale 锁定 1024×576 固定画布等比缩放，字号基线锁定单一校准倍率 1.35，
    保留 --fs-scale / --ls-scale / --geom-scale 常量以平滑承接下游样式公式。

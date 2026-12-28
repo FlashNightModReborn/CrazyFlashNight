@@ -24,6 +24,9 @@ struct Scene {
     winrt::com_ptr<IDCompositionDevice> composition;
     winrt::com_ptr<IDCompositionTarget> target;
     winrt::com_ptr<IDCompositionVisual> root, world, hud, backdrop, web, still;
+#ifndef CF7_C1_SCENE_COMPAT
+    winrt::com_ptr<IDCompositionVisual> devHud;
+#endif
     winrt::com_ptr<IDXGISwapChain1> backdropSwap, stillSwap;
     int stillWidth = 1, stillHeight = 1;
     winrt::com_ptr<IDXGISwapChain1> hudSwap;
@@ -138,6 +141,26 @@ struct Scene {
 extern "C" {
 #ifndef CF7_C1_SCENE_COMPAT
 __declspec(dllexport) int __cdecl CompositionSceneAbiVersion() { return 1; }
+// Optional projector-only layer, above the world and below local HUD/cover.
+// A null handle explicitly clears the prior image, even while Present is paused.
+__declspec(dllexport) HRESULT __cdecl CompositionSceneBindDevHud(void* handle, HANDLE surface) {
+    if (!handle) return E_INVALIDARG;
+    try {
+        auto scene = static_cast<Scene*>(handle);
+        scene->VerifyThread();
+        if (!scene->devHud && !surface) return S_OK;
+        if (!scene->devHud) {
+            winrt::com_ptr<IDCompositionVisual> next;
+            winrt::check_hresult(scene->composition->CreateVisual(next.put()));
+            winrt::check_hresult(scene->root->AddVisual(next.get(), TRUE, scene->world.get()));
+            scene->devHud = std::move(next);
+        }
+        winrt::com_ptr<IUnknown> image;
+        if (surface) winrt::check_hresult(scene->composition->CreateSurfaceFromHandle(surface, image.put()));
+        winrt::check_hresult(scene->devHud->SetContent(image.get()));
+        return scene->composition->Commit();
+    } catch (...) { return winrt::to_hresult(); }
+}
 #endif
 __declspec(dllexport) void* __cdecl CF7_SCENE_EXPORT(Create)(HWND output) {
     if (!IsWindow(output)) return nullptr;

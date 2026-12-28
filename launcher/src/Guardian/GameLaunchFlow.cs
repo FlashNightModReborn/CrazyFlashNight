@@ -129,9 +129,10 @@ namespace CF7Launcher.Guardian
         // Waiting 状态超时 (不变式 #17: _timerGen + attempt 双保险).
         // 每次 arm 时快照 (gen, attempt); 触发时 gen 错位或 attempt 错位即 DROP.
         private System.Threading.Timer _waitTimer;
-        private const int WAIT_CONNECT_MS = 10000;      // Flash 连 socket
-        private const int WAIT_HANDSHAKE_MS = 8000;     // 连上后 bootstrap_handshake 到达
-        private const int WAIT_GAME_READY_MS = 8000;    // embed 完后 bootstrap_ready 到达
+        // A cold developer WebView compiles the main movie before opening its socket.
+        private static int WAIT_CONNECT_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 90000 : 10000;      // Flash 连 socket
+        private static int WAIT_HANDSHAKE_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 45000 : 8000;     // 连上后 bootstrap_handshake 到达
+        private static int WAIT_GAME_READY_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 45000 : 8000;    // embed 完后 bootstrap_ready 到达
 
         // 存档决议：Phase C protocol v2。StartGame 锁外解析后设置，HandleBootstrapHandshake 响应读取。
         // 每次 StartGame 重置；每次 attempt 一份。
@@ -152,7 +153,7 @@ namespace CF7Launcher.Guardian
         // Prewarm deadline (45s 无 slot → 主动 Reset 让用户走 legacy 路径).
         // Timer guard token = _currentAttemptId snapshot (避免 _timerGen 被 SetState 误递增).
         private System.Threading.Timer _prewarmDeadlineTimer;
-        private const int PREWARM_DEADLINE_MS = 45000;
+        private static int PREWARM_DEADLINE_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 150000 : 45000;
 
         // Abort latch: deadline/flash_crash/socket_disconnect 任一触发后 → 锁内立即拉,
         // 阻止 "worker 尚未跑 Reset 前 user 点 play 走 held consume" 的竞态.
@@ -577,7 +578,7 @@ namespace CF7Launcher.Guardian
             _saveCtx = saveCtx;
             _persistLastPlayedSlot = persistLastPlayedSlot;
             _frontdoorBgmLease = frontdoorBgmLease;
-            _flashRevealWatchdogMs = flashRevealWatchdogMs;
+            _flashRevealWatchdogMs = CF7Launcher.Config.DevSwfBackend.Enabled ? Math.Max(45000, flashRevealWatchdogMs) : flashRevealWatchdogMs;
 
             // Phase D Step D4: bootstrap_handshake 改 RegisterAsync 以支持 prewarm 模式的 held callback.
             // Async handler: 锁内判 prewarm/legacy 分支 → 锁外 respond() 同步写 socket (respond 本身 gen-bound).
@@ -668,6 +669,11 @@ namespace CF7Launcher.Guardian
             CharacterCreateOpenContext characterCreateContext,
             bool settingsRecoveryChecked=false)
         {
+            if (_saveCtx?.Archive?.Handoff?.Allowed(slot) == false)
+            {
+                lock (_stateLock) { TransitionToError("runtime_handoff_conflict"); }
+                return;
+            }
             if(!settingsRecoveryChecked && _saveCtx?.SettingsRecovery!=null) {
                 lock(_stateLock)if(_state is State.Ready or State.Resetting) { LogManager.Log("[SettingsRecovery] ignored launch while runtime owns the context");return; }
                 BeginSettingsRecovery(slot,()=>StartGameInternal(slot,deferJsReveal,requireFlashReveal,resolvedOverride,
@@ -690,13 +696,20 @@ namespace CF7Launcher.Guardian
             {
                 try
                 {
-                    resolved = _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath, seedShadow: false);
+                    resolved = _saveCtx.Archive?.Handoff?.Begin(slot)
+                        ?? _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath, seedShadow: false);
                     LogManager.Log("[LaunchFlow] save resolved: wire=" + resolved.WireDecision
                         + " kind=" + resolved.Kind
                         + " source=" + (resolved.Source != null ? resolved.Source : "n/a"));
                 }
                 catch (Exception ex)
                 {
+                    if (ex is InvalidOperationException && _saveCtx.Archive?.Handoff != null)
+                    {
+                        LogManager.Log("[LaunchFlow] handoff rejected: " + ex);
+                        lock (_stateLock) { TransitionToError("runtime_handoff_conflict"); }
+                        return;
+                    }
                     LogManager.Log("[LaunchFlow] SolResolver EXCEPTION: " + ex);
                     resolved = CF7Launcher.Save.SolResolveResult.CorruptFromException(ex);
                 }
@@ -1019,6 +1032,9 @@ namespace CF7Launcher.Guardian
                 if(generatedSlot!=null)slotKey=generatedSlot;
                 else if (!TryCreateUnusedSlotKey(out slotKey, out error))
                     return false;
+                if (_saveCtx?.Archive?.Handoff?.Allowed(slotKey) == false) { error = "trial_slot_only"; return false; }
+                try { _saveCtx?.Archive?.Handoff?.Begin(slotKey, creating: true); }
+                catch (InvalidOperationException) { error = "runtime_handoff_conflict"; return false; }
             }
             else
             {
@@ -1035,6 +1051,11 @@ namespace CF7Launcher.Guardian
                     return false;
                 }
 
+                if (_saveCtx.Archive?.Handoff?.Allowed(slotKey) == false || _saveCtx.Archive?.Handoff?.Protected(slotKey) == true)
+                {
+                    error = "runtime_handoff_protected";
+                    return false;
+                }
                 bool archiveDiscovered = false;
                 try
                 {
@@ -2444,10 +2465,23 @@ namespace CF7Launcher.Guardian
                 }
 
                 bool resetSucceeded = true;
+                bool devStopPending = CF7Launcher.Config.DevSwfBackend.Enabled && oldProc != null;
                 try
                 {
                     bool closedStartup = false;
-                    if (startupClose is { } closing)
+                    if (devStopPending)
+                    {
+                        // Never fall back to an FP20 close or queue a new launch on an
+                        // unconfirmed exit. Keep the exact old instance across retries.
+                        devStopPending = !_processManager.TryStopDevelopmentProjector(oldProc);
+                        resetSucceeded = !devStopPending;
+                        if (resetSucceeded && startupClose is { } devClosing)
+                        {
+                            _socketServer.ForceCloseCurrentClientIfGen(devClosing.Connection);
+                            closedStartup = true;
+                        }
+                    }
+                    else if (startupClose is { } closing)
                     {
                         string phase = closing.Published ? "unentered" : "unpublished";
                         LogManager.Log($"[LaunchFlow] closing {phase} bootstrap attempt={closing.AttemptId} generation={closing.Connection}");
@@ -2455,7 +2489,7 @@ namespace CF7Launcher.Guardian
                         if (closedStartup)
                             _socketServer.ForceCloseCurrentClientIfGen(closing.Connection);
                     }
-                    if (!closedStartup && oldProc != null)
+                    if (!CF7Launcher.Config.DevSwfBackend.Enabled && !closedStartup && oldProc != null)
                     {
                         try
                         {
@@ -2492,7 +2526,7 @@ namespace CF7Launcher.Guardian
 
                     lock (_stateLock)
                     {
-                        if (_currentFlashProcess == oldProc) _currentFlashProcess = null;
+                        if (!devStopPending && _currentFlashProcess == oldProc) _currentFlashProcess = null;
                         // Phase D Step D8: Reset 完成即清 abort latch (若因 prewarm 进来的)
                         _prewarmAborting = false;
                         // Phase D Step D11-R: 清 _pendingSlot / _resolvedSave, 让 onIdle 里的 StartGame
@@ -2539,7 +2573,7 @@ namespace CF7Launcher.Guardian
 
                     if (errorBranch)
                     {
-                        TransitionToError("reset_socket_force_close_failed");
+                        TransitionToError(devStopPending ? "dev_projector_exit_unconfirmed" : "reset_socket_force_close_failed");
                         return;
                     }
 
@@ -2580,6 +2614,8 @@ namespace CF7Launcher.Guardian
             }
             if (!ok)
             {
+                if (CF7Launcher.Config.DevSwfBackend.Enabled)
+                    _currentFlashProcess = _processManager.FlashProcess;
                 TransitionToError("flash_start_failed");
                 return;
             }
@@ -3357,9 +3393,8 @@ namespace CF7Launcher.Guardian
                 // Finding C fix: 进 Error 时同步 kill Flash, 关掉 "launcher 已报 Error 但 Flash 还在
                 // 按自己的 60s timeout 等响应" 的 zombie 窗口. 原 Flash 侧 5s timeout 时这个窗口 3s 内
                 // 自行收口, 抬到 60s 后不 kill 会留 Flash 持续运行到用户点 Retry 才关.
-                // 直接对 snapshot Process.Kill 不用 _processManager.KillFlash,
-                // 避免 retry 并发 spawn 新 Flash 时误杀新进程.
-                toKill = _currentFlashProcess;
+                // FP20 保留原有快照终止路径。swf2es 按实例请求关闭，等待失败时不再自动重发。
+                if (msg != "dev_projector_exit_unconfirmed") toKill = _currentFlashProcess;
                 SetState(State.Error, msg);
             }
             if (restoreFrontdoorBgm)
@@ -3415,7 +3450,12 @@ namespace CF7Launcher.Guardian
                 {
                     try
                     {
-                        if (!snap.HasExited)
+                        if (CF7Launcher.Config.DevSwfBackend.Enabled)
+                        {
+                            if (!_processManager.TryStopDevelopmentProjector(snap))
+                                LogManager.Log("[LaunchFlow] dev_projector_exit_unconfirmed");
+                        }
+                        else if (!snap.HasExited)
                         {
                             snap.Kill();
                             LogManager.Log("[LaunchFlow] TransitionToError killed Flash pid=" + snap.Id + " (zombie close)");

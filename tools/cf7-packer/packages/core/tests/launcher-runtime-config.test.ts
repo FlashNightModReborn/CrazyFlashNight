@@ -105,6 +105,26 @@ describe("launcher-runtime pack config", () => {
     expect(manifestRuntimePaths.filter((runtimePath) => !selectedPaths.has(runtimePath))).toEqual([]);
   });
 
+  it("allows legacy runtime inputs and selects only the published swf2es host files when present", () => {
+    const { config, layer } = getLauncherRuntimeLayer();
+    const host = [
+      "CF7.Swf2Es.Dev.exe", "CF7.Swf2Es.Dev.dll", "CF7.Swf2Es.Dev.deps.json",
+      "CF7.Swf2Es.Dev.runtimeconfig.json", "Microsoft.Web.WebView2.Core.dll",
+      "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll",
+      "player/index.html", "player/player.js", "player/codegen.wasm", "player/LICENSES.txt"
+    ].map(file => "swf2es/" + file);
+    expect(layer.include.filter(file => file.startsWith("swf2es/")).sort()).toEqual([...host].sort());
+
+    const legacy = getManifestRuntimePaths().filter(file => !file.startsWith("runtime/swf2es/"));
+    const unwanted = ["runtime/swf2es/extra.dll", "runtime/swf2es/player/test.js",
+      "runtime/swf2es/DevProjector.csproj", "tools/swf2es-dev-host/build.ps1"];
+    for (const expected of [legacy, [...legacy, ...host.map(file => "runtime/" + file)]]) {
+      const result = filterFiles([...expected, ...unwanted], config);
+      expect(result.included.map(entry => entry.path)).toEqual(expected);
+      expect(result.included.every(entry => entry.layer === "launcher-runtime")).toBe(true);
+    }
+  });
+
   it("preserves daily JSON/XML bytes including Runtime and bookshelf hash contracts", async () => {
     const { config } = getLauncherRuntimeLayer();
     // This focused byte-copy fixture selects a subset; full release-input

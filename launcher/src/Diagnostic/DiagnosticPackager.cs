@@ -93,7 +93,7 @@ namespace CF7Launcher.Diagnostic
             if (string.IsNullOrEmpty(slot)) return;
 
             string safeName = SanitizeSlotForJson(slot);
-            string saveJson = Path.Combine(projectRoot, "saves", safeName + ".json");
+            string saveJson = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves", safeName + ".json");
             if (File.Exists(saveJson))
                 AddFile(zip, saveJson, "save/" + safeName + ".json");
             else
@@ -185,14 +185,16 @@ namespace CF7Launcher.Diagnostic
             if (File.Exists(cfgToml))
                 AddFile(zip, cfgToml, "config/config.toml");
 
-            string localPrefs = Path.Combine(
+            string localPrefs = CF7Launcher.Config.DevSwfBackend.Enabled
+                ? Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "launcher_user_prefs.json")
+                : Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "CF7FlashNight", "launcher_user_prefs.json");
             if (File.Exists(localPrefs))
                 AddFile(zip, localPrefs, "config/launcher_user_prefs.json");
 
             string legacyPrefs = Path.Combine(projectRoot, "launcher_user_prefs.json");
-            if (File.Exists(legacyPrefs))
+            if (!CF7Launcher.Config.DevSwfBackend.Enabled && File.Exists(legacyPrefs))
                 AddFile(zip, legacyPrefs, "config/launcher_user_prefs.legacy.json");
 
             string runtimeManifest = Path.Combine(projectRoot, "runtime", "cf7-runtime-manifest.tsv");

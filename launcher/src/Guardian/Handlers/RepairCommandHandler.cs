@@ -133,7 +133,7 @@ namespace CF7Launcher.Guardian.Handlers
             }
 
             // 备份原档 (INV-4) — 即便后续 apply / write 失败也保留 rollback 入口.
-            string projectSavesDir = Path.Combine(projectRoot, "saves");
+            string projectSavesDir = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves");
             string ts = RepairBackupStore.FormatTimestamp(DateTime.UtcNow);
             string backupPath;
             try
@@ -265,7 +265,7 @@ namespace CF7Launcher.Guardian.Handlers
             }
 
             // audit only — 不写存档. 用户已在 UI 二次确认带 fffd 进游戏.
-            string projectSavesDir = Path.Combine(projectRoot, "saves");
+            string projectSavesDir = Path.Combine(CF7Launcher.Config.DevSwfBackend.StateRoot(projectRoot), "saves");
             string ts = RepairBackupStore.FormatTimestamp(DateTime.UtcNow);
             try
             {

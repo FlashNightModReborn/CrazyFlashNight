@@ -5,10 +5,16 @@ param(
     [switch]$ReuseOnly,
     [switch]$Status,
     [string]$CandidateLeaf,
-    [string]$WebView2CacheDirectory
+    [string]$WebView2CacheDirectory,
+    [ValidateSet('Auto','FP20','Swf2Es','Swf2EsDirect')][string]$MainBackend = 'Auto'
 )
 
 $ErrorActionPreference = 'Stop'
+$expectedRuntime = $env:CF7_DEV_EXPECTED_RUNTIME
+if ($expectedRuntime) {
+    $env:CF7_DEV_EXPECTED_RUNTIME = $null
+    Write-Host "CF7 development player switch to $MainBackend. Revalidating local files, please wait..." -ForegroundColor Cyan
+}
 $candidateLeafSpecified = $PSBoundParameters.ContainsKey('CandidateLeaf')
 if ($PSBoundParameters.ContainsKey('WebView2CacheDirectory') -and [string]::IsNullOrWhiteSpace($WebView2CacheDirectory)) {
     throw '-WebView2CacheDirectory must not be explicitly empty or whitespace.'
@@ -459,6 +465,10 @@ try {
         $candidateAction = 'built'
     }
 
+    if ($expectedRuntime -and (!$ReuseOnly -or
+        ![string]::Equals((Join-Path $selected.root 'runtime'), $expectedRuntime, [StringComparison]::OrdinalIgnoreCase))) {
+        throw 'Development runtime changed since the switch request. Start the intended candidate again.'
+    }
     Write-Host '=== CF7 Local Development Candidate Selected ===' -ForegroundColor Cyan
     Write-Host "  Action          : $candidateAction"
     Write-Host "  Candidate       : $($selected.root)"
@@ -467,6 +477,7 @@ try {
     Write-Host "  Payload closure : $($selected.payloadClosureHash)"
     Write-Host '  Deployment      : NOT_DEPLOYED (isolated local development candidate)' -ForegroundColor Yellow
 
+    Write-Host "  Main backend    : $MainBackend"
     if ($BuildOnly) {
         Invoke-Cf7DevChildPowerShell -ScriptPath $bundleVerifierPath -Arguments @(
             '-ProjectRoot', $projectRoot,
@@ -489,9 +500,38 @@ try {
         return
     }
 
-    Invoke-Cf7DevChildPowerShell -ScriptPath $startPath -Arguments @(
-        '-CandidateRoot', $selected.root
-    ) -Description 'Local candidate launch'
+    # Auto lets the verified Git host read the user's checkout-local choice.
+    # Explicit options apply only to this child, never config.toml or the active pointer.
+    $previousBackend = $env:CF7_DEV_MAIN_BACKEND
+    $previousSource = $env:CF7_DEV_MAIN_SOURCE
+    $previousCompare = $env:CF7_DEV_COMPARE
+    $previousVisual = $env:CF7_DEV_VISUAL
+    $previousHud = $env:CF7_DEV_VISUAL_HUD
+    $previousDrs = $env:CF7_DEV_INTERNAL_DRS
+    try {
+        $env:CF7_DEV_MAIN_BACKEND = switch ($MainBackend) {
+            'Auto' { $null }
+            'FP20' { 'fp20' }
+            default { 'swf2es-0.1.75' }
+        }
+        $direct = $MainBackend -eq 'Swf2EsDirect'
+        $env:CF7_DEV_MAIN_SOURCE = if ($direct) { 'texture-only' } else { 'wgc' }
+        $env:CF7_DEV_VISUAL = if ($direct) { '1' } else { '0' }
+        $env:CF7_DEV_VISUAL_HUD = $env:CF7_DEV_VISUAL
+        $env:CF7_DEV_INTERNAL_DRS = if ($MainBackend -in 'Swf2Es','Swf2EsDirect') { '1' } else { '0' }
+        # Compare native frames only. Leave the previous interpolation preference intact.
+        $env:CF7_DEV_COMPARE = '1'
+        Invoke-Cf7DevChildPowerShell -ScriptPath $startPath -Arguments @(
+            '-CandidateRoot', $selected.root
+        ) -Description 'Local candidate launch'
+    } finally {
+        $env:CF7_DEV_MAIN_BACKEND = $previousBackend
+        $env:CF7_DEV_MAIN_SOURCE = $previousSource
+        $env:CF7_DEV_COMPARE = $previousCompare
+        $env:CF7_DEV_VISUAL = $previousVisual
+        $env:CF7_DEV_VISUAL_HUD = $previousHud
+        $env:CF7_DEV_INTERNAL_DRS = $previousDrs
+    }
     Write-Cf7DevActivePointer -CandidateInfo $selected
     [pscustomobject][ordered]@{
         schema = 'cf7-local-dev-runtime-result.v1'

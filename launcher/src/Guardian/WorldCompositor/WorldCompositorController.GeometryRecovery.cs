@@ -64,6 +64,8 @@ internal sealed partial class WorldCompositorController
         InvalidatePresentedView();
         _schedulingAllowed=false;
         if(!demand) {
+            _hudOfferStartedMs=0;
+            RetireDevRaster();
             // Retire timing only. Existing capture pause and business leases stay
             // owned until a verified new presentation or their own exact teardown.
             _pendingGeneration=0;
@@ -83,6 +85,7 @@ internal sealed partial class WorldCompositorController
 
     private void SetCaptureActive(bool active, bool coverPanel = false)
     {
+        if (!active) _devHudLink?.Hide();
         if(active==_active) return;
         if(!active) {
             _captureRepaint?.Cancel();
@@ -133,8 +136,13 @@ internal sealed partial class WorldCompositorController
         }
         if(_preparedLayoutRevision==_layoutRevision) return true;
         _preparedLayoutRevision=_layoutRevision;
-        if(_appliedHeight<=0) _appliedHeight=_targetHeight;
-        if(_appliedHeight>0) _setRenderHeight(_appliedHeight);
+        if(CF7Launcher.Config.DevSwfBackend.InternalDrs) {
+            // The HWND always follows the panel. A raster budget is not an input viewport.
+            _setRenderHeight(0);
+        } else {
+            if(_appliedHeight<=0) _appliedHeight=_targetHeight;
+            if(_appliedHeight>0) _setRenderHeight(_appliedHeight);
+        }
         // A queued frame from before the root move or source resize cannot
         // cover the new layout or restore input, even at the same extent.
         _paintFenceMs=Math.Max(_paintFenceMs,NowMs());
@@ -160,6 +168,7 @@ internal sealed partial class WorldCompositorController
 
     private void SetRecoveryCover(bool enabled,Rectangle bounds)
     {
+        if (enabled) _devHudLink?.Hide();
         if(_compositionScene==null || _surface==null || _surface.IsDisposed || bounds.Width<=0 || bounds.Height<=0) return;
         if(enabled && _surface.Bounds!=bounds) _surface.Bounds=bounds;
         if(enabled==_recoveryCover && (!enabled || _coverSize==bounds.Size)) return;
