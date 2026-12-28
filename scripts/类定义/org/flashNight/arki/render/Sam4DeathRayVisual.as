@@ -258,11 +258,18 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             applyGeometry(rec, sx, sy, ex, ey);
             rec.lengthFrame = frame;
         } else if (mergedRec != null) {
-            // 折叠后的同一光束只允许延长到更远端点，不能被后续较短射线截短。
-            var proj:Number = (ex - rec.sx) * rec.ux + (ey - rec.sy) * rec.uy;
-            if (proj > rec.len + 0.5 || frame - rec.lengthFrame >= LIFE_FRAMES) {
-                applyGeometry(rec, rec.sx, rec.sy, ex, ey);
+            // 移动/持续射击折叠到同一光束：起点跟随最新枪口、方向跟随最新射线；
+            // 世界远端点保留最近最远值（相对新起点投影），不被较短射线截短，过期后重置。
+            var farX:Number = rec.sx + rec.ux * rec.len;
+            var farY:Number = rec.sy + rec.uy * rec.len;
+            var projOld:Number = (farX - sx) * ux + (farY - sy) * uy;
+            var projNew:Number = (ex - sx) * ux + (ey - sy) * uy;
+            if (projNew > projOld + 0.5 || frame - rec.lengthFrame >= LIFE_FRAMES) {
+                applyGeometry(rec, sx, sy, ex, ey);
                 rec.lengthFrame = frame;
+            } else {
+                if (projOld < 1) projOld = 1;
+                applyGeometry(rec, sx, sy, sx + ux * projOld, sy + uy * projOld);
             }
             merges++;
         } else {

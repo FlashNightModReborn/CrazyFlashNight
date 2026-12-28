@@ -465,8 +465,11 @@ function run({candidateOnly=false}={}){
    equal(pipeline.bullets.length,7,'50ms cadence emits seven rays in frames 0..9');
    equal(f.c.Sam4DeathRayVisual.getStats().active,1,'moving origins fold into one pooled moving channel');
    check(f.c.Sam4DeathRayVisual.getStats().merged>=6,'moving shots merge into the existing beam');
-   const xs=Array.from(f.c.Sam4DeathRayVisual.state.pool,rec=>rec.sx);
-   equal(new Set(xs).size,1,'coalesced moving fire keeps a single pooled origin');
+   const rec=f.c.Sam4DeathRayVisual.state.pool[0],last=pipeline.bullets[pipeline.bullets.length-1];
+   const offset=f.c.SceneCoordinateManager.effectOffset;
+   near(rec.sx,last._x+(Number(offset.x)||0),'coalesced moving beam origin follows the latest muzzle');
+   check(rec.sx>2,'moving origin actually advanced with the shooter');
+   check(rec.len>=850,'coalesced moving beam keeps its reach without truncation');
    for(let i=0;i<4;i++){f.tick();pipeline.step();}
    check(pipeline.targets.every(t=>t.hits===7&&t.hp===97200),'each real target takes seven settlements, independent of visual records');
    const g=fixture(),late=installRayPipeline(g),b=g.actor({ray:true});late.target(400);late.target(800);
