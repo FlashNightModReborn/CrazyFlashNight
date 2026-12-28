@@ -77,7 +77,10 @@ function fixture({sourceRef,native=true,legacyReuseGuard=false,rayInput}={}){
   c.BulletInitializer={getAttributeData:type=>type==='XL2死亡激光射线'?{rayConfig:{}}:{}};
   load('arki/unit/Action/Shoot/WeaponFireCore');
   load('arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent');
-  if(!sourceRef)load('arki/render/Sam4DeathRayVisual');
+  if(!sourceRef){
+    load(DIR+'WeaponFormIntent');
+    load('arki/render/Sam4DeathRayVisual');
+  }
   load('arki/render/RayVfxManager');load(DIR+'Sam4Xl2Controller');
   const space=new c.WorldDepthSpace(root.gameworld);
   const manager=new c.DepthManager(root.gameworld,undefined,undefined,undefined,space);c.DepthManager.instance=manager;
@@ -253,14 +256,19 @@ function run({candidateOnly=false}={}){
  });
  test('Q changes only the next valid payload, preserving spent time, slot ownership and exact debit',()=>{
    const f=fixture(),a=f.actor();
+   const form=()=>f.c.WeaponFormIntent.current(a.u);
+   const id=form().id;
+   equal([form().label,form().seq],['慢光',0],'equipping XL2 reads the initial mode without a switch');
    check(f.fire(a),'initial pulse'); f.setPressed(true); f.tick();
    check(a.item.value.xl2DeathRayMode&&!f.fire(a),'Q cannot erase the previous 100ms cooldown');
+   equal([form().id,form().label,form().seq],[id,'死光',1],'first switch updates the equipped form once');
    f.setPressed(false);f.tick();check(!f.fire(a),'still inside the pulse window');
    f.tick(); f.setCreated(false); check(!f.fire(a),'failed ray creation');
    equal([a.item.value.shot,f.sounds.length],[1,0],'no debit or sound on rejection');
    f.setCreated(true); check(f.fire(a),'same-frame retry commits one beam');
    f.tick();check(!f.fire(a),'ray does not fire early');f.tick();check(f.fire(a),'second ray');
    f.setPressed(true);f.tick();check(!a.item.value.xl2DeathRayMode&&f.fire(a),'return to pulse at the prior ray deadline');
+   equal([form().id,form().label,form().seq],[id,'慢光',2],'return to pulse keeps the same binding');
    f.tick(2);check(!f.fire(a),'pulse 100ms deadline remains in force');
    f.tick(); check(f.fire(a),'pulse deadline reached');
    equal(f.shots.map(q=>[q.frame,q.prop.发射间隔毫秒]),[[0,100],[3,50],[5,50],[6,100],[9,100]],'no mode interval leakage');
@@ -273,6 +281,7 @@ function run({candidateOnly=false}={}){
  });
  test('base XL2 cannot gain upgraded ray mode and non-XL2 payload keeps the normal shot path',()=>{
    const f=fixture(),base=f.actor({hasRay:false,ray:true});f.setPressed(true);f.tick();
+   equal(f.c.WeaponFormIntent.current(base.u),null,'ordinary XL2 has no form label even with a saved ray flag');
    check(f.fire(base),'base variant still fires');equal(f.shots[0].prop.子弹种类,'XL2慢光脉冲弹','stored upgrade mode cannot grant ray capability');
    equal(f.shots[0].prop.发射间隔毫秒,100,'base variant keeps its own cadence');equal(base.item.value.shot,1,'base variant retains one-round cost');equal(f.sounds.length,0,'base variant has no ray voice');
    const other=f.actor({ray:true});other.props.子弹种类='普通子弹';f.setPressed(false);f.tick();check(f.fire(other),'other payload remains fireable');
