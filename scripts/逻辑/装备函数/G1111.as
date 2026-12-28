@@ -58,6 +58,10 @@ _root.装备生命周期函数.G1111初始化 = function (ref, param)
         }, 额外参数:ref});
     }
 
+    if (ref.longGunAction && !ref.cf6FixedNpc) {
+        org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent.bind(
+            ref, "g1111", ref.isRocketMode ? "rocket" : "rifle");
+    }
     /* ---------- 5. 射击事件监听 ---------- */
     ref.finishChargedRifle = function(shooter:MovieClip, request:Object):Void {
         var hit:Object = request.directHit;
@@ -238,6 +242,8 @@ _root.装备生命周期函数.G1111周期 = function (ref)
             ref.isRocketMode   = ref.transformToRock;
             if (ref.weaponValue)
                 ref.weaponValue.isRocketMode = ref.isRocketMode;
+            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent.commit(
+                ref, ref.isRocketMode ? "rocket" : "rifle");
         }
 
         // 设置射击状态并跳转到第一帧
@@ -274,6 +280,10 @@ _root.装备生命周期函数.G1111周期 = function (ref)
         }
 
         自机.isRocketMode = ref.isRocketMode;
+        if (!ref.isTransforming) {
+            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent.commit(
+                ref, ref.isRocketMode ? "rocket" : "rifle");
+        }
         _root.装备生命周期函数.G1111视觉更新(ref);
         return; // 变形帧已绘制完毕
     }

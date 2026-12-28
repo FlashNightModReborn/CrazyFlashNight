@@ -166,7 +166,7 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void TotalModeEmptyTargetMissFlashAppearsWithoutPollutingTotalsAndClearsOnHit()
+        public void TotalModeEmptyTargetMissFlashAppearsWithoutPollutingTotalsAndSurvivesIndependentHit()
         {
             double now = 1.0;
             var runtime = new HitNumberRuntime(() => now);
@@ -183,15 +183,133 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal("#miss", missItem.SourceBurstId);
             Assert.True(Assert.Single(missSnap.Frame.WorldRows).SuppressTargetAnchor);
 
-            // 命中后立刻顶掉 MISS 提示并转为正式总伤。
+            // 另一发的有效命中不撤销这次已结算的闪避。
             now += 0.10;
             HitNumberRuntimeSnapshot hitSnap = runtime.ProcessFrame(
                 "0|0|1",
                 Entry("h1", 1, 240, "evader"));
             Assert.Equal(1, runtime.TotalTargetCountForTests);
-            HitNumberPaintItem hitItem = Assert.Single(hitSnap.Frame.Items);
+            Assert.Equal(2,hitSnap.Frame.Items.Count);
+            HitNumberPaintItem hitItem = Assert.Single(hitSnap.Frame.Items, p => !HitNumberPacking.IsMiss(p.Packed));
             Assert.False(HitNumberPacking.IsMiss(hitItem.Packed));
             Assert.Equal(240, hitItem.Value);
+        }
+
+        private static string Miss(string burst, string target = "boss", int expected = 1, int x = 512, int y = 330) =>
+            $"0|{x}|{y}|25088|||0|0|{target}|{burst}|{expected}";
+
+        [Theory]
+        [InlineData("total", 1.433)]
+        [InlineData("balanced", 0.200)]
+        public void IndependentMissDoesNotChangeDamageOrRefreshItsLifetime(string mode, double delay)
+        {
+            double now = 80;
+            var options = HitNumberRuntimeOptions.FromPreferences(mode, 24);
+            var runtime = new HitNumberRuntime(() => now);
+            runtime.Configure(options);
+            runtime.ProcessFrame("0|0|1", Entry("a",1,354));
+            now += 0.076;
+            runtime.ProcessFrame(null, Entry("b",1,349));
+            double lastHit = now;
+            now += delay;
+            var before = runtime.ProcessFrame(null, null).Frame;
+            var original = Assert.Single(before.WorldRows);
+            var after = runtime.ProcessFrame(null, Miss("c")).Frame;
+            Assert.Equal(2, after.WorldRows.Count);
+            var hit = Assert.Single(after.WorldRows, r => r.HitCount > 0);
+            Assert.Equal(703, hit.TotalDamage);
+            Assert.Equal(2, hit.HitCount);
+            Assert.Equal(original.Bounds, hit.Bounds);
+            Assert.Equal(original.Alpha, hit.Alpha);
+            Assert.Equal(lastHit, hit.LastArrivalSeconds);
+            var cue = Assert.Single(after.WorldRows, r => r.SuppressTargetAnchor);
+            Assert.False(hit.Bounds.IntersectsWith(cue.Bounds));
+            var miss = Assert.Single(after.Items, p => HitNumberPacking.IsMiss(p.Packed));
+            Assert.Equal(0, miss.HitCount);
+            Assert.Equal(0, miss.Value);
+            Assert.Equal(3, runtime.LedgerSegmentCountForTests);
+            var evidence = Environment.GetEnvironmentVariable("CF7_EVIDENCE_ROOT");
+            if (!string.IsNullOrWhiteSpace(evidence))
+            {
+                System.IO.Directory.CreateDirectory(evidence);
+                using var canvas = new Bitmap(1024,576,PixelFormat.Format32bppPArgb);
+                using var graphics = Graphics.FromImage(canvas);
+                graphics.Clear(Color.FromArgb(37,44,51));
+                using var painter = new HitNumberPainter();
+                using var scene = new HitNumberScenePainter();
+                scene.DrawWorldRows(graphics,new RectangleF(0,0,1024,576),after.WorldRows,options.Mode);
+                painter.Paint(graphics,after.Items,new HitNumberPaintContext(new RectangleF(0,0,1024,576)));
+                using var crop = canvas.Clone(new Rectangle(340,195,344,196),canvas.PixelFormat);
+                crop.Save(System.IO.Path.Combine(evidence,mode+"-miss.png"),ImageFormat.Png);
+            }
+            if (mode == "total")
+            {
+                now = lastHit + HitNumberTotalAccumulator.LifetimeSeconds + 0.01;
+                Assert.True(HitNumberPacking.IsMiss(Assert.Single(runtime.ProcessFrame(null,null).Frame.Items).Packed));
+                Assert.Equal(0,runtime.TotalTargetCountForTests);
+            }
+            now = lastHit + delay + HitNumberMissProjection.LifetimeSeconds + 0.01;
+            var final = runtime.ProcessFrame(null,null);
+            Assert.True(final == null || final.IsDismiss || !final.Frame.Items.Any(p => HitNumberPacking.IsMiss(p.Packed)));
+        }
+
+        [Theory]
+        [InlineData("total")]
+        [InlineData("balanced")]
+        public void MixedBurstIsNotAWholeMissAndCannotCancelAnotherAttack(string mode)
+        {
+            double now = 1;
+            var runtime = new HitNumberRuntime(() => now);
+            runtime.Configure(HitNumberRuntimeOptions.FromPreferences(mode,24));
+            var first = runtime.ProcessFrame("0|0|1",
+                Miss("A","boss",2)+";"+Entry("A",2,200)+";"+Entry("B",2,0)+";"+Miss("B","boss",2));
+            Assert.DoesNotContain(first.Frame.Items, item => HitNumberPacking.IsMiss(item.Packed));
+            now += 0.08;
+            runtime.ProcessFrame(null,Miss("independent")+";"+Miss("late","boss",2));
+            now += 0.04;
+            var next = runtime.ProcessFrame(null,Entry("late",2,125)+";"+Miss("late","other",1,795));
+            var kept = Assert.Single(next.Frame.WorldRows, row => row.TargetId=="boss" && row.SuppressTargetAnchor);
+            Assert.Equal(1.08,kept.LastArrivalSeconds,5);
+            Assert.Contains(next.Frame.WorldRows,row => row.TargetId=="other" && row.SuppressTargetAnchor);
+            Assert.Equal(8,runtime.LedgerSegmentCountForTests);
+            Assert.Equal(325,next.Frame.WorldRows.Sum(r=>r.TotalDamage));
+        }
+
+        [Fact]
+        public void RapidMissesCoalesceAndRespectScreenLimitsModeChangesAndReset()
+        {
+            double now = 1;
+            var runtime = new HitNumberRuntime(() => now);
+            runtime.Configure(new HitNumberRuntimeOptions(HitNumberDisplayMode.Balanced,24));
+            var burst = string.Join(";",Enumerable.Range(0,256).Select(i=>Miss("shot"+i)));
+            var latest = runtime.ProcessFrame("0|0|1",burst);
+            Assert.Single(latest.Frame.Items);
+            Assert.Equal(256,runtime.LedgerSegmentCountForTests);
+            Assert.Equal(0,runtime.BalancedTargetCountForTests);
+            Assert.Equal(0,runtime.TotalTargetCountForTests);
+            now += 0.41;
+            runtime.ProcessFrame(null,Miss("again"));
+            now += 0.41;
+            Assert.Single(runtime.Configure(new HitNumberRuntimeOptions(HitNumberDisplayMode.Total,1)).Frame.Items);
+            var hit = runtime.ProcessFrame(null,Entry("real",1));
+            Assert.False(HitNumberPacking.IsMiss(Assert.Single(hit.Frame.Items).Packed));
+            Assert.Equal(1,hit.Frame.WorldRowOmittedCount);
+            var unlimited = runtime.Configure(new HitNumberRuntimeOptions(HitNumberDisplayMode.Total,0));
+            Assert.Equal(2,unlimited.Frame.Items.Count);
+            var edge = runtime.ProcessFrame(null,Miss("e","left",1,0,0)+";"+Miss("e","right",1,1023,575)+";"+Miss("x","hidden",1,-2000));
+            Assert.DoesNotContain(edge.Frame.Items,p=>p.SourceTargetId=="hidden");
+            Assert.Equal(4,edge.Frame.WorldRows.Count);
+            foreach (var row in edge.Frame.WorldRows.Where(r=>r.SuppressTargetAnchor))
+            {
+                Assert.True(row.Bounds.Left>=4 && row.Bounds.Right<=1020);
+                Assert.True(row.Bounds.Top>=4 && row.Bounds.Bottom<=572);
+            }
+            runtime.Reset();
+            Assert.Null(runtime.ProcessFrame(null,null));
+            var many = runtime.ProcessFrame(null,string.Join(";",Enumerable.Range(0,100).Select(i=>Miss("e","t"+i))));
+            Assert.Equal(HitNumberMissProjection.MaximumTargets,many.Frame.Items.Count);
+            runtime.Configure(new HitNumberRuntimeOptions(HitNumberDisplayMode.Off,0));
+            Assert.Null(runtime.Configure(new HitNumberRuntimeOptions(HitNumberDisplayMode.Balanced,24)));
         }
 
         [Fact]

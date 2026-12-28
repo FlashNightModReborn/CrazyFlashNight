@@ -55,9 +55,14 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle
     public function shouldDestroy(target:MovieClip):Boolean {
         #include "../macros/STATE_LONG_RANGE.as"
         #include "../macros/STATE_HIT_MAP.as"
+        #include "../macros/STATE_AIM_LANDED.as"
 
         var shooter:MovieClip = _root.gameworld[target.发射者名];
         var sf:Number = target.stateFlags | 0;
+        if ((sf & STATE_AIM_LANDED) != 0) {
+            target.stateFlags = sf | STATE_HIT_MAP;
+            return true;
+        }
 
         if (!shooter) {
             shooter = TargetCacheManager.findHero();

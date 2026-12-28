@@ -162,6 +162,33 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
         _root.武器技能键 = 70; equal(api.readCombat(actor), oldApi.readCombat(actor), "weapon key rebinding");
         bench("combat", "unchanged", false); bench("combat", "changing", true);
     }
+    private static function testWeaponForms():Void {
+        _root.server = {xmlSocket:{}};
+        _root.控制目标 = actor._name = "hero";
+        _root.gameworld = {hero:actor};
+        actor.攻击模式 = "长枪"; actor.version = 5;
+        actor.__weaponForm = {item:actor.长枪,version:5,display:{label:"霰弹",id:3,seq:0}};
+        api.weaponFormSocket = null;
+        check(api.readCombat(actor).weaponForm == undefined, "legacy host has no form field");
+        api.configureProjection({weaponForms:true});
+        var first:Object = api.readCombat(actor);
+        check(first.weaponForm.label == "霰弹" && api.readCombat(actor) === first, "form opt in and stable snapshot");
+        actor.__weaponForm.display = {label:"独头",id:3,seq:1};
+        var next:Object = api.readCombat(actor);
+        check(next !== first && first.weaponForm.seq == 0 && next.weaponForm.label == "独头"
+            && first.ammo[0] == next.ammo[0], "form changes without changing ammo or old snapshots");
+        actor.攻击模式 = "unknown";
+        check(api.readCombat(actor).weaponForm == undefined && next.weaponForm.seq == 1, "invalid stance drops stale form");
+        actor.攻击模式 = "长枪"; actor.version++;
+        check(api.readCombat(actor).weaponForm == undefined, "different equipment generation");
+        actor.version--;
+        check(api.readCombat(actor).weaponForm.seq == 1, "redraw restores current state");
+        _root.server.xmlSocket = {};
+        check(api.readCombat(actor).weaponForm == undefined, "replacement socket must negotiate again");
+        actor.攻击模式 = "空手";
+        delete actor.__weaponForm;
+    }
+
     private static function timerBuff(id:String, total:Number, remain:Number):Object {
         var timer:Object = {total:total, remaining:remain};
         timer.getTotal = function():Number { return this.total; };
@@ -435,8 +462,8 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
     }
     public static function runAllTests():Void {
         passed = failed = checksum = 0; codec = new LiteJSON(); previous = {}; api = org.flashNight.arki.hud.PlayerHudService; oldApi = org.flashNight.arki.hud.PlayerHudSnapshotLegacyFixture;
-        var rootKeys:Array = ["经验值", "上次升级需要经验值", "升级需要经验值", "等级", "角色名", "技能点数", "暂停", "__nativeHudDecorations", "帧计时器", "武器技能键", "keyshow"];
-        var fields:Array = ["wireGroups", "wireComma", "rawGroups", "poiseDetailsEnabled", "shieldDetailsEnabled", "poiseVisualsEnabled", "ammo", "ammoMode", "primaryOwner", "secondaryOwner", "lastCombat", "compat"];
+        var rootKeys:Array = ["经验值", "上次升级需要经验值", "升级需要经验值", "等级", "角色名", "技能点数", "暂停", "__nativeHudDecorations", "帧计时器", "武器技能键", "keyshow", "server", "控制目标", "gameworld"];
+        var fields:Array = ["wireGroups", "wireComma", "rawGroups", "poiseDetailsEnabled", "shieldDetailsEnabled", "poiseVisualsEnabled", "ammo", "ammoMode", "primaryOwner", "secondaryOwner", "lastCombat", "compat", "weaponFormSocket", "forceFull"];
         var savedRoot:Object = {}, savedApi:Object = {}, i:Number;
         for (i = 0; i < rootKeys.length; i++) savedRoot[rootKeys[i]] = _root[rootKeys[i]];
         for (i = 0; i < fields.length; i++) savedApi[fields[i]] = api[fields[i]];
@@ -451,6 +478,7 @@ class org.flashNight.arki.hud.PlayerHudSnapshotTest {
                 韧性上限:100, impactStaggerBoundary:25, remainingImpactForce:0, man:{}, 攻击模式:"空手", 主动战技:{}, 手枪:{}, 手枪2:{}, 长枪:{}};
             actor.主动战技.空手 = {名字:"重拳", 消耗mp:2, 冷却时间:500};
             api.wireGroups = {}; testPacketFragments(); testReadOrder(); testVitals(); testCombat(); testBuffs(); testBuffMetadata(); testBuffDetails(); testBuffIcons(); benchBuffCadence(1); benchBuffCadence(4);
+            testWeaponForms();
         } finally {
             for (i = 0; i < rootKeys.length; i++) _root[rootKeys[i]] = savedRoot[rootKeys[i]];
             for (i = 0; i < fields.length; i++) api[fields[i]] = savedApi[fields[i]];

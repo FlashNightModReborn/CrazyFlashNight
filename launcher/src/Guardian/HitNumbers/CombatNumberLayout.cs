@@ -41,15 +41,17 @@ namespace CF7Launcher.Guardian.HitNumbers
                     balancedLanes = Array.Empty<HitNumberBalancedLane>();
                 }
             }
+            var misses = mode is HitNumberDisplayMode.Total or HitNumberDisplayMode.Balanced
+                ? HitNumberMissProjection.Select(damage, start, now) : null;
             return BuildCombatFrame(
-                damage, start, balancedLanes, totals, null, healing, mode, camera, now, rowLimit);
+                damage, start, balancedLanes, totals, misses, healing, mode, camera, now, rowLimit);
         }
 
         internal static HitNumberLayoutFrame BuildCombatFrame(
             IReadOnlyList<HitNumberSegment> damage, int start,
             IReadOnlyList<HitNumberBalancedLane> balancedLanes,
             IReadOnlyList<HitNumberTotalEntry> totals,
-            IReadOnlyList<HitNumberMissFlash> totalMissFlashes,
+            IReadOnlyList<HitNumberSegment> misses,
             IReadOnlyList<CombatNumberVisualEvent> healing,
             HitNumberDisplayMode mode, HitNumberCamera camera, double now, int rowLimit)
         {
@@ -60,8 +62,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                     totals ?? Array.Empty<HitNumberTotalEntry>(),
                     now,
                     camera,
-                    rowLimit,
-                    totalMissFlashes);
+                    rowLimit);
             }
             else if (mode == HitNumberDisplayMode.Balanced)
             {
@@ -90,10 +91,12 @@ namespace CF7Launcher.Guardian.HitNumbers
                     false);
             }
 
-            if (healing == null || healing.Count == 0) return frame;
-
-            AppendHealingRows(frame, healing, mode, camera, now, rowLimit);
-            ReserveSemanticRows(frame, rowLimit, mode);
+            if (healing != null && healing.Count > 0)
+            {
+                AppendHealingRows(frame, healing, mode, camera, now, rowLimit);
+                ReserveSemanticRows(frame, rowLimit, mode);
+            }
+            AppendMissRows(frame, misses, camera, now, rowLimit);
             return frame;
         }
 
@@ -431,6 +434,77 @@ namespace CF7Launcher.Guardian.HitNumbers
                 row.AttachmentY += dy;
                 envelope.Offset(0f, dy);
                 reserved.Add(envelope);
+            }
+        }
+
+        // MISS 只消费剩余行，不挤掉伤害或治疗，也不新建目标连线。
+        private static void AppendMissRows(HitNumberLayoutFrame frame, IReadOnlyList<HitNumberSegment> misses,
+            HitNumberCamera camera, double now, int limit)
+        {
+            if (misses == null || misses.Count == 0) return;
+            List<RectangleF> reserved = null;
+            foreach (var miss in misses)
+            {
+                double age = now - miss.ArrivalSeconds;
+                if (age < 0 || age >= HitNumberMissProjection.LifetimeSeconds) continue;
+                float x = camera.ToStageX(miss.TargetX), y = camera.ToStageY(miss.TargetY);
+                frame.InputActiveSegmentCount++;
+                if (!IsTargetOnscreen(x, y)) { frame.OffscreenCulledSegmentCount++; continue; }
+                if (limit > 0 && frame.WorldRows.Count >= limit)
+                {
+                    frame.WorldRowOmittedCount++;
+                    frame.WorldSegmentOmittedCount++;
+                    continue;
+                }
+
+                if (reserved == null)
+                {
+                    // 使用固定行几何，避免伤害冲击帧的临时放大把原有提示挤走。
+                    reserved = new List<RectangleF>(frame.WorldRows.Count + misses.Count);
+                    foreach (var row in frame.WorldRows) reserved.Add(row.Bounds);
+                }
+                float alpha = 0.9f * Clamp((float)((HitNumberMissProjection.LifetimeSeconds - age) / 0.30), 0f, 1f);
+                var item = new HitNumberPaintItem
+                {
+                    Kind = CombatNumberKind.Damage, VisualRole = HitNumberVisualRole.Summary,
+                    CombinedScale = 1f, Alpha = alpha, CombinedBlur = 1.8f, HitCount = 0,
+                    Packed = HitNumberPacking.Create(0, true, 14, 0), FontSizeOverride = 14f,
+                    FlagScales = "000000000", MainColorOverride = Color.FromArgb(0xD8, 0xE2, 0xEC),
+                    SourceSequence = -1, SourceBurstId = "#miss", SourceTargetId = miss.DisplayTarget,
+                    SourceTargetX = x, SourceTargetY = y
+                };
+                // 固定在肩侧，连射只续期。优先近处空位，屏幕边缘切换左右肩。
+                RectangleF origin = EstimateItemBounds(item);
+                RectangleF bounds = origin;
+                bool fits = false;
+                for (int i = 0; i < 10; i++)
+                {
+                    float shoulder = x >= 104f ? -64f : 64f;
+                    if ((i & 1) != 0) shoulder = -shoulder;
+                    float offsetY = (i / 2) switch { 0 => -26f, 1 => -17f, 2 => -52f, 3 => -108f, _ => 12f };
+                    item.StageX = Clamp(x + shoulder, StageMarginForTests - origin.Left, StageWidth - StageMarginForTests - origin.Right);
+                    item.StageY = Clamp(y + offsetY, StageMarginForTests - origin.Top, StageHeight - StageMarginForTests - origin.Bottom);
+                    bounds = origin;
+                    bounds.Offset(item.StageX, item.StageY);
+                    if (IsFree(bounds, 0, reserved)) { fits = true; break; }
+                }
+                if (!fits && limit > 0)
+                {
+                    frame.WorldRowOmittedCount++;
+                    frame.WorldSegmentOmittedCount++;
+                    continue;
+                }
+
+                reserved.Add(bounds);
+                frame.WorldRows.Add(new HitNumberBurstRow
+                {
+                    Kind = CombatNumberKind.Damage, TargetId = item.SourceTargetId, BurstId = "#miss",
+                    TargetX = x, TargetY = y, Bounds = bounds, AttachmentX = item.StageX, AttachmentY = bounds.Bottom,
+                    FirstSequence = miss.Sequence, FirstArrivalSeconds = miss.ArrivalSeconds, LastArrivalSeconds = miss.ArrivalSeconds,
+                    Alpha = alpha, SuppressTargetAnchor = true
+                });
+                frame.Items.Add(item);
+                frame.SummaryItemCount++;
             }
         }
 

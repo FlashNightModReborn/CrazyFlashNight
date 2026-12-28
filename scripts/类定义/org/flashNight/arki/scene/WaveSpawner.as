@@ -340,15 +340,14 @@ class org.flashNight.arki.scene.WaveSpawner {
 
     private function pushWaveSnapshot(remainingSec:Number, enemyCount:Number):Void {
         var sm:Object = _root.server;
-        if (sm == undefined || sm.isSocketConnected !== true) return;
         var duration:Number = waveTime > 0 ? Math.floor(waveTime) : 0;
         var rem:Number = remainingSec > 0 ? Math.floor(remainingSec) : 0;
         var req:Number = isNaN(finishRequirement) ? 0 : Math.floor(finishRequirement);
         var initE:Number = waveInitialEnemyCount > 0 ? Math.floor(waveInitialEnemyCount) : 0;
         var curE:Number = enemyCount > 0 ? Math.floor(enemyCount) : 0;
-        if (!org.flashNight.arki.scene.StageRunSession.supportsStageHub()) {
+        // 未握手或断线时也记录最新已提交的波次，重连不读取半提交的刷怪器。
+        if (sm != null && sm.isSocketConnected === true && !org.flashNight.arki.scene.StageRunSession.supportsStageHub()) {
             sm.sendSocketMessage(legacyWaveFrame(currentWave + 1, totalWave, duration, rem, curE));
-            return;
         }
         var mode:String;
         if (req < 0 && duration > 0) {
@@ -371,7 +370,7 @@ class org.flashNight.arki.scene.WaveSpawner {
                 subTotal = count;
             }
         }
-        sm.sendSocketMessage("W2|" + (currentWave + 1) + "|" + totalWave + "|"
+        org.flashNight.arki.scene.StageRunSession.commitStageWave("2|" + (currentWave + 1) + "|" + totalWave + "|"
             + duration + "|" + rem + "|" + req + "|" + initE + "|" + curE
             + "|" + mode + "|" + subIdx + "|" + subTotal);
     }

@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.ItemUtil;
+import org.flashNight.arki.scene.StageManager;
 import org.flashNight.arki.item.LootContainerService;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
@@ -46,11 +47,61 @@ class org.flashNight.arki.scene.StageRunSession {
     private static var _projectionVersion:Number = 1;
     // W2 只属于本次握手的 XMLSocket。断线重连后先用 W1，不能把上次的能力带到新连接。
     private static var _stageHubSocket:Object;
+    // 只保存最后一次已提交的显示帧。不引用世界，不进入结算、存档和 revision。
+    private static var _locationSocket:Object;
+    private static var _locationPrefix:String = "";
+    private static var _locationFrame:String = "";
 
     public static function supportsStageHub():Boolean {
         var server:Object = _root.server;
         return _projectionVersion >= 5 && server != null && server.isSocketConnected === true
             && _stageHubSocket != null && _stageHubSocket === server.xmlSocket;
+    }
+
+    public static function supportsStageLocation():Boolean {
+        return supportsStageHub() && _locationSocket === _stageHubSocket;
+    }
+
+    public static function enterStageLocation(index:Number, total:Number, hasWaves:Boolean):Void {
+        if (_run == null || _run.outcome != "active" || _returnRequested
+                || !(index >= 1 && index <= total && total <= 999)) return;
+        _locationPrefix = "W#|" + _run.runId + "|" + index + "|" + total + "|";
+        _locationFrame = hasWaves ? "enter" : "area";
+        sendStageLocation(_locationFrame);
+    }
+
+    // 冷路径（换图、清场、重连）。发送失败不影响实际过图。
+    private static function sendStageLocation(frame:String):Void {
+        if (_locationPrefix == "" || !supportsStageLocation()) return;
+        try {
+            _root.server.sendSocketMessage(_locationPrefix + frame);
+        } catch (locationError) {
+            trace("[StageRunSession] location projection failed");
+        }
+    }
+
+    public static function commitStageWave(frame:String):Void {
+        if (_locationPrefix != "") {
+            if (_locationFrame == "cleared" || _run.outcome != "active" || _returnRequested) return;
+            _locationFrame = frame;
+            if (supportsStageLocation()) {
+                sendStageLocation(frame);
+                return;
+            }
+        }
+        if (supportsStageHub()) _root.server.sendSocketMessage("W" + frame);
+    }
+
+    public static function clearStageLocation():Void {
+        if (_locationPrefix == "") return;
+        _locationFrame = "cleared";
+        sendStageLocation(_locationFrame);
+    }
+
+    public static function leaveStageLocation():Void {
+        sendStageLocation("leave");
+        _locationPrefix = "";
+        _locationFrame = "";
     }
     private static var _victoryCompletionCommitted:Boolean = false;
     // v1 存档字段仅为兼容保留；任何读档、领奖、关闭都不再自动导航。
@@ -150,6 +201,7 @@ class org.flashNight.arki.scene.StageRunSession {
         _sceneRevive = null;
         _sceneReadyWorld = null;
         _runSeq++;
+        leaveStageLocation();
         _run = {
             v:1,
             runId:"run." + getTimer() + "." + _runSeq,
@@ -1854,6 +1906,19 @@ class org.flashNight.arki.scene.StageRunSession {
                 || (params.v !== 1 && params.v !== 2 && params.v !== 3
                     && params.v !== 4 && params.v !== 5)) return;
         var keys:Array = ["task", "action", "v"];
+        // 普通 v5 已完成同连接握手后才可升级。单独请求不触发决策回执或重放动作。
+        if (params.v === 5 && params.stageLocation === true) {
+            keys.push("stageLocation");
+            if (!hasOnlyKeys(params, keys) || !supportsStageHub()) return;
+            _locationSocket = _stageHubSocket;
+            if (!_returnRequested && _run != null && _run.outcome == "active" && _locationPrefix != "") {
+                sendStageLocation(_locationFrame);
+                if (_locationFrame != "cleared" && StageManager.instance != null) {
+                    StageManager.instance.replayStageObjectives();
+                }
+            }
+            return;
+        }
         var syncId:String = "";
         if (params.v === 5 && params.syncId !== undefined) {
             if (typeof params.syncId != "string" || !isSafeToken(params.syncId, 96)) return;
@@ -1863,6 +1928,7 @@ class org.flashNight.arki.scene.StageRunSession {
         if (!hasOnlyKeys(params, keys)) return;
         _projectionVersion = Number(params.v);
         _stageHubSocket = _projectionVersion >= 5 ? _root.server.xmlSocket : null;
+        if (_stageHubSocket !== _locationSocket) _locationSocket = null;
         // 查询只投影当前状态，不执行或重放任何意图。关联号只属于本次响应。
         projectState(syncId);
     }
@@ -2973,6 +3039,7 @@ class org.flashNight.arki.scene.StageRunSession {
     }
 
     private static function resetAuthorityForRestart():Void {
+        leaveStageLocation();
         org.flashNight.arki.stageSelect.StageAdmissionBridge.reset();
         org.flashNight.arki.scene.StageReturnSelection.reset();
         org.flashNight.arki.scene.StageReturnOptions.reset();

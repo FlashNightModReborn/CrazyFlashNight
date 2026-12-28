@@ -45,6 +45,10 @@ namespace CF7Launcher.Guardian.HitNumbers
         internal int Sequence;
         internal string BurstId = string.Empty;
         internal string TargetId = string.Empty;
+        internal string DisplayTarget => !string.IsNullOrEmpty(PresentationTargetId) ? PresentationTargetId
+            : !string.IsNullOrEmpty(TargetId) ? TargetId
+            : "@" + TargetX.ToString("0.###", CultureInfo.InvariantCulture)
+                + ":" + TargetY.ToString("0.###", CultureInfo.InvariantCulture);
         internal float TargetX;
         internal float TargetY;
         internal double ArrivalSeconds;
@@ -767,7 +771,8 @@ namespace CF7Launcher.Guardian.HitNumbers
             double nowSeconds,
             HitNumberCamera camera,
             int worldRowLimit,
-            bool includeDiagnostics = false)
+            bool includeDiagnostics = false,
+            IReadOnlyList<HitNumberSegment> misses = null)
         {
             if (source == null) throw new ArgumentNullException(nameof(source));
             if (worldRowLimit < 0) throw new ArgumentOutOfRangeException(nameof(worldRowLimit));
@@ -851,23 +856,10 @@ namespace CF7Launcher.Guardian.HitNumbers
                 {
                     HitNumberBalancedLane lane = lanes[i];
                     double age = Math.Max(0.0, nowSeconds - lane.LastArrivalSeconds);
-                    float alpha;
-                    if (lane.IsMissLane)
-                    {
-                        alpha = age <= 0.35
-                            ? 0.88f
-                            : Clamp((float)((HitNumberBalancedAccumulator.MissLaneLifetimeSeconds - age) / 0.30), 0f, 1f) * 0.88f;
-                    }
-                    else
-                    {
-                        alpha = age <= HitNumberBalancedAccumulator.QuietSeconds
-                            ? 1f
-                            : Clamp(
-                                1f - (float)((age - HitNumberBalancedAccumulator.QuietSeconds)
-                                    / HitNumberBalancedAccumulator.FadeSeconds),
-                                0f,
-                                1f);
-                    }
+                    float alpha = age <= HitNumberBalancedAccumulator.QuietSeconds
+                        ? 1f
+                        : Clamp(1f - (float)((age - HitNumberBalancedAccumulator.QuietSeconds)
+                            / HitNumberBalancedAccumulator.FadeSeconds), 0f, 1f);
 
                     float rowTop = baseY + lane.VisualOffsetY;
                     float rowWidth = 148f;
@@ -878,18 +870,14 @@ namespace CF7Launcher.Guardian.HitNumbers
                         StageWidth - StageMarginForTests - rowWidth);
                     var bounds = new RectangleF(left, rowTop, rowWidth, rowHeight);
 
-                    float lift = lane.IsMissLane
-                        ? -(float)(age * 12.0)
-                        : (age < 0.08 ? Lerp(0f, -4f, (float)(age / 0.08)) : -4f);
+                    float lift = age < 0.08 ? Lerp(0f, -4f, (float)(age / 0.08)) : -4f;
                     float slideInY = lane.ComputeSlideInOffsetY(nowSeconds);
                     lane.ComputeShake(nowSeconds, out float shakeX, out float shakeY);
                     float fontSize = lane.ComputeFontSize();
                     float scale = lane.ComputeScale();
                     float blur = lane.ComputeBlur();
                     Color mainColor = lane.ComputeDisplayMainColor(nowSeconds);
-                    Color effectColor = lane.IsMissLane
-                        ? mainColor
-                        : HitNumberPainter.ResolveColorId(lane.EffectTextColorId);
+                    Color effectColor = HitNumberPainter.ResolveColorId(lane.EffectTextColorId);
 
                     var row = new HitNumberBurstRow
                     {
@@ -902,15 +890,14 @@ namespace CF7Launcher.Guardian.HitNumbers
                         AttachmentX = bounds.Left + bounds.Width / 2f,
                         AttachmentY = bounds.Bottom,
                         GrowthDirection = 0,
-                        TotalDamage = lane.IsMissLane ? 0 : lane.TotalDamage,
-                        HitCount = lane.IsMissLane ? 0 : lane.HitCount,
+                        TotalDamage = lane.TotalDamage,
+                        HitCount = lane.HitCount,
                         ExpectedHitCount = lane.ExpectedHitCount,
                         FirstSequence = lane.FirstSequence,
                         FirstArrivalSeconds = lane.FirstArrivalSeconds,
                         LastArrivalSeconds = lane.LastArrivalSeconds,
                         AttributeSummary = BuildBalancedAttributeSummary(lane, 4),
-                        Alpha = alpha,
-                        SuppressTargetAnchor = lane.IsMissLane
+                        Alpha = alpha
                     };
                     rows.Add(row);
 
@@ -922,16 +909,16 @@ namespace CF7Launcher.Guardian.HitNumbers
                         CombinedScale = scale,
                         Alpha = alpha,
                         CombinedBlur = blur,
-                        Value = lane.IsMissLane ? 0 : ClampLongToInt(lane.DisplayDamage),
+                        Value = ClampLongToInt(lane.DisplayDamage),
                         Packed = lane.Packed,
                         FontSizeOverride = fontSize,
-                        EffectText = lane.IsMissLane ? string.Empty : lane.EffectText,
-                        CrushText = lane.IsMissLane ? string.Empty : lane.CrushText,
-                        CrushEmoji = lane.IsMissLane ? string.Empty : lane.CrushEmoji,
-                        LifeSteal = lane.IsMissLane ? 0f : lane.LifeSteal,
-                        ShieldAbsorb = lane.IsMissLane ? 0f : lane.ShieldAbsorb,
-                        HitCount = lane.IsMissLane ? 0 : lane.DisplayHitCount,
-                        FlagScales = lane.IsMissLane ? "000000000" : lane.FlagScales,
+                        EffectText = lane.EffectText,
+                        CrushText = lane.CrushText,
+                        CrushEmoji = lane.CrushEmoji,
+                        LifeSteal = lane.LifeSteal,
+                        ShieldAbsorb = lane.ShieldAbsorb,
+                        HitCount = lane.DisplayHitCount,
+                        FlagScales = lane.FlagScales,
                         SemanticDensityScale = HitNumberBalancedAccumulator.SemanticDensityScale,
                         MainColorOverride = mainColor,
                         EffectTextColorOverride = effectColor,
@@ -953,6 +940,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 }
             }
 
+            AppendMissRows(frame, misses, camera, nowSeconds, worldRowLimit);
             if (includeDiagnostics)
             {
                 frame.EstimatedOverlapRatio = EstimateOverlapRatio(frame.Items);
@@ -998,7 +986,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                 nowSeconds,
                 camera,
                 worldRowLimit,
-                includeDiagnostics);
+                includeDiagnostics,
+                HitNumberMissProjection.Select(active, 0, nowSeconds));
             frame.InputActiveSegmentCount = activeCount;
             frame.OffscreenCulledSegmentCount = offscreenCount;
             return frame;
@@ -1022,7 +1011,6 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         private static string BuildBalancedAttributeSummary(HitNumberBalancedLane lane, int maximumLabels)
         {
-            if (lane.IsMissLane) return string.Empty;
             int flags = lane.Flags;
             var labels = new List<string>(7);
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -1052,7 +1040,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             double nowSeconds,
             HitNumberCamera camera,
             int worldRowLimit,
-            IReadOnlyList<HitNumberMissFlash> missFlashes = null)
+            IReadOnlyList<HitNumberSegment> misses = null)
         {
             if (source == null) throw new ArgumentNullException(nameof(source));
             if (worldRowLimit < 0) throw new ArgumentOutOfRangeException(nameof(worldRowLimit));
@@ -1178,90 +1166,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 frame.SummaryItemCount++;
             }
 
-            // 总伤模式下：若目标当前没有活跃总伤却收到了 MISS，显示轻量短寿命 MISS 提示，避免高闪避目标静默无反馈。
-            if (missFlashes != null && missFlashes.Count > 0)
-            {
-                var activeDamageTargets = new HashSet<string>(StringComparer.Ordinal);
-                for (int i = 0; i < visible.Count; i++) activeDamageTargets.Add(visible[i].TargetId);
-
-                var pendingMiss = new List<HitNumberMissFlash>();
-                for (int i = 0; i < missFlashes.Count; i++)
-                {
-                    HitNumberMissFlash flash = missFlashes[i];
-                    if (activeDamageTargets.Contains(flash.TargetId)) continue;
-                    double age = nowSeconds - flash.ArrivalSeconds;
-                    if (age < 0 || age >= HitNumberTotalAccumulator.MissFlashLifetimeSeconds) continue;
-                    float sx = camera.ToStageX(flash.TargetX);
-                    float sy = camera.ToStageY(flash.TargetY);
-                    if (!IsTargetOnscreen(sx, sy)) continue;
-                    pendingMiss.Add(flash);
-                }
-                pendingMiss.Sort(delegate(HitNumberMissFlash left, HitNumberMissFlash right)
-                {
-                    int arrival = right.ArrivalSeconds.CompareTo(left.ArrivalSeconds);
-                    return arrival != 0 ? arrival : right.Sequence.CompareTo(left.Sequence);
-                });
-                int remaining = worldRowLimit > 0 ? Math.Max(0, worldRowLimit - frame.WorldRows.Count) : pendingMiss.Count;
-                if (pendingMiss.Count > remaining)
-                {
-                    frame.WorldRowOmittedCount += pendingMiss.Count - remaining;
-                    pendingMiss.RemoveRange(remaining, pendingMiss.Count - remaining);
-                }
-                for (int i = pendingMiss.Count - 1; i >= 0; i--)
-                {
-                    HitNumberMissFlash flash = pendingMiss[i];
-                    float sx = camera.ToStageX(flash.TargetX);
-                    float sy = camera.ToStageY(flash.TargetY);
-                    float age = (float)Math.Max(0.0, nowSeconds - flash.ArrivalSeconds);
-                    float alpha = age <= 0.42f
-                        ? 0.85f
-                        : Clamp(1f - (age - 0.42f) / 0.30f, 0f, 1f) * 0.85f;
-                    float left = Clamp(sx - 44f, StageMarginForTests, StageWidth - StageMarginForTests - 88f);
-                    float top = Clamp(sy - 72f - age * 14f, StageMarginForTests, StageHeight - StageMarginForTests - 22f);
-                    frame.WorldRows.Add(new HitNumberBurstRow
-                    {
-                        Kind = CombatNumberKind.Damage,
-                        TargetId = flash.TargetId,
-                        BurstId = "#miss",
-                        TargetX = sx,
-                        TargetY = sy,
-                        Bounds = new RectangleF(left, top, 88f, 22f),
-                        AttachmentX = sx,
-                        AttachmentY = top + 22f,
-                        GrowthDirection = 0,
-                        TotalDamage = 0,
-                        HitCount = 0,
-                        ExpectedHitCount = 0,
-                        FirstSequence = flash.Sequence,
-                        FirstArrivalSeconds = flash.ArrivalSeconds,
-                        LastArrivalSeconds = flash.ArrivalSeconds,
-                        Alpha = alpha,
-                        SuppressTargetAnchor = true
-                    });
-                    frame.Items.Add(new HitNumberPaintItem
-                    {
-                        Kind = CombatNumberKind.Damage,
-                        StageX = left + 44f,
-                        StageY = top,
-                        CombinedScale = 1f,
-                        Alpha = alpha,
-                        CombinedBlur = 1.8f,
-                        Value = 0,
-                        Packed = HitNumberPacking.Create(0, true, 13, 0),
-                        FontSizeOverride = 13f,
-                        HitCount = 0,
-                        FlagScales = "000000000",
-                        MainColorOverride = Color.FromArgb(0xD8, 0xE2, 0xEC),
-                        SourceSequence = -1,
-                        SourceBurstId = "#miss",
-                        SourceTargetId = flash.TargetId,
-                        SourceTargetX = sx,
-                        SourceTargetY = sy,
-                        VisualRole = HitNumberVisualRole.Summary
-                    });
-                    frame.SummaryItemCount++;
-                }
-            }
+            AppendMissRows(frame, misses, camera, nowSeconds, worldRowLimit);
             return frame;
         }
 

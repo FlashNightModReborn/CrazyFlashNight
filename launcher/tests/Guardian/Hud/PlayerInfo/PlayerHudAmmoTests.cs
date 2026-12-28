@@ -29,6 +29,44 @@ public sealed class PlayerHudAmmoTests
         return packet;
     }
     [Fact]
+    public void FormOnlyDeltaAndAtomicRejectionPreserveAmmoAndRemoveStaleState()
+    {
+        var state = new PlayerHudState();
+        var packet = Packet(Detail());
+        var combat = (JObject)packet["groups"]["combat"];
+        combat["weaponForm"] = WeaponForm("霰弹", 1, 0);
+        Assert.True(state.Receive(PlayerHudStateTests.Encode(packet), 1));
+        var before = state.Snapshot.Combat;
+        Assert.Equal("霰弹", before.Form.Label);
+        packet["full"] = false;
+        packet["groups"] = new JObject { ["combat"] = combat };
+        combat = (JObject)packet["groups"]["combat"];
+        packet["seq"] = 2;
+        combat["weaponForm"] = WeaponForm("独头", 1, 1);
+        Assert.True(state.Receive(PlayerHudStateTests.Encode(packet), 2));
+        var after = state.Snapshot.Combat;
+        Assert.Equal(new PlayerHudWeaponForm("独头", 1, 1), after.Form);
+        Assert.Equal(before.Ammo, after.Ammo);
+        Assert.Equal(1, after.AmmoDetails[0].Chamber);
+        packet["seq"] = 3;
+        foreach (var malformed in new[]{ WeaponForm("超长名",1,1), WeaponForm(" ",1,1), WeaponForm("死光",0,1), WeaponForm("慢光",1,-1) })
+        {
+            combat["weaponForm"] = malformed;
+            Assert.False(state.Receive(PlayerHudStateTests.Encode(packet), 3));
+            Assert.Same(after, state.Snapshot.Combat);
+        }
+        combat["mode"] = "手枪";
+        combat["weaponForm"] = WeaponForm("导弹", 2, 1);
+        Assert.False(state.Receive(PlayerHudStateTests.Encode(packet), 4));
+        combat.Remove("weaponForm");
+        Assert.True(state.Receive(PlayerHudStateTests.Encode(packet), 5));
+        Assert.Null(state.Snapshot.Combat.Form);
+    }
+
+    private static JObject WeaponForm(string label, int binding, int serial) =>
+        new() { ["label"]=label, ["id"]=binding, ["seq"]=serial };
+
+    [Fact]
     public void TypedSourcesAndPaidBalanceArriveWithoutReplacingLegacyTotals()
     {
         var state=new PlayerHudState();
@@ -134,6 +172,26 @@ public sealed class PlayerHudAmmoTests
                         bitmap.Save(Path.Combine(folder,captures[index]+".png"),ImageFormat.Png);
                     }
                 }
+                void ApplyForm(int seq, int binding, int serial, string name, bool paused = false)
+                {
+                    var formPacket=Packet(Detail());
+                    formPacket["seq"]=seq;
+                    formPacket["groups"]["combat"]["weaponForm"]=WeaponForm(name,binding,serial);
+                    formPacket["groups"]["vitals"]["paused"]=paused;
+                    Assert.Equal("",controller.TakeUiData("pi:"+PlayerHudStateTests.Encode(formPacket)));
+                }
+                ApplyForm(5,11,4,"霰弹");
+                Assert.False(bottom.FormHighlight);
+                ApplyForm(6,11,5,"独头");
+                Assert.True(bottom.FormHighlight);
+                bottom.Tick(120);
+                ApplyForm(7,11,5,"独头");
+                bottom.Tick(60);
+                Assert.False(bottom.FormHighlight);
+                ApplyForm(8,11,6,"霰弹",true);
+                Assert.False(bottom.FormHighlight);
+                ApplyForm(9,13,32,"导弹");
+                Assert.False(bottom.FormHighlight);
                 var evidenceDir=Environment.GetEnvironmentVariable("CF7_EVIDENCE_ROOT");
                 if(!string.IsNullOrWhiteSpace(evidenceDir))
                 {
@@ -197,6 +255,17 @@ public sealed class PlayerHudAmmoTests
                         new JObject{["capacity"]=50,["loaded"]=0,["normal"]=0,["chamber"]=0,["ghost"]=0,["reward"]=0,["reserve"]=0,["spread"]=1.0,["overflow"]=0},
                         new JObject{["capacity"]=36,["loaded"]=6,["normal"]=6,["chamber"]=0,["ghost"]=0,["reward"]=0,["reserve"]=0,["spread"]=1.0,["overflow"]=0});
                     SaveCrop(subLowEmpty, "subweapon-low-empty-1080p.png");
+                    subPacket["seq"]=14;
+                    subCombat["weaponForm"]=WeaponForm("步枪",14,0);
+                    SaveCrop(subPacket, "form-subweapon.png");
+                    singleNoSkill["seq"]=15;
+                    snsCombat["weaponForm"]=WeaponForm("慢光",15,0);
+                    SaveCrop(singleNoSkill, "form-expanded.png");
+                    singleNoSkill["seq"]=16;
+                    snsCombat["weapon"]["visible"]=true;
+                    snsCombat["weapon"]["key"]="F";
+                    snsCombat["weaponForm"]=WeaponForm("死光",15,1);
+                    SaveCrop(singleNoSkill,"form-compact-pulse.png");
                 }
                 Assert.Equal(0,sends);
             }

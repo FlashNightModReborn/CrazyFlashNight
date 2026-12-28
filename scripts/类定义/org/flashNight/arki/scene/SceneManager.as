@@ -285,8 +285,10 @@ class org.flashNight.arki.scene.SceneManager {
         if (gameworld === _root.gameworld && SceneInteractionManager.instance != null)
             SceneInteractionManager.instance.dispose();
 
-        // 安全网：清除刘海屏波次计时器（正常路径由 clearStage/failStage 触发，
-        // 但手动退出关卡可能跳过它们，导致计时器残留）
+        // 手动退出可能跳过 clearStage。只撤下本世界的定位，旧 W隐藏 仍服务兼容端。
+        if (org.flashNight.arki.scene.StageManager.instance.gameworld === gameworld) {
+            org.flashNight.arki.scene.StageRunSession.leaveStageLocation();
+        }
         var sm:Object = _root.server;
         if (sm != null && sm.isSocketConnected) {
             sm.sendSocketMessage("W隐藏");

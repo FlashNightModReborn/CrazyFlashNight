@@ -104,7 +104,6 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle
                 }
                 factorySmoke();
                 checkFlights(catalog);
-                startPairs();
             };
             request.load("../data/combat_visuals/bullet_styles.v2.json");
         };
@@ -179,13 +178,117 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle
         check(Number(changed[2].split(",")[0])%256 == 3 && Number(changed[3].split(",")[0])%256 == 2,
               "other final type and unregistered override preserve their own styles");
         for (var m:Number=0;m<clips.length;m++) clips[m].removeMovieClip();
-        VisualWireService.retire();
-        VisualWireService.setSenderForTests(null);
-        BulletVisualProbe.resetScene();
-        BulletVisualProbe.configure({version:2,mode:"shadow",maxOrdinary:1024,maxTotal:16384,
-            styles:catalog.styles,gunChainPrefixes:catalog.gunChainPrefixes});
-        delete library.子弹区域;
-        _root.gameworld = oldWorld; _root.帧计时器 = oldTimer; _root.server = oldServer;
+        checkGroundQueue(server);
+        // 播放消失帧的 AVM1 动作可能晚于当前函数返回。让真实时间轴推进后再检查回收和 Q2。
+        driver.onEnterFrame = function():Void {
+            PierceBulletLifecycleTest.verifyRemoval(server);
+            VisualWireService.retire();
+            VisualWireService.setSenderForTests(null);
+            BulletVisualProbe.resetScene();
+            BulletVisualProbe.configure({version:2,mode:"shadow",maxOrdinary:1024,maxTotal:16384,
+                styles:catalog.styles,gunChainPrefixes:catalog.gunChainPrefixes});
+            delete PierceBulletLifecycleTest.library.子弹区域;
+            _root.gameworld = oldWorld; _root.帧计时器 = oldTimer; _root.server = oldServer;
+            PierceBulletLifecycleTest.startPairs();
+        };
+    }
+
+    private static var groundFlights:Array;
+
+    /** 真实素材、工厂、碰撞队列、消失帧和 Q2；只隔离目标来源与特效出口。 */
+    private static function checkGroundQueue(server:Object):Void {
+        var tc:Object=org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
+        var fx:Object=org.flashNight.arki.component.Effect.EffectSystem;
+        var old:Object={enemies:tc.acquireEnemyCache, all:tc.acquireAllCache, fx:fx.Effect, map:_root.collisionLayer,
+            xmin:_root.Xmin,xmax:_root.Xmax,ymin:_root.Ymin,ymax:_root.Ymax,paused:_root.暂停};
+        var cache:Object={data:[],leftValues:[],rightValues:[],rightMaxValues:[]};
+        var effects:Number=0, wall:Boolean=false;
+        try {
+            tc.acquireEnemyCache=tc.acquireAllCache=function():Object {return cache;};
+            fx.Effect=function(kind:String):Void {if(kind=="ground-probe")effects++;};
+            _root.Xmin=_root.Ymin=-1000; _root.Xmax=_root.Ymax=2000; _root.暂停=false;
+            _root.collisionLayer={hitTest:function():Boolean{return wall;}};
+            library[driver._name]=driver; driver.是否为敌人=false; driver.hp=1000;
+            org.flashNight.arki.unit.UnitComponent.Targetcache.FactionManager.initialize();
+            BulletQueueProcessor.reset(); BulletQueueProcessor.initialize();
+            var zs:Array=[512.05,698.05,698,698.037,511.95,512,698.05];
+            var flights:Array=[]; groundFlights=flights;
+            for(var i:Number=0;i<zs.length;i++){
+                var asset:String=i==2?"无壳穿刺子弹":(i==4?"次级穿刺子弹":"穿刺子弹");
+                var z:Number=zs[i];
+                var src:Object={子弹种类:asset,baseAsset:asset,flags:4,stateFlags:0,
+                    _x:380,_y:400,shootX:380,shootY:400,shootZ:z,Z轴坐标:z,霰弹值:1,
+                    发射者名:driver._name,子弹速度:30,速度X:30,速度Y:25,子弹散射度:0,hitCount:0,
+                    Z轴攻击范围:60,击中地图效果:"ground-probe",
+                    __tacticalDepth:{ground:true,x:488,z:z,frames:3.6,step:0}};
+                var b:MovieClip=BulletFactory.createBulletInstance(src,driver,0);
+                var state:Object={maps:0,removes:0,released:false,id:b._name};
+                observeLanding(b,state,b.removeMovieClip,b.击中地图时触发函数);
+                var priorFx:Number=effects;
+                for(var step:Number=1;step<=4;step++){
+                    _root.帧计时器.当前帧数++;
+                    wall=i==6 && step==2;
+                    // 无 area 的末步同样不能把终点延到下一次碰撞。
+                    if(i==5 && step==4)b.area._name="inactive";
+                    b.onEnterFrame(); BulletQueueProcessor.processQueue();
+                    if(wall)break;
+                    if(step<4) check(state.maps==0 && state.removes==0 && b.aabbCollider!=null,
+                        "interceptable before terminal "+i+"/"+step);
+                }
+                check(state.maps==1 && effects==priorFx+1,"once-only map hook and FX "+i+" "+state.maps+"/"+(effects-priorFx));
+                check(b._parent==undefined || typeof b.onEnterFrame!="function","collision pump stopped on terminal frame "+i);
+                check(i==6 ? state.x<488 : state.x==488 && Math.abs(state.z-z)<0.001,"wall or exact endpoint "+i);
+                trace("[CFN569] "+state.id+" step="+(wall?2:4)+" x="+state.x+" z="+state.z+
+                    " maps="+state.maps+" fx="+(effects-priorFx));
+                flights.push({clip:b,state:state});
+                wall=false;
+            }
+            driver.攻击模式="兵器";
+            var late:MovieClip=driver.createEmptyMovieClip("late",driver.getNextHighestDepth());
+            late.hp=late.hp满血值=2397.5;late.Z轴坐标=698.05;late.是否为敌人=true;
+            late.aabbCollider={left:458,right:534,top:640,bottom:718};
+            cache={data:[late],leftValues:[458],rightValues:[534],rightMaxValues:[534]};
+            var afterEffects:Number=effects;
+            for(step=0;step<720;step++){
+                _root.帧计时器.当前帧数++;
+                for(i=0;i<flights.length;i++) if (typeof flights[i].clip.onEnterFrame=="function") flights[i].clip.onEnterFrame();
+                BulletQueueProcessor.processQueue();
+            }
+
+            check(late.hp==2397.5 && afterEffects==effects,"late arrival beyond 670 frames takes no old damage");
+            trace("[CFN569] holster=720 hp="+late.hp+" effects="+effects);
+            late.removeMovieClip();
+        } catch(error) {check(false,"ground queue exception "+error);}
+        finally {
+            BulletQueueProcessor.reset();
+            tc.acquireEnemyCache=old.enemies;tc.acquireAllCache=old.all;fx.Effect=old.fx;
+            _root.collisionLayer=old.map;_root.Xmin=old.xmin;_root.Xmax=old.xmax;_root.Ymin=old.ymin;_root.Ymax=old.ymax;
+            _root.暂停=old.paused;delete library[driver._name];
+        }
+    }
+
+    private static function observeLanding(b:MovieClip,state:Object,remove:Function,map:Function):Void {
+        b.击中地图时触发函数=function():Void {
+            state.maps++;state.x=this._x;state.z=this.Z轴坐标;
+            if(typeof map=="function")map.call(this);
+        };
+        b.removeMovieClip=function():Void {
+            var had:Boolean=this.aabbCollider!=null;
+            state.removes++;remove.call(this);state.released=had && this.aabbCollider==null;
+        };
+    }
+
+    private static function verifyRemoval(server:Object):Void {
+        check(groundFlights.length==7,"all terminal routes exercised");
+        for(var i:Number=0;i<groundFlights.length;i++){
+            var row:Object=groundFlights[i];
+            check(row.state.removes==1 && row.state.released && row.clip._parent==undefined,
+                "safe removal after real vanish frame "+row.state.id+"/"+row.state.removes);
+        }
+        var result:String=flightPacket(server);
+        check(Number(result.split("|")[5])==0 && result.indexOf("Q2|")==0,"F5/Q2 zero after holster");
+        trace("[CFN569] retired="+groundFlights.length+" packet="+result);
+        groundFlights=[];
     }
 
     private static function flightPacket(server:Object):String {

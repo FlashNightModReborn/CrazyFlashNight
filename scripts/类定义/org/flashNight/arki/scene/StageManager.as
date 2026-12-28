@@ -506,6 +506,7 @@ class org.flashNight.arki.scene.StageManager {
         }
 
         if (!isWarlordAction) {
+            StageRunSession.enterStageLocation(currentStage + 1, getSubStageCount(), currentStageInfo.waveInfo != null);
             syncUnlockedStageRewards(currentStage);
             timePoolController.enterStage(currentStage);
             flushTimePoolUi();
@@ -1350,8 +1351,10 @@ class org.flashNight.arki.scene.StageManager {
         leaveTimePoolBestEffort(timePoolController);
 
         gameworld.关卡结束 = true;
-        // 快车道隐藏刘海计时器
-        hideNativeStageUiBestEffort();
+        // 末图会直接冻结胜利摘要，其余图只保留定位。旧连接仍按原协议清空。
+        if (currentStage < stageInfoList.length - 1) StageRunSession.clearStageLocation();
+        if (!StageRunSession.supportsStageLocation()) hideNativeStageUiBestEffort();
+        else resetSecondaryProjection();
         publishStageEventBestEffort(gameworld.dispatcher, "Clear");
         if (org.flashNight.arki.scene.WastelandRecruitService.shouldFinishAtCap()) {
             finishStage();
@@ -1653,6 +1656,7 @@ class org.flashNight.arki.scene.StageManager {
     }
 
     public function closeStage():Void{
+        StageRunSession.leaveStageLocation();
         cancelArenaOpening();
         destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
@@ -1851,6 +1855,7 @@ class org.flashNight.arki.scene.StageManager {
 
     /** canonical fade 已接受后，幂等清掉 setup 留下的所有 manager 引用。 */
     private function finalizeInitStageFailureCleanup():Void {
+        StageRunSession.leaveStageLocation();
         publishWarlordActionCancellation("stage_exit");
         var failedTimePool:StageTimePoolController = timePoolController;
         var failedWarlordRunner:WarlordSubStageRunner = warlordRunner;
@@ -2053,10 +2058,26 @@ class org.flashNight.arki.scene.StageManager {
         }
     }
 
-    private function hideNativeStageUiBestEffort():Void {
+    /** 只重发当前投影，不重新进入计时池、不重跑出生或机制回调。 */
+    public function replayStageObjectives():Void {
+        if (!isActive || isFinished || isFailed || isCleared || gameworld == null
+                || gameworld !== _root.gameworld || stageMode != "action") return;
+        if (timePoolController != null) {
+            timePoolController.replayActiveTimers();
+            flushTimePoolUi();
+        }
+        resetSecondaryProjection();
+        refreshSecondaryObjective();
+    }
+
+    private function resetSecondaryProjection():Void {
         secondaryCode = "none";
         secondarySocket = null;
         secondaryClock = 0;
+    }
+
+    private function hideNativeStageUiBestEffort():Void {
+        resetSecondaryProjection();
         try {
             var sm:Object = _root.server;
             if (sm != null && sm.isSocketConnected === true) {

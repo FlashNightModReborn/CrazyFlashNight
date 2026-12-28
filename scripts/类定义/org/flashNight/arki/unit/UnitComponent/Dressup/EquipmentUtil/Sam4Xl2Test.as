@@ -192,6 +192,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         _root.暂停=true;pressed=true;var frame:Number=_root.server.gameFrame;tick(100);
         check(_root.server.gameFrame==frame&&p.ref.heat==heat&&!p.item.value.xl2DeathRayMode,"pause does not cool or consume Q");
         _root.暂停=false;tick(1);check(p.item.value.xl2DeathRayMode,"pending Q edge accepted after pause");pressed=false;tick(2);fire(p);
+        check(p.u.__weaponForm.display.label=="死光" && p.u.__weaponForm.display.seq==1,
+            "XL2 confirms death ray exactly once on resume");
         var bullet:Object=ray(p);draw(p,600,bullet);var stats:Object=Sam4DeathRayVisual.getStats();
         _root.暂停=true;frame=_root.server.gameFrame;tick(100);
         check(Sam4DeathRayVisual.getStats().active==stats.active&&p.ref.poseMan===p.man&&_root.server.gameFrame==frame,"pause freezes active visual and held pose");
@@ -290,6 +292,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
             config=new TeslaRayConfig();config.vfxStyle="prism";config.primaryColor=0x39FF14;
             config.secondaryColor=0xD8FFD8;config.thickness=5;config.visualDuration=8;config.fadeOutDuration=3;
             testTransaction();testEmissionFaults();testRayCadenceAndVoice();testDirectionsAndPause();testVisualBudgetAndIdentity();testPersistentVisualOwnership();testSameNameActorAndStaleDisposer();
+            var plain:Object=actor("长枪","长枪",false);
+            Sam4Xl2Controller.dispose(plain.ref);
+            check(plain.u.__weaponForm==null,"XL2 retirement clears form");
+            GunLifecycleBinding.begin(plain.ref);
+            Sam4Xl2Controller.init(plain.ref,{hasDeathRay:false});
+            check(plain.u.__weaponForm==null,"plain XL2 has no mode tag");
         } catch(error) { check(false,"unexpected native exception: "+error); }
         finally {
             for(i=0;i<refs.length;i++)Sam4Xl2Controller.dispose(refs[i]);

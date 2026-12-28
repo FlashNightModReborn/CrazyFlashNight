@@ -685,6 +685,7 @@ namespace CF7Launcher.Bus
                 {
                     PerfTrace.Counter("socket.fastlane.W");
                     // Wave timer 快车道：
+                    //   W#|runId|subIdx|subTotal|enter/area/cleared/leave 或封装的 v2 载荷
                     //   v1: W{wave}|{total}|{mmss}|{state}[|enemyCount] 或 W隐藏
                     //   v2: W2|{wave}|{total}|{duration}|{remaining}|{finishReq}|{initialEnemies}|{enemyCount}|{mode}|{subIdx}|{subTotal}
                     string payload = message.Substring(1);
@@ -837,6 +838,12 @@ namespace CF7Launcher.Bus
         {
             var sink = _stageObjectiveSink;
             if (sink == null || string.IsNullOrEmpty(payload)) return false;
+            if (payload.StartsWith("#|", StringComparison.Ordinal))
+            {
+                if (!CF7Launcher.Guardian.Hud.StageLocationSnapshot.TryParse(payload, out var location)) return false;
+                sink.ApplyStageLocation(location);
+                return true;
+            }
             if (payload.StartsWith("@|", StringComparison.Ordinal))
             {
                 if (!CF7Launcher.Guardian.Hud.StageSecondaryObjective.TryParseStageCode(

@@ -1,6 +1,7 @@
 ﻿import org.flashNight.arki.hud.PlayerHudUnitHotWire;
 import org.flashNight.arki.hud.PlayerHudAllyRoster;
 import org.flashNight.arki.hud.WeaponAmmoHudProjection;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.WeaponFormIntent;
 import org.flashNight.arki.hud.PlayerHudBuffProjection;
 import org.flashNight.arki.hud.FocusTargetHudService;
 import org.flashNight.arki.hud.PlayerHudShieldProjection;
@@ -44,6 +45,7 @@ class org.flashNight.arki.hud.PlayerHudService {
     private static var weaponVisualsEnabled:Boolean = false;
     private static var deckDetailsEnabled:Boolean = false;
     private static var ammoDetailsEnabled:Boolean = false;
+    private static var weaponFormSocket:Object;
     private static var coldSkillsEnabled:Boolean = false;
     private static var allyRosterEnabled:Boolean = false;
     private static var unitHotEnabled:Boolean = false;
@@ -287,6 +289,7 @@ class org.flashNight.arki.hud.PlayerHudService {
         if (p.weaponVisuals === true) weaponVisualsEnabled = true;
         if (p.deckDetails === true) { deckDetailsEnabled = true; buffProjection.setDeckDetails(true); }
         if (p.ammoDetails === true) ammoDetailsEnabled = true;
+        if (p.weaponForms === true) weaponFormSocket = _root.server.xmlSocket;
         // 冷兵器主动技能冷却面板（原生 C# 绘制）。只有认识这个组的 Launcher
         // 才会在 playerHudSync 里索取；老 Launcher 不索取、本端也不发，
         // 避免旧解析器的白名单 Keys() 因未知组名整包拒收。
@@ -306,6 +309,7 @@ class org.flashNight.arki.hud.PlayerHudService {
     public static function tick():Void {
         if (org.flashNight.arki.render.WorkerProjectionPolicy.isNone("playerHud")) return;
         var online:Boolean = _root.server.isSocketConnected === true;
+        if (!online) weaponFormSocket = null;
         if (!online) { connected = false; deckDetailsEnabled = false; buffProjection.setDeckDetails(false); allyRosterEnabled = false; unitHotEnabled = false; weaponVisualsEnabled = false; ammoDetailsEnabled = false; resourceHintsEnabled = false; poiseDetailsEnabled = false; shieldDetailsEnabled = false; poiseVisualsEnabled = false; coldSkillsEnabled = false; focusTargetEnabled = false; focusTargetsEnabled = false; focusUnitInfoEnabled = false; focusTargetCapacity = 4; buffDetailsEnabled = false; buffProjection.setDetailsEnabled(false); buffVisualsEnabled = false; buffProjection.setVisualsEnabled(false); forceFull = true; FrameBroadcaster.setPlayerHudPayload(null); return; }
         if (!connected) { connected = true; forceFull = true; }
         var unit:Object = hero();
@@ -553,6 +557,13 @@ class org.flashNight.arki.hud.PlayerHudService {
                 && (skill == null || skill.isSubweaponControl === true)) mode = "长枪副武器";
         var valid:Boolean = false;
         for (var i:Number = 0; i < modes.length; i++) if (modes[i] == mode) valid = true;
+        if (!valid && lastCombat.weaponForm != undefined) {
+            // 短暂无效姿态可保留旧弹药，但不能把已收起的枪的形态留在另一把枪上。
+            var fallback:Object = {};
+            for (var k:String in lastCombat)
+                if (k != "weaponForm" && lastCombat.hasOwnProperty(k)) fallback[k] = lastCombat[k];
+            lastCombat = fallback;
+        }
         if (!valid) return lastCombat != null ? lastCombat : {mode:"", ammo:["", "", "", ""],
             weapon:{visible:false, name:"", mp:0, cooldownMs:0, key:keyLabel("武器技能键")}};
         compat.玩家必要信息界面.mode = mode;
@@ -593,7 +604,12 @@ class org.flashNight.arki.hud.PlayerHudService {
         }
         var deck:Object = deckDetailsEnabled ? readDeck(unit, mode, lastCombat.deck) : null;
         var oldWeapon:Object = lastCombat.weapon;
-        if (lastCombat != null && (deckDetailsEnabled ? deck === lastCombat.deck : lastCombat.deck == undefined) && lastCombat.mode === mode && lastCombat.ammo[0] === firstAmmo
+        var form:Object;
+        if (weaponFormSocket != null && weaponFormSocket === _root.server.xmlSocket && unit.__weaponForm != null) {
+            form = WeaponFormIntent.current(unit);
+        }
+        if (lastCombat != null && (form == null ? lastCombat.weaponForm == undefined : form === lastCombat.weaponForm)
+                && (deckDetailsEnabled ? deck === lastCombat.deck : lastCombat.deck == undefined) && lastCombat.mode === mode && lastCombat.ammo[0] === firstAmmo
                 && lastCombat.ammo[1] === firstMagazine && lastCombat.ammo[2] === secondAmmo && lastCombat.ammo[3] === secondMagazine
                 && (ammoDetailsEnabled ? (oldDetails != null && oldDetails[0] === primaryDetail && oldDetails[1] === secondaryDetail)
                     : oldDetails == undefined)
@@ -604,6 +620,7 @@ class org.flashNight.arki.hud.PlayerHudService {
         lastCombat = {mode:mode, ammo:[firstAmmo, firstMagazine, secondAmmo, secondMagazine],
             weapon:{visible:visible, name:name, mp:mp, cooldownMs:cooldownMs, key:key}};
         if (deck != null) lastCombat.deck = deck;
+        if (form != null) lastCombat.weaponForm = form;
         if (ammoDetailsEnabled) lastCombat.ammoDetails = [primaryDetail, secondaryDetail];
         if (weaponVisualsEnabled) {
             lastCombat.weapon.iconKey = iconKey;

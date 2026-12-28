@@ -100,10 +100,12 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
                 && target._x == target.shootX && target._y == target.shootY) this._remaining=aim.frames;
         this._remaining-=1;
         if (this._remaining<=0 && this._landAtCursor) {
-            // 落点可能在两次运动采样之间。跨过地面一缇，交给现役生命周期的严格 y>Z 检测。
+            // AVM1 会把坐标量化到缇。点地的到达事实属于这发弹，不能由读回的 Y 与 Z 反推。
+            #include "../macros/STATE_AIM_LANDED.as"
             target._x=aim.x;
-            target._y=aim.z+0.05;
+            target._y=aim.z;
             target.Z轴坐标=aim.z;
+            target.stateFlags |= STATE_AIM_LANDED;
             return;
         }
         target._x+=this._speedX;

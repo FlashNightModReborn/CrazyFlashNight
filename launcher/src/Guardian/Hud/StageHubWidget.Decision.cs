@@ -130,9 +130,9 @@ namespace CF7Launcher.Guardian.Hud
                 || prev.ReturnOptions?.Token != state.ReturnOptions?.Token
                 || (prev.ReturnOptions?.Status ?? "") != (state.ReturnOptions?.Status ?? "");
 
-            if (runChanged)
+            if (runChanged || state.Outcome == "retreat" || state.Settlement != "none")
             {
-                // 新关卡 runId：清空上一局残留作战态势，解除冻结
+                // 结算、撤退和新局都不能继承前一战斗现场。
                 _objective.ClearAll();
             }
             // 同版广播可能在点击前已排队。只让新版本或匹配本次查询的权威响应解锁。
@@ -168,6 +168,7 @@ namespace CF7Launcher.Guardian.Hud
             if (MarshalToUi(ResetState)) return;
             InputBoundaryTick = unchecked((uint)Environment.TickCount);
             _stageOutcomeState = null;
+            _objective.ClearAll();
             _stageActions.Clear();
             ClearInflightLock();
             _sendFailureBanner = null;

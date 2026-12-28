@@ -10,6 +10,7 @@ namespace CF7Launcher.Guardian.Hud
     /// </summary>
     public interface IStageObjectiveSink
     {
+        void ApplyStageLocation(StageLocationSnapshot location);
         void ApplyWaveUpdate(StageWaveSnapshot wave);
         void ClearWave();
         void SetStageObjective(StageSecondaryObjective objective);
@@ -17,6 +18,49 @@ namespace CF7Launcher.Guardian.Hud
         void ClearTimerPool(string id);
         void ClearAllTimerPools();
         void ResetOnDisconnect();
+    }
+
+    /// <summary>同一连接显式协商后接收 W#|runId|index|total|阶段或完整 W2 载荷。</summary>
+    public sealed class StageLocationSnapshot
+    {
+        private StageLocationSnapshot() { }
+        public enum Phase { Enter, Area, Combat, Cleared, Leave }
+        public string RunId { get; private init; }
+        public int Index { get; private init; }
+        public int Total { get; private init; }
+        public Phase State { get; private init; }
+        public StageWaveSnapshot Wave { get; private init; }
+
+        internal static bool TryParse(string payload, out StageLocationSnapshot result)
+        {
+            result = null;
+            if (string.IsNullOrEmpty(payload) || payload.Length > 256) return false;
+            string[] fields = payload.Split('|', 5);
+            if (fields.Length != 5 || fields[0] != "#" || fields[1].Length is <= 4 or > 96
+                || !fields[1].StartsWith("run.", StringComparison.Ordinal)
+                || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out int index)
+                || !int.TryParse(fields[3], NumberStyles.None, CultureInfo.InvariantCulture, out int total)
+                || index < 1 || index > total || total > 999) return false;
+            foreach (char c in fields[1])
+                if (!char.IsAsciiLetterOrDigit(c) && c != '.' && c != '-' && c != '_') return false;
+            StageWaveSnapshot wave = null;
+            Phase phase;
+            switch (fields[4])
+            {
+                case "enter": phase = Phase.Enter; break;
+                case "area": phase = Phase.Area; break;
+                case "cleared": phase = Phase.Cleared; break;
+                case "leave": phase = Phase.Leave; break;
+                default:
+                    if (!StageWaveSnapshot.TryParseV2(fields[4], out _, out wave)
+                        || wave.SubStageIndex != (total > 1 ? index : 0)
+                        || wave.SubStageCount != (total > 1 ? total : 0)) return false;
+                    phase = Phase.Combat;
+                    break;
+            }
+            result = new StageLocationSnapshot { RunId = fields[1], Index = index, Total = total, State = phase, Wave = wave };
+            return true;
+        }
     }
 
     public sealed class StageWaveSnapshot
@@ -37,14 +81,13 @@ namespace CF7Launcher.Guardian.Hud
         public bool IsV2 { get; init; }
 
         /// <summary>
-        /// 按 ADR R5：仅在存在作战态势需求时显示（多波、带计时、或显式负阈值坚守/事件波）。
-        /// 单波不计时普通关返回 false，中枢保持隐藏零占位。
+        /// 旧帧只按可信的作战需求和多图进度显示。新协议单图定位由 Location 驱动。
         /// </summary>
         public bool HasCombatDisplayDemand
         {
             get
             {
-                if (TotalWaves > 1) return true;
+                if (TotalWaves > 1 || SubStageCount > 1) return true;
                 if (HasTimer) return true;
                 if (HasFinishRequirement && FinishRequirement < 0) return true;
                 return false;
@@ -316,6 +359,9 @@ namespace CF7Launcher.Guardian.Hud
         private int _announceRemainingMs;
 
         public StageWaveSnapshot Wave => _wave;
+        public StageLocationSnapshot Location { get; private set; }
+        public bool HasLocation => Location != null && Location.State != StageLocationSnapshot.Phase.Leave;
+        internal bool RoomEnded => Location?.State is StageLocationSnapshot.Phase.Leave or StageLocationSnapshot.Phase.Cleared;
         public IReadOnlyList<StageTimerPoolEntry> Timers => _timers;
         public IReadOnlyList<StageSecondaryObjective> Objectives => _objectives;
         public string AnnounceText => _announceRemainingMs > 0 ? _announceText : null;
@@ -323,7 +369,7 @@ namespace CF7Launcher.Guardian.Hud
 
         /// <summary>按 ADR R5：仅在存在作战展示需求时显示主条。</summary>
         public bool ShouldShowCombatBar =>
-            (_wave != null && _wave.HasCombatDisplayDemand)
+            HasLocation || (_wave != null && _wave.HasCombatDisplayDemand)
             || _timers.Count > 0
             || _objectives.Count > 0;
 
@@ -388,6 +434,30 @@ namespace CF7Launcher.Guardian.Hud
                 return a.OrderSeq.CompareTo(b.OrderSeq);
             });
             return list;
+        }
+
+        internal bool ApplyLocation(StageLocationSnapshot next)
+        {
+            var prev = Location;
+            if (prev != null && (prev.RunId != next.RunId || prev.Total != next.Total || next.Index < prev.Index))
+                return false;
+            if (prev != null && prev.Index == next.Index)
+            {
+                // 离场后保留图号作为下界。重复握手不能倒退至准备态或上一波。
+                if (prev.State == StageLocationSnapshot.Phase.Leave
+                    || (prev.State == StageLocationSnapshot.Phase.Cleared && next.State != StageLocationSnapshot.Phase.Leave)
+                    || next.State is StageLocationSnapshot.Phase.Enter or StageLocationSnapshot.Phase.Area)
+                    return false;
+                if (next.Wave != null && (prev.State == StageLocationSnapshot.Phase.Area
+                    || (_wave != null && (next.Wave.Wave < _wave.Wave || next.Wave.TotalWaves != _wave.TotalWaves))))
+                    return false;
+            }
+            if (prev == null || prev.Index != next.Index
+                || next.State is StageLocationSnapshot.Phase.Cleared or StageLocationSnapshot.Phase.Leave)
+                ClearAll();
+            Location = next;
+            if (next.Wave != null) ApplyWave(next.Wave);
+            return true;
         }
 
         public bool ApplyWave(StageWaveSnapshot next)
@@ -528,7 +598,8 @@ namespace CF7Launcher.Guardian.Hud
 
         public bool ClearAll()
         {
-            bool had = _wave != null || _timers.Count > 0 || _objectives.Count > 0 || _announceText != null;
+            bool had = Location != null || _wave != null || _timers.Count > 0 || _objectives.Count > 0 || _announceText != null;
+            Location = null;
             _wave = null;
             _observedWaveMaxSeconds = 0;
             _lastWaveNumber = 0;

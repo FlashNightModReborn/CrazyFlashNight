@@ -42,6 +42,8 @@ XM25 与 TTI Gen 12 尤其要等实际分支。
 
 先在原画上分清固定件、可动件、原生动画，再选相容机构。装填族是检索线索。击发随动、空仓后锁、开膛、实际装填和声音分开判断。
 [GunPartRig](../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPartRig.as)用在场纹理开孔并重绘活动件。残边沿旧轴就查孔，随件移动就查切片与枢轴。原画、贴图纹理、遮罩与内构逐层排除。
+
+**双态 870 的反例**　切换弹型时装扮先抬起 12°。若分件在抬枪时绑定，放平后同级遮罩仍可能停在旧角度。实机对照中，静止时枪管完整，独头弹开火和切回霰弹后的泵动帧均会截短枪管。写入装扮局部变换后调用 `GunPartRig.syncSkinTransform`，用枪口点核对同一代次两层的世界坐标。要覆盖开火打断和自然复位两条路径。
 对照 [机构](../../tools/gun-performance/mechanics.json)、[供弹动作](../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunSeriesAction.as)、
 [道具](../../scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunSupplyArt.as)与[接触测试](../../tools/gun-performance/test-supply-contact.cjs)。换音先核实际事件，再试听完整动作。
 

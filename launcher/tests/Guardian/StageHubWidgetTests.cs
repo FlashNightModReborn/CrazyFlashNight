@@ -41,6 +41,8 @@ namespace CF7Launcher.Tests.Guardian
             Assert.NotNull(single);
             Assert.False(single.HasCombatDisplayDemand);
             Assert.Equal(12, single.RemainingToKill);
+            Assert.True(StageWaveSnapshot.TryParseV2("2|1|1|0|0|0|12|12|single|2|14", out _, out var avp));
+            Assert.True(avp.HasCombatDisplayDemand);
 
             // 多波歼灭（2/4 波，要求剩余 <= 2 过波，初始 14 残敌 8）
             Assert.True(StageWaveSnapshot.TryParseV2("2|2|4|0|0|2|14|8|wave|2|3", out _, out var wave));
@@ -105,6 +107,184 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(store.HasSubRow);
         }
 
+        [Fact]
+        public void LocationNegotiationIsOptionalAndNeverChangesAReconciliation() => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            var wire = new List<JObject>();
+            using var task = new StageOutcomeTask(raw => { wire.Add(JObject.Parse(raw.TrimEnd('\0'))); return true; }, hub);
+            task.OnClientReady();
+            task.RequestAuthoritativeSync("sync.42");
+            Assert.Equal(4, wire.Count);
+            Assert.Equal(4, (int)wire[0]["v"]);
+            Assert.Equal(5, (int)wire[1]["v"]);
+            Assert.Null(wire[1]["stageLocation"]);
+            Assert.True((bool)wire[2]["stageLocation"]);
+            Assert.Equal("sync.42", (string)wire[3]["syncId"]);
+            Assert.Null(wire[3]["stageLocation"]);
+        });
+
+        [Fact]
+        public void LocationFramesAreScopedAndProgressDoesNotDisappearDuringAnnounce() => Sta(() =>
+        {
+            using var anchor = new Panel { Size = new Size(1024, 576) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            var server = new XmlSocketServer(new MessageRouter());
+            server.SetStageObjectiveHandler(hub);
+            void Receive(string frame) => Assert.True(server.HandleStageWaveFastLane("#|run.hub.1|" + frame));
+            Receive("3|9|enter");
+            Assert.False(hub.Visible);
+            hub.ApplyState(ParseOutcome());
+            Receive("3|9|enter");
+            Assert.True(hub.Visible);
+            Assert.Equal("图3/9 · 待开波", hub.LocationProgress());
+            Assert.Null(hub.ObjectiveForTest.Wave);
+            Assert.False(server.HandleStageWaveFastLane("#|run.hub.1|3|9|2|1|3|0|0|0|5|5|wave|4|9"));
+            Assert.False(server.HandleStageWaveFastLane("#|scene.1|3|9|enter"));
+            Assert.False(server.HandleStageWaveFastLane("#|run.hub.1|0|0|cleared"));
+            Assert.False(server.HandleStageWaveFastLane("#|run.hub.1|3|9|enter|extra"));
+            Assert.False(server.HandleStageWaveFastLane("#|run.hub.1|3|9|unknown"));
+            Receive("3|9|2|1|3|0|0|0|8|8|wave|3|9");
+            Receive("3|9|2|2|3|0|0|3|8|8|wave|3|9");
+            Assert.True(hub.ObjectiveForTest.HasActiveAnnounce);
+            Assert.Equal("图3/9 · 波2/3", hub.LocationProgress());
+            Assert.Equal(5, hub.ObjectiveForTest.Wave.RemainingToKill);
+            Receive("3|9|2|1|3|0|0|0|8|8|wave|3|9");
+            hub.Tick(1200);
+            Assert.Equal("图3/9 · 波2/3", hub.LocationProgress());
+            hub.UpsertTimerPool("escape", 11, "撤离");
+            Assert.True(server.HandleStageWaveFastLane("@|relay_guard"));
+            Receive("3|9|cleared");
+            Assert.Equal("图3/9 · 已通过", hub.LocationProgress());
+            Assert.Null(hub.ObjectiveForTest.Wave);
+            Assert.False(hub.ObjectiveForTest.HasSubRow);
+            Receive("3|9|2|3|3|0|0|0|8|8|wave|3|9");
+            Assert.True(server.HandleStageWaveFastLane("隐藏"));
+            Assert.True(server.HandleStageWaveFastLane("@|relay_guard"));
+            hub.UpsertTimerPool("escape", 11, "撤离");
+            Assert.False(hub.ObjectiveForTest.HasSubRow);
+            Assert.Equal("图3/9 · 已通过", hub.LocationProgress());
+            Receive("3|9|leave");
+            Assert.False(hub.Visible);
+            Receive("3|9|enter");
+            Assert.False(hub.Visible);
+            Receive("4|9|2|1|1|0|0|0|7|7|single|4|9");
+            Receive("3|9|leave");
+            Assert.Equal("图4/9 · 单波", hub.LocationProgress());
+            Assert.False(hub.TryHitTest(hub.ScreenBounds.Location));
+            hub.ApplyState(ParseOutcome(life:"dead", revision:2, reviveAllowed:true));
+            Assert.True(hub.ShowsDecisionCombatHeader);
+            Receive("4|9|2|1|1|0|0|0|7|3|single|4|9");
+            Assert.Equal(3, hub.ObjectiveForTest.Wave.EnemyCount);
+            hub.ApplyState(ParseOutcome(revision:3));
+            Assert.True(hub.ShowsCombatBar);
+            hub.ResetOnDisconnect();
+            Assert.False(hub.Visible);
+            Receive("4|9|cleared");
+            Assert.Equal("图4/9 · 已通过", hub.LocationProgress());
+            Receive("5|9|area");
+            Assert.Equal("图5/9", hub.LocationProgress());
+            hub.ApplyState(ParseOutcome(outcome:"victory", revision:4));
+            Receive("6|9|enter");
+            Assert.Equal("图5/9", hub.LocationProgress());
+            hub.ApplyState(ParseOutcome(outcome:"victory", settlement:"prepared", revision:5));
+            Assert.False(hub.Visible);
+            hub.ApplyState(ParseOutcome(runId:"run.next"));
+            Receive("6|9|enter");
+            Assert.False(hub.Visible);
+            Assert.True(server.HandleStageWaveFastLane("#|run.next|1|1|2|1|1|0|0|0|1|1|single|0|0"));
+            Assert.Equal("单波", hub.LocationProgress());
+            hub.ApplyState(ParseOutcome(runId:"run.next", outcome:"retreat", revision:2));
+            Assert.False(hub.Visible);
+        });
+
+        [Theory]
+        [InlineData(1024, 576)]
+        [InlineData(1280, 720)]
+        [InlineData(1920, 1080)]
+        public void LocationRendersOnCompactAndTimedRows(int width, int height) => Sta(() =>
+        {
+            RuntimeFontCatalog.Configure(Root());
+            using var anchor = new Panel { Size = new Size(width, height) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            var server = new XmlSocketServer(new MessageRouter());
+            server.SetStageObjectiveHandler(hub);
+            using var bitmap = new Bitmap(width / 2, height * 2 / 3);
+            using var g = Graphics.FromImage(bitmap);
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Color.FromArgb(55, 51, 47));
+            int row = 0;
+            void Draw(string name, string frame, bool extra = false, bool decision = false)
+            {
+                string run = "run.preview." + row;
+                hub.ApplyState(ParseOutcome(runId:run, stageName:name));
+                Assert.True(server.HandleStageWaveFastLane("#|" + run + "|" + frame));
+                if (extra) hub.UpsertTimerPool("escape", 45, "撤离时限");
+                if (decision) hub.ApplyState(ParseOutcome(runId:run, revision:2, stageName:name, outcome:"victory"));
+                var rect = hub.ScreenBounds;
+                Assert.InRange(rect.Width, 1, bitmap.Width);
+                Assert.Equal((int)Math.Round((decision ? 62 : extra ? 40 : 22) * height / 576f), rect.Height);
+                hub.Paint(g, 1, new Point(rect.Left - (bitmap.Width - rect.Width) / 2, rect.Top - (10 + row * 42) * height / 576));
+                row++;
+            }
+            Draw("制霸黑铁会", "3|9|enter");
+            Draw("制霸黑铁会", "3|9|2|2|3|0|0|3|8|8|wave|3|9");
+            Draw("制霸黑铁会", "4|9|2|1|1|0|0|0|7|7|single|4|9");
+            Draw("制霸黑铁会", "4|9|cleared");
+            Draw("挑战Andylaw", "1|1|2|1|1|0|0|0|1|1|single|0|0");
+            Draw("新人救援", "4|8|2|2|2|75|53|-1|16|16|hold|4|8");
+            Draw("被终结者占领的诺亚前线基地兵工厂", "10|10|2|10|12|75|53|0|100|100|timed|10|10", true);
+            Draw("黑铁会黑龙堂外围", "5|5|2|3|3|0|0|0|8|0|wave|5|5", decision:true);
+            string output = Environment.GetEnvironmentVariable("CF7_HUD_ANCHOR_REVIEW_DIR");
+            if (!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                bitmap.Save(Path.Combine(output, $"stage-location-{width}.png"), System.Drawing.Imaging.ImageFormat.Png);
+            }
+        });
+
+        [Fact]
+        public void ChangingCounterAndClockGlyphsDoesNotMoveRoomOrName() => Sta(() =>
+        {
+            RuntimeFontCatalog.Configure(Root());
+            using var anchor = new Panel { Size = new Size(1280, 720) };
+            _ = anchor.Handle;
+            using var hub = new StageHubWidget(anchor);
+            hub.SetReady();
+            hub.ApplyState(ParseOutcome(stageName:"被终结者占领的诺亚前线基地兵工厂"));
+            var server = new XmlSocketServer(new MessageRouter());
+            server.SetStageObjectiveHandler(hub);
+            Bitmap Render(int value)
+            {
+                Assert.True(server.HandleStageWaveFastLane($"#|run.hub.1|10|10|2|10|12|90|{value}|0|100|{value}|timed|10|10"));
+                var rect = hub.ScreenBounds;
+                var image = new Bitmap(rect.Width, rect.Height);
+                using var g = Graphics.FromImage(image);
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                hub.Paint(g, 1, rect.Location);
+                return image;
+            }
+            using var before = Render(22);
+            using var after = Render(11);
+            Assert.Equal(before.Size, after.Size);
+            int changed = 0;
+            // 前 55% 覆盖关名、难度及图号，跳过底部随进度变化的分段线。
+            for (int y = 0; y < before.Height - 4; y++)
+            for (int x = 0; x < before.Width; x++)
+            {
+                if (before.GetPixel(x, y) == after.GetPixel(x, y)) continue;
+                Assert.True(x >= before.Width * 0.55, $"Unexpected layout change at {x}/{y}");
+                changed++;
+            }
+            Assert.True(changed > 20);
+        });
+
         // ---- 2. XmlSocketServer W/T 路由到 IStageObjectiveSink 且不污染 Notch ----
 
         [Fact]
@@ -167,7 +347,7 @@ namespace CF7Launcher.Tests.Guardian
             hub.SetReady();
             Assert.False(hub.Visible);
 
-            // 单波不计时普通关：保持隐藏零占位
+            // 旧版单图单波缺乏关卡身份，保持兼容。已协商的子图走 W#。
             Assert.True(StageWaveSnapshot.TryParseV2("2|1|1|0|0|0|10|10|single|0|0", out _, out var single));
             hub.ApplyWaveUpdate(single);
             Assert.False(hub.Visible);
@@ -1028,7 +1208,7 @@ namespace CF7Launcher.Tests.Guardian
             JObject returnOptions = null,
             int remainingRewards = 0,
             string returnFailure = "",
-            bool enterHotkeyBlocked = false, string syncId = null, int protocol = 5)
+            bool enterHotkeyBlocked = false, string syncId = null, int protocol = 5, string stageName = "废弃地铁")
         {
             var opts = returnOptions ?? new JObject
             {
@@ -1044,7 +1224,7 @@ namespace CF7Launcher.Tests.Guardian
                     ["v"] = protocol,
                     ["runId"] = runId,
                     ["revision"] = revision,
-                    ["stageName"] = "废弃地铁",
+                    ["stageName"] = stageName,
                     ["difficulty"] = "挑战",
                     ["outcome"] = outcome,
                     ["life"] = life,
@@ -1149,6 +1329,8 @@ namespace CF7Launcher.Tests.Guardian
         {
             public readonly List<(string Id, int Remaining, string Label)> Timers = new List<(string, int, string)>();
             public StageWaveSnapshot LastWave;
+            public StageLocationSnapshot Location;
+            public void ApplyStageLocation(StageLocationSnapshot location) => Location = location;
             public void ApplyWaveUpdate(StageWaveSnapshot wave) => LastWave = wave;
             public StageSecondaryObjective Objective;
             public void SetStageObjective(StageSecondaryObjective objective) => Objective = objective;

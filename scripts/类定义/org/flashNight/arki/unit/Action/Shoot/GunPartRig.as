@@ -84,6 +84,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunPartRig {
             releaseOwned(owner.__gunArt,true);
     }
 
+    /** 装扮自身在变形时旋转。同级的分件遮罩和挂件不会继承这层局部变换。
+     * 仅在写入变换时调用，保持泵把、枪栓等子件各自的位移和纹理租约。 */
+    public static function syncSkinTransform(skin:MovieClip):Void {
+        var owner:Object = skin.__dressupPlacementIdentity;
+        if (owner == null || skin._parent == null) return;
+        var p:Object = skin.__gunParts;
+        if (p == null) p = owner.__staticGun;
+        if (p == null || p.retired || p.owner !== owner || p.skin !== skin || p.stamp == null) return;
+        var layer:MovieClip = p.root;
+        if (layer._parent !== skin._parent || layer.__atlasOwner !== owner) return;
+        // AVM1 旧引用可能按路径指向后来的同名图层，必须同时核对本次安装的标记。
+        if ((p.carried ? layer.__gunMount : layer.__gunArtGeneration) !== p.stamp) return;
+        layer.transform.matrix = skin.transform.matrix;
+    }
+
     private static function path(mc:MovieClip, points:Array, x:Number, y:Number):Void {
         mc.moveTo(points[0]-x,points[1]-y);
         for (var i:Number=2; i<points.length; i+=2) mc.lineTo(points[i]-x,points[i+1]-y);
