@@ -11,6 +11,8 @@ $ErrorActionPreference = 'Stop'
         'scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as',
         'scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as',
         'scripts/类定义/org/flashNight/arki/scene/StageManager.as',
+        'scripts/类定义/org/flashNight/arki/ui/SceneTransitionService.as',
+        'scripts/类定义/org/flashNight/arki/scene/CutsceneService.as',
         'scripts/类定义/org/flashNight/arki/scene/StageInfo.as',
         'scripts/类定义/org/flashNight/arki/scene/StageEvent.as',
         'scripts/类定义/org/flashNight/arki/scene/StageTimePoolController.as',
@@ -21,6 +23,6 @@ $ErrorActionPreference = 'Stop'
         'scripts/类定义/org/flashNight/arki/interaction/NativeInteractionContext.as',
         'scripts/类定义/org/flashNight/arki/pause/PauseManager.as'
     ) `
-    -ExpectedTracePatterns @('(?m)^WaveTransactionTest Tests Passed: 34\r?$', '(?m)^WaveTransactionTest Tests Failed: 0\r?$') `
-    -SuccessSummary '34/34 real spawner/wheel/dialogue/pause/event/TimePool assertions including same-path MovieClip replacement; asset loader and terminal navigation are fixture ports; no full game claim' `
+    -ExpectedTracePatterns @('(?m)^WaveTransactionTest Tests Passed: 59\r?$', '(?m)^WaveTransactionTest Tests Failed: 0\r?$') `
+    -SuccessSummary '59/59 entry movie handoff and real spawner/wheel/dialogue/pause/event/TimePool assertions including same-path MovieClip replacement; asset loader and terminal navigation are fixture ports; no full game claim' `
     -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile

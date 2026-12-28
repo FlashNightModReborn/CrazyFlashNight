@@ -10,6 +10,44 @@ namespace CF7Launcher.Tests.Guardian
 {
     public class StageMotionTests
     {
+        [Fact]
+        public void FirstPaintRequiresThisPlaybackAndItsHudDraw()
+        {
+            var data = new JObject { ["presentationId"]="motion:6", ["sceneId"]="ni.scene.4.120", ["paused"]=true };
+            bool reported = false;
+            var bounds = new Rectangle(0,0,StageMotionWidget.Width,StageMotionWidget.Height);
+            using var layer = new StageMotionWidget(()=>bounds);
+            using var bitmap = new Bitmap(bounds.Width,bounds.Height);
+            using var g = Graphics.FromImage(bitmap);
+            var pixels = new byte[StageMotionWidget.Bytes];
+            layer.Begin("first",true,null);
+            layer.Present(new MemoryStream(pixels));
+            layer.SetHint("Skip");
+            layer.Paint(g,1,Point.Empty);
+            Assert.False(layer.ContentPainted);
+            Assert.False(layer.HintShown);
+            Assert.Null(WebOverlayForm.TakeMotionPaintReceipt(data,1,layer.ContentPainted,ref reported));
+            pixels[^1]=255;
+            layer.Present(new MemoryStream(pixels));
+            Assert.Null(WebOverlayForm.TakeMotionPaintReceipt(data,2,layer.ContentPainted,ref reported));
+            layer.Paint(g,1,Point.Empty);
+            Assert.True(layer.ContentPainted);
+            Assert.Null(WebOverlayForm.TakeMotionPaintReceipt(data,0,layer.ContentPainted,ref reported));
+            Assert.False(reported);
+            var receipt=WebOverlayForm.TakeMotionPaintReceipt(data,2,layer.ContentPainted,ref reported);
+            Assert.True(reported);
+            Assert.Equal("stageMotionPresented",(string)receipt["action"]);
+            Assert.Equal("motion:6",(string)receipt["presentationId"]);
+            Assert.Equal("ni.scene.4.120",(string)receipt["sceneId"]);
+            Assert.Null(WebOverlayForm.TakeMotionPaintReceipt(data,3,true,ref reported));
+            reported=false;
+            layer.Begin("second",true,null);
+            Assert.False(layer.ContentPainted);
+            data["paused"]=false;
+            Assert.Null(WebOverlayForm.TakeMotionPaintReceipt(data,1,true,ref reported));
+            Assert.False(reported);
+        }
+
         [Theory]
         [InlineData("movie_gk_21_5",true,true)]
         [InlineData("movie_gk_15_5",true,true)]

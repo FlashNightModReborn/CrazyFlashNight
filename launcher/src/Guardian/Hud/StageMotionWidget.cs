@@ -18,6 +18,7 @@ namespace CF7Launcher.Guardian.Hud
         private Bitmap _bitmap;
         private Rectangle _bounds;
         internal int Paints { get; private set; }
+        internal bool ContentPainted { get; private set; }
         internal bool MixedAlpha { get; private set; }
         internal StageMotionWidget(Control anchor)
         {
@@ -45,6 +46,7 @@ namespace CF7Launcher.Guardian.Hud
         {
             Dispose();
             HintShown = false;
+            ContentPainted = false;
             if (!paused) return;
             _cover = new Target(instance,false);
             _skip = avpSkip;
@@ -121,7 +123,16 @@ namespace CF7Launcher.Guardian.Hud
                 g.CompositingMode = CompositingMode.SourceOver;
                 g.InterpolationMode = InterpolationMode.Bilinear;
                 g.DrawImage(_bitmap, rect, 0, 0, Width, Height, GraphicsUnit.Pixel);
-                if (_hint.Length > 0) {
+                // Some timelines open on fully transparent frames. The HUD and skip text
+                // do not count as movie content. Stop inspecting alpha on first ink.
+                if (!ContentPainted) {
+                    for (int i=3; i<Bytes; i+=4) {
+                        if (_pixels[i]==0) continue;
+                        ContentPainted=true;
+                        break;
+                    }
+                }
+                if (_hint.Length > 0 && ContentPainted) {
                     g.TranslateTransform(rect.X,rect.Y);
                     g.ScaleTransform(rect.Width / (float)Width,rect.Height / (float)Height);
                     using var shade = new SolidBrush(Color.FromArgb(166,0,0,0));

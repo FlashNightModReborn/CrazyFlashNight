@@ -13,10 +13,46 @@ function extract(name,input=source,prefix='public function ') {
     assert.equal(depth,0);
     return eraseTypes(input.slice(open+1,end-1), ['Error','StageInfo']);
 }
+// The authored FakeStageClear loop waits for global pause to drop. Only surrender
+// the animation claim after the current room has accepted its Start callbacks.
+{
+    const movie=fs.readFileSync(path.join(root,'scripts/类定义/org/flashNight/arki/scene/CutsceneService.as'),'utf8');
+    const handoff=extract('handOffStageClearPause',movie,'private static function ');
+    assert(extract('tick',movie,'private static function ').includes('handOffStageClearPause(session)'));
+    const world={__playerSceneGate:{wavesStarted:false}};
+    const entry={world,resumed:false};
+    const claims=new Set(['movie','dialogue','manual']);
+    const active={path:'flashswf/movies/FakeStageClear.swf',leaseId:'movie',entryGate:entry};
+    let releases=0;
+    const run=vm.runInNewContext('(function(session){'+handoff+'})',{
+        _root:{gameworld:world},isActive:s=>s===active,traceLegacyEntry:()=>{},
+        PauseManager:{releaseLease(id){assert(claims.delete(id));releases++;run(active);}}
+    });
+    run(active);
+    active.initialized=true;
+    run(active);
+    entry.resumed=true;
+    run(active);
+    world.__playerSceneGate.wavesStarted=true;
+    run({...active});
+    entry.world={__playerSceneGate:{wavesStarted:true}};
+    run(active);
+    entry.world=world;
+    const savedPath=active.path;
+    active.path='flashswf/movies/movie_gk_8_2.swf';
+    run(active);
+    assert.equal(releases,0);
+    active.path=savedPath;
+    run(active);
+    run(active);
+    assert.equal(releases,1);
+    assert.deepEqual([...claims],['dialogue','manual']);
+    assert.strictEqual(active.paused,false);
+}
 const body=extract('onPlayerReady');
 function fixture(mode,held=false) {
     const state={ready:true,held,start:0,waves:0,failures:0};
-    const gate={published:true};
+    const gate={published:true,stage:0,world:{}};
     let run;
     const manager={
         onPlayerInitializationFailed(g,error){assert.strictEqual(g,gate);assert(error);state.failures++;state.ready=false;},
@@ -27,7 +63,9 @@ function fixture(mode,held=false) {
             PlayerSceneLifecycle:{isReady:g=>g===gate&&state.ready},
             StageIntroService:{deferStart:g=>{assert.strictEqual(g,gate);return state.held;},noteStart:()=>{}},
         }}}},
-        gameworld:{dispatcher:{publish(name){assert.equal(name,'Start');state.start++;
+        entryAnimation:null,arenaOpening:null,
+        currentEntryAnimation:pending=>pending===context.entryAnimation,
+        gameworld:{__playerSceneGate:gate,dispatcher:{publish(name){assert.equal(name,'Start');state.start++;
             if(mode==='reenter')run.call(manager,gate);
             if(mode==='retire')state.ready=false;
             if(mode==='throw')throw Error('listener failed');
@@ -36,10 +74,18 @@ function fixture(mode,held=false) {
         onPlayerInitializationFailed:(g,error)=>manager.onPlayerInitializationFailed(g,error),
     };
     vm.createContext(context);run=vm.runInContext('(function(gate){'+body+'})',context);
-    return {state,gate,ready:()=>run.call(manager,gate)};
+    return {state,gate,context,ready:()=>run.call(manager,gate)};
 }
 let h=fixture('reenter');h.ready();h.ready();
 assert.equal(h.state.start,1);assert.equal(h.state.waves,1,'synchronous Start reentry cannot initialize waves twice');
+h=fixture('ordinary');
+const pending=h.context.entryAnimation={owner:h.gate.world,stage:0};
+h.ready();h.ready();assert.strictEqual(pending.gate,h.gate);
+assert.equal(h.state.start,0);assert.equal(h.state.waves,0);
+h.context.entryAnimation=null;h.ready();h.ready();
+assert.equal(h.state.start,1);assert.equal(h.state.waves,1,'entry handoff resumes Start exactly once');
+h=fixture('ordinary');h.gate.entryCancelled=true;h.ready();
+assert.equal(h.state.start,0);assert.equal(h.state.waves,0,'a cancelled entry cannot resume');
 h=fixture('retire');h.ready();assert.equal(h.state.start,1);assert.equal(h.state.waves,0,'retired world is rechecked after dispatch');
 h=fixture('ordinary',true);h.ready();assert.equal(h.state.start,0);assert.equal(h.state.waves,0);
 h.state.held=false;h.ready();h.ready();assert.equal(h.state.start,1);assert.equal(h.state.waves,1,'eligible intro resumes pending Start exactly once');
@@ -62,7 +108,7 @@ assert.equal(vehicle.age,7);assert.equal(vehicle.rules.frame,17);
 vehicle.world.__combatAdmitted=true;
 assert.throws(()=>tickVehicle(vehicle),/live input polled/,'input polling resumes only after __combatAdmitted===true');
 let domainCalls=0,finishCalls=0;
-const control={isActive:true,isFinished:false,isFailed:false,stageMode:'warlord',
+const control={arenaOpening:null,isActive:true,isFinished:false,isFailed:false,stageMode:'warlord',
     gameworld:{__stageIntroExecutionHeld:true,__combatAdmitted:false},trace:()=>finishCalls++,
     org:{flashNight:{arki:{scene:{LeeAssaultService:{
         interceptClear:()=>{domainCalls++;return true;},canAdvance:()=>{domainCalls++;return false;}
@@ -98,7 +144,7 @@ function createAdmissionFixture() {
         _root:{gameworld:world,savePath:'slot_a',_saveExt:{bookRun:state.bookRun}},
         StageReturnFlow:{worldIdentity:w=>w&&w.__stageReturnWorldIdentity},
         isActive:true,isFinished:false,isFailed:false,
-        gameworld:world,currentStage:0,combatAdmission:null,
+        gameworld:world,currentStage:0,combatAdmission:null,entryAnimation:null,arenaOpening:null,
         currentStageInfo:{waveInfo:[{}],basicInfo:{Cf6MapId:'A01',Cf6ChapterIndex:3}},
         spawner:{init(){state.waves++;}},
         org:{flashNight:{
