@@ -524,10 +524,19 @@ class CfxAncientTurretPatch {
         CfxAncientTurretPatch.closeHandFireGate(ref, man);
     }
 
+    /** 炮塔放置中短枪（手枪/双枪）仍可开火：只对长枪/空手姿态关闭手持射击门。 */
+    static function isSidearmMode(unit:Object):Boolean {
+        if (unit == null) return false;
+        var m:String = String(unit["攻击模式"]);
+        return m == "手枪" || m == "手枪2" || m == "双枪";
+    }
+
     /** 外部接管或原本关闭的射击门不归本次激活，结束时也不应替其开门。 */
     static function closeHandFireGate(ref:Object, man:Object):Void {
         var activation:Object = ref.activation;
         if (man == null || activation == null) return;
+        // 炮塔放置中切到短枪后，新姿态的 man 默认射击许可=true，不能再被本门封住。
+        if (CfxAncientTurretPatch.isSidearmMode(ref["自机"])) return;
         var owner:Object = man.__cfxAncientFireOwner;
         if (owner != null && owner !== activation) return;
         if (owner == null && man.射击许可标签 === false) return;
@@ -701,7 +710,10 @@ class CfxAncientTurretPatch {
             }
         }
         var ref:Object = CfxAncientTurretPatch.getLiveRef(hero, "长枪");
-        return ref != null && (ref.turretOn === true || now < ref.silenceUntilMs);
+        if (ref == null) return false;
+        // 炮塔放置中允许短枪（手枪/双枪）照常开火，只拦长枪弹体与部署/回收后的短暂静默窗。
+        if (now >= Number(ref.silenceUntilMs) && CfxAncientTurretPatch.isSidearmMode(hero)) return false;
+        return ref.turretOn === true || now < ref.silenceUntilMs;
     }
 
     static function noteDrop(prop:Object):Void {
@@ -3621,10 +3633,13 @@ class CfxAncientTurretPatch {
         var x:Number = Number(hitTarget._x);
         var y:Number = Number(hitTarget._y);
         if (!isFinite(x) || !isFinite(y)) return;
+        // 命中的 2D 判定面用 (x, Z轴坐标)，与目标缓存的网格坐标一致；_y 只用于表现定位。
+        var z:Number = Number(hitTarget["Z轴坐标"]);
+        if (!isFinite(z)) z = y;
         var shooter:MovieClip = CfxAncientTurretPatch.findHeroLive();
         if (shooter == null) return;
-        if (isOutlaw) CfxAncientTurretPatch.queueEffect("blast", shooter, x, y);
-        if (isSidekick) CfxAncientTurretPatch.queueEffect("trap", shooter, x, y);
+        if (isOutlaw) CfxAncientTurretPatch.queueEffect("blast", shooter, x, y, z);
+        if (isSidekick) CfxAncientTurretPatch.queueEffect("trap", shooter, x, y, z);
     }
 
     static function queueDamage(shooter:MovieClip, target:MovieClip, power:Number, dtype:String, attr:String):Void {
@@ -3641,7 +3656,7 @@ class CfxAncientTurretPatch {
         q.push(e);
     }
 
-    static function queueEffect(kind:String, shooter:MovieClip, x:Number, y:Number):Void {
+    static function queueEffect(kind:String, shooter:MovieClip, x:Number, y:Number, z:Number):Void {
         var q:Array = CfxAncientTurretPatch._skillQueue;
         if (q == null) { q = []; CfxAncientTurretPatch._skillQueue = q; }
         if (q.length >= 128) return;
@@ -3650,6 +3665,7 @@ class CfxAncientTurretPatch {
         e["s"] = shooter;
         e["x"] = x;
         e["y"] = y;
+        e["z"] = z;
         q.push(e);
     }
 
@@ -3665,9 +3681,9 @@ class CfxAncientTurretPatch {
             if (kind == "dmg") {
                 CfxAncientTurretPatch.applyHit(e["s"], e["t"], Number(e["pw"]), String(e["ty"]), String(e["at"]));
             } else if (kind == "blast") {
-                CfxAncientTurretPatch.doBlast(e["s"], Number(e["x"]), Number(e["y"]));
+                CfxAncientTurretPatch.doBlast(e["s"], Number(e["x"]), Number(e["y"]), Number(e["z"]));
             } else if (kind == "trap") {
-                CfxAncientTurretPatch.doSpawnTrap(e["s"], Number(e["x"]), Number(e["y"]));
+                CfxAncientTurretPatch.doSpawnTrap(e["s"], Number(e["x"]), Number(e["y"]), Number(e["z"]));
             }
         }
     }
@@ -3699,6 +3715,12 @@ class CfxAncientTurretPatch {
         props["子弹种类"] = "普通子弹";
         props["霰弹值"] = 1;
         props["最小霰弹值"] = 1;
+        props["声音"] = "";
+        props["子弹散射度"] = 0;
+        props["子弹速度"] = 0;
+        props["发射效果"] = "";
+        props["击中地图效果"] = "";
+        props["击中后子弹的效果"] = "";
         props["发射者"] = shooter._name;
         props["shootX"] = x;
         props["shootY"] = y;
@@ -3731,13 +3753,32 @@ class CfxAncientTurretPatch {
         }
     }
 
-    /** Living enemies within a 2D radius (dx^2+dy^2) of (x,y), snapshotted from the engine cache. */
+    /** Living enemies within a 2D radius of (x, z) in the target-cache grid frame. */
     static function enemiesNear(x:Number, y:Number, radius:Number):Array {
         var out:Array = [];
         var hero:MovieClip = CfxAncientTurretPatch.findHeroLive();
         if (hero == null) return out;
         var tcm:Object = CfxAncientTurretPatch.targetCache();
-        if (tcm == null || typeof tcm["acquireEnemyCache"] != "function") return out;
+        if (tcm == null) return out;
+        // 官方 2D 圆形查询与炮塔索敌同源（网格坐标为单位中心 X / Z轴坐标）；手写遍历
+        // 缓存数组容易与网格坐标面不一致而查空。结果槽复用，这里立即拷进 out。
+        if (typeof tcm["findEnemiesInCircle2D"] == "function") {
+            var found:Array = null;
+            try { found = tcm["findEnemiesInCircle2D"](hero, 1, x, y, radius, CfxAncientTurretPatch.isTargetable); }
+            catch (eQuery:Error) { found = null; }
+            if (found != null) {
+                for (var k:Number = 0; k < found.length; k++) {
+                    var v:MovieClip = found[k];
+                    if (v == null || v === hero) continue;
+                    if (v._parent == undefined) continue;
+                    if (v["是否为敌人"] !== true) continue;
+                    if (!(Number(v["hp"]) > 0)) continue;
+                    out.push(v);
+                }
+                return out;
+            }
+        }
+        if (typeof tcm["acquireEnemyCache"] != "function") return out;
         var cache:Object = null;
         try { cache = tcm["acquireEnemyCache"](hero, 1); } catch (e0:Error) { cache = null; }
         if (cache == null) return out;
@@ -3757,20 +3798,22 @@ class CfxAncientTurretPatch {
         return out;
     }
 
-    static function doBlast(shooter:MovieClip, x:Number, y:Number):Void {
+    static function doBlast(shooter:MovieClip, x:Number, y:Number, z:Number):Void {
         CfxAncientTurretPatch.spawnExplosionFx(x, y);
         // Keeps the original full-level sample under its own name: ExplosionHuge01.wav is now
         // mastered down for the SBC cannon's own shell, which must not drag this skill blast
         // down with it.
         CfxAncientTurretPatch.playSnd("ExplosionHuge01_turret.wav", "武器");
-        var targets:Array = CfxAncientTurretPatch.enemiesNear(x, y, CfxAncientTurretPatch.SKILL_BLAST_RADIUS);
+        var qz:Number = Number(z);
+        if (!isFinite(qz)) qz = y;
+        var targets:Array = CfxAncientTurretPatch.enemiesNear(x, qz, CfxAncientTurretPatch.SKILL_BLAST_RADIUS);
         for (var i:Number = 0; i < targets.length; i++) {
             CfxAncientTurretPatch.applyHit(shooter, targets[i],
                 CfxAncientTurretPatch.SKILL_BLAST_POWER, "魔法", "冲");
         }
     }
 
-    static function doSpawnTrap(shooter:MovieClip, x:Number, y:Number):Void {
+    static function doSpawnTrap(shooter:MovieClip, x:Number, y:Number, z:Number):Void {
         var traps:Array = CfxAncientTurretPatch._skillTraps;
         if (traps == null) { traps = []; CfxAncientTurretPatch._skillTraps = traps; }
         var gw:MovieClip = _root["gameworld"];
@@ -3788,6 +3831,7 @@ class CfxAncientTurretPatch {
         var tr:Object = {};
         tr["x"] = x;
         tr["y"] = y;
+        tr["z"] = isFinite(Number(z)) ? Number(z) : y;
         tr["s"] = shooter;
         tr["mc"] = mc;
         tr["world"] = gw;
@@ -3806,7 +3850,9 @@ class CfxAncientTurretPatch {
         tr["ticks"] = Number(tr["ticks"]) + 1;
         var tx:Number = Number(tr["x"]);
         var ty:Number = Number(tr["y"]);
-        var targets:Array = CfxAncientTurretPatch.enemiesNear(tx, ty, CfxAncientTurretPatch.SKILL_TRAP_RADIUS);
+        var tz:Number = Number(tr["z"]);
+        if (!isFinite(tz)) tz = ty;
+        var targets:Array = CfxAncientTurretPatch.enemiesNear(tx, tz, CfxAncientTurretPatch.SKILL_TRAP_RADIUS);
         if (targets.length == 0) return;
         CfxAncientTurretPatch.playSnd("触电.wav", "武器");
         for (var i:Number = 0; i < targets.length; i++) {

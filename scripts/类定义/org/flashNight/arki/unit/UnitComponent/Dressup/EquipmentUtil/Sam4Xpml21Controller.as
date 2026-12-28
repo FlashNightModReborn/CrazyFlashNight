@@ -420,6 +420,24 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
             // even when those later callbacks throw; no return-value guess/double count.
             if (receipt.rounds > 0) receipt.emittedRounds += receipt.rounds;
         }
+        // 战技绕开 WeaponFireCore，每发弹体确实建成的发射补交持枪后坐，手臂才会逐发抖动。
+        if (receipt.rounds > 0) commitShotRecoil(ref, receipt.rounds);
         return receipt.rounds > 0;
+    }
+
+    private static function commitShotRecoil(ref:Object, count:Number):Void {
+        var slot:String = ref.xpmlSlot || "长枪";
+        if (slot != "长枪") return;
+        var unit:MovieClip = ref.自机;
+        var man:MovieClip = unit.man;
+        if (man == null) return;
+        var item:Object = unit[slot];
+        if (item == null) return;
+        var token:Object = man.__gunPoseToken;
+        if (token == null || typeof man.commitGunPoseShot != "function") return;
+        if (!man.射击许可标签 || man.换弹标签) return;
+        try {
+            man.commitGunPoseShot(slot, item, token, count > 0 ? count : 1);
+        } catch (eRecoil:Error) {}
     }
 }

@@ -38,19 +38,14 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile {
         var elevation:Number = speed > 0 ? -vy / speed : 0;
         var flyScale:Number = Math.max(0.55, Math.min(1.60, 1 + 0.70 * elevation));
         var ground:Number = groundRow(bullet, shooter);
-        // B 版：装配的 136 区域与直径 149 的球体共用一次根缩放。不能拿含尾焰的 bbox 算球心。
-        // 首帧脚本可能晚于工厂。根尺寸只在创建时决定，不随抬枪、换姿和火衣预算波动。
+        // 炮弹保持原画固定尺寸（直径约 149px），根缩放恒为 100，不再按射手身高放大/缩小。
+        // 136 装配区域与直径 149 的球体共用这一次缩放。不能拿含尾焰的 bbox 算球心。
+        // 首帧脚本可能晚于工厂，缺省半径取 74.5。
         var localRadius:Number = Number(bullet.sam4BallRadius);
         if (!(localRadius > 0) || !isFinite(localRadius)) localRadius = 74.5;
-        Sam4SbcFlameVisual.rememberBodyHeight(shooter);
-        var height:Number = shooter == null ? 0 : Number(shooter.__sam4SbcBodyHeight);
-        var scale:Number = Math.abs(Number(bullet._yscale)) / 100;
-        if (!(scale > 0) || !isFinite(scale)) scale = 1;
-        if (height > 20 && height < 2000) {
-            scale = Math.max(0.5, Math.min(2.05, height * 1.4 / (localRadius * 2)));
-        }
-        bullet._xscale = bullet._yscale = scale * 100;
-        var radius:Number = localRadius * scale;
+        var scale:Number = 1;
+        bullet._xscale = bullet._yscale = 100;
+        var radius:Number = localRadius;
         var state:Object = {world:StageReturnFlow.worldIdentity(_root.gameworld),
             shooter:shooter.dispatcher, phase:0, age:0, lastFrame:-1, lastPrecheck:-1,
             startX:bullet._x, startY:bullet._y, ground:ground, restY:ground-radius,
