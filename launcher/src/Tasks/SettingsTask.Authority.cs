@@ -13,7 +13,7 @@ namespace CF7Launcher.Tasks
     {
         private sealed class AuthorityCall
         {
-            internal int Id;
+            internal int Id, Connection;
             internal string WebId,Command,Panel,Binding,Owner,Epoch,EpochPrefix,Attempt,Canonical;
             internal SettingsSaveContext Context;
             internal SettingsWriteIntent Intent;
@@ -35,12 +35,41 @@ namespace CF7Launcher.Tasks
         private bool _authorityControlPending;
         private readonly object _authorityIoLock=new();
         private Task _authorityIoTail=Task.CompletedTask;
+        private volatile bool _authoritySealed;
+        private Func<int> _connectionGeneration = () => 0;
+        private ArchiveTask _archive;
+        private SettingsShadowOrder _shadowOrder;
         private Task AuthorityIo(Action action)
         {
             lock(_authorityIoLock) {
+                if (_authoritySealed) return Task.CompletedTask;
                 Task previous=_authorityIoTail;
                 return _authorityIoTail=Task.Run(async()=> { await previous.ConfigureAwait(false);action(); });
             }
+        }
+
+        // The caller has stopped socket ingress. Flush exact journal outcomes before the
+        // archive FIFO and before disposing either the journal or the handoff lease.
+        internal bool SealAndDrainAuthority(int timeoutMs)
+        {
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            Task pending;
+            // An intent already journaled as Dispatching may still be queued on a
+            // retired UI handle. End pending calls first so proven unsent writes are
+            // marked NotSent, while anything that crossed transport remains unknown.
+            lock (_lock)
+            {
+                _pendingCalls.Clear();
+                lock (_authorityIoLock) { _authoritySealed = true; pending = _authorityIoTail; }
+            }
+            bool done = false;
+            try { done = pending.Wait(timeoutMs); }
+            catch (AggregateException ex) { LogManager.Log("[SettingsTask] authority drain failed: " + ex.GetBaseException().GetType().Name); }
+            finally { _shadowOrder?.Close(); }
+            int remaining = (int)Math.Max(0L, timeoutMs - elapsed.ElapsedMilliseconds);
+            bool drained = _archive?.TryDrainShadows(remaining) ?? true;
+            if (!done || !drained) LogManager.Log($"[SettingsTask] shutdown unconfirmed journal={done} archive={drained}");
+            return done && drained;
         }
 #if CF7_TEST_SEAMS
         internal Task DrainAuthorityIoForTests() { lock(_authorityIoLock)return _authorityIoTail; }
@@ -50,8 +79,14 @@ namespace CF7Launcher.Tasks
         private readonly Dictionary<int,AuthorityCall> _authorityCalls=new();
         internal SettingsSaveContext CurrentSaveContext { get { lock (_lock) return _settingsContext; } }
         internal bool HasUnresolvedAuthority { get { lock(_lock)return _requiresReconcile || _metadataBlocked || _authorityBusy || _authorityControlPending; } }
-        internal void ConfigureAuthority(SettingsWriteJournal journal,SettingsRecoveryGate recovery)
-        { _settingsJournal=journal;_settingsRecovery=recovery;_authorityConfigured=true; }
+        internal void ConfigureAuthority(SettingsWriteJournal journal,SettingsRecoveryGate recovery,ArchiveTask archive=null,
+            Func<int> connectionGeneration = null)
+        {
+            _settingsJournal=journal;_settingsRecovery=recovery;_authorityConfigured=true;
+            _archive=archive;
+            if (connectionGeneration != null) _connectionGeneration = connectionGeneration;
+            if (archive != null) archive.SettingsShadows = _shadowOrder = new SettingsShadowOrder(journal, _connectionGeneration);
+        }
         internal void SetAuthorityResponseLeaseProvider(Func<Action<string>> provider) { _authoritySinkProvider=provider; }
         internal void BindAuthoritySource(SettingsRecoveryAdmission admission,bool supportsV2)
         {
@@ -59,6 +94,7 @@ namespace CF7Launcher.Tasks
                 _pendingCalls.Clear();
                 _settingsContext=admission.Context;_authorityOwner=admission.Owner;_authorityEpochPrefix=admission.Epoch;
                 _authorityEpoch=admission.Epoch+".1";_authorityBinding=Guid.NewGuid().ToString("N");_backendV2=supportsV2;
+                _shadowOrder?.Bind(_authorityBinding, admission);
                 _authorityRoot=admission.Record==null ? null : (JObject)admission.Record.DeepClone();_authorityState=null;_authoritySnapshot=null;_lastProjectedKeys=null;
                 _metadataBlocked=!admission.Allowed;_requiresReconcile=!admission.Allowed;_nonPreviewWritePending=false;_authorityBusy=false;
                 _authorityControlPending=false;
@@ -95,7 +131,7 @@ namespace CF7Launcher.Tasks
             AuthorityCall call;
             lock(_lock) {
                 if(_pendingCalls.IsKnownWebCallId(webId))return;
-                if(_settingsContext==null || !_backendV2 || command is "apply" or "save" && (_metadataBlocked || _requiresReconcile || _authorityControlPending)
+                if(_authoritySealed || _settingsContext==null || !_backendV2 || command is "apply" or "save" && (_metadataBlocked || _requiresReconcile || _authorityControlPending)
                     || command is "apply" or "save" && _authorityBusy
                     || command=="reconcile" && _authorityBusy && _pendingCalls.TryPeek(_authorityWriteId,out _)
                     || command is "apply" or "save" or "preview" && _authorityState==null) {
@@ -103,7 +139,7 @@ namespace CF7Launcher.Tasks
                         _metadataBlocked ? "settings_metadata_unavailable" : "reconcile_required");
                     return;
                 }
-                call=new AuthorityCall { WebId=webId,Command=command,Panel=panel,Binding=_authorityBinding,Owner=_authorityOwner,
+                call=new AuthorityCall { WebId=webId,Command=command,Panel=panel,Binding=_authorityBinding,Owner=_authorityOwner,Connection=_connectionGeneration(),
                     Epoch=_authorityEpoch,EpochPrefix=_authorityEpochPrefix,Context=_settingsContext,Sink=FreezeAuthoritySink(),Write=command is "apply" or "save",
                     Payload=(JObject)normalized.DeepClone(),Root=_authorityRoot==null ? null : (JObject)_authorityRoot.DeepClone() };
                 call.Payload["v"]=2;call.Payload["contextId"]=call.Context.ContextId;call.Payload["saveOwnerId"]=call.Owner;call.Payload["authorityEpoch"]=call.Epoch;
@@ -166,21 +202,41 @@ namespace CF7Launcher.Tasks
         private void SendAuthorityCall(AuthorityCall call,string action)
         {
             try {
-                if(!IsCurrentAuthorityCall(call) || _panelInstanceId!=call.Panel || !_pendingCalls.TryPeek(call.Id,out _)) {
-                    if(call.Write)SettleAuthorityNotSent(call);return;
-                }
                 var message=PanelBridge.BuildFlashCommand(action,call.Id,call.Payload);
-                Interlocked.Exchange(ref call.TransportCalled,1);
-                if(!_trySend(message.ToString(Formatting.None)+"\0")) {
+                lock (_lock)
+                {
+                    if (_authoritySealed || !IsCurrentAuthorityCall(call) || _panelInstanceId != call.Panel
+                        || !_pendingCalls.TryPeek(call.Id, out _)) {
+                        if (call.Write) SettleAuthorityNotSent(call);
+                        return;
+                    }
+                    if (call.Connection != _connectionGeneration() ||
+                        call.Write && _shadowOrder?.Dispatch(call.Binding, call.Root) == false) {
+                        _pendingCalls.TryComplete(call.Id, out _);
+                        if (call.Write) SettleAuthorityNotSent(call);
+                        else _authorityCalls.Remove(call.Id);
+                        PostAuthorityError(call, "context_changed");
+                        return;
+                    }
+                    if (Interlocked.CompareExchange(ref call.TransportCalled, 1, 0) != 0) return;
+                }
+                if(!SendForConnection(call, message)) {
                     if(_pendingCalls.TryComplete(call.Id,out var ended))HandleAuthorityPendingEnded(call,ended,PanelPendingCallEndReason.DeliveryUnknown);
                 }
             } catch {
                 if(_pendingCalls.TryComplete(call.Id,out var ended))HandleAuthorityPendingEnded(call,ended,PanelPendingCallEndReason.DeliveryUnknown);
             }
         }
-        private void SettleAuthorityNotSent(AuthorityCall call)
+        private bool SendForConnection(AuthorityCall call, JObject message)
         {
-            if(Volatile.Read(ref call.TransportCalled)!=0)return;
+            string wire = message.ToString(Formatting.None) + "\0";
+            return _sendForGeneration?.Invoke(wire, call.Connection) ?? _trySend(wire);
+        }
+        private bool SettleAuthorityNotSent(AuthorityCall call)
+        {
+            // A concurrent timeout or shutdown must win the same claim as the sender.
+            int state = Interlocked.CompareExchange(ref call.TransportCalled, -1, 0);
+            if (state != 0) return state < 0;
             _=AuthorityIo(()=> {
                 try {
                     var latest=_settingsJournal.Read(call.Context.ContextId);
@@ -196,13 +252,13 @@ namespace CF7Launcher.Tasks
                 } catch { lock(_lock)if(IsCurrentAuthorityCall(call))_metadataBlocked=true; }
                 finally { lock(_lock)_authorityCalls.Remove(call.Id); } // No transport can produce a late response.
             });
+            return true;
         }
         private void HandleAuthorityPendingEnded(AuthorityCall call,PanelPendingCall<PendingRequest> pending,PanelPendingCallEndReason reason,string responseError=null)
         {
             lock(_lock) { if(call.Write && IsCurrentAuthorityCall(call)) { _requiresReconcile=true;_nonPreviewWritePending=false;_authorityBusy=false; } }
             if(call.Write) {
-                if(Volatile.Read(ref call.TransportCalled)==0)SettleAuthorityNotSent(call);
-                else {
+                if(!SettleAuthorityNotSent(call)) {
                     SendAuthorityGate(call,"hold");
                     _=AuthorityIo(()=> {
                     try {
@@ -243,14 +299,14 @@ namespace CF7Launcher.Tasks
         }
         private bool SendAuthorityGate(AuthorityCall call,string admission)
         {
-            if(!IsCurrentAuthorityCall(call) || call.Root==null && call.Intent==null)return false;
+            if(call.Connection!=_connectionGeneration() || !IsCurrentAuthorityCall(call) || call.Root==null && call.Intent==null)return false;
             lock(_lock)_authorityControlPending=true;
             var payload=new JObject { ["v"]=2,["contextId"]=call.Context.ContextId,["saveOwnerId"]=call.Owner,["authorityEpoch"]=call.Epoch,
                 ["sourceAuthorityEpoch"]=call.Root?["sourceAuthorityEpoch"]?.DeepClone() ?? new JValue(call.Intent.Epoch),
                 ["operationToken"]=call.Root?["operationToken"]?.DeepClone() ?? new JValue(call.Intent.Operation),
                 ["saveAttemptId"]=call.Attempt,["originMutationRequestDigest"]=call.Root?["originMutationRequestDigest"]?.DeepClone()
                     ?? new JValue(call.Intent.MutationDigest),["admission"]=admission };
-            try { return _trySend(PanelBridge.BuildFlashCommand("settingsAuthorityGate",0,payload).ToString(Formatting.None)+"\0"); }
+            try { return SendForConnection(call, PanelBridge.BuildFlashCommand("settingsAuthorityGate",0,payload)); }
             catch { return false; }
         }
         private void PostAuthorityError(AuthorityCall call,string error)
@@ -289,6 +345,7 @@ namespace CF7Launcher.Tasks
         {
             AuthorityCall call;
             lock(_lock)if(!_authorityCalls.TryGetValue(id,out call))return false;
+            if (call.Connection != _connectionGeneration() || Volatile.Read(ref call.TransportCalled) != 1) return true;
             bool valid=SettingsV2Response.TryParse(message,call.Command,out var parsed,out string responseError);
             if(valid && (parsed.Context!=call.Context.ContextId || parsed.Owner!=call.Owner
                 || (call.Command=="snapshot" ? !ValidAuthorityEpoch(parsed.Epoch,call.EpochPrefix) : parsed.Epoch!=call.Epoch))) {
@@ -318,7 +375,7 @@ namespace CF7Launcher.Tasks
                 if(_pendingCalls.TryComplete(id,out var projectionMismatch))HandleAuthorityPendingEnded(call,projectionMismatch,PanelPendingCallEndReason.DeliveryUnknown);
                 return true;
             }
-            Interlocked.Exchange(ref call.ReplySeen,1);
+            if (Interlocked.Exchange(ref call.ReplySeen,1) != 0) return true;
             _pendingCalls.TryComplete(id,out _);
             _=AuthorityIo(()=> {
                 bool metadataOk=true,suppressOldFailure=false;JObject updated=call.Root;
@@ -342,6 +399,7 @@ namespace CF7Launcher.Tasks
                                 root["currentAttempt"]["attemptOutcome"]=confirmed ? "Confirmed" : attempt=="not_sent" ? "NotSent" : attempt=="returned_unconfirmed" ? "ReturnedUnconfirmed" : "Unknown";
                             });
                     } catch { metadataOk=false; }
+                    _shadowOrder?.Settle(call.Binding, call.Attempt, metadataOk && !suppressOldFailure ? updated : null);
                 }
                 AuthorityOnUi(()=> {
                     if(call.Write || call.Command=="reconcile") {

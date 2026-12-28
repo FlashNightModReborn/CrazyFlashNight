@@ -2727,8 +2727,10 @@ class Program
                 _ => null
             };
         });
+        CF7Launcher.Save.RuntimeHandoff playHandoff = null;
         bookshelfTask.SetPermanentSlotApplied(delegate(string slotKey)
         {
+            playHandoff?.MarkPlayed(slotKey);
             if (userPrefs == null || harnessPolicy != null || userPrefs.LastPlayedSlot == slotKey) return;
             userPrefs.LastPlayedSlot = slotKey;
             userPrefs.Save();
@@ -3180,14 +3182,13 @@ class Program
         saveCtx.SettingsRecovery=settingsRecovery;
         if (DevSwfBackend.CanChoose)
         {
-            archiveTask.Handoff = new CF7Launcher.Save.RuntimeHandoff(saveCtx, DevSwfBackend.Enabled, DevSwfBackend.TrialSlot);
+            playHandoff = archiveTask.Handoff = new CF7Launcher.Save.RuntimeHandoff(saveCtx, DevSwfBackend.Enabled, DevSwfBackend.TrialSlot);
             if (DevSwfBackend.TrialActive) saveCtx.LegacySeeder.SettingsWriteAdmission = archiveTask.CanMutateSlot;
             var last = archiveTask.Handoff.LastSlot();
             if (last != null && userPrefs != null && acceptanceSlot == null) userPrefs.LastPlayedSlot = last;
         }
 
-        // Git handoff admission still reads the journal after the projector and socket have drained.
-        form.FormClosed += delegate { if (!DevSwfBackend.CanChoose) settingsJournal?.Dispose(); };
+        // Keep the journal owned until both settings and archive work have drained.
 
         // INV-2: 旧版反污染 gate. 检测玩家是否曾在 launcher 修复版之前用过本机.
         // 命中提示后立刻写回 marker, 让二次启动沉默. 不阻塞启动 (gate 失败仅丢日志).
@@ -3746,7 +3747,8 @@ class Program
             craftingTask.Dispose();
             hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose(); bookComicTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose();
-            settingsTask.Dispose();
+            // OnShutdownEarly precedes the final projector writes. Keep settings
+            // responses and the journal available through the exit handoff.
             stageOutcomeTask.Dispose();
             petTask.Dispose();
             mercTask.Dispose();
@@ -3830,6 +3832,7 @@ class Program
             try { hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose(); } catch { }
             try { settingsTask.Dispose(); } catch { }
+            try { settingsJournal?.Dispose(); } catch { }
             try { stageOutcomeTask.Dispose(); } catch { }
             try { petTask.Dispose(); } catch { }
             try { mercTask.Dispose(); } catch { }
@@ -3877,6 +3880,11 @@ class Program
             DevSwfBackend.Enabled
                 ? psi => DevSwfBackend.Prepare(psi, projectRoot, socketPort, httpPort)
                 : workerPolicy == null ? null : workerPolicy.ConfigureFlashStart);
+        if (playHandoff != null)
+        {
+            playHandoff.ExitForSlot = processManager.ExitFor;
+            playHandoff.InGameDispatch = slot => processManager.MarkSaveDispatch(processManager.FlashProcess, slot);
+        }
         if (workerPolicy != null)
             arenaCalibrationTask.TransportPoisoned += _ => ThreadPool.QueueUserWorkItem(__ => processManager.KillFlash());
 
@@ -3903,6 +3911,7 @@ class Program
         // 退出前杀 Flash + 停音频（在 DoExit 的 ExitThread 之前执行）
         form.OnKillFlash = delegate
         {
+            processManager.RequestCloseBeforeDetach(windowManager);
             windowManager.DetachFlash();
             if (frontdoorBgmLease != null)
                 frontdoorBgmLease.Dispose();
@@ -3919,7 +3928,7 @@ class Program
         // Phase C: 存档决议依赖链。SolFileLocator 缓存 hash 子目录 + variant；SolResolver
         // 通过 ArchiveTask 的 sync API 读 tombstone / shadow。SaveResolutionContext 只是 DI 聚合。
 
-        settingsTask.ConfigureAuthority(settingsJournal,settingsRecovery);
+        settingsTask.ConfigureAuthority(settingsJournal,settingsRecovery,archiveTask);
 
         bookshelfTask.SetSaveContext(saveCtx);
         if (DevSwfBackend.TrialActive) bookshelfTask.SetAutomationSlotAdmission(archiveTask.Handoff.Allowed);
@@ -4004,6 +4013,7 @@ class Program
                 .FLASH_REVEAL_WATCHDOG_DEFAULT_MS,
             /* persistLastPlayedSlot */ delegate(string slotKey)
             {
+                playHandoff?.MarkPlayed(slotKey);
                 if (userPrefs == null || workerPolicy != null || harnessPolicy != null) return;
                 userPrefs.RecordPlayed(slotKey);
                 userPrefs.Save();
@@ -4890,7 +4900,6 @@ class Program
         try { hairdresserTask.Dispose(); plasticSurgeryTask.Dispose(); garagePurchaseTask.Dispose(); subwaySelectTask.Dispose(); eggStageSelectTask.Dispose(); sleepTask.Dispose(); modifierOverlay.Dispose(); modifierTask.Dispose();
             bookshelfTask.Dispose(); gymTrainingTask.Dispose(); } catch { }
         try { worldCompositor.Dispose(); } catch { }
-        try { settingsTask.Dispose(); } catch { }
         try { stageOutcomeTask.Dispose(); } catch { }
         try { petTask.Dispose(); } catch { }
         try { mercTask.Dispose(); } catch { }
@@ -4906,7 +4915,17 @@ class Program
         try { blackMarketTask.Dispose(); } catch { }
         try { socketServer.Dispose(); } catch { }
         try { httpServer.Dispose(); } catch { }
-        try { archiveTask.Handoff?.Finish(processManager.ExitConfirmed, processManager.ForcedFpStop); }
+        bool settingsSettled = false;
+        try { settingsSettled = settingsTask.SealAndDrainAuthority(2000); }
+        catch (Exception ex) { LogManager.Log("[SettingsRecovery] exit drain failed: " + ex.GetType().Name); }
+        try { settingsTask.Dispose(); } catch { }
+        try
+        {
+            if (!settingsSettled) LogManager.Log("[SettingsRecovery] pending writes at exit");
+            // No second unbounded drain on timeout. Keep the lease until process teardown.
+            else if (archiveTask.Handoff?.Finish(processManager.ExitConfirmed, processManager.ForcedFpStop) == false)
+                LogManager.Log("event=runtime_handoff phase=recovery_required reason=exit_not_committed");
+        }
         catch (Exception ex) { LogManager.Log("event=runtime_handoff phase=blocked reason=" + ex.Message); }
         finally { settingsJournal?.Dispose(); }
         try { if (panelHost != null) panelHost.Dispose(); } catch { }

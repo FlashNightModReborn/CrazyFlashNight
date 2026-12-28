@@ -15,7 +15,7 @@ namespace CF7Launcher.Save
     // the peer. Only the selected VM's JSON may be adopted, under the archive FIFO.
     // The receipt binds BOTH sides to the last clean exit, including unchanged,
     // stale SOL files. A timestamp alone cannot distinguish those from a flush.
-    internal sealed class RuntimeHandoff
+    internal sealed partial class RuntimeHandoff
     {
         readonly SaveResolutionContext ctx;
         readonly bool es;
@@ -25,6 +25,8 @@ namespace CF7Launcher.Save
         readonly object gate = new();
         readonly Dictionary<string, Session> active = new(StringComparer.OrdinalIgnoreCase);
         bool closed;
+        internal Func<string,ProcessManager.ExitEvidence> ExitForSlot;
+        internal Action<string> InGameDispatch;
         string Backend => es ? "swf2es" : "fp20";
 
         sealed class Session
@@ -58,7 +60,7 @@ namespace CF7Launcher.Save
         static string Key(bool side, bool sol = false) => (side ? "es" : "fp") + (sol ? "Sol" : "Json");
         static bool Tomb(string dir, string slot) => File.Exists(Path.Combine(dir, slot + ".tombstone"));
         internal bool Protected(string slot) => Eligible(slot) &&
-            (File.Exists(Path.Combine(store, slot, "state.json")) || File.Exists(Json(!es, slot)) || Tomb(Saves(!es), slot));
+            (HasRecoverySlot(slot) || File.Exists(Json(!es, slot)) || Tomb(Saves(!es), slot));
 
         // Invoked from the archive FIFO. Never acquire the game session's gate here:
         // it can be waiting for this very FIFO. An editor transaction takes a separate
@@ -164,9 +166,7 @@ namespace CF7Launcher.Save
             string intent = Path.Combine(profile, "SharedObjects", "SWF2ES71", "localhost",
                 path[Path.GetPathRoot(path).Length..], slot + ".sol.intent");
             Require(!Exists(intent), "unconfirmed_sol");
-            string dir = !es ? Path.Combine(profile, "SettingsWriteJournal") : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CF7FlashNight", "SettingsWriteJournal",
-                SettingsCanonical.Digest(Path.GetFullPath(ctx.ProjectRoot).ToUpperInvariant()));
+            string dir = PeerJournalDirectory();
             if (!Exists(dir)) return;
             using var journal = new SettingsWriteJournal(dir);
             var record = journal.Read(new SettingsSaveContext(ctx.ProjectRoot, ctx.SwfPath, slot).ContextId);
@@ -269,6 +269,7 @@ namespace CF7Launcher.Save
                 try
                 {
                     Require(!closed, "handoff_closed");
+                    if (inGame) InGameDispatch?.Invoke(slot);
                     if (active.TryGetValue(slot, out var previous))
                     {
                         if (creating && !Present(previous.Start, es)) return null;
@@ -284,18 +285,14 @@ namespace CF7Launcher.Save
                         return ctx.Resolver.FromHandoff(slot, Snapshot(es, slot, now, flushed, out _));
                     }
                     s.Receipt = Path.Combine(s.Directory, "state.json");
-                    if (!creating && !Exists(s.Receipt) && !HasPeerSlot(slot) &&
+                    if (!creating && !Exists(s.Receipt) && !HasPeerSlot(slot) && !HasRecoverySlot(slot) &&
                         (Tomb(Saves(es), slot) || !File.Exists(Json(es, slot)) && Sol(es, slot) == null && Sol(!es, slot) == null)) return null;
-                    foreach (string dir in new[] { Saves(false), Path.Combine(ctx.ProjectRoot, "tmp"),
-                        Path.Combine(ctx.ProjectRoot, "tmp", "swf2es-dev"), profile, Saves(true), store, s.Directory })
-                        Exists(dir);
-                    Exists(Path.Combine(s.Directory, "writer.lock"));
-                    Directory.CreateDirectory(s.Directory);
-                    s.Lease = File.Open(Path.Combine(s.Directory, "writer.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    s.Lease = AcquireSlot(s.Directory);
                     CheckAdmission(slot);
                     var images = Images(slot);
                     if (creating)
                     {
+                        RetireEmptyCreation(s, images);
                         Require(!Exists(s.Receipt) && !Present(images, es) && !Present(images, !es), "slot_exists");
                         s.Generation = 1;
                         Record(s, "create", images, "new");
@@ -325,6 +322,7 @@ namespace CF7Launcher.Save
                         if (local && !Present(images, !es))
                         {
                             var normal = ctx.Resolver.Resolve(slot, ctx.SwfPath, false);
+                            if (normal.Kind == DecisionKind.Corrupt) Require(false, "invalid_local_snapshot");
                             if (normal.Kind != DecisionKind.Snapshot || (string)normal.Snapshot["version"] != "3.0")
                                 return normal;
                         }
@@ -369,15 +367,21 @@ namespace CF7Launcher.Save
             {
                 closed = true;
                 bool success = true;
-                ctx.Archive.DrainShadows();
+                if (cleanExit) ctx.Archive.DrainShadows();
                 foreach (var s in active.Values)
                 {
                     try
                     {
-                        Require(cleanExit, "exit_unconfirmed");
+                        var exit = !editor && ExitForSlot != null ? ExitForSlot(s.Slot)
+                            : new ProcessManager.ExitEvidence(cleanExit, forcedFp);
+                        Require(exit.Confirmed, "exit_unconfirmed");
                         CheckAdmission(s.Slot);
                         var current = Images(s.Slot);
-                        if (!Present(s.Start, es) && !Present(current, es)) continue; // cancelled create
+                        if (!Present(s.Start, es) && !Present(current, es) && !Present(current, !es))
+                        {
+                            RetireEmptyCreation(s, current);
+                            continue;
+                        }
                         foreach (bool sol in new[] { false, true })
                             Require((string)current[Key(!es, sol)] == (string)s.Start[Key(!es, sol)], "peer_changed");
                         bool flushed = (string)current[Key(es, true)] != (string)s.Start[Key(es, true)];
@@ -386,7 +390,7 @@ namespace CF7Launcher.Save
                         // The legacy FP20 projector can require an owned hard stop.
                         // In that case a changed role needs independent, matching
                         // evidence from the two durable images before publication.
-                        if (forcedFp && !JToken.DeepEquals(current, s.Start))
+                        if (exit.Forced && !JToken.DeepEquals(current, s.Start))
                         {
                             Require(!es && (string)current[Key(false, true)] != "-", "forced_exit_missing_sol");
                             var onlySol = (JObject)current.DeepClone();
@@ -397,8 +401,8 @@ namespace CF7Launcher.Save
                         Require(ctx.Resolver.FromHandoff(s.Slot, data).Kind == DecisionKind.Snapshot, "repair_required");
                         Adopt(s, data, current);
                         Record(s, "commit", current, source);
-                        if (trialSlot == null && !editor)
-                            DurableFileWriter.WriteAllText(Path.Combine(store, "last"), s.Slot, new UTF8Encoding(false));
+                        RememberSnapshot(s.Slot, data);
+                        if (!editor) PublishLast(s.Slot);
                     }
                     catch (Exception ex)
                     {

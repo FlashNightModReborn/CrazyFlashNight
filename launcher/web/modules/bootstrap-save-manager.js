@@ -230,7 +230,8 @@
       document.getElementById('save-title').title = character;
       var available = {
         start: !protectedSlot && !slot.corrupt,
-        repair: !protectedSlot && slot.corrupt,
+        recovery: !protectedSlot && slot.runtimeRecovery === true,
+        repair: !protectedSlot && slot.corrupt && (!slot.runtimeRecovery || !slot.runtimeHandoffProtected),
         undo: !protectedSlot && !!slot.editUndoToken,
         edit: !protectedSlot || slot.inconsistent,
         export: !protectedSlot || slot.inconsistent,
@@ -241,6 +242,10 @@
       Array.from(buttons.children).forEach(function (button) {
         var action = button.dataset.action;
         button.hidden = !available[action];
+        if (action === 'recovery') {
+          button.classList.toggle('front-primary', !!slot.corrupt);
+          button.textContent = slot.corrupt ? '从可用版本恢复' : '版本与恢复';
+        }
         var destructive = action === 'delete' || action === 'rebuild' || action === 'reset';
         var handoffLocked = destructive && slot.runtimeHandoffProtected === true;
         button.disabled = busy || handoffLocked || (action === 'delete' && !!pendingDelete) || (action === 'rename' && !!pendingRename);

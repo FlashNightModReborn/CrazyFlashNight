@@ -191,6 +191,7 @@
               <button type="button" class="term-btn btn-start front-primary" data-action="start">进入游戏</button>
               <button type="button" class="term-btn btn-rebuild front-primary" data-action="rebuild">在原位置新建</button>
               <button type="button" class="term-btn btn-repair front-primary" data-action="repair">检查修复</button>
+              <button type="button" class="term-btn btn-recovery" data-action="recovery" hidden>版本与恢复</button>
               <button type="button" class="term-btn btn-undo" data-action="undo">撤销上次编辑</button>
               <button type="button" class="term-btn btn-edit" data-action="edit">编辑</button>
               <button type="button" class="term-btn btn-rename" data-action="rename">重命名</button>
@@ -238,6 +239,16 @@
   </div>
 </div>
 
+<dialog id="save-recovery" aria-labelledby="recovery-title" aria-describedby="recovery-note">
+  <div class="recovery-header">存档库　/　版本与恢复</div>
+  <h2 id="recovery-title">选择存档版本</h2>
+  <p id="recovery-note"></p>
+  <div id="recovery-list" role="radiogroup" aria-label="可读取的版本"></div>
+  <div class="recovery-actions">
+    <button type="button" class="term-btn" id="recovery-cancel" autofocus>返回存档库</button>
+    <button type="button" class="term-btn front-primary" id="recovery-continue" disabled>创建副本并进入</button>
+  </div>
+</dialog>
 <!-- 日志区 (默认隐藏, 点击日志按钮弹 modal 查看) -->
 <div id="log"></div>
 
@@ -297,6 +308,7 @@
       <div class="loading-copy" role="status" aria-live="polite" aria-atomic="true">
         <h2 class="loading-title">正在进入游戏</h2>
         <div class="loading-text">正在启动游戏</div>
+        <div id="recovery-notice" hidden></div>
       </div>
     </div>
     <div id="loading-stages" aria-hidden="true"><i></i><i></i><i></i></div>

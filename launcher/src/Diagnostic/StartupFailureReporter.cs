@@ -208,6 +208,13 @@ namespace CF7Launcher.Diagnostic
                 case "socket_connect_timeout": return "CF7-LAUNCH-SOCKET-TIMEOUT";
                 case "handshake_timeout": return "CF7-LAUNCH-HANDSHAKE-TIMEOUT";
                 case "protocol_mismatch": return "CF7-LAUNCH-SETTINGS-PROTOCOL";
+                case "runtime_handoff_conflict": return "CF7-LAUNCH-SAVE-HANDOFF";
+                case "settings_metadata_unavailable":
+                case "settings_receipt_schema_unsupported":
+                case "settings_operation_unresolved":
+                case "settings_recovery_required": return "CF7-LAUNCH-SETTINGS-RECOVERY";
+                case "dev_projector_exit_unconfirmed": return "CF7-LAUNCH-PROJECTOR-EXIT";
+                case "flash_exit_unconfirmed": return "CF7-LAUNCH-FLASH-EXIT";
                 case "embed_timeout": return "CF7-LAUNCH-EMBED-TIMEOUT";
                 case "game_ready_timeout": return "CF7-LAUNCH-GAME-READY-TIMEOUT";
                 case "scene_initialization_failed": return "CF7-LAUNCH-SCENE-INIT";
@@ -230,6 +237,16 @@ namespace CF7Launcher.Diagnostic
                     return "Flash 已启动但未完成启动握手。请重试一次；如果持续发生，请验证游戏文件完整性。";
                 case "protocol_mismatch":
                     return "启动器与游戏文件版本不配套，已阻止载入和保存。请保留现有存档，更新完整配套版本后再启动。";
+                case "runtime_handoff_conflict":
+                    return "上次存档交接尚未确认。请保留两端存档，勿手动删除或覆盖 SOL。可返回选择其他角色，或将诊断包发送给开发组。";
+                case "settings_metadata_unavailable":
+                case "settings_receipt_schema_unsupported":
+                case "settings_operation_unresolved":
+                case "settings_recovery_required":
+                    return "无法确认上次设置保存的结果。请保留存档和设置记录，并将诊断包发送给开发组。";
+                case "dev_projector_exit_unconfirmed":
+                case "flash_exit_unconfirmed":
+                    return "上一个播放器未确认正常退出。请保留现有存档，关闭启动器后重新打开。如果仍失败，请发送诊断包。";
                 case "embed_timeout":
                     return "Flash 窗口未能嵌入启动器。请重试一次；如果持续发生，请检查是否启用了特殊兼容性/窗口管理工具。";
                 case "scene_initialization_failed":

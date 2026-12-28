@@ -1029,6 +1029,24 @@ namespace CF7Launcher.Guardian
             }
         }
 
+        // Post while the exact embedded child is still attached. Passive input intentionally
+        // disables that child, and a hidden/disabled child cannot be discovered reliably by
+        // Process.CloseMainWindow. Do not focus, show or enable it just to request shutdown.
+        internal bool TryRequestAttachedClose(uint pid)
+        {
+            lock (_embedClaimLock)
+            {
+                IntPtr source = _flashHwnd;
+                if (pid == 0 || _flashProcessId != pid || _currentFlashPid != (int)pid
+                    || source == IntPtr.Zero || _hostPanel == null || !HasLiveHandle(_hostPanel)) return false;
+                IntPtr host = GetParent(source);
+                // FromHandle reads the existing mapping without creating a Control handle on
+                // the Reset worker. Recheck the native parent and PID immediately before posting.
+                if (host == IntPtr.Zero || !ReferenceEquals(Control.FromHandle(host), _hostPanel)) return false;
+                return ProcessManager.TryPostUnpublishedBootstrapClose(new(source, host), pid);
+            }
+        }
+
         /// <summary>
         /// 解除 Flash 窗口嵌入（去 WS_CHILD、SetParent 回桌面）。
         /// 退出时在 KillFlash 前调用，避免窗口层面的孤儿句柄问题。

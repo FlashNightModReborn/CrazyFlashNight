@@ -1854,6 +1854,42 @@ async function main() {
             return 'same-name, same-slot reopen, late messages, exact write rejection and failed directory refresh';
         });
 
+        await check('runtime-handoff-recovery-choice', async () => {
+            await page.reload();
+            await page.waitForFunction(() => window.__bootstrapHarnessEvents.some(e => e.cmd === 'list_resp'));
+            const emit = payload => page.evaluate(x => window.__bootstrapHarnessEmit(x), payload);
+            const requests = () => page.evaluate(() => window.__bootstrapHarnessEvents
+                .filter(e => e.direction === 'out' && e.cmd === 'start_game').map(e => e.payload));
+            const slot = 'cf7_agent_isolated_recovery';
+            const versions = [{source:'175 · SOL',name:'<img src=x>',level:'12',saved:'2026-12-28 19:04:54',zoom:3},
+                {source:'本机备份',name:'测试角色',level:'11',saved:'2026-12-28 18:00:00',zoom:1}];
+            await emit({cmd:'state',state:'Idle'});
+            await emit({cmd:'list_resp',slots:[{slot,corrupt:true,runtimeRecovery:true,runtimeHandoffProtected:true}]});
+            await page.locator('#btn-switch-slot').click();
+            await page.locator('#cards [data-slot="'+slot+'"]').click();
+            if (await page.locator('.btn-repair').isVisible()) throw new Error('legacy repair offered on a protected corrupt slot');
+            await page.locator('#save-actions .btn-recovery').click();
+            if (!(await requests()).at(-1).recoveryView) throw new Error('no inspection requested');
+            await emit({cmd:'save_recovery',reason:'versions',ticket:'once',slot,versions});
+            await emit({cmd:'state',state:'Idle'});
+            const next = page.locator('#recovery-continue');
+            if (!await next.isDisabled() || await page.locator('#recovery-list img').count())
+                throw new Error('untrusted markup or implicit choice');
+            await page.locator('#recovery-list label').last().click();
+            await next.click();
+            const req = await requests();
+            if (req.length !== 2 || req[1].recoveryVersion !== 1 || req[1].recoveryTicket !== 'once'
+                    || req[1].slot !== slot || req[1].target || req[1].data) throw new Error('wrong selection protocol');
+            await emit({cmd:'save_recovery',reason:'copy',slot:'isolated-copy',applied:true});
+            if (await page.locator('#recovery-notice').isHidden()) throw new Error('recovery status missing');
+            await emit({cmd:'state',state:'Idle'});
+            await emit({cmd:'save_recovery',reason:'history_only',ticket:'empty',slot,versions:[]});
+            if (!await next.isHidden()) throw new Error('unverified recovery offered');
+            await page.locator('#recovery-cancel').click();
+            if ((await requests()).length !== 2) throw new Error('cancel replayed a write');
+            return 'protected slot, explicit choice, escaped preview, no candidate, cancel and copy confirmation';
+        });
+
         const brokenImages = await page.evaluate(() => Array.from(document.images)
             .filter(image => image.currentSrc && (!image.complete || image.naturalWidth === 0))
             .map(image => image.currentSrc));

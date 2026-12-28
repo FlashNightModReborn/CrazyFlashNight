@@ -102,6 +102,19 @@ namespace CF7Launcher.Save
                 return record==null || (string)record["rootOperationState"] is "Confirmed" or "NotApplied" or "NotSent";
             } catch { return false; }
         }
+
+        // Recovery of a projection must refer to the exact SOL that is still on disk.
+        // A cached admission alone may belong to an earlier version of that file.
+        internal bool ConfirmsSol(string slot, string sha, string canonical)
+        {
+            if (!MayWrite(slot)) return false;
+            var context = Context(slot);
+            var record = _journal.Read(context.ContextId);
+            if ((string)record?["rootOperationState"] != "Confirmed") return false;
+            var observed = _reader.Read(context);
+            return string.Equals(observed.SourceSha256, sha, StringComparison.OrdinalIgnoreCase)
+                && observed.Canonical == canonical && SettingsRawSolReader.MatchesReceipt(observed, record, _journal);
+        }
         internal SettingsRecoveryAdmission PrepareReplacement(string slot)
         {
             if(!MayWrite(slot))throw new InvalidOperationException("settings_recovery_required");

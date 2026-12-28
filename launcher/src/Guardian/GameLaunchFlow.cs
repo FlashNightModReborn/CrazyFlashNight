@@ -144,13 +144,13 @@ namespace CF7Launcher.Guardian
         // StartGame 消费 (normal_flush) 或 deadline/degrade/reset 错误终结 (其余路径) 时 invoke.
         // respond 本身 gen-bound (XmlSocketServer asyncRespond 闭包走 TrySendIfGen), 无需 GameLaunchFlow 管 gen.
         private Action<string> _heldHandshakeCallback;
-        private int _heldHandshakeReceivedMs;
+        private long _heldHandshakeReceivedMs;
         private int _heldHandshakeGeneration;
         // Deterministic transition-order hooks used only by Launcher.Tests.
         internal Action BeforeHeldTransitionFenceForTests;
         internal Action BeforeHeldCallbackSendForTests;
 
-        // Prewarm deadline (45s 无 slot → 主动 Reset 让用户走 legacy 路径).
+        // Total cold-start allowance. A held AS2 handshake also has its own 45s cap.
         // Timer guard token = _currentAttemptId snapshot (避免 _timerGen 被 SetState 误递增).
         private System.Threading.Timer _prewarmDeadlineTimer;
         private static int PREWARM_DEADLINE_MS => CF7Launcher.Config.DevSwfBackend.Enabled ? 150000 : 45000;
@@ -486,7 +486,7 @@ namespace CF7Launcher.Guardian
             {
                 lock (_stateLock)
                 {
-                    if (_pendingSlot != null) return false;   // 用户已点 play, 不静默
+                    if (_pendingSlot != null || _launchChoice != null) return false;
                     return _prewarmAborting
                         || _state == State.Spawning
                         || _state == State.WaitingConnect
@@ -604,8 +604,7 @@ namespace CF7Launcher.Guardian
         ///   - WaitingConnect / WaitingHandshake (prewarm 中 handshake 未到) → 存 slot, 握手到达后走快路径
         ///   - PrewarmHandshakeHeld → flush held callback + TransitionToEmbedding
         ///   - 其他 state → reject (already launching)
-        /// 门闩优先: _prewarmAborting=true (deadline/degrade 正在跑 Reset) → reject, 用户再点走 legacy;
-        ///           _pendingSlot != null (重复点击) → reject.
+        /// 超时回收窗口保留一次选档请求。重复、手动取消与退出请求不得触发存档写入。
         /// </summary>
         public void StartGame(string slot) { StartGame(slot, false, false); }
 
@@ -668,15 +667,42 @@ namespace CF7Launcher.Guardian
             string frontdoorMode,
             CharacterCreateOpenContext characterCreateContext,
             bool settingsRecoveryChecked=false)
+            => StartWithRecoveryCommand(slot, deferJsReveal, requireFlashReveal, resolvedOverride,
+                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked, null);
+
+        private void StartWithRecoveryCommand(string slot, bool deferJsReveal, bool requireFlashReveal,
+            SolResolveResult resolvedOverride, bool useResolvedOverride, string frontdoorMode,
+            CharacterCreateOpenContext characterCreateContext, bool settingsRecoveryChecked, RecoveryCommand recovery)
         {
+            LaunchChoice choice;
+            lock (_stateLock)
+            {
+                if (_launchChoice != null || _resolvingChoice != null || !ChoiceAvailableLocked())
+                {
+                    LogManager.Log("[LaunchFlow] StartGame ignored before save admission: state=" + _state);
+                    return;
+                }
+                _launchChoice = choice = new LaunchChoice { Slot = slot, Recovery = recovery };
+            }
+            ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolvedOverride,
+                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked);
+        }
+
+        private void ContinueGameChoice(LaunchChoice choice, string slot,
+            bool deferJsReveal, bool requireFlashReveal, SolResolveResult resolvedOverride,
+            bool useResolvedOverride, string frontdoorMode, CharacterCreateOpenContext characterCreateContext,
+            bool settingsRecoveryChecked)
+        {
+            void Resume() => ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolvedOverride,
+                useResolvedOverride, frontdoorMode, characterCreateContext, settingsRecoveryChecked);
+            lock (_stateLock) if (!AdmitChoiceLocked(choice, Resume)) return;
             if (_saveCtx?.Archive?.Handoff?.Allowed(slot) == false)
             {
-                lock (_stateLock) { TransitionToError("runtime_handoff_conflict"); }
+                FailChoice(choice, "runtime_handoff_conflict");
                 return;
             }
             if(!settingsRecoveryChecked && _saveCtx?.SettingsRecovery!=null) {
-                lock(_stateLock)if(_state is State.Ready or State.Resetting) { LogManager.Log("[SettingsRecovery] ignored launch while runtime owns the context");return; }
-                BeginSettingsRecovery(slot,()=>StartGameInternal(slot,deferJsReveal,requireFlashReveal,resolvedOverride,
+                BeginSettingsRecovery(choice,slot,()=>ContinueGameChoice(choice,slot,deferJsReveal,requireFlashReveal,resolvedOverride,
                     useResolvedOverride,frontdoorMode,characterCreateContext,true),useResolvedOverride && resolvedOverride?.Kind==DecisionKind.Empty);
                 return;
             }
@@ -694,10 +720,20 @@ namespace CF7Launcher.Guardian
             bool armAudioGate = false;
             if (!useResolvedOverride && _saveCtx != null)
             {
+                lock (_stateLock)
+                {
+                    if (!AdmitChoiceLocked(choice, Resume)) return;
+                    _resolvingChoice = choice;
+                }
                 try
                 {
-                    resolved = _saveCtx.Archive?.Handoff?.Begin(slot)
-                        ?? _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath, seedShadow: false);
+                    if (!CanCommitLaunchChoice()) return;
+                    resolved = ResolveWithRecovery(ref slot);
+                    if (resolved == null)
+                    {
+                        ReturnToPicker(choice);
+                        return;
+                    }
                     LogManager.Log("[LaunchFlow] save resolved: wire=" + resolved.WireDecision
                         + " kind=" + resolved.Kind
                         + " source=" + (resolved.Source != null ? resolved.Source : "n/a"));
@@ -707,13 +743,28 @@ namespace CF7Launcher.Guardian
                     if (ex is InvalidOperationException && _saveCtx.Archive?.Handoff != null)
                     {
                         LogManager.Log("[LaunchFlow] handoff rejected: " + ex);
-                        lock (_stateLock) { TransitionToError("runtime_handoff_conflict"); }
+                        FailChoice(choice, "runtime_handoff_conflict");
                         return;
                     }
                     LogManager.Log("[LaunchFlow] SolResolver EXCEPTION: " + ex);
                     resolved = CF7Launcher.Save.SolResolveResult.CorruptFromException(ex);
                 }
+                finally
+                {
+                    lock (_stateLock) if (ReferenceEquals(_resolvingChoice, choice)) _resolvingChoice = null;
+                }
+                if (!string.Equals(slot, choice.Slot, StringComparison.Ordinal))
+                {
+                    // The recovery chooser opened a distinct, already committed role.
+                    // Inspect its settings context without replaying the recovery or Begin.
+                    choice.Slot = slot;
+                    ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal, resolved, true,
+                        frontdoorMode, characterCreateContext, false);
+                    return;
+                }
             }
+            void ResumePrepared() => ContinueGameChoice(choice, slot, deferJsReveal, requireFlashReveal,
+                resolved, true, frontdoorMode, characterCreateContext, true);
             try
             {
                 resolvedSaveSignature =
@@ -739,18 +790,7 @@ namespace CF7Launcher.Guardian
 
             lock (_stateLock)
             {
-                // Phase D: abort 门闩优先级最高 (deadline/degrade worker 已拉闸但 Reset 未跑完)
-                if (_prewarmAborting)
-                {
-                    LogManager.Log("[LaunchFlow] StartGame rejected: prewarm aborting, retry after Idle");
-                    return;
-                }
-                // 前端按钮失灵 / 快速双击兜底
-                if (_pendingSlot != null)
-                {
-                    LogManager.Log("[LaunchFlow] StartGame duplicate ignored: pendingSlot=" + _pendingSlot + " incoming=" + slot);
-                    return;
-                }
+                if (!AdmitChoiceLocked(choice, ResumePrepared)) return;
 
                 if (_state == State.PrewarmHandshakeHeld)
                 {
@@ -760,9 +800,10 @@ namespace CF7Launcher.Guardian
                 }
                 else
                 {
+                    _launchChoice = null;
                     // Phase 2b-ext: defer reveal flags 在 attempt 入口 set (三条成功分支共用).
                     InvalidateRevealScheduleLocked();
-                    _revealWaitingJs = deferJsReveal;
+                    _revealWaitingJs = deferJsReveal && !choice.IntroComplete;
                     _revealWaitingFlash = requireFlashReveal || frontdoorMode != null;
                     _revealPerformed = false;
                     ConfigureFrontdoorAttemptLocked(
@@ -819,13 +860,14 @@ namespace CF7Launcher.Guardian
                             // Recheck all admission gates after taking transition -> state.  A
                             // replacement disconnect may have changed Held to WaitingConnect while
                             // StartGame moved from its optimistic first phase into this fence.
-                            if (_prewarmAborting || _pendingSlot != null) return false;
+                            if (!AdmitChoiceLocked(choice, ResumePrepared)) return false;
                             if (_state != State.PrewarmHandshakeHeld
                                 && _state != State.WaitingConnect
                                 && _state != State.WaitingHandshake) return false;
 
+                            _launchChoice = null;
                             InvalidateRevealScheduleLocked();
-                            _revealWaitingJs = deferJsReveal;
+                            _revealWaitingJs = deferJsReveal && !choice.IntroComplete;
                             _revealWaitingFlash = requireFlashReveal || frontdoorMode != null;
                             _revealPerformed = false;
                             ConfigureFrontdoorAttemptLocked(
@@ -878,7 +920,7 @@ namespace CF7Launcher.Guardian
                                 repairNotifyForJs = (JObject)_resolvedSave.CorruptionReport.DeepClone();
                                 repairNotifySlotPrewarm = _pendingSlot;
                             }
-                            int heldMs = Environment.TickCount - _heldHandshakeReceivedMs;
+                            long heldMs = Environment.TickCount64 - _heldHandshakeReceivedMs;
                             _heldHandshakeReceivedMs = 0;
                             LogManager.Log("[Prewarm] normal_flush held_ms=" + heldMs);
                             TransitionToEmbedding();
@@ -1006,7 +1048,8 @@ namespace CF7Launcher.Guardian
 
             lock (_stateLock)
             {
-                bool admissible = !_prewarmAborting
+                bool admissible = _launchChoice == null && _resolvingChoice == null
+                    && _form?.IsShutdownAdmissionClosed != true && !_prewarmAborting && !ExpirePrewarmLocked()
                     && _pendingSlot == null
                     && (_state == State.Idle
                         || _state == State.WaitingConnect
@@ -1203,6 +1246,10 @@ namespace CF7Launcher.Guardian
                     || !string.Equals(_pendingSlot, slotKey, StringComparison.Ordinal)
                     || string.IsNullOrEmpty(_currentAttemptId))
                 {
+                    // A synchronous create cannot report failure and later open a hidden
+                    // attempt. Its asynchronous owner may resubmit only if nothing was sent.
+                    if (_launchChoice is { Deferred: true } delayed && delayed.Slot == slotKey)
+                        _launchChoice = null;
                     error = "launch_not_started";
                     return false;
                 }
@@ -2066,14 +2113,14 @@ namespace CF7Launcher.Guardian
         /// Phase D Step D3: 冷启动 prewarm 入口.
         /// Session-level latch (_prewarmTriggered) 保证一次 launcher 生命周期最多 prewarm 一次 —
         /// 即便 WebView2 engine reload / 强刷 bootstrap.html 导致 `ready` 消息重发, 此处 no-op 挡住.
-        /// 45s deadline (PREWARM_DEADLINE_MS): 用户在 bootstrap 页停留过久 → 主动 Reset 让用户走 legacy 路径.
+        /// Separate cold-start and held-handshake deadlines. A click during retirement resumes once.
         /// Phase D Step D9 (Half-2) 才把 bootstrap.html `ready` 消息接到 Prewarm(); Half-1 只提供方法本体.
         /// </summary>
         public void Prewarm()
         {
             lock (_stateLock)
             {
-                if (_state != State.Idle)
+                if (_state != State.Idle || _launchChoice != null)
                 {
                     LogManager.Log("[Prewarm] ignored: state=" + _state);
                     return;
@@ -2107,12 +2154,14 @@ namespace CF7Launcher.Guardian
         private void ArmPrewarmDeadlineLocked(string attemptIdSnap)
         {
             CancelPrewarmDeadlineLocked();
+            _prewarmStartedMs = Environment.TickCount64;
             _prewarmDeadlineTimer = new System.Threading.Timer(
                 OnPrewarmDeadlineFired, attemptIdSnap, PREWARM_DEADLINE_MS, System.Threading.Timeout.Infinite);
         }
 
         private void CancelPrewarmDeadlineLocked()
         {
+            CancelHeldDeadlineLocked();
             if (_prewarmDeadlineTimer != null)
             {
                 try { _prewarmDeadlineTimer.Dispose(); } catch { }
@@ -2121,7 +2170,7 @@ namespace CF7Launcher.Guardian
         }
 
         /// <summary>
-        /// Phase D Step D6: 45s deadline 触发. 委托给 DegradePrewarmFailureLocked 做统一的
+        /// 冷启动总预算耗尽。委托给 DegradePrewarmFailureLocked 做统一的
         /// 拆 held callback + 拉 abort 门闩 + ThreadPool 派发 Reset 流程.
         /// 竞态保护:
         ///   - attemptId 快照错位 → drop (旧 attempt 的 stale timer)
@@ -2144,9 +2193,9 @@ namespace CF7Launcher.Guardian
                     LogManager.Log("[Prewarm] deadline ignored: user already picked slot");
                     return;
                 }
-                if (_state == State.Idle)
+                if (_state is not (State.Spawning or State.WaitingConnect or State.WaitingHandshake or State.PrewarmHandshakeHeld))
                 {
-                    LogManager.Log("[Prewarm] deadline ignored: state=Idle");
+                    LogManager.Log("[Prewarm] deadline ignored: state=" + _state);
                     return;
                 }
                 DegradePrewarmFailureLocked("deadline", true);
@@ -2168,6 +2217,8 @@ namespace CF7Launcher.Guardian
         {
             if (_prewarmAborting) return;  // 幂等
             _prewarmAborting = true;
+            _recyclingPrewarm = true;
+            string retiringAttempt = _currentAttemptId;
             Action<string> cb = _heldHandshakeCallback;
             _heldHandshakeCallback = null;
             _heldHandshakeGeneration = 0;
@@ -2184,7 +2235,7 @@ namespace CF7Launcher.Guardian
                 {
                     if (invokeCallback && cb != null)
                         SendHeldCallback(cb, "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"" + rsn + "\"}", reason);
-                    Reset(null, rsn);
+                    Reset(null, rsn, null, retiringAttempt);
                 }
                 catch (Exception ex) { LogManager.Log("[Prewarm] degrade worker error: " + ex.Message); }
             });
@@ -2341,12 +2392,16 @@ namespace CF7Launcher.Guardian
         /// </summary>
         public void Reset(Action onIdle, string reason) => Reset(onIdle, reason, null);
 
-        private void Reset(Action onIdle, string reason, StartupBootstrapClose? startupClose)
+        private void Reset(Action onIdle, string reason, StartupBootstrapClose? startupClose,
+            string retiringAttempt = null)
         {
-            NewSettingsRecoveryRequest();
+            if (retiringAttempt == null)
+            {
+                NewSettingsRecoveryRequest();
+                CF7Launcher.Tasks.AudioTask.CancelBootstrapBgmGate();
+                DismissRevealCurtain();
+            }
             LogManager.Log("[LaunchFlow] Reset requested reason=" + (reason ?? "(none)"));
-            CF7Launcher.Tasks.AudioTask.CancelBootstrapBgmGate();
-            DismissRevealCurtain();
             List<Action> idleFlushIfAlready = null;
             Process oldProcess = null;
             Action<string> heldCbForReset = null;   // prewarm 拆除时取走的 held callback
@@ -2355,6 +2410,18 @@ namespace CF7Launcher.Guardian
 
             lock (_stateLock)
             {
+                if (retiringAttempt != null)
+                {
+                    // A manual close/cancel may have won before the timer's worker ran.
+                    if (!_recyclingPrewarm || !string.Equals(_currentAttemptId, retiringAttempt, StringComparison.Ordinal))
+                        return;
+                }
+                else
+                {
+                    _launchChoice = null;
+                    _recoveryTicket = null;
+                    _recyclingPrewarm = false;
+                }
                 if (onIdle != null) _pendingIdleCallbacks.Add(onIdle);
                 restoreFrontdoorBgmWhenIdle =
                     ShouldRestoreFrontdoorBgmLocked();
@@ -2466,6 +2533,7 @@ namespace CF7Launcher.Guardian
 
                 bool resetSucceeded = true;
                 bool devStopPending = CF7Launcher.Config.DevSwfBackend.Enabled && oldProc != null;
+                bool fpStopPending = false;
                 try
                 {
                     bool closedStartup = false;
@@ -2491,15 +2559,18 @@ namespace CF7Launcher.Guardian
                     }
                     if (!CF7Launcher.Config.DevSwfBackend.Enabled && !closedStartup && oldProc != null)
                     {
+                        fpStopPending = true;
                         try
                         {
                             if (!oldProc.HasExited)
                             {
+                                _processManager.RequestCloseBeforeDetach(_windowManager, oldProc);
                                 _processManager.KillFlash(oldProc);
-                                oldProc.WaitForExit(3000);
                             }
+                            fpStopPending = !oldProc.HasExited && !oldProc.WaitForExit(3000);
                         }
                         catch { }
+                        if (fpStopPending) resetSucceeded = false;
                     }
                     if (needWaitDc && !closedStartup)
                     {
@@ -2523,10 +2594,11 @@ namespace CF7Launcher.Guardian
                 {
                     List<Action> toFlush = null;
                     bool errorBranch = false;
+                    LaunchChoice failedChoice = null;
 
                     lock (_stateLock)
                     {
-                        if (!devStopPending && _currentFlashProcess == oldProc) _currentFlashProcess = null;
+                        if (!devStopPending && !fpStopPending && _currentFlashProcess == oldProc) _currentFlashProcess = null;
                         // Phase D Step D8: Reset 完成即清 abort latch (若因 prewarm 进来的)
                         _prewarmAborting = false;
                         // Phase D Step D11-R: 清 _pendingSlot / _resolvedSave, 让 onIdle 里的 StartGame
@@ -2545,10 +2617,18 @@ namespace CF7Launcher.Guardian
                         {
                             _currentAttemptId = null;
                             SetState(State.Idle, "");
+                            _recyclingPrewarm = false;
                             _resetInFlight = false;
                             // 原子 snapshot+clear 队列, 锁外 flush
                             toFlush = new List<Action>(_pendingIdleCallbacks);
                             _pendingIdleCallbacks.Clear();
+                            if (_launchChoice is { Deferred: true } choice)
+                            {
+                                choice.Deferred = false;
+                                choice.FirstFailure = null;
+                                toFlush.Add(choice.Resume);
+                                choice.Resume = null;
+                            }
                         }
                         else
                         {
@@ -2561,6 +2641,9 @@ namespace CF7Launcher.Guardian
                             // 重新发起请求.
                             int dropped = _pendingIdleCallbacks.Count;
                             _pendingIdleCallbacks.Clear();
+                            failedChoice = _launchChoice;
+                            _launchChoice = null;
+                            _recyclingPrewarm = false;
                             if (dropped > 0)
                                 LogManager.Log("[LaunchFlow] Reset error branch dropped " + dropped + " pending callback(s)");
                             _resetInFlight = false;
@@ -2573,7 +2656,11 @@ namespace CF7Launcher.Guardian
 
                     if (errorBranch)
                     {
-                        TransitionToError(devStopPending ? "dev_projector_exit_unconfirmed" : "reset_socket_force_close_failed");
+                        failedChoice?.Cancel?.Invoke();
+                        string cleanup = devStopPending ? "dev_projector_exit_unconfirmed"
+                            : fpStopPending ? "flash_exit_unconfirmed" : "reset_socket_force_close_failed";
+                        TransitionToErrorCore(failedChoice?.FirstFailure ?? cleanup, false, failedChoice?.Slot,
+                            failedChoice?.FirstFailure != null ? cleanup : null);
                         return;
                     }
 
@@ -2976,6 +3063,13 @@ namespace CF7Launcher.Guardian
         {
             lock (_stateLock)
             {
+                if (_launchChoice != null)
+                {
+                    // The intro can finish while a cold reader or the previous projector
+                    // is still retiring. Keep that receipt on this one click only.
+                    _launchChoice.IntroComplete = true;
+                    return;
+                }
                 if (!_revealWaitingJs)
                 {
                     LogManager.Log("[LaunchFlow] OnJsRevealOk: not waiting, ignored");
@@ -3349,7 +3443,8 @@ namespace CF7Launcher.Guardian
             TransitionToErrorCore(msg, allowPrewarmDegrade: true);
         }
 
-        private void TransitionToErrorCore(string msg, bool allowPrewarmDegrade)
+        private void TransitionToErrorCore(string msg, bool allowPrewarmDegrade,
+            string requestedSlot = null, string cleanupFailure = null)
         {
             CF7Launcher.Tasks.AudioTask.CancelBootstrapBgmGate();
             Process toKill = null;
@@ -3361,7 +3456,7 @@ namespace CF7Launcher.Guardian
             lock (_stateLock)
             {
                 // Phase D Step D7: prewarm 路径走 silent degrade 不入 Error 态.
-                // _pendingSlot == null 表示 user 未点 play (prewarm 上下文);
+                // _pendingSlot == null 表示尚未发布槽位。用户已选档的失败由 FailChoice 单独保留。
                 // 当前 state ∈ prewarm 活跃集合 (PrewarmHandshakeHeld 也在内, 防 held 状态下 WAIT_* 超时误伤).
                 // 确定的 protocol_mismatch 不可通过静默重开自愈，必须直接进入 Error 态。
                 if (allowPrewarmDegrade
@@ -3384,7 +3479,13 @@ namespace CF7Launcher.Guardian
                 InvalidateRevealScheduleLocked();
                 previousState = _state;
                 attemptId = _currentAttemptId;
+                // Selection is diagnostic context only. Only the admitted pending slot
+                // can authorize DiagnosticPackager to attach actual JSON / SOL files.
+                requestedSlot ??= _launchChoice?.Slot;
                 pendingSlot = _pendingSlot;
+                _launchChoice?.Cancel?.Invoke();
+                _launchChoice = null;
+                CancelPrewarmDeadlineLocked();
                 restoreFrontdoorBgm =
                     ShouldRestoreFrontdoorBgmLocked();
                 notifyDurableSceneError = _frontdoorMode == "create"
@@ -3394,7 +3495,8 @@ namespace CF7Launcher.Guardian
                 // 按自己的 60s timeout 等响应" 的 zombie 窗口. 原 Flash 侧 5s timeout 时这个窗口 3s 内
                 // 自行收口, 抬到 60s 后不 kill 会留 Flash 持续运行到用户点 Retry 才关.
                 // FP20 保留原有快照终止路径。swf2es 按实例请求关闭，等待失败时不再自动重发。
-                if (msg != "dev_projector_exit_unconfirmed") toKill = _currentFlashProcess;
+                if (cleanupFailure == null && msg != "dev_projector_exit_unconfirmed" && msg != "flash_exit_unconfirmed")
+                    toKill = _currentFlashProcess;
                 SetState(State.Error, msg);
             }
             if (restoreFrontdoorBgm)
@@ -3423,7 +3525,9 @@ namespace CF7Launcher.Guardian
             string failureReason = "launchflow_error:" + msg;
             string failureDetail = "state=" + previousState
                 + " attemptId=" + (attemptId ?? "(null)")
-                + " pendingSlot=" + (pendingSlot ?? "(null)");
+                + " pendingSlot=" + (pendingSlot ?? "(null)")
+                + (requestedSlot == null ? "" : " requestedSlot=" + requestedSlot)
+                + (cleanupFailure == null ? "" : " cleanupFailure=" + cleanupFailure);
             string failureCode = StartupFailureReporter.CodeForLaunchFlowReason(msg);
             StartupDiagnostics.Failure(failureReason,
                 StartupFailureReporter.DetailWithCode(failureCode, failureDetail));
@@ -3488,7 +3592,7 @@ namespace CF7Launcher.Guardian
             string repairNotifySlot = null;
             lock (_stateLock)
             {
-                if (_state != State.WaitingConnect && _state != State.WaitingHandshake)
+                if (_prewarmAborting || _state != State.WaitingConnect && _state != State.WaitingHandshake)
                 {
                     LogManager.Log("[LaunchFlow] bootstrap_handshake rejected: state=" + _state);
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"invalid_state\"}";
@@ -3529,13 +3633,14 @@ namespace CF7Launcher.Guardian
                     // prewarm hold path: _pendingSlot == null → park callback 等 StartGame 消费.
                     // 显式 cancel WAIT_HANDSHAKE (held 期间可能跑超时, 一直到 Prewarm deadline 接管).
                     _heldHandshakeCallback = respond;
-                    _heldHandshakeReceivedMs = Environment.TickCount;
+                    _heldHandshakeReceivedMs = Environment.TickCount64;
                     int heldGeneration;
                     _heldHandshakeGeneration = _socketServer != null
                         && _socketServer.TryGetReadyGeneration(out heldGeneration)
                             ? heldGeneration : 0;
                     CancelWaitTimerLocked();
                     SetState(State.PrewarmHandshakeHeld, "");
+                    ArmHeldDeadlineLocked();
                     LogManager.Log("[Prewarm] handshake held, awaiting slot attemptId=" + _currentAttemptId);
                     // syncJsonToSend 保持 null → 锁外不 invoke (callback 留 held, deadline / consume 时 fire)
                 }
@@ -3583,6 +3688,8 @@ namespace CF7Launcher.Guardian
         /// </summary>
         private string BuildHandshakeResponseJsonLocked()
         {
+            if (_saveCtx?.Archive?.Handoff != null)
+                _processManager.MarkSaveDispatch(_currentFlashProcess, _pendingSlot);
             JObject resp = new JObject();
             resp["task"] = "bootstrap_handshake";
             resp["success"] = true;
@@ -3934,6 +4041,7 @@ namespace CF7Launcher.Guardian
                 // install a fresh gen-bound callback.
                 if (disposition == SocketDisconnectDisposition.RestartPrewarmHandshake)
                 {
+                    CancelHeldDeadlineLocked();
                     _heldHandshakeCallback = null;
                     _heldHandshakeReceivedMs = 0;
                     _heldHandshakeGeneration = 0;
@@ -4178,7 +4286,8 @@ namespace CF7Launcher.Guardian
                 string stateName = next.ToString();
                 string msgCopy = msg;
                 bool silentAtEmit = (_pendingSlot == null) && (
-                       _prewarmAborting
+                       (next == State.Idle && _recyclingPrewarm && _launchChoice != null)
+                    || _prewarmAborting
                     || next == State.Spawning
                     || next == State.WaitingConnect
                     || next == State.WaitingHandshake

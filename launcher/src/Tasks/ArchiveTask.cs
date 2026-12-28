@@ -45,6 +45,14 @@ namespace CF7Launcher.Tasks
         private readonly RebuildBackupStore _rebuildBackups;
         internal RuntimeHandoff Handoff;
         internal void DrainShadows() => RunOnFifo(() => true);
+        internal SettingsShadowOrder SettingsShadows;
+        internal bool TryDrainShadows(int timeoutMs)
+        {
+            var done = new System.Threading.Tasks.TaskCompletionSource<bool>(
+                System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+            _opQueue.Add(() => done.TrySetResult(true));
+            return done.Task.Wait(timeoutMs);
+        }
         internal Func<string,bool> SettingsWriteAdmission;
         internal bool CanMutateSlot(string slot)
         {
@@ -239,7 +247,8 @@ namespace CF7Launcher.Tasks
             // AS2 remains the save authority, so a successful local flush may
             // outlive the best-effort shadow projection. Durable Host metadata
             // is therefore also a known slot identity for the next bootstrap.
-            return _slotCatalog.ReadAll().ContainsKey(exact) || Handoff?.HasPeerSlot(exact) == true;
+            return _slotCatalog.ReadAll().ContainsKey(exact) || Handoff?.HasPeerSlot(exact) == true
+                || Handoff?.HasRecoverySlot(exact) == true;
         }
 
         /// <summary>
@@ -612,11 +621,13 @@ namespace CF7Launcher.Tasks
 
         internal void HandleAsync(JObject message, Action<string> respond, SaveResolutionContext catalog)
         {
+            // Capture the sending VM before the FIFO can be overtaken by a reconnect or slot change.
+            var arrival = SettingsShadows?.Capture(message);
             _opQueue.Add(delegate
             {
                 try
                 {
-                    string result = Process(message, catalog);
+                    string result = Process(message, catalog, arrival);
                     respond(result);
                 }
                 catch (Exception ex)
@@ -627,7 +638,7 @@ namespace CF7Launcher.Tasks
             });
         }
 
-        private string Process(JObject message, SaveResolutionContext catalog)
+        private string Process(JObject message, SaveResolutionContext catalog, SettingsShadowOrder.Arrival arrival)
         {
             JObject payload = message.Value<JObject>("payload");
             if (payload == null)
@@ -659,7 +670,7 @@ namespace CF7Launcher.Tasks
             switch (op)
             {
                 case "shadow":
-                    return HandleShadow(payload);
+                    return HandleShadow(payload, arrival);
                 case "undo_edit":
                     return UndoEditorSave(payload);
                 case "load":
@@ -696,7 +707,7 @@ namespace CF7Launcher.Tasks
             return new JObject { ["success"] = true, ["slot"] = slot }.ToString(Formatting.None);
         }
 
-        private string HandleShadow(JObject payload)
+        private string HandleShadow(JObject payload, SettingsShadowOrder.Arrival arrival = null)
         {
             string slot = payload.Value<string>("slot");
             if (string.IsNullOrEmpty(slot))
@@ -759,6 +770,15 @@ namespace CF7Launcher.Tasks
             }
             data = dataObj.ToString(Formatting.None);
 
+            // AS2 sends its full shadow before returning the settings result. Keep its original
+            // FIFO position, without holding an archive, socket, UI or journal lock while waiting.
+            if (!userEdit && arrival != null && !SettingsShadows.AwaitConfirmation(arrival, safeName, dataObj,
+                    Path.Combine(_savesDir, safeName + ".json"), out var blocked))
+            {
+                LogManager.Log("[ArchiveTask] shadow refused: slot=" + safeName + " reason=" + blocked);
+                return BuildError(blocked);
+            }
+
             // 测试钩子：写入临界区前（FIFO 线程上），用于强制乱序完成条件。
             Action<string> gate = ShadowWriteGateForTests;
             if (gate != null) gate(safeName);
@@ -775,6 +795,10 @@ namespace CF7Launcher.Tasks
                 if (File.Exists(tombPath))
                 {
                     writeError = "slot_tombstoned";
+                }
+                else if (!userEdit && arrival != null && !SettingsShadows.CanPublish(arrival, safeName))
+                {
+                    writeError = "shadow_superseded";
                 }
                 else
                 {
@@ -1042,6 +1066,7 @@ namespace CF7Launcher.Tasks
 
             slotNames.UnionWith(displayNames.Keys);
             if (Handoff != null) slotNames.UnionWith(Handoff.PeerSlots());
+            if (Handoff != null) slotNames.UnionWith(Handoff.RecoverySlots());
             foreach (string slot in slotNames)
             {
                 // 内部临时角色只承载局内事务/结果，不是可续玩的常驻档案。
@@ -1069,6 +1094,7 @@ namespace CF7Launcher.Tasks
             JObject entry = new JObject();
             entry["slotKey"] = slot;
             if (Handoff?.Protected(slot) == true) entry["runtimeHandoffProtected"] = true;
+            if (Handoff?.NeedsRecovery(slot) == true) entry["runtimeRecovery"] = true;
             entry["slot"] = slot;
             // 不变式 4：.json 与 .tombstone 并存 == tombstoned（语义同 inconsistent，用单独字段区分 UX 表现）
             entry["tombstoned"] = hasTomb;

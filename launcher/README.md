@@ -149,6 +149,8 @@ U12 由 `SceneTransitionController` 协调合成表面、世界揭幕和原 Loot
 Arena Worker 的专用槽、后台呈现、真实帧围栏、D1/D2 和普通入口隔离见 [Worker 合同](../docs/Arena-Worker-P0-P1-施工与验证-2026-10-11.md)及[流式策略](../docs/stream-cost-worker-d1-d2-2026-10-11.md)。
 静态场景的新鲜揭幕可请求一次 Flash 主动重绘，但回执不代替跨围栏的真实捕获；DPI 后实际栅格以运行记录为准，历史吞吐不代表长时热稳态。
 
+跨端存档的分级恢复、历史副本、握手及退出保护见[测试版存档异常恢复与跨端续玩](docs/save-handoff-recovery.md)。
+
 ## 构建、候选与发布
 
 **最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01；复核 asLoader 三包入口与 Tooltip bundle/catalog 分工）；其他发布边界仍按下述 canonical 契约。
