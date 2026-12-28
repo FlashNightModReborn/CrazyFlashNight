@@ -75,33 +75,44 @@ class org.flashNight.arki.scene.CutsceneService {
         return _skipTails.hasOwnProperty(name) && typeof _skipTails[name] == "number";
     }
 
-    public static function play(path:String, requestPause:Boolean):Void {
-        install();
-        cancelActive();
-        if (path == undefined || path == "") return;
+    public static function requiresPause(path:String, requestPause:Boolean):Boolean {
+        if (requestPause) return true;
+        if (path == null || path == "") return false;
         var name:String = assetName(path);
-        if (path == "flashswf/movies/" + name + ".swf"
-                && isMotionMovie(name)
-                && beginMotion(path, name, requestPause || _legacyPause[name] === true)) return;
-        playLegacy(path, requestPause);
+        return name == "修理大学章节" || _legacyPause[name] === true;
     }
 
-    private static function playLegacy(path:String, requestPause:Boolean):Void {
+    // 只确认本次请求的本地接管。异步 Host 接纳、首帧和自然结束各有独立边界。
+    public static function play(path:String, requestPause:Boolean, entryGate:Object):Boolean {
+        install();
+        cancelActive();
+        if (path == undefined || path == "") return false;
+        var name:String = assetName(path);
+        var paused:Boolean = requiresPause(path, requestPause);
+        if (path == "flashswf/movies/" + name + ".swf" && isMotionMovie(name)) {
+            var s:Object = beginMotion(path, name, paused, entryGate);
+            if (s != null) return s.fallbackAccepted === true
+                || (isActive(s) && (!paused || s.leaseId != null));
+        }
+        return playLegacy(path, requestPause, entryGate);
+    }
+
+    private static function playLegacy(path:String, requestPause:Boolean, entryGate:Object):Boolean {
         var holder:MovieClip = getHolder();
-        if (holder == undefined || holder._name == undefined || path == undefined || path == "") return;
+        if (holder == undefined || holder._name == undefined || path == undefined || path == "") return false;
         var name:String = assetName(path);
         // Chapters share the managed lifetime/input gate, while retaining their own page controls.
         var bookChapter:Boolean = name == "修理大学章节";
         if (!bookChapter && !requestPause && _legacyPause[name] !== true) {
             holder._visible = true;
             holder.loadMovie(path);
-            return;
+            return true;
         }
 
         // 保留原素材的 root / parent 拓扑。被 unload 的壳不能再作 MCL 目标的父层。
         // 独占根实例与壳交换深度，播放结束时还原，壳的占位图形保持隐藏。
         holder = replaceHolder(holder);
-        if (holder == null) return;
+        if (holder == null) return false;
         var clipName:String = "__cutscene_" + (++_sequence);
         var session:Object = {
             name: clipName, holder: holder, holderName: holder._name, layerDepth: holder.getDepth(),
@@ -111,20 +122,25 @@ class org.flashNight.arki.scene.CutsceneService {
             spaceSkips: name.indexOf("movie_avp_") == 0,
             sceneId: NativeInteractionContext.getSceneId(), terminal: false,
             initialized: false, leaseId: PauseManager.leaseLegacyAnimation("animation"),
-            loader: new MovieClipLoader(), cleanupPhase: 0
+            entryGate:entryGate, loader: new MovieClipLoader(), cleanupPhase: 0
         };
         _active = session;
+        if (entryGate != null) entryGate.awaitPaint = true;
         session.listener = makeListener(session);
         session.loader.addListener(session.listener);
         ensureWatch();
+        return isActive(session) && session.leaseId != null;
     }
 
     // The host only paints pixels. Pause, key edges, dialogue priority and scene lifetime stay here.
-    private static function beginMotion(path:String, name:String, paused:Boolean):Boolean {
+    private static function beginMotion(path:String, name:String, paused:Boolean, entryGate:Object):Object {
         var server:Object = _root.server;
-        if (!paused && name != "故障转场") return false;
-        if (server.isSocketConnected !== true || typeof server.sendTaskWithCallback != "function") return false;
+        if (!paused && name != "故障转场") return null;
+        if (server.isSocketConnected !== true || typeof server.sendTaskWithCallback != "function") return null;
         if (_root.gameCommands == undefined) _root.gameCommands = {};
+        _root.gameCommands["stageMotionPresented"] = function(p:Object):Void {
+            org.flashNight.arki.scene.CutsceneService.motionPresented(p);
+        };
         _root.gameCommands["stageMotionClick"] = function(p:Object):Void {
             org.flashNight.arki.scene.CutsceneService.motionClick(p);
         };
@@ -133,13 +149,16 @@ class org.flashNight.arki.scene.CutsceneService {
         };
         var volume:Number = Number(_root.soundEffectManager.getGlobalVolume());
         if (!(volume >= 0 && volume <= 100)) volume = 50;
-        var s:Object = {motion:true, paused:paused, path:path, sceneId:NativeInteractionContext.getSceneId(),
+        var s:Object = {motion:true, entryGate:entryGate, paused:paused, path:path, sceneId:NativeInteractionContext.getSceneId(),
             movie:name, tailFrame:_skipTails[name], spaceSkips:name.indexOf("movie_avp_") == 0, spaceWasDown:true,
             deadlineMs:Math.ceil(_skipTails[name] * 1000 / 30) + 6500,
             presentationId:"motion:" + (++_sequence), name:"__motion_" + _sequence, began:getTimer(),
             terminal:false, admitted:false, skipAllowed:paused, skipKey:NaN, skipWasDown:true,
             escWasDown:true, enterWasDown:true, enterHoldFrames:0};
-        if (paused) s.leaseId = PauseManager.lease(true, "stage_motion");
+        if (paused) {
+            s.leaseId = PauseManager.lease(true, "stage_motion");
+            if (entryGate != null) entryGate.awaitPaint = true;
+        }
         _active = s;
         ensureWatch();
         var data:Object = {v:2, movie:name, shadow:name == "movie_gk_11_4" && _root.是否阴影 == true, presentationId:s.presentationId, sceneId:s.sceneId,
@@ -148,7 +167,7 @@ class org.flashNight.arki.scene.CutsceneService {
             server.sendTaskWithCallback("panel_request", {panel:"stage-motion", source:"stage_cutscene",
                 cmd:"open", initData:data}, null, motionAdmission(s), 3000);
         } catch (err) { endMotion(s, true, true); }
-        return true;
+        return s;
     }
 
     private static function motionAdmission(s:Object):Function {
@@ -158,6 +177,17 @@ class org.flashNight.arki.scene.CutsceneService {
                     && reply.sceneId === s.sceneId) s.admitted = true;
             else CutsceneService.endMotion(s, true, true);
         };
+    }
+
+    public static function motionPresented(p:Object):Void {
+        var s:Object = _active;
+        if (s == null || s.motion !== true || s.painted || p == null
+                || s.presentationId !== p.presentationId || s.sceneId !== p.sceneId
+                || s.sceneId !== NativeInteractionContext.getSceneId()) return;
+        // 首帧可先于 open 的异步回包到达。已显示后不得因迟到拒绝而重播。
+        s.painted = true;
+        s.admitted = true;
+        resolveEntry(s, "painted");
     }
 
     public static function motionClick(p:Object):Void {
@@ -185,7 +215,8 @@ class org.flashNight.arki.scene.CutsceneService {
         var s:Object = _active;
         if (s.motion !== true || s.presentationId !== p.presentationId || s.sceneId !== p.sceneId) return;
         s.ended = p.reason === "ended" && s.admitted;
-        endMotion(s, false, p.reason === "unavailable");
+        s.cancelled = p.reason === "cancel" || p.reason === "replaced";
+        endMotion(s, false, p.reason === "unavailable" && !s.painted);
     }
 
     private static function endMotion(s:Object, cancel:Boolean, fallback:Boolean):Void {
@@ -200,9 +231,24 @@ class org.flashNight.arki.scene.CutsceneService {
                     null, function(reply:Object):Void {}, 3000);
             } catch (cancelErr) {}
         }
-        // Only retry before first paint. Never replay an animation over a new scene.
-        if (fallback && s.sceneId === NativeInteractionContext.getSceneId()) playLegacy(s.path, s.paused);
-        if (s.paused) PauseManager.releaseLease(s.leaseId);
+        // 旧 Host、未送达的首帧回执、提前跳过和现有播放看门狗都在这里收敛。
+        // 在归还影片租约前续接 Start，避免对白尚未取得暂停时战斗先走一帧。
+        try {
+            if (s.cancelled || s.sceneId !== NativeInteractionContext.getSceneId()) {
+                resolveEntry(s, "cancelled");
+            } else if (fallback && !s.painted) {
+                try {
+                    s.fallbackAccepted = playLegacy(s.path, s.paused, s.entryGate);
+                } catch (fallbackError) {
+                    s.fallbackAccepted = false;
+                }
+                if (!s.fallbackAccepted) resolveEntry(s, "failed");
+            } else {
+                resolveEntry(s, "terminal");
+            }
+        } finally {
+            if (s.paused) PauseManager.releaseLease(s.leaseId);
+        }
         // The isolated AVM1 cannot run the tutorial's game-root tail action.
         if (s.movie == "movie_gk_1_1" && (s.ended || s.skipRequested)
                 && s.sceneId === NativeInteractionContext.getSceneId() && typeof _root.最上层发布文字提示 == "function") {
@@ -318,12 +364,15 @@ class org.flashNight.arki.scene.CutsceneService {
 
     public static function cancelActive():Void {
         if (_film != null) endFilm(_film, true);
-        if (_active != null) finish(_active);
+        if (_active != null) {
+            _active.cancelled = true;
+            finish(_active);
+        }
     }
 
     /** UI 互动下发前查询：受管动画和本次跳过的长按不传给门/拾取等场景互动。 */
     public static function blocksWorldInteraction():Boolean {
-        return _film != null || (_active != null && _active.paused !== false) || (_retired != null && _retired.length > 0) || !isNaN(_consumedSkipKey);
+        return _root.gameworld.__entryMovieHeld === true || _film != null || (_active != null && _active.paused !== false) || (_retired != null && _retired.length > 0) || !isNaN(_consumedSkipKey);
     }
 
     public static function cancelPassiveInput():Void {
@@ -358,8 +407,10 @@ class org.flashNight.arki.scene.CutsceneService {
                 current.initialized = true;
                 current.loadedUrl = target._url;
                 current.loadedFrames = target._totalframes;
+                CutsceneService.traceLegacyEntry(current, "init");
                 current.skipAllowed = current.tailFrame === current.loadedFrames;
                 CutsceneService.bindEndHooks(current, target);
+                CutsceneService.resolveEntry(current, "legacy_ready");
             },
             onLoadError: function(target:MovieClip, code:String, status:Number):Void {
                 if (CutsceneService.isActive(this.session)) {
@@ -413,6 +464,22 @@ class org.flashNight.arki.scene.CutsceneService {
         return hook;
     }
 
+    private static function traceLegacyEntry(s:Object, phase:String):Void {
+        if (s.entryGate == null || typeof _root.server.sendServerMessage != "function") return;
+        try {
+            _root.server.sendServerMessage("[EntryMovie] legacy_" + phase + " id=" + s.name + " path=" + s.path
+                + " frame=" + _root.server.gameFrame + " paused=" + _root.暂停 + " ms=" + getTimer());
+        } catch (logError) {}
+    }
+
+    private static function resolveEntry(session:Object, result:String):Void {
+        var entry:Object = session.entryGate;
+        if (entry == null || entry.manager == null || session.entryResolved) return;
+        session.entryResolved = true;
+        if (result == "failed") entry.failure = session.endReason == null ? "entry movie unavailable" : session.endReason;
+        entry.manager.finishEntryAnimation(entry, result);
+    }
+
     private static function finish(session:Object):Void {
         if (session == null || session.terminal) return;
         if (session.motion === true) { endMotion(session, true, false); return; }
@@ -422,6 +489,9 @@ class org.flashNight.arki.scene.CutsceneService {
         restoreLayer(session);
         _retired.push(session);
         ensureWatch();
+        if (!session.initialized) {
+            resolveEntry(session, session.cancelled || session.endReason == "context_changed" ? "cancelled" : "failed");
+        }
     }
 
     private static function ensureWatch():Void {
@@ -451,8 +521,24 @@ class org.flashNight.arki.scene.CutsceneService {
         session.layerDepth = holder.getDepth();
         target.swapDepths(holder);
         session.target = target;
+        traceLegacyEntry(session, "load");
         session.loadAccepted = session.loader.loadClip(session.path, target);
         if (!session.loadAccepted) { session.endReason = "load_rejected"; finish(session); }
+    }
+
+    // FakeStageClear 在第 35 帧读取全局暂停，直到对白结束才退出 idle 并恢复角色铭牌。
+    // 它自己不能同时成为等待解除的最后一份暂停。保留加载、换场和原尾帧卸载管理。
+    private static function handOffStageClearPause(session:Object):Void {
+        if (session.path !== "flashswf/movies/FakeStageClear.swf" || session.leaseId == null
+                || !session.initialized || !isActive(session)) return;
+        var entry:Object = session.entryGate;
+        if (entry != null && (entry.resumed !== true || entry.world !== _root.gameworld
+                || entry.world.__playerSceneGate.wavesStarted !== true)) return;
+        var lease:String = session.leaseId;
+        session.leaseId = null;
+        session.paused = false;
+        PauseManager.releaseLease(lease);
+        traceLegacyEntry(session, "pause_handoff");
     }
 
     private static function tick():Void {
@@ -485,6 +571,7 @@ class org.flashNight.arki.scene.CutsceneService {
                     session.endReason = "target_or_contents_missing";
                     finish(session);
                 } else if (session.initialized) {
+                    handOffStageClearPause(session);
                     tickSkip(session, target);
                 }
             }
@@ -515,8 +602,9 @@ class org.flashNight.arki.scene.CutsceneService {
                     remaining.push(session);
                 }
             } else if (session.cleanupPhase == 1) {
-                PauseManager.releaseLease(session.leaseId);
+                if (session.leaseId != null) PauseManager.releaseLease(session.leaseId);
                 session.leaseId = null;
+                traceLegacyEntry(session, "retired");
             } else {
                 if (targetFor(session) == null) session.cleanupPhase = 1;
                 remaining.push(session);

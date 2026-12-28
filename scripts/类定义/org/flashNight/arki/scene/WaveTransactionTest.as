@@ -26,7 +26,7 @@ class org.flashNight.arki.scene.WaveTransactionTest {
     private static var ROOT_KEYS:Array = ["gameworld","server","暂停","_saveExt","savePath","存档系统",
         "控制目标","新出生","组装单次对话","加载游戏世界人物","发布消息","最上层发布文字提示",
         "获得翻译","计算难度等级","难度等级","Xmin","Xmax","Ymin","Ymax","互动键",
-        "对话框界面","__nativeDialogueCompat","gameCommands"];
+        "对话框界面","__nativeDialogueCompat","gameCommands","淡出动画","最上层加载外部动画","外部动画加载壳mc"];
     private static var LIFECYCLE_KEYS:Array = ["transfer","mercs","mercWorld","installed","generation",
         "activeIntent","captureFailure","captureDetail"];
     private static var COORDINATOR_KEYS:Array = ["instance","spawnSeedHook","spawnResourceHook",
@@ -187,6 +187,184 @@ class org.flashNight.arki.scene.WaveTransactionTest {
         for (var i:Number = 0; i < facts.events.length; i++) if (facts.events[i] == name) result++;
         return result;
     }
+    // #592 用生产 U12 clear、暂停、播放器、本图 gate 和波次提交。只替代 Host 传输和根时间轴壳。
+    private static function entryFixture(pause:Boolean, token:String):Object {
+        fixture();
+        var u:Object = org.flashNight.arki.ui.SceneTransitionService;
+        var projection:Object = {};
+        gate.arrivalToken = world.__stageReturnToken = token;
+        _root.淡出动画 = {_currentframe:30,__transitionProjectionIdentity:projection};
+        u._session = {fade:_root.淡出动画, identity:projection, phase:"reveal", revealed:true,
+            worldReady:true, readyWorld:world, readyIdentity:gate.world, arrivalToken:token, revision:4};
+        _root.server.sendTaskWithCallback = function(task:String, payload:Object, ignored:Object, cb:Function):Void {
+            if (payload.cmd != "open") return;
+            WaveTransactionTest.facts.events.push("open");
+            WaveTransactionTest.facts.request = payload.initData;
+            WaveTransactionTest.facts.reply = cb;
+            WaveTransactionTest.facts.heldAtOpen = PauseManager.diagnostics().total;
+            WaveTransactionTest.manager.onPlayerReady(WaveTransactionTest.gate);
+        };
+        _root.最上层加载外部动画 = function(path:String, paused:Boolean, entry:Object):Boolean {
+            return CutsceneService.play(path, paused, entry);
+        };
+        manager["beginEntryAnimation"]({Path:"flashswf/movies/故障转场.swf",Pause:pause ? 1 : 0});
+        return projection;
+    }
+
+    private static function testEntryMovie():Void {
+        var u:Object = org.flashNight.arki.ui.SceneTransitionService;
+        var c:Object = org.flashNight.arki.scene.CutsceneService;
+        var uKeys:Array = ["_session","_retired","_lastRetiredSend","sendOverride"];
+        var cKeys:Array = ["_installed","_watch","_retired","_active","_sequence","_holder","_shellDepth"];
+        var oldU:Object = snapshot(u,uKeys);
+        var oldC:Object = snapshot(c,cKeys);
+        var bus:EventBus = EventBus.getInstance();
+        u.sendOverride = function():Boolean { return true; };
+        try {
+            var projection:Object = entryFixture(true,undefined);
+            start([wave(enemy(1,300),0)],null);
+            step(20);
+            check(PauseManager.isPaused() && CutsceneService.blocksWorldInteraction()
+                && StageRunSession.getRunAuthority().activeFrames == 0, "waiting blocks interaction and combat clock");
+            check(!gate.started && !gate.wavesStarted && facts.events.length == 0, "revealed is not timeline release");
+            bus.publish("SceneTransitionCancelled",{});
+            bus.publish("SceneTransitionReleased",world,undefined,gate.world);
+            check(facts.events.length == 0 && PauseManager.isPaused(), "early release and foreign cancellation ignored");
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            check(facts.heldAtOpen == 2 && PauseManager.diagnostics().total == 1, "motion claims before temporary release");
+            check(!gate.started && !gate.wavesStarted && PauseManager.isPaused(), "local acceptance alone cannot reveal dialogue");
+            var request:Object = facts.request;
+            facts.reply({success:true, accepted:true, presentationId:request.presentationId, sceneId:request.sceneId});
+            CutsceneService.motionPresented({presentationId:"other", sceneId:request.sceneId});
+            CutsceneService.motionPresented({presentationId:request.presentationId, sceneId:"stale"});
+            manager.onPlayerReady(gate);
+            check(facts.events.join(",") == "open" && !gate.started, "admission and foreign paint cannot dispatch Start");
+            CutsceneService.motionPresented(request);
+            CutsceneService.motionPresented(request);
+            check(facts.events.join(",") == "open,Start" && gate.wavesStarted && sp.hasPendingWave(), "reentrant ready resumes once after matching paint");
+            bus.publish("SceneTransitionReleased",world,undefined,gate.world);
+            manager.onPlayerReady(gate);
+            step(5);
+            check(countEvent("open") == 1 && countEvent("Start") == 1 && countEvent("WaveStarted") == 0,
+                "duplicate release and ready cannot advance paused wave");
+            CutsceneService.motionClosed(facts.request);
+            step(1);
+            check(!PauseManager.isPaused() && countEvent("WaveStarted") == 1, "motion closure admits first real wave once");
+
+            entryFixture(true,"old-host");
+            start([wave(enemy(1,300),0)],null);
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            var oldRequest:Object = facts.request;
+            facts.reply({success:true, accepted:true, presentationId:oldRequest.presentationId, sceneId:oldRequest.sceneId});
+            oldRequest.reason = "ended";
+            CutsceneService.motionClosed(oldRequest);
+            CutsceneService.motionPresented(oldRequest);
+            step(1);
+            check(!PauseManager.isPaused() && countEvent("Start") == 1 && countEvent("WaveStarted") == 1,
+                "terminal resumes without a paint receipt, late receipt is inert");
+
+            entryFixture(true,"cancel-before-paint");
+            start([wave(null,0)],null);
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            manager.cancelWorldEntryAnimation(gate.world);
+            CutsceneService.motionPresented(facts.request);
+            CutsceneService.cancelActive();
+            check(!PauseManager.isPaused() && !gate.started && !gate.wavesStarted, "retired entry cannot resume on late paint");
+
+            entryFixture(false,"arrival");
+            gate.published = false;
+            _root.淡出动画._currentframe = 36;
+            var savedToken:String = u._session.arrivalToken;
+            u._session.arrivalToken = "wrong";
+            u.clear();
+            bus.publish("SceneTransitionReleased",world,savedToken,{});
+            check(facts.events.length == 0 && !PauseManager.isPaused(), "foreign token and owner rejected, Pause=0 preserved");
+            bus.publish("SceneTransitionReleased",world,savedToken,gate.world);
+            check(facts.events.join(",") == "open" && !CutsceneService.blocksWorldInteraction(), "release before ready opens passive movie only");
+            gate.published = true;
+            start([wave(enemy(1,300),0)],null);
+            check(countEvent("Start") == 1 && gate.wavesStarted, "later player ready resumes original flow");
+            CutsceneService.cancelActive();
+
+            projection = entryFixture(true,"cancel");
+            start([wave(null,0)],null);
+            var other:String = PauseManager.lease(true,"other");
+            u.failed(_root.淡出动画);
+            u.clear();
+            bus.publish("SceneTransitionReleased",world,"cancel",gate.world);
+            manager.onPlayerReady(gate);
+            check(PauseManager.diagnostics().total == 1 && facts.events.length == 0, "failed U12 retires only its own hold and blocks stale ready");
+            PauseManager.releaseLease(other);
+            check(!PauseManager.isPaused() && !CutsceneService.blocksWorldInteraction(), "cancel releases input");
+
+            entryFixture(true,"retry");
+            u.clear();
+            check(!PauseManager.isPaused() && !gate.started && facts.request == null, "clear before 36 is cancellation");
+            entryFixture(true,"replacement");
+            _root.淡出动画.__transitionProjectionIdentity = {};
+            manager.tick();
+            check(!PauseManager.isPaused() && !gate.started, "superseded projection retires waiting state");
+            entryFixture(true,"wrong-map");
+            manager.currentStage++;
+            manager.tick();
+            check(!PauseManager.isPaused() && !gate.started, "obsolete substage cannot play");
+            entryFixture(true,"same-path");
+            var oldOwner:Object = gate.world;
+            world.removeMovieClip();
+            world = _root.createEmptyMovieClip("__WaveTransactionWorld",_root.getNextHighestDepth());
+            _root.gameworld = world;
+            world.__stageReturnWorldIdentity = {};
+            bus.publish("SceneTransitionReleased",world,"same-path",oldOwner);
+            check(!PauseManager.isPaused() && facts.events.length == 0 && world.__entryMovieHeld !== true,
+                "same-path world replacement discards old movie and lease");
+
+            entryFixture(true,"missing");
+            manager["handleInitStageFailure"] = function():Void { WaveTransactionTest.facts.failures++; };
+            _root.外部动画加载壳mc = null;
+            c._holder = null;
+            c._shellDepth = undefined;
+            _root.server.isSocketConnected = false;
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            check(!PauseManager.isPaused() && facts.failures == 1 && !gate.started, "missing legacy holder is explicit failure");
+            entryFixture(true,"rejected");
+            manager["handleInitStageFailure"] = function():Void { WaveTransactionTest.facts.failures++; };
+            start([wave(null,0)],null);
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            facts.reply({success:false});
+            check(!PauseManager.isPaused() && facts.failures == 1 && !gate.started, "host rejection and missing fallback fail explicitly");
+
+            entryFixture(true,"exception");
+            manager["handleInitStageFailure"] = function():Void { WaveTransactionTest.facts.failures++; };
+            _root.最上层加载外部动画 = function():Void { throw new Error("fixture"); };
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            check(!PauseManager.isPaused() && facts.failures == 1 && !gate.started, "throwing playback cleans up");
+            entryFixture(true,"reenter");
+            _root.最上层加载外部动画 = function():Boolean {
+                WaveTransactionTest.manager.cancelWorldEntryAnimation(WaveTransactionTest.gate.world);
+                return true;
+            };
+            _root.淡出动画._currentframe = 36;
+            u.clear();
+            check(!PauseManager.isPaused() && !gate.started && !gate.wavesStarted, "teardown during handoff cannot dispatch Start");
+            facts.calls = 0;
+            _root.最上层加载外部动画 = function():Void { WaveTransactionTest.facts.calls++; };
+            manager["beginEntryAnimation"]({Path:"direct",Pause:1});
+            check(facts.calls == 1 && manager["entryAnimation"] == null, "no U12 preserves immediate request");
+        } finally {
+            manager["cancelEntryAnimation"]();
+            CutsceneService.cancelActive();
+            if (c._watch != null && c._watch !== oldC._watch) c._watch.removeMovieClip();
+            restore(c,cKeys,oldC);
+            restore(u,uKeys,oldU);
+        }
+    }
+
     private static function testOpening():Void {
         fixture();
         start([wave(enemy(1,300),0)], function():Void { WaveTransactionTest.dialogue("OpeningDone"); });
@@ -357,6 +535,7 @@ class org.flashNight.arki.scene.WaveTransactionTest {
             pauseApi._subscribers = [];
             NativeDialogueService.install();
             NativeDialogueService.ensureCompat();
+            testEntryMovie();
             testOpening();
             testBoundaries();
             testDoorPause();

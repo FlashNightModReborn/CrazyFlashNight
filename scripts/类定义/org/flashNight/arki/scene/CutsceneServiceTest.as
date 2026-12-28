@@ -360,6 +360,35 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         presses[27] = false;
         tickFn();
         check(tips.length == 2 && active() == null, "tutorial skip tail once");
+
+        // 进图临时租约只在本地接管后归还。Host 的拒绝不得丢失本图身份或产生第二次回退。
+        requests.length = 0;
+        var entry:Object = {};
+        var path:String = "flashswf/movies/movie_gk_8_2.swf";
+        check(CutsceneService.requiresPause(path, false)
+            && !CutsceneService.requiresPause("flashswf/movies/故障转场.swf", false),
+            "entry hold uses implicit movie policy and keeps passive glitch passive");
+        var accepted:Boolean = CutsceneService.play(path, false, entry);
+        check(accepted && active().entryGate === entry && PauseManager.isPaused(), "entry lease before host reply");
+        var request:Object = requests[0];
+        request.cb({success:false});
+        var legacy:Object = active();
+        check(legacy != null && legacy.motion !== true && legacy.entryGate === entry
+            && legacy.leaseId != null && PauseManager.diagnostics().total == 1,
+            "rejected entry retains exactly the legacy lease and entry owner");
+        request.cb({success:false});
+        _root.gameCommands.stageMotionClosed(request.payload.initData);
+        check(active() === legacy, "late reject and close cannot replace fallback");
+        CutsceneService.cancelActive();
+        tickFn();
+        tickFn();
+        check(active() == null && !PauseManager.isPaused(), "fallback cleanup releases entry");
+        requests.length = 0;
+        CutsceneService.play(path, true, entry);
+        var opened:Object = requests[0].payload.initData;
+        requests[0].cb({success:true, accepted:true, presentationId:opened.presentationId, sceneId:opened.sceneId});
+        _root.gameCommands.stageMotionClosed({presentationId:opened.presentationId, sceneId:opened.sceneId, reason:"interrupted"});
+        check(active() == null && !PauseManager.isPaused(), "painted interruption never replays legacy");
         CutsceneService.cancelActive();
         _root.是否阴影 = saved.shadow;
         _root.最上层发布文字提示 = saved.tip;

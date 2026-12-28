@@ -56,6 +56,7 @@ class org.flashNight.arki.scene.StageManager {
     private var combatAdmission:Object = null;
     private static var ARENA_PREPARE_MS:Number = 800;
     private var arenaOpening:Object = null;
+    private var entryAnimation:Object = null;
     private var focusScope:Object;
 
     public var gameworld:MovieClip; // 当前gameworld
@@ -136,6 +137,7 @@ class org.flashNight.arki.scene.StageManager {
             preparedStageDropName = String(stageDropName || "");
         }
         var initialized:Boolean = false;
+        cancelEntryAnimation();
         cancelArenaOpening();
         var previousTimePool:StageTimePoolController = timePoolController;
         var previousWarlordRunner:WarlordSubStageRunner = warlordRunner;
@@ -343,6 +345,7 @@ class org.flashNight.arki.scene.StageManager {
     /** 普通子图与 Warlord 临时战场共用同一套物理 world 初始化。 */
     private function initializeStageWorld(
             stageInfo:StageInfo, isWarlordAction:Boolean, initStageToken:String):Void {
+        cancelEntryAnimation();
         currentStageInfo = stageInfo;
 
         var basicInfo = currentStageInfo.basicInfo;
@@ -515,7 +518,7 @@ class org.flashNight.arki.scene.StageManager {
 
         // 加载进图动画
         if (!isWarlordAction && basicInfo.Animation.Load == 1) {
-            _root.最上层加载外部动画(basicInfo.Animation.Path, basicInfo.Animation.Pause == 1);
+            beginEntryAnimation(basicInfo.Animation);
         }
 
         //播放场景bgm
@@ -698,6 +701,148 @@ class org.flashNight.arki.scene.StageManager {
         }
     }
 
+    // SceneReady 必须继续驱动相机和揭幕。等待的只有影片、Start 和波次。
+    private function beginEntryAnimation(animation:Object):Void {
+        var pause:Boolean = animation.Pause == 1;
+        if (!org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()) {
+            _root.最上层加载外部动画(animation.Path, pause);
+            return;
+        }
+        if (gameworld.__stageIntroExecutionHeld === true) {
+            throw new Error("entry movie conflicts with stage intro");
+        }
+        var s:Object = {manager:this, world:gameworld, owner:StageReturnFlow.worldIdentity(gameworld),
+            stage:currentStage, token:gameworld.__stageReturnToken, path:animation.Path,
+            projection:_root.淡出动画.__transitionProjectionIdentity, pause:pause, gate:null};
+        entryAnimation = s;
+        var bus:EventBus = EventBus.getInstance();
+        if (!bus.subscribe("SceneTransitionReleased", this.onEntryReleased, this)
+                || !bus.subscribe("SceneTransitionCancelled", this.onEntryCancelled, this)) {
+            throw new Error("entry movie transition subscription failed");
+        }
+        if (org.flashNight.arki.scene.CutsceneService.requiresPause(s.path, pause)) {
+            gameworld.__entryMovieHeld = true;
+            _global.ASSetPropFlags(gameworld, ["__entryMovieHeld"], 1, true);
+            var lease:String = org.flashNight.arki.pause.PauseManager.lease(true, "entry_movie");
+            // 暂停观察者可以同步换图。不能把刚取得的租约写回已撤销的请求。
+            if (entryAnimation !== s) {
+                org.flashNight.arki.pause.PauseManager.releaseLease(lease);
+                return;
+            }
+            s.lease = lease;
+        }
+        traceEntryAnimation(s, "waiting");
+    }
+
+    private function currentEntryAnimation(s:Object):Boolean {
+        return s != null && entryAnimation === s && isActive && !isFailed && !isFinished
+            && currentStage === s.stage && gameworld != null && gameworld === _root.gameworld
+            && gameworld === s.world && s.owner != null && gameworld.__stageReturnWorldIdentity === s.owner
+            && gameworld.__stageReturnToken === s.token && s.projection === _root.淡出动画.__transitionProjectionIdentity;
+    }
+
+    private function traceEntryAnimation(s:Object, phase:String):Void {
+        if (typeof _root.server.sendServerMessage != "function") return;
+        try {
+            _root.server.sendServerMessage("[EntryMovie] " + phase + " stage=" + s.stage + " path=" + s.path
+                + " frame=" + _root.server.gameFrame + " active=" + StageRunSession.getRunAuthority().activeFrames
+                + " paused=" + _root.暂停 + " owner=" + org.flashNight.arki.pause.PauseManager.getObservationOwner()
+                + " x=" + gameworld[_root.控制目标]._x + " fade=" + _root.淡出动画._currentframe + " ms=" + getTimer());
+        } catch (logError) {}
+    }
+
+    private function unsubscribeEntryAnimation():Void {
+        var bus:EventBus = EventBus.getInstance();
+        bus.unsubscribe("SceneTransitionReleased", this.onEntryReleased, this);
+        bus.unsubscribe("SceneTransitionCancelled", this.onEntryCancelled, this);
+    }
+
+    private function onEntryCancelled(projection:Object):Void {
+        if (entryAnimation != null && entryAnimation.projection === projection) cancelEntryAnimation();
+    }
+
+    public function cancelWorldEntryAnimation(owner:Object):Void {
+        if (entryAnimation != null && entryAnimation.owner === owner) cancelEntryAnimation();
+    }
+
+    private function cancelEntryAnimation():Void {
+        var s:Object = entryAnimation;
+        if (s == null) return;
+        entryAnimation = null;
+        if (!s.dispatching) unsubscribeEntryAnimation();
+        if (s.world.__stageReturnWorldIdentity === s.owner) {
+            delete s.world.__entryMovieHeld;
+            if (!s.resumed && s.world.__playerSceneGate != null) {
+                s.world.__playerSceneGate.entryCancelled = true;
+            }
+        }
+        s.gate = null;
+        s.manager = null;
+        if (s.lease != null) org.flashNight.arki.pause.PauseManager.releaseLease(s.lease);
+    }
+
+    private function onEntryReleased(world:Object, token:String, owner:Object):Void {
+        var s:Object = entryAnimation;
+        if (s == null || s.dispatching) return;
+        if (!currentEntryAnimation(s)) { cancelEntryAnimation(); return; }
+        if (world !== s.world || owner !== s.owner || token !== s.token
+                || org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()) return;
+        s.dispatching = true;
+        unsubscribeEntryAnimation();
+        traceEntryAnimation(s, "released");
+        var recover:Function = EventBus.getInstance().createDispatchRecoveryToken();
+        try {
+            // 本地接管与首帧分开。旧 Host 没有首帧回执时由同一次播放的终态接续。
+            s.accepted = _root.最上层加载外部动画(s.path, s.pause, s) === true;
+        } catch (err) {
+            recover();
+            s.failure = err;
+        }
+        if (entryAnimation !== s) return;
+        if (!currentEntryAnimation(s)) { cancelEntryAnimation(); return; }
+        if (!s.accepted) {
+            s.handed = true;
+            finishEntryAnimation(s, "failed");
+            return;
+        }
+        // 影像服务已持有自己的租约。等待首帧只保留 Start 门，不重复持有暂停。
+        var lease:String = s.lease;
+        s.lease = null;
+        if (lease != null) org.flashNight.arki.pause.PauseManager.releaseLease(lease);
+        if (entryAnimation !== s) return;
+        traceEntryAnimation(s, "accepted");
+        s.handed = true;
+        if (s.result != null) finishEntryAnimation(s, s.result);
+        else if (!s.awaitPaint) finishEntryAnimation(s, "immediate");
+    }
+
+    public function finishEntryAnimation(s:Object, result:String):Void {
+        if (s == null || entryAnimation !== s || !s.dispatching) return;
+        if (!currentEntryAnimation(s)) { cancelEntryAnimation(); return; }
+        // 同步回退或异常可在 play 返回前回调。先记结果，交接完成后再恢复。
+        if (!s.handed) { s.result = result; return; }
+        var gate:Object = s.gate;
+        s.resumed = result != "failed" && result != "cancelled";
+        cancelEntryAnimation();
+        if (result == "cancelled" || entryAnimation != null || gameworld !== _root.gameworld
+                || gameworld.__stageReturnWorldIdentity !== s.owner || currentStage !== s.stage
+                || s.projection !== _root.淡出动画.__transitionProjectionIdentity || !isActive || isFailed || isFinished) return;
+        traceEntryAnimation(s, result);
+        if (result == "failed") {
+            handleInitStageFailure(false, stageStartToken, s.failure == null ? "entry movie rejected" : s.failure);
+            return;
+        }
+        if (gate == null || gate !== gameworld.__playerSceneGate) return;
+        var recover:Function = EventBus.getInstance().createDispatchRecoveryToken();
+        try {
+            onPlayerReady(gate);
+            if (gate.started && gate.wavesStarted && gate === gameworld.__playerSceneGate) traceEntryAnimation(s, "started");
+        } catch (startError) {
+            recover();
+            org.flashNight.arki.scene.PlayerSceneLifecycle.failInitialization(gate, startError);
+        }
+    }
+
     // 玩家角斗场的首批对手由 XML 回调直接创建，不经过 WaveSpawner。
     // 保持场景、装扮、相机与撤幕推进，只冻结战斗。斗兽标定在回调前已分流。
     private function beginArenaOpening():Void {
@@ -776,6 +921,14 @@ class org.flashNight.arki.scene.StageManager {
         var bridge:Object=org.flashNight.arki.scene.PlayerSceneLifecycle;
         if(gate.manager!==this || !bridge.isReady(gate) || gate.published!==true || gate.wavesStarted===true
                 || gate.startDispatching===true) return;
+        if (gate.entryCancelled === true) return;
+        if (entryAnimation != null) {
+            if (currentEntryAnimation(entryAnimation) && gate.world === entryAnimation.owner
+                    && gate.stage === entryAnimation.stage && gate === gameworld.__playerSceneGate) {
+                entryAnimation.gate = gate;
+            }
+            return;
+        }
         if (arenaOpening != null) {
             if (gate.world === arenaOpening.owner && gate.stage === arenaOpening.stage) arenaOpening.gate = gate;
             return;
@@ -1255,6 +1408,7 @@ class org.flashNight.arki.scene.StageManager {
 
     /** 每帧在 WaveSpawner.tick() 之后调用，使同帧通关优先于超时。 */
     public function tick():Void {
+        if (entryAnimation != null && !currentEntryAnimation(entryAnimation)) cancelEntryAnimation();
         if (arenaOpening != null) tickArenaOpening();
         if (gameworld != null && gameworld.__arenaFirstTurn != null) {
             ArenaOpening.tickFirstTurn(this, gameworld.__arenaFirstTurn);
@@ -1476,6 +1630,7 @@ class org.flashNight.arki.scene.StageManager {
             return;
         }
         isFailed = true;
+        cancelEntryAnimation();
         cancelArenaOpening();
         destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
@@ -1657,6 +1812,7 @@ class org.flashNight.arki.scene.StageManager {
 
     public function closeStage():Void{
         StageRunSession.leaveStageLocation();
+        cancelEntryAnimation();
         cancelArenaOpening();
         destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
@@ -1810,6 +1966,7 @@ class org.flashNight.arki.scene.StageManager {
      */
     private function handleInitStageFailure(calibrationFirstStage:Boolean,
             expectedToken:String, setupError):Void {
+        cancelEntryAnimation();
         cancelArenaOpening();
         trace("[StageManager] initStage setup failed: " + setupError);
         clearPreparedStageRewardCache();

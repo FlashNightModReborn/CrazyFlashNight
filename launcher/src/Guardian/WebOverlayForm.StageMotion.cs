@@ -62,7 +62,7 @@ namespace CF7Launcher.Guardian
             internal readonly JObject Data;
             internal readonly int Connection, Total;
             internal readonly long Requested, Order;
-            internal bool Bound, WakeChecked, WokeController;
+            internal bool Bound, WakeChecked, WokeController, PaintReported;
             internal CoreWebView2SharedBuffer Buffer;
             internal long Start, Received;
             internal int Frames, Last, Pending=1, FocusFrames;
@@ -160,6 +160,15 @@ namespace CF7Launcher.Guardian
             } catch (Exception e) { LogManager.Log("[StageMotion] wake "+e.GetType().Name); }
         }
 
+        // Present fills the bitmap. Only a subsequent HUD paint can release entry dialogue.
+        internal static JObject TakeMotionPaintReceipt(JObject data, int frames, bool contentPainted, ref bool reported)
+        {
+            if (reported || frames < 1 || !contentPainted || !(bool)data["paused"]) return null;
+            reported = true;
+            return new JObject { ["task"]="cmd", ["action"]="stageMotionPresented",
+                ["presentationId"]=data["presentationId"], ["sceneId"]=data["sceneId"] };
+        }
+
         private void TickMotion(Motion s)
         {
             if (_motion!=s) return;
@@ -168,6 +177,12 @@ namespace CF7Launcher.Guardian
                 || now-s.Requested >= MotionBudgetMs(s.Total) || (s.Frames==0 ? now-s.Requested : now-s.Received)>3500)
             { EndMotion(s.Frames==0 ? "unavailable" : "interrupted"); return; }
             if (s.Frames==0 && !s.WakeChecked && now-s.Requested>=650) CheckMotionStartup(s);
+            var receipt=TakeMotionPaintReceipt(s.Data,s.Frames,MotionLayer.ContentPainted,ref s.PaintReported);
+            if (receipt!=null) {
+                bool sent=_socketServer.TrySendIfGen(receipt.ToString(Formatting.None)+"\0",s.Connection);
+                LogManager.Log("event=stage_motion_painted movie="+s.Data["movie"]+" scene="+s.Data["sceneId"]
+                    +" id="+s.Data["presentationId"]+" paints="+MotionLayer.Paints+" sent="+sent);
+            }
             if (s.Pending!=0) return;
             int target=Math.Min(s.Total,1+(int)((now-s.Start)*30/1000));
             if (target<=s.Last) return;

@@ -196,6 +196,8 @@ saves/*.json.tmp-*
 saves/*.json.tmp
 # 玩家本地修复备份与 audit log（C1b/C2-α 自动写入，含真实存档数据，不入库）
 saves/.repair-backups/
+# FP20 与 SWF2ES 交接存档时生成的本地备份、状态和写锁
+saves/.runtime-handoff/
 # launcher 版本 gate marker（机器本地状态）
 saves/.launcher-version-marker.json
 saves/.launcher-version-marker.json.tmp

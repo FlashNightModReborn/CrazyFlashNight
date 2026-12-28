@@ -371,9 +371,11 @@ class org.flashNight.arki.ui.SceneTransitionService {
     public static function failed(fade:Object):Void {
         if (!owns(_session,fade)) begin(fade);
         var s:Object = _session;
+        var firstFailure:Boolean = s.phase != "error";
         s.phase = "error"; s.revision++; s.actionSent = false;
         fade.__returnFadeActive = false;
         publish();
+        if (firstFailure) EventBus.getInstance().publish("SceneTransitionCancelled",s.identity);
     }
     public static function presented(p:Object):Void {
         if (p != null && org.flashNight.arki.scene.StageIntroService.handleReceipt(p)) return;
@@ -575,6 +577,9 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 _boardAfterHide = {retired:_retired,fade:s.fade,openBoard:s.openBoard,sent:sent};
             }
             // hide 先于任何会暂停世界的报告开窗；重复 clear 或取消都不发布成功交接。
+            if (!released && s.phase != "error") {
+                EventBus.getInstance().publish("SceneTransitionCancelled",s.identity);
+            }
             if (released) {
                 org.flashNight.dev.PanelTiming.finish("transition.released",s.timingStarted,_sequence);
                 if (s.calibrationOwner != null) {
