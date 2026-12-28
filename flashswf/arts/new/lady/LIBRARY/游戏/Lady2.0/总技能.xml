@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1794800474" lastUniqueIdentifier="181">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798372720" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="405" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="3" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -81,7 +81,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="80" keyMode="9728">
               <Actionscript>
@@ -155,6 +155,30 @@ function 支援飞弹()
     子弹属性.击中后子弹的效果 = "";
     _root.子弹区域shoot传递(子弹属性);
 }
+
+function 榴弹发射()
+{
+	var 子弹属性 = _root.子弹属性初始化(this.攻击点, "榴弹", _parent);
+	子弹属性.声音 = "re_GL_ChinaLake.wav";
+	子弹属性.霰弹值 = 1;
+	子弹属性.发射效果 = "发射器枪火";
+	子弹属性.子弹散射度 = 4;
+	子弹属性.子弹种类 = "榴弹";
+	// 等级判断，提示，这个(this.攻击点, "榴弹", _parent);的“攻击点指的是那个绿框的影片剪辑名字，为初始点，"榴弹"是子弹种类”
+	if (_parent.等级 >= 50) {
+		子弹属性.子弹威力 = _parent.空手攻击力 * 7.5;
+	} else {
+		子弹属性.子弹威力 = _parent.空手攻击力 * 5;
+	}
+	子弹属性.子弹速度 = 10;
+	子弹属性.Z轴攻击范围 = 25;
+	子弹属性.击倒率 = 5;
+	子弹属性.水平击退速度 = NaN;
+	子弹属性.垂直击退速度 = NaN;
+	//子弹属性.毒 = 30;
+	_root.子弹区域shoot传递(子弹属性);
+}
+
 function 攻击时移动(慢速度, 快速度)
 {
 	if (_parent.方向 == "右")
@@ -201,7 +225,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             <DOMFrame index="81" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="82" duration="90" keyMode="9728">
+            <DOMFrame index="82" duration="22" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 攻击时移动(慢速度, 快速度)
 {
@@ -237,6 +261,39 @@ function 攻击时四向移动(上, 下, 左, 右)
 }
 gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="104" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[榴弹发射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="106" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="111" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="113" duration="3" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[榴弹发射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="116" duration="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="123" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="124" duration="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[榴弹发射();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="126" duration="46" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="172" keyMode="9728">
@@ -741,7 +798,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="伤害框" color="#00FF00" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="伤害框" color="#00FF00" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements/>
@@ -1214,7 +1271,7 @@ onClipEvent(load){
             <DOMFrame index="103" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="104" keyMode="9728">
+            <DOMFrame index="104" duration="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="254.8" centerPoint3DY="-274.25">
                   <matrix>
@@ -1223,61 +1280,11 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "re_GL_ChinaLake.wav";
-	子弹属性.霰弹值 = 1;
-	子弹属性.发射效果 = "发射器枪火";
-	子弹属性.子弹散射度 = 4;
-	子弹属性.子弹种类 = "榴弹";
-	// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 7.5;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 5;
-	}
-	
-	子弹属性.子弹速度 = 10;
-	子弹属性.Z轴攻击范围 = 25;
-	子弹属性.击倒率 = 5;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花";
-	子弹属性.击中后子弹的效果 = "";
-	子弹属性.命中率 = NaN;
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者;
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
                 </DOMSymbolInstance>
               </elements>
-            </DOMFrame>
-            <DOMFrame index="105" keyMode="9728">
-              <elements/>
             </DOMFrame>
             <DOMFrame index="106" duration="6" keyMode="9728">
               <elements/>
@@ -1285,7 +1292,7 @@ onClipEvent(load){
             <DOMFrame index="112" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="113" keyMode="9728">
+            <DOMFrame index="113" duration="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="254.8" centerPoint3DY="-274.25">
                   <matrix>
@@ -1294,66 +1301,19 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "re_GL_ChinaLake.wav";
-	子弹属性.霰弹值 = 1;
-	子弹属性.发射效果 = "发射器枪火";
-	子弹属性.子弹散射度 = 4;
-	子弹属性.子弹种类 = "榴弹";
-	// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 7.5;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 5;
-	}
-	
-	子弹属性.子弹速度 = 10;
-	子弹属性.Z轴攻击范围 = 25;
-	子弹属性.击倒率 = 5;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花";
-	子弹属性.击中后子弹的效果 = "";
-	子弹属性.命中率 = NaN;
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者;
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="114" duration="9" keyMode="9728">
+            <DOMFrame index="115" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="123" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="124" keyMode="9728">
+            <DOMFrame index="124" duration="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="254.8" centerPoint3DY="-274.25">
                   <matrix>
@@ -1362,60 +1322,13 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "re_GL_ChinaLake.wav";
-	子弹属性.霰弹值 = 1;
-	子弹属性.发射效果 = "发射器枪火";
-	子弹属性.子弹散射度 = 4;
-	子弹属性.子弹种类 = "榴弹";
-	// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 7.5;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 5;
-	}
-	
-	子弹属性.子弹速度 = 10;
-	子弹属性.Z轴攻击范围 = 25;
-	子弹属性.击倒率 = 5;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花";
-	子弹属性.击中后子弹的效果 = "";
-	子弹属性.命中率 = NaN;
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者;
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="125" duration="13" keyMode="9728">
+            <DOMFrame index="126" duration="12" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="138" keyMode="9728">
@@ -137723,8 +137636,8 @@ onClipEvent(load){
  -169 -12615 -3573"/>
                     <Edge fillStyle1="2" edges="
 !-12615 -3573[-12616 -3575 -12616 -3576!-12616 -3576[-12624 -3601 -12629 -3628!-12629 -3628[-12652 -3719 -12673 -3810!-12673 -3810|-12720 -4864"/>
-                    <Edge fillStyle0="1" fillStyle1="2" edges="
-!-12720 -4864|-12615 -3573"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-12615 -3573|-12720 -4864"/>
                   </edges>
                 </DOMShape>
                 <DOMShape isDrawingObject="true">
