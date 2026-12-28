@@ -154,6 +154,72 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
             modeHero.按键控制攻击模式();
             check(selected.length==8 && selected[7]=="长枪","cowboy non-longgun key4 still switches to longgun");
 
+            // #593 未装备移动射击时，长按切长枪键(键4) + 长按射击(动作A)/换弹(动作C) 必须保持“攻击模式切换”，
+            // 不得在同帧穿透到下方行走状态机分支被踢回站立并逐帧重挂上身；四态行走状态机统一验证。
+            var swHero:MovieClip = _root.createEmptyMovieClip("__harness593Test", _root.getNextHighestDepth());
+            var swCtrl:MovieClip = swHero.createEmptyMovieClip("ctrl", 1);
+            var swMan:MovieClip = swHero.createEmptyMovieClip("man", 2);
+            _root.控制目标 = swHero._name;
+            swHero.操控编号 = 0;
+            swHero.兵种 = "主角-男";
+            swHero.移动射击 = false;
+            swHero.上下移动射击 = false;
+            swHero.行走冷却帧 = 0;
+            swHero.行走 = function():Void {};
+            swHero.长枪 = {}; swHero.手枪 = {}; swHero.手枪2 = {}; swHero.刀 = {}; swHero.手雷 = {};
+            swHero.按键控制攻击模式 = _root.主角函数.按键控制攻击模式;
+            swHero.攻击模式切换 = function(m:String):Void {
+                this.攻击模式 = m;
+                this.状态改变("攻击模式切换");
+            };
+            var swTransitions:Array = [];
+            var swFired:Number = 0;
+            var swReloaded:Number = 0;
+            swHero.状态改变 = function(st:String):Void { swTransitions.push(st); this.状态 = st; };
+            swMan.开始射击 = swMan.主手开始射击 = swMan.副手开始射击 = function():Void { swFired++; };
+            swMan.开始换弹 = function():Void { swReloaded++; };
+            swHero.跳 = function():Void { swFired++; };
+            var swModes:Array = ["长枪", "双枪", "兵器", "手雷"];
+            var swMachines:Array = [_root.主角函数.持枪行走状态机, _root.主角函数.双枪行走状态机, _root.主角函数.拳刀行走状态机, _root.主角函数.手雷行走状态机];
+            AgentHarnessService.resetVirtualInput();
+            _root.帧计时器.当前帧数 = 260;
+            _root.gameCommands["agentHarnessCmd"]({sub:"world_act",requestId:"key4Hold593",act:"tap_key",key:"244",durationFrames:20});
+            for (var si:Number = 0; si < swModes.length; si++) {
+                swHero.攻击模式 = swModes[si];
+                swHero.状态 = swModes[si] + "站立";
+                swHero.动作A = true; swHero.动作B = false; swHero.动作C = false;
+                swTransitions = []; swFired = 0; swReloaded = 0;
+                swCtrl.onEnterFrame = swMachines[si];
+                swCtrl.onEnterFrame();
+                check(swHero.攻击模式 == "长枪" && swHero.状态 == "攻击模式切换" && swTransitions.length == 1 && swFired == 0,
+                    "#593 " + swModes[si] + " held key4 + A preserves 攻击模式切换 without snapback");
+                if (si <= 1) {
+                    swHero.攻击模式 = swModes[si];
+                    swHero.状态 = swModes[si] + "站立";
+                    swHero.动作A = false; swHero.动作C = true;
+                    swTransitions = []; swFired = 0; swReloaded = 0;
+                    swCtrl.onEnterFrame();
+                    check(swHero.攻击模式 == "长枪" && swHero.状态 == "攻击模式切换" && swTransitions.length == 1 && swReloaded == 0,
+                        "#593 " + swModes[si] + " held key4 + R preserves 攻击模式切换 without reload snapback");
+                }
+            }
+            // 对照1：牛仔长枪态按住键4 + A（同模式拦截不切态）仍正常射击
+            swHero.兵种 = "主角-牛仔"; swHero.攻击模式 = "长枪"; swHero.状态 = "长枪站立";
+            swHero.动作A = true; swHero.动作C = false; swTransitions = []; swFired = 0;
+            swCtrl.onEnterFrame = _root.主角函数.持枪行走状态机;
+            swCtrl.onEnterFrame();
+            check(swHero.状态 == "长枪站立" && swTransitions.length == 0 && swFired == 1,
+                "#593 cowboy held key4 + A still shoots when same-mode switch is suppressed");
+            // 对照2：常规主角未按键4、单独按住A仍正常射击
+            AgentHarnessService.resetVirtualInput();
+            swHero.兵种 = "主角-男"; swHero.攻击模式 = "长枪"; swHero.状态 = "长枪站立";
+            swHero.动作A = true; swHero.动作C = false; swTransitions = []; swFired = 0;
+            swCtrl.onEnterFrame();
+            check(swHero.状态 == "长枪站立" && swTransitions.length == 0 && swFired == 1,
+                "#593 standard hero held A without key4 still fires normally");
+            swHero.removeMovieClip();
+            _root.控制目标 = modeHero._name;
+
             // #579 键3长按减半（8帧）与双持其他模式长按直切手枪1 + 单持副手兜底 + 牛仔单枪路由契约
             check(_root.主角函数.键3长按阈值帧 == 8, "key3 long-press threshold halved to 8 frames");
             modeHero.兵种="主角-男"; modeHero.手枪={}; modeHero.手枪2={};
