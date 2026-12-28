@@ -698,6 +698,8 @@ var TooltipEngine;
                     result.push(TooltipEngine.TooltipConstants.LBL_BURST_COUNT, "：", burstValue, "<BR>");
                 }
             }
+            // 面板「射速」按扣扳机频率显示：非纵向武器的 burst 发同帧齐射（一次扳机占 interval×burst 毫秒），
+            // 需除以 burst。例：interval=128、burst=3 → 10000/384 截断 → 射速 2.6发/秒（每扳机 3 发，弹丸发射节奏 7.8发/秒）。
             var baseBurstDivisor = (!isNotMultiShot && TooltipEngine.as2Greater(baseBurst, 1)) ? baseBurst : 1;
             var burstDivisor = (!isNotMultiShot && TooltipEngine.as2Greater(burstValue, 1)) ? burstValue : 1;
             var baseInterval = TooltipEngine.as2Number(data.interval);
