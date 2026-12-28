@@ -1053,6 +1053,9 @@ AS2 只发送逐段结算事实，C# `HitNumberRuntime` / `HitNumberOverlay` 是
 
 按 [Flash 编译核心](#flash-core) 三层先选 `-Target publish|test|main`。
 
+- 敌人和战宠的通用走跑暂停（#357、#605）用 [run-enemy-pause-tests.ps1](../scripts/run-enemy-pause-tests.ps1) 验证。复测时在随从已收到方向、仍处于站立的那一帧开关构筑面板。外层状态帧应保持由 `gotoAndStop` 控制，同状态恢复只续播具名 `man`，不得自行播到消失帧。另测行走中暂停、恢复后继续追击。
+  单位自带的 `onClipEvent(enterFrame)` 侦测可能在暂停时触发近战（如辫子姑娘、狂野玫瑰马尾姑娘）。Lady、袁望和方舟爪豪的走跑元件没有 `man` 实例名。以上行为需按素材分别复测，坐标不变不能证明攻击和动画也已冻结。
+
 <a id="fire-cadence"></a>
 - 分数射击周期、有效游戏帧时间轮与动态周期：先运行 `node tools/fire-cadence/cloud-verify.js --output <证据目录>`，它只签源码/数学证据；原生追加 `scripts/run-fire-cadence-timer-tests.ps1`、`scripts/run-fire-cadence-warmup-tests.ps1`，再运行下列装填/射击时间轴与受影响的扩散、联弹、装备 runner。单持手枪2、hold/tap切换、旧owner回调和副武器输入/timer先后顺序必须保留竞争断言；不可用Node耗时代签AVM1性能。合同与原生采集见 [射击周期候选及交接](../docs/research/fire-cadence-pro-r0r6/README.md)。
 

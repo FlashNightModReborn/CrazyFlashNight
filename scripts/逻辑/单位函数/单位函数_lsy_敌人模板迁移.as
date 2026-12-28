@@ -144,7 +144,9 @@ _root.敌人函数.行走 = function() {
                 || self.状态 == self.攻击模式 + "行走" || self.状态 == self.攻击模式 + "跑")
                 && 暂停行走状态 == undefined) {
             self.__enemyPauseWalkState = self.状态;
-            self.stop();
+            // #605 外层用 gotoAndStop 选状态，恢复播放会串到被击、死亡和消失帧。
+            // 这里只暂停具名 man 的走跑动画。独立侦测（如辫子姑娘的 enterFrame）
+            // 和未命名的动作元件仍需各自处理暂停，勿用外层 play() 代替。
             if (self.man != undefined) self.man.stop();
         }
         self.右行 = self.左行 = self.上行 = self.下行 = false;
@@ -152,7 +154,6 @@ _root.敌人函数.行走 = function() {
     }
     if (self.__enemyPauseWalkState != undefined) {
         if (self.状态 == self.__enemyPauseWalkState) {
-            self.play();
             if (self.man != undefined) self.man.play();
         }
         delete self.__enemyPauseWalkState;
