@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-25T04:37:28.454314+00:00",
+  "generatedAt": "2026-12-28T09:55:28.193155+00:00",
   "coordinateSystem": {
     "space": "flash_dressup_local_px",
     "origin": "Dressup symbol registration point (0, 0), matching AS2 localToGlobal({x:0, y:0}) and XFL Matrix tx/ty",
@@ -10,19 +10,19 @@
   },
   "scope": "firearms_excluding_melee_and_bows",
   "counts": {
-    "includedItems": 337,
+    "includedItems": 349,
     "excludedItems": 11,
-    "expectedDressups": 405,
-    "annotatedDressups": 405,
+    "expectedDressups": 417,
+    "annotatedDressups": 417,
     "missingDressups": 0,
-    "hardValid": 405,
+    "hardValid": 417,
     "hardErrors": 0,
     "needsHumanReview": 5,
-    "arbiterProcessed": 51,
+    "arbiterProcessed": 63,
     "swfMuzzleMisaligned": 257,
     "criticAdjusted": 131,
     "criticEscalated": 5,
-    "criticPass": 269
+    "criticPass": 281
   },
   "excludedItems": [
     {
@@ -6881,6 +6881,89 @@
       },
       "runtimeForms": {}
     },
+    "MP61冲锋枪": {
+      "itemName": "MP61冲锋枪",
+      "baseDressup": "枪-长枪-MP61冲锋枪",
+      "variants": {},
+      "sourceFile": "武器_长枪_冲锋枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "冲锋枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-MP61冲锋枪",
+          "gameplayFlags": {
+            "clipname": "冲锋枪达姆弹弹药",
+            "bullet": "加强普通子弹",
+            "interval": "65.7",
+            "singleshoot": "true",
+            "power": "350",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "冲锋枪枪火",
+            "reloadType": "default",
+            "level": 35,
+            "capacity": 45,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "MP61冲锋枪-满配": {
+      "itemName": "MP61冲锋枪-满配",
+      "baseDressup": "枪-长枪-MP61冲锋枪满配",
+      "variants": {},
+      "sourceFile": "武器_长枪_冲锋枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "冲锋枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-MP61冲锋枪满配",
+          "gameplayFlags": {
+            "clipname": "冲锋枪达姆弹弹药",
+            "bullet": "烈焰普通子弹",
+            "interval": "133.3",
+            "singleshoot": "true",
+            "power": "375",
+            "split": "1",
+            "reloadPenalty": "-17",
+            "muzzle": "null",
+            "reloadType": "default",
+            "level": 45,
+            "capacity": 90,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [
+              "枪口",
+              "弹匣"
+            ],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
     "MP7": {
       "itemName": "MP7",
       "baseDressup": "枪-手枪-MP7",
@@ -9062,6 +9145,90 @@
             ],
             "allowedModPolicy": "allowlist",
             "modslot": "1",
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "STG61突击步枪": {
+      "itemName": "STG61突击步枪",
+      "baseDressup": "枪-长枪-STG61突击步枪",
+      "variants": {},
+      "sourceFile": "武器_长枪_突击步枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "突击步枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-STG61突击步枪",
+          "gameplayFlags": {
+            "clipname": "突击步枪通用弹药",
+            "bullet": "加强普通子弹",
+            "interval": "100",
+            "singleshoot": "",
+            "power": "640",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 30,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "STG61突击步枪-满配": {
+      "itemName": "STG61突击步枪-满配",
+      "baseDressup": "枪-长枪-STG61突击步枪满配",
+      "variants": {},
+      "sourceFile": "武器_长枪_突击步枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "突击步枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-STG61突击步枪满配",
+          "gameplayFlags": {
+            "clipname": "突击步枪钨芯穿甲弹",
+            "bullet": "次级穿刺子弹",
+            "interval": "166",
+            "singleshoot": "true",
+            "power": "800",
+            "split": "1",
+            "reloadPenalty": "17",
+            "muzzle": "突击步枪枪火",
+            "reloadType": "default",
+            "level": 45,
+            "capacity": 60,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [
+              "瞄具",
+              "弹药",
+              "弹匣"
+            ],
+            "allowedModPolicy": null,
+            "modslot": null,
             "effectiveModslot": 1
           }
         }
@@ -13580,6 +13747,86 @@
       },
       "runtimeForms": {}
     },
+    "战斗手枪": {
+      "itemName": "战斗手枪",
+      "baseDressup": "枪-手枪-战斗手枪",
+      "variants": {},
+      "sourceFile": "武器_手枪_发射器.xml",
+      "slotUse": "手枪",
+      "weaponType": "发射器",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-手枪-战斗手枪",
+          "gameplayFlags": {
+            "clipname": "榴弹弹药",
+            "bullet": "小型榴弹",
+            "interval": "666.7",
+            "singleshoot": "false",
+            "power": "1800",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "发射器枪火",
+            "reloadType": "default",
+            "level": 30,
+            "capacity": 6,
+            "hasLifecycle": false,
+            "lifecycleName": null,
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "战斗手枪-满配": {
+      "itemName": "战斗手枪-满配",
+      "baseDressup": "枪-手枪-战斗手枪满配",
+      "variants": {},
+      "sourceFile": "武器_手枪_发射器.xml",
+      "slotUse": "手枪",
+      "weaponType": "发射器",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-手枪-战斗手枪满配",
+          "gameplayFlags": {
+            "clipname": "榴弹弹药",
+            "bullet": "小型榴弹直射",
+            "interval": "555.6",
+            "singleshoot": "true",
+            "power": "2800",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "发射器枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 6,
+            "hasLifecycle": true,
+            "lifecycleName": "战斗手枪初始化",
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
     "战术-QBU-191": {
       "itemName": "战术-QBU-191",
       "baseDressup": "枪-长枪-战术-QBZ-191 Series",
@@ -14313,6 +14560,86 @@
       },
       "runtimeForms": {}
     },
+    "柴油动力枪": {
+      "itemName": "柴油动力枪",
+      "baseDressup": "枪-长枪-柴油动力枪",
+      "variants": {},
+      "sourceFile": "武器_长枪_发射器.xml",
+      "slotUse": "长枪",
+      "weaponType": "发射器",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-柴油动力枪",
+          "gameplayFlags": {
+            "clipname": "榴弹弹药",
+            "bullet": "黏着式油罐",
+            "interval": "222.2",
+            "singleshoot": "true",
+            "power": "1250",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "发射器枪火",
+            "reloadType": "default",
+            "level": 35,
+            "capacity": 10,
+            "hasLifecycle": true,
+            "lifecycleName": "柴油动力枪初始化",
+            "hasSkill": true,
+            "skillName": "遥控引爆",
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "柴油动力枪-满配": {
+      "itemName": "柴油动力枪-满配",
+      "baseDressup": "枪-长枪-柴油动力枪满配",
+      "variants": {},
+      "sourceFile": "武器_长枪_发射器.xml",
+      "slotUse": "长枪",
+      "weaponType": "发射器",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-柴油动力枪满配",
+          "gameplayFlags": {
+            "clipname": "榴弹弹药",
+            "bullet": "柴油油罐",
+            "interval": "222.2",
+            "singleshoot": "true",
+            "power": "1600",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "发射器枪火",
+            "reloadType": "default",
+            "level": 50,
+            "capacity": 20,
+            "hasLifecycle": true,
+            "lifecycleName": "柴油动力枪初始化",
+            "hasSkill": true,
+            "skillName": "遥控引爆",
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
     "毒蛛": {
       "itemName": "毒蛛",
       "baseDressup": "枪-长枪-毒蛛",
@@ -14625,6 +14952,88 @@
             "inherentTags": [],
             "allowedModTags": null,
             "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "激光动力枪": {
+      "itemName": "激光动力枪",
+      "baseDressup": "枪-长枪-激光动力枪",
+      "variants": {},
+      "sourceFile": "武器_长枪_战斗步枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "战斗步枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-激光动力枪",
+          "gameplayFlags": {
+            "clipname": "能量电池",
+            "bullet": "能量激光束",
+            "interval": "1000",
+            "singleshoot": "true",
+            "power": "1500",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "铁枪能量弹枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 100,
+            "hasLifecycle": true,
+            "lifecycleName": "激光动力枪初始化",
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "激光动力枪-满配": {
+      "itemName": "激光动力枪-满配",
+      "baseDressup": "枪-长枪-激光动力枪满配",
+      "variants": {},
+      "sourceFile": "武器_长枪_战斗步枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "战斗步枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-激光动力枪满配",
+          "gameplayFlags": {
+            "clipname": "能量电池",
+            "bullet": "能量激光束",
+            "interval": "1000",
+            "singleshoot": "true",
+            "power": "1800",
+            "split": "1",
+            "reloadPenalty": "0",
+            "muzzle": "铁枪能量弹枪火",
+            "reloadType": "default",
+            "level": 50,
+            "capacity": 200,
+            "hasLifecycle": true,
+            "lifecycleName": "激光动力枪初始化",
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [
+              "瞄具"
+            ],
             "allowedModPolicy": null,
             "modslot": null,
             "effectiveModslot": 1
@@ -16130,6 +16539,89 @@
             "inherentTags": [],
             "allowedModTags": null,
             "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "重锤爆弹枪": {
+      "itemName": "重锤爆弹枪",
+      "baseDressup": "枪-长枪-重锤爆弹枪",
+      "variants": {},
+      "sourceFile": "武器_长枪_霰弹枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "霰弹枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-重锤爆弹枪",
+          "gameplayFlags": {
+            "clipname": "00号鹿弹",
+            "bullet": "加强普通子弹",
+            "interval": "200",
+            "singleshoot": "true",
+            "power": "360",
+            "split": "5",
+            "reloadPenalty": "0",
+            "muzzle": "霰弹枪枪火",
+            "reloadType": "default",
+            "level": 40,
+            "capacity": 20,
+            "hasLifecycle": true,
+            "lifecycleName": "长枪射击动画初始化",
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [],
+            "allowedModPolicy": null,
+            "modslot": null,
+            "effectiveModslot": 1
+          }
+        }
+      },
+      "runtimeForms": {}
+    },
+    "重锤爆弹枪-满配": {
+      "itemName": "重锤爆弹枪-满配",
+      "baseDressup": "枪-长枪-重锤爆弹枪满配",
+      "variants": {},
+      "sourceFile": "武器_长枪_霰弹枪.xml",
+      "slotUse": "长枪",
+      "weaponType": "霰弹枪",
+      "forms": {
+        "data": {
+          "blockTag": "data",
+          "dressupId": "枪-长枪-重锤爆弹枪满配",
+          "gameplayFlags": {
+            "clipname": "00号鹿弹",
+            "bullet": "横向联弹-跳弹加强普通子弹",
+            "interval": "128",
+            "singleshoot": "true",
+            "power": "100",
+            "split": "5",
+            "reloadPenalty": "0",
+            "muzzle": "霰弹枪枪火",
+            "reloadType": "default",
+            "level": 50,
+            "capacity": 40,
+            "hasLifecycle": true,
+            "lifecycleName": "长枪射击动画初始化",
+            "hasSkill": false,
+            "skillName": null,
+            "hasSubweapon": false,
+            "subweaponName": null,
+            "inherentTags": [],
+            "allowedModTags": null,
+            "blockedTags": [
+              "弹匣",
+              "枪管"
+            ],
             "allowedModPolicy": null,
             "modslot": null,
             "effectiveModslot": 1
@@ -19524,7 +20016,7 @@
               "swf": "flashswf/arts/things.swf",
               "symbolName": "1.枪械相关/手枪/枪-手枪-COLT PYTHON",
               "status": "found",
-              "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+              "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
               "muzzles": {
                 "枪口位置": {
                   "x": 92.45,
@@ -19548,7 +20040,7 @@
           "muzzleMismatch": false
         },
         "symbolName": "1.枪械相关/手枪/枪-手枪-COLT PYTHON",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-COLT PYTHON.xml",
         "frameCount": 1,
@@ -24826,7 +25318,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-Desert Eagle",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-Desert Eagle.xml",
         "frameCount": 1,
@@ -25926,7 +26418,7 @@
               "swf": "flashswf/arts/things.swf",
               "symbolName": "1.枪械相关/手枪/枪-手枪-Glock 18",
               "status": "found",
-              "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+              "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
               "muzzles": {
                 "枪口位置": {
                   "x": 77.5,
@@ -25950,7 +26442,7 @@
           "muzzleMismatch": false
         },
         "symbolName": "1.枪械相关/手枪/枪-手枪-Glock 18",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-Glock 18.xml",
         "frameCount": 1,
@@ -28469,7 +28961,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/KRISS相关/枪-手枪-KRISS",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/KRISS相关/枪-手枪-KRISS.xml",
         "frameCount": 1,
@@ -28743,7 +29235,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/KRISS相关/枪-手枪-KRISS轻量化突击版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/KRISS相关/枪-手枪-KRISS轻量化突击版.xml",
         "frameCount": 1,
@@ -30135,7 +30627,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-M1911",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-M1911.xml",
         "frameCount": 1,
@@ -34579,7 +35071,7 @@
               "swf": "flashswf/arts/things.swf",
               "symbolName": "1.枪械相关/手枪/枪-手枪-Mossberg500",
               "status": "found",
-              "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+              "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
               "muzzles": {
                 "枪口位置": {
                   "x": 220.05,
@@ -34603,7 +35095,7 @@
           "muzzleMismatch": false
         },
         "symbolName": "1.枪械相关/手枪/枪-手枪-Mossberg500",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-Mossberg500.xml",
         "frameCount": 1,
@@ -34876,7 +35368,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-Mp5 pdw",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-Mp5 pdw.xml",
         "frameCount": 1,
@@ -36546,7 +37038,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-P90",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-P90.xml",
         "frameCount": 1,
@@ -36828,7 +37320,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/P90战术版/枪-手枪-P90战术版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/P90战术版/枪-手枪-P90战术版.xml",
         "frameCount": 1,
@@ -37688,7 +38180,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-PPK",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-PPK.xml",
         "frameCount": 1,
@@ -45426,7 +45918,7 @@
               "swf": "flashswf/arts/things.swf",
               "symbolName": "1.枪械相关/手枪/枪-手枪-m9",
               "status": "found",
-              "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+              "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
               "muzzles": {
                 "枪口位置": {
                   "x": 70.0,
@@ -48411,6 +48903,564 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-手枪-战斗手枪": {
+      "dressupId": "枪-手枪-战斗手枪",
+      "identity": {
+        "primaryItem": "战斗手枪",
+        "primaryDisplayName": "战斗手枪",
+        "items": [
+          "战斗手枪"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "发射器",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-手枪-战斗手枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-手枪-战斗手枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/83520eb0_1__db1d87abe585d0f4b2ac.png",
+        "zoom": 2.0,
+        "originX": 63.7,
+        "originY": 115.6,
+        "contentBboxFlash": {
+          "xMin": -30.85,
+          "yMin": -56.8,
+          "xMax": 107.65,
+          "yMax": 26.7
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -31.85,
+            "y": -57.8
+          },
+          "枪口位置": {
+            "x": 107.75,
+            "y": -40.35
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "榴弹弹药",
+        "bullet": "小型榴弹",
+        "interval": "666.7",
+        "singleshoot": "false",
+        "power": "1800",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "发射器枪火",
+        "reloadType": "default",
+        "level": 30,
+        "capacity": 6,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Kampfpistole-style grenade pistol (stylized with front box magazine)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "semi_auto",
+        "reloadFamilyId": "pistol_front_mag_mauser",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 107.75,
+          "y": -40.35,
+          "visualTip": {
+            "x": 107.75,
+            "y": -40.35
+          }
+        },
+        "ejectionPort": {
+          "x": 66,
+          "y": -28,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 55,
+            "y": -2
+          },
+          "topSeat": {
+            "x": 55,
+            "y": -8
+          },
+          "bottomTip": {
+            "x": 55,
+            "y": 24
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 36,
+            "xMax": 76,
+            "yMin": -29,
+            "yMax": 24
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -17,
+            "y": 8,
+            "angleDeg": 112
+          },
+          "offHandSupport": {
+            "x": 48,
+            "y": 6,
+            "role": "magwell"
+          },
+          "reloadHandTarget": {
+            "x": 54,
+            "y": 14
+          }
+        },
+        "receiverBbox": {
+          "xMin": -20,
+          "yMin": -55,
+          "xMax": 82,
+          "yMax": 24
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 107.75,
+              "y": -40.35
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 80,
+              "x2": 106,
+              "y1": -41,
+              "y2": -41
+            },
+            "mountPoint": {
+              "x": 93.0,
+              "y": -41
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 50.0,
+              "y": -52
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 26,
+              "x2": 74,
+              "y1": -52,
+              "y2": -52
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 50,
+              "y": -52
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 90.0,
+              "y": -2
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 80,
+              "x2": 96,
+              "y1": -2,
+              "y2": -2
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 88,
+              "y": -36
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 55,
+              "y": 24
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -6,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": -9,
+          "y": -41,
+          "pullDirDeg": 180,
+          "pullTravelPx": 12
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Front box magazine drops out of the magazine well under the barrel, new box inserts upward, then the cocking lever is cycled."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 Kampfpistole-style grenade pistol. SWF muzzle marker sits on the barrel muzzle face. Front box magazine at x=37..77, y=-8..24; wooden grip at x=-30..-3.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-手枪-战斗手枪满配": {
+      "dressupId": "枪-手枪-战斗手枪满配",
+      "identity": {
+        "primaryItem": "战斗手枪-满配",
+        "primaryDisplayName": "战斗手枪-满配",
+        "items": [
+          "战斗手枪-满配"
+        ],
+        "slotUse": "手枪",
+        "weaponType": "发射器",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-手枪-战斗手枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-手枪-战斗手枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/4a43a27f_1__7bf535bde0a4bc9bcb06.png",
+        "zoom": 2.0,
+        "originX": 236.9,
+        "originY": 118.2,
+        "contentBboxFlash": {
+          "xMin": -116.45,
+          "yMin": -57.1,
+          "xMax": 106.05,
+          "yMax": 25.9
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -118.45,
+            "y": -59.1
+          },
+          "枪口位置": {
+            "x": 106.35,
+            "y": -40.65
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "榴弹弹药",
+        "bullet": "小型榴弹直射",
+        "interval": "555.6",
+        "singleshoot": "true",
+        "power": "2800",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "发射器枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 6,
+        "hasLifecycle": true,
+        "lifecycleName": "战斗手枪初始化",
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Kampfpistole-style grenade pistol with shoulder stock (full mod)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "semi_auto",
+        "reloadFamilyId": "pistol_front_mag_mauser",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 106.35,
+          "y": -40.65,
+          "visualTip": {
+            "x": 106.35,
+            "y": -40.65
+          }
+        },
+        "ejectionPort": {
+          "x": 66,
+          "y": -28,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 52,
+            "y": -2
+          },
+          "topSeat": {
+            "x": 52,
+            "y": -8
+          },
+          "bottomTip": {
+            "x": 52,
+            "y": 24
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 28,
+            "xMax": 75,
+            "yMin": -28,
+            "yMax": 25
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -17,
+            "y": 8,
+            "angleDeg": 112
+          },
+          "offHandSupport": {
+            "x": 44,
+            "y": 6,
+            "role": "magwell"
+          },
+          "reloadHandTarget": {
+            "x": 52,
+            "y": 14
+          }
+        },
+        "receiverBbox": {
+          "xMin": -25,
+          "yMin": -56,
+          "xMax": 82,
+          "yMax": 25
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 106.35,
+              "y": -40.65
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 80,
+              "x2": 104,
+              "y1": -41,
+              "y2": -41
+            },
+            "mountPoint": {
+              "x": 92.0,
+              "y": -41
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 48.0,
+              "y": -52
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 24,
+              "x2": 72,
+              "y1": -52,
+              "y2": -52
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 48,
+              "y": -52
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 89.0,
+              "y": -1
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 80,
+              "x2": 96,
+              "y1": -1,
+              "y2": -1
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 88,
+              "y": -36
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 52,
+              "y": 24
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -6,
+              "y": -28
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": -9,
+          "y": -41,
+          "pullDirDeg": 180,
+          "pullTravelPx": 12
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Front box magazine drops out, new box inserts upward, cocking lever cycled. Wooden shoulder stock attached at the rear."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod variant adds a wooden shoulder stock (x=-116..-50). Same receiver, front box magazine and muzzle face as the base pistol.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
     "枪-手枪-战术版MGL": {
       "dressupId": "枪-手枪-战术版MGL",
       "identity": {
@@ -50404,7 +51454,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "影子武士手枪/枪-手枪-法外狂徒",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/影子武士手枪/枪-手枪-法外狂徒.xml",
         "frameCount": 1,
@@ -53946,7 +54996,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "影子武士手枪/枪-手枪-超级跟班",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/影子武士手枪/枪-手枪-超级跟班.xml",
         "frameCount": 1,
@@ -54771,7 +55821,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/枪-手枪-远古诛神短枪",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/枪-手枪-远古诛神短枪.xml",
         "frameCount": 1,
@@ -55317,7 +56367,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-钛合金P90",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-钛合金P90.xml",
         "frameCount": 1,
@@ -55879,7 +56929,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/手枪/枪-手枪-韦森686",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/手枪/枪-手枪-韦森686.xml",
         "frameCount": 1,
@@ -60565,7 +61615,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-AK47",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AK47.xml",
         "frameCount": 1,
@@ -60841,7 +61891,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-AK74",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AK74.xml",
         "frameCount": 1,
@@ -61671,7 +62721,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-AK74战术版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AK74战术版.xml",
         "frameCount": 1,
@@ -63636,7 +64686,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-AUG",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AUG.xml",
         "frameCount": 1,
@@ -64744,7 +65794,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-AWP",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-AWP.xml",
         "frameCount": 1,
@@ -78447,7 +79497,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-Fire Gun",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-Fire Gun.xml",
         "frameCount": 1,
@@ -79597,7 +80647,7 @@
               "swf": "flashswf/arts/things.swf",
               "symbolName": "1.枪械相关/长枪/枪-长枪-G36",
               "status": "found",
-              "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+              "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
               "muzzles": {
                 "枪口位置": {
                   "x": 186.1,
@@ -85156,7 +86206,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/KRISS相关/枪-长枪-KRISS突击版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/KRISS相关/枪-长枪-KRISS突击版.xml",
         "frameCount": 1,
@@ -85704,7 +86754,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-L85A1",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-L85A1.xml",
         "frameCount": 1,
@@ -85980,7 +87030,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M134",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M134.xml",
         "frameCount": 1,
@@ -86258,7 +87308,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/M134暴力版/枪-长枪-M134暴力版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/M134暴力版/枪-长枪-M134暴力版.xml",
         "frameCount": 1,
@@ -88467,7 +89517,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M202火箭发射器",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M202火箭发射器.xml",
         "frameCount": 1,
@@ -88735,7 +89785,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M249",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M249.xml",
         "frameCount": 1,
@@ -89298,7 +90348,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M3 Rocket Launcher",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M3 Rocket Launcher.xml",
         "frameCount": 1,
@@ -89567,7 +90617,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M4A1",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M4A1.xml",
         "frameCount": 1,
@@ -90123,7 +91173,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M4A1战术版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M4A1战术版.xml",
         "frameCount": 1,
@@ -90421,7 +91471,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-M4A1改",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-M4A1改.xml",
         "frameCount": 1,
@@ -92377,7 +93427,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-MG42",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-MG42.xml",
         "frameCount": 1,
@@ -94597,6 +95647,567 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-MP61冲锋枪": {
+      "dressupId": "枪-长枪-MP61冲锋枪",
+      "identity": {
+        "primaryItem": "MP61冲锋枪",
+        "primaryDisplayName": "MP61冲锋枪",
+        "items": [
+          "MP61冲锋枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-MP61冲锋枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-MP61冲锋枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/b36f6256_1__fb2de62d0f9e388a85ae.png",
+        "zoom": 2.0,
+        "originX": 193.9,
+        "originY": 145.9,
+        "contentBboxFlash": {
+          "xMin": -94.45,
+          "yMin": -70.45,
+          "xMax": 220.05,
+          "yMax": 58.05
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -96.95,
+            "y": -72.95
+          },
+          "枪口位置": {
+            "x": 220.05,
+            "y": -50.35
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "冲锋枪达姆弹弹药",
+        "bullet": "加强普通子弹",
+        "interval": "65.7",
+        "singleshoot": "true",
+        "power": "350",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "冲锋枪枪火",
+        "reloadType": "default",
+        "level": 35,
+        "capacity": 45,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II MP61 (MP 40/41-derived SMG with perforated barrel shroud)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "smg_forward_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 220.05,
+          "y": -50.35,
+          "visualTip": {
+            "x": 220.05,
+            "y": -50.35
+          }
+        },
+        "ejectionPort": {
+          "x": 30,
+          "y": -42,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 56,
+            "y": 2
+          },
+          "topSeat": {
+            "x": 56,
+            "y": -6
+          },
+          "bottomTip": {
+            "x": 56,
+            "y": 58
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 45,
+            "xMax": 68,
+            "yMin": -6,
+            "yMax": 58
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -8,
+            "y": 10,
+            "angleDeg": 100
+          },
+          "offHandSupport": {
+            "x": 120,
+            "y": -25,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 56,
+            "y": 24
+          }
+        },
+        "receiverBbox": {
+          "xMin": -25,
+          "yMin": -63,
+          "xMax": 135,
+          "yMax": 22
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 220.05,
+              "y": -50.35
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 140,
+              "x2": 212,
+              "y1": -50,
+              "y2": -50
+            },
+            "mountPoint": {
+              "x": 176.0,
+              "y": -50
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 63.0,
+              "y": -64
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 48,
+              "x2": 78,
+              "y1": -64,
+              "y2": -64
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 62,
+              "y": -64
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 126.0,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 100,
+              "x2": 152,
+              "y1": -24,
+              "y2": -24
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 115,
+              "y": -40
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 56,
+              "y": 58
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -18,
+              "y": -45
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 10,
+          "y": -56,
+          "pullDirDeg": 180,
+          "pullTravelPx": 24
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Vertical box magazine drops straight down from the forward magazine well, new box inserted upward, then the bolt handle is racked."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 MP61 SMG: wire stock folded along the left side (x=-94..-20), straight vertical box magazine x=45..68, perforated barrel shroud x=140..212.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-长枪-MP61冲锋枪满配": {
+      "dressupId": "枪-长枪-MP61冲锋枪满配",
+      "identity": {
+        "primaryItem": "MP61冲锋枪-满配",
+        "primaryDisplayName": "MP61冲锋枪-满配",
+        "items": [
+          "MP61冲锋枪-满配"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "冲锋枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-MP61冲锋枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-MP61冲锋枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/6faf8d2b_1__299341c525b83b5e2636.png",
+        "zoom": 2.0,
+        "originX": 187.3,
+        "originY": 145.2,
+        "contentBboxFlash": {
+          "xMin": -91.15,
+          "yMin": -70.1,
+          "xMax": 223.35,
+          "yMax": 65.4
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -93.65,
+            "y": -72.6
+          },
+          "枪口位置": {
+            "x": 223.55,
+            "y": -50.0
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "冲锋枪达姆弹弹药",
+        "bullet": "烈焰普通子弹",
+        "interval": "133.3",
+        "singleshoot": "true",
+        "power": "375",
+        "split": "1",
+        "reloadPenalty": "-17",
+        "muzzle": "null",
+        "reloadType": "default",
+        "level": 45,
+        "capacity": 90,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [
+          "枪口",
+          "弹匣"
+        ],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II MP61 full-mod (drum-magazine SMG with optic barrel assembly)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_drum_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "smg_drum_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 223.55,
+          "y": -50.0,
+          "visualTip": {
+            "x": 223.55,
+            "y": -50.0
+          }
+        },
+        "ejectionPort": {
+          "x": 30,
+          "y": -42,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 60,
+            "y": 0
+          },
+          "topSeat": {
+            "x": 60,
+            "y": -8
+          },
+          "bottomTip": {
+            "x": 60,
+            "y": 65
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 42,
+            "xMax": 78,
+            "yMin": -8,
+            "yMax": 65
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -8,
+            "y": 10,
+            "angleDeg": 100
+          },
+          "offHandSupport": {
+            "x": 125,
+            "y": -25,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 60,
+            "y": 28
+          }
+        },
+        "receiverBbox": {
+          "xMin": -25,
+          "yMin": -67,
+          "xMax": 135,
+          "yMax": 24
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 223.55,
+              "y": -50.0
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 145,
+              "x2": 218,
+              "y1": -48,
+              "y2": -48
+            },
+            "mountPoint": {
+              "x": 181.5,
+              "y": -48
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 119.0,
+              "y": -58
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 86,
+              "x2": 152,
+              "y1": -58,
+              "y2": -58
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 118,
+              "y": -58
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 127.5,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 100,
+              "x2": 155,
+              "y1": -24,
+              "y2": -24
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 140,
+              "y": -42
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 60,
+              "y": 65
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -18,
+              "y": -45
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 10,
+          "y": -56,
+          "pullDirDeg": 180,
+          "pullTravelPx": 24
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Rounded drum-style box magazine drops down from the forward well, new drum inserted upward, bolt handle racked."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod MP61: rounded drum magazine x=42..78 reaching y=65, scope tube along the top rail x=86..152, perforated shroud replaced by optic barrel assembly.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
     "枪-长枪-Marlin1895": {
       "dressupId": "枪-长枪-Marlin1895",
       "identity": {
@@ -96550,7 +98161,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-PKM机枪",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-PKM机枪.xml",
         "frameCount": 1,
@@ -98521,7 +100132,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/QBZ95/枪-长枪-QBZ95",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/QBZ95/枪-长枪-QBZ95.xml",
         "frameCount": 1,
@@ -101045,6 +102656,568 @@
         "humanStatus": "unreviewed"
       }
     },
+    "枪-长枪-STG61突击步枪": {
+      "dressupId": "枪-长枪-STG61突击步枪",
+      "identity": {
+        "primaryItem": "STG61突击步枪",
+        "primaryDisplayName": "STG61突击步枪",
+        "items": [
+          "STG61突击步枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-STG61突击步枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-STG61突击步枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/da243e6c_1__cb0f96272d4364898919.png",
+        "zoom": 2.0,
+        "originX": 201.8,
+        "originY": 139.7,
+        "contentBboxFlash": {
+          "xMin": -98.4,
+          "yMin": -67.35,
+          "xMax": 255.6,
+          "yMax": 39.65
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -100.9,
+            "y": -69.85
+          },
+          "枪口位置": {
+            "x": 255.55,
+            "y": -34.95
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪通用弹药",
+        "bullet": "加强普通子弹",
+        "interval": "100",
+        "singleshoot": "",
+        "power": "640",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 30,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II STG61 (StG 44-inspired assault rifle)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "ar_straight_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 255.55,
+          "y": -34.95,
+          "visualTip": {
+            "x": 255.55,
+            "y": -34.95
+          }
+        },
+        "ejectionPort": {
+          "x": 62,
+          "y": -36,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 60,
+            "y": -2
+          },
+          "topSeat": {
+            "x": 60,
+            "y": -8
+          },
+          "bottomTip": {
+            "x": 56,
+            "y": 40
+          },
+          "insertDirDeg": -95,
+          "magBbox": {
+            "xMin": 44,
+            "xMax": 85,
+            "yMin": -8,
+            "yMax": 40
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": 0,
+            "y": 8,
+            "angleDeg": 100
+          },
+          "offHandSupport": {
+            "x": 130,
+            "y": -30,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 58,
+            "y": 18
+          }
+        },
+        "receiverBbox": {
+          "xMin": -45,
+          "yMin": -61,
+          "xMax": 170,
+          "yMax": 22
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 255.55,
+              "y": -34.95
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 200,
+              "x2": 252,
+              "y1": -35,
+              "y2": -35
+            },
+            "mountPoint": {
+              "x": 226.0,
+              "y": -35
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 115.0,
+              "y": -57
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 60,
+              "x2": 170,
+              "y1": -57,
+              "y2": -57
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 115,
+              "y": -57
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 131.5,
+              "y": -22
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 95,
+              "x2": 168,
+              "y1": -22,
+              "y2": -22
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 150,
+              "y": -40
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 95,
+            "mountPoint": {
+              "x": 56,
+              "y": 40
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -30,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 20,
+          "y": -30,
+          "pullDirDeg": 180,
+          "pullTravelPx": 30
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Straight box magazine drops down from the receiver well ahead of the trigger guard, new magazine inserted upward, then the charging handle is pulled."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 STG61 assault rifle: wooden stock x=-98..-10, curved vertical box magazine x=44..85 reaching y=40, sighted barrel to muzzle marker (255.55,-34.95).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-长枪-STG61突击步枪满配": {
+      "dressupId": "枪-长枪-STG61突击步枪满配",
+      "identity": {
+        "primaryItem": "STG61突击步枪-满配",
+        "primaryDisplayName": "STG61突击步枪-满配",
+        "items": [
+          "STG61突击步枪-满配"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "突击步枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-STG61突击步枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-STG61突击步枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/08e490b3_1__517402190a38dff38c07.png",
+        "zoom": 2.0,
+        "originX": 203.7,
+        "originY": 160.4,
+        "contentBboxFlash": {
+          "xMin": -98.85,
+          "yMin": -77.7,
+          "xMax": 255.15,
+          "yMax": 44.8
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -101.85,
+            "y": -80.2
+          },
+          "枪口位置": {
+            "x": 254.15,
+            "y": -36.1
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "突击步枪钨芯穿甲弹",
+        "bullet": "次级穿刺子弹",
+        "interval": "166",
+        "singleshoot": "true",
+        "power": "800",
+        "split": "1",
+        "reloadPenalty": "17",
+        "muzzle": "突击步枪枪火",
+        "reloadType": "default",
+        "level": 45,
+        "capacity": 60,
+        "hasLifecycle": false,
+        "lifecycleName": null,
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [
+          "瞄具",
+          "弹药",
+          "弹匣"
+        ],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II STG61 full-mod (scoped assault rifle with clamped twin magazine)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "ar_straight_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 254.15,
+          "y": -36.1,
+          "visualTip": {
+            "x": 254.15,
+            "y": -36.1
+          }
+        },
+        "ejectionPort": {
+          "x": 62,
+          "y": -36,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 56,
+            "y": -2
+          },
+          "topSeat": {
+            "x": 56,
+            "y": -10
+          },
+          "bottomTip": {
+            "x": 60,
+            "y": 45
+          },
+          "insertDirDeg": -100,
+          "magBbox": {
+            "xMin": 30,
+            "xMax": 85,
+            "yMin": -14,
+            "yMax": 46
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": 0,
+            "y": 8,
+            "angleDeg": 100
+          },
+          "offHandSupport": {
+            "x": 130,
+            "y": -30,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 56,
+            "y": 18
+          }
+        },
+        "receiverBbox": {
+          "xMin": -45,
+          "yMin": -60,
+          "xMax": 170,
+          "yMax": 22
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 254.15,
+              "y": -36.1
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 200,
+              "x2": 251,
+              "y1": -36,
+              "y2": -36
+            },
+            "mountPoint": {
+              "x": 225.5,
+              "y": -36
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 46.0,
+              "y": -68
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 20,
+              "x2": 72,
+              "y1": -68,
+              "y2": -68
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 44,
+              "y": -68
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 131.5,
+              "y": -24
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 95,
+              "x2": 168,
+              "y1": -24,
+              "y2": -24
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 150,
+              "y": -40
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 100,
+            "mountPoint": {
+              "x": 60,
+              "y": 45
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -30,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 20,
+          "y": -30,
+          "pullDirDeg": 180,
+          "pullTravelPx": 30
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Clamped twin magazine drops out of the receiver well, fresh twin magazine inserted at a rearward cant, charging handle pulled."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod STG61: scope mounted above the receiver (x=20..72, top y=-77), clamped twin box magazine x=30..85 reaching y=45, extended barrel to muzzle marker (254.15,-36.1).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
     "枪-长枪-SVD": {
       "dressupId": "枪-长枪-SVD",
       "identity": {
@@ -101063,7 +103236,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-SVD",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-SVD.xml",
         "frameCount": 1,
@@ -102719,7 +104892,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-Sniper",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-Sniper.xml",
         "frameCount": 1,
@@ -106017,7 +108190,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-UMP",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-UMP.xml",
         "frameCount": 1,
@@ -107138,7 +109311,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/WA2000/枪-长枪-WA2000",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/WA2000/枪-长枪-WA2000.xml",
         "frameCount": 1,
@@ -107417,7 +109590,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-XM1014",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-XM1014.xml",
         "frameCount": 1,
@@ -107965,7 +110138,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/XM1014战术版/枪-长枪-XM1014战术版",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/XM1014战术版/枪-长枪-XM1014战术版.xml",
         "frameCount": 1,
@@ -109978,7 +112151,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-XM8",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-XM8.xml",
         "frameCount": 1,
@@ -117125,7 +119298,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/巨兽/枪-长枪-巨兽",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/巨兽/枪-长枪-巨兽.xml",
         "frameCount": 1,
@@ -117403,7 +119576,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/巴雷特/枪-长枪-巴雷特",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/巴雷特/枪-长枪-巴雷特.xml",
         "frameCount": 1,
@@ -117955,7 +120128,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-怒海狂鲨",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-怒海狂鲨.xml",
         "frameCount": 1,
@@ -120492,7 +122665,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/极品巨兽/枪-长枪-极品巨兽",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/极品巨兽/枪-长枪-极品巨兽.xml",
         "frameCount": 1,
@@ -120750,6 +122923,552 @@
         "needsHumanReview": false,
         "reviewReasons": [],
         "humanStatus": "unreviewed"
+      }
+    },
+    "枪-长枪-柴油动力枪": {
+      "dressupId": "枪-长枪-柴油动力枪",
+      "identity": {
+        "primaryItem": "柴油动力枪",
+        "primaryDisplayName": "柴油动力枪",
+        "items": [
+          "柴油动力枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "发射器",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-柴油动力枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-柴油动力枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/795be414_1__a1e0589be5ac12a2befb.png",
+        "zoom": 2.0,
+        "originX": 260.8,
+        "originY": 155.1,
+        "contentBboxFlash": {
+          "xMin": -127.4,
+          "yMin": -74.05,
+          "xMax": 266.1,
+          "yMax": 71.95
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -130.4,
+            "y": -77.55
+          },
+          "枪口位置": {
+            "x": 265.0,
+            "y": -21.15
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "榴弹弹药",
+        "bullet": "黏着式油罐",
+        "interval": "222.2",
+        "singleshoot": "true",
+        "power": "1250",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "发射器枪火",
+        "reloadType": "default",
+        "level": 35,
+        "capacity": 10,
+        "hasLifecycle": true,
+        "lifecycleName": "柴油动力枪初始化",
+        "hasSkill": true,
+        "skillName": "遥控引爆",
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Dieselkraftwerk (diesel-powered canister launcher)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_drum_mag",
+        "actionType": "semi_auto",
+        "reloadFamilyId": "custom_special",
+        "hasShellEjection": false,
+        "shellEjectionTiming": "none"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 265.0,
+          "y": -21.15,
+          "visualTip": {
+            "x": 265.0,
+            "y": -21.15
+          }
+        },
+        "ejectionPort": {
+          "x": 30,
+          "y": -30,
+          "ejectDirDeg": -90,
+          "side": "none"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 64,
+            "y": 20
+          },
+          "topSeat": {
+            "x": 64,
+            "y": 2
+          },
+          "bottomTip": {
+            "x": 64,
+            "y": 70
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 36,
+            "xMax": 94,
+            "yMin": -8,
+            "yMax": 72
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -20,
+            "y": 10,
+            "angleDeg": 105
+          },
+          "offHandSupport": {
+            "x": 115,
+            "y": -15,
+            "role": "foregrip"
+          },
+          "reloadHandTarget": {
+            "x": 64,
+            "y": 28
+          }
+        },
+        "receiverBbox": {
+          "xMin": -45,
+          "yMin": -74,
+          "xMax": 240,
+          "yMax": 40
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 265.0,
+              "y": -21.15
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 180,
+              "x2": 255,
+              "y1": -45,
+              "y2": -45
+            },
+            "mountPoint": {
+              "x": 217.5,
+              "y": -45
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 127.5,
+              "y": -68
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 95,
+              "x2": 160,
+              "y1": -68,
+              "y2": -68
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 120,
+              "y": -68
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 155.0,
+              "y": -10
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 135,
+              "x2": 175,
+              "y1": -10,
+              "y2": -10
+            },
+            "supported": false
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 200,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 64,
+              "y": 70
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -90,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": false
+      },
+      "reloadEvents": {
+        "stages": [
+          "open_cover_or_action",
+          "swap_energy_cell",
+          "close_cover_or_action",
+          "commit_ammo"
+        ],
+        "notes": "Diesel canister is detached downward from the central receiver cradle (or opened and swapped), fresh canister inserted upward, then the cradle is closed."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 Dieselkraftwerk: frame stock x=-127..-40, large diesel canister/drum x=36..94 hanging to y=72, curved pressure hoses to muzzle marker (265.0,-21.15). No brass ejection.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-长枪-柴油动力枪满配": {
+      "dressupId": "枪-长枪-柴油动力枪满配",
+      "identity": {
+        "primaryItem": "柴油动力枪-满配",
+        "primaryDisplayName": "柴油动力枪-满配",
+        "items": [
+          "柴油动力枪-满配"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "发射器",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-柴油动力枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-柴油动力枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/d19e2c45_1__26a3ec85e7c54c11627a.png",
+        "zoom": 2.0,
+        "originX": 258.1,
+        "originY": 159.8,
+        "contentBboxFlash": {
+          "xMin": -126.05,
+          "yMin": -76.9,
+          "xMax": 266.95,
+          "yMax": 69.6
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -129.05,
+            "y": -79.9
+          },
+          "枪口位置": {
+            "x": 266.45,
+            "y": -22.6
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "榴弹弹药",
+        "bullet": "柴油油罐",
+        "interval": "222.2",
+        "singleshoot": "true",
+        "power": "1600",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "发射器枪火",
+        "reloadType": "default",
+        "level": 50,
+        "capacity": 20,
+        "hasLifecycle": true,
+        "lifecycleName": "柴油动力枪初始化",
+        "hasSkill": true,
+        "skillName": "遥控引爆",
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Dieselkraftwerk full-mod (armored diesel canister launcher)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_drum_mag",
+        "actionType": "semi_auto",
+        "reloadFamilyId": "custom_special",
+        "hasShellEjection": false,
+        "shellEjectionTiming": "none"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 266.45,
+          "y": -22.6,
+          "visualTip": {
+            "x": 266.45,
+            "y": -22.6
+          }
+        },
+        "ejectionPort": {
+          "x": 30,
+          "y": -30,
+          "ejectDirDeg": -90,
+          "side": "none"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 62,
+            "y": 22
+          },
+          "topSeat": {
+            "x": 62,
+            "y": 4
+          },
+          "bottomTip": {
+            "x": 62,
+            "y": 69
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 27,
+            "xMax": 95,
+            "yMin": -4,
+            "yMax": 70
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -20,
+            "y": 10,
+            "angleDeg": 105
+          },
+          "offHandSupport": {
+            "x": 115,
+            "y": -15,
+            "role": "foregrip"
+          },
+          "reloadHandTarget": {
+            "x": 62,
+            "y": 30
+          }
+        },
+        "receiverBbox": {
+          "xMin": -45,
+          "yMin": -76,
+          "xMax": 240,
+          "yMax": 40
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 266.45,
+              "y": -22.6
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 180,
+              "x2": 256,
+              "y1": -46,
+              "y2": -46
+            },
+            "mountPoint": {
+              "x": 218.0,
+              "y": -46
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 127.5,
+              "y": -69
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 95,
+              "x2": 160,
+              "y1": -69,
+              "y2": -69
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 120,
+              "y": -69
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 155.0,
+              "y": -10
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 135,
+              "x2": 175,
+              "y1": -10,
+              "y2": -10
+            },
+            "supported": false
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 200,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 62,
+              "y": 69
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -90,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": false
+      },
+      "reloadEvents": {
+        "stages": [
+          "open_cover_or_action",
+          "swap_energy_cell",
+          "close_cover_or_action",
+          "commit_ammo"
+        ],
+        "notes": "Armored diesel canister drops from the central cradle, fresh canister inserted upward, cradle closed."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod Dieselkraftwerk: armored stock plate and red optic housing on top, enlarged corrugated diesel canister x=27..95 hanging to y=69, muzzle marker (266.45,-22.6).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
       }
     },
     "枪-长枪-毒蛛": {
@@ -121591,7 +124310,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "远古炮台/枪-长枪-混沌使者",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-混沌使者.xml",
         "frameCount": 1,
@@ -121851,6 +124570,553 @@
         "needsHumanReview": false,
         "reviewReasons": [],
         "humanStatus": "unreviewed"
+      }
+    },
+    "枪-长枪-激光动力枪": {
+      "dressupId": "枪-长枪-激光动力枪",
+      "identity": {
+        "primaryItem": "激光动力枪",
+        "primaryDisplayName": "激光动力枪",
+        "items": [
+          "激光动力枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "战斗步枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-激光动力枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-激光动力枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/31ef4cba_1__0b1d4398e8925cdacf82.png",
+        "zoom": 2.0,
+        "originX": 266.7,
+        "originY": 152.9,
+        "contentBboxFlash": {
+          "xMin": -129.85,
+          "yMin": -72.95,
+          "xMax": 262.65,
+          "yMax": 43.05
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -133.35,
+            "y": -76.45
+          },
+          "枪口位置": {
+            "x": 262.4,
+            "y": -22.2
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "能量电池",
+        "bullet": "能量激光束",
+        "interval": "1000",
+        "singleshoot": "true",
+        "power": "1500",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "铁枪能量弹枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 100,
+        "hasLifecycle": true,
+        "lifecycleName": "激光动力枪初始化",
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Laserkraftwerk (laser energy weapon)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "energy_cell_or_caseless",
+        "actionType": "energy_directed",
+        "reloadFamilyId": "energy_cell_top_or_rear",
+        "hasShellEjection": false,
+        "shellEjectionTiming": "none"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 262.4,
+          "y": -22.2,
+          "visualTip": {
+            "x": 262.4,
+            "y": -22.2
+          }
+        },
+        "ejectionPort": {
+          "x": 60,
+          "y": -20,
+          "ejectDirDeg": -90,
+          "side": "none"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 36,
+            "y": -48
+          },
+          "topSeat": {
+            "x": 36,
+            "y": -34
+          },
+          "bottomTip": {
+            "x": 36,
+            "y": -65
+          },
+          "insertDirDeg": 90,
+          "magBbox": {
+            "xMin": 14,
+            "xMax": 59,
+            "yMin": -68,
+            "yMax": -30
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -18,
+            "y": 10,
+            "angleDeg": 110
+          },
+          "offHandSupport": {
+            "x": 125,
+            "y": -15,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 40,
+            "y": -36
+          }
+        },
+        "receiverBbox": {
+          "xMin": -40,
+          "yMin": -66,
+          "xMax": 170,
+          "yMax": 40
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 262.4,
+              "y": -22.2
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 170,
+              "x2": 252,
+              "y1": -24,
+              "y2": -24
+            },
+            "mountPoint": {
+              "x": 211.0,
+              "y": -24
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 197.5,
+              "y": -66
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 150,
+              "x2": 245,
+              "y1": -66,
+              "y2": -66
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 195,
+              "y": -66
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 170.0,
+              "y": -10
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 140,
+              "x2": 200,
+              "y1": -10,
+              "y2": -10
+            },
+            "supported": false
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 220,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 36,
+              "y": -65
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -100,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": false
+      },
+      "reloadEvents": {
+        "stages": [
+          "swap_energy_cell",
+          "spin_or_prime",
+          "commit_ammo"
+        ],
+        "notes": "Top-mounted circular energy cell is lifted out of the cradle, a fresh cell is seated, and the emitter is primed."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 Laserkraftwerk: skeleton stock x=-130..-80, circular top energy cell x=14..59 spanning y=-66..-30, front emitter housing with eagle emblem to muzzle marker (262.4,-22.2).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-长枪-激光动力枪满配": {
+      "dressupId": "枪-长枪-激光动力枪满配",
+      "identity": {
+        "primaryItem": "激光动力枪-满配",
+        "primaryDisplayName": "激光动力枪-满配",
+        "items": [
+          "激光动力枪-满配"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "战斗步枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-激光动力枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-激光动力枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/4204fe8d_1__1d20faf79b5497e4a482.png",
+        "zoom": 2.0,
+        "originX": 253.9,
+        "originY": 170.4,
+        "contentBboxFlash": {
+          "xMin": -123.45,
+          "yMin": -81.7,
+          "xMax": 269.05,
+          "yMax": 48.3
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -126.95,
+            "y": -85.2
+          },
+          "枪口位置": {
+            "x": 268.85,
+            "y": -23.5
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "能量电池",
+        "bullet": "能量激光束",
+        "interval": "1000",
+        "singleshoot": "true",
+        "power": "1800",
+        "split": "1",
+        "reloadPenalty": "0",
+        "muzzle": "铁枪能量弹枪火",
+        "reloadType": "default",
+        "level": 50,
+        "capacity": 200,
+        "hasLifecycle": true,
+        "lifecycleName": "激光动力枪初始化",
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [
+          "瞄具"
+        ],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Laserkraftwerk full-mod (scoped laser energy weapon)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "energy_cell_or_caseless",
+        "actionType": "energy_directed",
+        "reloadFamilyId": "energy_cell_top_or_rear",
+        "hasShellEjection": false,
+        "shellEjectionTiming": "none"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 268.85,
+          "y": -23.5,
+          "visualTip": {
+            "x": 268.85,
+            "y": -23.5
+          }
+        },
+        "ejectionPort": {
+          "x": 60,
+          "y": -20,
+          "ejectDirDeg": -90,
+          "side": "none"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 42,
+            "y": -48
+          },
+          "topSeat": {
+            "x": 42,
+            "y": -33
+          },
+          "bottomTip": {
+            "x": 42,
+            "y": -72
+          },
+          "insertDirDeg": 90,
+          "magBbox": {
+            "xMin": 14,
+            "xMax": 76,
+            "yMin": -74,
+            "yMax": -28
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -18,
+            "y": 12,
+            "angleDeg": 110
+          },
+          "offHandSupport": {
+            "x": 125,
+            "y": -15,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 46,
+            "y": -38
+          }
+        },
+        "receiverBbox": {
+          "xMin": -40,
+          "yMin": -78,
+          "xMax": 170,
+          "yMax": 45
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 268.85,
+              "y": -23.5
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 170,
+              "x2": 255,
+              "y1": -25,
+              "y2": -25
+            },
+            "mountPoint": {
+              "x": 212.5,
+              "y": -25
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": true,
+            "mountPoint": {
+              "x": 51.0,
+              "y": -72
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 20,
+              "x2": 82,
+              "y1": -72,
+              "y2": -72
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 62,
+              "y": -72
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 170.0,
+              "y": -12
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 140,
+              "x2": 200,
+              "y1": -12,
+              "y2": -12
+            },
+            "supported": false
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 220,
+              "y": -32
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 42,
+              "y": -72
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -95,
+              "y": -25
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": false
+      },
+      "reloadEvents": {
+        "stages": [
+          "open_cover_or_action",
+          "swap_energy_cell",
+          "close_cover_or_action",
+          "commit_ammo"
+        ],
+        "notes": "Optic housing/cover lifted, the red top energy cell is swapped, cover closed and emitter primed."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod Laserkraftwerk: scope above the red energy cell (x=14..76, y=-74..-28), extra grip frame down to y=48, muzzle marker (268.85,-23.5).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
       }
     },
     "枪-长枪-炎魔枪A100": {
@@ -122413,7 +125679,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/烈焰枪AB/枪-长枪-烈焰枪A100",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/烈焰枪AB/枪-长枪-烈焰枪A100.xml",
         "frameCount": 1,
@@ -122684,7 +125950,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/烈焰枪AB/枪-长枪-烈焰枪B100",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/烈焰枪AB/枪-长枪-烈焰枪B100.xml",
         "frameCount": 1,
@@ -123771,7 +127037,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "远古炮台/枪-长枪-王国毁灭者",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/远古炮台/枪-长枪-王国毁灭者.xml",
         "frameCount": 1,
@@ -124046,7 +127312,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-白火铳",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-白火铳.xml",
         "frameCount": 1,
@@ -124316,7 +127582,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-穿刺QBZ95",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-穿刺QBZ95.xml",
         "frameCount": 1,
@@ -126540,7 +129806,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/枪-长枪-远古诛神枪",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/枪-长枪-远古诛神枪.xml",
         "frameCount": 1,
@@ -126808,7 +130074,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/枪-长枪-逻辑工作室一型",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/枪-长枪-逻辑工作室一型.xml",
         "frameCount": 1,
@@ -127064,6 +130330,567 @@
         "arbiterVerdict": "ARBITER_ADJUSTED",
         "arbiterDeltaPx": 1.0,
         "arbiterNotes": "REAL classification_mismatch confirmed at full resolution. Both gameplay metadata (reloadType=default, capacity=30, interval=65ms full_auto, no tube reload) and the high-res artwork (futuristic enclosed Atelier Logic slab-sided chassis with no visible under-barrel magazine tube and no protruding box magazine) contradict tubular_mag / shotgun_tube_bottom. Reclassified to feedMechanism='hybrid_or_custom' and reloadFamilyId='custom_special' (consistent with magazine.detachable=false and visibleInArt=false). Also removed the 165px-long fake tubular magBbox (x=20..185) that previously stretched under the forend overlapping H2(135,-17) and UB(135,-13), tightening it to the flush receiver underside bay (x=22..76, y=-21..-14) with vertical insertDirDeg=-90. All other anchors (VIS_TIP(268,-26), EP(42,-32), CH(55,-24), H1(-42,-12), H2(135,-17), HR(48,-16), OPT(40,-39), UB(135,-13), SIDE(145,-28), CHM(-34,-23), receiverBbox) verified pixel-accurate at full resolution."
+      }
+    },
+    "枪-长枪-重锤爆弹枪": {
+      "dressupId": "枪-长枪-重锤爆弹枪",
+      "identity": {
+        "primaryItem": "重锤爆弹枪",
+        "primaryDisplayName": "重锤爆弹枪",
+        "items": [
+          "重锤爆弹枪"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "霰弹枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-重锤爆弹枪",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-重锤爆弹枪.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/111a30ca_1__d2f1f8a5a2461e8b9eed.png",
+        "zoom": 2.0,
+        "originX": 226.0,
+        "originY": 148.0,
+        "contentBboxFlash": {
+          "xMin": -110.0,
+          "yMin": -71.0,
+          "xMax": 283.0,
+          "yMax": 21.0
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -113.0,
+            "y": -74.0
+          },
+          "枪口位置": {
+            "x": 283.05,
+            "y": -44.55
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "00号鹿弹",
+        "bullet": "加强普通子弹",
+        "interval": "200",
+        "singleshoot": "true",
+        "power": "360",
+        "split": "5",
+        "reloadPenalty": "0",
+        "muzzle": "霰弹枪枪火",
+        "reloadType": "default",
+        "level": 40,
+        "capacity": 20,
+        "hasLifecycle": true,
+        "lifecycleName": "长枪射击动画初始化",
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Schockhammer (heavy automatic shotgun)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_box_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "shotgun_box_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 283.05,
+          "y": -44.55,
+          "visualTip": {
+            "x": 283.05,
+            "y": -44.55
+          }
+        },
+        "ejectionPort": {
+          "x": 55,
+          "y": -40,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 28,
+            "y": -9
+          },
+          "topSeat": {
+            "x": 28,
+            "y": -13
+          },
+          "bottomTip": {
+            "x": 28,
+            "y": -4
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 5,
+            "xMax": 50,
+            "yMin": -15,
+            "yMax": -3
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -6,
+            "y": 8,
+            "angleDeg": 105
+          },
+          "offHandSupport": {
+            "x": 155,
+            "y": -9,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 28,
+            "y": -8
+          }
+        },
+        "receiverBbox": {
+          "xMin": -40,
+          "yMin": -70,
+          "xMax": 120,
+          "yMax": -2
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 283.05,
+              "y": -44.55
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 205,
+              "x2": 278,
+              "y1": -45,
+              "y2": -45
+            },
+            "mountPoint": {
+              "x": 241.5,
+              "y": -45
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 60.0,
+              "y": -64
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 25,
+              "x2": 95,
+              "y1": -64,
+              "y2": -64
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 60,
+              "y": -64
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 155.0,
+              "y": -8
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 115,
+              "x2": 195,
+              "y1": -8,
+              "y2": -8
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 170,
+              "y": -40
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 28,
+              "y": -4
+            },
+            "occlusion": "behind_magwell",
+            "supported": false
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -70,
+              "y": -30
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 25,
+          "y": -48,
+          "pullDirDeg": 180,
+          "pullTravelPx": 30
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Breech cover opened, spent magazine removed from the internal well, fresh box seated upward, breech closed and racked."
+      },
+      "confidence": "medium",
+      "notes": "Hand-authored Wolf2 Schockhammer heavy shotgun: solid stock x=-110..-40, breech box with no protruding magazine, ribbed fore-end handguard x=105..205, twin barrels to muzzle marker (283.05,-44.55).",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "枪-长枪-重锤爆弹枪满配": {
+      "dressupId": "枪-长枪-重锤爆弹枪满配",
+      "identity": {
+        "primaryItem": "重锤爆弹枪-满配",
+        "primaryDisplayName": "重锤爆弹枪-满配",
+        "items": [
+          "重锤爆弹枪-满配"
+        ],
+        "slotUse": "长枪",
+        "weaponType": "霰弹枪",
+        "variantRole": "base",
+        "variantKey": null,
+        "inheritsFrom": null
+      },
+      "provenance": {
+        "swf": "flashswf/arts/things.swf",
+        "sourceConflict": null,
+        "symbolName": "枪-长枪-重锤爆弹枪满配",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "sourceKind": "XFL",
+        "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-重锤爆弹枪满配.xml",
+        "frameCount": 1,
+        "pngUri": "launcher/web/assets/dressup/skins/d37337a0_1__a301663e3fcffd6ab90b.png",
+        "zoom": 2.0,
+        "originX": 227.6,
+        "originY": 153.4,
+        "contentBboxFlash": {
+          "xMin": -110.8,
+          "yMin": -73.7,
+          "xMax": 282.7,
+          "yMax": 27.8
+        },
+        "existingMarkers": {
+          "动画": {
+            "x": -113.8,
+            "y": -76.7
+          },
+          "枪口位置": {
+            "x": 282.3,
+            "y": -49.95
+          }
+        }
+      },
+      "gameplayFlags": {
+        "clipname": "00号鹿弹",
+        "bullet": "横向联弹-跳弹加强普通子弹",
+        "interval": "128",
+        "singleshoot": "true",
+        "power": "100",
+        "split": "5",
+        "reloadPenalty": "0",
+        "muzzle": "霰弹枪枪火",
+        "reloadType": "default",
+        "level": 50,
+        "capacity": 40,
+        "hasLifecycle": true,
+        "lifecycleName": "长枪射击动画初始化",
+        "hasSkill": false,
+        "skillName": null,
+        "hasSubweapon": false,
+        "subweaponName": null,
+        "inherentTags": [],
+        "allowedModTags": null,
+        "blockedTags": [
+          "弹匣",
+          "枪管"
+        ],
+        "allowedModPolicy": null,
+        "modslot": null,
+        "effectiveModslot": 1
+      },
+      "svgAudit": {
+        "tier": "C",
+        "rootTier": "C",
+        "hasChildBlockers": false,
+        "blockers": [
+          "actionscript"
+        ],
+        "layerCount": 3,
+        "shapeCount": 0,
+        "nonMarkerInstanceCount": 1,
+        "hasExistingMagInstance": false
+      },
+      "classification": {
+        "realWorldPrototype": "Wolfenstein II Schockhammer full-mod (drum-fed heavy automatic shotgun)",
+        "facingX": 1,
+        "barrelAngleDeg": 0,
+        "feedMechanism": "detachable_drum_mag",
+        "actionType": "full_auto",
+        "reloadFamilyId": "shotgun_drum_mag",
+        "hasShellEjection": true,
+        "shellEjectionTiming": "on_shot"
+      },
+      "anchors": {
+        "muzzle": {
+          "angleDeg": 0,
+          "x": 282.3,
+          "y": -49.95,
+          "visualTip": {
+            "x": 282.3,
+            "y": -49.95
+          }
+        },
+        "ejectionPort": {
+          "x": 55,
+          "y": -40,
+          "ejectDirDeg": -55,
+          "side": "right_facing"
+        },
+        "magazine": {
+          "visibleInArt": true,
+          "detachable": true,
+          "wellCenter": {
+            "x": 82,
+            "y": 10
+          },
+          "topSeat": {
+            "x": 82,
+            "y": 0
+          },
+          "bottomTip": {
+            "x": 82,
+            "y": 27
+          },
+          "insertDirDeg": -90,
+          "magBbox": {
+            "xMin": 59,
+            "xMax": 105,
+            "yMin": -4,
+            "yMax": 28
+          }
+        },
+        "hands": {
+          "mainHandGrip": {
+            "x": -6,
+            "y": 8,
+            "angleDeg": 105
+          },
+          "offHandSupport": {
+            "x": 155,
+            "y": -11,
+            "role": "handguard"
+          },
+          "reloadHandTarget": {
+            "x": 82,
+            "y": 14
+          }
+        },
+        "receiverBbox": {
+          "xMin": -40,
+          "yMin": -73,
+          "xMax": 120,
+          "yMax": -2
+        },
+        "modSockets": {
+          "muzzleDevice": {
+            "angleDeg": 0,
+            "builtInSuppressor": false,
+            "mountPoint": {
+              "x": 282.3,
+              "y": -49.95
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "barrelPeripheral": {
+            "barrelSpan": {
+              "x1": 205,
+              "x2": 278,
+              "y1": -50,
+              "y2": -50
+            },
+            "mountPoint": {
+              "x": 241.5,
+              "y": -50
+            },
+            "supported": false
+          },
+          "opticRail": {
+            "builtInOptic": false,
+            "mountPoint": {
+              "x": 60.0,
+              "y": -66
+            },
+            "occlusion": "front",
+            "railSpan": {
+              "x1": 25,
+              "x2": 95,
+              "y1": -66,
+              "y2": -66
+            },
+            "supported": true
+          },
+          "railBase": {
+            "mountPoint": {
+              "x": 60,
+              "y": -66
+            },
+            "supported": true
+          },
+          "underbarrelRail": {
+            "hasBuiltInSubweapon": false,
+            "mountPoint": {
+              "x": 155.0,
+              "y": -9
+            },
+            "occlusion": "behind_handguard",
+            "railSpan": {
+              "x1": 115,
+              "x2": 195,
+              "y1": -9,
+              "y2": -9
+            },
+            "supported": true
+          },
+          "sideRail": {
+            "emitDirDeg": 0,
+            "hasBuiltInLaserOrLight": false,
+            "mountPoint": {
+              "x": 170,
+              "y": -42
+            },
+            "occlusion": "front",
+            "supported": false
+          },
+          "magExtension": {
+            "extendDirDeg": 90,
+            "mountPoint": {
+              "x": 82,
+              "y": 27
+            },
+            "occlusion": "front",
+            "supported": true
+          },
+          "charm": {
+            "hangDirDeg": 90,
+            "mountPoint": {
+              "x": -70,
+              "y": -32
+            },
+            "occlusion": "front",
+            "supported": true
+          }
+        },
+        "hasChargingHandle": true,
+        "chargingHandle": {
+          "x": 25,
+          "y": -48,
+          "pullDirDeg": 180,
+          "pullTravelPx": 30
+        }
+      },
+      "reloadEvents": {
+        "stages": [
+          "eject_mag",
+          "insert_mag",
+          "rack_bolt_or_slide",
+          "commit_ammo"
+        ],
+        "notes": "Drum magazine drops downward from the well ahead of the trigger guard, fresh drum inserted upward, charging handle racked."
+      },
+      "confidence": "medium",
+      "notes": "Full-mod Schockhammer: drum magazine hangs below the receiver at x=59..105, y=-4..28; barrels and muzzle marker (282.3,-49.95) sit slightly higher than base.",
+      "audit": {
+        "shardId": "WOLF2_MANUAL_20261228",
+        "stage1Model": "manual",
+        "stage3CriticModel": "manual",
+        "stage4ArbiterModel": "manual",
+        "criticVerdict": "PASS",
+        "criticMaxDeltaPx": 0.0,
+        "criticNotes": "Hand-authored from rendered coordinate grid and SWF markers; no model critic pass.",
+        "riskScore": 0,
+        "needsHumanReview": false,
+        "reviewReasons": [],
+        "humanStatus": "unreviewed",
+        "invariantChecks": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
       }
     },
     "枪-长枪-量子能量枪": {
@@ -129009,7 +132836,7 @@
         "swf": "flashswf/arts/things.swf",
         "sourceConflict": null,
         "symbolName": "1.枪械相关/长枪/黄金QBZ/枪-长枪-黄金QBZ",
-        "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+        "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
         "sourceKind": "XFL",
         "xmlEntry": "flashswf/arts/things/LIBRARY/1.枪械相关/长枪/黄金QBZ/枪-长枪-黄金QBZ.xml",
         "frameCount": 1,

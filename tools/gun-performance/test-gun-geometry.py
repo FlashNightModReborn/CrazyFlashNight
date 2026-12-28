@@ -1,4 +1,4 @@
-"""Audit 405 original silhouettes against reviewed cutouts, sockets and bores.
+"""Audit 417 original silhouettes against reviewed cutouts, sockets and bores.
 
     python -B tools/gun-performance/test-gun-geometry.py
     python -B tools/gun-performance/test-gun-geometry.py --manifest tmp/gun-performance/equipment-.../manifest.json
@@ -269,7 +269,7 @@ def main():
     series = expand(ROOT, read(HERE / "series.json")["profiles"], profiles=True)
     coatings = variants(ROOT)
     rows = {**read(HERE / "pilot-sources.json"), **read(HERE / "batch32.json")["profiles"], **series}
-    require(len(rows) == 405 and set(rows) == set(atlas), "incomplete gun registry")
+    require(len(rows) == 417 and set(rows) == set(atlas), "incomplete gun registry")
     path = args.manifest
     if not path:
         repository = ROOT / "tmp/gun-performance"

@@ -391,6 +391,14 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         if (Obj.explosionScatter != null && !isTransparent && !isChain && !isRay) {
             ExplosionScatter.bind(bulletInstance, Obj.explosionScatter);
         }
+        if (Obj.ricochet != null && Obj.__noRicochet == undefined && !isTransparent && !isRay) {
+            if (isChain) {
+                // 联弹形态（对象化联弹）同样支持跳弹：命中经组级钩子弹射，撞墙/地面整组反射
+                Ricochet.bindChain(bulletInstance, Obj.ricochet);
+            } else {
+                Ricochet.bind(bulletInstance, Obj.ricochet);
+            }
+        }
         if (Obj.cf6DamageGroup != null)
             org.flashNight.arki.scene.Cf6DamageGroups.born(bulletInstance, Obj,
                 lifecycle===TransparentBulletLifecycle.BASIC?bulletInstance.__cf6OneFrameDrain:null);
@@ -405,8 +413,11 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         org.flashNight.arki.render.EquipmentLightBridge.registerBullet(bulletInstance, Obj, shooter);
 
         // XPML uses the interceptable WorldY unit path. A-24 uses the ordinary region.
+        // Wolf2 battle pistol grenades are unit bullets too and share the same runtime trail.
         if (!isTransparent && !isChain && !isRay
                 && (Obj.子弹种类 == "萨姆地狱火箭弹" || Obj.子弹种类 == "萨姆制导火箭弹"
+                    || Obj.子弹种类 == "小型榴弹" || Obj.子弹种类 == "小型榴弹直射"
+                    || Obj.子弹种类 == "柴油动力榴弹罐"
                     || (!isUnitBullet && Obj.子弹种类 == "毁灭者穿刺榴弹"))) {
             Sam4ProjectileTrail.bind(bulletInstance, Obj.子弹种类);
         }

@@ -1,4 +1,4 @@
-"""Compile the 347 compact rows and optionally re-export the four equipment sprites."""
+"""Compile the 359 compact rows and optionally re-export the four equipment sprites."""
 import hashlib,json,math
 from pathlib import Path
 from gun_source import read_json, run_build

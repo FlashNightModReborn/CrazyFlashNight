@@ -27,7 +27,7 @@ def base_atlas(root, atlas):
     if specs.keys() != {key for key in atlas if key.endswith("圣骸")}:
         raise ValueError("coatings and atlas do not cover the same IDs")
     base = {key: art for key, art in atlas.items() if key not in specs}
-    if len(base) != 386 or {s["source"] for s in specs.values()} != {
+    if len(base) != 398 or {s["source"] for s in specs.values()} != {
             key for key in base if key.endswith("黑爪")}:
         raise ValueError("unexpected base atlas or missing coating source")
     for key, spec in specs.items():
@@ -81,7 +81,7 @@ def expand(root, records, *, profiles=False):
 def append_coatings(root, image):
     """Merge sorted IDs. Preserve every base row byte and each path's layer order."""
     lines = image.decode("utf-8").split("\n")
-    if lines[0] != "CF7GUN1\t386" or lines[-1] or len(lines) != 388 or b"\r" in image:
+    if lines[0] != "CF7GUN1\t398" or lines[-1] or len(lines) != 400 or b"\r" in image:
         raise ValueError("expected the complete base gun table")
     records = {}
     previous = ""

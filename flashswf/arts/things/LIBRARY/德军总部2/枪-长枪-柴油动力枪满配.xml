@@ -1,0 +1,51 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="德军总部2/枪-长枪-柴油动力枪满配" itemID="5d0e2a71-00000016" linkageExportForAS="true" linkageIdentifier="枪-长枪-柴油动力枪满配" linkageExportInFirstFrame="true">
+     <timeline>
+          <DOMTimeline name="枪-长枪-柴油动力枪满配">
+               <layers>
+                    <DOMLayer name="Script Layer" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <Actionscript>
+                                        <script>stop();
+</script>
+                                   </Actionscript>
+                                   <elements />
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 2" color="#4FFF4F">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="德军总部2/柴油动力枪满配-枪口" name="枪口位置" centerPoint3DX="266.45" centerPoint3DY="-22.6">
+                                             <matrix>
+                                                  <Matrix tx="266.45" ty="-22.6" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+                    <DOMLayer name="Layer 3" color="#4FFF4F" current="true" isSelected="true">
+                         <frames>
+                              <DOMFrame index="0" keyMode="9728">
+                                   <elements>
+                                        <DOMSymbolInstance libraryItemName="德军总部2/柴油动力枪满配-动画" name="动画" centerPoint3DX="-129.05" centerPoint3DY="-79.9">
+                                             <matrix>
+                                                  <Matrix tx="-129.05" ty="-79.9" a="0.173691" d="0.173691" />
+                                             </matrix>
+                                             <transformationPoint>
+                                                  <Point />
+                                             </transformationPoint>
+                                        </DOMSymbolInstance>
+                                   </elements>
+                              </DOMFrame>
+                         </frames>
+                    </DOMLayer>
+               </layers>
+          </DOMTimeline>
+     </timeline>
+</DOMSymbolItem>

@@ -9,10 +9,10 @@ const title=id=>String(guns[id].n).padStart(3,'0')+' '+display(guns[id]);
 // Numbered gun selections keep the original blade from the isolated seed.
 // Only these explicit presets also equip a matching blade.
 const bladeKits={
-  S1:['大剑',[406,408,409,395,399,398]],
-  S2:['匕首',[413,407,410,412,396]],
-  S3:['大剑',[401,402,403,404,405,411,397,400]],
-  S4:['匕首',[406,395],400]
+  S1:['大剑',[418,420,421,407,411,410]],
+  S2:['匕首',[425,419,422,424,408]],
+  S3:['大剑',[413,414,415,416,417,423,409,412]],
+  S4:['匕首',[418,407],412]
 };
 const presets={
   V4:['R4 肩扛主验　M202、M202FLASH、RPG7V2、PF98A、双 P99改','M202火箭发射器|M202FLASH|RPG7V2|PF98A|WaltherP99C',true],

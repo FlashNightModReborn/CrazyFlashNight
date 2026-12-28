@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-25T04:37:28.454314+00:00",
+  "generatedAt": "2026-12-28T09:55:28.193155+00:00",
   "summary": {
-    "totalDressups": 405,
+    "totalDressups": 417,
     "totalPackages": 25,
     "tiers": {
       "B": 239,
       "A": 32,
-      "C": 134
+      "C": 146
     },
     "rootTiers": {
       "B": 262,
       "A": 42,
-      "C": 101
+      "C": 113
     },
     "sourceConflicts": 7,
     "muzzleConflicts": [
@@ -20,7 +20,7 @@
     ],
     "scope": "static risk screening only; no segmentation or SVG roundtrip verified",
     "sourceKinds": {
-      "XFL": 324,
+      "XFL": 336,
       "FLA": 81
     },
     "blockerCounts": {
@@ -29,7 +29,7 @@
       "child_actionscript": 36,
       "child_masks": 17,
       "child_multi_frame": 36,
-      "actionscript": 62,
+      "actionscript": 74,
       "child_blend_mode": 4,
       "blend_mode": 28,
       "child_tweens": 7,
@@ -43,18 +43,18 @@
     {
       "swf": "flashswf/arts/things.swf",
       "sourceKind": "XFL",
-      "dressupCount": 55,
+      "dressupCount": 67,
       "tiers": {
         "A": 5,
         "B": 33,
-        "C": 17
+        "C": 29
       },
       "existingMagInstances": 5,
       "multiFrameCount": 0,
       "blockers": {
         "filters": 8,
         "blend_mode": 8,
-        "actionscript": 10,
+        "actionscript": 22,
         "child_actionscript": 7,
         "child_masks": 3,
         "child_multi_frame": 8,
@@ -76,7 +76,7 @@
                 "swf": "flashswf/arts/things.swf",
                 "symbolName": "1.枪械相关/手枪/枪-手枪-COLT PYTHON",
                 "status": "found",
-                "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+                "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
                 "muzzles": {
                   "枪口位置": {
                     "x": 92.45,
@@ -147,7 +147,7 @@
                 "swf": "flashswf/arts/things.swf",
                 "symbolName": "1.枪械相关/手枪/枪-手枪-Glock 18",
                 "status": "found",
-                "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+                "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
                 "muzzles": {
                   "枪口位置": {
                     "x": 77.5,
@@ -268,7 +268,7 @@
                 "swf": "flashswf/arts/things.swf",
                 "symbolName": "1.枪械相关/手枪/枪-手枪-Mossberg500",
                 "status": "found",
-                "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+                "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
                 "muzzles": {
                   "枪口位置": {
                     "x": 220.05,
@@ -425,6 +425,56 @@
           "inheritsFrom": null,
           "feedMechanism": "detachable_pistol_grip_mag",
           "reloadFamilyId": "pistol_grip_mag"
+        },
+        {
+          "dressupId": "枪-手枪-战斗手枪",
+          "primaryItem": "战斗手枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-手枪-战斗手枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "pistol_front_mag_mauser"
+        },
+        {
+          "dressupId": "枪-手枪-战斗手枪满配",
+          "primaryItem": "战斗手枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-手枪-战斗手枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "pistol_front_mag_mauser"
         },
         {
           "dressupId": "枪-手枪-法外狂徒",
@@ -985,6 +1035,56 @@
           "reloadFamilyId": "lmg_top_cover_belt"
         },
         {
+          "dressupId": "枪-长枪-MP61冲锋枪",
+          "primaryItem": "MP61冲锋枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-MP61冲锋枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "smg_forward_mag"
+        },
+        {
+          "dressupId": "枪-长枪-MP61冲锋枪满配",
+          "primaryItem": "MP61冲锋枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-MP61冲锋枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_drum_mag",
+          "reloadFamilyId": "smg_drum_mag"
+        },
+        {
           "dressupId": "枪-长枪-PKM机枪",
           "primaryItem": "PKM机枪",
           "tier": "C",
@@ -1040,6 +1140,56 @@
           "inheritsFrom": null,
           "feedMechanism": "bullpup_rear_mag",
           "reloadFamilyId": "bullpup_rear_mag"
+        },
+        {
+          "dressupId": "枪-长枪-STG61突击步枪",
+          "primaryItem": "STG61突击步枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-STG61突击步枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "ar_straight_mag"
+        },
+        {
+          "dressupId": "枪-长枪-STG61突击步枪满配",
+          "primaryItem": "STG61突击步枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-STG61突击步枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "ar_straight_mag"
         },
         {
           "dressupId": "枪-长枪-SVD",
@@ -1320,6 +1470,56 @@
           "reloadFamilyId": "ar_straight_mag"
         },
         {
+          "dressupId": "枪-长枪-柴油动力枪",
+          "primaryItem": "柴油动力枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-柴油动力枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_drum_mag",
+          "reloadFamilyId": "custom_special"
+        },
+        {
+          "dressupId": "枪-长枪-柴油动力枪满配",
+          "primaryItem": "柴油动力枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-柴油动力枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_drum_mag",
+          "reloadFamilyId": "custom_special"
+        },
+        {
           "dressupId": "枪-长枪-混沌使者",
           "primaryItem": "混沌使者",
           "tier": "C",
@@ -1343,6 +1543,56 @@
           "inheritsFrom": null,
           "feedMechanism": "detachable_drum_mag",
           "reloadFamilyId": "lmg_box_or_drum_mag"
+        },
+        {
+          "dressupId": "枪-长枪-激光动力枪",
+          "primaryItem": "激光动力枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-激光动力枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "energy_cell_or_caseless",
+          "reloadFamilyId": "energy_cell_top_or_rear"
+        },
+        {
+          "dressupId": "枪-长枪-激光动力枪满配",
+          "primaryItem": "激光动力枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-激光动力枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "energy_cell_or_caseless",
+          "reloadFamilyId": "energy_cell_top_or_rear"
         },
         {
           "dressupId": "枪-长枪-烈焰枪A100",
@@ -1494,6 +1744,56 @@
           "inheritsFrom": null,
           "feedMechanism": "hybrid_or_custom",
           "reloadFamilyId": "custom_special"
+        },
+        {
+          "dressupId": "枪-长枪-重锤爆弹枪",
+          "primaryItem": "重锤爆弹枪",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-重锤爆弹枪.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_box_mag",
+          "reloadFamilyId": "shotgun_box_mag"
+        },
+        {
+          "dressupId": "枪-长枪-重锤爆弹枪满配",
+          "primaryItem": "重锤爆弹枪-满配",
+          "tier": "C",
+          "rootTier": "C",
+          "rootBlockers": [
+            "actionscript"
+          ],
+          "childBlockers": [],
+          "unresolvedChildren": [],
+          "sourceConflict": null,
+          "blockers": [
+            "actionscript"
+          ],
+          "xmlEntry": "flashswf/arts/things/LIBRARY/德军总部2/枪-长枪-重锤爆弹枪满配.xml",
+          "layerCount": 3,
+          "shapeCount": 0,
+          "nonMarkerInstanceCount": 1,
+          "hasExistingMagInstance": false,
+          "frameCount": 1,
+          "variantRole": "base",
+          "inheritsFrom": null,
+          "feedMechanism": "detachable_drum_mag",
+          "reloadFamilyId": "shotgun_drum_mag"
         },
         {
           "dressupId": "枪-长枪-黄金QBZ",
@@ -15427,7 +15727,7 @@
                 "swf": "flashswf/arts/things.swf",
                 "symbolName": "1.枪械相关/手枪/枪-手枪-m9",
                 "status": "found",
-                "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+                "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
                 "muzzles": {
                   "枪口位置": {
                     "x": 70.0,
@@ -15482,7 +15782,7 @@
                 "swf": "flashswf/arts/things.swf",
                 "symbolName": "1.枪械相关/长枪/枪-长枪-G36",
                 "status": "found",
-                "swfSha256": "cc6fea728b64eb15a7f32544b32720aac6ac1777af219680c9b703f804b4aecd",
+                "swfSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
                 "muzzles": {
                   "枪口位置": {
                     "x": 186.1,

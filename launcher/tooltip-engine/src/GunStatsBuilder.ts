@@ -90,21 +90,49 @@ namespace TooltipEngine {
                 }
             }
             TooltipFormatter.upgradeLine(result, data, equipData, "power", TooltipConstants.LBL_BULLET_POWER, null);
-            if (as2Greater(splitValue, 1) || as2Greater(baseSplit, 1)) {
-                var splitLabel: string = isNotMultiShot ? TooltipConstants.LBL_BURST_COUNT : TooltipConstants.LBL_PELLET_COUNT;
-                if (equipData && as2NotEqual(splitValue, baseSplit)) {
-                    result.push(splitLabel, "：<FONT COLOR='", TooltipConstants.COL_HL, "'>", splitValue, "</FONT> (←", baseSplit, ")<BR>");
-                }
-                else {
-                    result.push(splitLabel, "：", splitValue, "<BR>");
+            // 点射发数：非纵向联弹武器用 burst 表示同时开火的枪管/发数；纵向弹沿用 split 显示点射弹数。
+            var baseBurst: number = as2Number(data.burst);
+            if (as2IsNaN(baseBurst) || as2LessEqual(baseBurst, 1)) {
+                baseBurst = 1;
+            }
+            var burstValue: number = baseBurst;
+            if (equipData && as2NotEqual(equipData.burst, undefined)) {
+                var eqBurst: number = as2Number(equipData.burst);
+                if (!as2IsNaN(eqBurst) && as2GreaterEqual(eqBurst, 1)) {
+                    burstValue = eqBurst;
                 }
             }
+            // 非纵向武器的「弹丸数量」= 每根枪管弹丸数(split) × 同次开火枪管数(burst)，即一次扣扳机的弹丸总数。
+            // 例：三管爆弹枪 split=5、burst=3 → 弹丸数量 15、点射弹数 3。
+            var basePelletTotal: number = isNotMultiShot ? baseSplit : baseSplit * baseBurst;
+            var pelletTotal: number = isNotMultiShot ? splitValue : splitValue * burstValue;
+            if (as2Greater(pelletTotal, 1) || as2Greater(basePelletTotal, 1)) {
+                var splitLabel: string = isNotMultiShot ? TooltipConstants.LBL_BURST_COUNT : TooltipConstants.LBL_PELLET_COUNT;
+                if (equipData && as2NotEqual(pelletTotal, basePelletTotal)) {
+                    result.push(splitLabel, "：<FONT COLOR='", TooltipConstants.COL_HL, "'>", pelletTotal, "</FONT> (←", basePelletTotal, ")<BR>");
+                }
+                else {
+                    result.push(splitLabel, "：", pelletTotal, "<BR>");
+                }
+            }
+            if (!isNotMultiShot && (as2Greater(burstValue, 1) || as2Greater(baseBurst, 1))) {
+                if (equipData && as2NotEqual(burstValue, baseBurst)) {
+                    result.push(TooltipConstants.LBL_BURST_COUNT, "：<FONT COLOR='", TooltipConstants.COL_HL, "'>", burstValue, "</FONT> (←", baseBurst, ")<BR>");
+                }
+                else {
+                    result.push(TooltipConstants.LBL_BURST_COUNT, "：", burstValue, "<BR>");
+                }
+            }
+            // 面板「射速」按扣扳机频率显示：非纵向武器的 burst 发同帧齐射（一次扳机占 interval×burst 毫秒），
+            // 需除以 burst。例：interval=128、burst=3 → 10000/384 截断 → 射速 2.6发/秒（每扳机 3 发，弹丸发射节奏 7.8发/秒）。
+            var baseBurstDivisor: number = (!isNotMultiShot && as2Greater(baseBurst, 1)) ? baseBurst : 1;
+            var burstDivisor: number = (!isNotMultiShot && as2Greater(burstValue, 1)) ? burstValue : 1;
             var baseInterval: number = as2Number(data.interval);
             var finalInterval: number = (equipData && equipData.interval) ? as2Number(equipData.interval) : baseInterval;
             if (!as2IsNaN(finalInterval) && as2Greater(finalInterval, 0)) {
-                var finalRate: number = Math.floor(10000 / finalInterval) * magazineCapacity / 10;
+                var finalRate: number = Math.floor(10000 / (finalInterval * burstDivisor)) * magazineCapacity / 10;
                 if (equipData && !as2IsNaN(baseInterval) && as2Greater(baseInterval, 0) && as2NotEqual(finalInterval, baseInterval)) {
-                    var baseRate: number = Math.floor(10000 / baseInterval) * magazineCapacity / 10;
+                    var baseRate: number = Math.floor(10000 / (baseInterval * baseBurstDivisor)) * magazineCapacity / 10;
                     var rateDelta: number = Math.round((finalRate - baseRate) * 10) / 10;
                     var sign: string = as2GreaterEqual(rateDelta, 0) ? " + " : " - ";
                     if (as2Less(rateDelta, 0))

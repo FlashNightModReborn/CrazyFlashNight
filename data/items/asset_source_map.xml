@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6224 unique assets -->
+  <!-- 6254 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -555,6 +555,7 @@
   <asset id="单元体-红色针弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="联弹/单元体-红色针弹" />
   <asset id="单元体-纸飞机" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="联弹/纸飞机/单元体-纸飞机" />
   <asset id="单元体-能量普通子弹" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/14.远程子弹/新能量子弹/单元体-能量普通子弹" />
+  <asset id="单元体-跳弹加强普通子弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="单元体-跳弹加强普通子弹" />
   <asset id="单元体-铁枪能量子弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="联弹/单元体-铁枪能量子弹" />
   <asset id="单元体-长箭" swf="flashswf/arts/new/公共素材位0.swf" symbolName="暗箭/单元体-长箭" />
   <asset id="压缩胶囊之61套士兵" swf="flashswf/arts/things.swf" symbolName="消耗道具相关/2.压缩胶囊/压缩胶囊之61套士兵" />
@@ -1008,6 +1009,8 @@
   <asset id="图标-MP510" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="图标-MP5A3" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
   <asset id="图标-MP5战术版" swf="flashswf/arts/new/公共素材位0.swf" symbolName="其他武器/图标-MP5战术版" />
+  <asset id="图标-MP61冲锋枪" swf="flashswf/arts/things.swf" symbolName="图标-MP61冲锋枪" />
+  <asset id="图标-MP61冲锋枪满配" swf="flashswf/arts/things.swf" symbolName="图标-MP61冲锋枪满配" />
   <asset id="图标-MP7" swf="flashswf/arts/things切割.swf" symbolName="手枪/MP7/图标-MP7" />
   <asset id="图标-MP7极品战术版" swf="flashswf/arts/new/3XD的素材.swf" symbolName="2副武器/一部分武器1/武器本体/MP7极品战术版/图标/Symbol 3708" />
   <asset id="图标-Mark3头甲" swf="flashswf/arts/new/乔恩.swf" symbolName="钢铁侠套装/钢铁侠套装/图标-Mark3头甲" />
@@ -1064,6 +1067,8 @@
   <asset id="图标-SM女王黑色皮手套" swf="flashswf/arts/things.swf" symbolName="待整理防具相关汇总/图标-SM女王黑色皮手套" />
   <asset id="图标-SPAS12" swf="flashswf/arts/things切割.swf" symbolName="长枪/SPAS12/图标-SPAS12" />
   <asset id="图标-SPAS12战术版" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/sp12战术/spas12战术图标/Symbol 3708" />
+  <asset id="图标-STG61突击步枪" swf="flashswf/arts/things.swf" symbolName="图标-STG61突击步枪" />
+  <asset id="图标-STG61突击步枪满配" swf="flashswf/arts/things.swf" symbolName="图标-STG61突击步枪满配" />
   <asset id="图标-STI2011" swf="flashswf/arts/new/黑洞军工.swf" symbolName="1.长枪/STI2011/图标-STI2011" />
   <asset id="图标-STYPE79" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="图标-SVD" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/图标-SVD" />
@@ -1564,6 +1569,8 @@
   <asset id="图标-战宠灵石" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/图标-战宠灵石" />
   <asset id="图标-战宠灵石大盒" swf="flashswf/arts/things.swf" symbolName="消耗道具相关/4.礼包类/图标-战宠灵石大盒" />
   <asset id="图标-战斗专家军牌" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-战斗专家军牌" />
+  <asset id="图标-战斗手枪" swf="flashswf/arts/things.swf" symbolName="图标-战斗手枪" />
+  <asset id="图标-战斗手枪满配" swf="flashswf/arts/things.swf" symbolName="图标-战斗手枪满配" />
   <asset id="图标-战斗狂人军牌" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-战斗狂人军牌" />
   <asset id="图标-战术-QBZ-191" swf="flashswf/arts/new/3102&amp;Leave.swf" symbolName="QBZ191/图标-战术-QBZ-191" />
   <asset id="图标-战术-QBZ-191 Series" swf="flashswf/arts/new/3102&amp;Leave.swf" symbolName="QBZ191/图标-战术-QBZ-191 Series" />
@@ -1696,6 +1703,8 @@
   <asset id="图标-枪械高级加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-枪械高级加成项链" />
   <asset id="图标-架海金梁" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/长柄/31.架海金梁/图标-架海金梁" />
   <asset id="图标-柱侯酱" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-柱侯酱" />
+  <asset id="图标-柴油动力枪" swf="flashswf/arts/things.swf" symbolName="图标-柴油动力枪" />
+  <asset id="图标-柴油动力枪满配" swf="flashswf/arts/things.swf" symbolName="图标-柴油动力枪满配" />
   <asset id="图标-校制式刀" swf="flashswf/arts/new/公共素材位2.swf" symbolName="2.参考武器-冷兵/校制式刀/图标-校制式刀" />
   <asset id="图标-校制式剑" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/锐器/古风锐器/图标-校制式剑" />
   <asset id="图标-格格巫的毒" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/图标-格格巫的毒" />
@@ -1774,6 +1783,8 @@
   <asset id="图标-清炒白菜" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-清炒白菜" />
   <asset id="图标-清炒花菜" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-清炒花菜" />
   <asset id="图标-湛蓝玫瑰" swf="flashswf/arts/new/伊恩的素材.swf" symbolName="鬼泣素材包/湛蓝玫瑰组件/图标-湛蓝玫瑰" />
+  <asset id="图标-激光动力枪" swf="flashswf/arts/things.swf" symbolName="图标-激光动力枪" />
+  <asset id="图标-激光动力枪满配" swf="flashswf/arts/things.swf" symbolName="图标-激光动力枪满配" />
   <asset id="图标-火凤下装" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/火凤套装/图标/火凤下装" />
   <asset id="图标-火凤令" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-火凤令" />
   <asset id="图标-火凤堂徽章" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-火凤堂徽章" />
@@ -2259,6 +2270,8 @@
   <asset id="图标-重甲手套" swf="flashswf/arts/new/3XD的素材.swf" symbolName="4人物服饰外观/一部分服饰/防具/重甲/图标/Symbol 919" />
   <asset id="图标-重甲裤子" swf="flashswf/arts/new/3XD的素材.swf" symbolName="4人物服饰外观/一部分服饰/防具/重甲/图标/Symbol 919 副本 4" />
   <asset id="图标-重甲鞋子" swf="flashswf/arts/new/3XD的素材.swf" symbolName="4人物服饰外观/一部分服饰/防具/重甲/图标/Symbol 919 副本 3" />
+  <asset id="图标-重锤爆弹枪" swf="flashswf/arts/things.swf" symbolName="图标-重锤爆弹枪" />
+  <asset id="图标-重锤爆弹枪满配" swf="flashswf/arts/things.swf" symbolName="图标-重锤爆弹枪满配" />
   <asset id="图标-量子爆弹信标" swf="flashswf/arts/new/3XD的素材.swf" symbolName="7手雷/量子爆弹信标文件/消耗道具相关/图标-量子爆弹信标" />
   <asset id="图标-量子能量枪" swf="flashswf/arts/things切割.swf" symbolName="长枪/量子能量枪/图标-量子能量枪" />
   <asset id="图标-金牌打手项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-金牌打手项链" />
@@ -3577,6 +3590,8 @@
   <asset id="小地震" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="未分类子弹或特效/小地震" />
   <asset id="小型刀闪" swf="flashswf/arts/new/天网大家庭.swf" />
   <asset id="小型导弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="子弹-炮弹与爆炸组/小型导弹" />
+  <asset id="小型榴弹" swf="flashswf/arts/things.swf" symbolName="小型榴弹" />
+  <asset id="小型榴弹直射" swf="flashswf/arts/things.swf" symbolName="小型榴弹直射" />
   <asset id="小榴弹" swf="flashswf/arts/new/PTXOA馆长_JohnWick系列.swf" symbolName="弹药/小榴弹" />
   <asset id="小火焰爆发" swf="flashswf/arts/new/3XD的素材.swf" symbolName="5武器特效和子弹/火焰爆发特效/小火焰爆发" />
   <asset id="小火焰爆炸" swf="flashswf/arts/new/3XD的素材.swf" symbolName="5武器特效和子弹/爆炸狙击子弹/小火焰爆炸" />
@@ -3675,6 +3690,7 @@
   <asset id="战技容器-雷鸣感召" swf="flashswf/arts/things0.swf" symbolName="容器/战技容器/战技容器-雷鸣感召" />
   <asset id="战技容器-飞身踢" swf="flashswf/arts/things0.swf" symbolName="容器/战技容器/战技容器-飞身踢" />
   <asset id="战技容器-黑刀斩术" swf="flashswf/arts/things0.swf" symbolName="容器/战技容器/战技容器-黑刀斩术" />
+  <asset id="战斗手枪爆炸" swf="flashswf/arts/things.swf" symbolName="战斗手枪爆炸" />
   <asset id="战斗步枪枪火" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="特效-枪火组/战斗步枪枪火" />
   <asset id="战术巴雷特击中特效" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="特效-击中效果组/战术巴雷特击中特效" />
   <asset id="战术核弹手雷" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="手雷/战术核弹手雷/战术核弹手雷" />
@@ -4218,6 +4234,8 @@
   <asset id="枪-手枪-御天敌V-1" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/御天敌/枪-手枪-御天敌V-1" />
   <asset id="枪-手枪-恒宇红星" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/恒宇红星/枪-手枪-恒宇红星" />
   <asset id="枪-手枪-恒宇银星" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/恒宇银星/枪-手枪-恒宇银星" />
+  <asset id="枪-手枪-战斗手枪" swf="flashswf/arts/things.swf" symbolName="枪-手枪-战斗手枪" />
+  <asset id="枪-手枪-战斗手枪满配" swf="flashswf/arts/things.swf" symbolName="枪-手枪-战斗手枪满配" />
   <asset id="枪-手枪-战术版MGL" swf="flashswf/arts/things切割.swf" symbolName="手枪/战术版MGL/枪-手枪-战术版MGL" />
   <asset id="枪-手枪-战术版莫斯伯格590" swf="flashswf/arts/things切割.swf" symbolName="手枪/战术版莫斯伯格590/枪-手枪-战术版莫斯伯格590" />
   <asset id="枪-手枪-改造式诺亚科技冲锋枪" swf="flashswf/arts/new/公共素材位0.swf" symbolName="诺亚/枪-手枪-改造式诺亚科技冲锋枪" />
@@ -4391,6 +4409,8 @@
   <asset id="枪-长枪-MP40BLACK" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="枪-长枪-MP510" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="枪-长枪-MP5A3" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
+  <asset id="枪-长枪-MP61冲锋枪" swf="flashswf/arts/things.swf" symbolName="枪-长枪-MP61冲锋枪" />
+  <asset id="枪-长枪-MP61冲锋枪满配" swf="flashswf/arts/things.swf" symbolName="枪-长枪-MP61冲锋枪满配" />
   <asset id="枪-长枪-Marlin1895" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="枪-长枪-Milkor MGL榴弹发射器" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/Milkor MGL榴弹发射器/长枪/枪-长枪-AK74" />
   <asset id="枪-长枪-NA45" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/NA45/枪-长枪-NA45" />
@@ -4418,6 +4438,8 @@
   <asset id="枪-长枪-SHRAPNEL" swf="flashswf/arts/new/Au的素材.swf" symbolName="枪械/枪-长枪-SHRAPNEL" />
   <asset id="枪-长枪-SPAS12" swf="flashswf/arts/things切割.swf" symbolName="长枪/SPAS12/枪-长枪-SPAS12" />
   <asset id="枪-长枪-SPAS12战术版" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/sp12战术/Symbol 7" />
+  <asset id="枪-长枪-STG61突击步枪" swf="flashswf/arts/things.swf" symbolName="枪-长枪-STG61突击步枪" />
+  <asset id="枪-长枪-STG61突击步枪满配" swf="flashswf/arts/things.swf" symbolName="枪-长枪-STG61突击步枪满配" />
   <asset id="枪-长枪-SVD" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/枪-长枪-SVD" />
   <asset id="枪-长枪-SVD墨冰" swf="flashswf/arts/new/变体武器.swf" symbolName="1.枪械相关/长枪/SVD/0.墨冰/枪-长枪-SVD墨冰" />
   <asset id="枪-长枪-SVD狱火" swf="flashswf/arts/new/变体武器.swf" symbolName="1.枪械相关/长枪/SVD/1.狱火/枪-长枪-SVD狱火" />
@@ -4494,11 +4516,15 @@
   <asset id="枪-长枪-日奈机枪" swf="flashswf/arts/new/灰烬晨星的设定书架.swf" symbolName="日奈机枪/枪-长枪-日奈机枪" />
   <asset id="枪-长枪-杠杆式霰弹枪" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/杠杆式霰弹枪/枪-长枪-杠杆式霰弹枪" />
   <asset id="枪-长枪-极品巨兽" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/极品巨兽/枪-长枪-极品巨兽" />
+  <asset id="枪-长枪-柴油动力枪" swf="flashswf/arts/things.swf" symbolName="枪-长枪-柴油动力枪" />
+  <asset id="枪-长枪-柴油动力枪满配" swf="flashswf/arts/things.swf" symbolName="枪-长枪-柴油动力枪满配" />
   <asset id="枪-长枪-毒蛛" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/毒液/枪-长枪-毒蛛" />
   <asset id="枪-长枪-毛瑟98k" swf="flashswf/arts/new/公共素材位1.swf" symbolName="7.飞龙素材/毛瑟98k/枪-长枪-毛瑟98k" />
   <asset id="枪-长枪-汤姆逊冲锋枪" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/汤姆逊冲锋枪/枪-长枪-汤姆逊冲锋枪" />
   <asset id="枪-长枪-混凝土切割机" swf="flashswf/arts/new/fs配置素材.swf" symbolName="长枪/火药燃气液压打桩机/混凝土切割机" />
   <asset id="枪-长枪-混沌使者" swf="flashswf/arts/things.swf" symbolName="远古炮台/枪-长枪-混沌使者" />
+  <asset id="枪-长枪-激光动力枪" swf="flashswf/arts/things.swf" symbolName="枪-长枪-激光动力枪" />
+  <asset id="枪-长枪-激光动力枪满配" swf="flashswf/arts/things.swf" symbolName="枪-长枪-激光动力枪满配" />
   <asset id="枪-长枪-火药燃气液压打桩机" swf="flashswf/arts/new/fs配置素材.swf" symbolName="长枪/火药燃气液压打桩机/火药燃气打桩机" />
   <asset id="枪-长枪-炎魔枪A100" swf="flashswf/arts/things切割.swf" symbolName="长枪/炎魔枪AB100/枪-长枪-炎魔枪A100" />
   <asset id="枪-长枪-炎魔枪B100" swf="flashswf/arts/things切割.swf" symbolName="长枪/炎魔枪AB100/枪-长枪-炎魔枪B100" />
@@ -4523,6 +4549,8 @@
   <asset id="枪-长枪-远古诛神枪" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/枪-长枪-远古诛神枪" />
   <asset id="枪-长枪-追月弩" swf="flashswf/arts/things切割.swf" symbolName="长枪/追月弩/枪-长枪-追月弩" />
   <asset id="枪-长枪-逻辑工作室一型" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/枪-长枪-逻辑工作室一型" />
+  <asset id="枪-长枪-重锤爆弹枪" swf="flashswf/arts/things.swf" symbolName="枪-长枪-重锤爆弹枪" />
+  <asset id="枪-长枪-重锤爆弹枪满配" swf="flashswf/arts/things.swf" symbolName="枪-长枪-重锤爆弹枪满配" />
   <asset id="枪-长枪-量子能量枪" swf="flashswf/arts/things切割.swf" symbolName="长枪/量子能量枪/枪-长枪-量子能量枪" />
   <asset id="枪-长枪-铁枪" swf="flashswf/arts/new/fs配置素材.swf" symbolName="长枪/铁枪/枪-长枪-铁枪" />
   <asset id="枪-长枪-雷明登870" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/870/1" />
@@ -4533,6 +4561,7 @@
   <asset id="枪-长枪-黄金QBZ" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/黄金QBZ/枪-长枪-黄金QBZ" />
   <asset id="枪-长枪-龙炎" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/龙炎/枪-长枪-龙炎" />
   <asset id="枪火" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="特效-枪火组/枪火" />
+  <asset id="柴油动力榴弹罐" swf="flashswf/arts/things.swf" symbolName="柴油动力榴弹罐" />
   <asset id="核弹爆炸" swf="flashswf/arts/new/瓦巴杰克.swf" symbolName="特效与子弹/核弹爆炸" />
   <asset id="核弹爆炸特效" swf="flashswf/arts/new/瓦巴杰克.swf" symbolName="特效与子弹/核弹爆炸特效" />
   <asset id="核战斗部火箭弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="子弹-炮弹与爆炸组/核战斗部火箭弹" />
@@ -6111,6 +6140,7 @@
   <asset id="赤橙强击" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/03.赤橙色系/赤橙强击/赤橙强击" />
   <asset id="赤橙横斩" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/03.赤橙色系/赤橙横斩/赤橙横斩" />
   <asset id="足球" swf="flashswf/arts/new/瓦巴杰克.swf" symbolName="武器/足球/足球" />
+  <asset id="跳弹加强普通子弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="跳弹加强普通子弹" />
   <asset id="身体" swf="flashswf/arts/new/伊恩的素材.swf" symbolName="Symbol 35" />
   <asset id="载具-休伊武装直升机" swf="flashswf/arts/new/Codex飙车载具素材.swf" />
   <asset id="载具-军绿突击越野车" swf="flashswf/arts/new/Codex飙车载具素材.swf" />

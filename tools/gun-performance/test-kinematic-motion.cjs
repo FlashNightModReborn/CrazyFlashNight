@@ -12,7 +12,7 @@ const pilot = require('./pilot-sources.json');
 const batch = require('./batch32.json').profiles;
 const all = [...Object.keys(pilot), ...Object.keys(batch), ...ids];
 assert.equal(new Set(all).size,all.length,'overlapping sources');
-assert.equal(all.length,405,'missing gun coverage');
+assert.equal(all.length,417,'missing gun coverage');
 assert.deepEqual(all.slice().sort(),Object.keys(atlas).sort(),'gun manifest mismatch');
 install();
 

@@ -10,7 +10,7 @@ const {loadVisuals}=require('./test-visual-fixture.cjs');
 const counts={skins:0,cuts:0,mounts:0,cases:0,pairs:0,slots:0};
 const cached=loadVisuals(createRuntime());
 const {GunVisualData:store,GunAtlasPilot:api,GunModSockets:sockets,GunCasePolicy:cases}=cached;
-assert.equal(store.inspect().count,405);
+assert.equal(store.inspect().count,417);
 assert.deepEqual(Object.keys(variants).sort(),Object.keys(atlas).filter(k=>k.endsWith('圣骸')).sort());
 for(const [id,{source}] of Object.entries(variants)) {
     const donor=store.record(source), target=store.record(id);

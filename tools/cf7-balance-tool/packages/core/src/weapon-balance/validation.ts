@@ -927,7 +927,7 @@ function resolveMetrics(
       level: runtime.level,
       bulletPower: runtime.power,
       shootInterval: runtime.interval,
-      magSize: runtime.capacity,
+      magSize: runtime.capacity / (runtime.ammoCostPerShot ?? 1),
       // 预算倍率只作用于工作簿的弹夹价格输入。真实价格仍参与 v1 摘要和证据核对。
       magPrice: profile.magPrice * (options.auditRecord?.ammoBudgetMultiplier ?? 1),
       weight: runtime.weight,

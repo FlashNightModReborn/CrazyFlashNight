@@ -23932,6 +23932,190 @@
         }
       },
       "sourceFile": "武器_手枪_冲锋枪.xml"
+    },
+    "战斗手枪": {
+      "use": "手枪",
+      "icon": "战斗手枪",
+      "dressup": "枪-手枪-战斗手枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "手枪_装扮": "枪-手枪-战斗手枪",
+          "手枪2_装扮": "枪-手枪-战斗手枪"
+        },
+        "女": {
+          "手枪_装扮": "枪-手枪-战斗手枪",
+          "手枪2_装扮": "枪-手枪-战斗手枪"
+        }
+      },
+      "sourceFile": "武器_手枪_发射器.xml"
+    },
+    "战斗手枪-满配": {
+      "use": "手枪",
+      "icon": "战斗手枪满配",
+      "dressup": "枪-手枪-战斗手枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "手枪_装扮": "枪-手枪-战斗手枪满配",
+          "手枪2_装扮": "枪-手枪-战斗手枪满配"
+        },
+        "女": {
+          "手枪_装扮": "枪-手枪-战斗手枪满配",
+          "手枪2_装扮": "枪-手枪-战斗手枪满配"
+        }
+      },
+      "sourceFile": "武器_手枪_发射器.xml"
+    },
+    "MP61冲锋枪": {
+      "use": "长枪",
+      "icon": "MP61冲锋枪",
+      "dressup": "枪-长枪-MP61冲锋枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-MP61冲锋枪"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-MP61冲锋枪"
+        }
+      },
+      "sourceFile": "武器_长枪_冲锋枪.xml"
+    },
+    "MP61冲锋枪-满配": {
+      "use": "长枪",
+      "icon": "MP61冲锋枪满配",
+      "dressup": "枪-长枪-MP61冲锋枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-MP61冲锋枪满配"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-MP61冲锋枪满配"
+        }
+      },
+      "sourceFile": "武器_长枪_冲锋枪.xml"
+    },
+    "STG61突击步枪": {
+      "use": "长枪",
+      "icon": "STG61突击步枪",
+      "dressup": "枪-长枪-STG61突击步枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-STG61突击步枪"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-STG61突击步枪"
+        }
+      },
+      "sourceFile": "武器_长枪_突击步枪.xml"
+    },
+    "STG61突击步枪-满配": {
+      "use": "长枪",
+      "icon": "STG61突击步枪满配",
+      "dressup": "枪-长枪-STG61突击步枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-STG61突击步枪满配"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-STG61突击步枪满配"
+        }
+      },
+      "sourceFile": "武器_长枪_突击步枪.xml"
+    },
+    "重锤爆弹枪": {
+      "use": "长枪",
+      "icon": "重锤爆弹枪",
+      "dressup": "枪-长枪-重锤爆弹枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-重锤爆弹枪"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-重锤爆弹枪"
+        }
+      },
+      "sourceFile": "武器_长枪_霰弹枪.xml"
+    },
+    "重锤爆弹枪-满配": {
+      "use": "长枪",
+      "icon": "重锤爆弹枪满配",
+      "dressup": "枪-长枪-重锤爆弹枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-重锤爆弹枪满配"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-重锤爆弹枪满配"
+        }
+      },
+      "sourceFile": "武器_长枪_霰弹枪.xml"
+    },
+    "激光动力枪": {
+      "use": "长枪",
+      "icon": "激光动力枪",
+      "dressup": "枪-长枪-激光动力枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-激光动力枪"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-激光动力枪"
+        }
+      },
+      "sourceFile": "武器_长枪_战斗步枪.xml"
+    },
+    "激光动力枪-满配": {
+      "use": "长枪",
+      "icon": "激光动力枪满配",
+      "dressup": "枪-长枪-激光动力枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-激光动力枪满配"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-激光动力枪满配"
+        }
+      },
+      "sourceFile": "武器_长枪_战斗步枪.xml"
+    },
+    "柴油动力枪": {
+      "use": "长枪",
+      "icon": "柴油动力枪",
+      "dressup": "枪-长枪-柴油动力枪",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-柴油动力枪"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-柴油动力枪"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
+    },
+    "柴油动力枪-满配": {
+      "use": "长枪",
+      "icon": "柴油动力枪满配",
+      "dressup": "枪-长枪-柴油动力枪满配",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-柴油动力枪满配"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-柴油动力枪满配"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
     }
   },
   "skinKeys": {
@@ -161963,6 +162147,738 @@
           "height": 242,
           "originX": 249.2,
           "originY": 131.5
+        }
+      ]
+    },
+    "枪-手枪-战斗手枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-手枪-战斗手枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "战斗手枪"
+      ],
+      "sourceFiles": [
+        "武器_手枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 54002,
+        "linkage": "枪-手枪-战斗手枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/83520eb0_1__db1d87abe585d0f4b2ac.png": {
+            "fileSha256": "984e48585a42d35787aac5a40942d3735feff7d3db9cff2bbf8db39ccd4c0c65",
+            "rgbaSha256": "ca8f2add5d02c66d9092b8fee8042a1084fb899dd4c537a3909a810cbb239e58"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/83520eb0_1__db1d87abe585d0f4b2ac.png",
+        "width": 282,
+        "height": 172,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/83520eb0_1__db1d87abe585d0f4b2ac.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 282,
+          "height": 172,
+          "originX": 63.7,
+          "originY": 115.6
+        }
+      ]
+    },
+    "枪-手枪-战斗手枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-手枪-战斗手枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "战斗手枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_手枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 60202,
+        "linkage": "枪-手枪-战斗手枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/4a43a27f_1__7bf535bde0a4bc9bcb06.png": {
+            "fileSha256": "77655f6e9ff08a8ed57f3ec78a5034ebca58db20a514e1fb6d9c7c2aee03d2fd",
+            "rgbaSha256": "232411b845789a7371db10d87b1180685230896eec9226859d3ce27a5c333287"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/4a43a27f_1__7bf535bde0a4bc9bcb06.png",
+        "width": 454,
+        "height": 175,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/4a43a27f_1__7bf535bde0a4bc9bcb06.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 454,
+          "height": 175,
+          "originX": 236.9,
+          "originY": 118.2
+        }
+      ]
+    },
+    "枪-长枪-MP61冲锋枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-MP61冲锋枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "MP61冲锋枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 44002,
+        "linkage": "枪-长枪-MP61冲锋枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/b36f6256_1__fb2de62d0f9e388a85ae.png": {
+            "fileSha256": "302162b6422b411b560ecb32a2309f6a075b945517ddbe1ee6ddad44d2778b10",
+            "rgbaSha256": "df68e8a3ea65c617e61ca5d2afe6af021810e3b15aa196c6f0c754f187d59365"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/b36f6256_1__fb2de62d0f9e388a85ae.png",
+        "width": 640,
+        "height": 268,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/b36f6256_1__fb2de62d0f9e388a85ae.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 640,
+          "height": 268,
+          "originX": 193.9,
+          "originY": 145.9
+        }
+      ]
+    },
+    "枪-长枪-MP61冲锋枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-MP61冲锋枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "MP61冲锋枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_长枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 48002,
+        "linkage": "枪-长枪-MP61冲锋枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/6faf8d2b_1__299341c525b83b5e2636.png": {
+            "fileSha256": "8beac7246d0535f0949b8ef56cefb8d9cb2be5089c8f9e855984e92f027fed9b",
+            "rgbaSha256": "5572a739c53bafaed9b225fb4778f9bb61c09a6d6e64381e82fbe28a01ec32f1"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/6faf8d2b_1__299341c525b83b5e2636.png",
+        "width": 640,
+        "height": 282,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/6faf8d2b_1__299341c525b83b5e2636.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 640,
+          "height": 282,
+          "originX": 187.3,
+          "originY": 145.2
+        }
+      ]
+    },
+    "枪-长枪-STG61突击步枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-STG61突击步枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "STG61突击步枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 52722,
+        "linkage": "枪-长枪-STG61突击步枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/da243e6c_1__cb0f96272d4364898919.png": {
+            "fileSha256": "6b0bfc4637be85996c8c317d483044df92248308417b0c3f08d5522603178f2d",
+            "rgbaSha256": "08e46ebc3bda56615ac83dc8bd52d96de527bd5ada782f8e964050eb86bd840a"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/da243e6c_1__cb0f96272d4364898919.png",
+        "width": 720,
+        "height": 226,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/da243e6c_1__cb0f96272d4364898919.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 720,
+          "height": 226,
+          "originX": 201.8,
+          "originY": 139.7
+        }
+      ]
+    },
+    "枪-长枪-STG61突击步枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-STG61突击步枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "STG61突击步枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 54992,
+        "linkage": "枪-长枪-STG61突击步枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/08e490b3_1__517402190a38dff38c07.png": {
+            "fileSha256": "49536deeed304e4a6cd51de6393912fcb15d97eda6480b0d008e4d4f364c88b9",
+            "rgbaSha256": "9df6924a23eb91076151cd5283bda782e0f3240485b944f4f7ea406704350402"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/08e490b3_1__517402190a38dff38c07.png",
+        "width": 720,
+        "height": 257,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/08e490b3_1__517402190a38dff38c07.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 720,
+          "height": 257,
+          "originX": 203.7,
+          "originY": 160.4
+        }
+      ]
+    },
+    "枪-长枪-重锤爆弹枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-重锤爆弹枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "重锤爆弹枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_霰弹枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 58832,
+        "linkage": "枪-长枪-重锤爆弹枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/111a30ca_1__d2f1f8a5a2461e8b9eed.png": {
+            "fileSha256": "f8d8746b56af2e545e6cca3b2ead3125e2c1ba8a20fdbc33584b765e2feee3a0",
+            "rgbaSha256": "1aa2033c9f620c3aa9bb4c1582274c5498132421b4ff7329c7efe9b371e578d2"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/111a30ca_1__d2f1f8a5a2461e8b9eed.png",
+        "width": 800,
+        "height": 198,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/111a30ca_1__d2f1f8a5a2461e8b9eed.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 198,
+          "originX": 226.0,
+          "originY": 148.0
+        }
+      ]
+    },
+    "枪-长枪-重锤爆弹枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-重锤爆弹枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "重锤爆弹枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_长枪_霰弹枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 59682,
+        "linkage": "枪-长枪-重锤爆弹枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/d37337a0_1__a301663e3fcffd6ab90b.png": {
+            "fileSha256": "4392a353a03af1b9c224ad743b9b64b3bc6d0d3464e7ce601e436c4f68355004",
+            "rgbaSha256": "ae335c1655bab323bc9d489d0ecdbfbb3ceb530b47e449a5cf36da0cccb93339"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/d37337a0_1__a301663e3fcffd6ab90b.png",
+        "width": 800,
+        "height": 216,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/d37337a0_1__a301663e3fcffd6ab90b.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 216,
+          "originX": 227.6,
+          "originY": 153.4
+        }
+      ]
+    },
+    "枪-长枪-激光动力枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-激光动力枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "激光动力枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_战斗步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 60302,
+        "linkage": "枪-长枪-激光动力枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/31ef4cba_1__0b1d4398e8925cdacf82.png": {
+            "fileSha256": "2df2183e136f4ad1c382332c2919aa46084e65c1578a47d1e256961af7e686ff",
+            "rgbaSha256": "6986acbaf0fd1972b0f30a3f65e6fa810e732cd9217cb1fa298202a879f39451"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/31ef4cba_1__0b1d4398e8925cdacf82.png",
+        "width": 800,
+        "height": 247,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/31ef4cba_1__0b1d4398e8925cdacf82.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 247,
+          "originX": 266.7,
+          "originY": 152.9
+        }
+      ]
+    },
+    "枪-长枪-激光动力枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-激光动力枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "激光动力枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_长枪_战斗步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 60312,
+        "linkage": "枪-长枪-激光动力枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/4204fe8d_1__1d20faf79b5497e4a482.png": {
+            "fileSha256": "bee25a027ed09abe5c05f2116064611ca0601bace1a3f8d3056bedb8abbfb468",
+            "rgbaSha256": "3c8f4a5488eff39c31e8e5f94434a3c91b24680828345207e1724a61835fc6d7"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/4204fe8d_1__1d20faf79b5497e4a482.png",
+        "width": 800,
+        "height": 275,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/4204fe8d_1__1d20faf79b5497e4a482.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 275,
+          "originX": 253.9,
+          "originY": 170.4
+        }
+      ]
+    },
+    "枪-长枪-柴油动力枪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-柴油动力枪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "柴油动力枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 60322,
+        "linkage": "枪-长枪-柴油动力枪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/795be414_1__a1e0589be5ac12a2befb.png": {
+            "fileSha256": "2e440459ee8654fdeaa88da2223e0dac042b8db64a536bf5f9864facf6f7330c",
+            "rgbaSha256": "2562441383d39a744449fe57df748a27648f55db13a87bd3326e318afc175ef9"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/795be414_1__a1e0589be5ac12a2befb.png",
+        "width": 800,
+        "height": 306,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/795be414_1__a1e0589be5ac12a2befb.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 306,
+          "originX": 260.8,
+          "originY": 155.1
+        }
+      ]
+    },
+    "枪-长枪-柴油动力枪满配": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-柴油动力枪满配",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "柴油动力枪-满配"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "0a432de88526b6fd2cf3d9092b35863929e7241ee07475186a6bcefb24231450",
+        "rootId": 60332,
+        "linkage": "枪-长枪-柴油动力枪满配",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "23ad38b584a185412c9be536e472a0edf41dc0ef1d4aed8afa2441b95264db1d",
+        "placements": [],
+        "images": {
+          "skins/d19e2c45_1__26a3ec85e7c54c11627a.png": {
+            "fileSha256": "079f871e22ccc7b027c5632c17009f8a965d19d2270ee2671e7632a333d50fcd",
+            "rgbaSha256": "a359071a8e0c818e77d9795a8572f84457d4ed62d3a38eca14ff95af76f6a60a"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/d19e2c45_1__26a3ec85e7c54c11627a.png",
+        "width": 800,
+        "height": 306,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/d19e2c45_1__26a3ec85e7c54c11627a.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 800,
+          "height": 306,
+          "originX": 258.1,
+          "originY": 159.8
         }
       ]
     }

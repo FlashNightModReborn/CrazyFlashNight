@@ -2,6 +2,7 @@
 import org.flashNight.arki.bullet.BulletComponent.Config.TeslaRayConfig;
 import org.flashNight.arki.bullet.BulletComponent.Lifecycle.TimedDetonationProfile;
 import org.flashNight.arki.bullet.BulletComponent.Lifecycle.ExplosionScatterProfile;
+import org.flashNight.arki.bullet.BulletComponent.Lifecycle.RicochetProfile;
 
 
 class org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader implements IComponentLoader {
@@ -108,6 +109,12 @@ class org.flashNight.arki.bullet.BulletComponent.Loader.AttributeLoader implemen
                 var scatterProfile:ExplosionScatterProfile = ExplosionScatterProfile.fromXml(rawScatter);
                 if (scatterProfile != null) attributeInfo.explosionScatter = scatterProfile;
                 else trace("[AttributeLoader] invalid explosionScatter: " + data.name);
+            }
+
+            if (attributeNode.ricochet != undefined) {
+                var ricochetProfile:RicochetProfile = RicochetProfile.fromXml(attributeNode.ricochet);
+                if (ricochetProfile != null) attributeInfo.ricochet = ricochetProfile;
+                else trace("[AttributeLoader] invalid ricochet: " + data.name);
             }
 
             // 仅当有预置状态位时才写入

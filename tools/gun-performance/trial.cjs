@@ -30,7 +30,7 @@ for(const [id,row] of Object.entries(variants)){
   assert(atlas[row.id].identity.items.includes(row.name)&&row.slot===guns[row.id].slot);
   all.push(id);guns[id]={...guns[row.id],...row,n:all.length};
 }
-// #559 keeps the eight shared-art aliases in slots 387–394. The artwork
+// #559 keeps the eight shared-art aliases in slots 399–406. The artwork
 // manifest order (c03–c21) fixes the new numbers independently of atlas order.
 const relics=[
   "枪-手枪-Codex-Glock 18圣骸",
@@ -54,7 +54,7 @@ const relics=[
   "枪-长枪-Codex-UMP圣骸"
 ];
 const coatings=require('./coating-variants.json');
-assert.equal(all.length,394);
+assert.equal(all.length,406);
 assert.equal(relics.length,19);
 assert.deepEqual(new Set(Object.keys(coatings)),new Set(relics));
 for(const id of relics){

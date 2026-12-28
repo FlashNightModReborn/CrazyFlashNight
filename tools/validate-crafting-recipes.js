@@ -146,7 +146,7 @@ function validate() {
     for (const id of NAMED_RECIPES.keys()) {
         if (!seen.has(id)) fail('missing published recipe ' + id);
     }
-    if (recipeCount !== 356) fail('expected 356 recipes, got ' + recipeCount);
+    if (recipeCount !== 362) fail('expected 362 recipes, got ' + recipeCount);
     process.stdout.write('Crafting recipe identity: ' + recipeCount
         + ' recipes / ' + seen.size + ' unique recipeIds passed\n');
 }

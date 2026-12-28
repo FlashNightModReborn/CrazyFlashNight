@@ -7,16 +7,16 @@ const menu=require('./play-series.cjs');
 const samples=require('./series-trials.json');
 const atlas=require('../../data/gun-atlas/atlas.v1.json').dressups;
 const {all,guns}=kit;
-assert.equal(all.length,413);
+assert.equal(all.length,425);
 // Every original numbered selection, including the eight aliases, stays put.
-assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(all.slice(0,394))).digest('hex'),
- '257e3e4d16ad1ae0a66906cc5c6f6a8140617c3f8bfb2e4e3d01732e844e5c88');
-assert.equal(Object.keys(atlas).length,405);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(all.slice(0,406))).digest('hex'),
+ '66034634366645d80ab5400987142779a75817fddd5aaebceb16960c03453db5');
+assert.equal(Object.keys(atlas).length,417);
 assert.equal(all.filter(k=>guns[k].tier==='圣骸').length,19);
-assert.deepEqual(new Set(all.slice(394)),new Set(Object.keys(require('./coating-variants.json'))));
+assert.deepEqual(new Set(all.slice(406)),new Set(Object.keys(require('./coating-variants.json'))));
 assert.deepEqual(new Set(Object.values(guns).map(t=>t.id)),new Set(Object.keys(atlas)));
-assert.equal(new Set(all.map(k=>guns[k].name)).size,337);
-assert.equal(all.slice(0,394).filter(k=>guns[k].tier).length,57);
+assert.equal(new Set(all.map(k=>guns[k].name)).size,349);
+assert.equal(all.slice(0,406).filter(k=>guns[k].tier).length,57);
 assert.equal(all.filter(k=>guns[k].tier).length,76);
 const groups=new Set(),used=new Set();
 let count=0,dual=0;
@@ -86,21 +86,21 @@ for(const id of all){
 }
 assert.deepEqual(kit.plan(menu.choose('!021')).long[0].mods,[]);
 assert.deepEqual(kit.plan(menu.choose('021')).long[0].mods,['KM型消声器']);
-assert.equal(menu.choose('395').ids[0],'枪-手枪-Codex-Glock 18圣骸');
-assert.equal(menu.choose('413').ids[0],'枪-长枪-Codex-UMP圣骸');
-assert.equal(menu.choose('414'),null);
+assert.equal(menu.choose('407').ids[0],'枪-手枪-Codex-Glock 18圣骸');
+assert.equal(menu.choose('425').ids[0],'枪-长枪-Codex-UMP圣骸');
+assert.equal(menu.choose('426'),null);
 assert.throws(()=>kit.plan({...menu.choose('S1'),blade:'消防斧'}));
 assert.throws(()=>kit.plan({...menu.choose('S1'),bladeControl:true}));
 const addons=samples.filter(s=>s.name.startsWith('relic-'));
 for(const left of [false,true]) {
  const skins=new Set(addons.filter(s=>!!s.left===left).flatMap(s=>s.ids).filter(id=>guns[id].tier==='圣骸'));
- assert.deepEqual(skins,new Set(all.slice(394)));
+ assert.deepEqual(skins,new Set(all.slice(406)));
  assert(addons.some(s=>!!s.left===left && s.off && guns[s.off].tier==='圣骸'));
 }
 assert(addons.some(s=>s.ids.every(id=>guns[id].tier==='黑爪')));
 const chosen=['S1','S2','S3'].map(menu.choose);
 assert.deepEqual(new Set(chosen.map(s=>s.blade)),new Set(['大剑','匕首']));
-assert.deepEqual(new Set(chosen.flatMap(s=>s.ids)),new Set(all.slice(394)));
+assert.deepEqual(new Set(chosen.flatMap(s=>s.ids)),new Set(all.slice(406)));
 assert.equal(menu.choose('!S4').off,'枪-手枪-Codex-TTI 2011 Combat Master圣骸');
 assert.equal(menu.choose('1+1'),null);
 assert.equal(menu.choose('1+2+3+4'),null);

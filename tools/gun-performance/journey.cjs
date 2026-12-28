@@ -547,7 +547,7 @@ async function run(root,seedSlot,group,spec){
     assert.equal(start.runtimeIdentity.processPath.toLowerCase(),identity.processPath.toLowerCase());
     for(const k of ['coreSha256','buildIdentity','payloadClosure']){assert.equal(start.runtimeIdentity[k]?.toUpperCase(),identity[k].toUpperCase());report[k]=identity[k];}
     const v=await world();report.gunData=v.hero.gunData;
-    assert(report.gunData?.ready && report.gunData.count===405 && report.gunData.count===Object.keys(atlas).length && report.gunData.generation===1,'gun table was not installed exactly once');
+    assert(report.gunData?.ready && report.gunData.count===417 && report.gunData.count===Object.keys(atlas).length && report.gunData.generation===1,'gun table was not installed exactly once');
     report.stage=v.scene.stageFlag;console.log('entered',report.stage,start.corePid);save();
     assert.equal(report.stage,'房间');await wait(w=>!w.paused&&w.frame>v.frame+65,'initial admission',24000);
     if(spec?.blade)await exerciseBlade();

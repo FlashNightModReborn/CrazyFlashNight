@@ -35,7 +35,7 @@ def main():
     rows = compile_rows()
     table = (ROOT / "data/weapon-animations/gun-performance.txt").read_text("utf-8").splitlines()
     runtime = {key: json.loads(config) for key, _, _, _, _, config in (s.split("\t") for s in table[1:])}
-    assert len(runtime) == 405 and rows == runtime
+    assert len(runtime) == 417 and rows == runtime
     assert all(r.get("motionRef") and r.get("motionLabel") for r in rows.values())
     m4 = "枪-长枪-M4A1"
     assert rows[m4]["motionLabel"] == "直插弹匣"

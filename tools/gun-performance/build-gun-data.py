@@ -39,8 +39,8 @@ def compact(value):
 
 def encode(legacy, rows, sockets, policy, tuning):
     ids = legacy.keys() | rows.keys()
-    if len(legacy) != 39 or len(rows) != 347 or len(ids) != 386:
-        raise ValueError("expected 39 legacy and 347 distinct series profiles")
+    if len(legacy) != 39 or len(rows) != 359 or len(ids) != 398:
+        raise ValueError("expected 39 legacy and 359 distinct series profiles")
     for label, rules in (("mount", sockets), ("cases", policy), ("tuning", tuning)):
         if not isinstance(rules, dict) or rules.keys() - ids:
             raise ValueError(f"invalid {label} map or unknown skin")

@@ -87,7 +87,7 @@ def load_tuning(root):
                 require(type(row["arc"]) is str and row["arc"] in curves, k)
                 row["arc"] = curves[row["arc"]]
             result[k] = dict(family=family, **row)
-    require(len(result) == 386 and weapons.keys() <= result.keys(), "missing or unknown weapon")
+    require(len(result) == 398 and weapons.keys() <= result.keys(), "missing or unknown weapon")
     # Keep the three independent authoring surfaces separate. Runtime only
     # pays for one lazy decode, cached on this generation's profile record.
     path = root / "tools/gun-performance"

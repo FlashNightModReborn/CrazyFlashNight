@@ -205,7 +205,7 @@ function testProduction() {
     assert.equal(requests.length,1);
     requests[0].deliver(raw);
     assert.ok(store.settled() && store.ready());
-    assert.equal(store.inspect().count,405);
+    assert.equal(store.inspect().count,417);
     assert.equal(rt.allocation.JSON,1,'only the short header extension is decoded eagerly');
     const {sub} = JSON.parse(raw.split('\n')[0].split('\t')[2]);
     assert.equal(Object.keys(sub).length,21);
@@ -218,7 +218,7 @@ function testProduction() {
         assert.deepEqual({...row},{kind,body,mount,cases,tuning},id);
         counts[kind]++;
     }
-    assert.deepEqual(counts,{L:39,S:366});
+    assert.deepEqual(counts,{L:39,S:378});
     return counts;
 }
 

@@ -53,6 +53,43 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         a0Min:46, a0Span:18, jitterX:1.1, jitterY:0.9
     };
 
+    // Wolf2 战斗手枪小型榴弹 (17 px body) / 柴油动力榴弹罐 (16 px): the same five-layer
+    // flame and smoke puffs as the XPML rocket path, scaled down to a short lively plume.
+    // vanishFrame 3 matches the created MovieClip timeline (f1 flight, f2 hold, f3 消失).
+    private static var SMALL_GRENADE_CFG:Object = {
+        nozzleX:-7.4, nozzleY:0, tailX:-8.8, vanishFrame:3,
+        flameLen:30, flameW:1.9,
+        lenF:[1.08, 0.86, 0.58, 0.34, 0.72],
+        widF:[1.28, 1.00, 0.70, 0.42, 0.46],
+        colors:[0xFF4A10, 0xFF7B18, 0xFFB93A, 0xFFF4C6, 0xFF5E14],
+        alphas:[42, 68, 82, 90, 46],
+        swayF:[1, 0.85, 0.6, 0.35, -0.75],
+        minLen:12, lenJit:0.8, swayAmp:1.4, swayAmp2:0.4,
+        puffRate:3, interp:true,
+        r0Min:1.5, r0Span:0.8, growMin:2.0, growSpan:0.5,
+        lifeMin:5, lifeSpan:4,
+        trailBack:4, sideSpread:1.7,
+        emitBack:0.18, emitBackSpan:0.34, sideJitter:0.5, rise:0.06,
+        a0Min:48, a0Span:18, jitterX:1.1, jitterY:0.9
+    };
+
+    private static var DIESEL_CANISTER_CFG:Object = {
+        nozzleX:-7.0, nozzleY:0, tailX:-8.2, vanishFrame:3,
+        flameLen:26, flameW:2.2,
+        lenF:[1.08, 0.86, 0.58, 0.34, 0.72],
+        widF:[1.28, 1.00, 0.70, 0.42, 0.46],
+        colors:[0xFF4A10, 0xFF7B18, 0xFFB93A, 0xFFF4C6, 0xFF5E14],
+        alphas:[40, 66, 80, 88, 44],
+        swayF:[1, 0.85, 0.6, 0.35, -0.75],
+        minLen:11, lenJit:0.7, swayAmp:1.3, swayAmp2:0.35,
+        puffRate:3, interp:true,
+        r0Min:1.7, r0Span:0.9, growMin:1.9, growSpan:0.5,
+        lifeMin:5, lifeSpan:4,
+        trailBack:4, sideSpread:1.6,
+        emitBack:0.18, emitBackSpan:0.34, sideJitter:0.5, rise:0.05,
+        a0Min:46, a0Span:18, jitterX:1.1, jitterY:0.9
+    };
+
     private static var rockets:Array = [];
     private static var puffs:Array = [];
     private static var worldToken:Object;
@@ -66,6 +103,8 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
 
     private static function config(kind:String):Object {
         if (kind == "毁灭者穿刺榴弹") return GRENADE_CFG;
+        if (kind == "小型榴弹" || kind == "小型榴弹直射") return SMALL_GRENADE_CFG;
+        if (kind == "柴油动力榴弹罐") return DIESEL_CANISTER_CFG;
         if (kind == "萨姆地狱火箭弹" || kind == "萨姆制导火箭弹") return ROCKET_CFG;
         return null;
     }
