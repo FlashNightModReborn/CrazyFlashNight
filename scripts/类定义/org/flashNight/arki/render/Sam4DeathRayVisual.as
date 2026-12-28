@@ -4,15 +4,16 @@ import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.gesh.depth.WorldDepthSpace;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
-import org.flashNight.arki.component.Effect.EffectSystem;
 
 /** XL2 的有限表现消费者。RayVfxManager 的命中端点是唯一几何输入；无伤害/射击权限。
- * 静态光束/电弧沿用作者几何，Overlay 正式预约保留恢复提交的前景可读性。
- * 枪口动画走现役 EffectSystem；每次真实攻击一次，穿刺后续段不重播。
+ * 静态光束/电弧沿用作者几何，Ground 正式层让枪管与世界单位覆盖光束。
  * 只有成功持有显示资源才消费该发，失败由可见原生 prism 配置呈现。
  */
 class org.flashNight.arki.render.Sam4DeathRayVisual {
     private static var MAX_BEAMS:Number = 10;
+    private static var ORIGIN_NEAR:Number = 96;
+    private static var DIR_DOT:Number = 0.985;
+    private static var LINE_TOL:Number = 40;
     private static var MAX_BUILDS_PER_FRAME:Number = 2;
     private static var LIFE_FRAMES:Number = 11;
     private static var FADE_FRAMES:Number = 3;
@@ -22,13 +23,16 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
     private static var COL_ARC_GLOW:Number = 0x1FD6FF;
     private static var COL_ARC_MID:Number = 0x4CF5FF;
     private static var COL_ARC_CORE:Number = 0xEEFFFF;
+    private static var MUZZLE_LINK:String = "铁枪能量弹枪火";
+    private static var MUZZLE_SHIFT:Number = 9;
+    private static var MAX_MUZZLES:Number = 8;
+    private static var muzzles:Object = {};
+    private static var muzzleSeq:Number = 0;
     private static var rngState:Number = 2463534242;
     private static var state:Object = null;
     private static var accepted:Number = 0;
     private static var fallbacks:Number = 0;
     private static var merges:Number = 0;
-    private static var muzzleRequests:Number = 0;
-    private static var muzzleFallbacks:Number = 0;
 
     private static function rnd():Number {
         rngState = (rngState * 16807) % 2147483647;
@@ -38,27 +42,109 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
     private static function ensureState():Boolean {
         var space:WorldDepthSpace = _root.gameworld.__worldDepthSpace;
         if (state != null && (state.space !== space || space == null || !space.isOpen()
-                || state.layer.__sam4RayState !== state)) reset();
+                || (state.layer != null && state.layer.__sam4RayState !== state))) reset();
         if (state != null) return true;
         var manager:DepthManager = DepthManager.instance;
         if (space == null || !space.isOpen() || manager == null || manager.addressSpace() !== space) return false;
+        // 先用正式深度空间校验世界/分配器可用性，失败时回退原生可见射线。
         var owner:Object = space.newOwner();
-        var depth:Number = space.reserve("Overlay", owner);
+        var depth:Number = space.reserve("Ground", owner);
         if (depth === undefined) return false;
-        var layer:MovieClip = _root.gameworld.createEmptyMovieClip("__sam4DeathRayVisual", depth);
-        if (!space.claim(layer, depth, owner)) {
-            // Only our exact synchronous child can be removed on claim failure.
-            if (layer != null && layer._parent === _root.gameworld && layer.getDepth() === depth) layer.removeMovieClip();
-            space.release(depth, owner);
-            return false;
-        }
-        owner.policy = "Overlay";
-        state = {space:space, manager:manager, owner:owner, layer:layer, pool:[], active:0,
+        space.release(depth, owner);
+        muzzles = {};
+        muzzleSeq = 0;
+        state = {space:space, manager:manager, owner:null, layer:null, ownsLayer:true, layerForced:false, pool:[], active:0,
             bus:EventBus.getInstance(), watching:false, lastFrame:-1, buildFrame:-1, builds:0};
         // Keep a stable callback per world. Static methods have no AS2 receiver.
         var scope:Object = state;
         scope.onFrame = function():Void { Sam4DeathRayVisual.tick(scope); };
-        layer.__sam4RayState = state;
+        return true;
+    }
+
+    private static function depthOf(parent:Object, child:Object):Number {
+        if (parent == null || child == null || child._parent !== parent) return -1;
+        if (typeof child.getDepth == "function") {
+            var fast:Number = Number(child.getDepth());
+            if (!isNaN(fast)) return fast;
+        }
+        if (typeof parent.getNextHighestDepth != "function"
+                || typeof parent.getInstanceAtDepth != "function") return -1;
+        var n:Number = parent.getNextHighestDepth(), i:Number = 0;
+        for (i = 0; i < n; i++) if (parent.getInstanceAtDepth(i) === child) return i;
+        return -1;
+    }
+
+    /** 射手宿主容器在 gameworld 下的深度。 */
+    private static function hostDepth(unit:Object):Number {
+        var gw:Object = _root.gameworld;
+        if (gw == null || unit == null) return -1;
+        var node:Object = unit;
+        var guard:Number = 0;
+        while (node != null && node !== gw && guard < 32) {
+            guard++;
+            var up:Object = node._parent;
+            if (up == null) return -1;
+            if (up === gw) return depthOf(gw, node);
+            node = up;
+        }
+        return -1;
+    }
+
+    /** 光束与枪焰沿用原补丁层级：放在射手宿主容器下方一格，让枪管/角色盖在上面。 */
+    private static function ensureLayer(actor:Object, bullet:Object):Boolean {
+        var gw:MovieClip = _root.gameworld;
+        if (gw == null) return false;
+        var unit:Object = actor;
+        if (unit == null && bullet != null && bullet.发射者名 != null) unit = gw[String(bullet.发射者名)];
+        var hd:Number = hostDepth(unit);
+        var layer:MovieClip = state.layer;
+        if (layer != null && layer._parent === gw) {
+            var cur:Number = depthOf(gw, layer);
+            if (cur >= -16384 && (state.layerForced === true || cur < hd)) return true;
+        }
+        var list:Array = state.pool, i:Number = 0;
+        for (i = 0; i < list.length; i++) {
+            var r:Object = list[i];
+            if (r == null) continue;
+            if (r.mc != null && r.mc._parent !== undefined) {
+                try { r.mc.removeMovieClip(); } catch (e:Error) {}
+            }
+            r.used = false; r.source = null; r.epoch = null; r.generation = null; r.latestShot = null;
+        }
+        list.length = 0; state.active = 0;
+        muzzles = {}; muzzleSeq = 0;
+        if (layer != null && state.ownsLayer !== false) {
+            try { layer.removeMovieClip(); } catch (e2:Error) {}
+        }
+        // 优先在射手宿主下方找空深度（down 到 -1，不落到地图层 -2 之下）；
+        // 全被占用时才退到效果层/顶层一次，之后保持稳定不再重建清池。
+        var d:Number = hd - 1;
+        if (!(d >= -1)) d = -1;
+        var guard:Number = 0;
+        while (d >= -1 && guard < 512) {
+            if (gw.getInstanceAtDepth(d) == undefined) break;
+            d--; guard++;
+        }
+        var forced:Boolean = false;
+        if (d >= -1) {
+            layer = gw.createEmptyMovieClip("__sam4BeamLayer", d);
+            if (layer == null) return false;
+            state.ownsLayer = true;
+        } else {
+            var fx:MovieClip = gw["效果"];
+            if (fx != null) {
+                layer = fx; state.ownsLayer = false;
+            } else {
+                d = gw.getNextHighestDepth();
+                layer = gw.createEmptyMovieClip("__sam4BeamLayer", d);
+                if (layer == null) return false;
+                state.ownsLayer = true;
+                forced = true;
+            }
+        }
+        state.layerForced = forced;
+        state.layer = layer;
+        state.layer.__sam4RayState = state;
         return true;
     }
 
@@ -109,7 +195,8 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         var frame:Number = EnhancedCooldownWheel.nowGameFrame();
         var coordinateSum:Number = sx + sy + ex + ey;
         if ((frame - frame) != 0 || (coordinateSum - coordinateSum) != 0
-                || !ensureState() || !startWatch()) return fallback(bullet, shot);
+                || !ensureState() || !ensureLayer(source.actor, bullet) || !startWatch())
+            return fallback(bullet, shot);
         var offset:Object = SceneCoordinateManager.effectOffset;
         var ox:Number = Number(offset.x) || 0;
         var oy:Number = Number(offset.y) || 0;
@@ -131,14 +218,23 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             && shot.visualGeneration === rec.generation && rec.source === source && rec.epoch === epoch;
         if (!member) rec = null;
         var vacant:Object = null;
+        var mergedRec:Object = null;
         if (rec == null) for (var i:Number = 0; i < list.length; i++) {
             var candidate:Object = list[i];
             if (!candidate.used) { if (vacant == null) vacant = candidate; continue; }
             if (candidate.source !== source || candidate.epoch !== epoch || candidate.lastAttackFrame >= frame) continue;
-            // A stable standing channel can share static art across frames. Different attacks
-            // in one frame, moving origins and scattered headings retain separate lines.
+            // 同一射手的同一条射线（站立喷射/移动散射/穿透续段）折叠成一个池化光束，
+            // 避免移动时每条散射都叠一支光束造成杂乱和额外绘制。
+            var dot:Number = candidate.ux * ux + candidate.uy * uy;
+            if (!(dot > DIR_DOT)) continue;
             var mx:Number = sx - candidate.sx, my:Number = sy - candidate.sy;
-            if (candidate.ux * ux + candidate.uy * uy > 0.999999 && mx * mx + my * my < 0.0001) rec = candidate;
+            var near:Boolean = (mx * mx + my * my <= ORIGIN_NEAR * ORIGIN_NEAR);
+            if (!near) {
+                var perp:Number = Math.abs(mx * (-candidate.uy) + my * candidate.ux);
+                var along0:Number = mx * candidate.ux + my * candidate.uy;
+                if (perp > LINE_TOL || along0 < -8) continue;
+            }
+            rec = candidate; mergedRec = candidate; break;
         }
         if (rec == null) {
             rec = vacant;
@@ -161,6 +257,14 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             rec.source = source; rec.epoch = epoch;
             applyGeometry(rec, sx, sy, ex, ey);
             rec.lengthFrame = frame;
+        } else if (mergedRec != null) {
+            // 折叠后的同一光束只允许延长到更远端点，不能被后续较短射线截短。
+            var proj:Number = (ex - rec.sx) * rec.ux + (ey - rec.sy) * rec.uy;
+            if (proj > rec.len + 0.5 || frame - rec.lengthFrame >= LIFE_FRAMES) {
+                applyGeometry(rec, rec.sx, rec.sy, ex, ey);
+                rec.lengthFrame = frame;
+            }
+            merges++;
         } else {
             var along:Number = (ex - rec.sx) * rec.ux + (ey - rec.sy) * rec.uy;
             // Keep the farthest recently observed endpoint, not an immortal maximum. This
@@ -175,28 +279,24 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         shot.visualRecord = rec;
         shot.visualState = state;
         shot.visualGeneration = rec.generation;
-        rec.frame = frame;
-        rec.mc._visible = true;
-        applyBrightness(rec, frame, 0);
-        accepted++;
-        // A shot may reacquire a record after TTL. Publish all local ownership before
-        // entering the standard effect boundary; a fault must not escape into BQP.
-        if (shot.muzzleShown !== true) {
-            shot.muzzleShown = true;
-            muzzleRequests++;
-            var displayState:Object = state;
-            try {
-                var muzzle:MovieClip = null;
-                if (_root.gameworld.effectPools != null) muzzle = EffectSystem.Effect("铁枪能量弹枪火",
-                    sx - ox - ux * 9, sy - oy - uy * 9, source.actor._xscale);
-                if (muzzle == null) muzzleFallbacks++; // cached static flare remains visible
-                else if (state === displayState && displayState.space === _root.gameworld.__worldDepthSpace
-                        && displayState.space.isOpen() && rec.used && rec.source === source
-                        && rec.generation === shot.visualGeneration) muzzle._rotation = 0;
-            } catch (error) {
-                muzzleFallbacks++;
+        if (shot.visualMuzzle !== true) {
+            shot.visualMuzzle = true;
+            var actor:Object = source.actor;
+            var ownerKey:String = actor != null && actor._name != null ? String(actor._name)
+                : (bullet.发射者名 != null ? String(bullet.发射者名) : "?");
+            var mxScale:Number = 100;
+            if (actor != null) {
+                // Negative actor._xscale = facing left; keep the sign so the muzzle flash mirrors with the gun.
+                var us:Number = Number(actor._xscale);
+                if (isFinite(us) && Math.abs(us) > 10) mxScale = us;
             }
+            spawnMuzzle(state.layer, sx - ux * MUZZLE_SHIFT, sy - uy * MUZZLE_SHIFT, mxScale, ownerKey);
         }
+        rec.frame = frame;
+        rec.mc._alpha = 100;
+        rec.mc._visible = true;
+        showVariant(rec, (frame >> 1) % 3);
+        accepted++;
         return true;
     }
 
@@ -208,9 +308,7 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         drawBar(mc, BEAM_LEN, 11.25, 0x39FF14, 20);
         drawBar(mc, BEAM_LEN, 5, 0xD8FFD8, 60);
         drawBar(mc, BEAM_LEN, 2, 0xFFFFFF, 100);
-        var flareM:MovieClip = mc.createEmptyMovieClip("muzzle", 1);
-        // Muzzle halo discs removed: the authored weapon flash covers the barrel tip;
-        // a drawn green disc at the beam origin read as a green dot on the gun.
+        // No muzzle flare disc: the weapon's own muzzle flash covers the barrel tip; a drawn halo read as a green dot.
         var flareE:MovieClip = mc.createEmptyMovieClip("hit", 2);
         drawFlare(flareE, 30);
         var arcs:Array = [];
@@ -221,9 +319,9 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             arcs.push(arc);
         }
         mc._visible = false;
-        return {mc:mc, flareM:flareM, flareE:flareE, arcs:arcs, used:false, shown:-1,
+        return {mc:mc, flareE:flareE, arcs:arcs, used:false, shown:-1,
             source:null, epoch:null, generation:null, latestShot:null, lastAttackFrame:-1,
-            frame:0, lengthFrame:0, brightnessFrame:-1, sx:0, sy:0, ux:1, uy:0, len:0};
+            frame:0, lengthFrame:0, sx:0, sy:0, ux:1, uy:0, len:0};
     }
 
     private static function applyGeometry(rec:Object, sx:Number, sy:Number, ex:Number, ey:Number):Void {
@@ -236,8 +334,6 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         mc._x = sx; mc._y = sy; mc._rotation = Math.atan2(dy, dx) * 57.2957795130823;
         mc._xscale = fraction * 100;
         mc._yscale = 100;
-        rec.flareM._xscale = 45 / fraction;
-        rec.flareM._yscale = 45;
         rec.flareE._x = BEAM_LEN;
         rec.flareE._xscale = 97.5 / fraction;
         rec.flareE._yscale = 97.5;
@@ -250,22 +346,10 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         rec.shown = variant;
     }
 
-    /** Preserve authored 0.86..1 flicker at arc changes, not per piercing endpoint. */
-    private static function applyBrightness(rec:Object, frame:Number, age:Number):Void {
-        var variant:Number = (frame >> 1) % 3;
-        if (rec.shown != variant || age > LIFE_FRAMES - FADE_FRAMES
-                || rec.brightnessFrame < rec.frame - 1) {
-            showVariant(rec, variant);
-            var fade:Number = age > LIFE_FRAMES - FADE_FRAMES ? (LIFE_FRAMES - age) / FADE_FRAMES : 1;
-            rec.mc._alpha = 100 * fade * (0.86 + 0.14 * rnd());
-            rec.brightnessFrame = frame;
-        }
-    }
-
     private static function tick(scope:Object):Void {
         if (state == null || scope !== state) return;
         if (state.space !== _root.gameworld.__worldDepthSpace || !state.space.isOpen()
-                || state.layer.__sam4RayState !== state) { reset(); return; }
+                || state.layer == null || state.layer.__sam4RayState !== state) { reset(); return; }
         if (_root.暂停) return;
         var frame:Number = EnhancedCooldownWheel.nowGameFrame();
         if ((frame - frame) != 0 || state.lastFrame == frame) return;
@@ -277,7 +361,8 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
             var age:Number = frame - rec.frame;
             if (age > LIFE_FRAMES - 1 || !GunLifecycleBinding.isLive(rec.source)) retire(rec);
             else {
-                applyBrightness(rec, frame, age);
+                showVariant(rec, (frame >> 1) % 3);
+                if (age > LIFE_FRAMES - FADE_FRAMES) rec.mc._alpha = 100 * (LIFE_FRAMES - age) / FADE_FRAMES;
             }
         }
         if (state.active == 0) stopWatch();
@@ -305,17 +390,59 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
     public static function reset():Void {
         if (state == null) return;
         stopWatch();
-        if (state.space.isOpen() && state.layer.__sam4RayState === state)
-            state.manager.destroyMovieClip(state.layer, state.owner);
+        if (state.ownsLayer !== false && state.layer != null && state.layer.__sam4RayState === state)
+            state.layer.removeMovieClip();
         state.pool.length = 0;
         state = null;
+        muzzles = {};
+        muzzleSeq = 0;
+    }
+
+    /** 枪口沿用武器自己的能量弹枪火符号：挂在同一射线层并按射手复用，播完隐藏不销毁。 */
+    private static function spawnMuzzle(layer:MovieClip, x:Number, y:Number,
+            xscale:Number, key:String):Void {
+        if (layer == null || typeof layer.attachMovie != "function") return;
+        var target:Object = muzzles[key];
+        if (target == null || target._parent !== layer) {
+            var count:Number = 0;
+            for (var k:String in muzzles) count++;
+            if (count >= MAX_MUZZLES) {
+                if (target != null) {
+                    delete muzzles[key];
+                    count--;
+                } else {
+                    return;
+                }
+            }
+            var idx:Number = muzzleSeq++;
+            var mc:Object = null;
+            try {
+                mc = layer.attachMovie(MUZZLE_LINK, "__sam4RayMuzzle" + idx, layer.getNextHighestDepth());
+            } catch (e:Error) {
+                mc = null;
+            }
+            if (mc == null) return;
+            // 符号时间线末尾会自行 removeMovieClip；改为停下隐藏，保留在池里复用。
+            mc.removeMovieClip = function():Void {
+                if (typeof this.stop == "function") this.stop();
+                this._visible = false;
+            };
+            muzzles[key] = mc;
+            target = mc;
+        }
+        target._visible = true;
+        target._x = x;
+        target._y = y;
+        target._xscale = xscale;
+        target._yscale = 100;
+        target._rotation = 0;
+        if (typeof target.gotoAndPlay == "function") target.gotoAndPlay(1);
     }
 
     public static function getStats():Object {
         return {active:state == null ? 0 : state.active, pooled:state == null ? 0 : state.pool.length,
             subscriptions:state != null && state.watching ? 1 : 0, drivers:0, accepted:accepted,
-            fallbacks:fallbacks, merged:merges, muzzleRequests:muzzleRequests, muzzleFallbacks:muzzleFallbacks,
-            maxBeams:MAX_BEAMS, maxBuildsPerFrame:MAX_BUILDS_PER_FRAME};
+            fallbacks:fallbacks, merged:merges, maxBeams:MAX_BEAMS, maxBuildsPerFrame:MAX_BUILDS_PER_FRAME};
     }
 
     private static function drawBar(mc:Object, len:Number, halfW:Number, color:Number,

@@ -207,7 +207,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         draw(a,100,b);draw(a,600,b);draw(a,300,b);
         var visual:Object=Sam4DeathRayVisual;var state:Object=visual.state;var rec:Object=state.pool[0];
         check(Sam4DeathRayVisual.getStats().active==1&&near(rec.len,600),"multi-target segments merge by exact attack identity");
-        check(state.layer.getDepth()>=1048200&&state.layer.getDepth()<=1048299,"formal Overlay lease owns restored foreground readability layer");
+        check(state.layer._parent==world&&state.layer.getDepth()<a.u.getDepth(),"ground beam layer sits below the shooter host so gun and units draw over the beam");
         var c:Object=actor("长枪","长枪",true);draw(c,500);
         var d:Object=actor("长枪","长枪",true);var blocked:Object=ray(d);
         check(!Sam4DeathRayVisual.trySpawn(blocked,0,0,500,0)&&blocked.sam4RayNative===true,"cold-frame build budget falls back explicitly");

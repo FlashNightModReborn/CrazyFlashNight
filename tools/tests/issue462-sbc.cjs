@@ -181,20 +181,19 @@ test('SBC MISS, invulnerability, element, dispatcher reincarnation and terminal 
  f.record();
 });
 
-test('SBC root, collision and rendered floor share one neutral shooter measurement',()=>{
- for(const [height,expected] of [[40,.5],[149,1.4],[200,280/149],[400,2.05]]){
+test('SBC root, collision and rendered floor keep the authored fixed 149px shell',()=>{
+ for(const height of [40,149,200,400]){
   const f=runtime();f.shooter.man={_height:height};
   const b=f.projectile(1,{sam4BallRadius:74.5}),s=b.__sam4Sbc;
-  near(b._yscale,expected*100,'scale follows body, clamped at both limits');
-  near(s.radius,74.5*expected,'collision radius follows scale');
+  near(b._yscale,100,'fixed authored root scale ignores body height');
+  near(s.radius,74.5,'collision radius remains the local authored radius');
   f.shooter.man._height=666;f.shooter.上行=true;
   f.c.Sam4SbcFlameVisual.rememberBodyHeight(f.shooter);
   b._xscale=b._yscale=90; f.tick(b,15);
   near(b._y+s.radius,s.ground,'floor reached without an invisible offset');
-  near(b._xscale,expected*100,'factory scale write repaired');
-  near(b._yscale,expected*100,'root stays round');
-  near(f.shooter.__sam4SbcBodyHeight,height,'aiming pose does not overwrite the neutral height');
-  const other=f.projectile(2,{sam4BallRadius:74.5});near(other._yscale,expected*100,'next aimed shot reuses neutral body');
+  near(b._xscale,100,'factory scale write repaired');
+  near(b._yscale,100,'root stays round');
+  const other=f.projectile(2,{sam4BallRadius:74.5});near(other._yscale,100,'next shot keeps the fixed size');
  }
 });
 
