@@ -92,6 +92,12 @@
     },
     "policy": {
       "fixedFiles": [
+        "tools/swf2es-dev-host/.gitignore",
+        "tools/swf2es-dev-host/README.md",
+        "tools/swf2es-dev-host/player/.gitignore",
+        "tools/swf2es-dev-host/player/README.md",
+        "tools/swf2es-dev-host/pointer-tests/.gitignore",
+        "tools/swf2es-dev-host/tests/.gitignore",
         "flashswf/arts/原版素材库-子弹.swf",
         "docs/issue-552/repro-tooltip.cjs",
         "docs/issue-552/repro-foreground.cjs",
