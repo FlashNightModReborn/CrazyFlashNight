@@ -12,6 +12,7 @@
 | --- | --- |
 | AS2 语义、编码、加载与编译 | [反幻觉约束](../../agentsDoc/as2-anti-hallucination.md)、[加载时序](../../agentsDoc/as2-load-timing.md)、[编译技能](../../.agents/skills/as2-flash-compile/SKILL.md) |
 | 数据、数值、涂装与换皮武器批次 | [数据归属](../../agentsDoc/data-schemas.md#data-entry)、[武器批次技能](../../.agents/skills/cf7-weapon-variant-balance/SKILL.md) |
+| 枪械演出、换弹、持姿与同模案例 | [按现象查经验](../../agentsDoc/art-direction/README.md) |
 | 美术、XFL、元件命名、图标与离线烘焙 | [美术装配](../../agentsDoc/art-asset-assembly.md#generated-xfl-and-evidence)、[资产流水线技能](../../.agents/skills/cf7-asset-pipeline/SKILL.md) |
 | Host / Web 与本地开发入口 | [源码地图](../../launcher/README.md#source-map)、[自动化说明](../../automation/README.md) |
 | 正式 runtime 与授权收口 | [正式发布技能](../../.agents/skills/cf7-formal-runtime-release/SKILL.md)、[关单收口技能](../../.agents/skills/cfn-authorized-release-closeout/SKILL.md) |

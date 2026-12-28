@@ -1,6 +1,8 @@
 # 枪械战斗演出与分组试玩
 
-运动件仅在玩家常驻持枪时按当前装扮代次绑定。注册过的背枪和腰挂使用静态插件层。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。再按 series.json 接入 347 款，另有 19 款圣骸从黑爪同模继承，图谱共覆盖 405 款。旧姿态和非玩家 AI 仍走原有表现。静态图标、纸娃娃与原生美术库不改写。
+运动件仅在玩家常驻持枪时按当前装扮代次绑定。注册过的背枪和腰挂使用静态插件层。M4A1、M4A1 狱火、AK47、Glock 18、P90、M249 和 Mossberg500 为已试玩通过的七个外观。另按 batch32.json 的四批分件接入 24 款长枪和 8 款手枪槽武器。再按 series.json 接入 347 款，另有 19 款圣骸从黑爪同模继承，图谱共覆盖 405 款。旧姿态和非玩家 AI 仍走原有表现。运行时分件不覆写原生美术。构筑预览有独立的静态挂件与持姿实现。
+
+按症状找例子和当前约束，见[枪械演出索引](../../agentsDoc/art-direction/README.md)。只改参数时直接看[装备作者入口](#装备作者入口)与下节。
 
 ## 调参和重载
 
@@ -15,7 +17,7 @@ node tools/gun-performance/test-visual-equivalence.cjs
 
 | 修改目的 | 编辑源与适用范围 |
 |---|---|
-| 切件、支点、行程 | pilot-paths.json、batch32.json、series.json 与 data/gun-atlas/atlas.v1.json。用原生装扮 ID 查找。沿用各文件的原图像素坐标、标记和缩放，生成器转为装扮空间。 |
+| 切件、支点、行程 | pilot-paths.json、batch32.json、series.json。图谱来自[标注与增量](../gun-atlas/README.md#权威输入与派生文件)，勿手改 atlas.v1.json。用原生装扮 ID 查找。沿用各文件的原图像素坐标、标记和缩放，生成器转为装扮空间。 |
 | 持枪、后坐 | tuning.json 的 families.members 指定归属。travel、climb、decay 和 arc 可在 weapons 下按装扮 ID 覆盖。fit 的 rest、lift、trigger、grip 是装扮局部单位，roll 以度计。首个曲线样点应为 0。独立原画姿态使用 authored 组。 |
 | 机柄和末弹 | mechanics.json 的 cycleMode 控制击发时的外露机件，lock 指定锁定部件，emptyAction 控制空仓操作，openBolt 约定不后锁且空仓重装上膛。 |
 | 挂点和弹壳 | mod-sockets.json 编辑挂件偏移和父层。case-overrides.json 对缺省弹壳做弹种、弹药名称和装扮身份校验。原 XML 映射优先。 |
@@ -24,7 +26,7 @@ node tools/gun-performance/test-visual-equivalence.cjs
 
 例如单独调 AK47 的显示后坐行程，在 tuning.json 的 weapons 内找到「枪-长枪-AK47」，保留原有 legacy 等字段，在同一对象添加 travel 数值。标准族行程可从 families.rifle.travel 查看。用同一枪、同一站姿和同样的射击节奏对照，勿改弹种或射速作为补偿。
 
-运行文件为 data/weapon-animations/gun-performance.txt，UTF-8 无 BOM，LF 结尾。首行 CF7GUN1 加制表符和记录数，之后每行六列，依次为装扮 ID、L/S、主体、挂点、弹壳、表现参数。缺省字段用减号，静默壳用叹号。旧四个生成入口转发到同一个全表生成器。构建前按字节比对，写入通过同目录临时文件替换完成。
+运行文件为 data/weapon-animations/gun-performance.txt，UTF-8 无 BOM，LF 结尾。首行用制表符分隔 CF7GUN1、记录数和副武器规则，兼容早期只有前两列的表头。之后每行六列，依次为装扮 ID、L/S、主体、挂点、弹壳、表现参数。缺省字段用减号，静默壳用叹号。旧四个生成入口转发到同一个全表生成器。构建前按字节比对，写入通过同目录临时文件替换完成。
 
 启动的 S9 阶段单独等待枪表。读取最多等 5 秒，结构失败、缺表或超时后冷启动保留原生装扮，迟到请求不能替换在场实例。启动只建索引，首装按记录解码。离线生成器检查数值、装扮集合和具体 JSON 语义。运行时的结构检查不代替构建校验。当前未提供战斗中热更新入口。原版共用人物骨架、声音子片、原生时间轴与特殊控制器按既有编译流程维护。
 
@@ -48,15 +50,15 @@ node tools/gun-performance/test-coating-variants.cjs
 
 ## R2 运动与落地
 
-- 连发全程保持握把抓点，限制伸直临界点的肘角变化。Mossberg500 单持使用预持姿态，泵把和前手共同运动。M249 按实际射击回执叠加 16 帧缓释曲线。准备发射时读取原始枪口，枪口火光与弹壳投射按显示偏移补偿，成功提交后恢复最终显示。
+- 连发全程保持握把抓点，限制伸直临界点的肘角变化。Mossberg500 单持使用预持姿态，泵把和前手共同运动。M249 按实际射击回执叠加 16 帧缓释曲线。准备发射时区分校准端面与当前原生标记，实际发射与姿态回写的关系见[全图谱演出](#全图谱演出)。
 - 每个换弹段拥有一个释放凭据。只在完整姿态提交后触发，一手一段最多一次，轨迹采样、同帧重复、切皮重绑不重复丢匣。提前换弹同样直接丢匣，不更改弹药经济。P90 的旧弹匣窗按本次余量绘制，弹链箱有独立落地速度和低回弹，管仓无弹匣。手动下挂沿用原分支。
-- GunMagazineDrop 冻结旧弹匣和附加件的独立位图，按原缩放、倾角和左右朝向在当前地图运动。出生后不依赖武器引用，冻结当时角色 Z 作为地面。落地用 add2map4 全矩阵写入当前 deadbody 第 2 层并回收。换图清理，暂停不推进。最多 8 个活动物、每个 96 × 96 区域 8 笔、每地图 256 笔。视觉效果关闭、不可用的地图图层或超预算按装饰处理，不阻塞换弹。
+- GunMagazineDrop 冻结旧弹匣和附加件的独立位图，按原缩放、倾角和左右朝向在当前地图运动。出生后不依赖武器引用，冻结当时角色 Z 作为地面。落地且装填已提交、允许贴图时用 add2map4 全矩阵写入当前 deadbody 第 2 层并回收。换图清理，暂停不推进。最多 8 个活动物、每个 96 × 96 区域 8 笔、每地图 256 笔。视觉效果关闭、不可用的地图图层或超预算按装饰处理，不阻塞换弹。
 
-当前为战斗倍率样片。手位按二维投影做接触，轮廓在绑定后由现有原图采样。手部细分、近景放大、极端角度、切换时复位和高负荷掉帧仍需人工复核。
+以战斗倍率为基准。手位按二维投影做接触，轮廓在绑定后由现有原图采样。手部细分、近景放大、极端角度、切换时复位和高负荷掉帧仍需人工复核。
 
 ## 首批扩展与双持节奏
 
-batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓、匣口、拉柄、底部挂点、底板半宽和试玩插件。先在实际首帧图上分清固定机匣与活动部件。图谱的 topSeat 有时位于枪内，演出配置用外露接缝作为移动原点，保留图谱原文和装备逻辑。脚本按配置生成 4 个独立 AS2 类，GunAtlasPilot 按装扮懒加载并缓存。生成后核对原生像素与实机两部分证据。
+batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓、匣口、拉柄、底部挂点、底板半宽和试玩插件。先在实际首帧图上分清固定机匣与活动部件。图谱的 topSeat 有时位于枪内，演出配置用外露接缝作为移动原点，保留图谱原文和装备逻辑。首批配置与后续批次由 build-gun-data.py 合并进同一运行表。GunAtlasPilot 按记录类型解码，或交给 GunSeries 处理。生成后核对原生像素与实机两部分证据。
 
 带独立抛壳窗的款式开火时只移动窗内机件，拉柄留给装填。随动机件按每把枪的有效行程运动。五把带固定前握把的武器沿用自己的支撑点。扩容件作为弹匣的子件一起脱落。试配用于验证可见部件，未穷举全部改装组合。
 
@@ -74,8 +76,8 @@ batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓
 
 - 空仓、余弹、逐发和混合供弹分别读取原有的装填许可。XM25 和 TTI Gen 12 要等实际门帧选择分支，插值位置不能批准掉匣。提前换弹正常落匣，余弹仍在膛时省略多余的拉柄。取消后未提交的弹匣做淡出回收，库存回调确认装填后才允许写入背景。实体接触与永久贴图各记一次。
 - GunRecoilState.handling 按结构选择握持与后坐曲线。M249、Mossberg500 和 Glock 18 沿用独立姿态。牛仔单手枪沿用原画双臂。实际发射提前取样时，以当前出口为轴保持原有方向，提交或撤销后恢复显示。普通枪、设备口、动态枪口及不经统一发射器的武器分别校验。
-- GunModLayer 与 GunModSockets 负责静态挂件和随动部件。背挂进入持枪态时让出静态层，切回后再建，匿名旧影片没有稳定注册点的保持原样。静态层不接管枪口。工具 build-mod-sockets.py 从 mod-sockets.json 同步挂点。test-mod-contact.cjs 检查装配资格及接触，传入 --equipment 和已导出的 manifest.json 可覆盖重名来源。
-- GunCasePolicy 是由图谱和原弹壳配置生成的玩家例外表。吉他以当前形态和实际弹种分流。转轮和折管枪在开膛时从当前供弹口倒壳。empties 是请求数，spawned 是进入 AS2 池的数量，受视觉上限影响。GPU 或 AS2 最终可见像素另验。
+- GunModLayer 与 GunModSockets 负责静态挂件和随动部件。背挂进入持枪态时让出静态层，切回后再建，匿名旧影片没有稳定注册点的保持原样。静态层不接管枪口。mod-sockets.json 由全表生成器合并，build-mod-sockets.py 为兼容入口。test-mod-contact.cjs 检查装配资格及接触，传入 --equipment 和已导出的 manifest.json 可覆盖重名来源。
+- GunCasePolicy 消费运行表中的玩家弹壳例外。吉他以当前形态和实际弹种分流。转轮和折管枪在开膛时从当前供弹口倒壳。empties 是请求数，spawned 是进入 AS2 池的数量，受视觉上限影响。GPU 或 AS2 最终可见像素另验。
 - GunPartRig 在换皮、卸载、换图时按身份释放位图。地图级记录只保留像素资源及回收索引。GunReplayProbe 在专用自动回放槽记录关节位移和发射后的挂点投影。只在认证绑定且存档匹配时独占方向、动作与奔跑的八位输入掩码，武器变形等快捷键另有采样路径。正常试玩槽不启用回放。
 - 试玩预设 R 至 R5 覆盖外置版的机构、空仓、手位、转管和重炮。X 包含八款重点枪械，Y 和 Z 为双 MP40、双 P90。M1 至 M10 用于验证活动件、切枪收纳和同名双持不同装配。加前缀 ! 进行裸装对照。不改变正式角色档案。
 
@@ -84,8 +86,6 @@ batch32.json 固定四批各八个装扮、原图 SHA、注册点、活动轮廓
 以下均从仓库根执行。几何测试需要项目所用的 FFDec。原生扩展测试在宿主可用时独占 CS6，用测试清单记录未采样外观，切勿将未采样解释为通过。
 
 ~~~powershell
-python -B -X utf8 tools/gun-performance/build-case-policy.py --check
-python -B -X utf8 tools/gun-performance/build-mod-sockets.py --check
 python -B -X utf8 tools/gun-performance/test-gun-geometry.py
 node tools/gun-performance/test-mod-contact.cjs
 node tools/gun-performance/test-art-leases.cjs
@@ -108,13 +108,12 @@ powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass -File script
 
 ## 生成与验证
 
-从仓库根执行。去掉两个生成命令的 --check 参数可分别重建前 39 款和新增 347 款配置。原生像素、动作测试和三个加载包分别验收。
+从仓库根按需执行。build_pilot.py、build-series.py、build-mod-sockets.py 和 build-case-policy.py 都转发至同一个全表构建，无需重复执行。原生像素、动作测试和三个加载包分别验收。
 
 ```powershell
 python -X utf8 -B tools/gun-atlas/compile_atlas_deliverables.py --check
 python -X utf8 -B tools/gun-atlas/test_atlas_integrity.py
-python -X utf8 -B tools/gun-performance/build_pilot.py --check
-python -X utf8 -B tools/gun-performance/build-series.py --check
+python -X utf8 -B tools/gun-performance/build-gun-data.py --check
 python -X utf8 -B tools/gun-performance/build-pixel-probes.py --series
 node tools/gun-performance/test-series-motion.cjs
 node tools/gun-performance/test-series-projection.cjs
@@ -185,3 +184,16 @@ node tools/gun-performance/test-web-mods.cjs
 ```
 
 构建命令加 `--check` 可核对产物。试玩选择 V 进入双 P99 改、M202、725、M16 战术版和 M4A1 战术版的对照组。M1 复查带镜折管。M9 试 M203。M11 至 M16 依次试镇暴、喷火、微型导弹、转轮霰弹、金属风暴、铁血肩炮。M17 试长枪盾与手枪卡宾套件。按键以玩家当前映射为准。
+
+## R4 肩扛专项
+
+校准端面、首发方向与松键回稳见[肩扛规则](../../agentsDoc/art-direction/principles.md#axis)。离线检查从仓库根运行。
+
+~~~powershell
+node tools/gun-performance/test-shoulder-axis.cjs
+python -B -X utf8 tools/gun-performance/test-web-shoulders.py
+~~~
+
+按上文的隔离试玩方式，V4 对照 M202、FLASH、RPG7V2、PF98A 与双 P99 改。V5、V6 复看同族，V7 单验原生展开。
+校准款在两侧分别试平射、上下短按、松开后再发与换弹接管。记散布前首发角和当帧显示轴，另看枪火期的承重与回稳。
+姿态夹具与 Web 预览各自只证明对应的执行路径，不能代替游戏内连续画面。

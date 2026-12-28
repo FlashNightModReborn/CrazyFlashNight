@@ -20,7 +20,7 @@ python -X utf8 -B tools/gun-atlas/compile_atlas_deliverables.py --out-dir tmp/gu
 
 ### 权威输入与派生文件
 
-- `data/gun-atlas/annotations.v1.json` 保存 386 项原始视觉标注、逐项裁决和历史校验，按外观确定排序，一行一项。首版由全量批次各片最后的 v2 记录和 12 枪校准结果合并，同已交付 atlas 的分类、坐标、事件、备注和裁决逐项比对。新增或替换原始标注、换源重标时先在此文件显式审阅变更。
+- `data/gun-atlas/annotations.v1.json` 保存原始视觉标注（含后续圣骸）、逐项裁决和历史校验，按外观确定排序，一行一项。首版由全量批次各片最后的 v2 记录和 12 枪校准结果合并，同已交付 atlas 的分类、坐标、事件、备注和裁决逐项比对。新增或替换原始标注、换源重标时先在此文件显式审阅变更。
 - `data/gun-atlas/overrides.v1.json` 保存人工复核增量。相同外观再次导入时仅覆盖提供的点和字段。历史标注不被覆盖。需要撤销某个点时在增量里移除对应键后重建，可见枪口和枪口附件必须成对移除。
 - `data/items/list.xml`、`data/items/equipment_mods/list.xml` 及其子文件提供当前物品、形态和插件元数据。美术信息来自装扮 manifest、PNG、SWF、XFL/FLA 和 `data/items/asset_source_map.xml`。每次构建重新解析，并从标注和增量重新运行不变量检查。输入变化引起外观集、原始枪口或引用关系失配时构建报错，交由美术复审。
 - `tools/gun-atlas/schema.json` 是标注协议。输出 `atlas.v1.json`、`reload-families.v1.json`、`svg-feasibility.v1.json` 和协议副本 `schema.v1.json` 均位于 `data/gun-atlas/`。兼容字段 `generatedAt` 沿用标注的 `capturedAt`，不随构建时钟变化。检查当前性用 `--check`。
@@ -39,9 +39,11 @@ python -X utf8 -B tools/gun-atlas/compile_atlas_deliverables.py --apply-override
 
 ## 消费边界
 
+发现持枪、换弹或插件与标注不符时，先按[枪械演出索引](../../agentsDoc/art-direction/README.md)分清静态来源、动作重标和发射现场。
+
 ### 物品、形态与插件
 
-`itemsIndex[物品名].forms[data|data_ice|data_fire|data_claw]` 包含 `dressupId` 与该物品该形态的 `gameplayFlags`。进阶数据先继承基础数据，再覆盖显式值。原有 `baseDressup`、`variants` 和 `dressups[外观].gameplayFlags` 仍可读，后者仅代表主物品，不能用于共享外观其他宿主。极品 UZI 战术版与 KING 版共用外观，弹容量与槽数各自独立。`runtimeForms.slugForm` 单列雷明登 870 双态型的独头弹外观引用，条件和弹道以 `EquipmentCalculator` 为准。
+`itemsIndex[物品名].forms[data|data_ice|data_fire|data_claw|data_relic]` 包含 `dressupId` 与该物品该形态的 `gameplayFlags`。进阶数据先继承基础数据，再覆盖显式值。原有 `baseDressup`、`variants` 和 `dressups[外观].gameplayFlags` 仍可读，后者仅代表主物品，不能用于共享外观其他宿主。极品 UZI 战术版与 KING 版共用外观，弹容量与槽数各自独立。`runtimeForms.slugForm` 单列雷明登 870 双态型的独头弹外观引用，条件和弹道以 `EquipmentCalculator` 为准。
 
 `modslot` 为 XML 显式字符串或 null，来自 `data/modslot`。数字 `effectiveModslot` 在未指定时按 `ItemUtil.getDefaultModSlot` 的基础等级计算，1–11 级 3 槽、12–29 级 2 槽、30 级起 1 槽，显式 0 不回退。`allowedModTags` 缺省为 null，显式空白或畸形列表为 []。`blockedTags` 与 `inherentTags` 分别表示禁止与固有结构。原 `allowedModPolicy` 仅提示是否有白名单。
 
@@ -59,10 +61,12 @@ python -X utf8 -B tools/gun-atlas/compile_atlas_deliverables.py --apply-override
 
 `svg-feasibility.v1.json` 保留原根层 `rootTier` 和 `rootBlockers`，`tier` 使用递归筛查结果。按外观遍历所选源包中全部帧和图层的子实例，跳过枪口位置和刀口位置标记，同库元件去重。子级阻断项给出引用链、文件和风险；未解引用会导致正式重建失败。
 
+下表是首批 386 款的历史对照。当前全量分布读 [可行性清单](../../data/gun-atlas/svg-feasibility.v1.json) 的 `summary.rootTiers` 和 `summary.tiers`。
+
 | 级别 | 根层 | 递归 | 用途 |
 |---|---:|---:|---|
 | A | 42 | 32 | 根层名称疑似弹匣或存在多实例，需人工辨认部件和注册点 |
 | B | 243 | 221 | 待拆候选，未证实可独立运动或无损往返 |
 | C | 101 | 133 | 存在多帧、脚本、遮罩、滤镜等风险，优先保留原生子件 |
 
-静态筛查剩下 253 项 A/B。P90 的 50 帧弹匣、M249 的 4 帧弹链和铁枪的 41 帧子件都在 C。变体武器中 31 个根层带滤镜的涂装仍有独立纹理或图形。继承关系只提供核对线索。以上均未证明 SVG 往返质量或动画可用率。
+首批递归筛查剩下 253 项 A/B。P90 的 50 帧弹匣、M249 的 4 帧弹链和铁枪的 41 帧子件都在 C。变体武器中 31 个根层带滤镜的涂装仍有独立纹理或图形。继承关系只提供核对线索。以上均未证明 SVG 往返质量或动画可用率。

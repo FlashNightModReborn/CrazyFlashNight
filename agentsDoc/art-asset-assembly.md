@@ -13,6 +13,8 @@
 
 工作台标题栏的 **帮助** 与 Agent 共读 [画师上手、Agent 协作及常见问题](../launcher/web/help/asset-workbench.md)。处理画师反馈时先读此指南，再接回原任务诊断；真实画师实操与机器回归分别记录。
 
+涉及玩家枪械分件、枪口、插件跟随或持握观感时，按[演出现象](art-direction/README.md)查对应规则与对照。仅装配通用素材可跳过。
+
 ## 2. 先确认坐标层与目标资产
 
 装配前从原元件和 [asset_source_map.xml](../data/items/asset_source_map.xml) 确认：
