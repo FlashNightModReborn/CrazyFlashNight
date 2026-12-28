@@ -72,6 +72,8 @@ namespace CF7Launcher.Tooltips
         private readonly Func<ITooltipContentEngine> _engineFactory;
         private readonly Action<string> _log;
         private readonly Thread _worker;
+        private static int _activeWorkers;
+        internal static int ActiveWorkers => Volatile.Read(ref _activeWorkers);
         private readonly int _queueCapacity, _subscriberCapacity, _cacheCapacity;
         private readonly long _cacheByteLimit;
         private readonly LinkedList<Work> _queue = new LinkedList<Work>();
@@ -261,6 +263,7 @@ namespace CF7Launcher.Tooltips
 
         private void Run()
         {
+            Interlocked.Increment(ref _activeWorkers);
             ITooltipContentEngine engine = null;
             try
             {
@@ -331,6 +334,7 @@ namespace CF7Launcher.Tooltips
             {
                 try { engine?.Dispose(); }
                 catch (Exception ex) { _log?.Invoke("[TooltipService] engine disposal failed: " + ex.GetType().Name); }
+                Interlocked.Decrement(ref _activeWorkers);
             }
         }
 
