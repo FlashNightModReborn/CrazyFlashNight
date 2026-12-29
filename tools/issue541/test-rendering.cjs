@@ -115,10 +115,19 @@ function assertFlameDegrades(f, remove) {
   f.flame.dispose(x.state);equal(f.flame.getStats(f.r.gameworld).active,0,'fallback disposal cannot double-release active budget');
 }
 function assertOneMuzzle(f) {
-  const port=effectPort(f), a=f.actor({ray:true});
-  const bullet=f.beam(a,500,0);f.beam(a,800,0,bullet);f.tick();f.beam(a,900,0,bullet);
-  equal(port.calls.length,1,'persistent endpoints have one real muzzle transaction');
-  return {a,bullet,port};
+  const a=f.actor({ray:true});
+  f.beam(a,500,0); // establish the shared ground ray layer first
+  const visual=f.c.Sam4DeathRayVisual,layer=visual.state.layer,calls=[];
+  layer.attachMovie=function(linkage,name,depth) {
+    const mc=this.createEmptyMovieClip(name,depth);mc.linkage=linkage;mc.gotoCalls=0;
+    const play=mc.gotoAndPlay;mc.gotoAndPlay=function(frame){this.gotoCalls++;return play.call(this,frame);};
+    calls.push(mc);return mc;
+  };
+  const bullet=f.beam(a,600,0);f.beam(a,800,0,bullet);f.tick();f.beam(a,900,0,bullet);
+  equal(calls.length,1,'persistent endpoints have one real muzzle transaction');
+  equal(calls[0].linkage,'铁枪能量弹枪火','exact authored muzzle linkage');
+  equal(calls[0].gotoCalls,1,'persistent segments do not replay the muzzle');
+  return {a,bullet,port:{calls}};
 }
 function killed(name, action) {
   let detected=false;try{action();}catch(e){if(e instanceof assert.AssertionError)detected=true;else throw e;}
@@ -320,32 +329,38 @@ test('optional display qualification is removed when a shot attribute bag change
   });
 });
 
-test('real standard effect pool recycles authored muzzle once per shot; pause/retirement cannot replay',()=>{
+test('ground-layer authored muzzle reuses once per shot; pause/retirement cannot replay',()=>{
   const f=rays(),{a,bullet,port}=assertOneMuzzle(f);
   near(port.calls[0]._x,-9,'muzzle authored shift');
-  port.calls[0].removeMovieClip();check(!port.calls[0]._visible,'existing EffectSystem owns reclamation');
-  f.beam(a,500,0);equal(port.calls.length,1,'next attack reuses standard effect pool');
+  near(port.calls[0]._y,0,'muzzle authored vertical shift');
+  f.tick();f.beam(a,500,0);
+  equal(port.calls.length,1,'next attack reuses the pooled authored muzzle clip');
+  equal(port.calls[0].gotoCalls,2,'next attack replays the existing muzzle clip');
   const alpha=f.c.Sam4DeathRayVisual.state.pool[0].mc._alpha;check(alpha>=86&&alpha<=100,'flicker range preserved');
   f.r.暂停=true;f.tick(40);equal(f.c.Sam4DeathRayVisual.state.pool[0].mc._alpha,alpha,'pause freezes sampled brightness');
   f.c.Sam4DeathRayVisual.retireSource(a.ref.gunBinding);f.beam(a,900,0,bullet);
-  equal(port.calls.length,1,'retired continuation cannot emit muzzle');record(f);
+  equal(port.calls.length,1,'retired continuation cannot emit another muzzle');record(f);
 });
 
-test('authored muzzle failure and synchronous scene retirement cannot break ray settlement or resurrect an old record',()=>{
-  const f=rays();effectPort(f);const a=f.actor({ray:true});let calls=0;
-  f.c.EffectSystem.Effect=()=>{calls++;throw Error('injected authored muzzle failure');};
+test('authored muzzle failure and synchronous reset cannot break ray settlement or resurrect an old record',()=>{
+  const f=rays();const a=f.actor({ray:true});
+  f.beam(a,500,0);f.tick();
+  const visual=f.c.Sam4DeathRayVisual,layer=visual.state.layer;let calls=0;
+  layer.attachMovie=()=>{calls++;throw Error('injected authored muzzle failure');};
   let bullet;assert.doesNotThrow(()=>{bullet=f.beam(a);},'presentation exception must not escape into BQP');counts.assertions++;
   f.beam(a,700,0,bullet);
-  equal([calls,f.c.Sam4DeathRayVisual.getStats().active,f.c.Sam4DeathRayVisual.getStats().muzzleFallbacks],[1,1,1],
-    'one failed animated muzzle leaves the already-published static flare and ray visible');
-  const g=rays();effectPort(g);const b=g.actor({ray:true}),returnedSuccessor={_rotation:77};let next;
-  g.c.EffectSystem.Effect=()=>{
-    g.c.Sam4DeathRayVisual.reset();g.c.EffectSystem.Effect=()=>null;
-    next=g.beam(b,600,0);return returnedSuccessor;
+  equal([calls,visual.getStats().active],[1,1],'one failed authored muzzle leaves the ray visible');
+  const g=rays(),b=g.actor({ray:true});g.beam(b,300,0);g.tick();
+  const gv=g.c.Sam4DeathRayVisual,gLayer=gv.state.layer,oldState=gv.state;let attached=0;
+  gLayer.attachMovie=function(){
+    attached++;gv.reset();
+    return this.createEmptyMovieClip('__sam4RayMuzzleReset',9);
   };
-  const old=g.beam(b,900,0),current=g.c.Sam4DeathRayVisual.state;
-  check(old.sam4RayShot.visualState!==current && next.sam4RayShot.visualState===current,'synchronous successor has an independent world-local render state');
-  equal([current.active,current.pool[0].len,returnedSuccessor._rotation],[1,600,77],'old stack cannot resize/resurrect the old beam or rotate successor effect');record(f);record(g);
+  assert.doesNotThrow(()=>{g.beam(b,600,0);},'reset during authored attachment is contained');counts.assertions++;
+  check(attached===1,'authored attachment transaction actually ran');
+  const next=g.beam(b,600,0),current=gv.state;
+  check(current!=null&&current!==oldState&&next.sam4RayShot.visualState===current,'synchronous successor has an independent world-local render state');
+  equal(current.pool[0].len,600,'successor geometry is independent of the reset callback');record(f);record(g);
 });
 
 test('formal Overlay allocation is disjoint, bounded, world-owned and not a map fixed-depth policy',()=>{
@@ -509,7 +524,7 @@ historicalTest('restored SBC live polygon rebuilding is replaced by measured tra
 test('mutation controls kill transformed-plane bypass, duplicate muzzle and duplicate trail admission',()=>{
   killed('missing affine guard',()=>assertLayerFallback(layerFixture(s=>s.replace('zone._parent !== world || zone._x != 0 || zone._y != 0\n                || zone._xscale != 100 || zone._yscale != 100 || zone._rotation != 0','false'))));
   killed('muzzle replay on piercing segment',()=>{
-    const f=rays();loadCopy(f,P+'arki/render/Sam4DeathRayVisual.as',{mutate:s=>s.replace('if (shot.muzzleShown !== true)', 'if (true)')});assertOneMuzzle(f);
+    const f=rays();loadCopy(f,P+'arki/render/Sam4DeathRayVisual.as',{mutate:s=>s.replace('if (shot.visualMuzzle !== true)', 'if (true)')});assertOneMuzzle(f);
   });
   killed('duplicate formal trail record',()=>{
     const f=trails();loadCopy(f,P+'arki/render/Sam4ProjectileTrail.as',{mutate:s=>s.replace('if (bullet.__sam4TrailOwner != null) return true;','')});
@@ -522,10 +537,13 @@ test('mutation controls kill transformed-plane bypass, duplicate muzzle and dupl
     const x=f.sbcBullet(3);f.flame.bind(x.b,x.state);equal(x.b._yscale,100,'root scale is outside presentation authority');
   });
   killed('uncontained authored muzzle exception',()=>{
-    const f=rays();loadCopy(f,P+'arki/render/Sam4DeathRayVisual.as',{mutate:s=>s.replace('} catch (error) {\n                muzzleFallbacks++;',
-      '} catch (error) {\n                throw error;')});effectPort(f);const a=f.actor({ray:true});
-    f.c.EffectSystem.Effect=()=>{throw Error('injected authored muzzle failure');};
-    assert.doesNotThrow(()=>f.beam(a),'presentation exception must not escape into BQP');
+    const f=rays();loadCopy(f,P+'arki/render/Sam4DeathRayVisual.as',{mutate:s=>s.replace('} catch (e:Error) {\n                mc = null;',
+      '} catch (e:Error) {\n                throw e;')});
+    const proto=f.display.MovieClip.prototype;proto.attachMovie=function(linkage,name,depth){return this.createEmptyMovieClip(name,depth);};
+    const a=f.actor({ray:true});f.beam(a,500,0);const layer=f.c.Sam4DeathRayVisual.state.layer;
+    layer.attachMovie=()=>{throw Error('injected authored muzzle failure');};
+    const b=f.actor({ray:true});
+    assert.doesNotThrow(()=>{f.beam(b,700,0);},'presentation exception must not escape into BQP');
   });
   killed('lost explicit overlay lease',()=>assertLayerLeaseReuse(layerFixture(s=>s.replace(
     'if (lease != null && lease.space === space && lease.owner.depth !== undefined\n                && !space.release(lease.owner.depth, lease.owner)) return null;', ''))));

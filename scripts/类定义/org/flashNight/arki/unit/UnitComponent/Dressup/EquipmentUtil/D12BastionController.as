@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.component.Buff.BuffCalculationType;
+﻿import org.flashNight.arki.unit.CombatLoad;
+import org.flashNight.arki.component.Buff.BuffCalculationType;
 import org.flashNight.arki.component.Buff.PodBuff;
 import org.flashNight.arki.component.Shield.AdaptiveShield;
 import org.flashNight.arki.component.Shield.Shield;
@@ -342,9 +343,16 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionCon
         var unit:MovieClip = ref.自机;
         if (unit.__weaponSkillUntilExit !== ref) return;
         delete unit.__weaponSkillUntilExit;
-        ref.sharedCooldownUntilFrame = Math.max(ref.sharedCooldownUntilFrame, frame + ref.skillCooldownFrames);
+        var duration:Number = ref.skillCooldownMs;
+        var frames:Number = ref.skillCooldownFrames;
+        if (ref.castLoad > 1) {
+            duration *= ref.castLoad;
+            frames = Math.ceil(duration / ManualCooldownService.FRAME_MS);
+        }
+        delete ref.castLoad;
+        ref.sharedCooldownUntilFrame = Math.max(ref.sharedCooldownUntilFrame, frame + frames);
         if (ref.是否为主角) {
-            ManualCooldownService.start(ManualCooldownService.WEAPON_SKILL_KEY, ref.skillCooldownMs);
+            ManualCooldownService.start(ManualCooldownService.WEAPON_SKILL_KEY, duration);
         }
     }
 
@@ -396,6 +404,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionCon
         if (!canTriggerSkill(unit, expectedMode)) return false;
         var ref:Object = getLiveRef(unit, "长枪");
         // Reserve the slot, without publishing a countdown until the effect ends.
+        ref.castLoad = CombatLoad.weaponFactor(unit);
         unit.__weaponSkillUntilExit = ref;
 
         if (expectedMode == SKILL_SHIELD) {

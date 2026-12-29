@@ -153,7 +153,8 @@ class org.flashNight.arki.unit.UnitComponent.Updater.WatchDogComponent.StiffDete
 
         // 解除硬直状态
         target.stiffID = null;
-        target.man.play();
+        if (target.man.__attackTempo == null) target.man.play();
+        else org.flashNight.arki.unit.Action.Melee.BasicAttackClock.resume(target, target.man, target.man.__attackTempo);
     }
 
     private static function printStiffTaskInfo(taskID):Void{

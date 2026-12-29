@@ -586,6 +586,51 @@ body:has(#modal-content.save-editor) #view-slots { visibility: hidden; }
   margin-right: 6px;
   text-shadow: 0 0 8px rgba(61, 213, 255, 0.68);
 }
+
+#save-recovery {
+  box-sizing: border-box;
+  width: min(590px, 90vw);
+  max-height: 86vh;
+  margin: auto;
+  padding: 22px 24px;
+  border: 1px solid #487683;
+  border-radius: 5px;
+  color: #e2eff2;
+  background: linear-gradient(145deg, #172731, #0a1117 72%);
+  box-shadow: 0 18px 70px #000b;
+  font: 14px/1.55 var(--fd-font-body, "Microsoft YaHei", sans-serif);
+}
+#save-recovery::backdrop { background: rgba(2, 7, 11, .78); }
+#save-recovery[open] { display: flex; flex-direction: column; gap: 12px; }
+#save-recovery .recovery-header { color: #8adeeb; font-size: 12px; letter-spacing: .1em; }
+#save-recovery h2, #save-recovery p { margin: 0; }
+#save-recovery h2 { font-size: 20px; }
+#recovery-note { color: #c0cfd4; }
+#recovery-list { overflow-y: auto; overscroll-behavior: contain; }
+#recovery-list label {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(80px, 30%);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #2a424e;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #0b141c;
+  overflow-wrap: anywhere;
+}
+#recovery-list label + label { margin-top: 6px; }
+#recovery-list label:hover, #recovery-list label:focus-within { border-color: #8adeeb; }
+#recovery-list label:has(:checked) { border-color: #83eafb; background: #163541; }
+#recovery-list label strong { display: block; font-size: 15px; }
+#recovery-list label span span { font-size: 12px; color: #a9bcc5; }
+#recovery-list small { text-align: right; color: #95e2eb; }
+#recovery-list input { accent-color: #75dfee; }
+.recovery-actions { display: flex; justify-content: flex-end; gap: 10px; }
+#save-recovery .term-btn { min-height: 36px; padding: 6px 14px; }
+#recovery-continue:disabled { opacity: .55; }
+#recovery-continue[hidden], #recovery-notice[hidden] { display: none; }
+#recovery-notice { font-size: 13px; color: #91e8f5; }
 #save-actions .archive-danger {
   color: #ff9c90;
   border-color: rgba(232, 92, 74, 0.38);

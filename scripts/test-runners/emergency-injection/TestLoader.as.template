@@ -1,3 +1,8 @@
 ﻿trace("FocusedTestRunId emergency-injection Start: __FOCUSED_RUN_ID__");
-org.flashNight.arki.unit.Action.Skill.EmergencyInjectionServiceTest.runAllTests();
+var drugAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+try {
+    org.flashNight.arki.unit.Action.Skill.EmergencyInjectionServiceTest.runAllTests();
+} finally {
+    org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(drugAdmission);
+}
 trace("FocusedTestRunId emergency-injection Complete: __FOCUSED_RUN_ID__");

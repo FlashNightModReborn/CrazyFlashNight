@@ -307,11 +307,14 @@ onClipEvent(load){
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMBitmapInstance libraryItemName="位图 1">
+                <DOMSymbolInstance libraryItemName="背景" name="背景" centerPoint3DX="1118.7" centerPoint3DY="264.6">
                   <matrix>
                     <Matrix tx="-786.3" ty="-473.9"/>
                   </matrix>
-                </DOMBitmapInstance>
+                  <transformationPoint>
+                    <Point x="1905" y="738.5"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
               </elements>
             </DOMFrame>
           </frames>

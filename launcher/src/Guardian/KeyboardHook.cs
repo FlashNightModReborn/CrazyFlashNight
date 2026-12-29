@@ -148,6 +148,7 @@ namespace CF7Launcher.Guardian
         // 探针由 GuardianForm.SetInteractionEscSurface 注入，在本钩子专用线程同步调用，
         // 必须 O(1) 返回；实现侧异常按 false 处理，绝不让宿主代码异常逃出钩子回调。
         private volatile Func<bool> _interactionEscProbe;
+        internal volatile Func<bool> MotionSkipActive;
         private volatile Func<uint, Action> _dialogueKeyProbe;
         private volatile Action<uint> _dialogueKeyReleaseProbe;
         private volatile Func<uint, Action> _stageHubKeyProbe;
@@ -434,9 +435,19 @@ namespace CF7Launcher.Guardian
                             ((_leftCtrlHeld && _leftCtrlStamp == stamp) || (_rightCtrlHeld && _rightCtrlStamp == stamp));
                     }
 
-                    // Escape（全屏时 / 面板打开时 / native_interaction 交互会话存活时）
-                    if (vk == VK_ESCAPE && (_escEnabled || _panelEscEnabled || InteractionEscActive))
-                        shouldBlock = true;
+                    // 对白已在前面优先处理。面板和交互仍独占 Esc；仅让全屏退出让位给
+                    // 当前可跳过的暂停影片。按键照常经过 R1，AS2 仍负责准入和结束。
+                    if (vk == VK_ESCAPE)
+                    {
+                        shouldBlock = _panelEscEnabled || InteractionEscActive;
+                        if (!shouldBlock && _escEnabled)
+                        {
+                            bool movie = false;
+                            try { movie = _r1?.IsGameKeyboardAdmitted == true && MotionSkipActive?.Invoke() == true; }
+                            catch { }
+                            shouldBlock = !movie;
+                        }
+                    }
 
                     if (shouldBlock && ShouldInterceptForOurApp())
                     {

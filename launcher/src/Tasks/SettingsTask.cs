@@ -42,6 +42,7 @@ namespace CF7Launcher.Tasks
         };
 
         private readonly Func<string, bool> _trySend;
+        private readonly Func<string, int, bool> _sendForGeneration;
         private readonly UserPrefs _userPrefs;
         private readonly Func<bool> _savePrefs;
         private readonly PanelPendingCallTracker<PendingRequest> _pendingCalls;
@@ -66,6 +67,8 @@ namespace CF7Launcher.Tasks
                 userPrefs,
                 delegate { return userPrefs != null && userPrefs.Save(); })
         {
+            _connectionGeneration = () => socket?.CurrentGeneration ?? 0;
+            if (socket != null) _sendForGeneration = socket.TrySendIfGen;
         }
 
         public SettingsTask(

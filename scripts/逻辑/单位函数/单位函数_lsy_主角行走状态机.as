@@ -39,7 +39,11 @@ _root.主角函数.持枪行走状态机 = function(){
 	}
 
 	if (self.操控编号 != -1 && !_root.控制目标全自动){
+		var 切前攻击模式:String = self.攻击模式;
+		var 切前状态:String = self.状态;
 		self.按键控制攻击模式();
+		// 模式切换已接管状态（含同模式重入切手技“攻击模式切换”），本帧禁止继续穿透到旧状态机的换弹/射击分支（#593）
+		if (self.状态 != 切前状态 || self.攻击模式 != 切前攻击模式) return;
 	}
 	// R/F 在同一个持枪动作仲裁点消费：R > F > A/B。
 	// 跑姿切换后的 man 要到下一帧才绑定换弹函数：意图只在 man ready 后消费，
@@ -185,7 +189,11 @@ _root.主角函数.双枪行走状态机 = function(){
 	}
 
     if (self.操控编号 != -1 && !_root.控制目标全自动){
+        var 切前攻击模式:String = self.攻击模式;
+        var 切前状态:String = self.状态;
         self.按键控制攻击模式();
+        // 模式切换已接管状态，本帧禁止继续穿透到旧状态机的换弹/射击/攻击分支（#593）
+        if (self.状态 != 切前状态 || self.攻击模式 != 切前攻击模式) return;
 	}
     var 当前输入帧:Number = _root.帧计时器.当前帧数;
     var 待处理战斗意图:Object = org.flashNight.arki.unit.Action.Input.UnitActionIntentService.peek(
@@ -262,7 +270,11 @@ _root.主角函数.拳刀行走状态机 = function(){
     );
 	*/
     if (self.操控编号 != -1 && !_root.控制目标全自动){
+        var 切前攻击模式:String = self.攻击模式;
+        var 切前状态:String = self.状态;
         self.按键控制攻击模式();
+        // 模式切换已接管状态，本帧禁止继续穿透到旧状态机的换弹/射击/攻击分支（#593）
+        if (self.状态 != 切前状态 || self.攻击模式 != 切前攻击模式) return;
 	}
 	if (self.动作A){
         // 仅截住已收招的剧情刀兵续按。容器内的连段、角色移动和其他控制器仍由原逻辑处理。
@@ -299,7 +311,11 @@ _root.主角函数.手雷行走状态机 = function(){
 	// _root.发布消息("手雷行走状态机", 行走冷却帧)
 	self.行走();
     if (self.操控编号 != -1 && !_root.控制目标全自动){
+        var 切前攻击模式:String = self.攻击模式;
+        var 切前状态:String = self.状态;
         self.按键控制攻击模式();
+        // 模式切换已接管状态，本帧禁止继续穿透到旧状态机的换弹/射击/攻击分支（#593）
+        if (self.状态 != 切前状态 || self.攻击模式 != 切前攻击模式) return;
 	}
 	if (self.动作A){
 		self.格斗架势 = true;

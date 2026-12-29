@@ -18,6 +18,8 @@ import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.KeyEdgeTrigg
  *  - 蓄力模式轻点（未蓄力）：同正常单束；
  *  - 蓄力模式按住：每秒消耗 chargeRoundsPerSecond 发弹匣弹药并累计等量层数（默认 20 发/s、最多 50 层，按帧累加实现，满蓄约 2.5 秒）；
  *    蓄力按「级」结算：每累计满 5 发所需的时间（约 7.5 帧）一次性扣减 5 发弹匣弹药并累加 5 层，而非逐发扣减；
+ *    蓄力过程中弹匣余量不足以支付下一档（< 5 发，即打空）时立即发射当前层数，不等松手；
+ *  - 纵向攻击判定：纵向攻击范围直接取武器数据 bulletsize（普通 45 / 满配 45）及配件修正，不再运行时倍乘；
  *  - 蓄力时枪口出现随蓄力层数增强的动态静电电弧（仅表现，每帧重绘，停蓄即消失）；
  *  - 音效：射击 wolf2_lk_fire.wav；蓄力循环 159237（经 sounds/cfx/laser_charge.swf 载体循环播放，松手/取消/暂停即停）；
  *    满蓄力（50 层）射击改用 wolf2_lk_fire_full.wav；
@@ -661,6 +663,13 @@ class org.flashNight.arki.lkwdkw.LkwdLaserChargeController {
             } else {
                 chargeWaitFrames = 0;
             }
+            // 蓄力中弹匣已打空（余量不足以支付下一档 5 发）：立刻按当前层数发射，不等松手。
+            if (ammoLeft() < CHARGE_STEP_ROUNDS) {
+                var exhaustedRounds:Number = chargeRounds;
+                cancelCharge();
+                if (exhaustedRounds >= minChargeRounds) fireBeam(true, exhaustedRounds);
+                else fireBeam(false, 0);
+            }
             return;
         }
         if (!sawHold && chargeAgeFrames < 2) return;
@@ -759,6 +768,18 @@ class org.flashNight.arki.lkwdkw.LkwdLaserChargeController {
         nextShotFrame = frame + shotIntervalFrames;
         waitForRelease = true;
         publishAmmo();
+        if (created != null) commitShotRecoil(man, 1);
+    }
+
+    /** 成功发射后提交持枪后坐：让手臂/枪身随发射抖动，和原生 ShootCore 成功射击的收尾一致。 */
+    private function commitShotRecoil(man:Object, count:Number):Void {
+        if (man == null || unit == null || unit[SLOT] !== equipment) return;
+        var token:Object = man.__gunPoseToken;
+        if (token == null || typeof man.commitGunPoseShot != "function") return;
+        if (man.换弹标签) return;
+        try {
+            man.commitGunPoseShot(SLOT, unit[SLOT], token, count);
+        } catch (eRecoil:Error) {}
     }
 
     public function dispose():Void {

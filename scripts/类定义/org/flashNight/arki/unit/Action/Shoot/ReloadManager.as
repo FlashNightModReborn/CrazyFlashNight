@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
+﻿import org.flashNight.arki.unit.CombatLoad;
+import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
 import org.flashNight.arki.item.*;
 import org.flashNight.arki.bullet.BulletComponent.Type.*;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
@@ -206,6 +207,17 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         }
     }
 
+    /** 原始负担和逐发舍入均已完成。三个出口分别从未加权值产生，切换分支时只读。 */
+    private static function applyReloadBurden(target:Object, burden:Number):Void {
+        var loadFactor:Number = target.__reloadIdentity.loadFactor;
+        if (loadFactor > 1) {
+            burden *= loadFactor;
+            if (target.reloadFullBurden > 0) target.reloadFullBurden *= loadFactor;
+            if (target.reloadCanSelectTube && target.reloadPerRoundBurden > 0) target.reloadPerRoundBurden *= loadFactor;
+        }
+        target.reloadBurden = burden;
+    }
+
     /** 同步资源补给读取此代次，识别换弹开始/提交/结束后状态恢复原值的情况。 */
     public static function getReloadGeneration(man:Object):Number {
         var generation:Number = man.__reloadGeneration;
@@ -214,7 +226,10 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
     public static function bumpReloadGeneration(man:Object):Void {
         if (man == null) return;
         man.__reloadGeneration = getReloadGeneration(man) + 1;
-        if (man.__reloadIdentity == null) man.__reloadIdentity = {};
+        // 代次随逐发/换手变化，身份只在整次换弹开始时创建。
+        if (man.__reloadIdentity == null) {
+            man.__reloadIdentity = {loadFactor:CombatLoad.factor(man._parent, CombatLoad.reload)};
+        }
         // 帧脚本的结束入口也使用调度时凭证；提交后旧代次的结束函数随即失效。
         man.结束换弹 = createReloadCompletion(man, man.__reloadIdentity, man.__reloadGeneration);
     }
@@ -388,6 +403,8 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         delete target.dualReloadWeaponType;
         delete target.dualReloadHandPrefix;
         delete target.reloadBurden;
+        delete target.reloadFullBurden;
+        delete target.reloadPerRoundBurden;
         delete target.reloadFrameControlRequest;
         delete target.reloadFrameControlActive;
         delete target.reloadFrameProgress;
@@ -950,6 +967,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
 
         if (useSubweaponManualReload) {
             burden = LongGunSubWeaponCore.getManualReloadBurden(parent);
+            target.reloadFullBurden = burden;
         } else {
             // 根据武器类型获取换弹惩罚值（从武器数据的reloadPenalty字段读取）
             var reloadPenalty:Number = 0;
@@ -1018,7 +1036,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
             }
         }
 
-        target.reloadBurden = burden;
+        applyReloadBurden(target, burden);
 
         // 帧率控制模式（仅当传入endFrame时启用）
         if (endFrame != undefined && target.__reloadDriver==null) {
@@ -1221,7 +1239,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
             if (usePerRoundReload) burden = perRoundBurden;
         }
 
-        target.reloadBurden = burden;
+        applyReloadBurden(target, burden);
 
         // 帧率控制模式（仅当传入endFrame时启用）
         if (endFrame != undefined && target.__reloadDriver==null) {

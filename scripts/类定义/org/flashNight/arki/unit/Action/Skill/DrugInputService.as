@@ -1,5 +1,6 @@
 ﻿// 文件路径：org/flashNight/arki/unit/Action/Skill/DrugInputService.as
 
+import org.flashNight.arki.unit.CombatLoad;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
 import org.flashNight.arki.item.PlayerAssetTransaction;
 import org.flashNight.arki.item.DrugSlotAffinityService;
@@ -240,13 +241,14 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputService {
         var assetTransaction:Object = PlayerAssetTransaction.begin(assetContext);
         var quantityBefore:Number = Number(item.value);
         var remaining:Object;
+        var loadFactor:Number = CombatLoad.factor(unit, CombatLoad.drug);
         consumingLanes[lane] = true;
         try {
             // 药效、冷却与扣药组成既有领域顺序；存档系统缺失时在任何一步前失败。
             PlayerAssetTransaction.markDirtyRequired(root.存档系统);
             result.effectAttempted = true;
             applyDrugEffect(root, itemName, physicalSlot);
-            result.cooldownStarted = ManualCooldownService.start(cooldownKey, Number(root.吃药冷却时间));
+            result.cooldownStarted = ManualCooldownService.start(cooldownKey, Number(root.吃药冷却时间) * loadFactor);
             // addValue 会在数量写入后同步发布 ItemValueChanged/ItemRemoved；
             // dirty 必须先于监听器可见，异常路径再按 before/after 记录真实扣除。
             try {
@@ -385,12 +387,13 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputService {
         var transaction:Object = PlayerAssetTransaction.begin(assetContext);
         var quantityBefore:Number = Number(current.value);
         var remaining:Object;
+        var loadFactor:Number = CombatLoad.factor(unit, CombatLoad.drug);
         consumingLanes[lane] = true;
         try {
             PlayerAssetTransaction.markDirtyRequired(root.存档系统);
             applyDrugEffect(root, itemName, -1);
             result.cooldownStarted = ManualCooldownService.start(
-                cooldownKey, Number(root.吃药冷却时间));
+                cooldownKey, Number(root.吃药冷却时间) * loadFactor);
             if (!result.cooldownStarted) throw "cooldown_start_failed";
             try {
                 inventory.addValue(String(physicalSlot), -1);

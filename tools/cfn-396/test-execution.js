@@ -12,6 +12,11 @@ const routing='scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/
 for(const name of ['BladeCombo','FistCombo','ComboEligibility','ComboExecution'])rt.load(skill+name+'.as');
 for(const name of ['RoutingRuntime','ContainerSpec','ContainerAttachAction','RoutingIntent','RoutingLifecycleCore','RoutingLifecycle','StateTransitionCore','StateTransitionPlan','StateTransition','MovementSkillDirection','RoutingFieldMap','ContainerInitScratch','JumpDerivePredicate','JumpDerivePlan','JumpDeriveAction'])rt.load(routing+name+'.as');
 rt.load('scripts/类定义/org/flashNight/arki/unit/HeroUtil.as');
+rt.load('scripts/类定义/org/flashNight/arki/unit/UnitUtil.as');
+rt.load('scripts/类定义/org/flashNight/arki/unit/CombatLoad.as');
+rt.load('scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRigPolicy.as');
+rt.load(routing+'PersistentGunMan.as');
+rt.load('scripts/类定义/org/flashNight/arki/unit/Action/Melee/BasicAttackClock.as');
 rt.load('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as');
 rt.load('scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as');
 rt.load('scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as');
@@ -34,6 +39,7 @@ rt.setPackage('org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore',{canc
 rt.setPackage('org.flashNight.arki.unit.Action.Shoot.ShootInitCore',{refreshWeaponPower:()=>{}});
 rt.setPackage('org.flashNight.arki.unit.Action.Shoot.EnemyDualGunService',{stopForUnit:()=>{}});
 rt.setPackage('org.flashNight.arki.unit.Action.Input.EnemyActionRuntime',{releaseUnit:()=>{}});
+rt.load('scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as');
 c.TargetCacheManager={removeUnit:()=>{}};
 let equipped=[],descriptor=null,learned=true;
 c.SkillLoadoutService={root:()=>root,isReleaseAllowed:()=>learned,findEquippedSlots:()=>equipped,
@@ -43,7 +49,7 @@ c.StageReturnFlow={worldIdentity:world=>world};
 const resourceBegin=c.SkillResourceService.begin,resourceFinish=c.SkillResourceService.finish;
 c.SkillResourceService.begin=function(){counters.resourceBegin++;return resourceBegin.apply(c.SkillResourceService,arguments);};
 c.SkillResourceService.finish=function(){counters.resourceFinish++;return resourceFinish.apply(c.SkillResourceService,arguments);};
-Object.assign(root,{控制目标:'hero',gameworld:{},服务器:{},玩家信息界面:{},
+Object.assign(root,{控制目标:'hero',gameworld:{},敌人函数:{死亡检测(){}},主角函数:{死亡检测(){}},服务器:{},玩家信息界面:{},
   根据技能名查找主角技能等级:()=>learned?1:0,根据技能名查找全部属性:()=>({}),
   技能函数:{释放行为:{},释放条件:{默认:function(){return this.releaseAllowed!==false;}}}});
 c.getTimer=()=>100000;
@@ -90,7 +96,7 @@ function behavior(name){
 }
 root.技能函数.释放行为.默认=behavior;
 function unit(mode='空手',callbacks){
-  const u=rt.unit(callbacks);Object.assign(u,{_name:'hero',兵种:'主角-男',攻击模式:mode,状态:'技能',__stateGotoLabel:'容器',mp:100,
+  const u=rt.unit(callbacks);Object.assign(u,{_parent:root.gameworld,_name:'hero',兵种:'主角-男',攻击模式:mode,状态:'技能',__stateGotoLabel:'容器',mp:100,
     _y:0,Z轴坐标:0,技能按键值:99,技能浮空:false,释放技能:c.productionRelease});
   u.UpdateBigSmallState=function(big,small){this.lastBig=big;this.lastSmall=small;};
   u.根据模式重新读取武器加成=function(){};u.存储当前飞行状态=function(){};u.读取当前飞行状态=function(){};

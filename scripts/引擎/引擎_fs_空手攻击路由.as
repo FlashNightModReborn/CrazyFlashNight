@@ -202,17 +202,17 @@ _root.空手攻击路由.跨容器标签跳转 = function(unit:MovieClip, contai
  * 空手攻击：攻击时移动（迁移自旧空手攻击元件）
  */
 _root.空手攻击路由.攻击时移动 = function(慢速度:Number, 快速度:Number):Void {
-    if (_parent.方向 == "右") {
+    if (this._parent.方向 == "右") {
         if (Key.isDown(_root.右键) == true) {
-            _parent.移动("右", 快速度);
+            this._parent.移动("右", 快速度);
         } else {
-            _parent.移动("右", 慢速度);
+            this._parent.移动("右", 慢速度);
         }
-    } else if (_parent.方向 == "左") {
+    } else if (this._parent.方向 == "左") {
         if (Key.isDown(_root.左键) == true) {
-            _parent.移动("左", 快速度);
+            this._parent.移动("左", 快速度);
         } else {
-            _parent.移动("左", 慢速度);
+            this._parent.移动("左", 慢速度);
         }
     }
 };
@@ -224,18 +224,18 @@ _root.空手攻击路由.攻击时按键四向移动 = function(慢速度:Number
     var 上下未按键:Number = 0;
     var 左右未按键:Number = 0;
 
-    if (Key.isDown(_parent.上键) == true) {
-        _parent.移动("上", 快速度 / 2);
-    } else if (Key.isDown(_parent.下键) == true) {
-        _parent.移动("下", 快速度 / 2);
+    if (Key.isDown(this._parent.上键) == true) {
+        this._parent.移动("上", 快速度 / 2);
+    } else if (Key.isDown(this._parent.下键) == true) {
+        this._parent.移动("下", 快速度 / 2);
     } else {
         上下未按键 = 1;
     }
 
-    if (Key.isDown(_parent.左键) == true) {
-        _parent.移动("左", 快速度);
-    } else if (Key.isDown(_parent.右键) == true) {
-        _parent.移动("右", 快速度);
+    if (Key.isDown(this._parent.左键) == true) {
+        this._parent.移动("左", 快速度);
+    } else if (Key.isDown(this._parent.右键) == true) {
+        this._parent.移动("右", 快速度);
     } else {
         左右未按键 = 1;
     }
@@ -246,78 +246,78 @@ _root.空手攻击路由.攻击时按键四向移动 = function(慢速度:Number
 };
 
 _root.空手攻击路由.攻击时可改变移动方向 = function(速度:Number):Void {
-    if (Key.isDown(_parent.右键) == true) {
-        _parent.方向改变("右");
-    } else if (Key.isDown(_parent.左键) == true) {
-        _parent.方向改变("左");
+    if (Key.isDown(this._parent.右键) == true) {
+        this._parent.方向改变("右");
+    } else if (Key.isDown(this._parent.左键) == true) {
+        this._parent.方向改变("左");
     }
 
-    if (_parent.方向 == "右") {
-        _parent.移动("右", 速度);
-    } else if (_parent.方向 == "左") {
-        _parent.移动("左", 速度);
+    if (this._parent.方向 == "右") {
+        this._parent.移动("右", 速度);
+    } else if (this._parent.方向 == "左") {
+        this._parent.移动("左", 速度);
     }
 };
 
 _root.空手攻击路由.攻击时斜向移动 = function(慢速度:Number, 快速度:Number):Void {
-    if (_parent.方向 == "右") {
-        if (Key.isDown(_parent.右键) == true) {
-            _parent.移动("右", 快速度);
+    if (this._parent.方向 == "右") {
+        if (Key.isDown(this._parent.右键) == true) {
+            this._parent.移动("右", 快速度);
         } else {
-            _parent.移动("右", 慢速度);
+            this._parent.移动("右", 慢速度);
         }
-    } else if (_parent.方向 == "左") {
-        if (Key.isDown(_parent.左键) == true) {
-            _parent.移动("左", 快速度);
+    } else if (this._parent.方向 == "左") {
+        if (Key.isDown(this._parent.左键) == true) {
+            this._parent.移动("左", 快速度);
         } else {
-            _parent.移动("左", 慢速度);
+            this._parent.移动("左", 慢速度);
         }
     }
 
-    if (Key.isDown(_parent.上键) == true) {
-        _parent.移动("上", 快速度);
-    } else if (Key.isDown(_parent.下键) == true) {
-        _parent.移动("下", 快速度);
+    if (Key.isDown(this._parent.上键) == true) {
+        this._parent.移动("上", 快速度);
+    } else if (Key.isDown(this._parent.下键) == true) {
+        this._parent.移动("下", 快速度);
     }
 };
 
 _root.空手攻击路由.攻击时可斜向改变移动方向 = function(速度:Number):Void {
-    if (Key.isDown(_parent.右键) == true) {
-        _parent.方向改变("右");
-    } else if (Key.isDown(_parent.左键) == true) {
-        _parent.方向改变("左");
+    if (Key.isDown(this._parent.右键) == true) {
+        this._parent.方向改变("右");
+    } else if (Key.isDown(this._parent.左键) == true) {
+        this._parent.方向改变("左");
     }
 
-    if (_parent.方向 == "右") {
-        _parent.移动("右", 速度);
-    } else if (_parent.方向 == "左") {
-        _parent.移动("左", 速度);
+    if (this._parent.方向 == "右") {
+        this._parent.移动("右", 速度);
+    } else if (this._parent.方向 == "左") {
+        this._parent.移动("左", 速度);
     }
 
-    if (Key.isDown(_parent.上键) == true) {
-        _parent.移动("上", 速度 / 2);
-    } else if (Key.isDown(_parent.下键) == true) {
-        _parent.移动("下", 速度 / 2);
+    if (Key.isDown(this._parent.上键) == true) {
+        this._parent.移动("上", 速度 / 2);
+    } else if (Key.isDown(this._parent.下键) == true) {
+        this._parent.移动("下", 速度 / 2);
     }
 };
 
 _root.空手攻击路由.攻击时可斜向改变移动方向2 = function(速度:Number, 上下:Number):Void {
-    if (Key.isDown(_parent.右键) == true) {
-        _parent.方向改变("右");
-    } else if (Key.isDown(_parent.左键) == true) {
-        _parent.方向改变("左");
+    if (Key.isDown(this._parent.右键) == true) {
+        this._parent.方向改变("右");
+    } else if (Key.isDown(this._parent.左键) == true) {
+        this._parent.方向改变("左");
     }
 
-    if (_parent.方向 == "右") {
-        _parent.移动("右", 速度 / 2);
-    } else if (_parent.方向 == "左") {
-        _parent.移动("左", 速度 / 2);
+    if (this._parent.方向 == "右") {
+        this._parent.移动("右", 速度 / 2);
+    } else if (this._parent.方向 == "左") {
+        this._parent.移动("左", 速度 / 2);
     }
 
     if (上下 > 0) {
-        _parent.移动("上", 速度);
+        this._parent.移动("上", 速度);
     } else if (上下 < 0) {
-        _parent.移动("下", 速度);
+        this._parent.移动("下", 速度);
     }
 };
 
@@ -330,7 +330,7 @@ _root.空手攻击路由.攻击时可斜向改变移动方向2 = function(速度
  * @param 是否屏蔽跳跃:Boolean 是否屏蔽跳跃（部分招式不允许B跳取消）
  */
 _root.空手攻击路由.变招判定 = function(招式名:String, 招式是否结束:Boolean, 是否屏蔽跳跃:Boolean):Void {
-    var unit:MovieClip = _parent;
+    var unit:MovieClip = this._parent;
 
     // 同帧跳转保护：搓招触发空手攻击标签跳转后，跳过本帧剩余的变招判定，避免覆盖/打断新招式
     if (RoutingIntent.isBarehandSameFrameJump(unit, _root.帧计时器.当前帧数)) {
@@ -351,13 +351,13 @@ _root.空手攻击路由.变招判定 = function(招式名:String, 招式是否�
                 unit.左行 = 0;
                 unit.方向改变("右");
             }
-            gotoAndPlay(招式名);
+            this.gotoAndPlay(招式名);
         } else if (unit.左行 || unit.右行 || unit.上行 || unit.下行) {
             unit.动画完毕();
         }
     } else if (招式名 && !招式是否结束) {
         // AI控制：继续连招
-        gotoAndPlay(招式名);
+        this.gotoAndPlay(招式名);
     }
 };
 
@@ -403,6 +403,7 @@ _root.空手攻击路由.载入后跳转空手攻击容器 = function(container:
 
     org.flashNight.arki.unit.Action.Skill.ComboExecution.recordPassive(unit, actionName, fromCommand);
     man.gotoAndPlay(actionName);
+    if (!fromCommand) org.flashNight.arki.unit.Action.Melee.BasicAttackClock.attach(unit, man, actionName, false);
     return man;
 };
 

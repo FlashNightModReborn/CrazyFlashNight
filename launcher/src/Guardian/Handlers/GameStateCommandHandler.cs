@@ -24,8 +24,9 @@ namespace CF7Launcher.Guardian.Handlers
             if (!BootstrapCommandHelpers.TryReadDiscoveredSlotKey(
                     msg, "slot", archiveTask, out slot, out slotError))
             {
-                BootstrapCommandHelpers.PostError(
-                    bootForm, slotError, "start_game needs an exact slot key");
+                if (msg["recoveryTicket"] != null || msg["recoveryView"] != null)
+                    BootstrapCommandHelpers.PostError(bootForm, "recovery_expired", "版本列表已变化，请重新选择。");
+                else BootstrapCommandHelpers.PostError(bootForm, slotError, "start_game needs an exact slot key");
                 return;
             }
             if (launchFlow == null)
@@ -39,7 +40,8 @@ namespace CF7Launcher.Guardian.Handlers
             //   requireFlashReveal — Flash 封面帧 (Flash 发 bootstrap_reveal_ready 才清)
             bool deferJs = msg.Value<bool?>("deferReveal") ?? false;
             bool reqFlash = msg.Value<bool?>("requireFlashReveal") ?? false;
-            launchFlow.StartGameFromBootstrap(slot, deferJs, reqFlash);
+            if (!launchFlow.StartFromRecoveryRequest(slot, msg, deferJs, reqFlash))
+                BootstrapCommandHelpers.PostError(bootForm, "recovery_expired", "请重新打开存档库，核对最新版本。");
         }
 
         /// <summary>Phase 2b-ext: JS 侧 reveal 信号 (片头视频播完 / 跳过 / 无片头直通)。</summary>

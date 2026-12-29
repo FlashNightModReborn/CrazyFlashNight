@@ -715,6 +715,7 @@
   }
 
   function resetLoadingCopy() {
+    document.getElementById('recovery-notice').hidden = true;
     clearTimeout(loadingSlowTimer);
     loadingSlow.hidden = true;
     var preparing = !!_characterCreatePrepToken;
@@ -901,6 +902,80 @@
   }
   function saveNotice(text) { document.getElementById('save-notice').textContent = text; }
 
+  function requestRecovery(slot, selection) {
+    if (_launchInFlight || backendBusy) return;
+    lastLaunchSlotKey = slot;
+    lastLaunchSlotMeta = null;
+    lastLaunchTitle = selection ? '正在建立恢复副本' : '正在检查可用版本';
+    showLoadingOverlay();
+    setLaunchInFlight(true);
+    if (!send(Object.assign({cmd:'start_game', slot:slot, requireFlashReveal:true}, selection || {recoveryView:true}))) {
+      hideLaunchOverlay();
+      setLaunchInFlight(false);
+      window.BootstrapAlert('无法联系启动器，未发送恢复请求。');
+    }
+  }
+
+  function receiveRecovery(msg) {
+    if (msg.applied === true) {
+      var notice = document.getElementById('recovery-notice');
+      notice.textContent = msg.reason === 'copy' ? '已建立独立副本，原角色保留' :
+        msg.reason === 'settings_confirmed' ? '已备份原件，按确认的设置恢复存档' :
+        '角色进度一致，已备份原件并修复交接记录';
+      notice.hidden = false;
+      lastLaunchSlotKey = msg.slot;
+      paintLoadingSignature(msg.slot);
+      return;
+    }
+    if (!Array.isArray(msg.versions) || typeof msg.ticket !== 'string') return;
+    hideLaunchOverlay();
+    setLaunchInFlight(false);
+    var dialog = document.getElementById('save-recovery');
+    var list = document.getElementById('recovery-list');
+    var next = document.getElementById('recovery-continue');
+    var chosen = -1;
+    next.disabled = true;
+    list.replaceChildren();
+    document.getElementById('recovery-title').textContent = !msg.versions.length ? '没有通过校验的版本' :
+      msg.reason === 'history_only' ? '当前存档无法读取，请选择备份' :
+      msg.reason === 'one_copy' ? '上次交接未完成，仍有可用存档' :
+      msg.reason === 'browse' ? '查看存档版本' : '发现不同的角色进度';
+    document.getElementById('recovery-note').textContent = msg.versions.length ?
+      '核对角色和进度后选择一个版本。启动器会保留原件，在独立槽位创建恢复副本。' :
+      '原始文件仍保留。请从「关于与帮助」查看诊断信息，保留本地备份。';
+    msg.versions.forEach(function (version, index) {
+      var row = document.createElement('label');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'recovery-version';
+      input.onchange = function () { if (input.checked) { chosen = index; next.disabled = false; } };
+      var body = document.createElement('span');
+      var title = document.createElement('strong');
+      title.textContent = version.name + '　Lv.' + version.level;
+      var detail = document.createElement('span');
+      detail.textContent = [version.saved, version.story != null ? '主线 ' + version.story : '',
+        version.zoom ? '镜头 ' + version.zoom + '×' : ''].filter(Boolean).join(' · ');
+      var source = document.createElement('small');
+      source.textContent = version.source;
+      body.append(title, detail);
+      row.append(input, body, source);
+      list.appendChild(row);
+    });
+    next.hidden = !msg.versions.length;
+    next.onclick = function () {
+      if (chosen < 0 || next.disabled || !dialog.open) return;
+      next.disabled = true;
+      dialog.close('continue');
+      requestRecovery(msg.slot, {recoveryTicket:msg.ticket, recoveryVersion:chosen});
+    };
+    document.getElementById('recovery-cancel').onclick = function () { dialog.close('cancel'); };
+    dialog.returnValue = '';
+    dialog.onclose = function () {
+      if (dialog.returnValue !== 'continue') { showSlots(); send({cmd:'list'}); }
+    };
+    if (!dialog.open) dialog.showModal();
+  }
+
   var pendingUndo = null;
 
   function runSlotAction(action, s, catalogLabel) {
@@ -910,6 +985,7 @@
     }
     var isDeleted = window.BootstrapSaveManager.isDeleted;
     var name = isDeleted(s) && catalogLabel ? catalogLabel : slotDisplayName(s);
+    if (action === 'recovery' && s.runtimeRecovery && !isDeleted(s)) requestRecovery(s.slot);
     if (action === 'start' && !isDeleted(s) && !s.corrupt && !_launchInFlight) {
       selectSlotAndReturn(s.slot, 'normal');
       launchSlot(s);
@@ -1603,6 +1679,7 @@
     logLine('tag-in', '← ' + JSON.stringify(msg));
 
     if (msg.cmd === 'state')            applyState(msg.state, msg.msg);
+    else if (msg.cmd === 'save_recovery') receiveRecovery(msg);
     else if (msg.cmd === 'dev_backend_status_resp') acceptBackendStatus(msg);
     else if (msg.cmd === 'fullscreen_state' && typeof msg.enabled === 'boolean') {
       hostFullscreen = msg.enabled;
@@ -1718,6 +1795,11 @@
       }
     }
     else if (msg.cmd === 'error') {
+      if (msg.code === 'recovery_expired') {
+        hideLaunchOverlay();
+        setLaunchInFlight(false);
+        window.BootstrapAlert('版本列表已过期，请重新打开存档库核对。');
+      }
       logLine('tag-err', msg.code + ': ' + msg.msg);
       if (_deletePending && _deleteRequestId === undefined && msg.msg === 'delete needs an exact slot key') finishDelete(false, msg.code);
       else playUiCue('playError');
@@ -2103,6 +2185,7 @@
     if (!s) { window.BootstrapAlert('没有可启动的存档，请进入存档库选择或新建角色'); return; }
     var mode = effectiveMode(s);
     if (s.corrupt) {
+      if (s.runtimeRecovery) { requestRecovery(s.slot); return; }
       window.BootstrapAlert('存档已损坏，无法启动；请进入存档库检查修复');
       return;
     }

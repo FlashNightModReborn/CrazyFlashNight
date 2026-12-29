@@ -29,6 +29,8 @@ function environment(mutant){
  c.TargetCacheManager={findHero(){return null;}};
  c.WeaponAmmoRuntime={beginReload(){}};
  c.LongGunSubWeaponCore={isManualReloadRequest(){return false;},isLinkedReloadRequest(){return false;},clearReloadRequest(){}};
+ rt.load('scripts/类定义/org/flashNight/arki/unit/UnitUtil.as');
+ rt.load('scripts/类定义/org/flashNight/arki/unit/CombatLoad.as');
  rt.load(SHOOT+'ReloadManager.as');
  for(const f of FILES)rt.load(SHOOT+f);
  vm.runInContext(eraseDeclaredTypes(fs.readFileSync(path.join(ROOT,POSES),'utf8')).source,c,{filename:POSES});

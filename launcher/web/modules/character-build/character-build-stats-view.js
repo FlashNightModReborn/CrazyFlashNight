@@ -144,7 +144,26 @@
             && light > 0 && light < medium && medium < heavy
             ? {ratio:ratio, light:light, medium:medium, heavy:heavy} : null;
     }
-    function encumbranceMarkup(index) {
+    // Weight and all timing changes are published by AS2 at the same revision.
+    function loadMarkup(load) {
+        if (!load || !(finite(load.overKg) > 0)) return '';
+        var keys = ['skillPct', 'weaponPct', 'drugPct', 'reloadPct', 'basicPct'];
+        var labels = ['技能冷却', '战技冷却', '用药冷却', '换弹负担', '地面普攻耗时'];
+        var pairs = [];
+        for (var i = 0; i < keys.length; i++) {
+            var v = finite(load[keys[i]]);
+            if (v == null || v < 0) return '';
+            if (v === 0) continue;
+            if (i === 0 && v === load.weaponPct && v === load.drugPct) {
+                pairs.push('技能、战技、用药冷却 +' + trimFixed(v, 2) + '%');
+                i = 2;
+            } else pairs.push(labels[i] + ' +' + trimFixed(v, 2) + '%');
+        }
+        if (!pairs.length) return '';
+        return '<p data-combat-load><b>超出中甲上限 ' + trimFixed(load.overKg, 3)
+            + ' kg</b><span>' + pairs.join(' · ') + '。下次使用时生效，实际耗时受帧数与提前接招影响。</span></p>';
+    }
+    function encumbranceMarkup(index, load) {
         var scale = validEncumbrance(index);
         if (!scale) return '';
         var state = text(index.byRow.encumbranceState
@@ -176,7 +195,7 @@
             + '%</b><span>轻/中阈值 ' + escapeHtml(trimFixed(scale.light, 3))
             + 'kg；中/重阈值 ' + escapeHtml(trimFixed(scale.medium, 3))
             + 'kg；最大负重 ' + escapeHtml(trimFixed(scale.heavy, 3))
-            + 'kg。色带反映当前装备负重。</span></p></section>';
+            + 'kg。色带反映当前装备负重。</span></p>' + loadMarkup(load) + '</section>';
     }
     function relativeMagnitude(value, key) {
         return key === 'power' ? Math.log(value + 1) / Math.LN10 : value;
@@ -279,7 +298,7 @@
         }
         this._host.innerHTML = profileMarkup(index)
             + '<div class="character-build-stats-diagnostic-row">'
-            + encumbranceMarkup(index)
+            + encumbranceMarkup(index, index.byGroup.encumbrance && index.byGroup.encumbrance.combatLoad)
             + '<section class="character-build-vital-card"><header><span>COMBAT SUMMARY</span>'
             + '<h3>生存与战斗摘要</h3></header><div>'
             + kpi('最大 HP', rowValue(index, 'maxHp'), 'hp')

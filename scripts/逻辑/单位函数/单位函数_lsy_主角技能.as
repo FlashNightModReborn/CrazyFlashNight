@@ -141,7 +141,7 @@ _root.技能函数.预战buff标记["新能量盾"] = { priority: 1, global: fal
  * @param 快速度 按方向键时的移动速度（负数后退，正数前进）
  */
 _root.技能函数.兵器攻击时移动 = function(慢速度, 快速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 	var 方向:String = parent.方向;
 
 	// 非控制目标或无快速度：直接按朝向移动
@@ -172,7 +172,7 @@ _root.技能函数.兵器攻击时移动 = function(慢速度, 快速度){
  * @param 快速度 按方向键时的移动速度
  */
 _root.技能函数.兵器攻击时按键四向移动 = function(慢速度, 快速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 慢速度);
@@ -195,7 +195,7 @@ _root.技能函数.兵器攻击时按键四向移动 = function(慢速度, 快�
 }
 
 _root.技能函数.攻击时移动 = function(慢速度, 快速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标 || isNaN(快速度)){
 		Mover.move2D(parent, parent.方向, 慢速度);
@@ -206,7 +206,7 @@ _root.技能函数.攻击时移动 = function(慢速度, 快速度){
 	if (parent.右行) func(parent, "右", 快速度);
 	else if (parent.左行) func(parent, "左", 快速度);
 	else Mover.move2D(parent, parent.方向, 慢速度);
-	// 快速度==6时允许上下微调移动，用于以下技能动画（调用方式：_parent.攻击时移动(0,6)）：
+	// 快速度==6时允许上下微调移动，用于以下技能动画（子元件调用：_parent.攻击时移动(0,6)）：
 	// - flashswf/arts/things0/LIBRARY/sprite/技能容器.xml:10570, 11710, 262306
 	// - flashswf/arts/things0/LIBRARY/技能容器/！技能容器-龙斩.xml:1091
 	// - flashswf/arts/things0/LIBRARY/技能容器/！技能容器-火舞旋风.xml:178
@@ -219,7 +219,7 @@ _root.技能函数.攻击时移动 = function(慢速度, 快速度){
 }
 //
 _root.技能函数.攻击时按键四向移动 = function(慢速度, 快速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 慢速度);
@@ -275,7 +275,7 @@ _root.技能函数.攻击时按键四向空中移动 = function(慢速度, 快�
 }
 
 _root.技能函数.攻击时可改变移动方向 = function(速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 速度);
@@ -295,7 +295,7 @@ _root.技能函数.攻击时可改变移动方向 = function(速度){
 }
 
 _root.技能函数.攻击时可斜向改变移动方向 = function(速度){
-	// 方法接收者是动作容器，显式取其单位，避免定义时间轴的裸 _parent 作用域。
+	// 方法接收者是动作容器，显式取其单位，避免裸 _parent 解析到定义函数的时间轴。
 	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标){
@@ -319,7 +319,7 @@ _root.技能函数.攻击时可斜向改变移动方向 = function(速度){
 }
 
 _root.技能函数.攻击时斜向移动 = function(慢速度, 快速度){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
 	if(parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 慢速度);
@@ -337,9 +337,9 @@ _root.技能函数.攻击时斜向移动 = function(慢速度, 快速度){
 }
 
 _root.技能函数.攻击时可斜向改变移动方向2 = function(速度, 上下){
-	var parent:MovieClip = _parent;
+	var parent:MovieClip = this._parent;
 
-	if(_parent._name != _root.控制目标){
+	if(this._parent._name != _root.控制目标){
 		Mover.move2D(parent, parent.方向, 速度);
 		return;
 	}
@@ -352,8 +352,8 @@ _root.技能函数.攻击时可斜向改变移动方向2 = function(速度, 上�
 		return;
 	}
 	//根据按键改变方向后执行水平移动，但水平移动的距离为速度/2
-	if (_parent.右行) _parent.方向改变("右");
-	else if (_parent.左行) _parent.方向改变("左");
+	if (this._parent.右行) this._parent.方向改变("右");
+	else if (this._parent.左行) this._parent.方向改变("左");
 	Mover.move2D(parent, parent.方向, 速度 / 2);
 	//根据上下的正负性决定移动方向
 	if (上下 > 0){
@@ -384,7 +384,7 @@ _root.技能函数.获取移动方向 = function(){
  * @param 招式是否结束:Boolean 当前招式是否已结束（用于AI连招判定）
  */
 _root.技能函数.变招判定 = function(招式名:String, 招式是否结束:Boolean):Void {
-	var unit:MovieClip = _parent;
+	var unit:MovieClip = this._parent;
 	if (RoutingIntent.isWeaponSameFrameJump(unit, _root.帧计时器.当前帧数)) {
 		return;
 	}
@@ -400,13 +400,13 @@ _root.技能函数.变招判定 = function(招式名:String, 招式是否结束:
 				unit.左行 = 0;
 				unit.方向改变("右");
 			}
-			gotoAndPlay(招式名);
+			this.gotoAndPlay(招式名);
 		} else if (unit.左行 || unit.右行 || unit.上行 || unit.下行) {
 			unit.动画完毕();
 		}
 	} else if (招式名 && !招式是否结束) {
 		// AI控制：继续连招
-		gotoAndPlay(招式名);
+		this.gotoAndPlay(招式名);
 	}
 }
 

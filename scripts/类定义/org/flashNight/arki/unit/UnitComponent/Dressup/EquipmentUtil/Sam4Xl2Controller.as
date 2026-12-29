@@ -174,7 +174,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
             var remaining:Number = WeaponAmmoRuntime.capacity(ref.自机, ref.xl2Slot) - Number(ref.item.value.shot);
             cost = Math.max(1, Math.min(2, remaining));
         } else shot.子弹威力 *= 1 + 0.35 * ref.heat;
-        return {props:shot, muzzle:endpoint, ray:ray, roundCost:cost, binding:ref.xl2Binding, committed:false};
+        return {props:shot, muzzle:endpoint, projected:endpoint !== muzzle, ray:ray, roundCost:cost, binding:ref.xl2Binding, committed:false};
     }
 
     public static function commitShot(ref:Object, shot:Object):Void {
@@ -189,6 +189,26 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
             holdPose(ref, frame);
         } else commitPulse(ref, shot.props, frame);
         syncPose(ref, frame);
+        // 端点没被投影替换时 WeaponFireCore 会自己提交那次后坐，这里只补它不提交的情况。
+        if (shot.projected !== false) commitShotRecoil(ref);
+    }
+
+    /** prepareShot 用投影端点替换了枪口，WeaponFireCore 因此不会代交持枪后坐；
+     *  弹体确实建成后在这里补交，让持枪手臂随每次发射抖动（脉冲与死亡激光一致）。 */
+    private static function commitShotRecoil(ref:Object):Void {
+        var slot:String = ref.xl2Slot || "长枪";
+        if (slot != "长枪") return;
+        var unit:MovieClip = ref.自机;
+        var man:MovieClip = unit.man;
+        if (man == null) return;
+        var item:Object = unit[slot];
+        if (item == null) return;
+        var token:Object = man.__gunPoseToken;
+        if (token == null || typeof man.commitGunPoseShot != "function") return;
+        if (man.换弹标签) return;
+        try {
+            man.commitGunPoseShot(slot, item, token, 1);
+        } catch (eRecoil:Error) {}
     }
 
     private static function commitPulse(ref:Object, props:Object, frame:Number):Void {
@@ -264,7 +284,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
     }
 
     private static function syncPose(ref:Object, frame:Number):Void {
-        pose(ref, deathRayActive(ref) ? 4 : (frame < ref.kickUntil ? ref.kickFrame : 1));
+        // 动画第 4 帧（死亡激光姿态）只比第 1 帧多两团枪口绿色光晕；激光模式保持第 1 帧，去掉枪管绿点。
+        pose(ref, deathRayActive(ref) ? 1 : (frame < ref.kickUntil ? ref.kickFrame : 1));
     }
 
     private static function pose(ref:Object, frame:Number):Void {

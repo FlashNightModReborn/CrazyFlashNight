@@ -623,6 +623,8 @@ class org.flashNight.arki.scene.CutsceneService {
             return;
         }
         var code:Number = KeyManager.getKeySetting("互动键");
+        var input:Object = _root.GameInput;
+        var passive:Boolean = input.passiveActive === true;
         if (!session.skipAllowed || IsolatedInputPolicy.forbidsLegacyDrivers()
                 || NativeDialogueService.hasActiveSession() || !(code > 0 && code < 256)) {
             session.skipWasDown = true;
@@ -630,6 +632,8 @@ class org.flashNight.arki.scene.CutsceneService {
             session.spaceWasDown = true;
             session.enterWasDown = true;
             session.enterHoldFrames = 0;
+            // 对白或隔离态拥有本帧，解除后不能重用该帧的按下边沿。
+            if (passive) session.skipInputFrame = input.snapshot.systemFrame;
             clearSkipHint(session);
             return;
         }
@@ -638,8 +642,6 @@ class org.flashNight.arki.scene.CutsceneService {
             session.skipWasDown = true;
         }
         showSkipHint(session, code);
-        var input:Object = _root.GameInput;
-        var passive:Boolean = input.passiveActive === true;
         if (passive) {
             if (!input.isInputCurrent(session.skipEpoch, session.skipCancelSerial, session.skipConfigInc)) {
                 session.skipWasDown = false;
@@ -652,6 +654,8 @@ class org.flashNight.arki.scene.CutsceneService {
                 session.skipConfigInc = input.configInc;
             }
             if (!input.isInputAdmitted() || session.skipInputFrame === input.snapshot.systemFrame) return;
+            // 同一快照只采一次。短按的 Down/Up 可能同批抵达，末态只用于长按计时。
+            session.skipInputFrame = input.snapshot.systemFrame;
         }
         // Native Flash buttons still own physical Space for legacy playback.
         if (session.spaceSkips && (passive || session.motion === true)) {
@@ -659,7 +663,6 @@ class org.flashNight.arki.scene.CutsceneService {
             var spacePressed:Boolean = passive ? input.hasKeyDownEdge(32) : (spaceDown && !session.spaceWasDown);
             session.spaceWasDown = spaceDown;
             if (spacePressed) {
-                if (passive) session.skipInputFrame = input.snapshot.systemFrame;
                 _consumedSkipKey = 32;
                 session.endReason = "space_skip";
                 session.skipRequested = true;
@@ -670,17 +673,17 @@ class org.flashNight.arki.scene.CutsceneService {
         var down:Boolean = _readKey(code);
         var wasDown:Boolean = session.skipWasDown;
         session.skipWasDown = down;
-        var interactionPressed:Boolean = down && (passive ? input.hasKeyDownEdge(code) : !wasDown);
+        var interactionPressed:Boolean = passive ? input.hasKeyDownEdge(code) : (down && !wasDown);
 
         var escDown:Boolean = _readKey(27);
         var escWas:Boolean = session.escWasDown === true;
         session.escWasDown = escDown;
-        var escPressed:Boolean = !session.bookChapter && escDown && (passive ? input.hasKeyDownEdge(27) : !escWas);
+        var escPressed:Boolean = !session.bookChapter && (passive ? input.hasKeyDownEdge(27) : (escDown && !escWas));
 
         var enterDown:Boolean = _readKey(13);
         var enterWas:Boolean = session.enterWasDown === true;
         session.enterWasDown = enterDown;
-        var enterPressed:Boolean = enterDown && (passive ? input.hasKeyDownEdge(13) : !enterWas);
+        var enterPressed:Boolean = passive ? input.hasKeyDownEdge(13) : (enterDown && !enterWas);
         if (enterDown) session.enterHoldFrames = (session.enterHoldFrames || 0) + 1;
         else session.enterHoldFrames = 0;
         var enterHeldSkip:Boolean = !session.bookChapter && session.enterHoldFrames >= 15;
@@ -691,7 +694,6 @@ class org.flashNight.arki.scene.CutsceneService {
         else if (enterPressed || enterHeldSkip) triggerCode = 13;
 
         if (!isNaN(triggerCode)) {
-            if (passive) session.skipInputFrame = input.snapshot.systemFrame;
             if (session.bookChapter && typeof target.advanceChapter == "function") {
                 _consumedSkipKey = triggerCode;
                 target.advanceChapter();
@@ -713,7 +715,8 @@ class org.flashNight.arki.scene.CutsceneService {
         if (keyName == "") keyName = String(code);
         var label:String = session.bookChapter ? "继续" : "跳过动画";
         if (_root.获得翻译 != undefined) label = _root.获得翻译(label);
-        var text:String = session.bookChapter ? (keyName + " " + label) : (keyName + " / Esc " + label);
+        var keys:String = (code == 13 || code == 27) ? "Enter / Esc" : keyName + " / Enter / Esc";
+        var text:String = session.bookChapter ? (keyName + " " + label) : (keys + " " + label);
         if (session.motion === true) {
             session.hintKey = code;
             setMotionHint(session, text);

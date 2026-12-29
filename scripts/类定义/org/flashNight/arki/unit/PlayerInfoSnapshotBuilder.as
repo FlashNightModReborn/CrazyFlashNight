@@ -119,6 +119,16 @@ class org.flashNight.arki.unit.PlayerInfoSnapshotBuilder {
             ])
         ];
 
+        // 宿主 v1 限定四个顶层字段。附加读数属于负重分组，不改变旧行和顶层契约。
+        var load:Object = org.flashNight.arki.unit.CombatLoad.preview(unit);
+        if (load != null) {
+            for (var i:Number = 0; i < groups.length; i++) {
+                if (groups[i].key == "encumbrance") {
+                    groups[i].combatLoad = load;
+                    break;
+                }
+            }
+        }
         var invalidKey:String = findInvalidRow(groups);
         if (invalidKey != null) return unavailable("invalid_row:" + invalidKey);
         return {

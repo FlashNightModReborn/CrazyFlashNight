@@ -396,6 +396,20 @@ class org.flashNight.neur.Server.AgentHarnessService {
             };
             // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
             if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
+                // 仅观察已绑定测试档。标量副本不能反向驱动动作，也不携带 clip、回调或代次令牌。
+                var pace:Object = hero.man.__attackTempo;
+                var cooldowns:Array = [];
+                org.flashNight.arki.unit.Action.Skill.ManualCooldownService.writeHudSnapshot(
+                    ["quick:1", "weapon:shared", "drug:0", "drug:1", "drug:2", "drug:3", "drug:switch"], cooldowns);
+                heroObj.combatLoad = {
+                    weight:Number(hero.重量), progress:org.flashNight.arki.unit.CombatLoad.sample(hero),
+                    reloadFactor:Number(hero.man.__reloadIdentity.loadFactor) || 1,
+                    burden:Number(hero.man.reloadBurden) || 0, timers:cooldowns,
+                    mode:pace == null ? "" : String(pace.key),
+                    cost:Number(pace.cost) || 0, steps:Number(pace.steps) || 0, holds:Number(pace.holds) || 0,
+                    source:Number(hero.man._currentframe) || 0,
+                    stage:Number(hero.man.__huofengAction.stage) || 0
+                };
                 // 最多四发，仅复制独立的标量记录；同一发后续穿刺不改已返回的快照。
                 var history:Array=hero.__scopeShotHistory;
                 // 连射测量窗口内不重复序列化四发历史，松开主攻后再取样。

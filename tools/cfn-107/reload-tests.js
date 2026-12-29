@@ -155,4 +155,48 @@ run('cowboy rifle same driver, one native-indexed commit and exact exit',()=>{
  x.man.换弹标签=true;x.man.startReloadPose('换弹匣');
  x.tick(20);eq(x.reloads(),[0,0]);x.tick();eq(x.reloads(),[1,0]);x.tick(5);eq(x.reloads(),[1,1]);
 });
+run('combat load: snapshot survives redirects, per-hand RP, legacy single pistol and cancellation',()=>{
+ const close=(actual,want)=>ok(Math.abs(actual-want)<1e-7,actual+' should be '+want);
+ for(const mode of modes){
+  for(const weight of [96,144,192,260]){
+   const {m,u,start,step,driver}=make(mode);
+   u.等级=60;u.重量=weight;
+   const mult=weight===96?1:weight===144?1.075:1.15;
+   const hand=mode==='双枪'?'手枪':mode;
+   u[hand+'属性'].reloadPenalty=50;
+   if(mode==='双枪')u.手枪2属性.reloadPenalty=-17;
+   start();
+   close(m.reloadBurden,(mode==='长枪'||mode==='双枪'?150:100)*mult);
+   const identity=m.__reloadIdentity;
+   u.重量=0;
+   R.bumpReloadGeneration(m);
+   ok(m.__reloadIdentity===identity,'commit may not resample');
+   if(mode==='双枪'){
+    for(let i=0;driver.frameIndex<77&&i<90;i++)step();
+    close(m.reloadBurden,83*mult);
+   }
+   R.cancelReload(m,true);start();
+   close(m.reloadBurden,mode==='长枪'||mode==='双枪'?150:100);
+   R.cancelReload(m,true);
+  }
+ }
+ for(const option of ['link','manual','ordinary']){
+  const {m,u,start}=make('长枪',{[option]:true});
+  u.等级=60;u.重量=192;u.长枪属性.reloadPenalty=50;
+  start();
+  close(m.reloadBurden,(option==='link'?230:option==='manual'?80:150)*1.15);
+  R.cancelReload(m,true);
+ }
+ for(const mode of ['长枪','手枪','手枪2','双枪']){
+  const snap=weight=>{
+   const {m,u,start}=make(mode),hand=mode==='双枪'?'手枪':mode;
+   u.等级=60;u.重量=weight;u[hand+'属性'].reloadType='tube';u[hand].value.shot=2;
+   start();
+   const v=[m.reloadBurden,m.reloadFullBurden,m.reloadPerRoundBurden];
+   R.cancelReload(m,true);return v;
+  };
+  const a=snap(96),b=snap(192);
+  a.forEach((v,i)=>close(b[i],v*1.15));
+ }
+});
 console.log(JSON.stringify({cases,checks,passed:true}));

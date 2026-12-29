@@ -45,13 +45,17 @@ namespace CF7Launcher.Guardian
             if(mode is not ("new" or "rebuild"))return (false,null,slot,"invalid_mode");
             if(mode=="new" && !string.IsNullOrEmpty(slot))return (false,null,slot,"new_slot_key_must_be_host_generated");
             if(mode=="rebuild" && !SaveSlotKey.IsValidExisting(slot))return (false,null,slot,"invalid_slot_key");
-            lock(_stateLock) {
-                if(_prewarmAborting || _pendingSlot!=null || _state is not (State.Idle or State.WaitingConnect
-                    or State.WaitingHandshake or State.PrewarmHandshakeHeld))return (false,null,slot,"not_idle");
-            }
             var completion=new System.Threading.Tasks.TaskCompletionSource<(bool,string,string,string)>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
             Action cancel=()=>completion.TrySetResult((false,null,slot,"launch_cancelled"));
-            long request=NewSettingsRecoveryRequest(cancel);
+            var choice = new LaunchChoice { Slot=slot, Cancel=cancel };
+            long request;
+            lock (_stateLock) {
+                if (_launchChoice != null || _resolvingChoice != null || !ChoiceAvailableLocked())
+                    return (false,null,slot,"not_idle");
+                _launchChoice=choice;
+                request=NewSettingsRecoveryRequest(cancel);
+                ExpirePrewarmLocked();
+            }
             EventHandler ended=(_,_)=>cancel();
             var owner=_form;
             try {
@@ -62,9 +66,16 @@ namespace CF7Launcher.Guardian
                     return (admission:_saveCtx.SettingsRecovery.Inspect(target),error:(string)null);
                 }).ConfigureAwait(false);
                 if(completion.Task.IsCompleted)return await completion.Task.ConfigureAwait(false);
-                if(!DispatchSettingsRecovery(()=> {
+                void OpenAfterInspection() {
                     try {
                         if(completion.Task.IsCompleted || request!=Interlocked.Read(ref _settingsRecoveryRequest)) { cancel();return; }
+                        lock (_stateLock) {
+                            if (!AdmitChoiceLocked(choice, OpenAfterInspection)) {
+                                if (!choice.Deferred) cancel();
+                                return;
+                            }
+                            _launchChoice=null;
+                        }
                         if(checkedContext.admission==null || !checkedContext.admission.Allowed) {
                             completion.TrySetResult((false,null,slot,checkedContext.error ?? checkedContext.admission?.Error ?? "settings_recovery_required"));return;
                         }
@@ -73,31 +84,41 @@ namespace CF7Launcher.Guardian
                             mode=="new" ? checkedContext.admission.Context.Slot : null);
                         completion.TrySetResult((ok,attempt,exact,error));
                     } catch { completion.TrySetResult((false,null,slot,"settings_launch_failed")); }
-                }))cancel();
+                }
+                if(!DispatchSettingsRecovery(OpenAfterInspection))cancel();
                 return await completion.Task.ConfigureAwait(false);
             } catch { return (false,null,slot,"settings_metadata_unavailable"); }
             finally {
+                lock (_stateLock) if (ReferenceEquals(_launchChoice, choice)) _launchChoice=null;
                 if(owner!=null) { owner.Disposed-=ended;owner.HandleDestroyed-=ended; }
                 lock(_settingsRecoveryDispatchLock)if(ReferenceEquals(_settingsRecoveryCancel,cancel))_settingsRecoveryCancel=null;
             }
         }
         internal event Action<SettingsRecoveryAdmission,bool> SettingsSourceBound;
-        private void BeginSettingsRecovery(string slot,Action continueLaunch,bool replacement=false)
+        private void BeginSettingsRecovery(LaunchChoice choice,string slot,Action continueLaunch,bool replacement=false)
         {
-            long request=NewSettingsRecoveryRequest();
-            _=InspectSettingsBeforeLaunch(slot,request,continueLaunch,replacement);
+            long request;
+            lock (_stateLock) {
+                if (!ReferenceEquals(_launchChoice, choice) || !ChoiceAvailableLocked()) return;
+                request=NewSettingsRecoveryRequest();
+            }
+            _=InspectSettingsBeforeLaunch(choice,slot,request,continueLaunch,replacement);
         }
-        private async System.Threading.Tasks.Task InspectSettingsBeforeLaunch(string slot,long request,Action continueLaunch,bool replacement)
+        private async System.Threading.Tasks.Task InspectSettingsBeforeLaunch(LaunchChoice choice,string slot,long request,Action continueLaunch,bool replacement)
         {
             SettingsRecoveryAdmission admission;
             try { admission=await _saveCtx.SettingsRecovery.InspectAsync(slot).ConfigureAwait(false); }
-            catch { RunOnUi(()=> { if(request==Interlocked.Read(ref _settingsRecoveryRequest))TransitionToError("settings_metadata_unavailable"); });return; }
-            DispatchSettingsRecovery(()=> {
-                if(request!=Interlocked.Read(ref _settingsRecoveryRequest))return;
-                _settingsAdmission=replacement && admission.Allowed ? admission.AsReplacement() : admission;
-                if(!admission.Allowed) { lock(_stateLock)TransitionToError(admission.Error ?? "settings_recovery_required");return; }
+            catch { RunOnUi(()=> { if(request==Interlocked.Read(ref _settingsRecoveryRequest))FailChoice(choice,"settings_metadata_unavailable"); });return; }
+            if (!DispatchSettingsRecovery(()=> {
+                lock (_stateLock) {
+                    if(request!=Interlocked.Read(ref _settingsRecoveryRequest) || !ReferenceEquals(_launchChoice,choice))return;
+                    _settingsAdmission=replacement && admission.Allowed ? admission.AsReplacement() : admission;
+                }
+                if(!admission.Allowed) { FailChoice(choice,admission.Error ?? "settings_recovery_required");return; }
                 continueLaunch();
-            });
+            })) {
+                lock (_stateLock) if (ReferenceEquals(_launchChoice,choice)) _launchChoice=null;
+            }
         }
         private bool ReadSettingsCapabilities(JObject message)
         {

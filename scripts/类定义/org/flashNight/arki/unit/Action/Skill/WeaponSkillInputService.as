@@ -1,5 +1,6 @@
 ﻿// 文件路径：org/flashNight/arki/unit/Action/Skill/WeaponSkillInputService.as
 
+import org.flashNight.arki.unit.CombatLoad;
 import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
@@ -103,13 +104,23 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillInputService {
 
         // 必须在 release 前锁存；失败释放同样只允许本次按住尝试一次。
         unit.__weaponSkillInputConsumed = true;
-        var result:Object = releaseUnit(unit, inputFrame, skill, mode);
+        var loadFactor:Number = CombatLoad.factor(unit, CombatLoad.weapon);
+        var earlier = unit.__weaponLoadFactor;
+        var result:Object;
+        unit.__weaponLoadFactor = loadFactor;
+        try {
+            result = releaseUnit(unit, inputFrame, skill, mode);
+        } finally {
+            if (earlier == undefined) delete unit.__weaponLoadFactor;
+            else unit.__weaponLoadFactor = earlier;
+        }
         if (result.startSharedCooldown) {
             // The descriptor duration was captured before this accepted release.
             // An optional UI port may override it, but cannot erase it by throwing.
             try { result.cooldownTime = getCooldownTimeFromPort(cooldownPort, result.skill, result.cooldownTime); }
             catch (durationError) { trace("[WeaponSkillInput] accepted cooldown query failed: " + durationError); }
             if (result.cooldownTime > 0) {
+                result.cooldownTime *= loadFactor;
                 var actions:Object = result.actions;
                 var effect:Object = null;
                 if (isReleaseOwner(unit, result)) {

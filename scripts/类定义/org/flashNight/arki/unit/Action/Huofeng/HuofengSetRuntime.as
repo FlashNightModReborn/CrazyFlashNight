@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.Action.Huofeng.*;
+﻿import org.flashNight.arki.unit.CombatLoad;
+import org.flashNight.arki.unit.Action.Huofeng.*;
 import org.flashNight.arki.unit.Action.Regeneration.HealApplier;
 import org.flashNight.arki.unit.UnitComponent.Initializer.SetEffectController;
 import org.flashNight.arki.component.Buff.BuffManager;
@@ -267,7 +268,8 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengSetRuntime {
             return org.flashNight.arki.skill.SkillResourceService.reject(target,"mp");
         // 入口预检第一轮总成本，实际按开招/入轮分别扣款，取消不退款。
         target.mp-=24;
-        state.spinReadyFrame=Number(_root.帧计时器.当前帧数)+240;
+        // 本地仍按原生帧计，未超重时保持 240 帧。共享条从描述符毫秒独立换算一次。
+        state.spinReadyFrame=Number(_root.帧计时器.当前帧数)+Math.ceil(240*CombatLoad.weaponFactor(target));
         HuofengAction.begin(this,"spin",0);
         return true;
     }

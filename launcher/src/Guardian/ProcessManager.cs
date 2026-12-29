@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -29,6 +30,40 @@ namespace CF7Launcher.Guardian
         private string _devStopId;
         internal bool ExitConfirmed { get; private set; }
         private Process _ownedFpStop;
+        private Process _closeRequested;
+        private Process _deliveredSave;
+        internal readonly record struct ExitEvidence(bool Confirmed, bool Forced)
+        {
+            internal ExitEvidence Combine(ExitEvidence other) =>
+                new(Confirmed && other.Confirmed, Confirmed && other.Confirmed && (Forced || other.Forced));
+        }
+        private ExitEvidence _retiredSaveOwners = new(true, false);
+        internal sealed class SaveExits
+        {
+            private readonly HashSet<string> sent = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<string, ExitEvidence> retired = new(StringComparer.OrdinalIgnoreCase);
+
+            internal void Dispatch(string slot)
+            {
+                if (!string.IsNullOrEmpty(slot)) sent.Add(slot);
+            }
+
+            internal void Retire(ExitEvidence result)
+            {
+                foreach (string slot in sent)
+                    retired[slot] = retired.TryGetValue(slot, out var prior) ? prior.Combine(result) : result;
+                sent.Clear();
+            }
+
+            internal ExitEvidence For(string slot, ExitEvidence fallback) =>
+                sent.Contains(slot) ? default : retired.TryGetValue(slot, out var result) ? result : fallback;
+        }
+
+        private readonly SaveExits _slotExits = new();
+        internal ExitEvidence ExitFor(string slot)
+        {
+            lock (_lock) return _slotExits.For(slot, new ExitEvidence(ExitConfirmed, ForcedFpStop));
+        }
         internal bool ForcedFpStop { get; private set; }
         // Serialize the error worker, Reset and shutdown without holding the process
         // lock while WaitForExit raises callbacks.
@@ -87,6 +122,21 @@ namespace CF7Launcher.Guardian
                         LogManager.Log("event=dev_projector_stop phase=restart_blocked");
                         return false;
                     }
+                    // A replacement cannot inherit the previous process's shutdown evidence.
+                    // Handoff is finalized once per Host, so retain the most restrictive result
+                    // across processes which actually received a save. Empty prewarm is exempt.
+                    if (_flashProcess != null)
+                    {
+                        if (!_flashProcess.HasExited) return false;
+                        if (ReferenceEquals(_deliveredSave, _flashProcess))
+                        {
+                            var previous = ExitEvidenceLocked();
+                            _slotExits.Retire(previous);
+                            _retiredSaveOwners = _retiredSaveOwners.Combine(previous);
+                            LogManager.Log($"event=handoff_player_retired pid={_flashProcess.Id} confirmed={previous.Confirmed} forced={previous.Forced}");
+                        }
+                    }
+                    _deliveredSave = _closeRequested = null;
                     _ownedFpStop = null;
                     _flashProcess = OwnedChildProcessJob.Start(psi, showWithoutActivating);
                     _devStopId = devStopId;
@@ -142,6 +192,58 @@ namespace CF7Launcher.Guardian
                 handler(exited);
         }
 
+        // Count a response as potentially delivered before the asynchronous send. A lost
+        // acknowledgement is not evidence that no player received the role.
+        internal void MarkSaveDispatch(Process target, string slot)
+        {
+            lock (_lock)
+            {
+                if (target != null && ReferenceEquals(target, _flashProcess))
+                {
+                    _deliveredSave = target;
+                    _slotExits.Dispatch(slot);
+                }
+                else
+                {
+                    _retiredSaveOwners = default;
+                    _slotExits.Dispatch(slot);
+                    _slotExits.Retire(default);
+                }
+            }
+        }
+
+        private ExitEvidence ExitEvidenceLocked()
+        {
+            if (_flashProcess == null || !_flashProcess.HasExited) return default;
+            bool forced = _devStopId == null && ReferenceEquals(_ownedFpStop, _flashProcess)
+                && _flashProcess.ExitCode == -1;
+            return new(_flashProcess.ExitCode == 0 || forced, forced);
+        }
+
+        internal bool RequestCloseBeforeDetach(WindowManager windows, Process target = null)
+        {
+            if (windows == null) return false;
+            try
+            {
+                lock (_lock)
+                {
+                    target ??= _flashProcess;
+                    if (_devStopId != null || target == null || !ReferenceEquals(target, _flashProcess)
+                        || target.HasExited) return false;
+                    if (ReferenceEquals(_closeRequested, target)) return true;
+                    bool posted = windows.TryRequestAttachedClose((uint)target.Id);
+                    if (posted) _closeRequested = target;
+                    LogManager.Log($"event=fp_projector_close phase=attached pid={target.Id} posted={posted}");
+                    return posted;
+                }
+            }
+            catch (Exception error)
+            {
+                LogManager.Log("event=fp_projector_close phase=failed error=" + error.GetType().Name);
+                return false;
+            }
+        }
+
         /// <summary>
         /// 终结 Flash 进程。在 DoExit() 中 Application.ExitThread() 之前调用。
         /// 线程安全，可多次调用。不 Dispose Process 对象（由 Dispose() 负责）。
@@ -169,13 +271,20 @@ namespace CF7Launcher.Guardian
             {
                 if (!target.HasExited)
                 {
-                    target.CloseMainWindow();
+                    bool requested;
+                    lock (_lock) requested = ReferenceEquals(_closeRequested, target);
+                    if (!requested)
+                    {
+                        bool sent = target.CloseMainWindow();
+                        LogManager.Log($"event=fp_projector_close phase=fallback pid={target.Id} posted={sent}");
+                    }
                     // 2000ms 让 Flash 走完正常 cleanup 自然退出 (exit code 0).
                     // 之前 500ms 不够—Flash 收到 WM_CLOSE 后约 140ms 断 socket, 但 cleanup 总时长可达 700-1200ms,
                     // 超时落到 Kill() 时 exit code = -1 (abnormal), 触发 Windows Error Reporting / Flash projector 自身 crash dialog,
                     // 一闪而过的白色系统对话框. 8s ExitGuard 仍在兜底.
                     if (!target.WaitForExit(2000))
                     {
+                        LogManager.Log($"event=fp_projector_close phase=forced pid={target.Id}");
                         target.Kill();
                         if (target.WaitForExit(1000)) lock (_lock) _ownedFpStop = target;
                     }
@@ -280,7 +389,9 @@ namespace CF7Launcher.Guardian
                     LogManager.Log($"[Guardian] {phase} Flash close grace elapsed; terminating owned pid={target.Id}");
                     target.Kill();
                 }
-                return target.WaitForExit(UnpublishedExitWaitMs);
+                if (!target.WaitForExit(UnpublishedExitWaitMs)) return false;
+                lock (_lock) if (ReferenceEquals(target, _flashProcess)) _ownedFpStop = target;
+                return true;
             }
             catch (Exception ex)
             {
@@ -313,9 +424,11 @@ namespace CF7Launcher.Guardian
                     catch { }
                     try
                     {
-                        ForcedFpStop = _devStopId == null && ReferenceEquals(_ownedFpStop, _flashProcess)
-                            && _flashProcess.HasExited && _flashProcess.ExitCode == -1;
-                        ExitConfirmed = _flashProcess.HasExited && (_flashProcess.ExitCode == 0 || ForcedFpStop);
+                        var last = ExitEvidenceLocked();
+                        _slotExits.Retire(last);
+                        var all = _retiredSaveOwners.Combine(last);
+                        ExitConfirmed = all.Confirmed;
+                        ForcedFpStop = all.Forced;
                     }
                     catch { ExitConfirmed = false; }
                     _flashProcess.Dispose();

@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=900,[switch]$SkipCompile)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=900,[switch]$SkipCompile,[switch]$UseSharedModules)
 $ErrorActionPreference='Stop'
 $focusedRun=@{
     DomainId='huofeng-contract'
@@ -23,4 +23,17 @@ $focusedRun=@{
     TimeoutSeconds=$TimeoutSeconds
     SkipCompile=$SkipCompile
 }
-& (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+$lease=$null
+try {
+    if ($UseSharedModules) {
+        . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+        $lease=Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+        . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+        New-Cf7LibraryTestCopy -Project (Split-Path -Parent $PSScriptRoot)
+        $focusedRun.CompileTargetRelativePath='scripts/tmp-combat-load-host/TestLoader.xfl'
+        $focusedRun.CompileSwfRelativePath='scripts/CombatLoadNativeHost.swf'
+    }
+    & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
+} finally {
+    if ($lease) {$lease.ReleaseMutex();$lease.Dispose()}
+}

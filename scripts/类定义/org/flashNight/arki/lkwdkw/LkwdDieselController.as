@@ -669,7 +669,19 @@ class org.flashNight.arki.lkwdkw.LkwdDieselController {
             var fxRot:Number = (unit.方向 == "左") ? -offset : offset;
             try { CombatFxBridge.tryMuzzle(fxName, x, y, unit._xscale, fxRot); } catch (eFx:Error) {}
         }
+        commitShotRecoil(man, 1);
         return true;
+    }
+
+    /** 成功发射后提交持枪后坐：让手臂/枪身随发射抖动，和原生 ShootCore 成功射击的收尾一致。 */
+    private function commitShotRecoil(man:Object, count:Number):Void {
+        if (man == null || unit == null || unit[SLOT] !== equipment) return;
+        var token:Object = man.__gunPoseToken;
+        if (token == null || typeof man.commitGunPoseShot != "function") return;
+        if (man.换弹标签) return;
+        try {
+            man.commitGunPoseShot(SLOT, unit[SLOT], token, count);
+        } catch (eRecoil:Error) {}
     }
 
     private function makeGlow(clip:MovieClip):MovieClip {

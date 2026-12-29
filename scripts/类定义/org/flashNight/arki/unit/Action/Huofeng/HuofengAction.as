@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.Action.Huofeng.*;
+﻿import org.flashNight.arki.unit.Action.Melee.BasicAttackClock;
+import org.flashNight.arki.unit.Action.Huofeng.*;
 import org.flashNight.arki.unit.UnitComponent.Routing.*;
 import org.flashNight.arki.spatial.move.Mover;
 import org.flashNight.arki.render.EquipmentLightBridge;
@@ -46,6 +47,9 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengAction {
         action.man=man;
         man.__huofengAction=action;
         man.__huofengOwner=runtime;
+        if (action.kind==="normal") {
+            action.tempo=BasicAttackClock.start(unit,man,"火凤:五段普攻",true);
+        }
         man.无敌标签=action.kind==="nirvana";
         man.stop();
         // MovieClip references can alias a replacement at the same path.
@@ -111,6 +115,25 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengAction {
         if (tick===action.lastTick) return;
         action.lastTick=tick;
         action.pendingTicks=0;
+        if (action.tempo!=null) {
+            // 五段由 tick 自行推进。沿用原有命中顿帧语义，仅按超重余量扣拍。
+            if (!BasicAttackClock.advanceNormal(action.tempo)) {
+                // 延续原始的重开条件，只为确实驻留的一拍延长，换段后仍按原表重建。
+                var ready:Object=runtime.getState();
+                if (ready.primaryReadyFrame>=tick) ready.primaryReadyFrame++;
+                // 输入继续采样。驻留拍不移动，不发声，不触发碰撞，也不重放首帧。
+                if (action.normalBridge) {
+                    if (!unit.动作A) action.repeatRequested=false;
+                    if (!HuofengInput.tryCancel(unit,action) && unit.动作B) {
+                        cancel(runtime,action,false);
+                        unit.跳();
+                    }
+                } else if (action.recovery==0 && action.localFrame>0) {
+                    normalWindow(runtime,unit,action);
+                }
+                return;
+            }
+        }
         action.frame++;
         action.localFrame++;
         if (action.kind==="nirvana" && action.paidSequence>0) {
@@ -196,6 +219,25 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengAction {
         runtime.getState().primaryReadyFrame=Number(_root.帧计时器.当前帧数)+HuofengRules.NORMAL_FRAMES[0]+12;
     }
 
+    private static function normalWindow(runtime:HuofengSetRuntime,unit:MovieClip,action:Object):Boolean {
+        var stage:Number=action.stage;
+        var f:Number=action.localFrame;
+        var window:Array=HuofengRules.NORMAL_CANCEL[stage];
+        if (f>=window[0] && f<=window[1]) {
+            if (HuofengInput.tryCancel(unit,action)) return true;
+            if (unit.动作B) { cancel(runtime,action,false); unit.跳(); return true; }
+            if (stage<4 && unit.动作A) action.nextStage=true;
+            if (stage==4 && unit.动作A) {
+                action.normalBridge=true;action.repeatRequested=true;action.recovery=2;
+                unit.man.gotoAndStop(HuofengRules.NORMAL_REPEAT_POSES[0]);
+                // Release in this bridge must not inherit the old 95-frame gate.
+                runtime.getState().primaryReadyFrame=Number(_root.帧计时器.当前帧数)+HuofengRules.NORMAL_REPEAT_POSES.length-1;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static function tickNormal(runtime:HuofengSetRuntime,unit:MovieClip,action:Object):Void {
         var stage:Number=action.stage;
         var f:Number=action.localFrame;
@@ -204,19 +246,7 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengAction {
         if (pulse>=0) HuofengCombat.emit(unit,action,HuofengRules.NORMAL_COEFFICIENTS[stage],0,22,
             stage==4 && pulse==HuofengRules.NORMAL_PULSES[stage].length-1 ? 8 : 2,
             stage==4 ? HuofengRules.FINISH_KNOCK_RATE : HuofengRules.HIT_KNOCK_RATE);
-        var window:Array=HuofengRules.NORMAL_CANCEL[stage];
-        if (f>=window[0] && f<=window[1]) {
-            if (HuofengInput.tryCancel(unit,action)) return;
-            if (unit.动作B) { cancel(runtime,action,false); unit.跳(); return; }
-            if (stage<4 && unit.动作A) action.nextStage=true;
-            if (stage==4 && unit.动作A) {
-                action.normalBridge=true;action.repeatRequested=true;action.recovery=2;
-                unit.man.gotoAndStop(HuofengRules.NORMAL_REPEAT_POSES[0]);
-                // Release in this bridge must not inherit the old 95-frame gate.
-                runtime.getState().primaryReadyFrame=Number(_root.帧计时器.当前帧数)+HuofengRules.NORMAL_REPEAT_POSES.length-1;
-                return;
-            }
-        }
+        if (normalWindow(runtime,unit,action)) return;
         if (f>=HuofengRules.NORMAL_FRAMES[stage]) {
             if (stage<4 && action.nextStage) {
                 action.stage++;

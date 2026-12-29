@@ -347,7 +347,7 @@ function run({candidateOnly=false}={}){
    // Each independent actor needs a distinct beam even when its display name is equal.
    for(let batch=0;batch<5;batch++){f.tick();for(let j=0;j<2;j++){const b=f.actor({ray:true,name:'sameName'});f.beam(b,500,j?200:100);}}
    equal([visual.getStats().pooled,visual.getStats().active],[10,10],'hard pool limit exercised by ten simultaneous live lines');
-   equal(1+visual.state.pool.reduce((sum,rec)=>sum+1+rec.mc.children.size,0),61,'at most 61 display clips including layer and flare/arc children');
+   equal(1+visual.state.pool.reduce((sum,rec)=>sum+1+rec.mc.children.size,0),51,'at most 51 display clips including layer and flare/arc children');
    const b=f.actor({ray:true}),before=f.c.RayVisualBridge.getStats().active;const fallback=f.beam(b,700,-200);
    check(fallback.sam4RayNative===true,'full/cold-limited pool chooses native');check(f.c.RayVisualBridge.getStats().active>before,'real native bridge receives fallback');
    check(f.config.primaryColor!==0&&f.config.thickness>0,'fixed ray fixture provides visible fallback');
@@ -463,9 +463,13 @@ function run({candidateOnly=false}={}){
    for(const x of [400,600,800])pipeline.target(x);
    for(let i=0;i<10;i++){a.u._x=i*4;f.fire(a);pipeline.step();if(i<9)f.tick();}
    equal(pipeline.bullets.length,7,'50ms cadence emits seven rays in frames 0..9');
-   equal(f.c.Sam4DeathRayVisual.getStats().active,7,'moving origins do not share the standing channel');
-   const xs=Array.from(f.c.Sam4DeathRayVisual.state.pool,rec=>rec.sx);
-   equal(new Set(xs).size,7,'each moving origin remains distinct');
+   equal(f.c.Sam4DeathRayVisual.getStats().active,1,'moving origins fold into one pooled moving channel');
+   check(f.c.Sam4DeathRayVisual.getStats().merged>=6,'moving shots merge into the existing beam');
+   const rec=f.c.Sam4DeathRayVisual.state.pool[0],last=pipeline.bullets[pipeline.bullets.length-1];
+   const offset=f.c.SceneCoordinateManager.effectOffset;
+   near(rec.sx,last._x+(Number(offset.x)||0),'coalesced moving beam origin follows the latest muzzle');
+   check(rec.sx>2,'moving origin actually advanced with the shooter');
+   check(rec.len>=850,'coalesced moving beam keeps its reach without truncation');
    for(let i=0;i<4;i++){f.tick();pipeline.step();}
    check(pipeline.targets.every(t=>t.hits===7&&t.hp===97200),'each real target takes seven settlements, independent of visual records');
    const g=fixture(),late=installRayPipeline(g),b=g.actor({ray:true});late.target(400);late.target(800);

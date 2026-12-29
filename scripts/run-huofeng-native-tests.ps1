@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=1200,[switch]$SkipCompile)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=1200,[switch]$SkipCompile,[switch]$UseSharedModules)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
 $prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
@@ -20,6 +20,11 @@ $focusedRun=@{
     AsyncBehaviorTimeoutSeconds=420
     TimeoutSeconds=$TimeoutSeconds
     SkipCompile=$SkipCompile
+}
+if ($UseSharedModules) {
+    . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+    New-Cf7LibraryTestCopy -Project $repoDirectory -Source HuofengNativeHost
+    $focusedRun.CompileTargetRelativePath='scripts/tmp-huofeng-module-host/HuofengNativeHost.xfl'
 }
 # things0 的原生共享库 URL 相对宿主 SWF。TestLoader 在 scripts 下，
 # 为它镜像这一项既有依赖；不改生产 SWF 或库内导入 URL。

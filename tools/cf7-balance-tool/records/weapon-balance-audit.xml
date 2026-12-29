@@ -40237,7 +40237,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:2661483a</inputDigest>
-      <sourceDigest>sha256:21209df8aa414acf7228d4a1b38cd42308abda618a6a10e3c2bf2500803ac8c9</sourceDigest>
+      <sourceDigest>sha256:e490d09a7e42e9c59e68507e3ffa3ed7f96831ab64842f2f8faf8c179dc3ba84</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -40366,7 +40366,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:4f2a23bb</inputDigest>
-      <sourceDigest>sha256:146f8f4b7506a756f455b821f35262d39193bad69935bf677c15e1d47be86d64</sourceDigest>
+      <sourceDigest>sha256:6c6a470092d968dcfb6904bf4db1bbb14b2f92f097381719dcf72b3862c054ab</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -40444,7 +40444,7 @@
         <ref>
           <id>WBR-LAYER-003</id>
           <target>mechanic.lifecycle</target>
-          <evidenceRef>scripts/类定义/CfxAncientTurretPatch.as#王国毁灭者初始化/王国毁灭者周期;自动炮塔战技(20s/范围1000/弹尽自动换弹/再按F回收/过图回收/30s冷却)</evidenceRef>
+          <evidenceRef>scripts/类定义/CfxAncientTurretPatch.as#王国毁灭者初始化/王国毁灭者周期;自动炮塔战技(20s/范围1000/弹尽自动换弹/再按F回收/过图回收/10s冷却)</evidenceRef>
         </ref>
         <ref>
           <id>WBR-DPS-001</id>
@@ -41596,7 +41596,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:f5b0d501</inputDigest>
-      <sourceDigest>sha256:e202b157f1e4f17fc13649fefa611ae47260a920503ec929c87c7675669ad955</sourceDigest>
+      <sourceDigest>sha256:1ca2b3b438e7a7a94e6836eb89776bed81fd4cd26babb2859fe2c67b91492bd9</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -41703,7 +41703,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-PRICE-002;price=480000;ratio=0.962</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>40级战斗步枪（长枪位，Boy商店catalog.49金币购买，售价480000）。level=40 weight=10 capacity=100 power=1500（原3000；1300→1200→1400→1500） interval=1000 burst=1 singleshoot=true impact=5（原2；面板「冲击力」显示 floor(500/raw)，raw=5→面板100；之前误填 raw=100 导致面板只显示5，已改回 raw=5） bulletsize=30 能量电池（magPrice=8000） bullet=能量激光束（rayConfig pierceLimit=8，damageFalloff=0.95） damagetype=魔法 magictype=能（damageType=2），split=1，未设blockedTags。激光控制器chargeEnabled=false：正常模式按住射击键连射，每次只发射1束能量激光束并消耗10发弹匣弹药，正常模式最多穿透3个敌人，射速受interval=1000ms限制为1发/秒（面板射速1.0）。开火音效 wolf2_lk_fire.wav（Wolf2 369339278.ogg 转 48k 立体声 PCM16）。读数口径修正：正常模式每束耗10发→有效弹容10束/匣（capacity÷ammoCostPerShot），运行时最多穿透3个敌人故pierce=3，按WBR-WL-013半自动+1层→weightLayers=1（金币商店0层+半自动1层）。power=1500 时 avgDPS=10007.18 vs weightedDPS=10233.55，残差-2.21%，落在±5%带内（WBR-DPS-002）。维护者2026-12-28裁定（方案A）：按正常模式单束口径确认——有效弹容10束/匣（每束耗10发）、pierce=3全伤口径（damageFalloff=0.95不折减预算）、weightLayers=1（金币商店0+半自动1）；残差-2.21%在±5%带内，记绿confirmed（WBR-TRIAGE-001）。价格反验（WBR-PRICE-001/WBR-PRICE-002）：金币直购、无其他获取路径，价格域 priceLayers=0（与 DPS weightLayers 分属两层域，WBR-MAP-001）；推荐价 40×3900×1.6^0×2×1.6^1÷1=499200，现价 480000，priceRatio=0.962 在 0.8–1.25 审计带内。</note>
+      <note>40级战斗步枪（长枪位，Boy商店catalog.49金币购买，售价480000）。level=40 weight=10 capacity=100 power=1500（原3000；1300→1200→1400→1500） interval=1000 burst=1 singleshoot=true impact=5（原2；面板「冲击力」显示 floor(500/raw)，raw=5→面板100；之前误填 raw=100 导致面板只显示5，已改回 raw=5） bulletsize=45（2026-12-28 由30改45，提升纵向攻击判定） 能量电池（magPrice=8000） bullet=能量激光束（rayConfig pierceLimit=8，damageFalloff=0.95） damagetype=魔法 magictype=能（damageType=2），split=1，未设blockedTags。激光控制器chargeEnabled=false：正常模式按住射击键连射，每次只发射1束能量激光束并消耗10发弹匣弹药，正常模式最多穿透3个敌人，射速受interval=1000ms限制为1发/秒（面板射速1.0）。开火音效 wolf2_lk_fire.wav（Wolf2 369339278.ogg 转 48k 立体声 PCM16）。读数口径修正：正常模式每束耗10发→有效弹容10束/匣（capacity÷ammoCostPerShot），运行时最多穿透3个敌人故pierce=3，按WBR-WL-013半自动+1层→weightLayers=1（金币商店0层+半自动1层）。power=1500 时 avgDPS=10007.18 vs weightedDPS=10233.55，残差-2.21%，落在±5%带内（WBR-DPS-002）。维护者2026-12-28裁定（方案A）：按正常模式单束口径确认——有效弹容10束/匣（每束耗10发）、pierce=3全伤口径（damageFalloff=0.95不折减预算）、weightLayers=1（金币商店0+半自动1）；残差-2.21%在±5%带内，记绿confirmed（WBR-TRIAGE-001）。价格反验（WBR-PRICE-001/WBR-PRICE-002）：金币直购、无其他获取路径，价格域 priceLayers=0（与 DPS weightLayers 分属两层域，WBR-MAP-001）；推荐价 40×3900×1.6^0×2×1.6^1÷1=499200，现价 480000，priceRatio=0.962 在 0.8–1.25 审计带内。</note>
     </record>
     <record>
       <auditRef>weapon:激光动力枪-满配:data</auditRef>
@@ -41720,7 +41720,7 @@
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
       <inputDigest>fnv1a32:2b20377c</inputDigest>
-      <sourceDigest>sha256:09f5adb840fc3d479ce4191e2437dd604c1497277809431e97c95f6f45d48c5a</sourceDigest>
+      <sourceDigest>sha256:f1d9e72e4c6e5d1ffcaba9f6f80c3a23c147c94523d87998be599d1b5faa0312</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -41822,7 +41822,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>50级战斗步枪（长枪位，激光动力枪升级形态，仅通过合成craft.weapon.066升级：激光动力枪#1+铁枪核心#1，150000金币，不在商店直接出售，售价960000）。level=50 weight=10 capacity=200 power=1800（原3000；1700→1800） interval=1000 burst=1 singleshoot=true impact=2 bulletsize=10 diffusion=1 能量电池（magPrice=8000） bullet=能量激光束，damagetype=魔法 magictype=能，blockedTags=瞄具。满配默认正常模式，Q切换正常模式/蓄力模式：正常模式按住连射每次消耗10发、最多穿透3个敌人；蓄力模式按住每秒消耗20发弹匣弹药蓄力（按帧累加；改为按级结算：每约7.5帧一次性扣减5发弹匣弹药并累加5层，而非逐发扣减；上限50发共10级，满蓄仍约2.5秒、蓄力时间不变），蓄力倍率每级（每5发）+0.5倍：伤害=基础威力×(1+0.5×floor(层数/5))，满50发为6.0倍（1800→10800）且仅满蓄力变为真伤，松手发射单束；特例：只蓄力5发（仅1级）时伤害只有原威力的一半（0.5倍，1800→900）。音效：开火 wolf2_lk_fire.wav（369339278）；蓄力循环 159237（sounds/cfx/laser_charge.swf 载体循环，松手/取消/暂停即停）；满蓄力射击 wolf2_lk_fire_full.wav（1047988581）；蓄力时枪口动态静电特效（随蓄力层数增强）。读数口径修正：正常模式每束耗10发→有效弹容20束/匣（capacity÷ammoCostPerShot），pierce=3（最多穿透3个敌人），weightLayers=2（合成+1 WBR-WL-001 + 半自动+1 WBR-WL-013）。power=1800 时 avgDPS=13637.08 vs weightedDPS=14126.36，残差-3.46%，落在±5%带内（WBR-DPS-002）。维护者2026-12-28裁定（方案A）：正常模式按有效弹容20束/匣、pierce=3全伤口径（0.95衰减不折减预算）确认，残差-3.46%在带内；蓄力模式（每5发+0.5×、满50发6×真伤、仅1级特例0.5×）按WBR-LAYER-003记为独立机制层，不计入基础DPS，记绿confirmed（WBR-TRIAGE-001）。合成品仅合成获取、不上架商店，按 WBR-PL-003 不取正向 priceLayers，item price 为估值/卖价上限参考，不参与商店价格反验。</note>
+      <note>50级战斗步枪（长枪位，激光动力枪升级形态，仅通过合成craft.weapon.066升级：激光动力枪#1+铁枪核心#1，150000金币，不在商店直接出售，售价960000）。level=50 weight=10 capacity=200 power=1800（原3000；1700→1800） interval=1000 burst=1 singleshoot=true impact=2 bulletsize=45（2026-12-28 由10改45，提升纵向攻击判定） diffusion=1 能量电池（magPrice=8000） bullet=能量激光束，damagetype=魔法 magictype=能，blockedTags=瞄具。满配默认正常模式，Q切换正常模式/蓄力模式：正常模式按住连射每次消耗10发、最多穿透3个敌人；蓄力模式按住每秒消耗20发弹匣弹药蓄力（按帧累加；改为按级结算：每约7.5帧一次性扣减5发弹匣弹药并累加5层，而非逐发扣减；上限50发共10级，满蓄仍约2.5秒、蓄力时间不变），蓄力倍率每级（每5发）+0.5倍：伤害=基础威力×(1+0.5×floor(层数/5))，满50发为6.0倍（1800→10800）且仅满蓄力变为真伤，松手发射单束；特例：只蓄力5发（仅1级）时伤害只有原威力的一半（0.5倍，1800→900）。音效：开火 wolf2_lk_fire.wav（369339278）；蓄力循环 159237（sounds/cfx/laser_charge.swf 载体循环，松手/取消/暂停即停）；满蓄力射击 wolf2_lk_fire_full.wav（1047988581）；蓄力时枪口动态静电特效（随蓄力层数增强）。读数口径修正：正常模式每束耗10发→有效弹容20束/匣（capacity÷ammoCostPerShot），pierce=3（最多穿透3个敌人），weightLayers=2（合成+1 WBR-WL-001 + 半自动+1 WBR-WL-013）。power=1800 时 avgDPS=13637.08 vs weightedDPS=14126.36，残差-3.46%，落在±5%带内（WBR-DPS-002）。维护者2026-12-28裁定（方案A）：正常模式按有效弹容20束/匣、pierce=3全伤口径（0.95衰减不折减预算）确认，残差-3.46%在带内；蓄力模式（每5发+0.5×、满50发6×真伤、仅1级特例0.5×）按WBR-LAYER-003记为独立机制层，不计入基础DPS，记绿confirmed（WBR-TRIAGE-001）。合成品仅合成获取、不上架商店，按 WBR-PL-003 不取正向 priceLayers，item price 为估值/卖价上限参考，不参与商店价格反验。</note>
     </record>
     <record>
       <auditRef>weapon:柴油动力枪:data</auditRef>
