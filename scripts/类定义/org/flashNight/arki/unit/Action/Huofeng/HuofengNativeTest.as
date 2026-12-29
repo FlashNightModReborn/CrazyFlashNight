@@ -197,7 +197,13 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengNativeTest {
         var slot:Number=index<12?index%6:(index==15?1:0);held=slot==3;
         if(index==15){var wall:MovieClip=_root.collisionLayer;wall.beginFill(0);wall.moveTo(60,-500);wall.lineTo(72,-500);wall.lineTo(72,500);wall.lineTo(60,500);wall.lineTo(60,-500);wall.endFill();}
         if(slot>=4){runtime.getState().tier=slot-3;runtime.beginNirvana(slot-3);}
-        else if(slot>=2)check(runtime.startSpin(),"spin accepted");
+        else if(slot>=2){
+            var spinAt:Number=Number(_root.帧计时器.当前帧数);
+            var spinTicks:Number=Math.ceil(240*org.flashNight.arki.unit.CombatLoad.factor(u,org.flashNight.arki.unit.CombatLoad.weapon));
+            check(runtime.startSpin(),"spin accepted");
+            check(isFinite(runtime.getState().spinReadyFrame) && runtime.getState().spinReadyFrame==spinAt+spinTicks,
+                "direct spin has a finite local deadline "+index);
+        }
         else check(runtime.startAttack(slot==1),"primary accepted");
         if(index==2 || index==6)runtime.getState().tier=1;
         if(index==3 || index==7)runtime.getState().tier=2;
@@ -291,6 +297,9 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengNativeTest {
             return {released:HuofengNativeTest.inputAccepted};
         };
         inputAccepted=true;inputCalls=0;
+        // Keep the release and input paths production-real. The directional skills require the parent passive.
+        var savedGate:Object=u.被动技能.冷兵器搓招开关;
+        u.被动技能.冷兵器搓招开关={启用:true,等级:1};
         var names:Array=["迅斩","瞬步斩","凶斩","火舞旋风","拔刀术"];
         for(var direction:Number=0;direction<2;direction++)for(var i:Number=0;i<5;i++){
             u.方向=direction==0?"右":"左";u.动作B=true;u.动作A=false;
@@ -311,6 +320,8 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengNativeTest {
         check(_root.技能函数.冷兵器主动技能搓招(u,6,30,false)==-1 && inputCalls==1,"held rejected input never retries release");
         u.动作B=false;u.上行=false;_root.技能函数.冷兵器主动技能搓招(u,6,30,false);
         check(u.__黑猫技能B已消费==undefined,"release of B rearms the consumer");
+        if (savedGate==undefined) delete u.被动技能.冷兵器搓招开关;
+        else u.被动技能.冷兵器搓招开关=savedGate;
         QuickSkillInputService.releaseBySkillName=release;
         var route:Function=_root.兵器攻击路由.兵器攻击标签跳转;
         _root.兵器攻击路由.兵器攻击标签跳转=function(unit:Object,name:String):Void{HuofengNativeTest.inputName=name;};

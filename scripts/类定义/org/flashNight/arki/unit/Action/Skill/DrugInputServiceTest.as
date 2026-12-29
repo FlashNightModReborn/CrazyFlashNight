@@ -37,6 +37,36 @@ class org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest {
         trace("--- DrugInputServiceTest: " + testsPassed + "/" + testsRun + " passed, " + testsFailed + " failed ---");
     }
 
+    /** 单独由超重测试入口调用，原有套件的计数与夹具保持独立。 */
+    public static function checkCombatLoad(unit:MovieClip, checkLoad:Function):Void {
+        resetFixture();
+        var root:Object=makeRoot();
+        root.吃药冷却时间=3000;
+        root.actor=unit;
+        root.使用药剂=function(itemName:String):Void {this.effectCalls++;this.actor.重量=0;};
+        var inventory:Object=root.物品栏.药剂栏;
+        unit.重量=192;
+        var result:Object=DrugInputService.updateSlot(unit,0,true,true,inventory,root,null);
+        checkLoad(result.used && unit.重量==0 && inventory.getItem("0").value==1 &&
+            ManualCooldownService.getSnapshot(ManualCooldownService.drugKey(0)).totalSteps==101,
+            "hotkey captures burden before consuming");
+        var selected:Object=DrugInputService.selectDirectUseLane("测试药剂",inventory);
+        checkLoad(selected.success && selected.lane==1,"second bank respects occupied lane");
+        var bag:Object=makeInventory([{name:"测试药剂",value:2}]);
+        unit.重量=144;
+        root.暂停=true;
+        result=DrugInputService.consumeBackpackItem(unit,bag,0,bag.getItem("0"),1,root);
+        checkLoad(result.used && root.effectCalls==2 && bag.getItem("0").value==1 &&
+            ManualCooldownService.getSnapshot(ManualCooldownService.drugKey(1)).totalSteps==96,
+            "paused backpack use samples independently");
+        drainQueue();
+        checkLoad(ManualCooldownService.isReady(ManualCooldownService.drugKey(0)) &&
+            ManualCooldownService.isReady(ManualCooldownService.drugKey(1)),"drug callbacks finish during pause");
+        DrugInputService.resetSession();
+        ManualCooldownService.resetForTests();
+        PlayerAssetTransaction.resetForTests();
+    }
+
     private static function resetFixture():Void {
         queue = [];
         ManualCooldownService.resetForTests();

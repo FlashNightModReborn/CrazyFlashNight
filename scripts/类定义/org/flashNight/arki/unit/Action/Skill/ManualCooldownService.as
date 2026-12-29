@@ -53,10 +53,16 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
 
     /** 只在开始成功时登记，随该次冷却到期或复位执行一次。 */
     public static function startWithCompletion(key:String, durationMs:Number, onEnd:Function):Boolean {
+        return startTracked(key, durationMs, onEnd, null);
+    }
+
+    /** 有独立墙钟的战技只能复位自己启动的那次冷却。普通对象不跨场景续存。 */
+    public static function startTracked(key:String, durationMs:Number, onEnd:Function, owner:Object):Boolean {
         if (!isValidKey(key)) return false;
 
         var state:Object = getState(key);
         if (state.ready !== true) return false;
+        state.owner = owner;
 
         var totalSteps:Number = Math.ceil(Number(durationMs) / FRAME_MS);
         if (isNaN(totalSteps) || totalSteps < 1) totalSteps = 1;
@@ -77,6 +83,12 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
      * 按逻辑 key 安全复位单个冷却。旧 generation 的排队 callback 会自动失效；
      * renderer 仍保持绑定并立即收到 ready 投影。
      */
+    public static function resetOwned(key:String, owner:Object):Boolean {
+        if (owner == null || !isValidKey(key)) return false;
+        var state:Object = getState(key);
+        return state.ready !== true && state.owner === owner && reset(key);
+    }
+
     public static function reset(key:String):Boolean {
         if (!isValidKey(key)) return false;
 
@@ -199,6 +211,7 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
             }
             for (i=0;i<rows.length;i++) {
                 var row:Object=rows[i], s:Object=getState(row.key);
+                s.owner=null;
                 s.ready=false;
                 s.totalSteps=row.totalSteps;
                 s.currentStep=row.totalSteps-row.remainingSteps;
@@ -266,6 +279,7 @@ class org.flashNight.arki.unit.Action.Skill.ManualCooldownService {
     }
 
     private static function runCompletion(state:Object):Void {
+        state.owner = null;
         var onEnd:Function = state.onEnd;
         state.onEnd = null;
         if (onEnd != null) onEnd();

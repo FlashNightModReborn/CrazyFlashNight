@@ -1,0 +1,178 @@
+﻿trace("FocusedTestRunId combat-load Start: __FOCUSED_RUN_ID__");
+// 只在独立测试影片执行。先通过冷却和用药原有断言，再测试相同的发布模块。
+org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
+var settingsFixture:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+var owPass:Number=0;
+var owFail:Number=0;
+function checkLoad(ok:Boolean,label:String):Void {
+    if(ok) owPass++;
+    else {owFail++;trace("[FAIL] CombatLoad "+label);}
+}
+function closeLoad(actual:Number,expected:Number):Boolean {
+    return typeof actual=="number" && isFinite(actual) && Math.abs(actual-expected)<0.00001;
+}
+var CL:Object=org.flashNight.arki.unit.CombatLoad;
+var MC:Object=org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
+var RM:Object=org.flashNight.arki.unit.Action.Shoot.ReloadManager;
+var HF:Object=org.flashNight.arki.unit.Action.Huofeng.HuofengAction;
+var D12:Object=org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionController;
+var DH:Object=org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandController;
+var turret:Object=CfxAncientTurretPatch;
+var spinCtor=org.flashNight.arki.unit.Action.Huofeng.HuofengSetRuntime;
+var testWorld:MovieClip=_root.createEmptyMovieClip("testWorld",_root.getNextHighestDepth());
+var actor:MovieClip=testWorld.createEmptyMovieClip("hero",1);
+var skillKey:String=MC.WEAPON_SKILL_KEY;
+var pendingLoad:Array=[];
+function clearTimer():Void {
+    pendingLoad=[];
+    MC.resetForTests();
+    MC.setSchedulerForTests(function(cb:Function):Void{pendingLoad.push(cb);});
+}
+var ref:Object;
+function liveLoadRef():Object {return ref;}
+function allowLoad():Boolean {return true;}
+function skipVisual():Void {}
+
+try {
+    org.flashNight.arki.unit.Action.Skill.ManualCooldownServiceTest.runAllTests();
+    org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest.runAllTests();
+    _root.gameworld=testWorld;
+    _root.控制目标=actor._name;
+    _root.帧计时器={当前帧数:1000};
+    _root.暂停=false;
+    actor.状态="空手站立";actor.攻击模式="空手";actor.hp=100;actor.等级=60;actor.浮空=false;
+    actor.createEmptyMovieClip("man",0);
+    org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest.checkCombatLoad(actor,checkLoad);
+    // 直接调用实际火凤入口。跳过装扮与动画创建，单独测本地时间门，无共享条干扰。
+    var fx:Object=new spinCtor();
+    fx.target=actor;fx.isActive=allowLoad;fx.synchronizeRun=skipVisual;
+    actor.__huofeng=fx;
+    var originalBegin:Function=HF.begin;
+    HF.begin=allowLoad;
+    var weights:Array=[96,144,192,192,96,192,192,192,192,192];
+    var factors:Array=[1,1.06,1.12,1,1.12,1.12,1.12,1.12,1.12,1.12];
+    var deadlines:Array=[240,255,269,240,269,269,269,269,269,269];
+    for(var idx:Number=0;idx<weights.length;idx++){
+        actor.重量=weights[idx];actor.mp=100;
+        if(idx==3) actor.__weaponLoadFactor=1;
+        if(idx==4) actor.__weaponLoadFactor=1.12;
+        if(idx==5) delete actor.__weaponLoadFactor;
+        if(idx==6) actor.__weaponLoadFactor=Number("bad");
+        if(idx==7) actor.__weaponLoadFactor="1.05";
+        if(idx==8) actor.__weaponLoadFactor=1/0;
+        if(idx==9) actor.__weaponLoadFactor=0.5;
+        checkLoad(closeLoad(CL.weaponFactor(actor),factors[idx]),"weapon factor "+idx);
+        fx.state={spinReadyFrame:0};_root.帧计时器.当前帧数=1000;
+        checkLoad(fx.startSpin() && actor.mp==76,"spin debit "+idx);
+        var deadline:Number=1000+deadlines[idx];
+        checkLoad(isFinite(fx.state.spinReadyFrame) && fx.state.spinReadyFrame===deadline,"local deadline "+idx);
+        _root.帧计时器.当前帧数=deadline-1;
+        checkLoad(!fx.canEnterSpin(),"reject before deadline "+idx);
+        _root.帧计时器.当前帧数=deadline;
+        checkLoad(fx.canEnterSpin(),"ready exactly at deadline "+idx);
+        trace("SpinCase "+idx+" kg="+actor.重量+" factor="+CL.weaponFactor(actor)+" deadline="+fx.state.spinReadyFrame);
+    }
+    HF.begin=originalBegin;
+    delete actor.__huofeng;
+    delete actor.__weaponLoadFactor;
+
+    // 两段式技能只隔离许可和演出。验证开始、换装、退出以及旧回调，统一使用 25 秒基准。
+    D12.canTriggerSkill=allowLoad;D12.getLiveRef=liveLoadRef;
+    D12.notifyPlayer=D12.syncVisual=skipVisual;
+    DH.死者之手是否持有模式=allowLoad;
+    _root.装备生命周期函数={死者之手更新形态属性:skipVisual,死者之手装载阶段战技:skipVisual};
+    var costs:Array=[751,796,841];
+    for(idx=0;idx<3;idx++){
+        var steps:Number=costs[idx];
+        for (var modeIndex:Number=0;modeIndex<2;modeIndex++) {
+            clearTimer();actor.重量=weights[idx];
+            ref={自机:actor,是否为主角:true,skillCooldownMs:25000,skillCooldownFrames:751,sharedCooldownUntilFrame:0};
+            checkLoad(D12.triggerSkill(actor,modeIndex==0 ? D12.SKILL_SHIELD : D12.SKILL_TURRET) &&
+                actor.__weaponSkillUntilExit===ref && closeLoad(ref.castLoad,factors[idx]),"D12 enter "+modeIndex+"/"+idx);
+            checkLoad(MC.isReady(skillKey) && pendingLoad.length==0,"D12 reserves without counting down");
+            actor.重量=0;
+            D12.commitSharedCooldown(ref,500);D12.commitSharedCooldown(ref,600);
+            checkLoad(ref.sharedCooldownUntilFrame==500+steps && MC.getSnapshot(skillKey).totalSteps==steps &&
+                pendingLoad.length==1 && actor.__weaponSkillUntilExit==null,"D12 single exit "+modeIndex+"/"+idx);
+            delete actor.__d12TurretRooted;
+        }
+        clearTimer();actor.重量=weights[idx];
+        _root.帧计时器.当前帧数=20;
+        var hand:Object={自机:actor,是否为主角:true,超载冷却毫秒:25000,超载冷却帧数:751,超载持续帧数:240,超载冷却结束帧:0};
+        checkLoad(DH.死者之手开启超载(hand) && closeLoad(hand.overloadFactor,factors[idx]) && MC.isReady(skillKey)
+            && hand.超载结束帧==260,"hand accepted "+idx);
+        _root.帧计时器.当前帧数=260;actor.重量=0;
+        DH.死者之手结束超载(hand,true,false);
+        checkLoad(hand.超载冷却结束帧==260+steps && MC.getSnapshot(skillKey).totalSteps==steps &&
+            pendingLoad.length==1,"hand exit "+idx);
+        trace("Delayed kg="+weights[idx]+" shield/turret="+(ref.sharedCooldownUntilFrame-500)+" hand="+(hand.超载冷却结束帧-260));
+    }
+
+    // 经过实际炮塔部署和提交，屏蔽资源、手持枪表现与持续轮询。旧墙钟到期不得清除后来战技。
+    clearTimer();actor.重量=192;
+    ref={自机:actor,是否为主角:true,turretCooldownMs:10000};
+    turret.canTrigger=allowLoad;turret.getLiveRef=liveLoadRef;turret.continueActivation=allowLoad;
+    turret.syncTurretArt=turret.hideHeldGun=turret.blockHandFire=turret.stopHandShooting=skipVisual;
+    turret.updateHover=turret.notify=turret.silenceHeroFire=turret.clearRecentHeroShots=skipVisual;
+    var ec:Object=org.flashNight.aven.Coordinator.EventCoordinator;
+    var saveGuard:Function=ec.addEnterFrameCallback;
+    ec.addEnterFrameCallback=function():String{return "combat-load-fixture";};
+    checkLoad(turret.trigger(actor,"probe") && closeLoad(ref.turretLoad,1.12) && MC.isReady(skillKey),"deploy locks factor");
+    ec.addEnterFrameCallback=saveGuard;
+    actor.重量=0;
+    var wallBegin:Number=getTimer();
+    turret.commitCooldown(ref);
+    var wallEnd:Number=getTimer();
+    trace("Turret start="+wallBegin+" end="+wallEnd+" expiry="+ref.cooldownUntilMs+" local="+ref.cooldownUntilFrame+
+        " shared="+MC.getSnapshot(skillKey).totalSteps+" owner="+(ref.cdOwner!=null));
+    checkLoad(ref.cooldownUntilFrame===597,"turret local frame");
+    // getTimer 以整数毫秒返回。11.2 秒的浮点乘积可能略大于 11200，按同一毫秒精度校验。
+    var wallDeadline:Number=Math.round(ref.cooldownUntilMs);
+    checkLoad(isFinite(wallDeadline) && wallDeadline>=wallBegin+11200 && wallDeadline<=wallEnd+11200,"turret wall clock");
+    checkLoad(MC.getSnapshot(skillKey).totalSteps===337 && ref.cdOwner!=null,"turret owned shared clock");
+    var staleOwner:Object=ref.cdOwner;
+    var oldCallback=pendingLoad.shift();
+    checkLoad(!MC.resetOwned(skillKey,{}) && !MC.resetOwned(skillKey,null) && !MC.isReady(skillKey),"foreign resets denied");
+    checkLoad(MC.resetOwned(skillKey,staleOwner) && !MC.resetOwned(skillKey,staleOwner),"own reset once");
+    var successor:Object={};
+    checkLoad(MC.startTracked(skillKey,3000,null,successor) && !MC.startTracked(skillKey,100,null,staleOwner),"busy does not replace owner");
+    oldCallback();
+    ref.cooldownUntilMs=1;
+    checkLoad(!turret.turretCooldownReady(ref) && ref.cdCleared && !MC.isReady(skillKey) &&
+        MC.getSnapshot(skillKey).totalSteps==91 && MC.getSnapshot(skillKey).currentStep==0,"expired turret cannot retire successor");
+    checkLoad(MC.resetOwned(skillKey,successor),"successor remains owner");
+    turret.commitCooldown(ref);ref.cooldownUntilMs=1;
+    checkLoad(turret.turretCooldownReady(ref) && MC.isReady(skillKey),"own wall-clock completion");
+
+    // 换手与逐发分段继续使用初始倍率。重新初始化帧段不会复乘。
+    actor.攻击模式="双枪";actor.被动技能={};actor.重量=192;
+    actor.手枪={name:"p1",value:{shot:4}};actor.手枪2={name:"p2",value:{shot:3}};
+    actor.手枪弹匣容量=actor.手枪2弹匣容量=8;
+    actor.手枪属性={reloadPenalty:20};actor.手枪2属性={reloadPenalty:40};
+    var gun:MovieClip=actor.man;
+    gun.dualReloadStartHand="主手";
+    RM.initDualGunReloadBurden(gun,1,14,8,31,[]);
+    var stamp:Object=gun.__reloadIdentity;
+    checkLoad(gun.dualReloadWeaponType=="手枪" && closeLoad(gun.reloadBurden,138),"main hand 120 x 1.15");
+    actor.重量=0;RM.bumpReloadGeneration(gun);
+    RM.initDualGunReloadBurden(gun,35,48,42,65,[]);
+    checkLoad(stamp===gun.__reloadIdentity && gun.dualReloadWeaponType=="手枪2" && closeLoad(gun.reloadBurden,161),"off hand 140 x 1.15");
+    gun.removeMovieClip();gun=actor.createEmptyMovieClip("tube",2);
+    actor.攻击模式="长枪";actor.长枪={name:"tube",value:{shot:3}};
+    actor.长枪弹匣容量=8;actor.长枪属性={reloadPenalty:20,reloadType:"tube"};
+    actor.重量=192;
+    RM.initReloadBurden(gun,1,14,8,31,[]);
+    stamp=gun.__reloadIdentity;
+    checkLoad(gun.perRoundReload && closeLoad(gun.reloadFullBurden,138) && closeLoad(gun.reloadBurden,87.4),
+        "tube rounds before applying load");
+    actor.重量=0;actor.长枪.value.shot=8;RM.bumpReloadGeneration(gun);
+    RM.initReloadBurden(gun,1,14,8,31,[]);
+    checkLoad(!gun.perRoundReload && gun.__reloadIdentity===stamp && closeLoad(gun.reloadBurden,138) &&
+        closeLoad(gun.reloadPerRoundBurden,87.4),"tube full and per-round reuse snapshot once");
+} finally {
+    MC.resetForTests();
+    org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsFixture);
+    testWorld.removeMovieClip();
+}
+trace("CombatLoad native passed="+owPass+" failed="+owFail);
+trace("FocusedTestRunId combat-load Complete: __FOCUSED_RUN_ID__");

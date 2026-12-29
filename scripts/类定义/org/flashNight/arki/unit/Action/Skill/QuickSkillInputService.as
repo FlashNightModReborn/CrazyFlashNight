@@ -1,5 +1,6 @@
 ﻿// 文件路径：org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as
 
+import org.flashNight.arki.unit.CombatLoad;
 import org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
 import org.flashNight.arki.unit.Action.Skill.SkillReleaseGuard;
 import org.flashNight.arki.skill.SkillLoadoutService;
@@ -130,6 +131,7 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
         );
         var cooldownTime:Number = Number(skillSlot.__domainDescriptor === true ? skillSlot.cooldownMs : skillSlot.冷却时间);
         var mpCost:Number = Number(skillSlot.__domainDescriptor === true ? skillSlot.mp : skillSlot.消耗mp);
+        cooldownTime *= CombatLoad.factor(unit, CombatLoad.skill);
         SkillResourceService.begin(unit, "skill", slotIndex);
         var released:Boolean;
         try {
@@ -228,6 +230,7 @@ class org.flashNight.arki.unit.Action.Skill.QuickSkillInputService {
 
         // 唯一扣蓝点：释放技能 内部在「释放条件通过之后」执行 this.mp -= 消耗mp。
         // 本方法不做任何 mp 写入，避免双扣。
+        cooldownTime *= CombatLoad.factor(unit, CombatLoad.skill);
         var released:Boolean = unit.释放技能(skillName, mpCost, keyCode, true) ? true : false;
         var cooldownStarted:Boolean = false;
         if (released) {

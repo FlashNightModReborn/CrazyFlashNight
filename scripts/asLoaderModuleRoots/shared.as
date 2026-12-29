@@ -107,6 +107,8 @@ org.flashNight.arki.render.BloodVisualBridge;
 org.flashNight.arki.component.Effect.BitmapEffectRenderer;
 org.flashNight.arki.render.EquipmentLightBridge;
 org.flashNight.arki.unit.UnitUtil;
+org.flashNight.arki.unit.CombatLoad;
+org.flashNight.arki.unit.Action.Melee.BasicAttackClock;
 org.flashNight.arki.audio.AudioBridge;
 org.flashNight.arki.render.renderer.PrismRenderer;
 org.flashNight.arki.render.renderer.RenderColorUtil;

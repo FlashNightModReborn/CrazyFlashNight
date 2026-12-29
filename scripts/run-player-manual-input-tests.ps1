@@ -2,6 +2,7 @@
 param(
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
+    [switch]$UseSharedModules,
     [switch]$SkipCompile
 )
 
@@ -38,7 +39,12 @@ $focusedRun = @{
         'org.flashNight.arki.unit.Action.Skill.DrugInputServiceTest'
         'org.flashNight.arki.key.KeyManagerTest'
     )
-    AdditionalAsRelativePaths = @('scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as','scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as')
+    AdditionalAsRelativePaths = @(
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as'
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as'
+        'scripts/类定义/org/flashNight/neur/Server/test/LegacySettingsAdmissionFixture.as'
+        'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheManager.as'
+    )
     # LongGun: frozen514 + 2*(1+120+1+54+51+1+1+1)=974; added race case has fixed successful counts.
     ExpectedTracePatterns = @(
         '(?m)^--- LongGunSubWeaponCoreTest: 974/974 passed, 0 failed ---\r?$'
@@ -51,4 +57,17 @@ $focusedRun = @{
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }
-& $commonRunner @focusedRun
+$lease=$null
+try {
+    if ($UseSharedModules) {
+        . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+        $lease=Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+        . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+        New-Cf7LibraryTestCopy -Project (Split-Path -Parent $PSScriptRoot)
+        $focusedRun.CompileTargetRelativePath='scripts/tmp-combat-load-host/TestLoader.xfl'
+        $focusedRun.CompileSwfRelativePath='scripts/CombatLoadNativeHost.swf'
+    }
+    & $commonRunner @focusedRun
+} finally {
+    if ($lease) {$lease.ReleaseMutex();$lease.Dispose()}
+}

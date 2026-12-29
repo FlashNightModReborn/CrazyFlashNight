@@ -3,7 +3,10 @@ if (!_root.主角函数) _root.主角函数 = {};
 #include "逻辑/单位函数/单位函数_fs_装备生命周期配置.as"
 #include "逻辑/装备函数/钛合金套装.as"
 #include "逻辑/装备函数/P90.as"
+// Isolated in-memory weapon/storage fixture. The asynchronous XML run owns this admission until finish.
+var tiAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
 _root.titaniumSetFocusedComplete = function():Void {
+    org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(tiAdmission);
     trace("FocusedTestRunId titanium-set Complete: __FOCUSED_RUN_ID__");
 };
 trace("FocusedTestRunId titanium-set Start: __FOCUSED_RUN_ID__");

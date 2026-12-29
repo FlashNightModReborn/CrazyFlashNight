@@ -22,6 +22,18 @@ if (sourceRef) for (const name of Object.keys(sourceFiles)) {
   fs.writeFileSync(path.join(sourceDir, name + '.as'), cp.execFileSync('git', ['show', sourceRef + ':' + sourceFiles[name]], {cwd:root}));
 }
 
+// Historical fixtures before the load penalty have no CombatLoad class.
+const reloadSource = fs.readFileSync(path.join(sourceDir,'ReloadManager.as'),'utf8');
+const loadInputs = {};
+if (reloadSource.includes('CombatLoad.factor(')) {
+  for (const name of ['UnitUtil','CombatLoad']) {
+    const relative = path.posix.join(folder,'../..',name+'.as');
+    const file = sourceRef ? path.join(sourceDir,name+'.as') : path.join(root,relative);
+    if (sourceRef) fs.writeFileSync(file,cp.execFileSync('git',['show',sourceRef+':'+relative],{cwd:root}));
+    loadInputs[name]=file;
+  }
+}
+
 function environment() {
   let nextId = 1, stock = 10, queries = 0, submits = 0;
   let getTotalQueries = 0, singleContainQueries = 0;
@@ -52,6 +64,7 @@ function environment() {
       scene:{Cf6SoldierSignals:{reloadCommitted(){}}}
     }}},
   });
+  for (const [name,file] of Object.entries(loadInputs)) loadStaticClass(c,file,name);
   loadClass(c,path.join(root,folder,'FireCadenceState.as'),'FireCadenceState');
   for (const name of Object.keys(sourceFiles)) {
     const sourcePath=sourceRef?path.join(sourceDir,name+'.as'):path.join(root,sourceFiles[name]);

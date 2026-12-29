@@ -17,7 +17,7 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         failed = 0;
         inputFrame = 0;
         wheel = CooldownWheel.I();
-        saved = {items:_root.物品栏, timer:_root.帧计时器, rate:_root.打怪掉钱机率,
+        saved = {world:_root.gameworld, player:_root.控制目标, items:_root.物品栏, timer:_root.帧计时器, rate:_root.打怪掉钱机率,
             notice:_root.发布消息, getItemData:_root.getItemData, driver:_root._cdWheel.onEnterFrame};
         _root._cdWheel.onEnterFrame = null;
         _root.帧计时器 = {添加冷却任务:function(delay:Number, job:Function):Void {
@@ -32,6 +32,7 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         testCommittedReplacement();
         testResetAndInventoryReplacement();
         testContinuation();
+        testLoadDuration();
         startLowFrameRateTest();
     }
 
@@ -47,6 +48,12 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         var unit:Object = {_name:"hero", 刀:axe, 攻击模式:"兵器", allowRelease:true,
             主动战技:{兵器:{冷却时间:30000, 战技函数:{冷却效果:TaurusBattleSkillEffect.prepare}}},
             释放主动战技:function():Boolean { return this.allowRelease; }};
+        // The production release verifies both the owner and the current world's actor.
+        _root.gameworld = {hero:unit};
+        unit._parent = _root.gameworld;
+        _root.控制目标 = unit._name;
+        unit.等级 = 60;
+        unit.重量 = 96;
         return {inventory:inventory, axe:axe, unit:unit};
     }
 
@@ -162,6 +169,19 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         _root.发布消息=oldNotice;
     }
 
+    private static function testLoadDuration():Void {
+        var f:Object = fixture();
+        f.unit.重量 = 192;
+        check(press(f.unit) && snapshot().totalSteps == 1009 && _root.打怪掉钱机率 == 2,
+            "full load and its effect start as a single 1009-step cast");
+        f.unit.重量 = 0;
+        for (var i:Number = 0; i < 1008; i++) wheel.tick();
+        check(!snapshot().ready && snapshot().currentStep == 1008 && _root.打怪掉钱机率 == 2,
+            "weight changes do not shorten the active cooldown or its bound effect");
+        wheel.tick();
+        check(snapshot().ready && _root.打怪掉钱机率 == 6, "loaded effect and CD end together");
+    }
+
     private static function startLowFrameRateTest():Void {
         var attempt:Object = fixture();
         check(press(attempt.unit) && snapshot().totalSteps == 901, "slow-frame fixture starts the real 30000ms cooldown");
@@ -195,6 +215,8 @@ class org.flashNight.arki.unit.Action.Skill.TaurusBattleSkillEffectTest {
         _root._cdWheel.onEnterFrame = saved.driver;
         ManualCooldownService.resetForTests();
         wheel.reset();
+        _root.gameworld = saved.world;
+        _root.控制目标 = saved.player;
         _root.物品栏 = saved.items;
         _root.帧计时器 = saved.timer;
         _root.打怪掉钱机率 = saved.rate;

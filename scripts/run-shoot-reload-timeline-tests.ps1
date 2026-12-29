@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds=300,[switch]$SkipCompile,[switch]$Hunter,[switch]$Awp)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds=300,[switch]$SkipCompile,[switch]$Hunter,[switch]$Awp,[switch]$UseSharedModules)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
 $prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
@@ -26,6 +26,10 @@ $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml
     Replace('<flashDefaultName>1</flashDefaultName>','<flashDefaultName>0</flashDefaultName>').
     Replace('<flashFileName>ShootReloadNativeHost.swf</flashFileName>','<flashFileName>../ShootReloadNativeHost.swf</flashFileName>')
 [IO.File]::WriteAllText((Join-Path $hostTarget 'PublishSettings.xml'),$hostSettings,$utf8)
+if ($UseSharedModules) {
+    . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+    Set-Cf7NativeTestLibraries -Project $projectDir -HostPath $hostTarget
+}
 $suites=@('arki.unit.Action.Shoot.ShootReloadTimelineTest','arki.unit.Action.Shoot.ShootReloadCadenceTest',
     'arki.unit.Action.Shoot.GunslingerDualCadenceTest','arki.unit.Action.Shoot.DualGunReloadTimelineTest',
     'arki.unit.Action.Shoot.WeaponAmmoRuntimeTest','arki.unit.Action.Shoot.LongGunSubWeaponCoreTest',

@@ -16,7 +16,9 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         var oldInventory:Object = _root.物品栏;
         var oldServer:Object = _root.server;
         var oldPause:Boolean = _root.暂停;
-        _root.server = {gameFrame:0, gameFrameAdvanced:false};
+        var oldTimer:Object = _root.帧计时器;
+        _root.帧计时器 = {当前帧数:0};
+        _root.server = {currentFrame:0, gameFrame:0, gameFrameAdvanced:false};
         _root.暂停 = false;
         _root.gameworld = {};
         _root.物品栏 = {背包: {getIndexes: function():Array { return []; }}};
@@ -33,6 +35,7 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         _root.控制目标 = oldControl;
         _root.物品栏 = oldInventory;
         _root.server = oldServer;
+        _root.帧计时器 = oldTimer;
         _root.暂停 = oldPause;
         trace("--- PistolRecoilCoreTest: " + passed + "/" + (passed + failed) + " passed, " + failed + " failed ---");
     }
@@ -46,7 +49,8 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         while (count-- > 0) {
             _root.server.gameFrameAdvanced = !_root.暂停;
             if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
-            EventBus.getInstance().publish("frameUpdate");
+            _root.帧计时器.当前帧数 = ++_root.server.currentFrame;
+            EventBus.getInstance().publish1("frameUpdate", _root.server.currentFrame);
             EnhancedCooldownWheel.I().tick();
         }
     }
@@ -65,11 +69,20 @@ class org.flashNight.arki.unit.Action.Shoot.PistolRecoilCoreTest {
         unit.手枪弹匣容量 = unit.手枪2弹匣容量 = 100;
         unit.被动技能 = {枪械师: {启用: gunslinger, 等级: 10}};
         unit.dispatcher = {publish: function():Void {}};
+        // 枪口桩也必须按 WeaponFireCore 的时序领取并提交射击。只返回 true 会丢弃本发射速预算。
         unit.手枪射击 = function():Boolean {
-            this.mainFired++; this.手枪.value.shot++; return true;
+            var lane:Object = ShootCore.claimCadence(this, "手枪");
+            if (lane == null) return false;
+            this.mainFired++; this.手枪.value.shot++;
+            ShootCore.finishCadence(this, lane, true);
+            return true;
         };
         unit.手枪2射击 = function():Boolean {
-            this.offFired++; this.手枪2.value.shot++; return true;
+            var lane:Object = ShootCore.claimCadence(this, "手枪2");
+            if (lane == null) return false;
+            this.offFired++; this.手枪2.value.shot++;
+            ShootCore.finishCadence(this, lane, true);
+            return true;
         };
         var man:MovieClip = unit.createEmptyMovieClip("man", unit.getNextHighestDepth());
         man.gotoAndPlay = function(label:String):Void { this.lastLabel = label; };

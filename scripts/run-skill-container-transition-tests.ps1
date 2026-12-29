@@ -1,6 +1,7 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,
-      [ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=300)
+      [ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=300,
+      [switch]$BasicAttackClock)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
 $prepareMutex = Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
@@ -16,6 +17,18 @@ if(!$bonus -or !$init -or !$legacy){throw 'Production helper extraction did not 
 $imports=([regex]::Matches([IO.File]::ReadAllText((Join-Path $root 'scripts/asLoaderManifest/_collapsed_frame.as'),$encoding),'(?m)^import [^;]+;')|ForEach-Object {$_.Value}) -join "`n"
 $template=[IO.File]::ReadAllText((Join-Path $root 'scripts/test-runners/skill-container-transition/TestLoader.as.template'),$encoding).
     Replace('__PRODUCTION_IMPORTS__',$imports).Replace('__PRODUCTION_BONUS__',$bonus).Replace('__PRODUCTION_BULLET_INIT__',$init).Replace('__PRODUCTION_LEGACY_SHOOT__',$legacy)
+if ($BasicAttackClock) {
+    # Reuse the production import/skill/bullet fixture and actual native RSL, not a reconstructed timeline.
+    $boundary=$template.IndexOf('trace("FocusedTestRunId skill-container-transition Start:')
+    if ($boundary -lt 0) {throw 'Missing native fixture preamble.'}
+    $template=$template.Substring(0,$boundary)+@'
+#include "引擎/引擎_fs_空手攻击路由.as"
+#include "引擎/引擎_fs_兵器攻击路由.as"
+trace("FocusedTestRunId basic-attack-clock Start: __FOCUSED_RUN_ID__");
+_root.basicAttackClockComplete=function():Void {trace("FocusedTestRunId basic-attack-clock Complete: __FOCUSED_RUN_ID__");};
+org.flashNight.arki.unit.Action.Melee.BasicAttackClockTest.runAllTests();
+'@
+}
 $relative='tmp/skill-container-transition/TestLoader.as.template'
 $target=Join-Path $root $relative
 [void](New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force)
@@ -39,6 +52,24 @@ $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml
     Replace('<flashDefaultName>1</flashDefaultName>','<flashDefaultName>0</flashDefaultName>').
     Replace('<flashFileName>ShootReloadNativeHost.swf</flashFileName>','<flashFileName>../SkillContainerTransitionNativeHost.swf</flashFileName>')
 [IO.File]::WriteAllText((Join-Path $hostTarget 'PublishSettings.xml'),$hostSettings,[Text.UTF8Encoding]::new($false))
+if ($BasicAttackClock) {
+    . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+    Set-Cf7NativeTestLibraries -Project $root -HostPath $hostTarget
+    & python -B -X utf8 (Join-Path $root 'tools/combat-load/retime.py')
+    if ($LASTEXITCODE) { throw 'Failed to create the isolated artist fixture.' }
+    & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') `
+        -DomainId 'basic-attack-clock' `
+        -CompileTargetRelativePath 'scripts/tmp-skill-container-native-host/ShootReloadNativeHost.xfl' `
+        -CompileSwfRelativePath 'SkillContainerTransitionNativeHost.swf' `
+        -TemplateRelativePath $relative `
+        -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/unit/Action/Melee/BasicAttackClockTest.as') `
+        -SuiteFqns @('org.flashNight.arki.unit.Action.Melee.BasicAttackClockTest') `
+        -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/unit/Action/Melee/BasicAttackClock.as','scripts/类定义/org/flashNight/arki/unit/CombatLoad.as','scripts/引擎/引擎_fs_空手攻击路由.as','scripts/引擎/引擎_fs_兵器攻击路由.as') `
+        -ExpectedTracePatterns @('(?m)^BasicAttackClockTest Tests Passed: [1-9][0-9]*\r?$','(?m)^BasicAttackClockTest Tests Failed: 0\r?$') `
+        -SuccessSummary 'Native things0 basic attack paired timeline, motion, land, packets and recovery checks' `
+        -AsyncBehaviorTimeoutSeconds $AsyncBehaviorTimeoutSeconds -TimeoutSeconds $TimeoutSeconds
+    return
+}
 & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') `
     -DomainId 'skill-container-transition' `
     -CompileTargetRelativePath 'scripts/tmp-skill-container-native-host/ShootReloadNativeHost.xfl' `

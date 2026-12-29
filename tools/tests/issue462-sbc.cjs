@@ -99,6 +99,8 @@ function runtime(sourceRef,sourceTransform,options={}){
  if(!sourceRef){load('arki/pause/PauseManager');load('arki/audio/Sam4SbcSoundVoice');load('arki/render/Sam4SbcFlameVisual');load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate');
  load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController');
+ // ReloadManager samples equipment weight on first entry. Historical revisions predate CombatLoad.
+ if(!sourceRef){load('arki/unit/UnitUtil');load('arki/unit/CombatLoad');}
   if(!sourceRef&&options.fixedPolicy!==false){
    Object.assign(c.Sam4PierceDetonate,{SBC_PIERCE_HP_BASE:13500,SBC_DAMAGE_FALLBACK:13500,
     SBC_ELITE_LIMIT_MULT:[0,1,1.5,3],SBC_NORMAL_LIMIT_MULT:[0,1.8,3,6],SBC_GIANT_LIMIT_MULT:[0,0,1.5,3],

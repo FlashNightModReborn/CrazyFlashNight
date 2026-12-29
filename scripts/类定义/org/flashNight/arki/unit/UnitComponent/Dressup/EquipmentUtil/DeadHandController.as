@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.component.Buff.*;
+﻿import org.flashNight.arki.unit.CombatLoad;
+import org.flashNight.arki.component.Buff.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.*;
 
@@ -247,6 +248,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandContr
         var nowF:Number = (_root.帧计时器 && isFinite(Number(_root.帧计时器.当前帧数))) ? Number(_root.帧计时器.当前帧数) : 0;
         if (nowF < ref.超载冷却结束帧) return false;
 
+        ref.overloadFactor = CombatLoad.weaponFactor(ref.自机);
         ref.超载模式 = true;
         ref.二阶段待结束超载 = false;
         ref.超载能量 = ref.超载上限;
@@ -274,11 +276,18 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.DeadHandContr
         ref.御坂最大帧 = 1;
 
         if (enterCd) {
-            ref.超载冷却结束帧 = nowF + ref.超载冷却帧数;
+            var duration:Number = ref.超载冷却毫秒;
+            var frames:Number = ref.超载冷却帧数;
+            if (ref.overloadFactor > 1) {
+                duration *= ref.overloadFactor;
+                frames = Math.max(1, Math.ceil(duration / 33.33333));
+            }
+            delete ref.overloadFactor;
+            ref.超载冷却结束帧 = nowF + frames;
             if (ref.是否为主角) {
                 var cdSvc:Object = org.flashNight.arki.unit.Action.Skill.ManualCooldownService;
                 cdSvc.reset(cdSvc.WEAPON_SKILL_KEY);
-                cdSvc.start(cdSvc.WEAPON_SKILL_KEY, ref.超载冷却毫秒);
+                cdSvc.start(cdSvc.WEAPON_SKILL_KEY, duration);
             }
         }
         if (!ref.已卸载) {

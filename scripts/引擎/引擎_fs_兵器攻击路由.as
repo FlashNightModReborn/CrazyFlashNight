@@ -181,6 +181,7 @@ _root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:
     org.flashNight.arki.unit.Action.Skill.ComboExecution.recordChainCommand(unit, actionName, fromCommand);
     org.flashNight.arki.unit.Action.Skill.BladeCombo.onWeaponSkillStart(unit, actionName);
     man.gotoAndPlay(actionName);
+    if (!fromCommand) org.flashNight.arki.unit.Action.Melee.BasicAttackClock.attach(unit, man, actionName, true);
     return man;
 };
 

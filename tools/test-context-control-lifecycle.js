@@ -37,6 +37,8 @@ const sourcePaths = {
   resource:'scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as',
   number:'scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as',
   cooldown:'scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as',
+  combatLoad:'scripts/类定义/org/flashNight/arki/unit/CombatLoad.as',
+  unitUtil:'scripts/类定义/org/flashNight/arki/unit/UnitUtil.as',
   template:'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as',
   context:'scripts/类定义/org/flashNight/arki/unit/Action/Skill/ContextControlService.as',
   salvo:'scripts/类定义/CfxSalvoPatch.as',
@@ -191,6 +193,11 @@ function environment(revision, minimal=false) {
   sourceClass(context,'resource','SkillResourceService',revision);
   sourceClass(context,'number','ResourceNumber',revision);
   sourceClass(context,'cooldown','ManualCooldownService',revision);
+  if (!revision) {
+    sourceClass(context,'unitUtil','UnitUtil',null);
+    sourceClass(context,'combatLoad','CombatLoad',null);
+    nested(context.org,['flashNight','arki','unit','CombatLoad'],context.CombatLoad);
+  }
   sourceClass(context,'input','WeaponSkillInputService',revision);
   if(minimal)minimalClass(context);
   else if(!revision)sourceClass(context,'context','ContextControlService',null);
@@ -215,7 +222,7 @@ function environment(revision, minimal=false) {
     return descriptor;
   }
   function unit() {
-    const u={_name:'hero',_parent:world,hp:100,mp:100,_y:0,攻击模式:'空手',主动战技:{},version:1,
+    const u={_name:'hero',_parent:world,__enemyActionRuntime:{},hp:100,mp:100,_y:0,攻击模式:'空手',主动战技:{},version:1,
       __attackModeSwitchSerial:0,__cf7InputIdentity:{},长枪:{name:'probe'},手枪:{},手枪2:{},
       dispatcher:{publish(...args){events.push(args);}},释放主动战技:release};
     world.hero=u;return u;
@@ -626,6 +633,32 @@ function turretFixture(mode='chaos') {
     asyncNote:'Stored callback bodies invoked explicitly. Native EventCoordinator watch/LIFO/unload ordering remains NOT_RUN.'};
 }
 function runTurretCases() {
+  test('Load snapshot survives a synchronous change during F and only starts once','candidate',()=>{
+    const e=environment(null), u=e.unit(), cd=e.c.ManualCooldownService;
+    u.等级=60;u.重量=192;
+    u.主动战技.空手=e.skill('loaded',{cooldown:30000,onRelease(){u.重量=0;assert.equal(e.c.CombatLoad.weaponFactor(u),1.12);}});
+    const result=e.c.WeaponSkillInputService.updateUnit(u,true,true,null,100);
+    assert.equal(result.released,true);
+    assert.equal(cd.getSnapshot(cd.WEAPON_SKILL_KEY).totalSteps,1009);
+    assert.equal(u.__weaponLoadFactor,undefined);
+    assert.equal(e.cooldownTasks.length,1);
+  });
+  for(const mode of ['chaos','king']) for(const successor of [false,true]){
+    test('Load '+mode+' scales recall once and wall time respects successor='+successor,'candidate',()=>{
+      const e=turretFixture(mode), cd=e.c.ManualCooldownService, key=cd.WEAPON_SKILL_KEY;
+      e.u.等级=60;e.u.重量=192;
+      assert.equal(e.deploy().released,true);
+      e.u.重量=0;e.releaseKey();
+      assert.equal(e.c.WeaponSkillInputService.updateUnit(e.u,true,true,null,105).released,true);
+      assert.equal(e.ref.cooldownUntilMs,21200);
+      assert.equal(cd.getSnapshot(key).totalSteps,337);
+      e.advance(10000,299);assert.equal(e.p.turretCooldownReady(e.ref),false);
+      if(successor) {cd.reset(key);assert.equal(cd.start(key,30000),true);}
+      e.advance(1200,36);
+      assert.equal(e.p.turretCooldownReady(e.ref),!successor);
+      assert.equal(cd.isReady(key),!successor);
+    });
+  }
   for(const mode of ['chaos','king']) {
     test('E1/E2 '+mode+' real deploy/held/release/manual-recall preserves live base','candidate',()=>{
       const e=turretFixture(mode),A=e.u.主动战技.空手,table=e.u.主动战技;

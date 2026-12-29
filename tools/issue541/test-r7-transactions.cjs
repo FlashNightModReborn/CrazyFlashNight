@@ -55,6 +55,7 @@ function rootMethod(f, name, ref, transform) {
 function capture(f, ref) { for (const row of f.rt.sources) inputs.set((ref || 'candidate') + ':' + row.path, row.sha256); }
 function inputFixture(ref, options = {}) {
   const f = xpmlFixture(ref,options.transformSource), {c,r} = f, item = realItem(ref);
+  if (!ref) { f.load('arki/unit/UnitUtil'); f.load('arki/unit/CombatLoad'); }
   for (const name of ['arki/unit/Action/Huofeng/HuofengRules', 'arki/unit/Action/Huofeng/HuofengInput',
     'arki/unit/Action/Input/UnitActionIntentService', 'arki/unit/Action/Skill/ContextControlService',
     'arki/unit/Action/Skill/ManualCooldownService', 'arki/unit/Action/Skill/WeaponSkillInputService']) f.load(name);

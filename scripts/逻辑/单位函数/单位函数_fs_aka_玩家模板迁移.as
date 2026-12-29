@@ -1035,11 +1035,13 @@ _root.主角函数.硬直 = function(目标, 时间) {
     if (this.stiffID != null)
         return;
     var 自机:Object = this; // 在外部保存对当前对象的引用
+    var tempo:Object = 目标.__attackTempo;
     目标.stop();
 
     this.stiffID = EnhancedCooldownWheel.I().addTask(function() {
         自机.stiffID = null;
-        目标.play();
+        if (tempo == null && 目标.__attackTempo == null) 目标.play();
+        else org.flashNight.arki.unit.Action.Melee.BasicAttackClock.resume(MovieClip(自机), 目标, tempo);
     }, 时间, 1);
 
     if (_root.控制目标 === this._name && this.浮空) {

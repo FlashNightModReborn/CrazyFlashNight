@@ -1203,12 +1203,17 @@ class CfxAncientTurretPatch {
 
     static function commitCooldown(ref:Object):Void {
         var cdMs:Number = ref.turretCooldownMs > 0 ? ref.turretCooldownMs : 10000;
+        if (ref.turretLoad > 1) cdMs *= ref.turretLoad;
+        delete ref.turretLoad;
         ref.cooldownUntilMs = getTimer() + cdMs;
         ref.cdCleared = false;
         ref.cooldownUntilFrame = CfxAncientTurretPatch.currentFrame() + Math.max(1, Math.ceil(cdMs / CfxAncientTurretPatch.FRAME_MS));
         if (ref.是否为主角 === true) {
             var cd:Object = CfxAncientTurretPatch.cooldownService();
-            if (cd != null && typeof cd.start == "function") cd.start(cd.WEAPON_SKILL_KEY, cdMs);
+            ref.cdOwner = {};
+            if (cd != null && typeof cd.startTracked == "function") {
+                if (!cd.startTracked(cd.WEAPON_SKILL_KEY, cdMs, null, ref.cdOwner)) delete ref.cdOwner;
+            } else if (cd != null && typeof cd.start == "function") cd.start(cd.WEAPON_SKILL_KEY, cdMs);
         }
     }
 
@@ -1260,12 +1265,11 @@ class CfxAncientTurretPatch {
                 ref.cdCleared = true;
                 if (ref["是否为主角"] == true) {
                     var cd0:Object = CfxAncientTurretPatch.cooldownService();
-                    if (cd0 != null && typeof cd0.isReady == "function" && typeof cd0.reset == "function"
-                            && !cd0.isReady(cd0.WEAPON_SKILL_KEY)) {
-                        try { cd0.reset(cd0.WEAPON_SKILL_KEY); } catch (eC0:Error) {}
-                    }
+                    if (cd0 != null && typeof cd0.resetOwned == "function")
+                        cd0.resetOwned(cd0.WEAPON_SKILL_KEY, ref.cdOwner);
+                    delete ref.cdOwner;
+                    // 可能已经由另一招占用共享槽，仍须走下方就绪检查。
                 }
-                return true;
             }
         }
         if (ref["是否为主角"] == true) {
@@ -1378,6 +1382,7 @@ class CfxAncientTurretPatch {
         var frame:Number = CfxAncientTurretPatch.currentFrame();
         var dur:Number = ref.turretDurationMs > 0 ? Number(ref.turretDurationMs) : 30000;
         var nowMs:Number = getTimer();
+        ref.turretLoad = org.flashNight.arki.unit.CombatLoad.weaponFactor(unit);
         unit.__weaponSkillUntilExit = ref;
         ref.turretOn = true;
         // The instant the deploy starts, drop every hand-held shot at the final pipeline

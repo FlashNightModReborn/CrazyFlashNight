@@ -469,6 +469,76 @@ class org.flashNight.arki.unit.Action.Huofeng.HuofengContractTest {
         check(fixture.action.cancelled && pulses.length==0,"mode change cancels pending own contacts");
         fixture.unit.removeMovieClip();
         HuofengPressureTest.repeatContract(controlledAction,check);
+        var savedWorld = _root.gameworld;
+        var savedPlayer = _root.控制目标;
+        fixture=controlledAction("normal",0);
+        var actor:MovieClip=fixture.unit;
+        actor.等级=60;actor.重量=224;actor.状态="空手攻击";
+        _root.gameworld={};_root.gameworld[actor._name]=actor;
+        _root.控制目标=actor._name;
+        var pace:Object=org.flashNight.arki.unit.Action.Melee.BasicAttackClock.start(actor,actor.man,"火凤:五段普攻",true);
+        fixture.action.tempo=pace;
+        check(near(pace.cost,0.08),"normal uses one full load sample");
+        actor.重量=0;
+        pulses=[];cancelFrames=[];moved=0;
+        var wall:Number=0;
+        var expected:Array=[];
+        var offset:Number=0;
+        for (var stage:Number=0;stage<5;stage++) {
+            var points:Array=HuofengRules.NORMAL_PULSES[stage];
+            for(var j:Number=0;j<points.length;j++)expected.push(offset+points[j]);
+            offset+=HuofengRules.NORMAL_FRAMES[stage];
+        }
+        while(!fixture.action.cancelled && wall<140){
+            _root.帧计时器.当前帧数=2000+(++wall);
+            if (fixture.action.frame>=69) actor.动作A=false;
+            HuofengAction.tick(actor.man);
+            if (!fixture.action.cancelled) HuofengAction.tick(actor.man);
+        }
+        check(fixture.action.cancelled && wall==102 && pace.steps==95 && pace.holds==7,
+            "loaded normal 95 source frames on 102 ticks");
+        check(pulses.length==30,"full normal has 30 pulses under load");
+        for(j=0;j<expected.length;j++)check(expected[j]==pulses[j].frame,"same source pulse "+j);
+        trace("Loaded Huofeng: frames="+wall+" source="+pace.steps+" holds="+pace.holds+" pulses="+pulses.length);
+        actor.removeMovieClip();
+
+        // 35 级起罚点两侧及满载。模拟各脉冲触发的命中顿帧，与空挥逐拍比较。
+        var weights:Array=[66,67,132];
+        for (var w:Number=0;w<weights.length;w++) {
+            var reference:String="";
+            for (var contact:Number=0;contact<2;contact++) {
+                fixture=controlledAction("normal",0);
+                actor=fixture.unit;
+                actor.等级=35;actor.重量=weights[w];actor.状态="空手攻击";
+                _root.gameworld={};_root.gameworld[actor._name]=actor;
+                _root.控制目标=actor._name;
+                pace=org.flashNight.arki.unit.Action.Melee.BasicAttackClock.start(actor,actor.man,"火凤:五段普攻",true);
+                fixture.action.tempo=pace;
+                check(w==0 ? pace==null : pace.cost>0,"weight boundary "+weights[w]);
+                pulses=[];cancelFrames=[];moved=0;wall=0;
+                var path:String="";
+                var stunLeft:Number=0;
+                var marked:Number=0;
+                while(!fixture.action.cancelled && wall<140) {
+                    _root.帧计时器.当前帧数=3000+(++wall);
+                    if (fixture.action.frame>=69) actor.动作A=false;
+                    actor.stiffID=stunLeft>0 ? 42 : null;
+                    if (stunLeft>0) {stunLeft--;marked++;}
+                    var countBefore:Number=pulses.length;
+                    HuofengAction.tick(actor.man);
+                    if (contact==1 && pulses.length>countBefore) stunLeft=3;
+                    path+="|"+fixture.action.frame+"/"+pulses.length+"/"+moved+"/"+cancelFrames.length;
+                }
+                check(fixture.action.cancelled && wall==(w==2 ? 102 : 95) && pulses.length==30,
+                    "normal duration and hit count "+weights[w]+"/"+contact);
+                if (contact==0) reference=path;
+                else check(marked>0 && path==reference,"stiff keeps source, pulses, movement and cancel windows "+weights[w]);
+                trace("HuofengHitstop kg="+weights[w]+" marked="+marked+" ticks="+wall+" pulses="+pulses.length);
+                actor.removeMovieClip();
+            }
+        }
+        _root.gameworld=savedWorld;
+        _root.控制目标=savedPlayer;
         cancelQueue.enqueue=originalEnqueue;
         HuofengCombat.emit=emit;HuofengCombat.blast=blast;HuofengInput.tryCancel=cancel;Mover.move2D=move;HuofengInput.weaponSkillHeld=key;
         _root.帧计时器=clock;_root.暂停=paused;

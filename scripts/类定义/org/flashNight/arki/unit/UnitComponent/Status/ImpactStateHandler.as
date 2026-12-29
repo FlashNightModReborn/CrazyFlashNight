@@ -224,7 +224,8 @@ class org.flashNight.arki.unit.UnitComponent.Status.ImpactStateHandler {
         // 若子弹有垂直击退速度，则恢复动画播放并处理相关状态
         // 尝试应用负的垂直击退速度
         if (bullet.垂直击退速度 > 0 || bullet.垂直击退速度 < 0) {
-            hitTarget.man.play();
+            if (hitTarget.man.__attackTempo == null) hitTarget.man.play();
+            else org.flashNight.arki.unit.Action.Melee.BasicAttackClock.resume(hitTarget, hitTarget.man, hitTarget.man.__attackTempo);
             hitTarget.硬直中 = false;
             // _root.fly(hitTarget, bullet.垂直击退速度, 0);
             var flyspeed = hitTarget.起跳速度 - bullet.垂直击退速度;

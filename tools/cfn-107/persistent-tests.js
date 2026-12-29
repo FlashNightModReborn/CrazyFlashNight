@@ -41,6 +41,8 @@ function environment(mutant){
  // Optional pilot assets are an explicit source port in test-motion.js.
  c.GunPartRig={bind(){return null;},release(skin){delete skin.__gunParts;}};
  rt.setPackage('org.flashNight.arki.unit.Action.Shoot.GunPartRig',c.GunPartRig);
+ rt.load('scripts/类定义/org/flashNight/arki/unit/UnitUtil.as');
+ rt.load('scripts/类定义/org/flashNight/arki/unit/CombatLoad.as');
  rt.load(SHOOT+'ReloadManager.as');
  for(const f of ['SkinReadyClass','DressupReferenceManager'])rt.load(DRESS+f+'.as');
  for(const f of ['GunRigPolicy','PlayerGunPoseProfile','GunPoseMath','GunPoseTransition','GunReloadData','GunMechanismPose','GunReloadDriver','GunRecoilState','PersistentGunRig'])rt.load(SHOOT+f+'.as');
