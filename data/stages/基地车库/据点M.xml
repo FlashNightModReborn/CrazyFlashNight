@@ -571,11 +571,22 @@
         <Event>
             <EventName>TriggerPressed</EventName>
             <Parameter>0</Parameter>
+            <StageProgress>ForceFinishWave</StageProgress>
+        </Event>
+        <Event>
+            <EventName>Pickup</EventName>
+            <Parameter>月牙耳环</Parameter>
             <Dialogue id="0">
                 <Name>$PC</Name>
                 <Title>$PC_TITLE</Title>
-                <Char>$PC_CHAR#严肃</Char>
-                <Text> </Text>
+                <Char>$PC_CHAR</Char>
+                <Text>这是什么？</Text>
+            </Dialogue>
+            <Dialogue id="1">
+                <Name>$PC</Name>
+                <Title>$PC_TITLE</Title>
+                <Char>$PC_CHAR</Char>
+                <Text>信号...消失了。是这东西在指引我来到这里。</Text>
             </Dialogue>
             <StageProgress>ForceFinishWave</StageProgress>
         </Event>
