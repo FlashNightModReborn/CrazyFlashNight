@@ -696,7 +696,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         if (weaponData.targethit != undefined) bulletProps.击中后子弹的效果 = weaponData.targethit;
         // 投影槽位外观时也清掉上次皮肤。最终弹种仍由发射链和配件决定。
         bulletProps.pierceVisual = weaponData.pierceVisual;
-        bulletProps.hitBehavior = weaponData.hitBehavior;
+        // 实际枪槽的声明式命中行为（灰蛊裂隙弹等）以槽位快照为准；旧/精简快照未携带时回读本槽装备数据，
+        // 避免手枪搓招等每次即时投影丢失 hitBehavior。
+        var hitBehavior:Object = weaponData.hitBehavior;
+        if (hitBehavior == undefined && parentRef != null) {
+            var slotItem:Object = parentRef[weaponType + "数据"];
+            if (slotItem != null && slotItem.data != null) hitBehavior = slotItem.data.hitBehavior;
+        }
+        bulletProps.hitBehavior = hitBehavior;
         if (weaponData.critShieldDrainBonus != undefined && isFinite(Number(weaponData.critShieldDrainBonus))) {
             bulletProps.critShieldDrainBonus = Number(weaponData.critShieldDrainBonus);
         } else if (parentRef[weaponType + "暴击破盾"] != undefined && isFinite(Number(parentRef[weaponType + "暴击破盾"]))) {

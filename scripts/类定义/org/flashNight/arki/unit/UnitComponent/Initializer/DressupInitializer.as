@@ -163,6 +163,11 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             result.magicdefence = {};
             for (var resistance:String in data.magicdefence) result.magicdefence[resistance] = data.magicdefence[resistance];
         }
+        // 声明式命中行为（灰蛊等）也属于实际枪槽的持久属性；快照与属性投影必须一并保留。
+        if (data.hitBehavior != undefined) {
+            result.hitBehavior = (typeof data.hitBehavior == "object" && data.hitBehavior != null)
+                ? ObjectUtil.cloneFast(data.hitBehavior) : data.hitBehavior;
+        }
         return result;
     }
 

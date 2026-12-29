@@ -621,5 +621,16 @@ class org.flashNight.arki.unit.PlayerStatProjectionTest {
         shoot.projectWeaponTraits(legacy, actor, "长枪", {}, {伤害类型:"魔法",魔法伤害属性:"热"}, false);
         check(legacy.damageTypeAuthoritative === undefined && legacy.伤害类型 === "魔法",
               "an ordinary shot clears the previous conversion marker");
+
+        var fallbackActor:Object = {手枪数据:{data:{hitBehavior:behavior}}};
+        var fallbackBullet:Object = {};
+        shoot.projectWeaponTraits(fallbackBullet, fallbackActor, "手枪", {}, undefined, true);
+        check(fallbackBullet.hitBehavior === behavior,
+              "skill projection falls back to equipped weapon item hitBehavior");
+        var copied:Object = org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer.copyNumericInput(
+            {power:100, hitBehavior:behavior});
+        check(copied.power == 100 && copied.hitBehavior != undefined
+              && copied.hitBehavior.type == "grayGooPrimer",
+              "weapon snapshot copy retains declared hitBehavior");
     }
 }
