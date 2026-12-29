@@ -259,6 +259,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
 
         /// <summary>收起/展开切换后触发：宿主据此重新定位窗口。</summary>
         internal event Action ExpandedChanged;
+        // 不等 HUD 的下一帧；短暂获得编辑权或显示选项也应结束快进。
+        internal event Action FastForwardInterrupted;
 
         /// <summary>当前是否为展开输入面板；默认 false（关闭钮左侧的收起箭头）。</summary>
         internal bool IsExpanded { get { return _expanded; } }
@@ -573,6 +575,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         private void SyncChoiceLayout()
         {
             bool show = ShowChoices;
+            if (IsChoiceActive()) FastForwardInterrupted?.Invoke();
             if (_textBox != null) _textBox.WordWrap = !show;
             ApplyLayout();
             Invalidate();
@@ -717,7 +720,10 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 TextInputClaim.NextFocusSerial(), LocalFocusConfirmed: true,
                 ImeComposing: _textBox.Composing || ProbeComposition(_textBox.Handle));
             if (authority.AcquireText(InputEndpoint, _inputGeneration, observation) is { } lease)
+            {
                 _activeLease = lease;
+                FastForwardInterrupted?.Invoke();
+            }
         }
 
         private Action CaptureInputExit(string reason, bool requestGame, Keys trigger = Keys.None,

@@ -1881,6 +1881,42 @@ namespace CF7Launcher.Tests.Guardian
             }
         }
 
+        [Theory]
+        [InlineData(1024, 576)]
+        [InlineData(1280, 720)]
+        [InlineData(1920, 1080)]
+        public void HintTextHasContrastAndRoomAboveTheLastPixel(int width, int height)
+        {
+            long now = 100;
+            using var w = MakeWidget(new Vp(width, height));
+            w.TypingClock = () => now;
+            w.ShowFrame(Frame(rev: 1, portrait: ""));
+            using var bitmap = new Bitmap(width, height);
+            using var g = Graphics.FromImage(bitmap);
+            void CheckHint()
+            {
+                w.Paint(g, 1f, Point.Empty);
+                // “跳过整段”下方应能看见底色而非被舞台底边切断的字形。
+                int ink = 0;
+                for (int x = 840*width/1024; x < 883*width/1024; ++x)
+                {
+                    for (int y = 563*height/576; y < height-1; ++y)
+                        if (bitmap.GetPixel(x, y).R > 175) ++ink;
+                    Assert.InRange((int)bitmap.GetPixel(x, height-1).R, 0, 100);
+                }
+                Assert.True(ink > 35);
+            }
+            CheckHint();
+            w.SetFastForwardHeld(true);
+            now += NativeDialogueWidget.FAST_FORWARD_HOLD_DELAY_MS;
+            w.Tick(16);
+            CheckHint();
+            var placeholder = Frame(rev: 2, text: "思索中", portrait: "");
+            placeholder.IsPlaceholder = true;
+            w.ShowFrame(placeholder);
+            CheckHint();
+        }
+
         [Fact]
         public void HintFooter_RenderedInPanelBottomRight()
         {

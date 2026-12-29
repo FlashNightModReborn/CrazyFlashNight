@@ -36,9 +36,10 @@ namespace CF7Launcher.Tasks
         /// <summary>串联对白无缝续跳窗口（ms）：按住 Enter 结束一段对话后若在此窗口内同场景开启下一段则直接延续快进。</summary>
         internal const int CHAIN_FAST_FORWARD_WINDOW_MS = 800;
         internal Func<long> ChainClock = () => Environment.TickCount64;
-        private bool _enterHeldForDialogue;
-        private string _enterHeldSceneId;
-        private long _lastDialogueClosedAtMs = -1;
+        // 仅在匹配的 hide 和下一次 show/book 之间存在。播放中以控件的实际按住状态为准。
+        private string _chainedSceneId;
+        private int? _stageGameFrame;
+        private long _lastDialogueClosedAtMs;
 
         /// <summary>代际绑定发送（caps 用）：生产 = XmlSocketServer.TrySendIfGen，测试注入。</summary>
         internal Func<string, int, bool> SendForGeneration;
@@ -92,7 +93,7 @@ namespace CF7Launcher.Tasks
             _send = send ?? throw new ArgumentNullException(nameof(send));
             _inputAllowed = inputAllowed ?? (() => true);
             _widget.InputRequested = OnInput;
-            _widget.FastForwardBlocked = () => InterjectInputActive || InterjectChoiceOpen || !_inputAllowed();
+            _widget.FastForwardBlocked = FastForwardBlocked;
         }
 
         public string Handle(JObject message)
@@ -198,6 +199,7 @@ namespace CF7Launcher.Tasks
                 // carry/hold-last-frame），先 Reset 会把 bounds 打空、触发覆层
                 // hide→show 周期，连续对话整面板闪烁。
                 _sceneImagePath = null;
+                BeginFastForwardScope(payload, sequence);
             }
             _maxSequence = sequence;
             string prevRequestId = _current?.RequestId;
@@ -285,11 +287,19 @@ namespace CF7Launcher.Tasks
             // hide 也形成墓碑：排队中较早的 show 不得重新打开同一请求。
             if (sequence == _maxSequence && previous != null
                 && previous.SceneId != sceneId) return;
+            if (sequence > _maxSequence) _chainedSceneId = null;
             _maxSequence = sequence;
             if (previous == null || previous.RequestId == requestId
                 || sequence > SequenceOf(previous.RequestId))
             {
                 bool wasVisible = _current != null || _bookSession != null;
+                if (wasVisible)
+                {
+                    _chainedSceneId = previous != null && previous.RequestId == requestId
+                        && previous.SceneId == sceneId && _widget.FastForwardHeld && !FastForwardBlocked()
+                        ? sceneId : null;
+                    if (_chainedSceneId != null) _lastDialogueClosedAtMs = ChainClock();
+                }
                 _current = null;
                 TerminateBookSession();
                 _sceneImagePath = null;
@@ -365,6 +375,7 @@ namespace CF7Launcher.Tasks
                 if (!NativeDialogueBookSession.TryParseLine(linesArray[i], out lines[i]))
                     return RejectAck(p, "malformed");
 
+            BeginFastForwardScope(p, sequence);
             _maxSequence = sequence;
             TerminateBookSession();
             _current = null;
@@ -681,6 +692,8 @@ namespace CF7Launcher.Tasks
             // Esc 关闭；Enter / advanceKey（通常是 E）推进。空格不进 Host 路径：
             // 游戏侧自己认空格，Host 既不吞也不代劳，避免和输入态互相打架。
             if (!close && virtualKey != 13 && virtualKey != advanceKey) return null;
+            // 选择出现时吞掉推进键，不能在排队回调时因选项已消失而越过选择。
+            bool choiceAtCapture = !close && InterjectChoiceOpen;
             return () =>
             {
                 try
@@ -690,28 +703,18 @@ namespace CF7Launcher.Tasks
                         if (!ReferenceEquals(frame, _current) || !_widget.Visible || !_inputAllowed()) return;
                         if (close)
                         {
-                            ClearChainedFastForward();
-                            _widget.SetFastForwardHeld(false);
+                            StopFastForward();
                             _widget.TryClose();
                         }
-                        else if (virtualKey == 13)
+                        else if (choiceAtCapture || InterjectChoiceOpen || InterjectInputActive || frame.IsPlaceholder)
                         {
-                            _widget.TryAdvance();
-                            if (!InterjectChoiceOpen)
-                            {
-                                _enterHeldForDialogue = true;
-                                _enterHeldSceneId = frame.SceneId ?? "";
-                                _lastDialogueClosedAtMs = -1;
-                                _widget.SetFastForwardHeld(true);
-                            }
-                            else
-                            {
-                                ClearChainedFastForward();
-                            }
+                            StopFastForward();
                         }
                         else
                         {
                             _widget.TryAdvance();
+                            if (virtualKey == 13 && _current?.RequestId == frame.RequestId && !FastForwardBlocked())
+                                _widget.SetFastForwardHeld(true);
                         }
                     });
                 }
@@ -726,42 +729,38 @@ namespace CF7Launcher.Tasks
             if (virtualKey != 0 && virtualKey != 13) return;
             try
             {
-                _dispatch(() =>
-                {
-                    ClearChainedFastForward();
-                    _widget.SetFastForwardHeld(false);
-                });
+                _dispatch(StopFastForward);
             }
             catch (ObjectDisposedException) { }
             catch (InvalidOperationException) { }
         }
 
-        private void ClearChainedFastForward()
+        // AS2 暂停期间 gameFrame 不前进。即使同场景间隔很短，战斗恢复过也不续跳。
+        // 没有该字段的普通对白与旧播放器仍按原有时间窗处理。
+        private void BeginFastForwardScope(JObject payload, long sequence)
         {
-            _enterHeldForDialogue = false;
-            _enterHeldSceneId = null;
-            _lastDialogueClosedAtMs = -1;
+            int? frame = Int(payload, "stageGameFrame", 0, int.MaxValue, out int value) ? value : null;
+            if (sequence != _maxSequence + 1 || frame != _stageGameFrame
+                || (payload["stageGameFrame"] != null && !frame.HasValue))
+                _chainedSceneId = null;
+            _stageGameFrame = frame;
+        }
+
+        private bool FastForwardBlocked() => InterjectInputActive || InterjectChoiceOpen || !_inputAllowed();
+
+        internal void StopFastForward()
+        {
+            _chainedSceneId = null;
+            _widget.SetFastForwardHeld(false);
         }
 
         private void TryResumeChainedFastForward(NativeDialogueFrame frame)
         {
-            if (!_enterHeldForDialogue) return;
-            if (frame == null || frame.IsPlaceholder || InterjectInputActive || InterjectChoiceOpen || !_inputAllowed())
-            {
-                ClearChainedFastForward();
+            string scene = _chainedSceneId;
+            _chainedSceneId = null;
+            if (scene == null || frame == null || scene != frame.SceneId || frame.IsPlaceholder
+                || FastForwardBlocked() || ChainClock() - _lastDialogueClosedAtMs > CHAIN_FAST_FORWARD_WINDOW_MS)
                 return;
-            }
-            if (!string.Equals(_enterHeldSceneId ?? "", frame.SceneId ?? "", StringComparison.Ordinal))
-            {
-                ClearChainedFastForward();
-                return;
-            }
-            if (_lastDialogueClosedAtMs >= 0 && (ChainClock() - _lastDialogueClosedAtMs) > CHAIN_FAST_FORWARD_WINDOW_MS)
-            {
-                ClearChainedFastForward();
-                return;
-            }
-            _lastDialogueClosedAtMs = -1;
             _widget.SetFastForwardHeld(true, resumeChained: true);
         }
 
@@ -820,7 +819,7 @@ namespace CF7Launcher.Tasks
                 _maxSequence = 0;
                 _sentRevision = 0;
                 _sceneImagePath = null;
-                ClearChainedFastForward();
+                _chainedSceneId = null;
                 _widget.Reset();
                 if (wasVisible) NotifyDialogueClosed();
             }); }
@@ -830,7 +829,6 @@ namespace CF7Launcher.Tasks
 
         private void NotifyDialogueClosed()
         {
-            if (_enterHeldForDialogue) _lastDialogueClosedAtMs = ChainClock();
             try { DialogueClosed?.Invoke(); }
             catch (Exception ex) { LogManager.Log("[NativeDialogue] DialogueClosed throw: " + ex.Message); }
         }

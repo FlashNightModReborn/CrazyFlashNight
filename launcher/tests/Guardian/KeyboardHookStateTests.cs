@@ -210,6 +210,54 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void FullscreenEscapeYieldsOnlyToSkippableMotionAndKeepsDialoguePriority()
+        {
+            using var hook = new KeyboardHook();
+            using var motion = new CF7Launcher.Guardian.Hud.StageMotionWidget(() => new System.Drawing.Rectangle(0,0,1024,576));
+            var authority = R1UiAdapterTests.StartGameAuthority();
+            hook.BindPassiveInput(authority, () => true, action => action());
+            hook.ReadAsyncKeyState = _ => 0;
+            hook.SetEscapeEnabled(true);
+            hook.MotionSkipActive = () => motion.AcceptsSkipKeys;
+            int exits = 0, closes = 0;
+            hook.RegisterAction(27, () => exits++);
+            void Esc(bool handled)
+            {
+                Assert.Equal(handled, Edge(hook, 27, true));
+                Assert.Equal(!handled, (Convert.ToUInt32(authority.AdmittedHex.Substring(0,8),16) & (1u << 27)) != 0);
+                Edge(hook, 27, false);
+            }
+            Esc(true);
+            motion.Begin("passive", false, null);
+            motion.SetHint("ignored");
+            Esc(true);
+            motion.Begin("paused", true, null);
+            motion.SetHint("E / Enter / Esc 跳过动画");
+            Esc(false);
+            Assert.Equal(2, exits);
+            hook.SetDialogueKeyProbe(k => k == 27 ? () => closes++ : null);
+            Esc(true);
+            Assert.Equal(1, closes);
+            hook.SetDialogueKeyProbe(null);
+            hook.SetPanelEscapeEnabled(true);
+            hook.CapturePanelEscapeAction = () => () => closes++;
+            Esc(true);
+            Assert.Equal(2, closes);
+            hook.SetPanelEscapeEnabled(false);
+            hook.CapturePanelEscapeAction = null;
+            hook.SetInteractionEscapeProbe(() => true);
+            Esc(true);
+            hook.SetInteractionEscapeProbe(null);
+            motion.SetHint("");
+            Esc(true);
+            motion.SetHint("再次可跳");
+            Esc(false);
+            motion.Dispose();
+            Esc(true);
+            Assert.Equal(5, exits);
+        }
+
+        [Fact]
         public void DialogueConsumedEnterNotifiesReleaseOnKeyUpAndGenerationReset()
         {
             var released = new List<uint>();

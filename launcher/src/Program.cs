@@ -2204,6 +2204,8 @@ class Program
             {
                 webOverlay.MotionLayer = new CF7Launcher.Guardian.Hud.StageMotionWidget(form.FlashHostPanel);
                 nativeHud.AddWidget(webOverlay.MotionLayer);
+                if (form.GetPanelEscapeSource() is KeyboardHook motionHook)
+                    motionHook.MotionSkipActive = () => webOverlay.MotionLayer.AcceptsSkipKeys;
             }
             dialogueWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             npcMenuWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
@@ -3377,6 +3379,7 @@ class Program
             // 输入框持焦点时键盘推进键让位给 TextBox；面板展开但没聚焦时照常推进。
             nativeDialogueTask.InterjectInputFocused = () => interjectOverlay.IsTextInputActive();
             nativeDialogueTask.InterjectChoiceActive = () => interjectOverlay.IsChoiceActive();
+            interjectOverlay.FastForwardInterrupted += nativeDialogueTask.StopFastForward;
             dialogueInterject = new CF7Launcher.Tasks.NativeDialogueInterjectController(
                 nativeDialogueTask, dialogueWidget,
                 action =>
@@ -3497,7 +3500,11 @@ class Program
             // 首次展开时重算一次：对话组开始后终端可能已由别的入口拉起。
             interjectOverlay.ExpandedChanged += delegate
             {
-                if (interjectOverlay.IsExpanded) interjectController.RefreshTerminalState();
+                if (interjectOverlay.IsExpanded)
+                {
+                    if (interjectOverlay.IsChoiceActive()) nativeDialogueTask.StopFastForward();
+                    interjectController.RefreshTerminalState();
+                }
             };
             dialogueInterject.Attach();
             dialogueInputForeground = () =>

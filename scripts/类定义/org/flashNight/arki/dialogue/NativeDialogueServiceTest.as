@@ -530,7 +530,10 @@ class org.flashNight.arki.dialogue.NativeDialogueServiceTest {
         _root.暂停 = false;
         var ev:Object = {name:"NextStage", args:["a1","a2"]};
         var raw:Array = [{name:"军官", title:"", char:"卫兵", text:"冲", target:null, imageurl:""}];
+        _root.server.gameFrame = 41;
         NativeDialogueService.beginStage(raw, ev);
+        assertEq(41, lastPayload().stageGameFrame, "snapshot stage carries game frame");
+        delete _root.server.gameFrame;
         assert(_root.暂停 === true, "stage: claim pauses game");
         assertEq("dialogue", PauseManager.getObservationOwner(), "stage: owner=dialogue");
         var rid:String = curRid();
@@ -1220,10 +1223,13 @@ class org.flashNight.arki.dialogue.NativeDialogueServiceTest {
 
         // stage：带 stage kind（Host 据此关闭插话），不带 id
         v2Setup();
+        _root.server.gameFrame = 42;
         NativeDialogueService.beginStage(
             [{name:"a", title:"", char:"卫兵", text:"t", target:null, imageurl:""}],
             {name:"NextStage", args:[]});
         var stage:Object = lastSentOp().payload;
+        assertEq(42, stage.stageGameFrame, "book stage carries game frame");
+        delete _root.server.gameFrame;
         assertEq("stage", stage.dialogueKind, "taskId: stage carries kind");
         assert(stage.dialogueTaskId == undefined, "taskId: stage omits id");
         NativeDialogueService.cancelActive("stage-end");

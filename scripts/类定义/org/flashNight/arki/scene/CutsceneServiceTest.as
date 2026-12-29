@@ -361,6 +361,42 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         tickFn();
         check(tips.length == 2 && active() == null, "tutorial skip tail once");
 
+        // 与现役 GameInput 一样，短按仅保留 Down 边沿，帧末 _readKey 已为 false。
+        var cell:Object = {passiveActive:true, snapshot:{systemFrame:10}, edge:-1, admitted:true};
+        cell.isInputCurrent = function():Boolean { return true; };
+        cell.isInputAdmitted = function():Boolean { return this.admitted; };
+        cell.hasKeyDownEdge = function(vk:Number):Boolean { return vk === this.edge; };
+        _root.GameInput = cell;
+        var taps:Array = [69, 13, 27, 88];
+        for (var tapIndex:Number = 0; tapIndex < taps.length; tapIndex++) {
+            var tap:Number = taps[tapIndex];
+            keys["keySettingsCache"] = {互动键:tap == 88 ? 88 : 69};
+            requests.length = 0;
+            CutsceneService.play("flashswf/movies/movie_gk_8_2.swf", true);
+            var tapData:Object = requests[0].payload.initData;
+            requests[0].cb({success:true, accepted:true, presentationId:tapData.presentationId, sceneId:tapData.sceneId});
+            cell.snapshot.systemFrame++;
+            cell.edge = tap;
+            dialogue["_session"] = {terminal:false};
+            tickFn();
+            dialogue["_session"] = null;
+            tickFn();
+            check(active() != null, "dialogue edge cannot be reused after close " + tap);
+            cell.snapshot.systemFrame++;
+            cell.admitted = false;
+            tickFn();
+            check(active() != null, "unadmitted motion edge ignored " + tap);
+            cell.admitted = true;
+            cell.snapshot.systemFrame++;
+            tickFn();
+            check(active() == null && !PauseManager.isPaused(), "passive Down+Up skips motion once " + tap);
+            cell.edge = -1;
+            tickFn();
+            check(!CutsceneService.blocksWorldInteraction(), "tap leaves no held key " + tap);
+        }
+        keys["keySettingsCache"] = {互动键:69};
+        _root.GameInput = {};
+
         // 进图临时租约只在本地接管后归还。Host 的拒绝不得丢失本图身份或产生第二次回退。
         requests.length = 0;
         var entry:Object = {};

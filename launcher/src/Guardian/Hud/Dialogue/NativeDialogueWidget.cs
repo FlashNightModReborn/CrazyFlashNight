@@ -477,6 +477,12 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             return true;
         }
 
+        // 跨组续跳只继承控件仍持有的快进。点击、占位、失焦或选项停闸后不再继承。
+        internal bool FastForwardHeld
+        {
+            get { lock (_gate) { return _fastForwardHeld; } }
+        }
+
         /// <summary>设置 Enter 长按快进状态；释放或遇到停闸自动复位。resumeChained=true 用于连续串联对话免重等首拍延迟。</summary>
         internal void SetFastForwardHeld(bool held, bool resumeChained = false)
         {
@@ -857,7 +863,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                     SetHovers(false, false);
                     break;
                 case MouseEventKind.Cancel:
-                    // 失焦/捕获丢失/落空松键：只取消手势，会话保留（拖动偏移保留）。
+                    // 失焦/捕获丢失：保留会话和拖动偏移，终止连续快进。
+                    SetFastForwardHeld(false);
                     lock (_gate) { DisarmGestureLocked(); _closeHover = false; _dragHover = false; }
                     FireRepaint();
                     break;
@@ -1789,8 +1796,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 field.Color, field.Html, field.Indent, deferLines: true);
         }
 
-        /// <summary>字体按字段局部字号一次性创建（名 24 / 称号 14 / 正文 12，
-        /// 渲染时挂 matrix 变换到屏幕尺寸，无需随 scale 重建）。</summary>
+        // XFL 面板底部出血约 14px，正文以下只有 14px 留在舞台内。提示固定在此带内。
         private void PaintHintFooter(Graphics g, NativeDialogueFrame f, Layout L)
         {
             if (_skin == null || _fontHint == null || f == null) return;
@@ -1798,20 +1804,24 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             string text = f.IsPlaceholder ? HINT_PLACEHOLDER
                 : (_fastForwardActive ? HINT_FAST_FORWARD : HINT_DEFAULT);
             Color color = (!f.IsPlaceholder && _fastForwardActive)
-                ? Color.FromArgb(0xA8, 0x3B, 0x00)
-                : Color.FromArgb(0x55, 0x55, 0x55);
+                ? Color.FromArgb(255, 205, 101) : Color.White;
             float hintW = MeasureTextRun(text, _fontHint);
             float rightX = _skin.Body.Stage.Right;
-            float topY = _skin.Body.Stage.Bottom + 1f;
+            float topY = (float)Math.Ceiling(_skin.Body.Stage.Bottom);
+            float height = DialogueUiSkin.StageH - topY;
+            if (height <= 0) return;
             GraphicsState st = g.Save();
             try
             {
                 Rectangle clip = Rectangle.Intersect(L.Panel, L.Viewport);
-                if (!clip.IsEmpty) g.SetClip(clip, CombineMode.Intersect);
+                if (clip.IsEmpty) return;
+                g.SetClip(clip, CombineMode.Intersect);
                 PointF o = LogicalToScreen(L, rightX - hintW, topY, true);
                 g.TranslateTransform(o.X, o.Y);
                 g.ScaleTransform(L.Scale, L.Scale);
-                g.DrawString(text, _fontHint, BrushFor(color), 0f, 0f, _typoFormat);
+                g.FillRectangle(BrushFor(Color.FromArgb(28, 30, 33)), -6f, 0f, hintW + 12f, height);
+                float y = (height - _fontHint.GetHeight(_measureG)) / 2f - 0.5f;
+                g.DrawString(text, _fontHint, BrushFor(color), 0f, y, _typoFormat);
             }
             finally { g.Restore(st); }
         }
@@ -2180,10 +2190,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             get { lock (_gate) { return _frame != null && TypingCompleteLocked(); } }
         }
 
-        internal bool FastForwardHeldForTest
-        {
-            get { lock (_gate) { return _fastForwardHeld; } }
-        }
+        internal bool FastForwardHeldForTest => FastForwardHeld;
 
         internal bool FastForwardActiveForTest
         {

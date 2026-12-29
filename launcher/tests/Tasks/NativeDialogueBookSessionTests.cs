@@ -97,6 +97,132 @@ namespace CF7Launcher.Tests.Tasks
 
         private static JObject Ack(string json) { return JObject.Parse(json); }
 
+        private static void HideFirst(Harness h)
+        {
+            h.Task.AdoptV2(new JObject { ["version"] = 2, ["op"] = "hide",
+                ["requestId"] = "nd:1", ["sceneId"] = "scene.1" });
+        }
+
+        [Theory]
+        [InlineData(200, true)]
+        [InlineData(800, true)]
+        [InlineData(801, false)]
+        public void ChainedBookUsesTheLastHideAndOneStepDelay(int gap, bool resume)
+        {
+            using var h = new Harness();
+            long now = 5000;
+            h.Task.ChainClock = h.Widget.TypingClock = () => now;
+            h.Task.AdoptV2(Book(1, 1));
+            h.Task.CaptureKeyboardAction(13)();
+            now += 260;
+            h.Widget.Tick(16);
+            Assert.Single(h.Sent);
+            Assert.Contains("advance_past_end", h.Sent[0]);
+            HideFirst(h);
+            now += gap;
+            h.Task.AdoptV2(Book(2, 2));
+            Assert.Equal(resume, h.Widget.FastForwardActiveForTest);
+            h.Widget.CompleteCurrentLineTyping();
+            now += 74;
+            h.Widget.Tick(16);
+            Assert.Equal(1, h.Widget.CurrentFrame.Revision);
+            now++;
+            h.Widget.Tick(16);
+            Assert.Equal(resume ? 2 : 1, h.Widget.CurrentFrame.Revision);
+            Assert.Single(h.Sent);
+        }
+
+        [Theory]
+        [InlineData(10, 2, true)]
+        [InlineData(11, 2, false)]
+        [InlineData(10, 3, false)]
+        [InlineData(-1, 2, false)]
+        public void StageChainRequiresAdjacentGroupsWithoutResumingCombat(int nextFrame, int nextId, bool expected)
+        {
+            using var h = new Harness();
+            h.Task.ChainClock = () => 700;
+            var first = Book(1, 1);
+            first["mode"] = "stage";
+            first["stageGameFrame"] = 10;
+            h.Task.AdoptV2(first);
+            h.Widget.CompleteCurrentLineTyping();
+            h.Task.CaptureKeyboardAction(13)();
+            HideFirst(h);
+            var second = Book(nextId, 2);
+            second["mode"] = "stage";
+            second["stageGameFrame"] = nextFrame;
+            h.Task.AdoptV2(second);
+            Assert.Equal(expected, h.Widget.FastForwardActiveForTest);
+        }
+
+        [Theory]
+        [InlineData("choice")]
+        [InlineData("focus")]
+        [InlineData("close")]
+        [InlineData("suppress")]
+        [InlineData("replace")]
+        [InlineData("up-in-gap")]
+        [InlineData("esc")]
+        [InlineData("interrupt")]
+        public void InterruptedFastForwardCannotRearmOnNextBook(string cause)
+        {
+            using var h = new Harness();
+            long now = 2000;
+            h.Task.ChainClock = h.Widget.TypingClock = () => now;
+            h.Task.AdoptV2(Book(1, 4));
+            h.Task.CaptureKeyboardAction(13)();
+            now += 300;
+            h.Widget.Tick(16);
+            Assert.True(h.Widget.FastForwardActiveForTest);
+            switch (cause)
+            {
+                case "choice":
+                    h.Task.InterjectChoiceActive = () => true;
+                    h.Widget.Tick(16);
+                    h.Task.InterjectChoiceActive = () => false;
+                    break;
+                case "focus":
+                    h.Task.InterjectInputFocused = () => true;
+                    h.Widget.Tick(16);
+                    h.Task.InterjectInputFocused = () => false;
+                    break;
+                case "suppress": h.Widget.SetHostSuppressed(true); h.Widget.SetHostSuppressed(false); break;
+                case "close": h.Widget.TryClose(); break;
+                case "esc": h.Task.CaptureKeyboardAction(27)(); break;
+                case "interrupt": h.Task.StopFastForward(); break;
+            }
+            if (cause != "replace") HideFirst(h);
+            if (cause == "up-in-gap") h.Task.HandleKeyboardRelease(13);
+            now += 200;
+            h.Task.AdoptV2(Book(2, 3));
+            Assert.False(h.Widget.FastForwardHeldForTest);
+            now += 300;
+            h.Widget.Tick(16);
+            Assert.Equal(1, h.Widget.CurrentFrame.Revision);
+        }
+
+        [Theory]
+        [InlineData(13)]
+        [InlineData(69)]
+        public void ChoiceOwnsAdvanceEvenIfItDisappearsBeforeDelivery(int key)
+        {
+            using var h = new Harness();
+            var p = Book(1, 2);
+            p["advanceKey"] = 69;
+            h.Task.AdoptV2(p);
+            h.Widget.CompleteCurrentLineTyping();
+            bool open = true;
+            h.Task.InterjectChoiceActive = () => open;
+            Action pending = h.Task.CaptureKeyboardAction((uint)key);
+            Assert.NotNull(pending);
+            open = false;
+            pending();
+            Assert.Equal(1, h.Widget.CurrentFrame.Revision);
+            Assert.False(h.Widget.FastForwardHeldForTest);
+            h.Task.CaptureKeyboardAction((uint)key)();
+            Assert.Equal(2, h.Widget.CurrentFrame.Revision);
+        }
+
         [Fact]
         public void BookAdoptsAndLocalAdvanceSendsNothing()
         {

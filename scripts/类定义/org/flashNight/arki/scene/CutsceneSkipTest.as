@@ -194,8 +194,13 @@ class org.flashNight.arki.scene.CutsceneSkipTest {
             sample(); _down[69] = true; sample();
             check(target.speech.text == "第一句" && !_session.skipRequested, "interaction advances first line without restarting frame one");
             sample(); check(target.speech.text == "第一句", "held interaction cannot consume second line");
-            _down[69] = false; sample(); _down[69] = true; sample();
-            check(target.speech.text == "第二句" && PauseManager.isPaused(), "second line retains pause");
+            _down[69] = false; _down[27] = true; sample();
+            check(target.speech.text == "第一句" && !_session.skipRequested, "chapter ignores Esc");
+            _down[27] = false; _down[13] = true; sample();
+            check(target.speech.text == "第二句" && PauseManager.isPaused(), "fresh Enter advances one chapter line");
+            for (var heldTick:Number = 0; heldTick < 18; heldTick++) sample();
+            check(target.speech.text == "第二句" && !_session.terminal, "held Enter cannot finish a chapter");
+            _down[13] = false;
             _down[69] = false; sample(); _down[69] = true; sample();
             return;
         }
@@ -243,11 +248,11 @@ class org.flashNight.arki.scene.CutsceneSkipTest {
             return;
         } else if (_case.mode == "remap") {
             sample();
-            check(_session.skipHint.label.text == "E / Esc 跳过动画", "default interaction prompt uses E / Esc");
+            check(_session.skipHint.label.text == "E / Enter / Esc 跳过动画", "default interaction prompt uses E / Enter / Esc");
             setKey(88);
             _down[88] = true;
             sample();
-            check(!_session.skipRequested && _session.skipHint.label.text == "X / Esc 跳过动画", "remapped held X changes prompt without skipping");
+            check(!_session.skipRequested && _session.skipHint.label.text == "X / Enter / Esc 跳过动画", "remapped held X changes prompt without skipping");
             _down[88] = false;
             _down[69] = true;
             sample();

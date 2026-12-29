@@ -36,7 +36,7 @@
         var skip = document.createElement('button');
         skip.className = 'stage-film-skip';
         var keyName = data.keyCode >= 48 && data.keyCode <= 90 ? String.fromCharCode(data.keyCode) + ' / ' : '';
-        skip.textContent = keyName + 'Esc  跳过';
+        skip.textContent = keyName + 'Enter / Esc  跳过';
         skip.onclick = function () { finish(s, 'skip', 0); };
         function live() { return active === s && !s.done; }
         function watch(ms) {

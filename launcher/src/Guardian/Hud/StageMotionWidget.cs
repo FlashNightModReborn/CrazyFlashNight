@@ -39,7 +39,9 @@ namespace CF7Launcher.Guardian.Hud
         private sealed record Target(string Instance, bool Skip);
         private Target _cover, _button, _down;
         private Action _skip;
-        private string _hint = "";
+        // UI 线程只为当前暂停影片接收 AS2 的提示。键盘钩子只读，不访问控件/位图。
+        private volatile string _hint = "";
+        internal bool AcceptsSkipKeys => !string.IsNullOrEmpty(_hint);
         internal bool HintShown { get; private set; }
 
         internal void Begin(string instance, bool paused, Action avpSkip)

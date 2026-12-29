@@ -891,6 +891,9 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
             mode: s.mode, epoch: 1, startIndex: 0,
             lines: lines
         };
+        // 暂停期间不推进的游戏帧，供 Host 区分串联与短时间内重新进入战斗。
+        if (s.mode === "stage" && typeof _root.server.gameFrame == "number")
+            payload.stageGameFrame = _root.server.gameFrame;
         // 可选组类型：只有非 daily 才上线（老 Host 忽略未知字段；daily 保持报文逐字节不变）。
         if (s.dialogueKind != "daily") payload.dialogueKind = s.dialogueKind;
         // 可选任务 id：只在任务组且合法时上线；必须是字符串（不能把 Number 塞进 payload）。
@@ -1129,6 +1132,8 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
         };
         var keyCode:Number = org.flashNight.arki.key.KeyManager.getKeySetting("互动键");
         if (!isNaN(keyCode)) payload.advanceKey = keyCode;
+        if (s.mode === "stage" && typeof _root.server.gameFrame == "number")
+            payload.stageGameFrame = _root.server.gameFrame;
         // 下一句存在时捎带预取描述：立绘直接引用冻结快照（sendTaskToNode 即时
         // 序列化，无需克隆）；仅显式换新配图才带 imageAction/imagePath。
         var nextIndex:Number = index + 1;
