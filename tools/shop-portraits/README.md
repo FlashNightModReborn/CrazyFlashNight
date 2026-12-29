@@ -20,7 +20,7 @@ The baker reuses the current dialogue portrait extraction helpers but owns a nar
 
 - exact external dialogue SWFs enumerated in provenance
 - 2 exact frames from the current `对话框肖像` XFL/SWF linkage (`爱国青年` and `武器大师`), including a fresh `武器大师` extraction from DefineSprite `981`, frame `257`
-- `heeho君` from the exact `地图-彩蛋地图` XFL/SWF chain: map `468` -> outer NPC `270` -> body `268`, neutral frame `1`
+- `heeho君` uses the `地图-彩蛋地图` XFL/SWF chain from map `467` through outer NPC `271` to body `269`, neutral frame `1`.
 
 The heeho pilot also requires the dedicated hat-head and sunglasses references in all four head tweens. It fails closed if the XFL/SWF placement is ambiguous and never aliases ordinary `杰克霜精`.
 
@@ -44,7 +44,9 @@ Temporary FFDec exports are removed by default. `--keep-work` is diagnostic-only
 
 For a list whose previously bound bytes used CRLF while Git now supplies canonical LF, run `python tools/refresh-shop-portrait-sources.py --allow-list-eol-normalization`. This opt-in accepts only the exact old size and SHA-256 reconstructed by expanding every current LF to CRLF. It rejects identity/count/exclusion/path/order/content/other-whitespace changes and records both byte identities. All existing rendering-source, tool, image and receipt checks still run; no portrait or runtime manifest is replaced with new bytes. Run `python tools/test-shop-portrait-source-refresh.py` for positive and mutation controls, then the fast asset test. This is not permission to rebind arbitrary source drift.
 
-On this Windows installation, the EXE wrapper cannot discover the existing Java runtime. Use the installed Animate Java 17 on the current process `PATH` and pass `--ffdec tools/ffdec/ffdec.bat`; the selected CLI file and actual Python/Pillow versions are recorded in provenance. The 2026-09-07 map republish changed the exported map sprite from `381` to `400`; the exact outer/body chain and neutral pose remain `270 -> 268 / frame 1`. Rebuild and compare before updating this frozen assertion; do not merely replace SWF/XFL hashes in provenance.
+On this Windows installation, the EXE wrapper cannot discover the existing Java runtime. Use the installed Animate Java 17 on the current process `PATH` and pass `--ffdec tools/ffdec/ffdec.bat`. The selected CLI file and actual Python/Pillow versions are recorded in provenance.
+
+The map republish in `f4a608f8a1a` changed the IDs from `468 → 270 → 268` to `467 → 271 → 269`. Matching the XFL placements and exporting all 37 body frames from both SWFs with the same renderer confirmed byte-identical PNGs. The retained portrait and its original extraction record are unchanged. Repeat this comparison before updating the exact IDs after a future republish.
 
 When only shop document content changes (for example, adding catalog products), run `python tools/refresh-shop-portrait-sources.py`, then the fast asset test. The bound baker consumes only `shopId` from those documents. This refresh requires the same ordered shop identities, list artifact and document paths; it reuses the complete existing validator for every rendering source, recipe, tool and output image. It updates only the shop-source metadata and its receipt, records the refresh tool, and preserves all existing subject files and the runtime manifest. Changed shop identities or any rendering/input/output drift must use an explicit portrait rebuild.
 
