@@ -483,6 +483,48 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(install(f).status).not.toBe(0); checkPlayers(f);
     expect(fs.readFileSync(path.join(f.game, "resources/config.xml"), "utf8")).toBe("old-config");
   });
+  it("issue #547: 双向目录重叠拆分为 3 种具体原因并给出双路径与建议独立目录", () => {
+    const f = installFixture();
+    const script = q(path.join(f.bundle, "install.ps1"));
+    const game = f.game;
+    const parent = path.dirname(game);
+    const inside = path.join(game, "subpkg");
+    const checkKind = (pkg: string, expectedKind: string, expectedPhrase: string) => {
+      const r = ps(`. ${script}
+        $k = Get-Cf7PathOverlapKind ${q(pkg)} ${q(game)}
+        Write-Output "KIND=$k"
+        try { Assert-Cf7InstallDirectoryRelation ${q(pkg)} ${q(game)}; exit 0 }
+        catch { Write-Output $_.Exception.Message; exit 42 }`);
+      expect(r.status).toBe(42);
+      const out = text(r);
+      expect(out).toContain("KIND=" + expectedKind);
+      expect(out).toContain(expectedPhrase);
+      expect(out).toContain("当前安装包路径：" + path.resolve(pkg));
+      expect(out).toContain("目标游戏目录：" + path.resolve(game));
+      expect(out).toContain("CF7Install");
+    };
+    checkKind(game, "same", "安装包目录与游戏根目录相同");
+    checkKind(inside, "inside_game", "安装包位于游戏目录内部");
+    checkKind(parent, "parent_of_game", "安装包位于游戏目录的上级目录");
+    const independent = ps(`. ${script}; Write-Output (Get-Cf7PathOverlapKind ${q(f.bundle)} ${q(game)})`);
+    ok(independent);
+    expect(text(independent).trim()).toBe("none");
+  }, 60_000);
+  it("issue #547: 从压缩软件临时预览目录运行且缺失资源时给出未完整解压提示", () => {
+    const f = installFixture();
+    const previewDir = fs.mkdtempSync(path.join(os.tmpdir(), "Rar$DRa0."));
+    try {
+      const previewScript = write(previewDir, "install.ps1", fs.readFileSync(path.join(tool, "sfx/install.ps1")));
+      const r = ps(`& ${q(previewScript)} -GamePath ${q(f.game)} -NoPause`);
+      expect(r.status).not.toBe(0);
+      const out = text(r);
+      expect(out).toContain("尚未完整解压");
+      expect(out).toContain("解压到独立文件夹");
+      expect(out).toContain("CF7Install");
+    } finally {
+      fs.rmSync(previewDir, { recursive: true, force: true });
+    }
+  }, 60_000);
   it("真正生成并解压小 ZIP：中文路径、RAG 字节、闭包与 BAT/PS1 编码通过", () => {
     const f = buildFixture();
     write(f.source, "docs/unrelated-task.md", "uncommitted unrelated documentation must not block release");

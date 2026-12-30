@@ -63,10 +63,64 @@ function Send-Cf7View([string]$Kind,[string]$Text) {
     }
 }
 
+function Get-Cf7SuggestedExtractDir([string]$GamePath) {
+    try {
+        $root = [IO.Path]::GetPathRoot([IO.Path]::GetFullPath($GamePath))
+        if ($root -and $root -match '^[A-Za-z]:\\?$') {
+            return [IO.Path]::Combine($root.TrimEnd('\','/') + '\', 'CF7Install')
+        }
+    } catch {}
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    if ($desktop) { return [IO.Path]::Combine($desktop, 'CF7Install') }
+    return 'C:\CF7Install'
+}
+
+function Get-Cf7PathOverlapKind([string]$PackageDir, [string]$GamePath) {
+    $pkg = [IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/')
+    $game = [IO.Path]::GetFullPath($GamePath).TrimEnd('\', '/')
+    if ($pkg.Equals($game, [StringComparison]::OrdinalIgnoreCase)) { return 'same' }
+    if ($pkg.StartsWith($game + '\', [StringComparison]::OrdinalIgnoreCase)) { return 'inside_game' }
+    if ($game.StartsWith($pkg + '\', [StringComparison]::OrdinalIgnoreCase)) { return 'parent_of_game' }
+    return 'none'
+}
+
+function Test-Cf7ArchivePreviewDir([string]$PackageDir) {
+    if (!$PackageDir) { return $false }
+    try {
+        $full = [IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/')
+        $temp = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/')
+    } catch { return $false }
+    if (!$full.StartsWith($temp + '\', [StringComparison]::OrdinalIgnoreCase)) { return $false }
+    $rel = $full.Substring($temp.Length + 1)
+    return $rel -imatch '(^|\\)(Rar\$|7z[OS]|wz[0-9a-f]|Temp\d+_.*\.zip|360zip|Bandizip|HaoZip|kuaizip|WinZip)'
+}
+
+function Assert-Cf7InstallDirectoryRelation([string]$PackageDir, [string]$GamePath) {
+    $pkg = [IO.Path]::GetFullPath($PackageDir).TrimEnd('\', '/')
+    $game = [IO.Path]::GetFullPath($GamePath).TrimEnd('\', '/')
+    $kind = Get-Cf7PathOverlapKind $pkg $game
+    if ($kind -eq 'none') { return }
+    $suggested = Get-Cf7SuggestedExtractDir $game
+    switch ($kind) {
+        'same' {
+            throw ("安装包目录与游戏根目录相同，无法直接原地覆盖自身。`n当前安装包路径：$pkg`n目标游戏目录：$game`n处理办法：请将整个 ZIP 压缩包重新解压到独立文件夹（例如：$suggested），再从新文件夹双击「安装更新.bat」。")
+        }
+        'inside_game' {
+            throw ("安装包位于游戏目录内部，安装过程会与游戏文件冲突。`n当前安装包路径：$pkg`n目标游戏目录：$game`n处理办法：请把整个 ZIP 压缩包完整解压到游戏目录之外的独立文件夹（例如：$suggested），不要放在游戏目录或其子目录内。")
+        }
+        'parent_of_game' {
+            throw ("安装包位于游戏目录的上级目录（例如盘符根目录或 steamapps\common），不允许直接在此位置安装。`n当前安装包路径：$pkg`n目标游戏目录：$game`n处理办法：请新建一个独立文件夹（例如：$suggested），把整个 ZIP 压缩包完整解压到该文件夹中，再双击里面的「安装更新.bat」。")
+        }
+    }
+}
+
 function Open-Cf7View {
     $exe=[IO.Path]::Combine($PSScriptRoot,'installer','CF7Daily.exe')
     if (!(Test-Cf7Entry ([IO.Path]::GetDirectoryName($exe)) $true) -or !(Test-Cf7Entry $exe $false) -or
             $WindowSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-Cf7Hash $exe) -ne $WindowSha256) {
+        if (Test-Cf7ArchivePreviewDir $PSScriptRoot) {
+            throw ("检测到您可能是直接在压缩包窗口内双击运行，安装包尚未完整解压。`n当前临时路径：$PSScriptRoot`n处理办法：请先关闭压缩软件预览窗口，右键原始 ZIP 压缩包选择「解压到独立文件夹」（例如：C:\CF7Install），再进入该文件夹双击「安装更新.bat」。")
+        }
         throw '安装界面缺失或已损坏。请完整解压原始 ZIP 后重试。'
     }
     $info=[Diagnostics.ProcessStartInfo]::new()
@@ -468,10 +522,11 @@ function Install-Update {
     if (!(Test-Cf7Entry $GamePath $true)) { throw '找不到游戏根目录' }
     $null=Test-Cf7Entry ([IO.Path]::Combine($GamePath,'resources')) $true
     $null=Test-Cf7Entry ([IO.Path]::Combine($GamePath,'resources','runtime')) $true
-    if ($scriptDir.StartsWith($GamePath + '\', [StringComparison]::OrdinalIgnoreCase) -or
-        ($GamePath + '\').StartsWith($scriptDir.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
-        throw '请先把安装包完整解压到游戏目录以外'
+    if ((Test-Cf7ArchivePreviewDir $scriptDir) -and !(Test-Cf7Entry $resourcesSrc $true)) {
+        $suggested = Get-Cf7SuggestedExtractDir $GamePath
+        throw ("检测到您可能是直接在压缩包窗口内双击运行，安装包尚未完整解压。`n当前临时路径：$scriptDir`n目标游戏目录：$GamePath`n处理办法：请先关闭压缩软件预览窗口，右键原始 ZIP 压缩包选择「解压到独立文件夹」（例如：$suggested），再进入该文件夹双击「安装更新.bat」。")
     }
+    Assert-Cf7InstallDirectoryRelation $scriptDir $GamePath
     if (@(Get-ChildItem -LiteralPath $GamePath -Force -Filter '.cf7-update-backup-*').Count) {
         throw '发现上轮安装备份；请先核对恢复结果，不自动覆盖或清除备份'
     }

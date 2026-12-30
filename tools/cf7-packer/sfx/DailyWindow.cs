@@ -158,13 +158,15 @@ internal sealed class DailyWindow : Form
             else if (message.Contains("本次改动已回滚")) heading.Text="更新失败 · 已还原本次改动";
             else if (message.Contains("已有安装程序")) heading.Text="安装器已在运行";
             else if (message.Contains("配套终端正在运行")) heading.Text="请先退出游戏和终端";
+            else if (message.Contains("尚未完整解压")) heading.Text="请先完整解压安装包";
+            else if (message.Contains("当前安装包路径：")) heading.Text="安装包路径位置不当 · 请挪到独立文件夹";
         }
         heading.ForeColor=ok?accent:(cancelled?ink:error);
         info.Text=ok?"已通过文件核验和启动器自检，可以从 Steam 启动游戏。":
             (cancelled?"游戏文件未改动。":"请查看下方原因和恢复状态。");
         counter.Text=ok?"全部 5 项检查通过":(cancelled?"安装未开始":"已停止");
         elapsed.Text="用时 "+clock.Elapsed.ToString(@"mm\:ss");
-        detail.Text=message; detail.SelectionStart=0;detail.ScrollToCaret();
+        detail.Text=message.Replace("\r\n","\n").Replace("\n","\r\n"); detail.SelectionStart=0;detail.ScrollToCaret();
         confirm.Text="关闭";confirm.Visible=true;confirm.Enabled=true;cancel.Visible=false;change.Enabled=false;folder.ReadOnly=true;
         if (string.IsNullOrEmpty(folder.Text)) folder.Text="未选择目录";
         confirm.Focus();

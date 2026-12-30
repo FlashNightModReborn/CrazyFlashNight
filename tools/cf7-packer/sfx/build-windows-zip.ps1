@@ -142,7 +142,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -FromBatch -WindowSha256 __VIEW_SHA__
+echo [CF7] Opening daily update installer window...
+powershell.exe -WindowStyle Minimized -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -FromBatch -WindowSha256 __VIEW_SHA__
 exit /b %errorlevel%
 '@
     $bat = $bat.Replace('__VIEW_SHA__',$viewHash)
@@ -150,7 +151,8 @@ exit /b %errorlevel%
     $readme = @"
 闪客快打7重置计划 每日包（$Version）
 
-1. 退出游戏，将整个 ZIP 解压到游戏目录以外，不要直接解压到 resources。
+1. 退出游戏，将整个 ZIP 完整解压到独立文件夹（例如 D:\CF7Install）。
+   不要在压缩包预览窗口里直接双击，也不要解压到游戏目录内、盘符根目录（如 G:\）或 steamapps\common 等游戏上级目录。
 2. 双击「安装更新.bat」。回车或 Y 开始，M 更换目录，N 取消。目标应为包含游戏 EXE 的根目录。
    看到确认回执后请等待五步检查和更新完成。期间不要关窗、重复运行或启动游戏。最后关闭结果窗口即可。
    可点击“查看安装日志”，默认位于 %LOCALAPPDATA%\CF7Installer\Logs。installer 目录需要保留在解压目录里。

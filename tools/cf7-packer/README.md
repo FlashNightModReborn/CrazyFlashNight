@@ -97,7 +97,7 @@ CFN-RAG-v<实际版本>.exe                  必带且已验证合同的终端�
 
 构建门禁：审计脚本、安装器、Unity 补丁、官方 `verify-runtime-bundle-v2.ps1` 与终端均不可缺失；runtime 按 manifest 与当前仓库逐条核对大小、SHA-256、文件集合及 v2 consensus；ZIP 生成后完整解压，再逐文件核对相对路径、大小、字节和中文条目，并对解压出的 `resources/` 执行闭包审计与 bootstrap `--verify-only`。
 
-将 ZIP 完整解压到游戏目录外，双击“安装更新.bat”。安装器按 AppID 2402310 查找 Steam 游戏根目录。按回车或输入 Y 开始，按 M 编辑目录或点击“浏览”，N 取消。编辑路径时按回车或点按钮确认。不要选 resources 子目录。安装期间请勿启动游戏或关闭窗口。完成后关闭一次结果窗口即可。默认日志在 `%LOCALAPPDATA%\CF7Installer\Logs`，无法写入时改用临时目录，可从结果窗口打开日志。可用 `install.ps1 -GamePath <游戏根目录> -NoPause` 做无人值守安装。`-FromBatch` 配合 BAT 中的 -WindowSha256 验证界面文件并进入窗口确认。直接执行脚本仍可使用控制台交互。`-DeleteSelf` 兼容旧参数，不自动删除文件。
+将 ZIP 完整解压到独立文件夹（例如 `D:\CF7Install`，不要在压缩软件内直接双击，也不要解压到游戏目录内、盘符根目录或 `steamapps\common` 等游戏上级目录），双击“安装更新.bat”。安装器按 AppID 2402310 查找 Steam 游戏根目录。按回车或输入 Y 开始，按 M 编辑目录或点击“浏览”，N 取消。编辑路径时按回车或点按钮确认。不要选 resources 子目录。安装期间请勿启动游戏或关闭窗口。完成后关闭一次结果窗口即可。默认日志在 `%LOCALAPPDATA%\CF7Installer\Logs`，无法写入时改用临时目录，可从结果窗口打开日志。可用 `install.ps1 -GamePath <游戏根目录> -NoPause` 做无人值守安装。`-FromBatch` 配合 BAT 中的 -WindowSha256 验证界面文件并进入窗口确认。直接执行脚本仍可使用控制台交互。`-DeleteSelf` 兼容旧参数，不自动删除文件。
 
 Windows 构建机用系统 .NET Framework 编译 DailyWindow.cs。窗口只回传一次目标目录或取消，校验、事务和回滚均由同一份 install.ps1 执行。窗口丢失不能触发默认确认。请保留完整解压目录，勿单独移动 BAT。
 
