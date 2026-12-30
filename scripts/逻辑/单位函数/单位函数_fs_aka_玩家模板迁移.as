@@ -1711,6 +1711,7 @@ _root.主角函数.getPastSmallStates = function(numStates) {
     return smallState[smallState.length - 1 - numStates];
 };
 _root.主角函数.按键检测 = function(按键, ai使用率) {
+    if (_root.暂停 === true) return false;
     if (_root.gameworld.__combatAdmitted === false) return false;
     if(this.__cf6TraversalOwner!==undefined || this.__cf6ElevatorPoseOwner!==undefined || this.__cf6VehicleOwner!==undefined) return false;
     if (_root.控制目标 === this._name) {
