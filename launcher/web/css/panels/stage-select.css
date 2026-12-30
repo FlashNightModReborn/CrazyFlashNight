@@ -1038,7 +1038,9 @@
 }
 
 .stage-select-stage-button.is-task-entry .stage-select-marker,
-.stage-select-stage-button.is-task-entry .stage-select-task-pulse {
+.stage-select-stage-button.is-task-entry .stage-select-task-pulse,
+.stage-select-stage-button.is-task-entry .stage-select-selected-ring,
+.stage-select-stage-button.is-task-entry .stage-select-reticle {
     display: none;
 }
 
@@ -1080,6 +1082,11 @@
         linear-gradient(90deg, rgba(var(--ss-task-hot-rgb),0.44) 0, rgba(var(--ss-task-hot-rgb),0.44) 4px, transparent 4px),
         rgba(var(--ss-task-entry-hover-bg-rgb),0.98);
     border-color: rgba(var(--ss-task-hot-rgb),0.88);
+}
+
+.stage-select-stage-button.is-task-entry.is-task:not(.is-locked) .stage-select-stage-name {
+    border-color: rgba(var(--ss-pulse-glow-rgb),0.92);
+    box-shadow: 0 0 8px rgba(var(--ss-pulse-glow-rgb),0.45);
 }
 
 .stage-select-stage-button.is-task-entry .stage-select-lock {
@@ -1143,7 +1150,7 @@
     pointer-events: none;
 }
 
-.stage-select-stage-button.is-task .stage-select-task-pulse {
+.stage-select-stage-button.is-task:not(.is-task-entry) .stage-select-task-pulse {
     display: block;
     animation: stageSelectTaskFlash var(--ss-motion-task-flash) var(--ss-ease-linear) infinite;
 }
@@ -1171,7 +1178,7 @@
     z-index: 3;
 }
 
-.stage-select-stage-button.is-selected .stage-select-selected-ring {
+.stage-select-stage-button.is-selected:not(.is-task-entry) .stage-select-selected-ring {
     display: block;
     animation: stageSelectSelectedBreath var(--ss-motion-selected-breath) var(--ss-ease-in-out) infinite;
 }
@@ -3634,8 +3641,8 @@ html.perf-low-effects .stage-select-panel.is-diorama .stage-select-stage-button.
         3px 3px 10px rgba(var(--ss-black-rgb), 0.7);
 }
 
-.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button:not(.is-locked):hover > .stage-select-marker,
-.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button:not(.is-locked):focus > .stage-select-marker {
+.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button:not(.is-locked):not(.is-task-entry):hover > .stage-select-marker,
+.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button:not(.is-locked):not(.is-task-entry):focus > .stage-select-marker {
     display: block;
 }
 
@@ -3671,8 +3678,8 @@ html.perf-low-effects .stage-select-panel.is-diorama .stage-select-stage-button.
     top: calc(var(--stage-map-marker-y, 120px) - 26px);
 }
 
-.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button.has-open-card:not(.is-locked):not(.is-selected) > .stage-select-reticle,
-.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button.is-pinned > .stage-select-reticle {
+.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button.has-open-card:not(.is-locked):not(.is-selected):not(.is-task-entry) > .stage-select-reticle,
+.stage-select-panel.is-runtime:not(.is-diorama) .stage-select-stage-button.is-pinned:not(.is-task-entry) > .stage-select-reticle {
     display: block;
     animation: stageSelectReticleSnap var(--ss-motion-icon) var(--ss-ease-out);
 }

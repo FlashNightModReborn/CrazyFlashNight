@@ -1157,6 +1157,21 @@ var StageSelectHarnessQA = (function() {
                     api.assert(directEntries.length >= 4, '地下2层 direct task entries rendered');
                     api.assert(!!mapEntry, '幸存者营地 map entry rendered');
                     api.assert(!!taskEntry, '菲尼克斯Lv10 task entry rendered');
+                    // #614 回归：直达副本任务入口无中心菱形地标，任务态/选中态/聚焦态下不得残留孤立光圈或凭空显出菱形。
+                    var taskEntryLv16 = document.querySelector('.stage-select-stage-button.is-task-entry[data-stage-name="菲尼克斯Lv16"]');
+                    api.assert(!!taskEntryLv16, '菲尼克斯Lv16 task entry rendered');
+                    taskEntryLv16.classList.add('is-task', 'is-selected');
+                    taskEntryLv16.focus();
+                    api.assertEqual(getComputedStyle(taskEntryLv16.querySelector('.stage-select-marker')).display, 'none',
+                        'task-entry hides diamond marker even when focused/task');
+                    api.assertEqual(getComputedStyle(taskEntryLv16.querySelector('.stage-select-task-pulse')).display, 'none',
+                        'task-entry hides orphan task pulse ring when is-task is active');
+                    api.assertEqual(getComputedStyle(taskEntryLv16.querySelector('.stage-select-selected-ring')).display, 'none',
+                        'task-entry hides orphan selected ring when is-selected is active');
+                    api.assertEqual(getComputedStyle(taskEntryLv16.querySelector('.stage-select-reticle')).display, 'none',
+                        'task-entry hides orphan reticle');
+                    taskEntryLv16.blur();
+                    taskEntryLv16.classList.remove('is-task', 'is-selected');
                     host.enterMessages.length = 0;
                     mapEntry.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
                     var mapMarker = mapEntry.querySelector('.stage-select-marker');
