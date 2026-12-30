@@ -252,6 +252,22 @@ test("request mux binds exact instance and correlates one response", () => {
   mux.destroy();
 });
 
+test("damage ledger names single deflections and never attaches effects to a miss", () => {
+  const src = fs.readFileSync(path.join(root, "launcher/web/modules/settings-panel.js"), "utf8");
+  const start = src.indexOf("function ledgerSegmentText(");
+  const end = src.indexOf("function ledgerPackedColor(", start);
+  assert(start > 0 && end > start);
+  const format = require("node:vm").runInNewContext(src.slice(start, end) + "\nledgerSegmentText");
+  const s = { damage: 695, shieldAbsorb: 12, lifeSteal: 7 };
+  assert.equal(format(s, (10 << 18) | 64, 1), "695 · 暴 · 过穿");
+  assert.equal(format(s, (8 << 18), 1), "695 · 跳弹");
+  assert.equal(format(s, (2 << 18), 1), "695");
+  assert.equal(format(s, (10 << 18) | 64, 2), "695 · 暴");
+  assert.equal(format(s, (10 << 18) | 1023, 1), "MISS");
+  assert.equal(format({damage:0, shieldAbsorb:25}, 320, 1), "0 · 暴 · 盾:25");
+  assert(src.includes("ledgerSegmentText(segment, packed, burst.expectedHitCount)"));
+});
+
 test("request mux dispatches the read-only hit-number ledger command", () => {
   const sent = [];
   const callbacks = [];

@@ -264,7 +264,16 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
             return;
         }
 
-        if (Obj.slotWeaponProjected === true) {
+        // 无槽位的旧模板（下挂、装备特效等）可能原对象连发。仅撤销上一次
+        // 继承写回的函数，尊重本次显式替换的回调；锁定的派生弹在上方已返回。
+        var projected:Boolean = Obj.slotWeaponProjected === true;
+        if (!projected && Obj.__lastInheritedCrit != null) {
+            if (Obj.暴击 === Obj.__lastInheritedCrit) Obj.暴击 = Obj.__authoredCrit;
+            delete Obj.__lastInheritedCrit;
+            delete Obj.__authoredCrit;
+        }
+        var authoredCrit = Obj.暴击;
+        if (projected) {
             Obj.击溃 = (Obj.血量上限击溃 > 0) ? Obj.血量上限击溃 : 0;
             if (Obj.__slotBaseCrit !== undefined || Obj.暴击 !== undefined) {
                 Obj.暴击 = Obj.__slotBaseCrit;
@@ -317,6 +326,10 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
         var tacticalMult:Number = Number(Obj.__tacticalCritMult);
         if (tacticalMult > 1 && isFinite(tacticalMult)) {
             Obj.暴击 = CritResolver.composeTacticalCrit(Obj.暴击, tacticalMult);
+        }
+        if (!projected && Obj.暴击 !== authoredCrit && Obj.暴击 != null) {
+            Obj.__authoredCrit = authoredCrit;
+            Obj.__lastInheritedCrit = Obj.暴击;
         }
     }
     

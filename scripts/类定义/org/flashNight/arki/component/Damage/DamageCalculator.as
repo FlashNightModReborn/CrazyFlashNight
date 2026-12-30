@@ -50,7 +50,7 @@
  *    - 将 hitTarget.损伤值 存入局部变量 damageNumber，以便后续使用。
  *    - 【护盾吸收】在扣血前，调用目标护盾的 absorbDamage 方法：
  *         • 真伤类型 (bullet.伤害类型 === "真伤") 会尝试绕过护盾（bypassShield = true）
- *         • 使用 damageResult.actualScatterUsed（实际消耗的霰弹值）作为联弹段数
+ *         • 只对有效命中计盾强，联弹尝试数还包含落空段
  *         • absorbDamage 返回穿透护盾后的剩余伤害，并更新 hitTarget.损伤值
  *    - 调用 damageResult.calculateScatterDamage() 方法对散射伤害进行进一步计算，
  *      参数为 damageNumber（已经过护盾吸收处理）。
@@ -87,10 +87,8 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
             return Math.floor(remainingHp);
         }
 
-        // 非正/NaN 伤害不扣血；同样优先走常规整数快路。
-        if (currentHp <= 2147483647) return currentHp | 0;
-        if (!isFinite(currentHp)) return 0;
-        return Math.floor(currentHp);
+        // 0 伤、MISS、全吸收均不得破坏难度倍率产生的小数满血。
+        return currentHp < Infinity ? currentHp : 0;
     }
 
     /**
@@ -205,28 +203,29 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
         // ==================== 护盾伤害吸收 ====================
         // 护盾系统接入点：在伤害计算完成后、扣血前处理护盾吸收
         // - 真伤类型 (bullet.伤害类型 === "真伤") 会尝试绕过护盾
-        // - 使用 damageResult.actualScatterUsed 作为联弹段数（由 MultiShotDamageHandle 计算得出）
-        // - absorbDamage 返回穿透护盾后的剩余伤害
         var shield:IShield = hitTarget.shield;
 
-        // 调用护盾吸收：返回穿透伤害，原伤害被护盾部分或全部吸收。
-        // 性能边界：不在 Calculator 再次分类极少发生的 resolved MISS，否则所有真实命中
-        // 都要重复支付字符串/分段比较。MISS 的 damageNumber 为 0，仍可能触发旧盾 onHit(0)
-        // 并重置回充；这是明确接受的稀有兼容误差，事件/视觉/冲击由 BQP 冷分支继续截断。
-        // hitCount 使用实际消耗的霰弹值，而非子弹原始霰弹值
-        var actualScatterUsed:Number = damageResult.actualScatterUsed;
+        // 弹量与续存按尝试数记账；只有有效命中贡献盾强。全失不调用 absorbDamage，
+        // 避免 0 段回退为 1 段及 onHit(0) 重置回充计时。
+        var hits:Number = damageResult.actualScatterUsed;
+        if (damageResult.scatterModelEnabled) hits -= damageResult.scatterMissCount;
+        if (!(damageNumber > 0) && (hits <= 0 || damageResult.dodgeStatus == "MISS")) {
+            hitTarget.损伤值 = 0;
+            damageResult.calculateScatterDamage(0);
+            return damageResult;
+        }
 
         var crumbleDamage:Number = Number(damageResult._crumbleDamage);
         if (!(crumbleDamage > 0) || !isFinite(crumbleDamage)
                 || !(damageNumber > 0) || !isFinite(damageNumber)) {
             // 无击溃热路径保持原有顺序，不计算比例、不拆分伤害。
             var normalPenetratingDamage:Number = shield.absorbDamage(
-                damageNumber, bullet.伤害类型 === "真伤", actualScatterUsed);
+                damageNumber, bullet.伤害类型 === "真伤", hits);
             var normalAbsorbedDamage:Number = damageNumber - normalPenetratingDamage;
             if (normalAbsorbedDamage > 0) {
                 var normalExtraDrain:Number = CritResolver.applyExtraShieldDrain(shield, bullet, damageResult, normalAbsorbedDamage);
                 damageResult._efFlags |= 256; // EF_SHIELD
-                damageResult._efShieldAbsorb = ((normalAbsorbedDamage + normalExtraDrain) / actualScatterUsed) | 0;
+                damageResult._efShieldAbsorb = (normalAbsorbedDamage + normalExtraDrain) | 0;
             }
 
             hitTarget.损伤值 = normalPenetratingDamage;
@@ -242,7 +241,7 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
         var shieldableDamage:Number = damageNumber - crumbleDamage;
         if (!(shieldableDamage > 0) || !isFinite(shieldableDamage)) shieldableDamage = 0;
         var shieldPenetratingDamage:Number = shield.absorbDamage(
-            shieldableDamage, bullet.伤害类型 === "真伤", actualScatterUsed);
+            shieldableDamage, bullet.伤害类型 === "真伤", hits);
 
         // 如果护盾吸收了伤害，添加视觉反馈
         var absorbedDamage:Number = shieldableDamage - shieldPenetratingDamage;
@@ -250,7 +249,7 @@ class org.flashNight.arki.component.Damage.DamageCalculator {
             var extraShieldDrain:Number = CritResolver.applyExtraShieldDrain(shield, bullet, damageResult, absorbedDamage);
             // 延迟 HTML 构建：护盾效果位标记 + 吸收量槽
             damageResult._efFlags |= 256; // EF_SHIELD
-            damageResult._efShieldAbsorb = ((absorbedDamage + extraShieldDrain) / actualScatterUsed) | 0;
+            damageResult._efShieldAbsorb = (absorbedDamage + extraShieldDrain) | 0;
         }
 
         // 更新损伤值以反映护盾吸收后的实际伤害

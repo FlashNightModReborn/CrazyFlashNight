@@ -4,7 +4,8 @@ param(
     [int]$TimeoutSeconds = 240,
     [ValidateSet('All', 'Shared', 'Crafting', 'Npc')]
     [string]$Suite = 'All',
-    [switch]$SkipCompile
+    [switch]$SkipCompile,
+    [switch]$UseSharedModules
 )
 
 $ErrorActionPreference = 'Stop'
@@ -151,4 +152,17 @@ $focusedRun = @{
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }
-& $commonRunner @focusedRun
+$lease=$null
+try {
+    if ($UseSharedModules) {
+        . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+        $lease=Enter-Cf7RunnerPreparation (Split-Path -Parent $PSScriptRoot)
+        . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+        New-Cf7LibraryTestCopy -Project (Split-Path -Parent $PSScriptRoot)
+        $focusedRun.CompileTargetRelativePath='scripts/tmp-combat-load-host/TestLoader.xfl'
+        $focusedRun.CompileSwfRelativePath='scripts/CombatLoadNativeHost.swf'
+    }
+    & $commonRunner @focusedRun
+} finally {
+    if ($lease) {$lease.ReleaseMutex();$lease.Dispose()}
+}

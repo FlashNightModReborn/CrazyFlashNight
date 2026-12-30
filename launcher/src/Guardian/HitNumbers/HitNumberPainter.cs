@@ -30,6 +30,7 @@ namespace CF7Launcher.Guardian.HitNumbers
         internal int Value;
         internal int Packed;
         internal string EffectText = string.Empty;
+        internal string Deflection = string.Empty;
         internal string EffectEmoji = string.Empty;
         internal string CrushText = string.Empty;
         internal string CrushEmoji = string.Empty;
@@ -269,10 +270,19 @@ namespace CF7Launcher.Guardian.HitNumbers
             _segments.Add(new TextSegment(mainText, mainColor, mainPt, false));
 
             float labelPtBase = 20f * item.CombinedScale * pixPerFlash;
-            if (!isMiss && (flags & 64) != 0 && VisualFlagScale(item, 6) > 0f)
+            if (isMiss) return;
+            float critScale = (flags & 64) != 0 ? VisualFlagScale(item, 6) : 0f;
+            if (critScale > 0f)
             {
-                float pt = Clamp(labelPtBase * VisualFlagScale(item, 6), 4f, 40f);
-                _segments.Add(new TextSegment(" 暴", Color.FromArgb(0xFF, 0xD7, 0x00), pt, true));
+                float pt = Clamp(labelPtBase * critScale, 4f, 40f);
+                _segments.Add(new TextSegment(" 暴", Color.Gold, pt, true));
+            }
+            if (!string.IsNullOrEmpty(item.Deflection) && item.SemanticDensityScale > 0f)
+            {
+                float pt = Clamp(labelPtBase * item.SemanticDensityScale, 4f, 40f);
+                // 并排的「暴 过穿」「暴 跳弹」同色，数字仍保留挡拆色。
+                Color deflectionColor = critScale > 0f ? Color.Gold : labelColor;
+                _segments.Add(new TextSegment(" " + item.Deflection, deflectionColor, pt, true));
             }
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(item.EffectText) && VisualFlagScale(item, 3) > 0f)
             {

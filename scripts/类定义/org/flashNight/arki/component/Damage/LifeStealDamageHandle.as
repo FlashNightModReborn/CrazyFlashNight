@@ -9,7 +9,7 @@ import org.flashNight.arki.unit.Action.Regeneration.HealApplier;
  * - 吸血效果会显示在伤害结果中。
  *
  * 【护盾交互】
- * - 吸血会检查目标护盾强度，只有生效威力(含暴击盾强放宽) > 护盾强度时才能生效
+ * - 吸血会检查目标护盾强度，只有暴击前子弹威力 > 护盾强度时才能生效
  * - 护盾强度代表"能挡住的单次伤害上限"，高强度护盾可阻止吸血效果
  */
 class org.flashNight.arki.component.Damage.LifeStealDamageHandle extends BaseDamageHandle implements IDamageHandle {
@@ -77,7 +77,7 @@ class org.flashNight.arki.component.Damage.LifeStealDamageHandle extends BaseDam
      * @param result  伤害结果对象
      */
     public function handleBulletDamage(bullet:Object, shooter:Object, target:Object, manager:Object, result:DamageResult):Void {
-        // 护盾强度足以阻挡：生效威力(含暴击盾强放宽) ≤ 护盾强度，吸血不触发
+        // 护盾强度足以阻挡：暴击前子弹威力 ≤ 护盾强度，吸血不触发
         var shield:IShield = target.shield;
         if (shield && CritResolver.shieldPower(bullet) <= shield.getStrength()) return;
 
@@ -93,14 +93,9 @@ class org.flashNight.arki.component.Damage.LifeStealDamageHandle extends BaseDam
         var healAmount:Number = HealApplier.applyHpOverflow(shooter, lifeStealAmount, shooter.hp满血值, true);
         if (healAmount <= 0) return;
 
-        // 每弹显示量：联弹/霰弹下 healAmount < actualScatterUsed 会被取整成 0，
-        // 此时仍然完成了真实治疗，但不冒 "+0 吸血" 飘字
-        var perPellet:Number = (healAmount / result.actualScatterUsed) | 0;
-        if (perPellet <= 0) return;
-
-        // 延迟 HTML 构建：位标记 + 吸血槽（显示实际治疗量）
-        result._efFlags |= 32; // EF_LIFESTEAL
-        result._efLifeSteal = perPellet;
+        // 保留真实总量。展示时只在有效段分摊，余数不丢、零值段不显示吸血。
+        result._efFlags |= 32;
+        result._efLifeSteal = healAmount;
     }
 
     /**

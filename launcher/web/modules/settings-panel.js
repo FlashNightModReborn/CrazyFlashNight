@@ -2690,7 +2690,7 @@
             var segments = node('div', 'settings-damage-ledger-segments');
             (burst.segments || []).forEach(function(segment) {
                 var packed = Number(segment.packed) || 0;
-                var chip = node('span', 'settings-damage-ledger-segment', ledgerSegmentText(segment, packed));
+                var chip = node('span', 'settings-damage-ledger-segment', ledgerSegmentText(segment, packed, burst.expectedHitCount));
                 var color = ledgerPackedColor(packed);
                 chip.style.color = color;
                 chip.style.borderColor = color;
@@ -2701,12 +2701,18 @@
         });
     }
 
-    function ledgerSegmentText(segment, packed) {
+    function ledgerSegmentText(segment, packed, expectedHitCount) {
         var flags = packed & 511;
         var labels = [];
-        if ((packed & 512) !== 0) labels.push('MISS');
-        else labels.push(String(segment.damage));
-        if ((packed & 512) === 0 && (flags & 64) !== 0) labels.push('暴');
+        if ((packed & 512) !== 0) return 'MISS';
+        labels.push(String(segment.damage));
+        if ((flags & 64) !== 0) labels.push('暴');
+        // 旧联弹整组共用主色，只对明确的单段记录解释挡拆。
+        if (expectedHitCount === 1) {
+            var colorId = (packed >> 18) & 15;
+            if (colorId === 7 || colorId === 8) labels.push('跳弹');
+            if (colorId === 9 || colorId === 10) labels.push('过穿');
+        }
         if ((flags & 8) !== 0 && segment.effectText) labels.push(String(segment.effectText));
         if ((flags & 16) !== 0) labels.push(String(segment.effectEmoji || '') + String(segment.effectText || '破'));
         if ((flags & 1) !== 0) labels.push('溃');

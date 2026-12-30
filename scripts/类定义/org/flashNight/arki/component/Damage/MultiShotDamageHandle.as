@@ -5,7 +5,7 @@ import org.flashNight.naki.RandomNumberEngine.*;
 
 /**
  * MultiShotDamageHandle 类是用于处理联弹伤害的处理器。
- * - 当子弹具有联弹属性且不穿刺时，根据子弹的霰弹值、目标的血量和损伤值，计算实际消耗的霰弹值。
+ * - 按弹量、覆盖与穿刺额度限制本次尝试，再用盾后致死条件确定实际消耗。
  * - 更新子弹的霰弹值和目标的损伤值，并将结果存储在 DamageResult 中。
  */
 class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDamageHandle implements IDamageHandle {
@@ -77,7 +77,7 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
      * 性能优化（2025年9月）：
      * - 信任BulletQueueProcessor的初始化，移除冗余检查
      * - 使用位运算优化类型检测和数值计算
-     * - 简化为单一快速路径，减少分支判断
+     * - 同质段用闭式计算，小批随机段按实际前缀停止，大批复用聚合采样
      *
      * @param bullet  子弹对象
      * @param shooter 射击者对象
@@ -135,14 +135,29 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
 
         // 核心伤害计算
         var A:Number = bullet.最小霰弹值 + overlapRatio * (scatterForCalc - bullet.最小霰弹值 + 1) * 1.2;
-        var B:Number;
+        var hp:Number = target.hp;
+        var strength:Number = 0;
+        var capacity:Number = 0;
+        var shield:Object = target.shield;
+        // 只读本次吸收前的表观强度和容量。正式扣盾、回调、额外消融仍仅在 DamageCalculator 执行。
+        if (shield != null && !shield.isEmpty() &&
+            (bullet.伤害类型 !== "真伤" || shield.getResistantCount() > 0)) {
+            var currentCap:Number = shield.getCapacity();
+            if (currentCap > 0) {
+                var currentStrength:Number = shield.getStrength();
+                if (currentStrength > 0) {
+                    capacity = currentCap;
+                    strength = currentStrength;
+                }
+            }
+        }
 
         var rawDamage:Number, bounceDamage:Number, penetrationDamage:Number;
         var dodgeProb:Number, bounceProb:Number;
 
         if (useSegmentDodgeModel) {
             rawDamage = target.损伤值;
-            if (rawDamage != rawDamage) rawDamage = 0;
+            if ((rawDamage - rawDamage) != 0) rawDamage = 0;
 
             var def:Number = target.防御力;
 
@@ -165,7 +180,7 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
             } else {
                 tmp = (target.等级 - weight);
                 dodgeProb = (tmp < 0) ? 0 : ((tmp > 100) ? 1 : (tmp / 100));
-                if (dodgeProb != dodgeProb) dodgeProb = 0;
+                if ((dodgeProb - dodgeProb) != 0) dodgeProb = 0;
             }
 
             // 缓存类级常量（避免重复属性查找开销）
@@ -176,7 +191,7 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
             // 躲闪系统内：跳弹概率（条件于未MISS，逻辑与 DodgeHandler.checkDodgeState 一致）
             tmp = weight - PENETRATION_BASE;
             bounceProb = (tmp < 0) ? 0 : (weight >= BOUNCE_BASE ? 1 : (tmp / BOUNCE_RANGE));
-            if (bounceProb != bounceProb) bounceProb = 0;
+            if ((bounceProb - bounceProb) != 0) bounceProb = 0;
 
             // 躲闪系统内单段命中伤害期望（不考虑懒闪避）
             var hitDamageInDodgeSystem:Number = bounceProb * bounceDamage + (1 - bounceProb) * penetrationDamage;
@@ -186,7 +201,7 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
             // - 已躲闪系统：hitDamageInDodgeSystem（bounce/pen 加权）
             var perPelletHitDamage:Number = isNotDodge ? rawDamage : hitDamageInDodgeSystem;
 
-            // 预计算懒闪避概率（用于 B 计算和后续采样）
+            // 预计算懒闪避概率（仅用于本次分段采样）
             // 注意：此处计算的 instantProb 后续在分段建模时直接复用，避免重复调用 calcLazyMissProbability
             var lazyMissValue:Number = target.懒闪避;
             if (target.__titaniumType61) {
@@ -198,19 +213,21 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
                 instantProb = RNG.calcLazyMissProbability(target.hp, target.hp满血值, lazyMissValue, perPelletHitDamage);
             }
 
-            // 期望单段伤害（考虑懒闪避）：
-            // - NOT_DODGE：E[伤害] = (1 - instantProb) * rawDamage（非 instant 全伤）
-            // - 已躲闪系统：E[伤害] = (1 - instantProb) * (1 - dodgeProb) * hitDamageInDodgeSystem
-            var expectedPelletDamage:Number = isNotDodge
-                ? (1 - instantProb) * rawDamage
-                : (1 - instantProb) * (1 - dodgeProb) * hitDamageInDodgeSystem;
-            B = (expectedPelletDamage > 0) ? (target.hp / expectedPelletDamage) : target.hp;
-
         } else {
-            B = target.损伤值 > 0 ? target.hp / target.损伤值 : target.hp;
+            // 同质段只求一次致死上限。n*d - min(n*S,C) >= hp 的两条可行分支。
+            var damage:Number = target.损伤值;
+            if (damage > 0) {
+                var needed:Number = (hp + capacity) / damage;
+                if (strength > 0 && damage > strength) {
+                    var through:Number = hp / (damage - strength);
+                    if (through < needed) needed = through;
+                }
+                if (needed < A) A = needed;
+            } else if (hp < A) {
+                A = hp;
+            }
         }
-        var C:Number = A < B ? A : B;
-        var ceilC:Number = (C > (C >> 0)) ? (C >> 0) + 1 : (C >> 0);
+        var ceilC:Number = (A > (A >> 0)) ? (A >> 0) + 1 : (A >> 0);
 
         // 计算实际消耗
         var availableScatter:Number = isShadow ? available : currentScatter;
@@ -234,6 +251,93 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
         }
 
         // 更新霰弹值
+        if (useSegmentDodgeModel) {
+            // 先由几何覆盖和剩余预算定上限，按抽到的有效段决定何时停。
+            // 不再用 HP / 期望伤害预先截断随机序列。仍只执行一次处理链、一次吸收。
+            var limit:Number = actualScatterUsed;
+            var hits:Number = 0, bounces:Number = 0, total:Number = 0;
+            var pellet:Number = rawDamage > 1 ? (rawDamage | 0) : 1;
+            var pMiss:Number = (1 - instantProb) * dodgeProb;
+            var pBounce:Number = (1 - instantProb) * (1 - dodgeProb) * bounceProb;
+            if (limit <= 20) {
+                // 覆盖到 SPAS12-B2 的 20 段。延用原逐段概率区间，致死后不消耗余下抽样。
+                var missEnd:Number = instantProb + pMiss;
+                var bounceEnd:Number = missEnd + pBounce;
+                var used:Number = 0;
+                do {
+                    used++;
+                    var roll:Number = isNotDodge && instantProb == 0 ? 1 : RNG.nextFloat();
+                    if (roll >= missEnd) {
+                        hits++;
+                        if (isNotDodge) total += pellet;
+                        else if (roll < bounceEnd) {
+                            bounces++;
+                            total += bounceDamage;
+                        } else total += penetrationDamage;
+                        if (total >= hp && (strength == 0 || total >= hp + capacity || total >= hp + strength * hits)) break;
+                    }
+                } while (used < limit);
+                actualScatterUsed = used;
+            } else {
+                // 大批仍用定次数统计采样。先抽完整覆盖，再仅对可致死的批次
+                // 按原命中/跳弹占比缩短，保证已抽到的致死结果不会被期望值截掉。
+                if (isNotDodge) {
+                    if (instantProb == 0) hits = limit;
+                    else {
+                        RNG.multinomialSample3(limit, instantProb, 0, sampleCounts);
+                        hits = limit - sampleCounts[0];
+                    }
+                    total = hits * pellet;
+                } else {
+                    if (instantProb == 0) RNG.multinomialSample3(limit, dodgeProb, pBounce, sampleCounts);
+                    else RNG.multinomialSample4(limit, pMiss, pBounce, instantProb, sampleCounts);
+                    bounces = sampleCounts[1];
+                    hits = bounces + sampleCounts[2];
+                    total = bounces * bounceDamage + (hits - bounces) * penetrationDamage;
+                }
+                if (hits > 1 && total >= hp && (strength == 0 || total >= hp + capacity || total >= hp + strength * hits)) {
+                    var lo:Number = 1, hi:Number = hits;
+                    while (lo < hi) {
+                        var mid:Number = (lo + hi) >> 1;
+                        var nb:Number = (mid * bounces / hits + 0.5) | 0;
+                        var partial:Number = isNotDodge ? mid * pellet : nb * bounceDamage + (mid - nb) * penetrationDamage;
+                        if (partial >= hp && (strength == 0 || partial >= hp + capacity || partial >= hp + strength * mid)) hi = mid;
+                        else lo = mid + 1;
+                    }
+                    actualScatterUsed = ((lo * limit + hits - 1) / hits) | 0;
+                    bounces = (lo * bounces / hits + 0.5) | 0;
+                    hits = lo;
+                    total = isNotDodge ? hits * pellet : bounces * bounceDamage + (hits - bounces) * penetrationDamage;
+                }
+            }
+            if (hasPierceRemaining && limit > actualScatterUsed) {
+                // takePierceSegments 已锁定本靶的上限，只返还本次未尝试的额度。
+                var identity:Object = target.dispatcher != null ? target.dispatcher : target;
+                group.pierceRemaining[identity.__dictUID] += limit - actualScatterUsed;
+            }
+            target.损伤值 = total;
+            var penetrations:Number = isNotDodge ? 0 : hits - bounces;
+            if (isNotDodge) {
+                result.damageSize *= 0.5 + 0.5 * hits / actualScatterUsed;
+            } else if (hits > 0) {
+                result._dmgColorId = bounces >= penetrations ? (bullet.是否为敌人 ? 7 : 8) : (bullet.是否为敌人 ? 9 : 10);
+                if (rawDamage > 0) result.damageSize *= 0.5 + 0.5 * total / (actualScatterUsed * rawDamage);
+            }
+            if (hits == 0) {
+                result._efFlags = 0;
+                result.dodgeStatus = "MISS";
+            }
+            result.scatterModelEnabled = true;
+            result.scatterNormalCount = isNotDodge ? hits : 0;
+            result.scatterBounceCount = bounces;
+            result.scatterPenetrationCount = penetrations;
+            result.scatterMissCount = actualScatterUsed - hits;
+            result.scatterNormalDamage = isNotDodge ? pellet : 0;
+            result.scatterBounceDamage = isNotDodge ? 0 : bounceDamage;
+            result.scatterPenetrationDamage = isNotDodge ? 0 : penetrationDamage;
+        } else {
+            target.损伤值 *= actualScatterUsed;
+        }
         if (isShadow && isNormalNonTransparent) {
             // 影子记账：扣减可用值并重新编码写回（1 次哈希写入）
             available -= actualScatterUsed;
@@ -256,142 +360,6 @@ class org.flashNight.arki.component.Damage.MultiShotDamageHandle extends BaseDam
 
         // 设置结果
         result.actualScatterUsed = actualScatterUsed;
-
-        // ==================== 方案B：联弹分段躲闪建模 ====================
-        // 将联弹视作"n次独立命中试验"的统计模型，按外层 dodgeState 选择类别空间。
-        //
-        // 【概率模型说明】
-        // 原始流程中事件发生顺序：
-        //   1. 懒闪避判定（独立于躲闪系统，优先级最高）
-        //   2. 躲闪系统判定（进入后分为 MISS/跳弹/过穿；未进入则普通命中）
-        //
-        // 类别空间按外层 dodgeState 分叉：
-        //
-        // (a) NOT_DODGE 路径（外层 sigmoid 已 roll 失败，弹丸不进入躲闪系统）
-        //     仅 target.懒闪避>0 时由 DodgeStateDamageHandle 放进来。
-        //     二类别 Bernoulli：
-        //       P(直感)     = instantProb                  - 懒闪避触发，伤害 0
-        //       P(普通命中) = 1 - instantProb              - 全伤命中（rawDamage，不二次衰减）
-        //
-        // (b) 已进入躲闪系统（DODGE/JUMP_BOUNCE/PENETRATION/INSTANT_FEEL）
-        //     四类别互斥概率分布（需归一化到和为1）：
-        //       P(直感) = pInstant                                       - 懒闪避触发
-        //       P(MISS) = (1-pInstant) * dodgeProb                       - 未懒闪避 → 躲闪系统 → MISS
-        //       P(跳弹) = (1-pInstant) * (1-dodgeProb) * bounceProb      - 未懒闪避 → 躲闪系统 → 未MISS → 跳弹
-        //       P(过穿) = (1-pInstant) * (1-dodgeProb) * (1-bounceProb)  - 剩余
-        if (useSegmentDodgeModel) {
-            // ========== 懒闪避概率已在上方 B 计算时预计算（instantProb），直接复用 ==========
-            var missCount:Number;
-            var bounceCount:Number;
-            var penCount:Number;
-            var instantCount:Number;
-            var normalCount:Number;
-            var totalDamage:Number;
-
-            if (isNotDodge) {
-                // ========== NOT_DODGE：二元 Bernoulli（instant ↔ normal） ==========
-                // 不二次衰减：与单弹 NOT_DODGE 默认分支语义一致；
-                // bounceProb/dodgeProb 不参与采样，避免把"普通命中"错误归类为跳弹/过穿。
-                missCount = 0;
-                bounceCount = 0;
-                penCount = 0;
-                if (instantProb == 0) {
-                    // 短路：本次无懒闪避概率，所有弹丸 normal，省 N 次 nextFloat()
-                    instantCount = 0;
-                } else {
-                    // 小 n 直接循环：1 比较/弹丸，比 multinomialSample4 的 2 比较更省
-                    instantCount = 0;
-                    var i:Number = 0;
-                    do {
-                        if (RNG.nextFloat() < instantProb) instantCount++;
-                    } while (++i < actualScatterUsed);
-                }
-                normalCount = actualScatterUsed - instantCount;
-
-                // 汇总主伤害：只有 normal 段造成伤害，instant 段为 0
-                // 单段伤害取整对齐 DodgeStateDamageHandle.default 分支：(d>1)?(d|0):1
-                // 避免 totalDamage 在事件分发与飘字阶段保留浮点尾数。
-                var pelletDamage:Number = (rawDamage > 1) ? (rawDamage | 0) : 1;
-                totalDamage = normalCount * pelletDamage;
-                target.损伤值 = totalDamage;
-
-                // 颜色不覆盖：保留 UniversalDamageHandle 设置的常规命中色（物理/破击/魔法/真伤）
-
-                // 伤害数字大小：normalCount/actualScatterUsed 作为命中比例
-                if (actualScatterUsed > 0) {
-                    result.damageSize *= (0.5 + 0.5 * (normalCount / actualScatterUsed));
-                }
-
-                // 写入 DamageResult：normal 计数 + instant 合并到 miss 槽
-                result.scatterModelEnabled = true;
-                result.scatterNormalCount = normalCount;
-                result.scatterBounceCount = 0;
-                result.scatterPenetrationCount = 0;
-                result.scatterMissCount = instantCount;  // 直感复用 miss 显示通道
-                result.scatterNormalDamage = pelletDamage;
-                result.scatterBounceDamage = 0;
-                result.scatterPenetrationDamage = 0;
-            } else {
-                // ========== 已进入躲闪系统：四类别建模 ==========
-                // 关键：必须保证 pInstant + pMiss + pBounce + pPen = 1
-                var notInstant:Number = 1 - instantProb;
-                var pMiss:Number = notInstant * dodgeProb;
-                var pBounce:Number = notInstant * (1 - dodgeProb) * bounceProb;
-                // pPen = notInstant * (1 - dodgeProb) * (1 - bounceProb) = 1 - pInstant - pMiss - pBounce
-
-                // 优化路径选择：
-                // - instantProb == 0 时走三类别简化版本（省一次类别判定）
-                // - n ≤ 12 时直接循环（性能测试平衡点 n=11，游戏中霰弹值典型范围 3-12）
-                // - n > 12 时使用高斯近似
-                if (instantProb == 0) {
-                    // 无懒闪避：使用三类别采样
-                    RNG.multinomialSample3(actualScatterUsed, dodgeProb, (1 - dodgeProb) * bounceProb, sampleCounts);
-                    missCount = sampleCounts[0];
-                    bounceCount = sampleCounts[1];
-                    penCount = sampleCounts[2];
-                    instantCount = 0;
-                } else {
-                    // 有懒闪避：使用四类别采样
-                    RNG.multinomialSample4(actualScatterUsed, pMiss, pBounce, instantProb, sampleCounts);
-                    missCount = sampleCounts[0];
-                    bounceCount = sampleCounts[1];
-                    penCount = sampleCounts[2];
-                    instantCount = sampleCounts[3];
-                }
-
-                // 汇总主伤害：只有跳弹和过穿造成伤害，MISS 和直感不造成伤害
-                totalDamage = bounceCount * bounceDamage + penCount * penetrationDamage;
-                target.损伤值 = totalDamage;
-
-                // 颜色选择：取占比最高的命中分支作为整串颜色
-                if (bounceCount >= penCount) {
-                    result._dmgColorId = bullet.是否为敌人 ? 7 : 8; // 跳弹
-                } else {
-                    result._dmgColorId = bullet.是否为敌人 ? 9 : 10; // 过穿
-                }
-
-                // 近似缩放伤害数字大小
-                var denom:Number = actualScatterUsed * rawDamage;
-                if (denom > 0) {
-                    result.damageSize *= (0.5 + 0.5 * (totalDamage / denom));
-                }
-
-                // 写入 DamageResult
-                result.scatterModelEnabled = true;
-                result.scatterNormalCount = 0;
-                result.scatterBounceCount = bounceCount;
-                result.scatterPenetrationCount = penCount;
-                result.scatterMissCount = missCount + instantCount; // MISS 和直感合并显示
-                result.scatterNormalDamage = 0;
-                result.scatterBounceDamage = bounceDamage;
-                result.scatterPenetrationDamage = penetrationDamage;
-            }
-
-        } else {
-            // 旧行为：直接按段数放大本次伤害
-            target.损伤值 *= actualScatterUsed;
-        }
-        // ==================== 分段躲闪建模结束 ====================
     }
 
     /**

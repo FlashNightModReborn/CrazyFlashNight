@@ -112,7 +112,10 @@ class org.flashNight.arki.component.StatHandler.DodgeHandler
         // 经防御比折算后近似单段命中伤害。仅在 懒闪避>0 时计算，普通目标零增量开销。
         var lazyDodge:Number = targetMC.懒闪避 > 0 ? targetMC.懒闪避 : 0;
         if (targetMC.__titaniumType61) lazyDodge = Math.max(lazyDodge, targetMC.__titaniumType61.getLazyDodge());
-        if (lazyDodge > 0)
+        #include "../macros/FLAG_CHAIN.as"
+        // 联弹无反制时由 MultiShotDamageHandle 逐段判直感。外层必须保留
+        // 常规挡拆结果，否则直感会把本来直击的段送进跳弹/过穿分支。
+        if (lazyDodge > 0 && (((bulletMC.flags & FLAG_CHAIN) == 0) || targetMC.受击反制))
         {
             var rawHit:Number = (bulletMC.子弹威力 | 0) + (bulletMC.additionalEffectDamage | 0);
             var def:Number = targetMC.防御力;

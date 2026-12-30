@@ -1389,6 +1389,43 @@ namespace CF7Launcher.Tests.Guardian
             return false;
         }
 
+        [Theory]
+        [InlineData(7, "跳弹")]
+        [InlineData(8, "跳弹")]
+        [InlineData(9, "过穿")]
+        [InlineData(10, "过穿")]
+        public void SingleDeflectionIsVisibleWithoutInferringAnAggregateOutcome(int color, string label)
+        {
+            var shot = Segment(1, "first", 1.0, 695);
+            shot.ExpectedBurstHitCount = 1;
+            shot.Packed = HitNumberPacking.Create(64, false, 26, color);
+            foreach (var mode in new[] { HitNumberLayoutCandidate.FixedBurstStack,
+                HitNumberLayoutCandidate.ClassicScatter, HitNumberLayoutCandidate.BalancedSummary })
+            {
+                var frame = HitNumberLayoutEngine.BuildFrame(new[] { shot }, 1.05, mode);
+                var item = Assert.Single(frame.Items);
+                Assert.Equal(label, item.Deflection);
+                if (mode != HitNumberLayoutCandidate.ClassicScatter)
+                    Assert.Equal("暴·" + label, Assert.Single(frame.WorldRows).AttributeSummary);
+                float width = HitNumberLayoutEngine.EstimateItemBounds(item).Width;
+                item.Deflection = string.Empty;
+                Assert.True(width > HitNumberLayoutEngine.EstimateItemBounds(item).Width);
+            }
+            var totals = new HitNumberTotalAccumulator();
+            totals.AddRange(new[] { shot }, 0, 1);
+            var first = HitNumberLayoutEngine.BuildTotalFrame(totals.Snapshot(1.05), 1.05, HitNumberCamera.Identity, 24);
+            Assert.Equal("暴·" + label, Assert.Single(first.WorldRows).AttributeSummary);
+            Assert.Equal(label, Assert.Single(first.Items).Deflection);
+            var next = Segment(2, "second", 1.1, 725);
+            next.ExpectedBurstHitCount = 1;
+            totals.AddRange(new[] { next }, 0, 1);
+            var combined = HitNumberLayoutEngine.BuildTotalFrame(totals.Snapshot(1.12), 1.12, HitNumberCamera.Identity, 24);
+            Assert.Empty(Assert.Single(combined.Items).Deflection);
+            Assert.DoesNotContain(label, Assert.Single(combined.WorldRows).AttributeSummary);
+            Assert.Empty(HitNumberPacking.DeflectionLabel(shot.Packed, 2));
+            Assert.Empty(HitNumberPacking.DeflectionLabel(shot.Packed | 512, 1));
+        }
+
         [Fact]
         public void CritFlagBit6_AddsLabelPromotesToTier2WithoutShakeAndSuppressesOnMiss()
         {

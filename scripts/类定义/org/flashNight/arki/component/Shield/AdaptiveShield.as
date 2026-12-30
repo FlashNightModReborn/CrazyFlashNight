@@ -1911,6 +1911,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
         // 检查是否击碎
         if (this._capacity <= 0) {
             this._capacity = 0;
+            if (!this._isTemporary) this._syncStanceResistance();
             if (this.onBreakCallback != null) {
                 this.onBreakCallback(this);
             }
@@ -1961,6 +1962,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
         // 检查击碎
         if (this._capacity <= 0) {
             this._capacity = 0;
+            if (!this._isTemporary) this._syncStanceResistance();
             if (this.onBreakCallback != null) {
                 this.onBreakCallback(this);
             }
@@ -2052,7 +2054,9 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
                  }
              }
             if (capacity > max) capacity = max;
+             var wasEmpty:Boolean = !(this._capacity > 0);
              this._capacity = capacity;
+             if (wasEmpty && capacity > 0) this._syncStanceResistance();
              changed = true;
          }
         // 负充能逻辑（衰减）
@@ -2093,7 +2097,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
     private function _singleFlat_getCapacity():Number { return this._capacity; }
     private function _singleFlat_getMaxCapacity():Number { return this._maxCapacity; }
     private function _singleFlat_getTargetCapacity():Number { return this._targetCapacity; }
-    private function _singleFlat_getStrength():Number { return this._strength; }
+    private function _singleFlat_getStrength():Number { return this._capacity > 0 ? this._strength : 0; }
     private function _singleFlat_getRechargeRate():Number { return this._rechargeRate; }
     private function _singleFlat_getRechargeDelay():Number { return this._rechargeDelay; }
     private function _singleFlat_isEmpty():Boolean { return this._capacity <= 0; }
@@ -2158,6 +2162,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
         // 检查是否击碎（容量从 >0 变为 0）
         var postCapacity:Number = shield.getCapacity();
         if (preCapacity > 0 && postCapacity <= 0) {
+            if (this._singleShield === shield) this._syncStanceResistance();
             if (this.onBreakCallback != null) {
                 this.onBreakCallback(this);
             }
@@ -2203,6 +2208,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
         // 检查是否击碎（容量从 >0 变为 0）
         var postCapacity:Number = shield.getCapacity();
         if (preCapacity > 0 && postCapacity <= 0) {
+            if (this._singleShield === shield) this._syncStanceResistance();
             if (this.onBreakCallback != null) {
                 this.onBreakCallback(this);
             }
@@ -2259,6 +2265,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
 
         // 统一读取更新后的状态（避免重复调用接口）
         var postCapacity:Number = shield.getCapacity();
+        if ((preCapacity > 0) != (postCapacity > 0) && this._singleShield === shield) this._syncStanceResistance();
 
         // 容器级充能回调：延迟结束/充能满（单盾委托模式也应触发）
         if (shield instanceof BaseShield) {
@@ -2335,7 +2342,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
     private function _singleDelegate_getCapacity():Number { return this._singleShield.getCapacity(); }
     private function _singleDelegate_getMaxCapacity():Number { return this._singleShield.getMaxCapacity(); }
     private function _singleDelegate_getTargetCapacity():Number { return this._singleShield.getTargetCapacity(); }
-    private function _singleDelegate_getStrength():Number { return this._singleShield.getStrength(); }
+    private function _singleDelegate_getStrength():Number { return this._singleShield.isEmpty() ? 0 : this._singleShield.getStrength(); }
     private function _singleDelegate_getRechargeRate():Number { return this._singleShield.getRechargeRate(); }
     private function _singleDelegate_getRechargeDelay():Number { return this._singleShield.getRechargeDelay(); }
     private function _singleDelegate_isEmpty():Boolean { return this._singleShield.isEmpty(); }
@@ -3208,6 +3215,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
             } else if (this._singleShield instanceof BaseShield) {
                 BaseShield(this._singleShield).setCapacity(value);
             }
+            this._syncStanceResistance();
         }
         // 栈模式下不支持直接设置
     }
@@ -3235,6 +3243,7 @@ class org.flashNight.arki.component.Shield.AdaptiveShield implements IShield {
             } else if (this._singleShield instanceof BaseShield) {
                 BaseShield(this._singleShield).setMaxCapacity(value);
             }
+            this._syncStanceResistance();
         }
     }
 

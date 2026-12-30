@@ -42,7 +42,8 @@ class org.flashNight.arki.component.Shield.ShieldUtil {
      * @return Number 额外抗性百分比(0-30)
      */
     public static function calcResistanceBonus(strength:Number):Number {
-        if (strength <= 0) return 0;
+        if (!(strength > 0)) return 0;
+        if (strength == Infinity) return RESISTANCE_MAX;
         return strength / (strength + RESISTANCE_BASE) * RESISTANCE_MAX;
     }
 

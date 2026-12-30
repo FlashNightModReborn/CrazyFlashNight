@@ -985,6 +985,49 @@ namespace CF7Launcher.Tests.Guardian
             return false;
         }
 
+        [Theory]
+        [InlineData(8, "跳弹")]
+        [InlineData(10, "过穿")]
+        public void SingleDeflectionSharesOnlyVisibleCriticalGold(int colorId, string text)
+        {
+            string root = FindProjectRootForFonts();
+            if (root != null) CF7Launcher.Fonts.RuntimeFontCatalog.Configure(root);
+            using var painter = new HitNumberPainter();
+            var item = new HitNumberPaintItem
+            {
+                Value = 695, StageX = 180, StageY = 12
+            };
+            byte[] Paint()
+            {
+                using var bitmap = new Bitmap(360, 100, PixelFormat.Format32bppPArgb);
+                using var graphics = Graphics.FromImage(bitmap);
+                painter.Paint(graphics, new[] { item },
+                    new HitNumberPaintContext(new RectangleF(0, 0, 1024, 576)));
+                return ReadPArgb(bitmap);
+            }
+
+            // 同一机器、字号和位置，用现有属性文字绘制指定颜色的参照，比较整行像素。
+            void Check(int flags, string levels, Color expected)
+            {
+                item.Packed = HitNumberPacking.Create(flags, false, 26, colorId);
+                item.FlagScales = levels;
+                item.Deflection = text;
+                item.EffectText = string.Empty;
+                item.EffectTextColorOverride = null;
+                byte[] actual = Paint();
+                item.Packed = HitNumberPacking.Create(flags | 8, false, 26, colorId);
+                item.Deflection = string.Empty;
+                item.EffectText = text;
+                item.EffectTextColorOverride = expected;
+                Assert.Equal(Paint(), actual);
+            }
+
+            Color normal = HitNumberPainter.ResolveColorId(colorId);
+            Check(64, "999999999", Color.Gold);
+            Check(64, "999999099", normal);
+            Check(0, "999999999", normal);
+        }
+
         [Fact]
         public void CritFlagSegment_PlansAndRendersWithoutBorderClip()
         {

@@ -66,7 +66,8 @@ class org.flashNight.arki.component.Damage.CritDamageHandle extends BaseDamageHa
                     : (typeof shield.getCapacity == "function" && !(shield.getCapacity() > 0));
                 if (!shieldEmpty) {
                     var shieldStrength:Number = Number(shield.getStrength());
-                    if (isFinite(shieldStrength) && shieldStrength > 0) {
+                    // Infinity 是合法的无限强度临时盾；NaN 和非正数不压制。
+                    if (shieldStrength > 0) {
                         var resistant:Boolean = (typeof shield.getResistantCount == "function")
                             && (shield.getResistantCount() > 0);
                         var bypassShield:Boolean = (bullet.伤害类型 === "真伤") && !resistant;

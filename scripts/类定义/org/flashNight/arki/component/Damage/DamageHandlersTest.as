@@ -536,7 +536,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertTrue(BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t5, pRes1),
             "ShieldBreaker-联弹: 首颗弹片触发");
         assertEq(4742, sh5.getCapacity(), "ShieldBreaker-联弹: 仅扣单次258不乘以6");
-        assertEq(43, pRes1._efShieldAbsorb, "ShieldBreaker-联弹: 跳字均摊为floor(258/6)=43");
+        assertEq(258, pRes1._efShieldAbsorb, "ShieldBreaker-联弹: 队列分摊前保留单次总量258");
         assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t5, makeHit(6)),
             "ShieldBreaker-联弹: 其余弹片同帧被ICD拦截");
         assertEq(4742, sh5.getCapacity(), "ShieldBreaker-联弹: 拦截后盾容保持4742");
@@ -1169,7 +1169,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertFloatEq(14085, shooterD.hp, 10, "LifeSteal 高分段截断: 1000×10 终态 ≈ 14085（损失 ≈ 238）");
     }
 
-    // 显示守门：联弹下 healAmount < actualScatterUsed → perPellet=0，不应冒"+0 吸血"
+    // 联弹保留真实吸血总量，分摊到零的段由 triggerDisplay 清除标记。
     // hp=M、lifesteal=8、actualScatterUsed=16 → part2=7、perPellet=0
     private static function test_LifeSteal_显示零守门():Void {
         var h:LifeStealDamageHandle = LifeStealDamageHandle.getInstance();
@@ -1181,7 +1181,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         h.handleBulletDamage(bullet, shooter, target, null, r);
         // 治疗仍然发生（hp 增加 7 左右），但 EF_LIFESTEAL 不置位以避免飘 "+0"
         assertTrue(shooter.hp > 10000, "LifeSteal 显示守门: 治疗仍生效，hp已增加");
-        assertTrue((r._efFlags & 32) == 0, "LifeSteal 显示守门: perPellet=0 时 EF_LIFESTEAL 不置位");
+        assertTrue((r._efFlags & 32) != 0 && r._efLifeSteal == shooter.hp - 10000, "LifeSteal: 小于段数的治疗保留至分摊");
     }
 
     // ==================== CrumbleDamageHandle ====================

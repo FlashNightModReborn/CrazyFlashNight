@@ -33,12 +33,16 @@ if ($damageResultSource.IndexOf('_actualTerminal', [StringComparison]::Ordinal) 
         -or $damageCalculatorSource.IndexOf('_actualTerminal', [StringComparison]::Ordinal) -ge 0) {
     throw 'Combat hot-path contract failed: rare terminal bullets must not add a per-hit pooled-result reset slot.'
 }
-# 主循环只有在地图命中分支、当前钩子拥有消弹收尾且实际播放成功时才跳过统一收尾。
-# 查验现役双参数调用和返回值的消费，避免把声明、注释或测试调用算作生产接线。
-$mapFinalization = [regex]::Match($bqpSource, '(?m)^\s*if\s*\(\s*hitMapFinal\s*\)\s*\{(?<body>[^{}]*)\}')
-$mapCall = '(?m)^\s*if\s*\(\s*\(\s*!sam4PierceFlight\s*\|\|\s*sam4MapVanish\s*\)\s*&&\s*fireMapHitHook\s*\(\s*bullet\s*,\s*sam4MapVanish\s*\)\s*\)\s*continue\s*;'
-if (!$mapFinalization.Success -or $mapFinalization.Groups['body'].Value -cnotmatch $mapCall) {
-    throw 'Combat static contract failed: map finalization must consume fireMapHitHook(bullet, sam4MapVanish).'
+# 地图收尾已抽到 finishBullet。主循环仍须传递消弹标志，钩子取得收尾权并播放成功才提前返回。
+$finish = [regex]::Match($bqpSource, '(?ms)^\s*private static function finishBullet\([^\)]*\):Void\s*\{(?<body>.*?)^    \}')
+$mapFinalization = [regex]::Match($finish.Groups['body'].Value, '(?m)^\s*if\s*\(\s*hitMap\s*\)\s*\{(?<body>[^{}]*)\}')
+$mapCall = '(?m)^\s*if\s*\(\s*\(\s*!sam4PierceFlight\s*\|\|\s*sam4Vanish\s*\)\s*&&\s*fireMapHitHook\s*\(\s*bullet\s*,\s*sam4Vanish\s*\)\s*\)\s*return\s*;'
+if ($bqpSource -cnotmatch '(?m)^\s*finishBullet\(\s*bullet\s*,\s*killFlags\s*,\s*sam4PierceFlight\s*\)\s*;' -or
+    !$mapFinalization.Success -or
+    $mapFinalization.Groups['body'].Value -cnotmatch '(?m)^\s*var sam4Vanish:Boolean\s*=\s*sam4PierceFlight\s*&&\s*!remove\s*;' -or
+    $mapFinalization.Groups['body'].Value -cnotmatch $mapCall -or
+    $bqpSource -cnotmatch '(?m)^\s*return\s+ownsVanish\s*&&\s*played\s*===\s*true\s*;') {
+    throw 'Combat static contract failed: finishBullet must consume fireMapHitHook(bullet, sam4Vanish) under map ownership.'
 }
 
 $mapHookAssets = @(

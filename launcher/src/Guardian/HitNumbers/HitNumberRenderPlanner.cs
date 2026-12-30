@@ -141,6 +141,8 @@ namespace CF7Launcher.Guardian.HitNumbers
             float labelScale = item.CombinedScale * scaleX;
             if (!HitNumberPacking.IsMiss(item.Packed) && (flags & 64) != 0)
                 Label(20f, 40f, 6, 1.4f);
+            if (!string.IsNullOrEmpty(item.Deflection))
+                Label(20f, 40f, -1, 0.35f, item.Deflection);
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(item.EffectText))
                 Label(20f, 40f, 3, 0.35f, item.EffectText);
             string crushText = string.IsNullOrEmpty(item.CrushText) ? item.EffectText : item.CrushText;
@@ -175,7 +177,7 @@ namespace CF7Launcher.Guardian.HitNumbers
 
             void Label(float basePt, float maxPt, int bit, float advance, string text = null, string prefix = null)
             {
-                float flagScale = HitNumberPainter.VisualFlagScale(item, bit);
+                float flagScale = bit < 0 ? item.SemanticDensityScale : HitNumberPainter.VisualFlagScale(item, bit);
                 if (flagScale <= 0f) return;
                 float pt = Math.Clamp(basePt * labelScale * flagScale, 4f, maxPt);
                 float em = MaximumEm(pt);

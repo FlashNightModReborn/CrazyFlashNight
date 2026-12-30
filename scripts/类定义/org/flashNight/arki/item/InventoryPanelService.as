@@ -1733,7 +1733,8 @@ class org.flashNight.arki.item.InventoryPanelService {
             populated = true;
         }
         var critChance:Number = extractCompareCritChance(data == null ? undefined : data.criticalhit);
-        var bonusCrit:Number = Number(_root.暴击率);
+        var controlled:Object = _root.gameworld ? _root.gameworld[_root.控制目标] : null;
+        var bonusCrit:Number = controlled ? Number(controlled.暴击率) : 0;
         var hasBonusCrit:Boolean = isFinite(bonusCrit) && bonusCrit > 0;
         if (isCompareStatNumber(critChance) || hasBonusCrit) {
             stats.criticalCombined = CritResolver.combinedRate(

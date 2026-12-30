@@ -124,10 +124,10 @@ class org.flashNight.arki.component.Damage.DamageResult {
     /** 破击 emoji（✨ 或 ☠），仅 EF_CRUSH_LABEL 置位时有效 */
     public var _efEmoji:String;
 
-    /** 每弹吸血量，仅 EF_LIFESTEAL 置位时有效 */
+    /** 本次实际吸血总量，仅 EF_LIFESTEAL 置位时有效 */
     public var _efLifeSteal:Number;
 
-    /** 每弹盾吸收量，仅 EF_SHIELD 置位时有效 */
+    /** 本次实际耗盾总量，仅 EF_SHIELD 置位时有效 */
     public var _efShieldAbsorb:Number;
 
     /**
@@ -300,7 +300,7 @@ class org.flashNight.arki.component.Damage.DamageResult {
         // ==================== 方案B：联弹分段躲闪建模 ====================
         // MultiShotDamageHandle 会在联弹命中时写入分布信息；这里统一生成伤害数字列表，
         // 并将护盾吸收、毒/溃等额外伤害一起纳入最终显示（通过按比例缩放实现）。
-        if (actualScatterUsed > 1 && this.scatterModelEnabled) {
+        if (actualScatterUsed > 0 && this.scatterModelEnabled) {
             // 目标总伤害（与扣血一致）：按位运算取整，避免浮点误差
             var total:Number = remainingDamage | 0;
             if (total < 0) total = 0;
@@ -326,24 +326,8 @@ class org.flashNight.arki.component.Damage.DamageResult {
                 if (normalCount < 0) normalCount = 0;
             }
 
-            // total<=0 的显示策略：
-            // - 若模型判断为全MISS，则输出全MISS
-            // - 否则输出全0（如护盾全吸收）
             var i:Number;
-            if (total <= 0) {
-                if (missCount >= actualScatterUsed) {
-                    for (i = 0; i < actualScatterUsed; i++) {
-                        list[list.length] = -1;
-                    }
-                } else {
-                    for (i = 0; i < actualScatterUsed; i++) {
-                        list[list.length] = 0;
-                    }
-                }
-                return;
-            }
-
-            // 构造基础列表（不含护盾/额外伤害，之后统一缩放到 total）
+            // 即使全部入盾也按同一顺序生成未命中哨兵，后面把正段缩到零。
             var baseNormal:Number = this.scatterNormalDamage | 0;
             var baseBounce:Number = this.scatterBounceDamage | 0;
             var basePen:Number = this.scatterPenetrationDamage | 0;
@@ -389,6 +373,7 @@ class org.flashNight.arki.component.Damage.DamageResult {
 
             // 若无正伤害但 total>0，回退到旧的随机拆分逻辑
             // 典型场景：全MISS但后续处理器追加了额外伤害（如击溃），此时分段建模已失去意义
+            if (sumPos <= 0 && total <= 0) return;
             if (sumPos <= 0) {
                 list.length = 0;
                 for (i = 0; i < actualScatterUsed - 1; i++) {
@@ -521,32 +506,56 @@ class org.flashNight.arki.component.Damage.DamageResult {
 
         // 标量快照入队，延迟协议拼接到 flush 阶段
         //
-        // MISS 哨兵规范化：calculateScatterDamage 用 list[i] = -1 标记联弹分段建模中的
-        // MISS/直感段，原本依赖 buildHtml 的 `if (damage < 0)` 转 "MISS"。但 socket 路径
-        // (C# overlay/HitNumberOverlay.cs) 仅按 packed bit 9 判定 MISS，会将 -1 字面渲染为 "-1"。
-        //
-        // 在此入队前把哨兵翻译为 packed bit 9 = isMISS（与 dodgeStatus="MISS" 设的全局位同位），
-        // damage 字段恒非负，C# overlay 只看 isMISS 位，协议语义统一。
-        var MISS_BIT:Number = 512; // 1 << 9
+        // 单段直发。几何接触、真实零伤与 MISS 不能按数值合并。
+        if (len == 1) {
+            if ((packed & 512) != 0 || list[0] < 0) {
+                HitNumberBatchProcessor.enqueueRaw(0, (packed | 512) & ~511, null, null, 0, 0,
+                    targetX, targetY, unitId, burstId, 1);
+            } else {
+                HitNumberBatchProcessor.enqueueRaw(list[0], packed, efText, efEmoji, lifeSteal, shieldAbsorb,
+                    targetX, targetY, unitId, burstId, 1);
+            }
+            return;
+        }
+
+        // 独立段保留旧协议。联弹效果值按本次有效段数分配，前若干段各分一份余数。
+        var valid:Number = this.scatterModelEnabled ? len - this.scatterMissCount : len;
+        var stealRem:Number = 0, shieldRem:Number = 0;
+        if (valid > 1 && (efFlags & 288) != 0) {
+            stealRem = lifeSteal % valid;
+            shieldRem = shieldAbsorb % valid;
+            lifeSteal = (lifeSteal / valid) | 0;
+            shieldAbsorb = (shieldAbsorb / valid) | 0;
+        }
         var i:Number = 0;
         var dmg:Number;
         var pkd:Number;
-        do {
+        var miss:Boolean = (packed & 512) != 0;
+        // 混合跳弹/过穿的顺序与 calculateScatterDamage 中的交替写入一致。
+        var mixed:Boolean = this.scatterModelEnabled && this.scatterBounceCount > 0 && this.scatterPenetrationCount > 0;
+        var hits:Number = 0;
+        var pairs:Number = 0;
+        if (mixed) pairs = (this.scatterBounceCount < this.scatterPenetrationCount ? this.scatterBounceCount : this.scatterPenetrationCount) * 2;
+        for (; i < len; i++) {
             dmg = list[i];
-            pkd = packed;
-            if (dmg < 0) {
-                dmg = 0;
-                pkd = (pkd | MISS_BIT) & ~64;
+            if (miss || dmg < 0) {
+                HitNumberBatchProcessor.enqueueRaw(0, (packed | 512) & ~511, null, null, 0, 0,
+                    targetX, targetY, unitId, burstId, len);
+                continue;
             }
-            HitNumberBatchProcessor.enqueueRaw(
-                dmg, pkd,
-                efText, efEmoji,
-                lifeSteal, shieldAbsorb,
-                targetX, targetY, unitId,
-                burstId, len
-            );
-            i++;
-        } while (i < len);
+            pkd = packed;
+            if (mixed && hits < pairs) {
+                var color:Number = 8 - (this._dmgColorId & 1) + ((hits & 1) << 1);
+                pkd = (pkd & ~(15 << 18)) | (color << 18);
+            }
+            var heal:Number = lifeSteal + (hits < stealRem ? 1 : 0);
+            var drain:Number = shieldAbsorb + (hits < shieldRem ? 1 : 0);
+            if (heal == 0) pkd &= ~32;
+            if (drain == 0) pkd &= ~256;
+            HitNumberBatchProcessor.enqueueRaw(dmg, pkd, efText, efEmoji, heal, drain,
+                targetX, targetY, unitId, burstId, len);
+            hits++;
+        }
     }
 
     /**

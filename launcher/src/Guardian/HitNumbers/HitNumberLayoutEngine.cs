@@ -137,6 +137,19 @@ namespace CF7Launcher.Guardian.HitNumbers
 
         internal static int Flags(int packed) => packed & 511;
 
+        // Never interpret a whole burst's representative color as a per-hit outcome.
+        // Older emitters shared one color for mixed scatter. Require one confirmed segment.
+        internal static string DeflectionLabel(int packed, int expected, int count = 1)
+        {
+            if (count != 1 || expected != 1 || IsMiss(packed)) return string.Empty;
+            return ((packed >> 18) & 15) switch
+            {
+                7 or 8 => "跳弹",
+                9 or 10 => "过穿",
+                _ => string.Empty
+            };
+        }
+
         internal static bool IsMiss(int packed) => (packed & (1 << 9)) != 0;
     }
 
@@ -671,6 +684,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                 CombinedBlur = 2.8f,
                 Value = displayedTotal,
                 Packed = packed,
+                Deflection = includeAttributes ? HitNumberPacking.DeflectionLabel(packed,
+                    representative.Segment.ExpectedBurstHitCount, burst.Segments.Count) : string.Empty,
                 EffectText = includeAttributes ? projection.EffectText : string.Empty,
                 CrushText = includeAttributes ? projection.CrushText : string.Empty,
                 CrushEmoji = includeAttributes ? projection.CrushEmoji : string.Empty,
@@ -707,6 +722,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 CombinedBlur = 2.0f,
                 Value = segment.Damage,
                 Packed = HitNumberPacking.WithFontSize(segment.Packed, fontSize),
+                Deflection = HitNumberPacking.DeflectionLabel(segment.Packed, segment.ExpectedBurstHitCount),
                 EffectText = segment.EffectText,
                 EffectEmoji = segment.EffectEmoji,
                 LifeSteal = segment.LifeSteal,
@@ -749,6 +765,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 CombinedBlur = ClassicBlur[frame] * camera.Scale,
                 Value = segment.Damage,
                 Packed = HitNumberPacking.WithFontSize(segment.Packed, BalancedFontSize),
+                Deflection = HitNumberPacking.DeflectionLabel(segment.Packed, segment.ExpectedBurstHitCount),
                 EffectText = segment.EffectText,
                 EffectEmoji = segment.EffectEmoji,
                 LifeSteal = segment.LifeSteal,
@@ -912,6 +929,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                         Value = ClampLongToInt(lane.DisplayDamage),
                         Packed = lane.Packed,
                         FontSizeOverride = fontSize,
+                        Deflection = HitNumberPacking.DeflectionLabel(lane.Packed, lane.ExpectedHitCount, lane.HitCount),
                         EffectText = lane.EffectText,
                         CrushText = lane.CrushText,
                         CrushEmoji = lane.CrushEmoji,
@@ -1025,6 +1043,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if ((flags & 1) != 0) AddLabel(labels, seen, "溃");
             if ((flags & 4) != 0) AddLabel(labels, seen, "斩");
             if ((flags & 64) != 0) AddLabel(labels, seen, "暴");
+            AddLabel(labels, seen, HitNumberPacking.DeflectionLabel(lane.Packed, lane.ExpectedHitCount, lane.HitCount));
             if ((flags & 32) != 0 && lane.LifeSteal > 0) AddLabel(labels, seen, "汲");
             if ((flags & 256) != 0 && lane.ShieldAbsorb > 0) AddLabel(labels, seen, "盾");
             if (labels.Count == 0) return string.Empty;
@@ -1143,6 +1162,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                     CombinedBlur = age < 0.10f ? 3.8f : 2.8f,
                     Value = ClampLongToInt(entry.DisplayDamage),
                     Packed = packed,
+                    Deflection = HitNumberPacking.DeflectionLabel(entry.Packed, entry.ExpectedHitCount, entry.HitCount),
                     EffectText = entry.EffectText,
                     CrushText = entry.CrushText,
                     CrushEmoji = entry.CrushEmoji,
@@ -1190,6 +1210,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             if ((flags & 1) != 0) AddLabel(labels, seen, "溃");
             if ((flags & 4) != 0) AddLabel(labels, seen, "斩");
             if ((flags & 64) != 0) AddLabel(labels, seen, "暴");
+            AddLabel(labels, seen, HitNumberPacking.DeflectionLabel(entry.Packed, entry.ExpectedHitCount, entry.HitCount));
             if ((flags & 32) != 0 && entry.LifeSteal > 0) AddLabel(labels, seen, "汲");
             if ((flags & 256) != 0 && entry.ShieldAbsorb > 0) AddLabel(labels, seen, "盾");
             if (labels.Count == 0) return string.Empty;
@@ -1524,8 +1545,10 @@ namespace CF7Launcher.Guardian.HitNumbers
             {
                 HitNumberSegment segment = segments[i].Segment;
                 int flags = HitNumberPacking.Flags(segment.Packed);
-                if (!HitNumberPacking.IsMiss(segment.Packed) && (flags & 64) != 0)
-                    AddLabel(labels, seen, "暴");
+                if (HitNumberPacking.IsMiss(segment.Packed)) continue;
+                if ((flags & 64) != 0) AddLabel(labels, seen, "暴");
+                AddLabel(labels, seen, HitNumberPacking.DeflectionLabel(
+                    segment.Packed, segment.ExpectedBurstHitCount, segments.Count));
                 if ((flags & 8) != 0 && !string.IsNullOrWhiteSpace(segment.EffectText))
                     AddLabel(labels, seen, segment.EffectText.Trim());
                 if ((flags & 16) != 0)
@@ -1690,6 +1713,7 @@ namespace CF7Launcher.Guardian.HitNumbers
                 item.HitCount,
                 item.FlagScales,
                 item.SemanticDensityScale,
+                item.Deflection,
                 item.Kind == CombatNumberKind.HealHp,
                 item.FontSizeOverride);
         }
@@ -1715,7 +1739,8 @@ namespace CF7Launcher.Guardian.HitNumbers
                 segment.ShieldAbsorb,
                 1,
                 "999999999",
-                1f / 3f);
+                1f / 3f,
+                HitNumberPacking.DeflectionLabel(segment.Packed, segment.ExpectedBurstHitCount));
         }
 
         private static RectangleF EstimateItemBoundsCore(
@@ -1734,6 +1759,7 @@ namespace CF7Launcher.Guardian.HitNumbers
             int hitCount,
             string flagScales,
             float semanticDensityScale,
+            string deflection,
             bool positiveSign = false,
             float fontSizeOverride = 0f)
         {
@@ -1754,6 +1780,8 @@ namespace CF7Launcher.Guardian.HitNumbers
             if (!HitNumberPacking.IsMiss(packed) && (flags & 64) != 0)
                 AddEstimatedLabel(ref width, ref maximumEm, 2,
                     labelVisualSize, EstimateFlagScale(flagScales, 6) * densityScale);
+            if (!string.IsNullOrEmpty(deflection))
+                AddEstimatedLabel(ref width, ref maximumEm, deflection.Length + 1, labelVisualSize, densityScale);
             if ((flags & 8) != 0 && !string.IsNullOrEmpty(effectText))
                 AddEstimatedLabel(ref width, ref maximumEm, effectText.Length + 1,
                     labelVisualSize, EstimateFlagScale(flagScales, 3) * densityScale);

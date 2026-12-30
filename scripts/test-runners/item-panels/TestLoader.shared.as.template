@@ -5,7 +5,15 @@ _root.preloaders = _root.preloaders || [];
 _root.loaders = _root.loaders || [];
 #include "逻辑系统分区/商店系统_兼容.as"
 
-org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
-org.flashNight.arki.item.InventoryPanelServiceTest.runAllTests();
-org.flashNight.arki.item.itemCollection.ArrayInventoryIndexTest.runAllTests();
+// 共享模块只声明 InventoryPanelService，显式链接其依赖的 boot 排序实现。
+if (typeof org.flashNight.arki.item.ItemSortUtil.sortInventory != "function") trace("[FAIL] Missing ItemSortUtil");
+// 与 All 使用相同的内存测试环境，结束时恢复 singleton。
+var itemPanelSettings:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+try {
+    org.flashNight.arki.item.itemCollection.EquipmentInventoryTest.runAllTests();
+    org.flashNight.arki.item.InventoryPanelServiceTest.runAllTests();
+    org.flashNight.arki.item.itemCollection.ArrayInventoryIndexTest.runAllTests();
+} finally {
+    org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(itemPanelSettings);
+}
 trace("FocusedTestRunId item-panels-shared Complete: __FOCUSED_RUN_ID__");

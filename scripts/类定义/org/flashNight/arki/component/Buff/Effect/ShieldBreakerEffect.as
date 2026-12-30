@@ -121,11 +121,9 @@ class org.flashNight.arki.component.Buff.Effect.ShieldBreakerEffect extends Meta
             if (damageResult != null) {
                 var hadShieldFlag:Boolean = (damageResult._efFlags & 256) != 0;
                 damageResult._efFlags |= 256; // EF_SHIELD
-                var scatter:Number = Number(damageResult.actualScatterUsed);
-                if (!(scatter > 0) || !isFinite(scatter)) scatter = 1;
                 var prevAbsorb:Number = hadShieldFlag ? Number(damageResult._efShieldAbsorb) : 0;
                 if (!(prevAbsorb >= 0) || !isFinite(prevAbsorb)) prevAbsorb = 0;
-                damageResult._efShieldAbsorb = prevAbsorb + Math.floor(consumed / scatter);
+                damageResult._efShieldAbsorb = prevAbsorb + Math.floor(consumed);
             }
             return true;
         }

@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId crit-combo Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.component.Damage.CritCombinationTest.runAllTests();
+trace("FocusedTestRunId crit-combo Complete: __FOCUSED_RUN_ID__");
