@@ -33,11 +33,13 @@ def pose_keys():
                 return row
         return None
     baker.active_layer_frame = strict_active_frame
-    parent_frames = baker.active_symbol_frames(symbols['主角-男'], 407)
+    # The live actor now holds one man across all three gait segments.
+    # Sample the maintained, individual standing placement from its authoring score.
+    parent_frames = baker.active_symbol_frames(symbols['主角动画层/主角状态编排'], 407)
     parents = [instance for _, _, frame in parent_frames for instance in frame['instances']
                if instance['libraryItemName'] == 'sprite/兵器待机']
     if len(parents) != 1:
-        raise ValueError('Expected the unique live weapon-idle container')
+        raise ValueError('Expected the unique authored weapon-idle placement')
     parent_matrix = parents[0]['matrix']
     raw = E.parse(str(library / 'sprite/兵器待机.xml'))
     keys = [('短兵站立', 166), ('短兵格斗架势', 115), ('刀剑站立', 51), ('长柄站立', 502)]

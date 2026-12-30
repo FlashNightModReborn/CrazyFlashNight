@@ -311,7 +311,7 @@ def build(destination, make_png=True):
 
     review.load_baker = focused_baker
     extra = review.pose_keys()
-    for path in (ROOT / "flashswf/arts/things0/LIBRARY/主角-男.xml",
+    for path in (ROOT / "flashswf/arts/things0/LIBRARY/主角动画层/主角状态编排.xml",
                  ROOT / "flashswf/arts/things0/LIBRARY/sprite/兵器待机.xml",
                  ROOT / "tools/bake-dressup-offline.py", HERE / "review_poses.py"):
         source(path)

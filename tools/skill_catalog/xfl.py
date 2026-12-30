@@ -7,8 +7,10 @@ import re
 from xml.etree import ElementTree as ET
 
 from .profiles import uncomment
+from tools.things0.layout import BASE, MODULES
 
-LIBRARIES = ('flashswf/arts/things0', 'flashswf/arts/new/Codex专用素材')
+LIBRARIES = (BASE, 'flashswf/arts/new/Codex专用素材',
+             *(spec['path'] for spec in MODULES.values() if spec.get('catalog')))
 STANDARD = ('技能容器-', '战技容器-')
 ALT = '火凤套装_冷兵器_'
 PREFIXES = (*STANDARD, ALT)

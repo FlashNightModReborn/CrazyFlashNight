@@ -273,9 +273,9 @@ def armor_matrix(profile):
 
 
 def animation_inputs():
-    base = "flashswf/arts/things0/LIBRARY/容器/"
-    paths = {"wrist": base + "空手攻击容器/平A/空手攻击容器-腕刃1连招.xml",
-             "sword": base + "兵器攻击容器/平A/兵器攻击容器-直剑1连招.xml"}
+    base = "flashswf/arts/new/things0_"
+    paths = {"wrist": base + "unarmed_gun/LIBRARY/容器/空手攻击容器/平A/空手攻击容器-腕刃1连招.xml",
+             "sword": base + "weapon/LIBRARY/容器/兵器攻击容器/平A/兵器攻击容器-直剑1连招.xml"}
     result = {}
     for kind, path in paths.items():
         tree = ET.fromstring(read(path))

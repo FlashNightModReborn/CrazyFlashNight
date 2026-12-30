@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 240, [switch]$SkipCompile)
+param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 900, [switch]$SkipCompile, [switch]$UseSharedModules)
 $ErrorActionPreference = 'Stop'
 $focusedRun = @{
     DomainId = 'blood-sword'
@@ -12,29 +12,18 @@ $focusedRun = @{
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }
-# things0的共享库按顶层SWF相对路径装载；给scripts中的TestLoader临时路径映射。
-# CS6会缓存RSL文件句柄，故使用可独立删除的目录联接，不复制或改写生产SWF。
-$assetSource = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $PSScriptRoot) 'flashswf'))
-$assetAlias = Join-Path $PSScriptRoot 'flashswf'
-$createdAlias = $false
+. (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
+$project = Split-Path -Parent $PSScriptRoot
+$lease = Enter-Cf7RunnerPreparation $project
 try {
-    if (Test-Path -LiteralPath $assetAlias) {
-        $existingAlias = Get-Item -LiteralPath $assetAlias -Force
-        if ($existingAlias.LinkType -ne 'Junction' -or ([string[]]$existingAlias.Target)[0] -ne $assetSource) {
-            throw '测试素材映射路径已占用且不指向现役素材库，拒绝覆盖。'
-        }
-    } else {
-        New-Item -ItemType Junction -Path $assetAlias -Target $assetSource | Out-Null
-        $createdAlias = $true
+    if ($UseSharedModules) {
+        . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+        New-Cf7LibraryTestCopy -Project $project
+        $focusedRun.CompileTargetRelativePath = 'scripts/tmp-combat-load-host/TestLoader.xfl'
+        $focusedRun.CompileSwfRelativePath = 'scripts/CombatLoadNativeHost.swf'
     }
-    & (Join-Path $PSScriptRoot 'test-runners\run-focused-testloader.ps1') @focusedRun
+    & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') @focusedRun
 } finally {
-    if ($createdAlias) {
-        $ownedAlias = Get-Item -LiteralPath $assetAlias -Force
-        if ($ownedAlias.LinkType -ne 'Junction' -or ([string[]]$ownedAlias.Target)[0] -ne $assetSource) {
-            throw '测试素材映射在运行中变更，拒绝自动清理。'
-        }
-        # 仅删除本次建立的联接；不递归、不触碰目标目录。
-        [System.IO.Directory]::Delete($assetAlias)
-    }
+    $lease.ReleaseMutex()
+    $lease.Dispose()
 }

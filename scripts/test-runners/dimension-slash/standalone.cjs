@@ -8,7 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
 const fixture = 'tmp-dimension-slash-host.swf';
 const fixturePath = process.argv[3] || path.join(root, fixture);
-const assets = new Set([fixture, 'flashswf/arts/things0.swf',
+const assets = new Set([fixture, 'scripts/asLoader.swf', 'scripts/asLoaderShared.swf', 'flashswf/arts/things0.swf', 'flashswf/arts/new/things0_weapon.swf',
     'flashswf/arts/新版人物文字信息.swf', 'flashswf/arts/new/fs配置素材.swf']);
 
 async function run() {

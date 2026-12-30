@@ -96,7 +96,22 @@ if (!_root.装备生命周期函数) _root.装备生命周期函数 = {};
 #include "逻辑/功能函数/功能函数_fs_状态机用函数.as"
 #include "逻辑/单位函数/单位函数_fs_佣兵加血加蓝.as"
 #include "逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as"
-_root.rockQueenTestComplete = function():Void {
+_root.__rockFailures = [];
+_root.rockQueenTestComplete = function(passed:Number, failed:Number, completed:Number):Void {
+    if (_root.__rockRun && _root._url.indexOf("http://127.0.0.1:")==0) {
+        var report:LoadVars = new LoadVars();
+        report.run = _root.__rockRun;
+        report.mode = "rock";
+        report.version = System.capabilities.version;
+        report.terminal = "complete";
+        report.passed = passed;
+        report.failed = failed;
+        report.cases = completed;
+        report.details = _root.__rockFailures.join(";");
+        _root.__rockAck = new LoadVars();
+        _root.__rockAck.onLoad = function(ok:Boolean):Void { if (ok) fscommand("quit"); };
+        report.sendAndLoad("../result",_root.__rockAck,"POST");
+    }
 
     trace("FocusedTestRunId rock-queen Complete: __FOCUSED_RUN_ID__");
 };

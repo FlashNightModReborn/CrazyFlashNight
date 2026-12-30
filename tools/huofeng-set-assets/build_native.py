@@ -353,7 +353,8 @@ delete this.onEnterFrame;
 # and hip geometry used by R2. Do not inherit the Boss's missing player slots.
 # Read only the first native pose; each authored frame supplies its own anatomy.
 carry_lib=REPO/'flashswf/arts/things0/LIBRARY'
-carry_donor=carry_lib/'容器/空手攻击容器/平A/空手攻击容器-1连招.xml'
+action_library=json.loads((REPO/'tools/things0/modules.json').read_bytes())['modules']['unarmed']['path']
+carry_donor=REPO/action_library/'LIBRARY/容器/空手攻击容器/平A/空手攻击容器-1连招.xml'
 used_file(carry_donor)
 carry_pose={}
 for donor_layer in E.parse(carry_donor).findall('.//x:DOMLayer',N):

@@ -26,6 +26,12 @@ $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml
     Replace('<flashDefaultName>1</flashDefaultName>','<flashDefaultName>0</flashDefaultName>').
     Replace('<flashFileName>ShootReloadNativeHost.swf</flashFileName>','<flashFileName>../ShootReloadNativeHost.swf</flashFileName>')
 [IO.File]::WriteAllText((Join-Path $hostTarget 'PublishSettings.xml'),$hostSettings,$utf8)
+# Both the default matrix and -Hunter dispatch 追猎射击 through the real skill router.
+# This test movie imports the player directly and does not load things-new.
+if (!$Awp) {
+    . (Join-Path $PSScriptRoot 'test-runners/things0/import-actions.ps1')
+    Add-Cf7ActionImports -Project $projectDir -HostPath $hostTarget -Modules @('skills')
+}
 if ($UseSharedModules) {
     . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
     Set-Cf7NativeTestLibraries -Project $projectDir -HostPath $hostTarget

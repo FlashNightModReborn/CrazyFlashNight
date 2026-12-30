@@ -28,12 +28,12 @@ node tools/gym-motion/verify-browser.js
 
 ## 器材填充来源
 
-原 `xfl-ui-svg` 将同一填充面的不连续 Edge 片段直接拼接，造成器材主体透明缺口。H1 运行包改用锁定的 `things0.swf` 中 FFDec DefineShape 3209/3210/3211；同时用 XFL `shape/Symbol 621/622/623` 的摘要、填充色和尺寸绑定作者源。已发布 SWF 只作为编译参照，不代替可编辑 XFL。
+原 `xfl-ui-svg` 将同一填充面的不连续 Edge 片段直接拼接，造成器材主体透明缺口。运行包用 [gym_shape_pins.py](../gym_shape_pins.py) 对照已审定的 DefineShape4 内容摘要和器材摆放，解析当前 `things0.swf` 的局部编号，再通过 FFDec 导出。编号随发布变化，见 [运行清单](../../launcher/web/assets/gym/manifest.json) 的 `vectors`。同时用 XFL `shape/Symbol 621/622/623` 的摘要、填充色和尺寸绑定作者源。已发布 SWF 只作为编译参照，不代替可编辑 XFL。
 
-| XFL 元件 | SWF 字符 ID | 4 倍 PNG 尺寸 | alpha≥128 像素 |
+| XFL 元件 | 运行清单字段 | 4 倍 PNG 尺寸 | alpha≥128 像素 |
 | --- | ---: | ---: | ---: |
-| `shape/Symbol 621` | 3209 | 504×265 | 81,316 |
-| `shape/Symbol 622` | 3210 | 1277×392 | 198,147 |
-| `shape/Symbol 623` | 3211 | 340×841 | 176,692 |
+| `shape/Symbol 621` | `vectors["shape/Symbol 621"].characterId` | 504×265 | 81,316 |
+| `shape/Symbol 622` | `vectors["shape/Symbol 622"].characterId` | 1277×392 | 198,147 |
+| `shape/Symbol 623` | `vectors["shape/Symbol 623"].characterId` | 340×841 | 176,692 |
 
 哑铃直接用 Symbol 621，深蹲直接用 Symbol 622，木人桩直接用 Symbol 623，三段都包含 `主角肢体素材/Symbol 3`。Symbol 3 的阴影来自 XFL SVG，AS2 飞行位移未执行；空 `AdjustColorFilter` 按恒等处理。Flash 像素一致性、当前玩家外观和首尾姿势跳变仍需人类及游戏内验证。

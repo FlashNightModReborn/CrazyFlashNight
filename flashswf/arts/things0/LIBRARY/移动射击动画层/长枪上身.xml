@@ -3085,10 +3085,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="50" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="50" duration="28" keyMode="9728" soundName="sound/sound148.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="50" duration="28" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_02.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -3098,10 +3098,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="55" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="55" duration="23" keyMode="9728" soundName="sound/sound635.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="55" duration="23" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_03.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -3113,7 +3113,7 @@ gotoAndStop("空闲");]]></script>
             </DOMFrame>
             <DOMFrame index="63" duration="15" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_root.播放音效("子弹上膛.wav");]]></script>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("子弹上膛.wav"); }]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

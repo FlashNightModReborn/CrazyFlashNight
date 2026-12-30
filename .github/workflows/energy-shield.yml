@@ -17,8 +17,8 @@ on:
       - 'scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as'
       - 'scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as'
       - 'data/skills/skills.xml'
-      - 'flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-能量盾.xml'
-      - 'flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-新能量盾.xml'
+      - 'flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/技能容器-能量盾.xml'
+      - 'flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/技能容器-新能量盾.xml'
       - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as'
       - 'scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/strategies/PreBuffStrategy.as'
   pull_request:
@@ -64,8 +64,8 @@ jobs:
             /scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as
             /scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as
             /data/skills/skills.xml
-            /flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-能量盾.xml
-            /flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-新能量盾.xml
+            /flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/技能容器-能量盾.xml
+            /flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/技能容器-新能量盾.xml
             /scripts/类定义/org/flashNight/arki/unit/UnitAI/core/AIEnvironment.as
             /scripts/类定义/org/flashNight/arki/unit/UnitAI/combat/strategies/PreBuffStrategy.as
       - name: 检查玩家与人形怪的行为和分配次数

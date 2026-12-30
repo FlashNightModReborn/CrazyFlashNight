@@ -1,0 +1,851 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" backgroundColor="#333333" width="1200" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481">
+  <folders>
+    <DOMFolderItem name="1.冷兵器" itemID="6d4816ab-73cef4da"/>
+    <DOMFolderItem name="1.冷兵器/锐器" itemID="6df2a515-509152ee"/>
+    <DOMFolderItem name="1.冷兵器/锐器/石中剑" itemID="6d3dbba3-7d644926"/>
+    <DOMFolderItem name="shape" itemID="6d168f90-4c0da9f5"/>
+    <DOMFolderItem name="sprite" itemID="6d2633a1-5f04c2a5"/>
+    <DOMFolderItem name="临时武器" itemID="6d046194-7e7acf50"/>
+    <DOMFolderItem name="临时武器/无AS链接" itemID="6d78fbdc-5012de2c"/>
+    <DOMFolderItem name="主角肢体素材" itemID="6d53af58-797342eb"/>
+    <DOMFolderItem name="容器" itemID="6d90a62b-22345d14"/>
+    <DOMFolderItem name="容器/战技容器" itemID="6d1f0641-4d7757bc"/>
+    <DOMFolderItem name="容器/战技容器/sprite" itemID="6d979c91-613f7455"/>
+    <DOMFolderItem name="容器/战技容器/属性标签标志元件" itemID="6d42edf0-2069b620"/>
+    <DOMFolderItem name="尚未整理" itemID="6d95e5cd-6b1a03bd"/>
+    <DOMFolderItem name="属性标签标志元件" itemID="6d62bd26-405a893c"/>
+    <DOMFolderItem name="怪物通用模板" itemID="6dac4da7-6244bf2b"/>
+    <DOMFolderItem name="怪物通用模板/area框" itemID="6deea811-5a0d741a"/>
+    <DOMFolderItem name="怪物通用模板/怪物通用模板" itemID="6d2e26e2-6be968a0"/>
+    <DOMFolderItem name="怪物通用模板/怪物通用模板/新近战子弹定位元件" itemID="6d524c29-09c5f014"/>
+    <DOMFolderItem name="怪物通用模板/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6d1e5296-4edbb824"/>
+    <DOMFolderItem name="怪物通用模板/新近战子弹定位元件" itemID="6d6957e3-4adf1bce"/>
+    <DOMFolderItem name="怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6d0568c2-43890dcd"/>
+    <DOMFolderItem name="特效与子弹" itemID="6d290e24-67bcbf6b"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系" itemID="6d586601-617dec29"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/旋风腿旋风组件" itemID="6d774a9a-3c785085"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/突刺用特效" itemID="6d274be7-7455bf4b"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/突刺用特效/b05" itemID="6dbb8c89-0637ff89"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/突刺用特效/b06" itemID="6d1c94c0-7e949e91"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/重力用特效" itemID="6d2b426c-58cc124f"/>
+    <DOMFolderItem name="特效与子弹/06.青蓝色系" itemID="6d43c8f3-6c89921d"/>
+    <DOMFolderItem name="特效与子弹/06.青蓝色系/雷电电" itemID="6d43e9dc-0a9eb4ee"/>
+    <DOMFolderItem name="特效与子弹/08.力大砖飞" itemID="6d14b598-584d0ab1"/>
+    <DOMFolderItem name="特效与子弹/08.力大砖飞/碎石飞扬" itemID="6d788a76-4e8d319a"/>
+    <DOMFolderItem name="特效与子弹/08.力大砖飞/碎石飞扬/Graphic" itemID="6d063ec9-45b3c6a5"/>
+    <DOMFolderItem name="特效与子弹/10.力大砖飞" itemID="6d4f289b-4a77b379"/>
+    <DOMFolderItem name="特效与子弹/10.力大砖飞/飞沙走石" itemID="6d6ff7e1-332afbe4"/>
+    <DOMFolderItem name="特效与子弹/刀光" itemID="6d0ae282-0d9cb578"/>
+    <DOMFolderItem name="特效与子弹/地面裂开" itemID="6d9231e0-79a61dbe"/>
+    <DOMFolderItem name="特效与子弹/新地震素材" itemID="6dc7764f-18a25fed"/>
+    <DOMFolderItem name="特效与子弹/旋风" itemID="6d538dec-0226669c"/>
+    <DOMFolderItem name="特效与子弹/牙通牙" itemID="6d638052-20522443"/>
+    <DOMFolderItem name="特效与子弹/牙通牙/牙通牙特效组件" itemID="6dfb3a91-4fd1fe0a"/>
+    <DOMFolderItem name="特效与子弹/金蛇剑战技特效" itemID="6d3121bf-0465b57c"/>
+    <DOMFolderItem name="特效与子弹/陨星坠地" itemID="6d050c91-195da95d"/>
+    <DOMFolderItem name="特效与子弹/陨星坠地/未命名文件夹 1" itemID="6dc2a17e-2b4171f7"/>
+    <DOMFolderItem name="特效与子弹/集气过程" itemID="6d5db859-020fc2c7"/>
+    <DOMFolderItem name="重复项目文件夹" itemID="6db09b54-5060e5ef"/>
+    <DOMFolderItem name="音效" itemID="6deb41fd-4e0bf580"/>
+  </folders>
+  <media>
+    <DOMSoundItem name="音效/armorfoley.wav" itemID="66abac42-00000443" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/armorfoley.wav" sourceLastImported="1722526777" href="音效/armorfoley.wav" soundDataHRef="M 96 1767715906.dat" format="44kHz 16bit Mono" sampleCount="22050" exportFormat="5" exportBits="17"/>
+    <DOMSoundItem name="音效/sowrdwhoosh.wav" itemID="66abb374-00000473" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/sowrdwhoosh.wav" sourceLastImported="1720414255" href="音效/sowrdwhoosh.wav" soundDataHRef="M 97 1767715906.dat" format="44kHz 16bit Stereo" sampleCount="46086" exportFormat="5" exportBits="17"/>
+    <DOMSoundItem name="音效/swordwhoosh1.wav" itemID="66abb4b5-00000490" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/swordwhoosh1.wav" sourceLastImported="1722528940" href="音效/swordwhoosh1.wav" soundDataHRef="M 99 1767715906.dat" format="44kHz 16bit Mono" sampleCount="33075" exportFormat="5" exportBits="17"/>
+    <DOMSoundItem name="音效/收刀.wav" itemID="66b779f7-0000131b" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/收刀.wav" sourceLastImported="1722424016" href="音效/收刀.wav" soundDataHRef="M 101 1767715906.dat" format="44kHz 16bit Mono" sampleCount="37309" exportFormat="5" exportBits="17"/>
+  </media>
+  <symbols>
+    <Include href="1.冷兵器/锐器/石中剑/石中剑.xml" itemID="6d4f044e-4d325d62" loadImmediate="false"/>
+    <Include href="Symbol 3.xml" itemID="6577f221-0000094a" loadImmediate="false"/>
+    <Include href="Symbol 5.xml" itemID="6577f221-0000094c" loadImmediate="false"/>
+    <Include href="shape/Symbol 10.xml" itemID="6dc71ef4-1a55f9ba" loadImmediate="false"/>
+    <Include href="shape/Symbol 229.xml" itemID="6d65d50e-03086992" loadImmediate="false"/>
+    <Include href="shape/Symbol 231.xml" itemID="6dbffea0-0c02bf79" loadImmediate="false"/>
+    <Include href="shape/Symbol 233.xml" itemID="6df8e3b2-512743fc" loadImmediate="false"/>
+    <Include href="shape/Symbol 235.xml" itemID="6df717ef-3e569f7a" loadImmediate="false"/>
+    <Include href="shape/Symbol 26.xml" itemID="6d569ea9-47ca7b1f" loadImmediate="false"/>
+    <Include href="shape/Symbol 273.xml" itemID="6d9d72f2-0c8cb134" loadImmediate="false"/>
+    <Include href="shape/Symbol 275.xml" itemID="6d52c68c-5e64cb1a" loadImmediate="false"/>
+    <Include href="shape/Symbol 277.xml" itemID="6d0a19a4-175cdd7e" loadImmediate="false"/>
+    <Include href="shape/Symbol 279.xml" itemID="6deef433-521cc751" loadImmediate="false"/>
+    <Include href="shape/Symbol 281.xml" itemID="6d657c8f-24d59439" loadImmediate="false"/>
+    <Include href="shape/Symbol 283.xml" itemID="6dad76ad-21d5b42b" loadImmediate="false"/>
+    <Include href="shape/Symbol 285.xml" itemID="6d66d3b6-15c3a624" loadImmediate="false"/>
+    <Include href="shape/Symbol 287.xml" itemID="6d953e91-38ba6ec8" loadImmediate="false"/>
+    <Include href="shape/Symbol 289.xml" itemID="6d874fdc-6d1dcec1" loadImmediate="false"/>
+    <Include href="shape/Symbol 291.xml" itemID="6d5a5f27-73c5fbe9" loadImmediate="false"/>
+    <Include href="shape/Symbol 293.xml" itemID="6d4654d6-37377ae9" loadImmediate="false"/>
+    <Include href="shape/Symbol 295.xml" itemID="6dd79b58-2cff1064" loadImmediate="false"/>
+    <Include href="shape/Symbol 297.xml" itemID="6d19693a-6f156b82" loadImmediate="false"/>
+    <Include href="shape/Symbol 299.xml" itemID="6d5f65de-190aa4aa" loadImmediate="false"/>
+    <Include href="shape/Symbol 39.xml" itemID="6da12c31-798047c0" loadImmediate="false"/>
+    <Include href="shape/Symbol 4.xml" itemID="6dc54200-22b7c590" loadImmediate="false"/>
+    <Include href="shape/Symbol 422.xml" itemID="6d0c12f0-44bfcd5d" loadImmediate="false"/>
+    <Include href="shape/Symbol 5.xml" itemID="6dba4cc4-622d9ff6" loadImmediate="false"/>
+    <Include href="shape/Symbol 5 副本.xml" itemID="6dfdb612-499a96e8" loadImmediate="false"/>
+    <Include href="shape/Symbol 502.xml" itemID="6d636e14-7173db5a" loadImmediate="false"/>
+    <Include href="smoke17.xml" itemID="6dbedb8c-5d35f528" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12.xml" itemID="6d27b2cb-59fbe754" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1236.xml" itemID="6d0c010e-03f22cff" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1237.xml" itemID="6d61ce0f-40e0f082" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1238.xml" itemID="6d0c2b85-759f6fc5" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1239.xml" itemID="6d9f5972-51f8668c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12主手刀元件.xml" itemID="6de6832e-79e856df" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12刀鞘元件.xml" itemID="6d899b0b-6ec2405c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12副手刀元件.xml" itemID="6d708361-5f941a91" loadImmediate="false"/>
+    <Include href="sprite/Symbol 16.xml" itemID="6d2a0c03-5d0116e1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 20.xml" itemID="6df91234-54ccad33" loadImmediate="false"/>
+    <Include href="sprite/Symbol 224.xml" itemID="6d0e6bbd-7ebc3f30" loadImmediate="false"/>
+    <Include href="sprite/Symbol 226.xml" itemID="6d7a413c-0b99e41c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 228.xml" itemID="6d3fba2f-3cdec129" loadImmediate="false"/>
+    <Include href="sprite/Symbol 230.xml" itemID="6d3cec20-4d717fbc" loadImmediate="false"/>
+    <Include href="sprite/Symbol 232.xml" itemID="6dfa8bdf-1053efe1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 234.xml" itemID="6d13488f-6c6bc692" loadImmediate="false"/>
+    <Include href="sprite/Symbol 236.xml" itemID="6d48d0a0-5d5d384f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 24.xml" itemID="6d4fff5e-67229d96" loadImmediate="false"/>
+    <Include href="sprite/Symbol 243.xml" itemID="6d894ed8-5ab58f0b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 245.xml" itemID="6d8479f3-58500118" loadImmediate="false"/>
+    <Include href="sprite/Symbol 247.xml" itemID="6dcc8076-60818379" loadImmediate="false"/>
+    <Include href="sprite/Symbol 249.xml" itemID="6da739d0-46d3aef6" loadImmediate="false"/>
+    <Include href="sprite/Symbol 252.xml" itemID="6d71c98a-3faba13a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 254.xml" itemID="6d302599-54cfcd6d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 256.xml" itemID="6dc243a5-1f180fa4" loadImmediate="false"/>
+    <Include href="sprite/Symbol 258.xml" itemID="6dbf8e08-344aea91" loadImmediate="false"/>
+    <Include href="sprite/Symbol 260.xml" itemID="6ddb46f5-23141372" loadImmediate="false"/>
+    <Include href="sprite/Symbol 262.xml" itemID="6d6aed9b-506adda1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 264.xml" itemID="6d2e7034-1979112d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 266.xml" itemID="6dee15c4-177f293c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 268.xml" itemID="6d2d0bda-7a81a3ef" loadImmediate="false"/>
+    <Include href="sprite/Symbol 270.xml" itemID="6d38f67d-04395954" loadImmediate="false"/>
+    <Include href="sprite/Symbol 272.xml" itemID="6d98117a-0aac9fe2" loadImmediate="false"/>
+    <Include href="sprite/Symbol 274.xml" itemID="6d2fe7eb-35c1d880" loadImmediate="false"/>
+    <Include href="sprite/Symbol 276.xml" itemID="6df53bb0-228002f9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 278.xml" itemID="6d1bf9dc-7e6ec789" loadImmediate="false"/>
+    <Include href="sprite/Symbol 28.xml" itemID="6d1d9e56-5c4d6c55" loadImmediate="false"/>
+    <Include href="sprite/Symbol 280.xml" itemID="6d898296-014d581d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 282.xml" itemID="6d344fa8-6164ce67" loadImmediate="false"/>
+    <Include href="sprite/Symbol 284.xml" itemID="6d168dc9-4edd4eac" loadImmediate="false"/>
+    <Include href="sprite/Symbol 286.xml" itemID="6d8194fb-76c3cc56" loadImmediate="false"/>
+    <Include href="sprite/Symbol 288.xml" itemID="6d6cf782-47d15762" loadImmediate="false"/>
+    <Include href="sprite/Symbol 290.xml" itemID="6dcc7e4c-5304aa9c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 292.xml" itemID="6df78c9f-05f57e2c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 294.xml" itemID="6d4e5412-2621dddd" loadImmediate="false"/>
+    <Include href="sprite/Symbol 296.xml" itemID="6dbd33a7-72e15552" loadImmediate="false"/>
+    <Include href="sprite/Symbol 298.xml" itemID="6d66f9d1-26f18f39" loadImmediate="false"/>
+    <Include href="sprite/Symbol 3.xml" itemID="6d68bf0b-7864073d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 300.xml" itemID="6dd41aff-6e2d0bea" loadImmediate="false"/>
+    <Include href="sprite/Symbol 302.xml" itemID="6d642eda-417ff968" loadImmediate="false"/>
+    <Include href="sprite/Symbol 304.xml" itemID="6d3af3ef-7145934e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 306.xml" itemID="6d33ae10-08730823" loadImmediate="false"/>
+    <Include href="sprite/Symbol 32.xml" itemID="6d636a62-2115ca88" loadImmediate="false"/>
+    <Include href="sprite/Symbol 36.xml" itemID="6d0f37ab-2719c47e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 431.xml" itemID="6d1742c1-2b690f3b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 442.xml" itemID="6d29f24a-6efded2d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 45.xml" itemID="6d03cba6-2e302fa2" loadImmediate="false"/>
+    <Include href="sprite/Symbol 453.xml" itemID="6d7f0f1f-43378a5d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 455.xml" itemID="6d7d18b2-36574541" loadImmediate="false"/>
+    <Include href="sprite/Symbol 473.xml" itemID="6d9b6b9e-64b957c0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 475.xml" itemID="6d7f75e8-67535670" loadImmediate="false"/>
+    <Include href="sprite/Symbol 477.xml" itemID="6d2aca6b-48f35772" loadImmediate="false"/>
+    <Include href="sprite/Symbol 479.xml" itemID="6d255068-50264c65" loadImmediate="false"/>
+    <Include href="sprite/Symbol 49.xml" itemID="6da5395c-50f77c9a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 495.xml" itemID="6defd066-1a1558a5" loadImmediate="false"/>
+    <Include href="sprite/Symbol 497.xml" itemID="6df99e8f-0e337e92" loadImmediate="false"/>
+    <Include href="sprite/Symbol 507.xml" itemID="6df8b053-393cb685" loadImmediate="false"/>
+    <Include href="sprite/Symbol 509.xml" itemID="6d556a22-043b7401" loadImmediate="false"/>
+    <Include href="sprite/Symbol 511.xml" itemID="6d5745cb-320dbeba" loadImmediate="false"/>
+    <Include href="sprite/Symbol 518.xml" itemID="6dcb42f9-3e57d650" loadImmediate="false"/>
+    <Include href="sprite/Symbol 522.xml" itemID="6db1f4d9-0901f40c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 525.xml" itemID="6d0d4003-063347fc" loadImmediate="false"/>
+    <Include href="sprite/Symbol 53.xml" itemID="6d27a92b-42894e37" loadImmediate="false"/>
+    <Include href="sprite/Symbol 533.xml" itemID="6d71177f-296e0bc1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 57.xml" itemID="6d6b7e89-5a116903" loadImmediate="false"/>
+    <Include href="sprite/Symbol 6 副本.xml" itemID="6d14b324-03fa3e77" loadImmediate="false"/>
+    <Include href="sprite/Symbol 61.xml" itemID="6d4051a5-23562f97" loadImmediate="false"/>
+    <Include href="sprite/Symbol 66.xml" itemID="6d1e14d1-3ce94da9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 70.xml" itemID="6d45b7ea-7f701d9e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 8.xml" itemID="6dcc62b8-7e19df5a" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）.xml" itemID="6d6d2f39-1ef3ef64" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）主手刀.xml" itemID="6df10dcc-79a5be0d" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）刀鞘.xml" itemID="6dee0078-205e7da2" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）副手刀.xml" itemID="6d00c2ee-5bf40163" loadImmediate="false"/>
+    <Include href="sprite/圆柱体特效.xml" itemID="6d2dfa34-0191c774" loadImmediate="false"/>
+    <Include href="sprite/枪-手枪-m9（模型）.xml" itemID="6d2f9efc-78d57657" loadImmediate="false"/>
+    <Include href="sprite/枪-长枪-G36（模型）.xml" itemID="6d9afc92-7171df5a" loadImmediate="false"/>
+    <Include href="sprite/特殊刀剑震地.xml" itemID="6db95f39-6f5ab07e" loadImmediate="false"/>
+    <Include href="sprite/男变装-基本脸型.xml" itemID="6d4709fe-69a81431" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体上臂.xml" itemID="6dd3aa1d-497d54c2" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右下臂.xml" itemID="6de38c7f-6f754cd7" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右大腿.xml" itemID="6d2a5bb9-0d4abf5c" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右手.xml" itemID="6d5a2442-271552d6" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体小腿.xml" itemID="6d788ed9-6c11343a" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体屁股.xml" itemID="6d254c20-7550cfb6" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左下臂.xml" itemID="6d681ecd-376f0ca7" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左大腿.xml" itemID="6dd82130-103e9605" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左手.xml" itemID="6d28ac51-5a2fdfa2" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体脚.xml" itemID="6d5d4551-0da602ae" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体身体.xml" itemID="6d9c664c-7487e3df" loadImmediate="false"/>
+    <Include href="sprite/近战子弹 副本.xml" itemID="6dd16adf-116b5e61" loadImmediate="false"/>
+    <Include href="sprite/震地屏障.xml" itemID="6d4da9ae-1eb88d00" loadImmediate="false"/>
+    <Include href="不知道怎么说的特效.xml" itemID="6d46524a-7838bc75" loadImmediate="false"/>
+    <Include href="临时武器/无AS链接/白金剑刃.xml" itemID="696c7228-00000df8" loadImmediate="false"/>
+    <Include href="主角肢体素材/Symbol 3.xml" itemID="6d11bdfa-16041e82" loadImmediate="false"/>
+    <Include href="主角肢体素材/Symbol 6.xml" itemID="6d771115-0bcdc89e" loadImmediate="false"/>
+    <Include href="主角肢体素材/上臂.xml" itemID="6dbc5ce5-17a2a9cb" loadImmediate="false"/>
+    <Include href="主角肢体素材/刀.xml" itemID="6d761b5f-02e50008" loadImmediate="false"/>
+    <Include href="主角肢体素材/刀-主手.xml" itemID="6d05e7fc-78e9bf80" loadImmediate="false"/>
+    <Include href="主角肢体素材/刀-副手.xml" itemID="6debd6eb-202cc21a" loadImmediate="false"/>
+    <Include href="主角肢体素材/右大腿.xml" itemID="6d2609c2-54f5f80d" loadImmediate="false"/>
+    <Include href="主角肢体素材/右手.xml" itemID="6d93df98-7dc2e7ac" loadImmediate="false"/>
+    <Include href="主角肢体素材/头.xml" itemID="6d55607d-262d574a" loadImmediate="false"/>
+    <Include href="主角肢体素材/小腿.xml" itemID="6d89ee29-264c270e" loadImmediate="false"/>
+    <Include href="主角肢体素材/屁股.xml" itemID="6d1698f5-18cd3e99" loadImmediate="false"/>
+    <Include href="主角肢体素材/左下臂.xml" itemID="6d22e038-1f80334a" loadImmediate="false"/>
+    <Include href="主角肢体素材/左大腿.xml" itemID="6d858875-309c9eb2" loadImmediate="false"/>
+    <Include href="主角肢体素材/左手.xml" itemID="6d053266-2c9d4db3" loadImmediate="false"/>
+    <Include href="主角肢体素材/左手臂.xml" itemID="6dd3a2e9-105a992a" loadImmediate="false"/>
+    <Include href="主角肢体素材/手枪.xml" itemID="6d702039-21413455" loadImmediate="false"/>
+    <Include href="主角肢体素材/手枪2.xml" itemID="6d3aec81-6362c57f" loadImmediate="false"/>
+    <Include href="主角肢体素材/脚.xml" itemID="6dda4c60-52f0b6d1" loadImmediate="false"/>
+    <Include href="主角肢体素材/身体.xml" itemID="6d087d77-072e7ef6" loadImmediate="false"/>
+    <Include href="主角肢体素材/长枪.xml" itemID="6da96e61-046e93da" loadImmediate="false"/>
+    <Include href="回归枢机之光特效.xml" itemID="6d74e7d0-4bc64f93" loadImmediate="false"/>
+    <Include href="容器/战技容器/Symbol 74.xml" itemID="6577f221-0000097d" loadImmediate="false"/>
+    <Include href="容器/战技容器/Symbol 75.xml" itemID="6577f221-0000097e" loadImmediate="false"/>
+    <Include href="容器/战技容器/Symbol 78.xml" itemID="6577f221-0000097f" loadImmediate="false"/>
+    <Include href="容器/战技容器/sprite/近战子弹 副本.xml" itemID="695e92dd-000012bd" loadImmediate="false"/>
+    <Include href="容器/战技容器/属性标签标志元件/兵器使用标签.xml" itemID="695e8bfa-0000711c" loadImmediate="false"/>
+    <Include href="容器/战技容器/属性标签标志元件/刚体标签.xml" itemID="695e8bfa-0000711b" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-Eternal Maximum Drive.xml" itemID="6959e5c8-00001285" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-Excalibur.xml" itemID="6959c499-000010d9" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-Overdrive.xml" itemID="6959e501-0000121b" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-一文字落雷.xml" itemID="695e518e-0000599b" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-凶斩.xml" itemID="6959e9c2-00000938" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-刀剑乱舞.xml" itemID="695cf5d7-00002a15" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-双刀变长柄.xml" itemID="69db8c15-00000a44" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-回归枢机之光.xml" itemID="6967dc1d-00000b72" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-回旋斩击.xml" itemID="695922d6-00000d85" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-回旋裂地.xml" itemID="69592311-00000de7" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-地狱斩绝.xml" itemID="696c5655-00000c2a" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-地狱穿心剑.xml" itemID="696c6469-00000cd7" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-天启大封印.xml" itemID="6aa416d9-00000cfa" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-居合次元斩.xml" itemID="6959c3e6-00000ff2" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-弧光斩.xml" itemID="6959e85c-000014ef" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-战技小跳.xml" itemID="695a6637-00001877" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-手部发射.xml" itemID="6967dd18-00000c38" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-掌炮.xml" itemID="6959110f-00000989" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-撼地烈狱.xml" itemID="69591474-000009da" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-旋风腿.xml" itemID="6959da65-000011b7" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-暴走.xml" itemID="69591ecd-00000bad" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-毁天灭地.xml" itemID="6959156e-00000aac" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-深冲利刺.xml" itemID="697b98a5-0000160d" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-漆黑凶斩.xml" itemID="6959ed7a-00000ab6" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-狂瀑扎.xml" itemID="6967de0a-00000db3" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-狂瀑顶.xml" itemID="69591f59-00000c13" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-狼跳.xml" itemID="695924f2-00000f8a" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-猩红凶斩.xml" itemID="6958efa4-0000307e" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-登上明星.xml" itemID="6967dae5-00000ac8" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-瞬步斩.xml" itemID="6959e9f0-000009b9" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-破坏殆尽.xml" itemID="69592333-00000e49" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-突刺.xml" itemID="6967ddae-00000ce5" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-蓝瞬步斩.xml" itemID="6967df14-00000e1a" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-辉光剑气.xml" itemID="6959e5f7-000012ef" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-追踪五连.xml" itemID="69590fc9-00000924" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-重力操作.xml" itemID="69592474-00000eab" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-长柄变双刀.xml" itemID="69db8c1e-00000a45" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-雷鸣感召.xml" itemID="69591e8f-00000b3b" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-飞身踢.xml" itemID="695924d0-00000f1f" loadImmediate="false"/>
+    <Include href="容器/战技容器/战技容器-黑刀斩术.xml" itemID="6959ed33-00000a35" loadImmediate="false"/>
+    <Include href="容器/战技容器/！战技容器-神杀枪.xml" itemID="6a2b7ab6-0000212b" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 109.xml" itemID="6577f221-00000992" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 110.xml" itemID="6577f221-00000993" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 111.xml" itemID="6577f221-00000994" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 112.xml" itemID="6577f221-00000995" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 114.xml" itemID="6577f221-00000996" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 115.xml" itemID="6577f221-00000997" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 116.xml" itemID="6577f221-00000998" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 117.xml" itemID="6577f221-00000999" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 118.xml" itemID="6577f221-0000099a" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 119.xml" itemID="6577f221-0000099b" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 120.xml" itemID="6577f221-0000099c" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 122.xml" itemID="6577f221-0000099d" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 123.xml" itemID="6577f221-0000099e" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 124.xml" itemID="6577f221-0000099f" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 125.xml" itemID="6577f221-000009a0" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 126.xml" itemID="6577f221-000009a1" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 127.xml" itemID="6577f221-000009a2" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 128.xml" itemID="6577f221-000009a3" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 129.xml" itemID="6577f221-000009a4" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 130.xml" itemID="6577f221-000009a5" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 131.xml" itemID="6577f221-000009a6" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 132.xml" itemID="6577f221-000009a7" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 133.xml" itemID="6577f221-000009a8" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 134.xml" itemID="6577f221-000009a9" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 135.xml" itemID="6577f221-000009aa" loadImmediate="false"/>
+    <Include href="尚未整理/Symbol 137.xml" itemID="6577f221-000009ac" loadImmediate="false"/>
+    <Include href="属性标签标志元件/兵器使用标签.xml" itemID="6dc8f745-1a2b86fa" loadImmediate="false"/>
+    <Include href="属性标签标志元件/兵器攻击标志.xml" itemID="6d4e9c11-49c55c0e" loadImmediate="false"/>
+    <Include href="属性标签标志元件/刚体标签.xml" itemID="6dd683a7-5d47b48d" loadImmediate="false"/>
+    <Include href="属性标签标志元件/无敌标签.xml" itemID="6d83dafa-2551130a" loadImmediate="false"/>
+    <Include href="怪物通用模板/area框/Symbol 22.xml" itemID="6d18ad4d-3c5dbf3f" loadImmediate="false"/>
+    <Include href="怪物通用模板/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 23.xml" itemID="666c5d45-00000626" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13 副本.xml" itemID="6da85d4a-5d6bcf3f" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14 副本.xml" itemID="6d601cc0-2d5c0c47" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本.xml" itemID="6ddcf1e1-533fcb30" loadImmediate="false"/>
+    <Include href="掌炮蓄力波.xml" itemID="6d0edd8a-288d253d" loadImmediate="false"/>
+    <Include href="旋转刀光.xml" itemID="6de90494-1b959edc" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1366.xml" itemID="6d22e7e5-27d8c9ee" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1367.xml" itemID="6dd848ce-6762957d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1368.xml" itemID="6db636c9-533ebfc4" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1369.xml" itemID="6d023e67-2f0a5bff" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1370.xml" itemID="6da38abd-20bf14d6" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1371.xml" itemID="6d345a2e-0dbe7a5d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1372.xml" itemID="6dec2bd4-5d8a2100" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1373.xml" itemID="6dba576f-63810a0a" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1374.xml" itemID="6d9a8bad-47612f9f" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1375.xml" itemID="6d5b5e34-0fe8dcda" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1376.xml" itemID="6df690c0-727a8961" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1377.xml" itemID="6dc9a94d-22a0d147" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 62.xml" itemID="6d80a2a1-11c6f47b" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b107.xml" itemID="6d1c4734-0709c09b" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b108.xml" itemID="6d510d6e-7738e76f" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b109.xml" itemID="6d4c74b5-73d82248" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b110.xml" itemID="6d51d533-01208dd0" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b111.xml" itemID="6d3787bc-2f51009c" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b112.xml" itemID="6d094140-12372a27" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b113.xml" itemID="6d9ff793-226f1be1" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b06/b162.xml" itemID="6defd280-2bb3319d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/重力用特效/b311.xml" itemID="6d449460-4d26ea62" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/重力用特效/b312.xml" itemID="6d50e09d-3bb28568" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/重力用特效/b313.xml" itemID="6d943281-159143b5" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 22.xml" itemID="654ba156-00002640" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 24.xml" itemID="654ba156-00002641" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 26.xml" itemID="654ba156-00002642" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 28.xml" itemID="654ba156-00002643" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 30.xml" itemID="654ba156-00002644" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 32.xml" itemID="654ba156-00002645" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/Symbol 34.xml" itemID="654ba156-00002646" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/雷电电/终极战斗仪-雷击.xml" itemID="67cdcc67-000012f0" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 1156.xml" itemID="6df1b40b-58a4dd36" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 1157.xml" itemID="6d99135b-013dca8a" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 1158.xml" itemID="6de9af16-38cdecf1" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 865.xml" itemID="6d42fa91-6af96a09" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 868.xml" itemID="6df8d20b-562297ef" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 869.xml" itemID="6db8bf24-7537afdb" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 870.xml" itemID="6dc071e6-6a2584f3" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 871.xml" itemID="6de55610-17fb04b8" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 872.xml" itemID="6d486837-5a76d6ca" loadImmediate="false"/>
+    <Include href="特效与子弹/08.力大砖飞/碎石飞扬/Graphic/shape 873.xml" itemID="6d55270b-377d0af6" loadImmediate="false"/>
+    <Include href="特效与子弹/10.力大砖飞/飞沙走石/飞沙走石素材.xml" itemID="6de15040-66919e0f" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光1.xml" itemID="6def3d03-245c96ca" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光2.xml" itemID="6d0bec18-51b962bc" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光3.xml" itemID="6d9fd480-6dafda80" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光4.xml" itemID="6d349b17-4a91297f" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光5.xml" itemID="6dda8714-5bb85789" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光6.xml" itemID="6d51b0cd-5243550d" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/狮子斩刀光7.xml" itemID="6d063007-6451fe9a" loadImmediate="false"/>
+    <Include href="特效与子弹/判定使用.xml" itemID="6d54ba67-33fb7166" loadImmediate="false"/>
+    <Include href="特效与子弹/剑影特效.xml" itemID="6df4ab2b-31db8a2f" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 408.xml" itemID="6db429d1-2c9628cc" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 411.xml" itemID="6d4ee029-13232514" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 412.xml" itemID="6d09c5ea-241750c6" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 413.xml" itemID="6d384ec1-2540d7e8" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 414.xml" itemID="6dcd98be-0cef97d6" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 416.xml" itemID="6df2e44a-45cfd549" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/shape 417.xml" itemID="6ddbfe28-67c8dd8b" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/sprite 415.xml" itemID="6dcb3740-59e676d9" loadImmediate="false"/>
+    <Include href="特效与子弹/地面裂开/裂地特效.xml" itemID="6d3320ab-0839a805" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 425.xml" itemID="6da3fc02-77d1b218" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 456.xml" itemID="6db93642-75512827" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 457.xml" itemID="6d85e032-4dae5c49" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 458.xml" itemID="6da5c45a-314bec9d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 459.xml" itemID="6d1df29e-0626d5d4" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 460.xml" itemID="6d42083a-45c68bb4" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 461.xml" itemID="6d28b77c-6e5cb41e" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 462.xml" itemID="6d2d075b-2400669d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 463.xml" itemID="6d6596b9-2e701269" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 464.xml" itemID="6df66f1d-2ec8abdc" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 465.xml" itemID="6d8b549b-390ea0eb" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 466.xml" itemID="6d4ef219-09ee3107" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 467.xml" itemID="6def3ee2-1e5ff6b0" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 468.xml" itemID="6d8e2929-75408f89" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 469.xml" itemID="6d82f4d5-7ea0fc26" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 470.xml" itemID="6df74cf6-30e8fd1c" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 471.xml" itemID="6df24017-1c7d1657" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 480.xml" itemID="6da6744a-0f32c0d9" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 481.xml" itemID="6d6bbf21-75a69397" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 482.xml" itemID="6ddf0a8b-664ed421" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 483.xml" itemID="6df019a7-52b24dc6" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 484.xml" itemID="6df0fdc7-4af6c810" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 485.xml" itemID="6d1401b4-320b15ff" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 486.xml" itemID="6d91b4fb-41ca8820" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 487.xml" itemID="6dea7f48-3ccfa0a6" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 489.xml" itemID="6db72f13-640c1ea1" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 490.xml" itemID="6dab5636-522fffc1" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 491.xml" itemID="6d094b71-6b9aa9cd" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 492.xml" itemID="6dcf2c0e-28944b35" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 493.xml" itemID="6decb9aa-3cd5292d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 498.xml" itemID="6d13468f-29240fa7" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 499.xml" itemID="6d7536dd-51751f43" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 500.xml" itemID="6d1291cb-649b3749" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 501.xml" itemID="6da90bba-1690398f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 503.xml" itemID="6d5a86c9-3ee4e79a" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 504.xml" itemID="6d3ab5ca-02b85cc7" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 505.xml" itemID="6d56891a-4abd3f01" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 512.xml" itemID="6d4b0c8f-04fc021d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 513.xml" itemID="6da325c9-596f2fb8" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 514.xml" itemID="6dae5dec-1fb91b8f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 523.xml" itemID="6d9250c5-60328fa2" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 526.xml" itemID="6d49397f-7313c293" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 527.xml" itemID="6d1a3930-7a033e40" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 528.xml" itemID="6d4063ee-5b3c9999" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 529.xml" itemID="6dd4eace-07226a98" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 530.xml" itemID="6dc8cec5-18165d55" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 531.xml" itemID="6d3e64f9-7de4f238" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 52 副本 7.xml" itemID="55af0939-000049e5" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 54 副本 8.xml" itemID="55af0939-000049e7" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 56 副本 10.xml" itemID="55af0939-000049b9" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 57 副本 7.xml" itemID="55af0939-000049e9" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 59 副本 7.xml" itemID="55af0939-000049ba" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 60 副本 7.xml" itemID="55af0939-000049eb" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 62 副本 11.xml" itemID="55af0939-000049bb" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 63 副本 5.xml" itemID="55af0939-000049ed" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 65 副本 8.xml" itemID="55af0939-000049bc" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 66 副本 7.xml" itemID="55af0939-000049ef" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 68 副本 9.xml" itemID="55af0939-000049bd" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 69 副本 5.xml" itemID="55af0939-000049f1" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 71 副本 6.xml" itemID="55af0939-000049be" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 72 副本 6.xml" itemID="55af0939-000049f3" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 74 副本 7.xml" itemID="55af0939-000049bf" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 75 副本.xml" itemID="55af0939-000049f4" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/shape 77 副本 2.xml" itemID="55af0939-000049c0" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 53 副本 5.xml" itemID="55af0939-000049e4" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 55 副本 5.xml" itemID="55af0939-000049e6" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 58 副本 4.xml" itemID="55af0939-000049e8" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 61 副本 4.xml" itemID="55af0939-000049ea" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 64 副本 4.xml" itemID="55af0939-000049ec" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 67 副本 4.xml" itemID="55af0939-000049ee" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 70 副本 3.xml" itemID="55af0939-000049f0" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 73 副本 4.xml" itemID="55af0939-000049f2" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风/sprite 76.xml" itemID="55af0938-0000490c" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风腿旋风短.xml" itemID="6de15860-79046d63" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙.xml" itemID="6a2aa29f-0000143c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 1 副本 38.xml" itemID="55af0c12-00003422" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 100 副本 9.xml" itemID="55af0c12-0000339b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 102 副本 10.xml" itemID="55af0c12-000033c6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 104 副本 10.xml" itemID="55af0c12-00003418" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 106 副本 11.xml" itemID="55af0c12-000033ec" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 108 副本 12.xml" itemID="55af0c11-00003359" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 11 副本 35.xml" itemID="55af0c12-00003403" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 110 副本 10.xml" itemID="55af0c11-0000337f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 112 副本 9.xml" itemID="55af0c12-00003428" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 113 副本 10.xml" itemID="55af0c12-0000341a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 115 副本 8.xml" itemID="55af0c12-000033ee" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 117 副本 12.xml" itemID="55af0c12-000033bb" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 119 副本 7.xml" itemID="55af0c12-000033b1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 127 副本 6.xml" itemID="55af0c12-00003433" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 129 副本 8.xml" itemID="55af0c12-000033fa" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 13 副本 30.xml" itemID="55af0c12-000033cc" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 131 副本 9.xml" itemID="55af0c12-000033b3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 133 副本 6.xml" itemID="55af0c12-000033a7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 141 副本 5.xml" itemID="55af0c12-00003429" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 142 副本 8.xml" itemID="55af0c12-0000342b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 144 副本 7.xml" itemID="55af0c12-000033f2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 146 副本 6.xml" itemID="55af0c12-000033a9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 148 副本 9.xml" itemID="55af0c12-00003391" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 15 副本 27.xml" itemID="55af0c12-000033d6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 156 副本 5.xml" itemID="55af0c12-0000342d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 158 副本 6.xml" itemID="55af0c12-000033f4" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 160 副本 6.xml" itemID="55af0c12-00003393" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 162 副本 3.xml" itemID="55af0c12-000033c0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 166 副本 3.xml" itemID="55af0c11-0000336f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 17 副本 30.xml" itemID="55af0c12-000033ce" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 170 副本 5.xml" itemID="55af0c12-0000342f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 172 副本 3.xml" itemID="55af0c12-000033f6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 174 副本 4.xml" itemID="55af0c11-00003373" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 176 副本 7.xml" itemID="55af0c12-000033dc" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 182 副本 5.xml" itemID="55af0c12-00003431" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 184 副本 2.xml" itemID="55af0c12-000033f8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 186 副本 3.xml" itemID="55af0c11-00003375" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 188 副本 4.xml" itemID="55af0c12-000033de" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 19 副本 25.xml" itemID="55af0c12-000033d2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 192 副本 6.xml" itemID="55af0c11-0000335f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 194 副本 4.xml" itemID="55af0c12-000033e0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 196 副本 6.xml" itemID="55af0c12-000033bd" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 198 副本 5.xml" itemID="55af0c12-00003407" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 2 副本 19.xml" itemID="55af0c12-00003423" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 200 副本 4.xml" itemID="55af0c12-000033b5" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 202 副本 4.xml" itemID="55af0c12-0000341f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 204 副本 5.xml" itemID="55af0c12-000033ab" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 206 副本 5.xml" itemID="55af0c12-00003421" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 208 副本 5.xml" itemID="55af0c12-00003399" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 21 副本 26.xml" itemID="55af0c12-000033c8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 210 副本 3.xml" itemID="55af0c12-0000343d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 212.xml" itemID="55af0c11-0000309e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 214 副本 2.xml" itemID="55af0c12-0000343f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 216 副本 4.xml" itemID="55af0c12-00003435" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 218 副本 5.xml" itemID="55af0c12-000033fc" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 220 副本 4.xml" itemID="55af0c11-0000337d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 222 副本 4.xml" itemID="55af0c12-00003441" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 224 副本 3.xml" itemID="55af0c12-00003437" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 226 副本.xml" itemID="55af0c12-000033fd" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 228 副本 3.xml" itemID="55af0c11-00003363" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 23 副本 32.xml" itemID="55af0c12-000033ca" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 230 副本 2.xml" itemID="55af0c12-00003443" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 232 副本 5.xml" itemID="55af0c12-00003439" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 234 副本 4.xml" itemID="55af0c12-000033ff" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 236 副本 3.xml" itemID="55af0c12-000033be" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 238 副本 4.xml" itemID="55af0c12-00003445" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 240 副本 3.xml" itemID="55af0c12-000033b7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 242 副本.xml" itemID="55af0c12-00003447" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 246.xml" itemID="55af0c11-00003313" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 248 副本 3.xml" itemID="55af0c12-000033f0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 25 副本 24.xml" itemID="55af0c12-000033b9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 253 副本 3.xml" itemID="55af0c12-00003405" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 255 副本 2.xml" itemID="55af0c12-000033da" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 257 副本 2.xml" itemID="55af0c12-0000343a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 258 副本.xml" itemID="55af0c12-0000341b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 259 副本.xml" itemID="55af0c12-0000341c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 27 副本 27.xml" itemID="55af0c12-000033ad" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 29 副本 24.xml" itemID="55af0c12-00003425" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 3 副本 32.xml" itemID="55af0c12-00003424" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 30 副本 18.xml" itemID="55af0c12-0000340e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 32 副本 21.xml" itemID="55af0c12-000033e2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 34 副本 14.xml" itemID="55af0c12-000033d8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 36 副本 17.xml" itemID="55af0c12-000033d0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 38 副本 19.xml" itemID="55af0c12-000033d4" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 4 副本 18.xml" itemID="55af0c12-00003409" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 40 副本 17.xml" itemID="55af0c12-000033c2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 42 副本 17.xml" itemID="55af0c12-000033af" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 44 副本 17.xml" itemID="55af0c12-0000339f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 46 副本 16.xml" itemID="55af0c12-00003395" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 48 副本 20.xml" itemID="55af0c11-00003385" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 50 副本 17.xml" itemID="55af0c11-00003377" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 52 副本 11.xml" itemID="55af0c11-00003369" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 54 副本 16.xml" itemID="55af0c11-00003367" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 56 副本 17.xml" itemID="55af0c12-00003410" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 58 副本 16.xml" itemID="55af0c12-000033e4" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 6 副本 20.xml" itemID="55af0c12-0000340b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 60 副本 18.xml" itemID="55af0c12-000033c4" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 62 副本 19.xml" itemID="55af0c12-000033a1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 64 副本 14.xml" itemID="55af0c11-00003353" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 66 副本 16.xml" itemID="55af0c11-0000334f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 68 副本 17.xml" itemID="55af0c11-00003355" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 70 副本 13.xml" itemID="55af0c12-00003426" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 71 副本 15.xml" itemID="55af0c12-00003412" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 73 副本 12.xml" itemID="55af0c12-000033e6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 75 副本 10.xml" itemID="55af0c12-000033a3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 77 副本 9.xml" itemID="55af0c11-00003387" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 79 副本 7.xml" itemID="55af0c11-0000334d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 8 副本 22.xml" itemID="55af0c12-0000340c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 81 副本 9.xml" itemID="55af0c11-0000335b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 83 副本 13.xml" itemID="55af0c12-00003414" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 85 副本 11.xml" itemID="55af0c12-000033e8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 87 副本 8.xml" itemID="55af0c11-0000336b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 89 副本 11.xml" itemID="55af0c11-00003357" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 9 副本 28.xml" itemID="55af0c12-00003401" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 91 副本 10.xml" itemID="55af0c12-00003427" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 92 副本 10.xml" itemID="55af0c12-00003416" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 94 副本 11.xml" itemID="55af0c12-000033ea" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 96 副本 15.xml" itemID="55af0c12-0000338b" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/shape 98 副本 12.xml" itemID="55af0c11-0000336d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 10 副本 22.xml" itemID="55af0c12-00003400" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 101 副本 5.xml" itemID="55af0c12-0000339a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 103 副本 6.xml" itemID="55af0c12-000033c5" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 105 副本 7.xml" itemID="55af0c12-00003417" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 107 副本 6.xml" itemID="55af0c12-000033eb" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 109 副本 5.xml" itemID="55af0c11-00003358" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 111 副本 6.xml" itemID="55af0c11-0000337e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 114 副本 6.xml" itemID="55af0c12-00003419" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 116 副本 6.xml" itemID="55af0c12-000033ed" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 118 副本 10.xml" itemID="55af0c12-000033ba" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 12 副本 26.xml" itemID="55af0c12-00003402" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 120 副本 4.xml" itemID="55af0c12-000033b0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 128 副本 3.xml" itemID="55af0c12-00003432" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 130 副本 3.xml" itemID="55af0c12-000033f9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 132 副本 7.xml" itemID="55af0c12-000033b2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 134 副本 5.xml" itemID="55af0c12-000033a6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 14 副本 26.xml" itemID="55af0c12-000033cb" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 143 副本 7.xml" itemID="55af0c12-0000342a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 145 副本 5.xml" itemID="55af0c12-000033f1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 147 副本 5.xml" itemID="55af0c12-000033a8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 149 副本 6.xml" itemID="55af0c12-00003390" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 157 副本 3.xml" itemID="55af0c12-0000342c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 159 副本 4.xml" itemID="55af0c12-000033f3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 16 副本 22.xml" itemID="55af0c12-000033d5" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 161 副本 4.xml" itemID="55af0c12-00003392" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 163 副本 2.xml" itemID="55af0c12-000033bf" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 167 副本 3.xml" itemID="55af0c11-0000336e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 171 副本 5.xml" itemID="55af0c12-0000342e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 173 副本 3.xml" itemID="55af0c12-000033f5" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 175 副本 5.xml" itemID="55af0c11-00003372" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 177 副本 5.xml" itemID="55af0c12-000033db" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 18 副本 24.xml" itemID="55af0c12-000033cd" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 183 副本 4.xml" itemID="55af0c12-00003430" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 185 副本 3.xml" itemID="55af0c12-000033f7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 187 副本 3.xml" itemID="55af0c11-00003374" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 189 副本 5.xml" itemID="55af0c12-000033dd" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 193 副本 3.xml" itemID="55af0c11-0000335e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 195 副本 2.xml" itemID="55af0c12-000033df" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 197 副本 3.xml" itemID="55af0c12-000033bc" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 199 副本 3.xml" itemID="55af0c12-00003406" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 20 副本 20.xml" itemID="55af0c12-000033d1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 201 副本 2.xml" itemID="55af0c12-000033b4" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 203 副本 2.xml" itemID="55af0c12-0000341e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 205 副本 2.xml" itemID="55af0c12-000033aa" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 207 副本 3.xml" itemID="55af0c12-00003420" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 209 副本 2.xml" itemID="55af0c12-00003398" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 211 副本.xml" itemID="55af0c12-0000343c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 213.xml" itemID="55af0c11-0000309d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 215 副本.xml" itemID="55af0c12-0000343e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 217 副本 2.xml" itemID="55af0c12-00003434" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 219 副本 3.xml" itemID="55af0c12-000033fb" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 22 副本 20.xml" itemID="55af0c12-000033c7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 221 副本 2.xml" itemID="55af0c11-0000337c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 223 副本 2.xml" itemID="55af0c12-00003440" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 225 副本.xml" itemID="55af0c12-00003436" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 227.xml" itemID="55af0c11-000032a1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 229 副本 2.xml" itemID="55af0c11-00003362" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 231 副本.xml" itemID="55af0c12-00003442" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 233 副本 2.xml" itemID="55af0c12-00003438" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 235 副本.xml" itemID="55af0c12-000033fe" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 237.xml" itemID="55af0c11-000031a7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 239 副本 2.xml" itemID="55af0c12-00003444" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 24 副本 25.xml" itemID="55af0c12-000033c9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 241 副本 2.xml" itemID="55af0c12-000033b6" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 243 副本.xml" itemID="55af0c12-00003446" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 247.xml" itemID="55af0c11-00003312" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 249 副本 3.xml" itemID="55af0c12-000033ef" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 254 副本 2.xml" itemID="55af0c12-00003404" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 256 副本.xml" itemID="55af0c12-000033d9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 26 副本 18.xml" itemID="55af0c12-000033b8" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 28 副本 19.xml" itemID="55af0c12-000033ac" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 31 副本 11.xml" itemID="55af0c12-0000340d" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 33 副本 13.xml" itemID="55af0c12-000033e1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 35 副本 10.xml" itemID="55af0c12-000033d7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 37 副本 14.xml" itemID="55af0c12-000033cf" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 39 副本 12.xml" itemID="55af0c12-000033d3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 41 副本 13.xml" itemID="55af0c12-000033c1" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 43 副本 12.xml" itemID="55af0c12-000033ae" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 45 副本 16.xml" itemID="55af0c12-0000339e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 47 副本 12.xml" itemID="55af0c12-00003394" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 49 副本 14.xml" itemID="55af0c11-00003384" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 5 副本 6.xml" itemID="55af0c12-00003408" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 51 副本 12.xml" itemID="55af0c11-00003376" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 53 副本 8.xml" itemID="55af0c11-00003368" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 55 副本 10.xml" itemID="55af0c11-00003366" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 57 副本 11.xml" itemID="55af0c12-0000340f" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 59 副本 10.xml" itemID="55af0c12-000033e3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 61 副本 11.xml" itemID="55af0c12-000033c3" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 63 副本 13.xml" itemID="55af0c12-000033a0" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 65 副本 11.xml" itemID="55af0c11-00003352" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 67 副本 11.xml" itemID="55af0c11-0000334e" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 69 副本 11.xml" itemID="55af0c11-00003354" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 7 副本 9.xml" itemID="55af0c12-0000340a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 72 副本 12.xml" itemID="55af0c12-00003411" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 74 副本 9.xml" itemID="55af0c12-000033e5" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 76 副本 8.xml" itemID="55af0c12-000033a2" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 78 副本 6.xml" itemID="55af0c11-00003386" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 80 副本 5.xml" itemID="55af0c11-0000334c" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 82 副本 7.xml" itemID="55af0c11-0000335a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 84 副本 8.xml" itemID="55af0c12-00003413" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 86 副本 8.xml" itemID="55af0c12-000033e7" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 88 副本 5.xml" itemID="55af0c11-0000336a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 90 副本 10.xml" itemID="55af0c11-00003356" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 93 副本 7.xml" itemID="55af0c12-00003415" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 95 副本 6.xml" itemID="55af0c12-000033e9" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 97 副本 9.xml" itemID="55af0c12-0000338a" loadImmediate="false"/>
+    <Include href="特效与子弹/牙通牙/牙通牙特效组件/sprite 99 副本 8.xml" itemID="55af0c11-0000336c" loadImmediate="false"/>
+    <Include href="特效与子弹/金蛇剑战技特效/刀-金蛇剑.xml" itemID="65f85242-000032fc" loadImmediate="false"/>
+    <Include href="特效与子弹/金蛇剑战技特效/金蛇剑.xml" itemID="65f8529b-00003438" loadImmediate="false"/>
+    <Include href="特效与子弹/金蛇剑战技特效/金蛇剑-剑刃.xml" itemID="6a2b78a7-00000e19" loadImmediate="false"/>
+    <Include href="特效与子弹/金蛇剑战技特效/金蛇剑-剑柄.xml" itemID="6a2b78c5-00000e79" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 11.xml" itemID="6debd6ae-07bb2a7b" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 13.xml" itemID="6d437c5d-05201b07" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 3.xml" itemID="6d608ded-544de3a1" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 35.xml" itemID="6d467f78-752e64da" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 37.xml" itemID="6db01eab-365ca16b" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 39.xml" itemID="6d5db220-066c5731" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 41.xml" itemID="6d45f65f-7ae51e10" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 44.xml" itemID="6da025f2-5e8821d1" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 46.xml" itemID="6de66e0a-1d46ea22" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 48.xml" itemID="6d808294-58bccc1f" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 50.xml" itemID="6d6694d5-3cf23358" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 52.xml" itemID="6d8466b7-76118721" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 54.xml" itemID="6d58f716-040d1886" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 56.xml" itemID="6d726fb1-7ae2787e" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 59.xml" itemID="6ddb1733-33a4ae51" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 61.xml" itemID="6de0856d-05ea4397" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 63.xml" itemID="6d804fa3-598f1bf8" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 65.xml" itemID="6d5aac4a-530f66d4" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 68.xml" itemID="6df32395-666050e4" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 69.xml" itemID="6d0ca9c3-5b102f08" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 71.xml" itemID="6d4a0ff5-23bbdf32" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 73.xml" itemID="6d81d1b9-3a309bb8" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 76.xml" itemID="6d01ae19-182dfc2f" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 78.xml" itemID="6d9d1b13-0fcbd7eb" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/shape 9.xml" itemID="6d05c1da-3ade6678" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 10.xml" itemID="6d1dee3b-0aca35d2" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 12.xml" itemID="6d6e8617-52d4e694" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 14.xml" itemID="6dd6ba9e-6de2ee2d" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 36.xml" itemID="6d5724ef-2c2c5441" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 38.xml" itemID="6de1025a-53bc5ec8" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 4.xml" itemID="6d451e8a-7f856e52" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 40.xml" itemID="6d09922e-52099cc2" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 42.xml" itemID="6dba86be-3f921cf9" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 45.xml" itemID="6d245dcc-623b3ae2" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 47.xml" itemID="6d86d0fc-374638ff" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 49.xml" itemID="6d25e7c6-2aa8bfd3" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 51.xml" itemID="6dc8b18c-7923302e" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 53.xml" itemID="6d2737bb-6c0bb058" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 55.xml" itemID="6da7cfad-4ca57729" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 57.xml" itemID="6dc268f0-5e3e1e15" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 60.xml" itemID="6ddef6c7-78096441" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 62.xml" itemID="6d12c8d0-6497cbdb" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 64.xml" itemID="6db92ddb-2e6763dc" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 66.xml" itemID="6d0b787b-57fc0b83" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 70.xml" itemID="6d1ae28b-17dfa6c3" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 72.xml" itemID="6deb4ac6-7209b573" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 74.xml" itemID="6dec6b05-5646dd8d" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 77.xml" itemID="6d407cd2-38a2505a" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/未命名文件夹 1/sprite 79.xml" itemID="6d647529-51e4f330" loadImmediate="false"/>
+    <Include href="特效与子弹/陨星坠地/陨星坠地.xml" itemID="6dd86f6b-1098e0af" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 1 副本 22.xml" itemID="6d30bd72-4a51fcab" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 11 副本 20.xml" itemID="6d96e60d-415a1390" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 13 副本 19.xml" itemID="6d7c1c3f-4b05f633" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 15 副本 16.xml" itemID="6d161727-037a2ed5" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 17 副本 17.xml" itemID="6df5cdaa-36b90cfc" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 19 副本 15.xml" itemID="6d496234-48903cee" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 21 副本 14.xml" itemID="6daee34c-193fbd30" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 23 副本 20.xml" itemID="6dd1a982-2801a89a" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 25 副本 18.xml" itemID="6dac8e4f-1c55308d" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 27 副本 19.xml" itemID="6d1e0987-7a9f0232" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 29 副本 15.xml" itemID="6dfa79d9-2985b4a0" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 3 副本 19.xml" itemID="6d1479cf-366197aa" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 31 副本 15.xml" itemID="6dac8256-1b41337c" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 33 副本 16.xml" itemID="6da63aee-175c9b6b" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 35 副本 16.xml" itemID="6df0ee6d-6dc6c729" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 5 副本 19.xml" itemID="6d89b0e4-58ddd290" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 7 副本 17.xml" itemID="6d163679-08fd66d7" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 9 副本 17.xml" itemID="6df9a7ad-7cabf151" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 10 副本 14.xml" itemID="6d8ac1c1-209856df" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 12 副本 17.xml" itemID="6d1fe77c-0c1b21bc" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 14 副本 19.xml" itemID="6da3046e-04695de8" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 16 副本 15.xml" itemID="6d6bc4aa-35674ad9" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 18 副本 15.xml" itemID="6d440aac-348ca063" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 2 副本 16.xml" itemID="6d29ba5e-43c679e8" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 20 副本 14.xml" itemID="6dae311f-2d1d93cd" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 22 副本 13.xml" itemID="6d27daa2-50b8e451" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 24 副本 18.xml" itemID="6d05f924-2af54410" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 26 副本 15.xml" itemID="6d7084e6-27cd9897" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 28 副本 15.xml" itemID="6d3e4c34-29b46752" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 30 副本 13.xml" itemID="6d8284cf-4321699d" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 32 副本 12.xml" itemID="6d52e7f0-55768126" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 34 副本 16.xml" itemID="6d63ce25-1126429a" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 36 副本 13.xml" itemID="6d78d131-2f7e13a8" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 4 副本 14.xml" itemID="6d1c0441-0c1ab537" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 6 副本 16.xml" itemID="6da20cd4-0852e0d3" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 8 副本 15.xml" itemID="6dad405d-6675aba8" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/集气过程.xml" itemID="6da446bb-1a6648a3" loadImmediate="false"/>
+    <Include href="登上明星特效.xml" itemID="6d62e089-10f2dd77" loadImmediate="false"/>
+    <Include href="近战子弹.xml" itemID="666c5d45-00000625" loadImmediate="false"/>
+    <Include href="通用透明控件.xml" itemID="6dc0ef91-3c5ffa52" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 425.xml" itemID="6d4a7a4e-2e5501c6" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 427.xml" itemID="6d67628b-7dd848dd" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 429.xml" itemID="6d446f42-44a22cf1" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 431.xml" itemID="6dbb9d15-30dbad98" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 442.xml" itemID="6d65f1f7-5076463c" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 453.xml" itemID="6d27e7e1-3b9e1654" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 455.xml" itemID="6d2e0e71-29d10cef" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 456.xml" itemID="6d2b7942-193a9a79" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 457.xml" itemID="6d0c7e58-73e474c1" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 458.xml" itemID="6d0d5d1e-7c873854" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 459.xml" itemID="6d59b94f-77fa47b7" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 460.xml" itemID="6da8a274-68cc331f" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 461.xml" itemID="6dbd6194-286abbc4" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 462.xml" itemID="6dc3dce6-6dbbe629" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 463.xml" itemID="6df01f58-635526b6" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 464.xml" itemID="6d90e8c4-2c2a3480" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 465.xml" itemID="6d5d7e44-2cfad1c4" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 466.xml" itemID="6da892b4-6ba2811c" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 467.xml" itemID="6df29f2f-79149cba" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 468.xml" itemID="6d0f7347-32b5f89d" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 469.xml" itemID="6d440670-5efb0047" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 470.xml" itemID="6d6db9b5-74c06ef5" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 471.xml" itemID="6de8dd14-2c45f1dd" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 473.xml" itemID="6d28b1fa-1575dd97" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 475.xml" itemID="6ddb2381-6000af38" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 479.xml" itemID="6d010609-4eb05552" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 480.xml" itemID="6dc02d2f-01af70d4" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 481.xml" itemID="6d64d67a-73cf1dd5" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 482.xml" itemID="6df269fc-19101115" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 483.xml" itemID="6dd273cd-0cc92360" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 484.xml" itemID="6d9089fe-43888c66" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 485.xml" itemID="6d8d453f-29a39b90" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 486.xml" itemID="6dae2e28-214668e5" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 487.xml" itemID="6dd3779e-203a92eb" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 489.xml" itemID="6d7ffbda-5ad5a675" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 490.xml" itemID="6db29282-41c009ec" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 491.xml" itemID="6dbaa933-39e2675a" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 492.xml" itemID="6d78f212-1226edb6" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 493.xml" itemID="6dcffd67-6540565f" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 495.xml" itemID="6df936e8-1e9bd109" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 497.xml" itemID="6df95672-1cb29806" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 498.xml" itemID="6d1781b5-78088081" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 499.xml" itemID="6dd8803b-329a6e9c" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 500.xml" itemID="6d7431de-42410373" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 501.xml" itemID="6decf8a2-6382cb83" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 503.xml" itemID="6d118c14-1acfc2cc" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 504.xml" itemID="6d1a6d9e-215882b8" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 505.xml" itemID="6db7b6d2-3d713612" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 507.xml" itemID="6db4152f-0a93d5fd" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 509.xml" itemID="6ded05b8-43fe82f4" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 511.xml" itemID="6d3fd486-10ce0770" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 512.xml" itemID="6df7aa00-79baec40" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 513.xml" itemID="6d2e6e98-4dcc20dd" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 514.xml" itemID="6dceb9f9-7f5736ef" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 515.xml" itemID="6d03d914-09dafc7a" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 516.xml" itemID="6d03da48-722a5b78" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 518.xml" itemID="6de6a869-3aa20af5" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 520.xml" itemID="6d23515d-1232ec30" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 522.xml" itemID="6d995bbf-348a1c49" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 523.xml" itemID="6d68af76-37085e8b" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 525.xml" itemID="6d552619-6ec7b6cd" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 526.xml" itemID="6d56a0f8-65f1d9d3" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 527.xml" itemID="6d7f92f8-11b410fc" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 528.xml" itemID="6d460166-675e141a" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 529.xml" itemID="6de68873-753f843f" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 530.xml" itemID="6d58edab-17224235" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 531.xml" itemID="6d05dc9d-4ab00240" loadImmediate="false"/>
+    <Include href="重复项目文件夹/Symbol 533.xml" itemID="6d5f204c-75181ae6" loadImmediate="false"/>
+    <Include href="重复项目文件夹/不知道怎么说的特效.xml" itemID="6d2a2b78-3f8ef6bc" loadImmediate="false"/>
+    <Include href="重复项目文件夹/特殊地震.xml" itemID="6d6fba70-14e5339b" loadImmediate="false"/>
+    <Include href="图形参考Symbol 22.xml" itemID="6d4d1844-52dd9cf3" loadImmediate="false"/>
+    <Include href="加载MC库-00-战技.xml" itemID="6d655221-1fa42895" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="Scene 1">
+      <layers>
+        <DOMLayer name="共享库" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="加载MC库-00-战技">
+                  <matrix>
+                    <Matrix tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

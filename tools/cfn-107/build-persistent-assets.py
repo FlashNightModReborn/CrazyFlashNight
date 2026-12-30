@@ -244,7 +244,8 @@ def build(repo):
     source_index=xfl.index_library(str(repo/LIB))
     plans={}; poses={}; cues={}
     names,binds,rest,walk,placements,shadow = lower_sources(repo)
-    hero = read_symbol(repo,"主角-男")
+    # Bind against the original authored placements, not the generated gait controller.
+    hero = read_symbol(repo,"主角动画层/主角状态编排")
     hero_labels = {f.get("name"):int(f.get("index",0)) for l in layers(hero) for f in frames(l) if f.get("name")}
     hero_man_layer = next(l for l in layers(hero) if l.get("name")=="动画层")
     profiles = {}

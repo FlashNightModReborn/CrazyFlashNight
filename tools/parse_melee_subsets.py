@@ -7,7 +7,7 @@ WeaponDpsEstimator 依据这些聚合量估算兵器 DPS；任何 1连招 资产
 helper 调用次数 / 子弹威力公式 / 虚空刀 layer 子弹时，必须重跑此脚本。
 
 # 何时重跑
-- 改了 flashswf/arts/things0/LIBRARY/容器/兵器攻击容器/平A/兵器攻击容器-XXX1连招.xml
+- 改了 flashswf/arts/new/things0_weapon/LIBRARY/容器/兵器攻击容器/平A/兵器攻击容器-XXX1连招.xml
   里的 helper 调用、子弹威力公式 (空手力/N + 刀.power × M)、霰弹值、
   或虚空刀 DOMLayer 内的 onClipEvent(load) shoot
 - 新增/删除 1连招 资产（同时更新 ASSETS 列表）
@@ -53,7 +53,7 @@ ASSETS = ["1", "双刀", "直剑", "刀剑", "狂野", "短兵", "短柄", "迅�
 
 # Resolve via glob to bypass Windows mbcs encoding issues
 _HERE = Path(__file__).resolve().parent
-BASE = (_HERE.parent / "flashswf" / "arts" / "things0" / "LIBRARY" / "容器"
+BASE = (_HERE.parent / "flashswf" / "arts" / "new" / "things0_weapon" / "LIBRARY" / "容器"
         / "兵器攻击容器" / "平A")
 
 # Pattern: 子弹威力 = 空手攻击力 / N + 刀属性.power [* M] [+ ...optional]

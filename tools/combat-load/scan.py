@@ -3,8 +3,16 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 import json,re,argparse
 root=Path(__file__).resolve().parents[2]
-lib=root/'flashswf/arts/things0/LIBRARY'
 def inventory():
+    registry=json.loads((root/'tools/things0/modules.json').read_text(encoding='utf-8'))['modules']
+    seen=set()
+    for owner in ('unarmed','weapon'):
+        for info in from_library(root/registry[owner]['path']/'LIBRARY'):
+            if info['link'] in seen: raise ValueError('重复普攻导出 '+info['link'])
+            seen.add(info['link'])
+            yield info
+
+def from_library(lib):
     for inc in ET.parse(lib.parent/'DOMDocument.xml').iterfind('.//{*}Include'):
         file=inc.get('href','')
         if not re.fullmatch(r'容器/(空手|兵器)攻击容器/平A/\1攻击容器-.*1连招\.xml',file): continue

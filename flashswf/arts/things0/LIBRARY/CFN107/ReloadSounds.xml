@@ -10,34 +10,34 @@
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="1" keyMode="9728" soundName="sound/sound148.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="1" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_02.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" keyMode="9728" soundName="sound/sound635.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_03.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="3" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_root.播放音效("子弹上膛.wav");]]></script>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("子弹上膛.wav"); }]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="4" keyMode="9728" soundName="sound/sound641.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_05.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="5" keyMode="9728" soundName="sound/sound642.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_06.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

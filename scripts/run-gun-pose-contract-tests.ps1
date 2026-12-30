@@ -25,6 +25,8 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseTransition.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadData.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadDriver.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunVisualData.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunAtlasPilot.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as',
@@ -35,6 +37,7 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/neur/Server/WorldAimWire.as',
         'scripts/类定义/org/flashNight/neur/Server/ServerManager.as')
     ExpectedTracePatterns=@('(?m)^--- GunPoseContractTest: (?<pose>[1-9][0-9]*)/\k<pose> passed, 0 failed ---\r?$',
+        '(?m)^\[CFN107-DATA\] ready count=[1-9][0-9]* rack=4,6,6\r?$',
         '(?m)^\[CFN107Pointer\] SUMMARY passed=[1-9][0-9]* failed=0\r?$',
         '(?m)^\[CFN107-NATIVE\] persistent passed=[1-9][0-9]* failed=0 pending=real-fire/reload-governance/visual/FP20-perf\r?$')
     SuccessSummary='Pose/recoil ownership, pointer protocol and native persistent asset placement contracts; gameplay/performance pending'

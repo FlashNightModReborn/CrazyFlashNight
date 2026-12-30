@@ -35,7 +35,11 @@ for row in meta:
         palette=b.ET.fromstring(outputs[b.LIB/(b.SOUND_SYMBOL+".xml")],b.PARSER)
         scripts=[(int(f.get("index",0)),s.text) for f in palette.iter(b.N+"DOMFrame")
                  for s in f.iter(b.N+"script")]
-        check(scripts==[(0,"stop();"),(3,b.rt.RACK_CUE)],'known rifle clip only, no extra actions')
+        check(scripts==[(0,"stop();")]+[(n-1,b.rt.CUES[n]) for n in range(2,7)],
+              "one silent frame, then exactly five approved cue scripts")
+        check(not any(f.get("soundName") for f in palette.iter(b.N+"DOMFrame")),
+              "never mix a second timeline sound into the external palette")
+    check(row["reload"]["sounds"]==plan["sounds"],"palette positions do not depend on build order")
     check(max(int(f.get("index"))+int(f.get("duration",1)) for f in candidate.iter(b.N+"DOMFrame"))==2, "static placement")
     check(not any("换弹" in (s.text or "") for s in candidate.iter(b.N+"script")), "no native reload script")
     check(b.rt.SOUNDS in [p.get("libraryItemName") for p in candidate.iter(b.N+"DOMSymbolInstance")], "sound bank")
@@ -127,6 +131,17 @@ def unknown_audio():
     cue.text += "stop();"
     b.rt.events(source,{})
 catch('unexpected additional audio code',unknown_audio)
+def wrong_cue(root):
+    next(s for s in root.iter(b.N+"script") if s.text==b.rt.CUES[5]).text=b.rt.CUES[6]
+catch('same audio frame, wrong registered slot',lambda:mutate_build('移动射击动画层/手枪上身',wrong_cue))
+def duplicate_cue(root):
+    target=next(f for f in root.iter(b.N+"DOMFrame") if any(s.text==b.rt.CUES[2] for s in f.iter(b.N+"script")))
+    target.set('soundName','sound/sound148.mp3')
+catch('timeline audio and service cue on the same key',lambda:mutate_build('移动射击动画层/长枪上身',duplicate_cue))
+def mixed_cue(root):
+    script=next(s for s in root.iter(b.N+"script") if s.text==b.rt.CUES[5])
+    script.getparent().append(deepcopy(script))
+catch('duplicate actions on a palette key',lambda:mutate_build('移动射击动画层/双枪上身',mixed_cue))
 def big_matrix(root):next(root.iter(b.N+'Matrix')).set('tx','100000000')
 catch('out-of-bounds source matrix',lambda:mutate_build('移动射击动画层/双枪上身',big_matrix))
 def wrong_reference(root):

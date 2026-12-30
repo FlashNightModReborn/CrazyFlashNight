@@ -9,13 +9,16 @@ fields = ("Name", "Type", "UnlockLevel", "MaxLevel", "UnlockSP", "UpgradeSP", "C
 
 
 def read_config(skill_id, name):
-    skill, = [s for s in skills.findall("Skill")
-              if s.get("id") == skill_id or s.findtext("Name") == name]
+    # The live table shares ID 99 with 钢铁之舞. Require the complete pair,
+    # and still reject a missing or repeated shield definition.
+    skill, = [s for s in skills.findall("Skill") if s.findtext("Name") == name]
+    if skill.get("id") != skill_id:
+        raise ValueError(f"{name} expected ID {skill_id}, got {skill.get('id')}")
     return {"id": skill.get("id"), **{k: skill.findtext(k) for k in fields}}
 
 
 def read_container(filename):
-    xfl = ET.parse(ROOT / ("flashswf/arts/things0/LIBRARY/容器/技能容器/" + filename))
+    xfl = ET.parse(ROOT / ("flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/" + filename))
     # XFL indices are zero based. The child onClipEvent(load) follows the cast frame.
     cast, = xfl.findall(".//{*}DOMFrame[@index='8']/{*}Actionscript/{*}script")
     shot, = xfl.findall(

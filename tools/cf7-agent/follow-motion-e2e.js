@@ -20,7 +20,9 @@ const POST_INPUT_MS = 10_000;
 const FRESH_COMBAT_MS = 1_800;
 const SWFS = [
   "scripts/asLoader.swf", "scripts/asLoaderLogic.swf", "scripts/asLoaderShared.swf",
-  "flashswf/arts/things0.swf", "flashswf/arts/new/原体融合生物.swf",
+  "flashswf/arts/things0.swf", "flashswf/arts/things-new.swf",
+  ...Object.values(require("../things0/modules.json").modules).map(({ path }) => path + ".swf"),
+  "flashswf/arts/new/原体融合生物.swf",
   "flashswf/arts/new/诺艾尔.swf", "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
 ];
 const EVENT_FIELDS = [

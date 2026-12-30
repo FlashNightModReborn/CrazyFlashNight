@@ -596,6 +596,61 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManagerTest
         assertNotNull("旧 holder 即使尚未 detach 也能被识别为旧分支", oldMC._parent);
     }
 
+    private static function test_attach_步态接管卸载中同名分支():Void {
+        var cases:Array = ["takeover", "live", "missing", "expired", "outside", "displaced", "dynamic",
+                           "noFirst", "noLast", "nanFirst", "nanLast", "zero", "fraction", "reversed"];
+        for (var i:Number = 0; i < cases.length; i++) {
+            var mode:String = cases[i];
+            var unit = makeMockUnit("正常", "男");
+            unit._currentframe = 10;
+            var oldMan = {_name:"man", layer:mode == "live" ? -16380 : -16388};
+            var nextMan = {_name:"man", layer:mode == "dynamic" ? 0 : -16381};
+            oldMan.getDepth = nextMan.getDepth = function():Number { return this.layer; };
+            if (mode != "missing") {
+                var range:Object = {first:mode == "outside" ? 20 : 10, last:29, retired:mode == "expired"};
+                if (mode == "noFirst") delete range.first;
+                if (mode == "noLast") delete range.last;
+                if (mode == "nanFirst") range.first = NaN;
+                if (mode == "nanLast") range.last = NaN;
+                if (mode == "zero") range.first = 0;
+                if (mode == "fraction") range.first = 9.5;
+                if (mode == "reversed") range.last = 9;
+                nextMan.__gaitPlacement = range;
+            }
+            unit.man = oldMan;
+            unit.physicalMan = mode == "displaced" ? oldMan : nextMan;
+            unit.getInstanceAtDepth = function(depth:Number) {
+                return depth == this.physicalMan.layer ? this.physicalMan : undefined;
+            };
+            var oldMC = makeMockMC();
+            var newMC = makeMockMC();
+            wireManParentChain(oldMC, oldMan, unit);
+            wireManParentChain(newMC, nextMan, unit);
+            DressupReferenceManager.attach(oldMC, "old_skin", "装扮", "身体_引用");
+            DressupReferenceManager.attach(newMC, "new_skin", "装扮", "身体_引用");
+            var expected = mode == "takeover" ? newMC : oldMC;
+            assertTrue("步态接管边界 " + mode, unit.dressupRegistry["身体_引用@装扮"].mc === expected
+                && unit.身体_引用._parent === expected);
+            if (mode == "takeover") {
+                var sibling = makeMockMC();
+                wireManParentChain(sibling, nextMan, unit);
+                DressupReferenceManager.attach(sibling, "second_skin", "装扮", "身体_引用");
+                assertTrue("旧名称滞后时保留新分支并存挂点",
+                    unit.dressupRegistry["身体_引用@装扮"].mc === newMC
+                    && unit.dressupRegistry["身体_引用#1@装扮"].mc === sibling);
+            }
+            if (mode == "takeover" || i >= 7 || mode == "expired" || mode == "outside") {
+                var skin = {_parent:newMC};
+                var observed:Object = {calls:0};
+                unit._parent = {};
+                unit.dispatcher = {publish:function():Void { observed.calls++; }};
+                SkinReadyClass.bindPlacement(skin, unit, "ready", undefined, "test");
+                skin.onLoad();
+                assertEquals("步态延迟加载边界 " + mode, mode == "takeover" ? 1 : 0, observed.calls);
+            }
+        }
+    }
+
     private static function test_attach_活动man同分支真实并存仍溢出():Void {
         trace("--- attach: 同一活动 man 内不同 holder 仍保留 #N ---");
         var unit = makeMockUnit("正常", "男");
@@ -965,6 +1020,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManagerTest
         test_attach_同mc重入_复用regKey();
         test_attach_失效MC复用regKey();
         test_attach_活动man接管旧分支规范引用();
+        test_attach_步态接管卸载中同名分支();
         test_attach_活动man同分支真实并存仍溢出();
         test_refreshAll_成对肢体的装备与女性底图();
         test_attach_skinKeyOverrides武器走装扮后缀();

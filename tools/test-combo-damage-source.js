@@ -11,7 +11,7 @@ const crypto = require("node:crypto");
 const cp = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
-const assetRoot = "flashswf/arts/things0/LIBRARY/容器/技能容器/";
+const assetRoot = "flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/";
 const logicPath = "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as";
 const huofengRulesPath = "scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRules.as";
 const read = p => fs.readFileSync(path.join(root, p), "utf8").replace(/^\uFEFF/, "");

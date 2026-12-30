@@ -22,7 +22,7 @@ class org.flashNight.arki.spatial.move.GroundFollowAssetTest {
         listener.onLoadError=function(mc:MovieClip, reason:String):Void { GroundFollowAssetTest.finish(false,reason); };
         loader.addListener(listener);
         driver.onEnterFrame=function():Void { GroundFollowAssetTest.tick(); };
-        loader.loadClip("../flashswf/arts/things0.swf",library);
+        loader.loadClip("../flashswf/arts/new/things0_arts.swf",library);
     }
     public static function loaded(mc:MovieClip):Void {
         mc.stop();
@@ -32,6 +32,7 @@ class org.flashNight.arki.spatial.move.GroundFollowAssetTest {
         for(var i:Number=0;i<children.length;i++) {
             children[i].swapDepths(mc.getNextHighestDepth()); children[i].removeMovieClip();
         }
+        if(index==2){prepareActor(mc);return;}
         _root.gameworld=world; Dictionary.getStaticUID(world);
         _root.collisionLayer=world.createEmptyMovieClip("wall",world.getNextHighestDepth());
         _root.Xmin=0; _root.Xmax=1600; _root.Ymin=0; _root.Ymax=700;
@@ -52,6 +53,10 @@ class org.flashNight.arki.spatial.move.GroundFollowAssetTest {
         Key.isDown=sampleKey;
         _global.ASSetPropFlags(Key, ["isDown"], 7, 0);
         if(Key.isDown!==sampleKey){finish(false,"input-facade");return;}
+        a=enemy("nearest",410); b=enemy("strongest",650); targets=[a,b];
+        prepareActor(mc);
+    }
+    private static function prepareActor(mc:MovieClip):Void {
         hero=mc;
         hero.hp=hero.hp满血值=100000; hero.是否为敌人=false; hero.方向="右"; hero.技能等级=1;
         hero.等级=60; hero.空手攻击力=500; hero.刀属性={power:200};
@@ -65,7 +70,6 @@ class org.flashNight.arki.spatial.move.GroundFollowAssetTest {
             if(name=="aggroSet") unit.攻击目标=other._name;
         }};
         Dictionary.getStaticUID(hero);
-        a=enemy("nearest",410); b=enemy("strongest",650); targets=[a,b];
         ready=true; nextCase();
     }
     private static function enemy(name:String,x:Number):MovieClip {
@@ -155,6 +159,13 @@ class org.flashNight.arki.spatial.move.GroundFollowAssetTest {
             && (scenario!="death" || (recovered && a.hp<=0));
         if(!ok)failures++;
         trace("FOLLOW_ASSET_END "+json.stringifySafe({skill:skill,scenario:scenario,ok:ok,hpA:a.hp,hpB:b.hp}));
+        if(index==2) {
+            // Replace only the local linkage dictionary. Keep the arena and key hook alive.
+            ready=false;
+            if(hero.man!=undefined) hero.man.removeMovieClip();
+            if(!loader.loadClip("../flashswf/arts/new/things0_skills.swf",library)) finish(false,"load-skills");
+            return;
+        }
         nextCase();
     }
     public static function finish(ok:Boolean,reason:String):Void {

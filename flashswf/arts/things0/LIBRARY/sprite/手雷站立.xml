@@ -29,17 +29,7 @@
             </DOMFrame>
             <DOMFrame index="114" duration="2" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("站立");
-   play();
-}
-else if(_parent.格斗架势 == true)
-{
-   gotoAndStop("格斗架势");
-   play();
-}
-]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "格斗架势" : "站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

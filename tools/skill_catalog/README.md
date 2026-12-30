@@ -18,7 +18,7 @@ python -B -X utf8 -m unittest discover -s tools/skill_catalog -v
 
 ### 开发者更新技能时
 
-- 运行 [资源发布脚本](../../scripts/compile_test.ps1) 完成指定库的发布、SWF 刷新及原有验证后，自动重建。当前库为 things0 和 new/Codex专用素材。缺 Python 会告警。若识别到源与产物不一致，资源派生验证失败。
+- 运行 [资源发布脚本](../../scripts/compile_test.ps1) 完成指定库的发布、SWF 刷新及原有验证后，自动重建。技能目录读取 `things0`、`new/Codex专用素材` 和 [动作分库清单](../things0/modules.json) 中标记 `catalog` 的工程。播放器动作工程的发布另需 [lxml 与共享件检查](../things0/README.md)。若识别到源与产物不一致，资源派生验证失败。
 - [模块发布脚本](../../scripts/publish-asloader-modules.ps1) 在正常 AS2 模块发布成功后刷新。编译计划和实验构建不刷新。技能库异常会单独告警，保留编译器原有结论。
 - 手动用 CS6 发布、直接改 XML 或切分支时，可以在另一个终端用 `python -B -X utf8 -m tools.skill_catalog --watch`。默认每 5 秒轮询文件状态，变动时用新进程重算，Ctrl+C 结束。未开监听也无需安装 Git 钩子，调用下方公共读取接口时会重建。
 - [持续集成](../../.github/workflows/skill-catalog.yml) 在相应输入的 PR 和主线推送上从真源运行测试、生成、复核并归档。仅打包技能库，不修改仓库。开发者无需补交机器生成的派生物。
@@ -53,9 +53,11 @@ if facts["coverage"] == "reviewed":
 | `equipment` | 按技能名、装备内部名记录已注册刀类的基础倍率与 data_* 档位。只列有加成的项。无加成按 1 处理。火凤替换走专用逻辑，不能直接套用这里的倍率。插件和战中属性另取实际值 |
 | `sourceOnly` | XFL 连续同层同元件的相同 load 脚本，在 SWF 中没有新加载事件的帧。保留记录，不重复算出手 |
 
-通过两个 DOMDocument 的 Include 和实际导出名全量发现。新元件不要求放进旧目录，两个库之外的新增发布库需在 xfl.LIBRARIES、发布触发器与 CI 输入中登记。发布侧解析 FWS/CWS 的精灵、放置、脚本、常量池和直接调用。检查元件集合、帧数、标签、非空帧脚本位置和已识别事件的帧、来源与函数名。仅存在首帧函数绑定不构成调用。
+按 `xfl.LIBRARIES` 逐库读取 DOMDocument 中的 Include 和实际导出名。目前包括底座、Codex 专用素材、专属战技、通用技能、通用战技。新元件无需放进旧目录。新增发布库时，需同步核对分库清单中的 `catalog` 标记、发布触发器与 CI 输入。发布侧解析 FWS/CWS 的精灵、放置、脚本、常量池和直接调用。检查元件集合、帧数、标签、非空帧脚本位置和已识别事件的帧、来源与函数名。仅存在首帧函数绑定不构成调用。
 
 分析分为 reviewed、partial 和 unsupported。reviewed 表示已有规则覆盖当前主效入口及结束路径，不证明每次执行。未审核技能继续跟踪时间轴、脚本和依赖，保留无法解释的分支。没有识别的首次效果返回 null，消费方应保留原策略并安排核实，不可填 0 当作立即生效。新增语义规则在 events.py 添加，并补充等价和反例测试。正常改帧无需改生成器的常数。
+
+技能依赖扫描与监视共用 `scripts/` 根目录的生产脚本清单。根目录的 `TestLoader.as` 由原生测试脚本临时装入，四个 `IronGuard` 的 Functional、TwoDogs 测试入口也只供本机夹具使用。这五个文件不参与生产依赖和重算。实际根脚本的新增、编辑和移除仍会触发检查，CI 定向检出也包含这些脚本。
 
 ## 变化和重测范围
 

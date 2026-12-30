@@ -210,8 +210,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunReloadDriver {
         for (var i:Number=0;i<sounds.length;i++) {
             if (n==sounds[i][0] && man.__reloadSounds!=null) {
                 // A stopped, audio-only subclip. It never moves the firing container.
-                if (!allowCue(sounds[i][1])) return;
-                man.__reloadSounds.gotoAndStop(sounds[i][1]);
+                var cue:Number=sounds[i][1];
+                if (!allowCue(cue)) return;
+                var bank:MovieClip=man.__reloadSounds;
+                // A cancelled reload can leave the bank on the first cue of
+                // the next reload. AVM1 will not re-enter a stopped frame.
+                // Frame 1 is silent. Never seek the gun body or ammo clock.
+                if (bank._currentframe==cue) bank.gotoAndStop(1);
+                bank.gotoAndStop(cue);
                 probe.reloadCue=n;
                 return;
             }

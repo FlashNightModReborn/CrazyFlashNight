@@ -65,42 +65,42 @@
   "sourceDigests": {
     "timeline": {
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/sprite/Symbol 624.xml",
-      "sha256": "4135b8e3b424e65bf36c01dfc94e40352a609e479c984e8530149ca158967946"
+      "sha256": "32f0bdf55e0bc7d3fcfc21345757cbbdf810e5f3e84fc87d586681dbac57f3c9"
     },
     "document": {
       "repoRelativePath": "flashswf/arts/things0/DOMDocument.xml",
-      "sha256": "2d69bb46597abc40df8aa097058eb4c3528f8320ec3cb1f52602886d75d6f364",
+      "sha256": "cc4ba82e2551884a85d88372f4fcab081bdc49e585f5f6a076c039dc1fceb971",
       "frameRate": 30.0,
       "frameRateLine": 1
     },
     "dressupManifest": {
       "repoRelativePath": "launcher/web/assets/dressup/manifest.json",
-      "sha256": "e8e89e657a274d6f33cd29b0290c09a605cb6fa89fd67c0a185bc0bd5026235e"
+      "sha256": "759c699fe25eba858bce810daf3da47276b6a0957bc2a824a0f46cab27c5f585"
     },
     "xflSvgExporter": {
       "repoRelativePath": "tools/xfl-ui-svg/xfl_to_svg.py",
-      "sha256": "62ecbcf8db66f5cfab25d0c1f16da92758458ed62a9180eae77f44b2b58b900c"
+      "sha256": "e4493c0a890e774eb9233e56cd0a332c4b4db7601040d1f817dad6904e5bc466"
     },
     "compiledSwf": {
       "repoRelativePath": "flashswf/arts/things0.swf",
-      "sha256": "1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
+      "sha256": "02ee06a4a4e09a7c6b7c2db3f67d3feff7a3016230fea0bf08b8122753b804a8"
     },
     "ffdecCli": {
-      "repoRelativePath": "tools/ffdec/ffdec-cli.exe",
-      "sha256": "c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+      "repoRelativePath": "tools/ffdec/ffdec.jar",
+      "sha256": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952"
     },
     "equipmentXflShapes": {
       "shape/Symbol 621": {
         "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 621.xml",
-        "sha256": "0b8f0bbd054d599a28673b5f3a037d41996d4b665e34bc36019141c8dd9be299"
+        "sha256": "01c9569022d9cbcea413ccaac54ea78689ede048b04e374d3a669395a44bf8a5"
       },
       "shape/Symbol 622": {
         "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 622.xml",
-        "sha256": "f6de9d9c24a9d714f383dd9c870a556208bb7380225380a3a99da9ba45d9c375"
+        "sha256": "a047c218871dd07d478e39a7d983449e175179a1ca9e62a7f9354e2ad977ccad"
       },
       "shape/Symbol 623": {
         "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 623.xml",
-        "sha256": "05965f8278cc97211e8700bbc100fb6a575c3b486bbcddaad3646e713ea058cb"
+        "sha256": "525ae790d328ee8fc4896bbb3939a46af3b3f200c5d1d1c9c53d85b0e63780b6"
       }
     }
   },
@@ -112,7 +112,7 @@
   "tweenSegments": [],
   "componentBindings": {
     "Symbol 6": {
-      "sourceSha256": "e7bb79d3c680df0134b323a34804016635821f5d4e3838d3e4fb6ec2cea3b62a",
+      "sourceSha256": "52dc69bad21b48a1aeffb20366e614d000d23ad6ac631304780b3b2c78edd204",
       "hostSymbol": "shape/Symbol 5",
       "wrapperMatrix": {
         "a": 1,
@@ -154,7 +154,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/上臂.xml"
     },
     "主角碎片刀": {
-      "sourceSha256": "b3a9682b842570ddbb8c6af56a224c2c7976cbd2e871e114aeee58c83bd2a491",
+      "sourceSha256": "f28e10b75e1f62bf07b1edb8ac9618384fe7b7f9411e2724b41221b75198ce8d",
       "hostSymbol": "sprite/Symbol 12",
       "wrapperMatrix": {
         "a": 1,
@@ -179,7 +179,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/主角碎片刀.xml"
     },
     "主角碎片手枪": {
-      "sourceSha256": "811fadcc0aa530920e7b2a352931848ff86513ee285f829aa6d080ff5dcc21da",
+      "sourceSha256": "4d320e63acfb63b574444a4329fd60976c709a36a657f5b4e326e2b27902fb54",
       "hostSymbol": "sprite/Symbol 28",
       "wrapperMatrix": {
         "a": 1,
@@ -204,7 +204,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/主角碎片手枪.xml"
     },
     "主角碎片长枪": {
-      "sourceSha256": "f727c67aebd6fa670bb487c1327c5e6d95991d15f5942c14355fc58498185a4e",
+      "sourceSha256": "79f8f25b4252c654f0ec7d8a93c20856d4bfd967343d5510ca1b35ecb799e55c",
       "hostSymbol": "sprite/Symbol 8",
       "wrapperMatrix": {
         "a": 1,
@@ -304,7 +304,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/刀-副手.xml"
     },
     "刀": {
-      "sourceSha256": "d75dce1cb2ce588c35ade772d2bb039bd294b55e93a5e06cfc723aec3ffef2a6",
+      "sourceSha256": "b3998717a5c4b8e3e24afc458af222cb5dedcc336eb92f9a9f80c131db41db6f",
       "hostSymbol": "sprite/Symbol 12",
       "wrapperMatrix": {
         "a": 1,
@@ -531,7 +531,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/左大腿.xml"
     },
     "左手": {
-      "sourceSha256": "d3d105b7940b7b5626ced0b14eea6d5c70ac93cd17ddd2813337d6aaaa1afbdb",
+      "sourceSha256": "e7987bc0ef0cab32934f3d40915213df97d99be9c9ebd5f268a1e488cee6aef8",
       "hostSymbol": "sprite/Symbol 24",
       "wrapperMatrix": {
         "a": 1,
@@ -556,7 +556,7 @@
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/左手.xml"
     },
     "左手臂": {
-      "sourceSha256": "1c3d64c000debdfbaa97eb92e391279636b29287603abb298a8325e30fb1c727",
+      "sourceSha256": "418df206bce8c4f4df252eff276a3dfadfaeb154da104c8e55c6c146f56fccc0",
       "hostSymbol": "sprite/Symbol 20",
       "wrapperMatrix": {
         "a": 0.995834350585938,
@@ -709,9 +709,9 @@
   "vectors": {
     "shape/Symbol 621": {
       "uri": "symbols/effect-621.svg",
-      "sha256": "be1ffdabde7446fd67a14233b36c6ce2e80b9e65515dec6871491ba633b62a7c",
+      "sha256": "0945fe9fb8736c84948bfab4708b5b23a91231f45142a7cad182e8f9fb9f9c41",
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 621.xml",
-      "sourceSha256": "0b8f0bbd054d599a28673b5f3a037d41996d4b665e34bc36019141c8dd9be299",
+      "sourceSha256": "01c9569022d9cbcea413ccaac54ea78689ede048b04e374d3a669395a44bf8a5",
       "bounds": [
         -1.05,
         -1.0,
@@ -719,16 +719,16 @@
         64.05
       ],
       "backend": "FFDec compiled SWF shape export",
-      "characterId": 3209,
+      "characterId": 449,
       "compiledSwf": {
         "repoRelativePath": "flashswf/arts/things0.swf",
-        "sha256": "1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
+        "sha256": "02ee06a4a4e09a7c6b7c2db3f67d3feff7a3016230fea0bf08b8122753b804a8"
       },
       "ffdecCli": {
-        "repoRelativePath": "tools/ffdec/ffdec-cli.exe",
-        "sha256": "c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+        "repoRelativePath": "tools/ffdec/ffdec.jar",
+        "sha256": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952"
       },
-      "ffdecExportCommand": "ffdec-cli.exe -selectid 3209-3211 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
+      "ffdecExportCommand": "java -jar tools/ffdec/ffdec.jar -selectid 449,450,451 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
       "referencePngCoverage": {
         "size": [
           504,
@@ -741,13 +741,14 @@
         "#626262",
         "#898989"
       ],
-      "mappingEvidence": "XFL fill palette and local dimensions match this compiled DefineShape ID; Symbol 623 is also placed on the compiled 木人桩 frame. The SWF is a pinned compiled reference, not an editable source."
+      "defineShapeSha256": "f9370a979d2778724bba759270abe9a12ee5604a38f8c5524340b65d9fd699f3",
+      "mappingEvidence": "The audited DefineShape4 payload and gym placements select the ID in this SWF. FFDec verifies fill colors and raster coverage."
     },
     "shape/Symbol 622": {
       "uri": "symbols/effect-622.svg",
-      "sha256": "6950ccb05d94b5bd986858428e941a9d0d479fc35aca6b5ed7a85e2eb1e3081e",
+      "sha256": "8a4af66579006ce6c0091c635b72ed8f674b2ab7e76dbd0da5fe6c94c454c68b",
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 622.xml",
-      "sourceSha256": "f6de9d9c24a9d714f383dd9c870a556208bb7380225380a3a99da9ba45d9c375",
+      "sourceSha256": "a047c218871dd07d478e39a7d983449e175179a1ca9e62a7f9354e2ad977ccad",
       "bounds": [
         0.0,
         0.0,
@@ -755,16 +756,16 @@
         96.8
       ],
       "backend": "FFDec compiled SWF shape export",
-      "characterId": 3210,
+      "characterId": 450,
       "compiledSwf": {
         "repoRelativePath": "flashswf/arts/things0.swf",
-        "sha256": "1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
+        "sha256": "02ee06a4a4e09a7c6b7c2db3f67d3feff7a3016230fea0bf08b8122753b804a8"
       },
       "ffdecCli": {
-        "repoRelativePath": "tools/ffdec/ffdec-cli.exe",
-        "sha256": "c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+        "repoRelativePath": "tools/ffdec/ffdec.jar",
+        "sha256": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952"
       },
-      "ffdecExportCommand": "ffdec-cli.exe -selectid 3209-3211 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
+      "ffdecExportCommand": "java -jar tools/ffdec/ffdec.jar -selectid 449,450,451 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
       "referencePngCoverage": {
         "size": [
           1277,
@@ -777,13 +778,14 @@
         "#626262",
         "#898989"
       ],
-      "mappingEvidence": "XFL fill palette and local dimensions match this compiled DefineShape ID; Symbol 623 is also placed on the compiled 木人桩 frame. The SWF is a pinned compiled reference, not an editable source."
+      "defineShapeSha256": "9ecac5a118e30cdcc3290ad386ed897e593106db54faa7ff08d865ce152b9e2a",
+      "mappingEvidence": "The audited DefineShape4 payload and gym placements select the ID in this SWF. FFDec verifies fill colors and raster coverage."
     },
     "shape/Symbol 623": {
       "uri": "symbols/wood-dummy-623.svg",
-      "sha256": "a6bc848e0c5809bf3b6a3c8c0fbd4ba88f029d26960116cfa3b5909e70ff4226",
+      "sha256": "1bc2a94bb818a45f015a5bb12192930e5660dc7093b11ba347358acc62228d4f",
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/shape/Symbol 623.xml",
-      "sourceSha256": "05965f8278cc97211e8700bbc100fb6a575c3b486bbcddaad3646e713ea058cb",
+      "sourceSha256": "525ae790d328ee8fc4896bbb3939a46af3b3f200c5d1d1c9c53d85b0e63780b6",
       "bounds": [
         0.05,
         0.0,
@@ -791,16 +793,16 @@
         209.0
       ],
       "backend": "FFDec compiled SWF shape export",
-      "characterId": 3211,
+      "characterId": 451,
       "compiledSwf": {
         "repoRelativePath": "flashswf/arts/things0.swf",
-        "sha256": "1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
+        "sha256": "02ee06a4a4e09a7c6b7c2db3f67d3feff7a3016230fea0bf08b8122753b804a8"
       },
       "ffdecCli": {
-        "repoRelativePath": "tools/ffdec/ffdec-cli.exe",
-        "sha256": "c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+        "repoRelativePath": "tools/ffdec/ffdec.jar",
+        "sha256": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952"
       },
-      "ffdecExportCommand": "ffdec-cli.exe -selectid 3209-3211 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
+      "ffdecExportCommand": "java -jar tools/ffdec/ffdec.jar -selectid 449,450,451 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
       "referencePngCoverage": {
         "size": [
           340,
@@ -813,13 +815,14 @@
         "#AEAEAE",
         "#CCCCCC"
       ],
-      "mappingEvidence": "XFL fill palette and local dimensions match this compiled DefineShape ID; Symbol 623 is also placed on the compiled 木人桩 frame. The SWF is a pinned compiled reference, not an editable source."
+      "defineShapeSha256": "101f44930d65985855e95bb3d681de5783ed53d417bbe662a7af21287b080ba9",
+      "mappingEvidence": "The audited DefineShape4 payload and gym placements select the ID in this SWF. FFDec verifies fill colors and raster coverage."
     },
     "主角肢体素材/Symbol 3": {
       "uri": "symbols/fragment-symbol-3.svg",
       "sha256": "f3f6dcdf7e0dc12b08a5863cf04bd95b7d6edd662db3f42205cf707d576eed23",
       "repoRelativePath": "flashswf/arts/things0/LIBRARY/主角肢体素材/Symbol 3.xml",
-      "sourceSha256": "eac72e7b77d0a022606eed86d51ad4c48e942454cdd132c419849528ebb42e92",
+      "sourceSha256": "11a886c41ca41bfbf4895db43109852aecf7eab30385e7bef403454d7aab02a7",
       "bounds": [
         -86.7,
         -86.7,
@@ -841,12 +844,12 @@
     "shadowPositionParityVerified": false
   },
   "outputs": {
-    "dumbbell-loop.json": "715e3e228949ef1f9b0cce787e74c8bbdd1e51bdd5b019f0cb0cca03024ff0a5",
-    "squat-loop.json": "c62eebad3378723250567dd587d9cf53e0d05ca58c00bf6a6aaa0a3512126577",
-    "symbols/effect-621.svg": "be1ffdabde7446fd67a14233b36c6ce2e80b9e65515dec6871491ba633b62a7c",
-    "symbols/effect-622.svg": "6950ccb05d94b5bd986858428e941a9d0d479fc35aca6b5ed7a85e2eb1e3081e",
+    "dumbbell-loop.json": "4e8abda734d93e75c2f3a2db6b92a2ae4001f0b9d42879e143ed6e0814b10d92",
+    "squat-loop.json": "79edbd826e7416fdce1f7e7d44d1d34cd9b6a7b3857fb5d370b73a791e210661",
+    "symbols/effect-621.svg": "0945fe9fb8736c84948bfab4708b5b23a91231f45142a7cad182e8f9fb9f9c41",
+    "symbols/effect-622.svg": "8a4af66579006ce6c0091c635b72ed8f674b2ab7e76dbd0da5fe6c94c454c68b",
     "symbols/fragment-symbol-3.svg": "f3f6dcdf7e0dc12b08a5863cf04bd95b7d6edd662db3f42205cf707d576eed23",
-    "symbols/wood-dummy-623.svg": "a6bc848e0c5809bf3b6a3c8c0fbd4ba88f029d26960116cfa3b5909e70ff4226",
-    "wood-dummy-loop.json": "5e1c09f45e195e56eeec11efb1f7d18af59a8251f325121b3af2b46d4f25fffe"
+    "symbols/wood-dummy-623.svg": "1bc2a94bb818a45f015a5bb12192930e5660dc7093b11ba347358acc62228d4f",
+    "wood-dummy-loop.json": "9ab68707f3f64bca8ef8054d2b134e93ae347ac807d7778ea27ee0e2c2c6bc85"
   }
 }

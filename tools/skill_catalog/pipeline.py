@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 
 from .catalog import build, SCHEMA
+from .dependencies import root_scripts
 from .xfl import LIBRARIES, fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,6 +46,9 @@ def atomic_write(path, blob):
 def inputs(root):
     """Only a concurrent-edit / watch guard. File times are never part of the database."""
     state = {}
+    for script in root_scripts(root):
+        stat = script.stat()
+        state[script] = stat.st_mtime_ns, stat.st_size
     for base, ext in [('scripts/类定义', '.as'), ('scripts/逻辑', '.as'), ('scripts/引擎', '.as'),
                       ('scripts/通信', '.as'), ('scripts/展现', '.as'), ('data/skills', ('.xml', '.json')),
                       ('data/items', '.xml'), ('tools/skill_catalog', '.py'), *((p, '.xml') for p in LIBRARIES)]:
@@ -54,6 +58,10 @@ def inputs(root):
                     name = os.path.join(directory, filename)
                     stat = os.stat(name)
                     state[name] = stat.st_mtime_ns, stat.st_size
+    for name in ('tools/things0/modules.json', 'tools/things0/layout.py'):
+        if (root / name).is_file():
+            stat = (root / name).stat()
+            state[name] = stat.st_mtime_ns, stat.st_size
     for lib in LIBRARIES:
         stat = (root / (lib + '.swf')).stat()
         state[lib] = stat.st_mtime_ns, stat.st_size

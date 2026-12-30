@@ -40,13 +40,18 @@ if len(manifest.get('nativeWalkingLegs',{}))!=2 or any(row['authoredFrames']!=22
 if 'SharedObject' in source or '_root.存档系统' in source:
     raise ValueError('presentation fixture acquired a persistence dependency')
 n='{http://ns.adobe.com/xfl/2008/}'
-host=ROOT/'tmp-cf6-item-visuals-host'
+host=ROOT/'scripts/tmp-cf6-item-visuals-host'
 imports=[ET.parse(p).getroot() for p in (host/'LIBRARY').glob('*.xml')]
 for link in ('枪-长枪-CAR','图标-CAR'):
     rows=[p for p in imports if p.get('linkageIdentifier')==link]
     if len(rows)!=1 or rows[0].get('linkageURL')!='flashswf/arts/new/3102&Leave.swf':
         raise ValueError('CAR fixture does not consume its original RSL: '+link)
 doc=ET.parse(host/'DOMDocument.xml').getroot()
-if '../scripts/TestLoader.as' not in doc.find('.//'+n+'script').text:
+settings=ET.parse(host/'PublishSettings.xml')
+if (settings.findtext('.//PackagePaths') != '类定义;' or
+        settings.findtext('.//PublishFormatProperties/flashFileName') != '../Cf6ItemVisualNativeHost.swf' or
+        (host.parent/'macros').resolve() != (ROOT/'scripts/macros').resolve()):
+    raise ValueError('expected scripts macro/class resolution and repository-root playback')
+if '../TestLoader.as' not in doc.find('.//'+n+'script').text:
     raise ValueError('host bypasses the transactional focused scratch entry')
 print('CF6 item visual source gates: identities/BOM/native XML/rack/pixel controls/original RSL OK; AVM1 pixels not run')

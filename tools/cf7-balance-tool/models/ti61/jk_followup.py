@@ -550,7 +550,7 @@ def produce(attacks_path):
                  "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/RespawnEventComponent.as",
                  "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReloadCore.as", "data/skills/skills.xml",
                  "scripts/类定义/org/flashNight/arki/component/Damage/ExecuteDamageHandle.as",
-                 "flashswf/arts/things0/LIBRARY/容器/技能容器/技能容器-翻滚换弹.xml",
+                 "flashswf/arts/new/things0_skills/LIBRARY/容器/技能容器/技能容器-翻滚换弹.xml",
                  "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
                  "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
                  "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",

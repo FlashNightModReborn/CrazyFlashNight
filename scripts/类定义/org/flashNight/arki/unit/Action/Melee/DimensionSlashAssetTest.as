@@ -1,4 +1,4 @@
-﻿/** 从实际 things0.swf 挂载搓招，替换索敌、音效与子弹出口，核验次元斩落点/威力及飞沙走石内力迁移。 */
+﻿/** 从实际 things0_weapon.swf 挂载搓招，替换索敌、音效与子弹出口，核验次元斩落点/威力及飞沙走石内力迁移。 */
 class org.flashNight.arki.unit.Action.Melee.DimensionSlashAssetTest {
     private static var library:MovieClip, clock:MovieClip;
     private static var saved:Object, cases:Array, powerCases:Array;
@@ -65,7 +65,7 @@ class org.flashNight.arki.unit.Action.Melee.DimensionSlashAssetTest {
 
     private static function startCases():Void {
         check(_root.__cadenceRsl._parent === _root, "生产 things0 RSL 入口");
-        _root.dimensionSlashLog("SLASH_ASSET flashswf/arts/things0.swf import=" + _root.__cadenceRsl._target);
+        _root.dimensionSlashLog("SLASH_ASSET flashswf/arts/new/things0_weapon.swf playerAnchor=" + _root.__cadenceRsl._target);
         var enemy:MovieClip = library.createEmptyMovieClip("enemy", library.getNextHighestDepth());
         enemy._x = 311; enemy._y = 164; enemy.Z轴坐标 = 210;
         add("lockThenWhiff", 550, "右", enemy, {x:311,y:164,z:210});

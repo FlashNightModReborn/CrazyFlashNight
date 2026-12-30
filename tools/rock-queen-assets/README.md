@@ -1,6 +1,6 @@
 # 摇滚女皇玩家动作
 
-本工具把已验收的 R01 主唱、R02 六段及 R03 七段动作装配到 `things0`。动作源包是
+本工具把已验收的 R01 主唱、R02 六段及 R03 七段动作装配到 `things0_codex`。动作源包是
 `flashswf/arts/new/Codex素材源稿/摇滚女皇/humanoid-rock-queens-r03-source.zip`；生成器锁定其 SHA-256。
 输入包保留各版原生 XFL、校准记录与独立预览产物，不能以导出图片反向替代源稿。
 起手和收招另外读取正式玩家的 `sprite/兵器待机`、`主角动画层/长枪站立` 及武器挂点矩阵。
@@ -71,7 +71,7 @@ R02 为避地对整个喷流施加 `flameFloorFactor=0.3617496`，连同射程�
 
 ## 归属
 
-- 原生动作、特效和命中基准：`flashswf/arts/things0/LIBRARY/Codex/摇滚女皇/`。
+- 原生动作、特效和命中基准：`flashswf/arts/new/things0_codex/LIBRARY/Codex/摇滚女皇/`。
 - 逻辑：`RockQueenBattleSkill.as`，只由 `asLoader` 编译。资源帧通过 `_root.摇滚女皇战技` 调用。
 - 武器：运行时挂载实际玩家装备皮肤，保留 R02 校准矩阵及逐帧武器展开进度。
 - 身体：复用正式可换装肢体；预览原点统一平移至生产容器地面，不额外缩放武器。
@@ -80,26 +80,23 @@ R02 为避地对整个喷流施加 `flameFloorFactor=0.3617496`，连同射程�
 
 ## 重建与验证
 
-在仓库根运行：
+在仓库根先检查。`build.py --check` 比较生成结果与现存原稿，CS6 回存和站姿调整都可能造成差异。出现差异先查动作、武器挂点和源稿历史，保留手工改动。只有确认需要重建并备份后，才运行不带 `--check` 的生成命令。共享肢体按 [动作分库流程](../things0/README.md) 同步。
 
 ```powershell
-python -X utf8 tools/rock-queen-assets/build.py
 python -X utf8 tools/rock-queen-assets/build.py --check
 python -X utf8 tools/rock-queen-assets/verify.py
 python -X utf8 tools/rock-queen-assets/build-test-host.py --check
-python -X utf8 tools/linkage_scanner/scan_linkage.py --xml-only
+python -B -m tools.things0.remap
 node tools/assemble-collapsed-frame.js --check
 python -X utf8 tools/lifecycle-skill-metadata/validate.py
-powershell -File scripts/compile_test.ps1 -Target flashswf/arts/things0/things0.xfl -PublishOnly -VerifySwf flashswf/arts/things0.swf -TimeoutSeconds 420
-powershell -File scripts/run-rock-queen-tests.ps1
-powershell -File scripts/compile_test.ps1 -Target publish -TimeoutSeconds 420
+powershell -File scripts/compile_test.ps1 -Target flashswf/arts/new/things0_codex/things0_codex.xfl -PublishOnly -VerifySwf flashswf/arts/new/things0_codex.swf -TimeoutSeconds 420
+powershell -File scripts/run-rock-queen-tests.ps1 -Standalone -TimeoutSeconds 1200
 ```
+
+若同时改了生产 AS2 逻辑，另按 `scripts/publish-asloader-modules.ps1` 成套发布。`-Standalone` 用真实 FP20 播放器执行相同的 31 个场景，检查运行标识、依赖内容和完成回执。
 
 CS6 大库发布应使用内存充足的编辑器会话。内存不足或不完整压缩输出不能计为成功，不可手工修补 SWF。
 专项夹具使用真实 XML、发布后的 SWF、F 输入、路由、装扮、开火提交和 AABB；仅人物数值、场景目标列表与非战斗显示隔离；刀技进入真实子弹工厂、碰撞队列、空护盾和 HP 结算。
 补充覆盖影子、左右转向、双段位移、墙体碰撞、按住/松开射击衔接、喷火世界范围、不同装备数值下的旧招伤害预算与实际扣血、远处/异纵深目标不受伤，以及固定近处目标的整轮扣血。
-`scripts/RockQueenNativeHost` 在首帧共享导入动作与实际武器，确保两套库处于同一挂载字典；
-单独并列加载两个 SWF 不能验证跨库装扮。宿主由 `build-test-host.py` 生成。
-runner 为 TestLoader 的相对路径临时镜像既有文字共享库，只接受与生产文件一致的内容；
-本轮创建的副本在测试已收尾且播放器停止后删除，未知状态保留诊断材料。
+`build-test-host.py` 维护 `scripts/RockQueenNativeHost` 源稿。测试入口准备 `scripts/tmp-things0-RockQueenNativeHost/` 临时工程，在同一挂载字典中核对动作与武器。独立播放器使用 `tmp/t0m/rock/` 下的测试片和实际导入闭包，主唱动作由 `things0_codex.swf` 提供。
 它不写真实存档，也不替代标准游戏入口的操作体验验收。

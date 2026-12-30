@@ -18,7 +18,7 @@
  *   [[feedback-reproduction-test-overconfidence]]）。它不证明真实容器一定这么调，
  *   只把"我们认定的容器调用契约"固化成可回归的断言。
  *
- * 数据来源：flashswf/arts/things0/LIBRARY/容器/兵器攻击容器/平A/兵器攻击容器-1连招.xml
+ * 数据来源：flashswf/arts/new/things0_weapon/LIBRARY/容器/兵器攻击容器/平A/兵器攻击容器-1连招.xml
  *   的 <DOMFrame><script> 节点（2026-05-20 审计）。
  *
  * 步骤结构：{ call:String 方法名, args:Array 实参 }。

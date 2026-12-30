@@ -56,6 +56,34 @@ for(const mode of modes)run(mode+' original rate controller vs fractional event 
   }
  }
 });
+run('cancelling at a cue and restarting the same palette slot replays it exactly once',()=>{
+ for(const mode of modes) for(const off of mode==='双枪'?[false,true]:[false]){
+  const {m,u,driver,start,step,hits}=make(mode);
+  const bank=m.__reloadSounds,heard=[],visits=[];
+  bank._currentframe=1;
+  bank.gotoAndStop=function(slot){
+   if(this._currentframe===slot)return; // A stopped AVM1 timeline skips an identical destination.
+   this._currentframe=slot;visits.push(slot);
+   if(slot!==1)heard.push([m.__gunPoseProbe.reloadPosition,slot]);
+  };
+  const section=c.GunReloadData.schedule(mode).sections[off?1:0];
+  const first=section.audio[0],key=(mode==='双枪'&&!off)?6:2;
+  for(let cycle=1;cycle<=2;cycle++){
+   start(off);
+   for(let i=0;i<75&&driver.frameIndex<first;i++)step();
+   eq(driver.frameIndex,first,'first sound is a clock pin');
+   eq(heard.length,cycle,'new generation must reach the sound service');
+   eq(heard[cycle-1],[first,key],'first sound after cancellation');
+   driver.advance(r.帧计时器.当前帧数);
+   r.暂停=true;
+   try {step(3);} finally {r.暂停=false;}
+   eq(heard.length,cycle,'same tick and pause are silent');
+   eq(hits,[],'no ammo committed by cue or interruption');
+   R.cancelReload(m,true);
+  }
+  eq(visits,[key,1,key],'only a repeated slot uses the silent reset frame');
+ }
+});
 run('quick reload, rifle burden, linked and manual launcher',()=>{
  for(const mode of modes){
   const x=make(mode,{gs:true});x.start();

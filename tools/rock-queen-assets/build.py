@@ -9,7 +9,9 @@ import sys
 from lxml import etree as E
 
 ROOT = Path(__file__).resolve().parents[2]
-DEST = ROOT / 'flashswf/arts/things0'
+BASE = ROOT / 'flashswf/arts/things0'
+DEST = ROOT / 'flashswf/arts/new/things0_codex'
+ARTS = ROOT / 'flashswf/arts/new/things0_arts'
 SOURCE = ROOT / 'flashswf/arts/new/Codex素材源稿/摇滚女皇/humanoid-rock-queens-r03-source.zip'
 SOURCE_SHA = 'fa06b259e6b0225ceebfd75772f6b8d56555c3d5fedbf2ed35aa853613ece792'
 PREFIX = 'Codex/摇滚女皇/'
@@ -209,7 +211,7 @@ def main():
                     any_fx = True
             if any_fx:
                 fx_layers.append(chosen)
-        records, timing = retime(body, fx, records, cid, DEST / 'LIBRARY')
+        records, timing = retime(body, fx, records, cid, BASE / 'LIBRARY')
         total = len(records)
         # FX 自己保持预览原点，只在容器挂载时统一移到生产地面。
         frame(layer(fx, '停止自主播放'), 0, total, 'stop();')
@@ -229,7 +231,7 @@ def main():
             frame(controls, at, 1, code)
         frame(layer(body, '命中范围'), 0, total).append(instance(area.get('name'), 'rockArea'))
         # 沿用标准技能的地面投影与空中高度修正，覆盖入库的全部十四段动作。
-        shadow_source = E.parse(str(DEST / 'LIBRARY/容器/战技容器/战技容器-瞬步斩.xml'), PARSER)
+        shadow_source = E.parse(str(ARTS / 'LIBRARY/容器/战技容器/战技容器-瞬步斩.xml'), PARSER)
         shadow = copy.deepcopy(shadow_source.find('.//x:DOMSymbolInstance[@libraryItemName="主角肢体素材/Symbol 3"]', NS))
         shadow.set('name', 'rockShadow')
         frame(layer(body, '地面影子'), 0, total).append(shadow)

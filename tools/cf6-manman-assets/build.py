@@ -54,7 +54,7 @@ def sha(path):
 def build_inputs():
     paths = [HERE / 'build.py', HERE / 'ManmanAI.as', HERE / 'wolf_leap.py',
         ROOT / 'scripts/tools/xfl/legacy_mouse.py',
-        ROOT / 'flashswf/arts/things0/LIBRARY/容器/战技容器/战技容器-狼跳.xml',
+        ROOT / 'flashswf/arts/new/things0_arts/LIBRARY/容器/战技容器/战技容器-狼跳.xml',
         ROOT / 'tools/cf6-zombie-assets/build.py', ROOT / 'tools/gamma-echo-assets/build.py',
         ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',
         ROOT / 'tools/asset-metrology/xfl_geometry.py',

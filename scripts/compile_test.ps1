@@ -718,6 +718,61 @@ if (Test-Path $BomChecker) {
 }
 
 
+function Resolve-Cf7ArtPython {
+    $pythonExe = $null
+    $pyOnPath = (Get-Command python -ErrorAction SilentlyContinue).Source
+    if ($pyOnPath -and -not ($pyOnPath -like '*Microsoft\WindowsApps*')) { $pythonExe = $pyOnPath }
+    if (-not $pythonExe) {
+        $pyVersions = Join-Path $env:USERPROFILE '.workbuddy\binaries\python\versions'
+        if (Test-Path -LiteralPath $pyVersions) {
+            $latestPy = Get-ChildItem -LiteralPath $pyVersions -Directory | Sort-Object Name -Descending | Select-Object -First 1
+            if ($latestPy -and (Test-Path -LiteralPath (Join-Path $latestPy.FullName 'python.exe'))) {
+                $pythonExe = Join-Path $latestPy.FullName 'python.exe'
+            }
+        }
+    }
+    return $pythonExe
+}
+
+# Only production XFLs use these copies. Isolated migration/test trees have their own recipe.
+$skillLibraryPaths = @('flashswf/arts/things0.swf', 'flashswf/arts/new/Codex专用素材.swf')
+$things0Owner = $null
+$playerArtRoot = Join-Path $ProjectDir 'flashswf/arts'
+if ($targetPath.StartsWith($playerArtRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -and
+    ([IO.Path]::GetFileName($targetPath) -like 'things0*.xfl' -or [IO.Path]::GetFileName($targetPath) -eq 'things-new.fla')) {
+    $layout = Get-Content -LiteralPath (Join-Path $ProjectDir 'tools/things0/modules.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $verifyCopies = $targetPath -eq (Join-Path $ProjectDir ($layout.base + '/things0.xfl')) -or
+                    $targetPath -eq (Join-Path $ProjectDir ($layout.parent + '.fla'))
+    if ($targetPath -eq (Join-Path $ProjectDir ($layout.base + '/things0.xfl'))) { $things0Owner = 'base' }
+    $copyOptions = @()
+    foreach ($item in $layout.modules.PSObject.Properties) {
+        $modulePath = $item.Value.path
+        if ($item.Value.catalog) { $skillLibraryPaths += ($modulePath + '.swf') }
+        if ($targetPath -eq (Join-Path $ProjectDir ($modulePath + '/' + (Split-Path $modulePath -Leaf) + '.xfl'))) {
+            $verifyCopies = $true
+            $things0Owner = $item.Name
+            $copyOptions = @('--module', $item.Name)
+        }
+    }
+    if ($verifyCopies) {
+        $artPython = Resolve-Cf7ArtPython
+        if (!$artPython) { throw 'Python is required for things0 mirror verification.' }
+        Push-Location -LiteralPath $ProjectDir
+        try {
+            & $artPython -B -X utf8 -m tools.things0.sync @copyOptions
+            if ($LASTEXITCODE) { throw 'Check the things0 shared art before publishing.' }
+            if ($things0Owner) {
+                & $artPython -B -X utf8 -m tools.things0.audio --library $things0Owner --prepare-cache
+                if ($LASTEXITCODE) { throw 'Check things0 source, approved audio caches and cue mappings before publishing.' }
+            }
+            if ($things0Owner -eq 'base') {
+                & $artPython -B -X utf8 -m tools.things0.locomotion
+                if ($LASTEXITCODE) { throw 'Check the authored player gait timelines before publishing.' }
+            }
+        } finally { Pop-Location }
+    }
+}
+
 $capturePlayerTrace = $compileMode -ne 'publish'
 $flashLogBeforeItem = if ($capturePlayerTrace -and (Test-Path $FlashLog)) { Get-Item $FlashLog } else { $null }
 $flashLogBefore = if ($flashLogBeforeItem) { $flashLogBeforeItem.LastWriteTimeUtc } else { $null }
@@ -1074,23 +1129,22 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         }
 
         $hasDerivedFailure = $false
-        $skillLibrary = $ownershipRelative -in @('flashswf/arts/things0.swf', 'flashswf/arts/new/Codex专用素材.swf')
-        if ($PublishOnly -and $ownershipRelative -like 'flashswf/*' -and
+        $skillLibrary = $ownershipRelative -in $skillLibraryPaths
+        # Validate the actual publish output, including a custom profile.
+        if ($PublishOnly -and $things0Owner -and $VerifySwfPath -and
+            -not ($hasCompileError -or $hasTraceFailure -or $hasSwfStale -or $hasOwnershipFailure)) {
+            Push-Location -LiteralPath $ProjectDir
+            try {
+                & $artPython -B -X utf8 -m tools.things0.sounds --library $things0Owner --swf $VerifySwfPath
+                $hasDerivedFailure = $LASTEXITCODE -ne 0
+            } finally { Pop-Location }
+            if ($hasDerivedFailure) { Write-Host '[ERROR] things0 已登记音效变化，请核对声音缓存与发布设置。' }
+        }
+        if ($PublishOnly -and -not $hasDerivedFailure -and $ownershipRelative -like 'flashswf/*' -and
             -not ($hasCompileError -or $hasTraceFailure -or $hasSwfStale -or $hasOwnershipFailure)) {
             # python 解析：PATH 上的 python 可能是 WindowsApps stub（存在但一律 9009），过滤后回退 .workbuddy 便携安装；
             # 找不到可用解释器则告警降级（不伪装成验证通过）。
-            $pythonExe = $null
-            $pyOnPath = (Get-Command python -ErrorAction SilentlyContinue).Source
-            if ($pyOnPath -and -not ($pyOnPath -like '*Microsoft\WindowsApps*')) { $pythonExe = $pyOnPath }
-            if (-not $pythonExe) {
-                $pyVersions = Join-Path $env:USERPROFILE '.workbuddy\binaries\python\versions'
-                if (Test-Path -LiteralPath $pyVersions) {
-                    $latestPy = Get-ChildItem -LiteralPath $pyVersions -Directory | Sort-Object Name -Descending | Select-Object -First 1
-                    if ($latestPy -and (Test-Path -LiteralPath (Join-Path $latestPy.FullName 'python.exe'))) {
-                        $pythonExe = Join-Path $latestPy.FullName 'python.exe'
-                    }
-                }
-            }
+            $pythonExe = Resolve-Cf7ArtPython
             if ($pythonExe) {
                 & $pythonExe -B -X utf8 (Join-Path $ProjectDir 'tools/combat-fx-assets/after_publish.py') --swf $VerifySwfPath --published-xfl $targetPath
                 $hasDerivedFailure = $LASTEXITCODE -ne 0

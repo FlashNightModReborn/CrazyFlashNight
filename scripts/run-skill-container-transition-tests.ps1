@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param([ValidateRange(1,3600)][int]$TimeoutSeconds=600,
-      [ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=300,
+      [ValidateRange(1,3600)][int]$AsyncBehaviorTimeoutSeconds=1200,
       [switch]$BasicAttackClock)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'flash-toolchain/host-binding.ps1')
@@ -46,15 +46,18 @@ foreach($file in @('ShootReloadNativeHost.xfl','DOMDocument.xml','PublishSetting
 }
 $hostDom=[IO.File]::ReadAllText((Join-Path $hostSource 'DOMDocument.xml'),$encoding).Replace('../scripts/TestLoader.as','../TestLoader.as')
 [IO.File]::WriteAllText((Join-Path $hostTarget 'DOMDocument.xml'),$hostDom,[Text.UTF8Encoding]::new($false))
+. (Join-Path $PSScriptRoot 'test-runners/things0/import-actions.ps1')
+$actionLibraries = if ($BasicAttackClock) { @('unarmed','weapon') } else { @('unarmed','weapon','skills','arts','codex') }
+Add-Cf7ActionImports -Project $root -HostPath $hostTarget -Modules $actionLibraries
 $hostSettings=[IO.File]::ReadAllText((Join-Path $hostSource 'PublishSettings.xml'),$encoding).
     Replace('<PackagePaths>scripts/类定义;scripts;</PackagePaths>','<PackagePaths>类定义;</PackagePaths>').
     Replace('<defaultNames>1</defaultNames>','<defaultNames>0</defaultNames>').
     Replace('<flashDefaultName>1</flashDefaultName>','<flashDefaultName>0</flashDefaultName>').
     Replace('<flashFileName>ShootReloadNativeHost.swf</flashFileName>','<flashFileName>../SkillContainerTransitionNativeHost.swf</flashFileName>')
 [IO.File]::WriteAllText((Join-Path $hostTarget 'PublishSettings.xml'),$hostSettings,[Text.UTF8Encoding]::new($false))
+. (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
+Set-Cf7NativeTestLibraries -Project $root -HostPath $hostTarget
 if ($BasicAttackClock) {
-    . (Join-Path $PSScriptRoot 'test-runners/native-module-host.ps1')
-    Set-Cf7NativeTestLibraries -Project $root -HostPath $hostTarget
     & python -B -X utf8 (Join-Path $root 'tools/combat-load/retime.py')
     if ($LASTEXITCODE) { throw 'Failed to create the isolated artist fixture.' }
     & (Join-Path $PSScriptRoot 'test-runners/run-focused-testloader.ps1') `

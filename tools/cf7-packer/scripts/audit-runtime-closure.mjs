@@ -26,6 +26,7 @@ import { createRequire } from "node:module";
 import { collect, loadConfig } from "../packages/core/dist/index.js";
 import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from "./release-selection.mjs";
 import { auditBookshelfLibrary, auditTooltipPackage } from "./release-byte-contracts.mjs";
+import { things0Files, verifyThings0Runtime } from "./things0-runtime.mjs";
 import { verifyStageMotion } from "../../stage-motion/catalog.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +113,7 @@ const REQUIRED = [
     "fonts/fonts.xsd",
     "sounds/bgm_list.xml",
     "flashswf/portraits/list.xml",
+    ...things0Files,
     "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll",
     "runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe",
     "runtime/cf7-runtime-manifest.tsv",
@@ -130,6 +132,13 @@ const REQUIRED = [
 ];
 for (const relative of REQUIRED) {
     if (!existsInPayload(relative)) fail("关键运行时文件缺失", relative);
+}
+
+try {
+    const audit = verifyThings0Runtime(file => fs.readFileSync(path.join(payloadRoot, file)));
+    console.log("[things0]", audit);
+} catch (error) {
+    fail("主角动作库或外置音效不完整", error.message);
 }
 
 // 运行时状态不得进包：这些文件由游戏/后端按玩家写入，打包会覆盖玩家自己的数据。

@@ -1,0 +1,919 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" backgroundColor="#333333" width="1200" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481">
+  <folders>
+    <DOMFolderItem name="Graphic" itemID="6d7e8b4a-7957d25d"/>
+    <DOMFolderItem name="MovieClip" itemID="6db8f6d6-661a6b22"/>
+    <DOMFolderItem name="image" itemID="6d3bbd26-2ad54c85"/>
+    <DOMFolderItem name="shape" itemID="6d5829b1-6cb18506"/>
+    <DOMFolderItem name="sprite" itemID="6de7f8a3-036a2681"/>
+    <DOMFolderItem name="临时武器" itemID="6dd627a0-6350c8d6"/>
+    <DOMFolderItem name="临时武器/1.枪械相关" itemID="6db50069-6299e30a"/>
+    <DOMFolderItem name="临时武器/1.枪械相关/KRISS相关" itemID="6d30d13b-7785bc13"/>
+    <DOMFolderItem name="临时武器/1.枪械相关/手枪" itemID="6df7b6ff-7df9336c"/>
+    <DOMFolderItem name="临时武器/1.枪械相关/长枪" itemID="6d566f57-1d0225bf"/>
+    <DOMFolderItem name="临时武器/无AS链接" itemID="6de5c02d-56d2e9a1"/>
+    <DOMFolderItem name="主角肢体素材" itemID="6ded79d5-4c7e9373"/>
+    <DOMFolderItem name="容器" itemID="6df91d59-6a2b6668"/>
+    <DOMFolderItem name="容器/技能容器" itemID="6d3d0745-04b0573d"/>
+    <DOMFolderItem name="属性标签标志元件" itemID="6d5136b2-5e958e28"/>
+    <DOMFolderItem name="怪物通用模板" itemID="6de42a01-50fc9f48"/>
+    <DOMFolderItem name="怪物通用模板/新近战子弹定位元件" itemID="6d738f22-5bb33601"/>
+    <DOMFolderItem name="怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6d2401b0-036d42d0"/>
+    <DOMFolderItem name="特效与子弹" itemID="6d9609cc-0cd9b5be"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系" itemID="6d188134-2082d968"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/上勾拳特效组件" itemID="6d99a58b-4f02cf26"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/圆状气爆" itemID="6d8d5e29-06eb64cc"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1" itemID="6d9b71f9-31695184"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/旋风腿旋风组件" itemID="6d6b67dc-25ff8519"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/突刺用特效" itemID="6db5a3af-32932052"/>
+    <DOMFolderItem name="特效与子弹/01.白净色系/突刺用特效/b05" itemID="6d426c6b-0e285762"/>
+    <DOMFolderItem name="特效与子弹/06.青蓝色系" itemID="6d334328-7f8746d8"/>
+    <DOMFolderItem name="特效与子弹/06.青蓝色系/超级气功球" itemID="6d7137c2-718b8492"/>
+    <DOMFolderItem name="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹" itemID="6d364fd9-55bc1161"/>
+    <DOMFolderItem name="特效与子弹/刀光" itemID="6d5257ed-678ce259"/>
+    <DOMFolderItem name="特效与子弹/幻影" itemID="6d3e3d75-1be50c49"/>
+    <DOMFolderItem name="特效与子弹/新地震素材" itemID="6d4cf1c6-07550123"/>
+    <DOMFolderItem name="特效与子弹/波动拳发射" itemID="6d6fe86c-602b1cbd"/>
+    <DOMFolderItem name="特效与子弹/波动拳发射/组件" itemID="6da98c5e-22926473"/>
+    <DOMFolderItem name="特效与子弹/集气过程" itemID="6d7fbb80-0a82f99c"/>
+    <DOMFolderItem name="重复项目文件夹" itemID="6d841f0a-7bbe349e"/>
+  </folders>
+  <media>
+    <DOMBitmapItem name="image/bitmap1263.png" itemID="6df31373-0235e9df" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/steam/steamapps/common/CRAZYFLASHER7StandAloneStarter/Program Files (x86)/Steam/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/things0/LIBRARY/image/bitmap1263.png" sourceLastImported="1736862750" externalFileCRC32="1229271075" externalFileSize="302" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="image/bitmap1263.png" bitmapDataHRef="M 109 1702343951.dat" frameRight="4800" frameBottom="4800"/>
+    <DOMBitmapItem name="特效与子弹/幻影/位图 1" itemID="6d82f3c1-022e67e8" sourceExternalFilepath="位图 1.png" sourceLastImported="1763398756" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="特效与子弹/幻影/位图 1.png" bitmapDataHRef="M 101 1763399143.dat" frameRight="13400" frameBottom="7300"/>
+  </media>
+  <symbols>
+    <Include href="Graphic/shape 2022.xml" itemID="6d6e3ad4-714dea75" loadImmediate="false"/>
+    <Include href="Graphic/shape 2023.xml" itemID="6d128a5f-66423c32" loadImmediate="false"/>
+    <Include href="Graphic/shape 2024.xml" itemID="6d27c3d3-7ad736cd" loadImmediate="false"/>
+    <Include href="Graphic/shape 2025.xml" itemID="6d897f3e-4639f34f" loadImmediate="false"/>
+    <Include href="Graphic/shape 2026.xml" itemID="6d3ef73c-7d5c581b" loadImmediate="false"/>
+    <Include href="Graphic/shape 2027.xml" itemID="6d0d9afb-23566590" loadImmediate="false"/>
+    <Include href="Graphic/shape 209.xml" itemID="6db9a1b5-38580402" loadImmediate="false"/>
+    <Include href="Graphic/shape 210.xml" itemID="6d6a4ba0-23d9cd62" loadImmediate="false"/>
+    <Include href="Graphic/shape 211.xml" itemID="6d5fa0bc-07791d7e" loadImmediate="false"/>
+    <Include href="Graphic/shape 212.xml" itemID="6dbed218-557d554f" loadImmediate="false"/>
+    <Include href="Graphic/shape 213.xml" itemID="6dee9bb5-2c021701" loadImmediate="false"/>
+    <Include href="Graphic/shape 214.xml" itemID="6dedd9dd-7085d310" loadImmediate="false"/>
+    <Include href="Graphic/shape 215.xml" itemID="6d2c012a-6b4b686f" loadImmediate="false"/>
+    <Include href="Graphic/shape 217.xml" itemID="6d5bbd17-597d9be5" loadImmediate="false"/>
+    <Include href="Graphic/shape 218.xml" itemID="6d26e518-6b735b97" loadImmediate="false"/>
+    <Include href="Graphic/shape 219.xml" itemID="6d4d2207-41d8755a" loadImmediate="false"/>
+    <Include href="Graphic/shape 220.xml" itemID="6d3d8af0-16392aee" loadImmediate="false"/>
+    <Include href="Graphic/shape 221.xml" itemID="6dc0ee3a-7924bdd2" loadImmediate="false"/>
+    <Include href="Graphic/shape 222.xml" itemID="6de90298-6369d519" loadImmediate="false"/>
+    <Include href="Graphic/shape 223.xml" itemID="6db78e2b-1dbc1b72" loadImmediate="false"/>
+    <Include href="Graphic/shape 595.xml" itemID="6d612028-157bd2f3" loadImmediate="false"/>
+    <Include href="Graphic/shape 596.xml" itemID="6d04e762-11c1cdc4" loadImmediate="false"/>
+    <Include href="Graphic/shape 597.xml" itemID="6d073eee-39b9b875" loadImmediate="false"/>
+    <Include href="Graphic/shape 598.xml" itemID="6d92c0c3-6e1f401a" loadImmediate="false"/>
+    <Include href="Graphic/shape 599.xml" itemID="6d22a20b-6b0431a9" loadImmediate="false"/>
+    <Include href="Graphic/shape 600.xml" itemID="6de52395-15ab85be" loadImmediate="false"/>
+    <Include href="Graphic/shape 601.xml" itemID="6d6576b2-1a42f1f7" loadImmediate="false"/>
+    <Include href="Graphic/shape 602.xml" itemID="6dc13d1f-3edc2b8d" loadImmediate="false"/>
+    <Include href="Graphic/shape 603.xml" itemID="6de7dcdd-04f0f6b8" loadImmediate="false"/>
+    <Include href="Graphic/shape 604.xml" itemID="6dd56a6e-75509a49" loadImmediate="false"/>
+    <Include href="Graphic/shape 605.xml" itemID="6df0c92a-24d071c3" loadImmediate="false"/>
+    <Include href="Graphic/shape 606.xml" itemID="6d4be47e-25c8a9c6" loadImmediate="false"/>
+    <Include href="Graphic/shape 607.xml" itemID="6d127c67-26dba156" loadImmediate="false"/>
+    <Include href="Graphic/shape 608.xml" itemID="6dea5af9-5393163f" loadImmediate="false"/>
+    <Include href="Graphic/shape 609.xml" itemID="6d137c02-1ab19d03" loadImmediate="false"/>
+    <Include href="Graphic/shape 610.xml" itemID="6de2b8de-09d31ef9" loadImmediate="false"/>
+    <Include href="Graphic/shape 611.xml" itemID="6d0ebc55-6d632689" loadImmediate="false"/>
+    <Include href="Graphic/shape 612.xml" itemID="6dcfdc99-52289047" loadImmediate="false"/>
+    <Include href="Graphic/shape 613.xml" itemID="6dec0b43-1b94679c" loadImmediate="false"/>
+    <Include href="Graphic/shape 614.xml" itemID="6dd12134-675311d7" loadImmediate="false"/>
+    <Include href="Graphic/shape 615.xml" itemID="6dd3b3d4-487a3336" loadImmediate="false"/>
+    <Include href="Graphic/shape 616.xml" itemID="6d9dde57-09f31f41" loadImmediate="false"/>
+    <Include href="Graphic/shape 617.xml" itemID="6dc46f0f-36408da3" loadImmediate="false"/>
+    <Include href="Graphic/shape 618.xml" itemID="6d64808d-20524a86" loadImmediate="false"/>
+    <Include href="Graphic/shape 619.xml" itemID="6d9d7a1e-2085d584" loadImmediate="false"/>
+    <Include href="Graphic/shape 620.xml" itemID="6df11c70-1d3389d8" loadImmediate="false"/>
+    <Include href="Graphic/shape 621.xml" itemID="6da7ace8-1a810f41" loadImmediate="false"/>
+    <Include href="Graphic/shape 622.xml" itemID="6df58d73-4f47568d" loadImmediate="false"/>
+    <Include href="Graphic/shape 623.xml" itemID="6d1c1ade-30ec7363" loadImmediate="false"/>
+    <Include href="Graphic/shape 624.xml" itemID="6df3b18e-092c0687" loadImmediate="false"/>
+    <Include href="Graphic/shape 625.xml" itemID="6de40938-55905220" loadImmediate="false"/>
+    <Include href="Graphic/shape 626.xml" itemID="6d665018-5b7efeca" loadImmediate="false"/>
+    <Include href="Graphic/shape 627.xml" itemID="6d8889ca-3c15ce03" loadImmediate="false"/>
+    <Include href="Graphic/shape 628.xml" itemID="6d553807-595031a8" loadImmediate="false"/>
+    <Include href="Graphic/shape 629.xml" itemID="6dc8c8a7-6198de1a" loadImmediate="false"/>
+    <Include href="Graphic/shape 630.xml" itemID="6d78329f-60e982c0" loadImmediate="false"/>
+    <Include href="Graphic/shape 631.xml" itemID="6d371d50-56a4c96d" loadImmediate="false"/>
+    <Include href="Graphic/shape 632.xml" itemID="6d5345ab-48f737cf" loadImmediate="false"/>
+    <Include href="Graphic/shape 723.xml" itemID="6d758ae9-53d67459" loadImmediate="false"/>
+    <Include href="MovieClip/sprite 2028.xml" itemID="6df4291a-3b67e78f" loadImmediate="false"/>
+    <Include href="MovieClip/sprite 216.xml" itemID="6dfbd290-4f67d556" loadImmediate="false"/>
+    <Include href="MovieClip/sprite 224.xml" itemID="6d7ad23b-0e5cb3b7" loadImmediate="false"/>
+    <Include href="MovieClip/sprite 724.xml" itemID="6d104555-081089d6" loadImmediate="false"/>
+    <Include href="MovieClip/元件 1.xml" itemID="6dfc0982-6aceebb1" loadImmediate="false"/>
+    <Include href="P90.xml" itemID="6decd646-576a109d" loadImmediate="false"/>
+    <Include href="shape/Symbol 10.xml" itemID="6de701af-15b457c2" loadImmediate="false"/>
+    <Include href="shape/Symbol 1231.xml" itemID="6dad87a8-4aca51a3" loadImmediate="false"/>
+    <Include href="shape/Symbol 1232.xml" itemID="6dbeb200-28a46042" loadImmediate="false"/>
+    <Include href="shape/Symbol 1233.xml" itemID="6d6efb80-70aa5ab8" loadImmediate="false"/>
+    <Include href="shape/Symbol 125.xml" itemID="6d16776a-1ca19d9a" loadImmediate="false"/>
+    <Include href="shape/Symbol 1260.xml" itemID="6d597092-4165e984" loadImmediate="false"/>
+    <Include href="shape/Symbol 1261.xml" itemID="6d2665f6-742e4eb2" loadImmediate="false"/>
+    <Include href="shape/Symbol 1262.xml" itemID="6d213c1c-20755b62" loadImmediate="false"/>
+    <Include href="shape/Symbol 152.xml" itemID="6d87d206-6a2e9934" loadImmediate="false"/>
+    <Include href="shape/Symbol 160.xml" itemID="6de5115b-7fe1b0a6" loadImmediate="false"/>
+    <Include href="shape/Symbol 165.xml" itemID="6d88ca5e-62daac4a" loadImmediate="false"/>
+    <Include href="shape/Symbol 178.xml" itemID="6d6c42e0-4c48ef8f" loadImmediate="false"/>
+    <Include href="shape/Symbol 179.xml" itemID="6d33cbcb-65671963" loadImmediate="false"/>
+    <Include href="shape/Symbol 180.xml" itemID="6d7c13eb-2db3c872" loadImmediate="false"/>
+    <Include href="shape/Symbol 182.xml" itemID="6d181a0b-572d1497" loadImmediate="false"/>
+    <Include href="shape/Symbol 183.xml" itemID="6decf96f-01f65cb2" loadImmediate="false"/>
+    <Include href="shape/Symbol 184.xml" itemID="6df1e2f3-2fee5d61" loadImmediate="false"/>
+    <Include href="shape/Symbol 185.xml" itemID="6db1ef71-651875b3" loadImmediate="false"/>
+    <Include href="shape/Symbol 186.xml" itemID="6dbfcce7-4b8cf421" loadImmediate="false"/>
+    <Include href="shape/Symbol 187.xml" itemID="6d1db8aa-78a5757e" loadImmediate="false"/>
+    <Include href="shape/Symbol 189.xml" itemID="6dd9bbb6-71f135dd" loadImmediate="false"/>
+    <Include href="shape/Symbol 190.xml" itemID="6dadcee7-6dbd7532" loadImmediate="false"/>
+    <Include href="shape/Symbol 191.xml" itemID="6d264114-7efe0021" loadImmediate="false"/>
+    <Include href="shape/Symbol 192.xml" itemID="6d3bf4f5-263b46ec" loadImmediate="false"/>
+    <Include href="shape/Symbol 193.xml" itemID="6d2bf95e-05f76412" loadImmediate="false"/>
+    <Include href="shape/Symbol 219.xml" itemID="6dd96e7b-1b37f955" loadImmediate="false"/>
+    <Include href="shape/Symbol 221.xml" itemID="6dab19c7-44d92ef9" loadImmediate="false"/>
+    <Include href="shape/Symbol 229.xml" itemID="6d4af33a-47cacd14" loadImmediate="false"/>
+    <Include href="shape/Symbol 231.xml" itemID="6d43c8f5-54993a8b" loadImmediate="false"/>
+    <Include href="shape/Symbol 233.xml" itemID="6d615827-639d77a2" loadImmediate="false"/>
+    <Include href="shape/Symbol 235.xml" itemID="6d7adee7-767c232a" loadImmediate="false"/>
+    <Include href="shape/Symbol 239.xml" itemID="6db2ec52-1c69f3c0" loadImmediate="false"/>
+    <Include href="shape/Symbol 240.xml" itemID="6d3a914b-09c44e3c" loadImmediate="false"/>
+    <Include href="shape/Symbol 241.xml" itemID="6dc448af-5e94e909" loadImmediate="false"/>
+    <Include href="shape/Symbol 26.xml" itemID="6d9f7a57-25741981" loadImmediate="false"/>
+    <Include href="shape/Symbol 273.xml" itemID="6d93bd34-30790e2f" loadImmediate="false"/>
+    <Include href="shape/Symbol 275.xml" itemID="6de0a4a7-77462430" loadImmediate="false"/>
+    <Include href="shape/Symbol 277.xml" itemID="6ddac261-140f4ad7" loadImmediate="false"/>
+    <Include href="shape/Symbol 279.xml" itemID="6df7254a-7cf2cf70" loadImmediate="false"/>
+    <Include href="shape/Symbol 281.xml" itemID="6d732568-34ab16d2" loadImmediate="false"/>
+    <Include href="shape/Symbol 283.xml" itemID="6d443fd6-2be4085e" loadImmediate="false"/>
+    <Include href="shape/Symbol 285.xml" itemID="6d370480-13c60b64" loadImmediate="false"/>
+    <Include href="shape/Symbol 287.xml" itemID="6d8f3145-0a1a452c" loadImmediate="false"/>
+    <Include href="shape/Symbol 289.xml" itemID="6d23bde8-214b6388" loadImmediate="false"/>
+    <Include href="shape/Symbol 291.xml" itemID="6d9668da-39026a97" loadImmediate="false"/>
+    <Include href="shape/Symbol 293.xml" itemID="6db6ed28-76d50728" loadImmediate="false"/>
+    <Include href="shape/Symbol 295.xml" itemID="6dce14a9-25a9cb74" loadImmediate="false"/>
+    <Include href="shape/Symbol 297.xml" itemID="6d06f7b5-3fdbd953" loadImmediate="false"/>
+    <Include href="shape/Symbol 299.xml" itemID="6dd7a303-5d5b9c05" loadImmediate="false"/>
+    <Include href="shape/Symbol 338.xml" itemID="6d4aafee-7d51096e" loadImmediate="false"/>
+    <Include href="shape/Symbol 341.xml" itemID="6d15b80d-05e9d304" loadImmediate="false"/>
+    <Include href="shape/Symbol 345.xml" itemID="6db29a29-0e4b64b7" loadImmediate="false"/>
+    <Include href="shape/Symbol 348.xml" itemID="6db9594d-623cf5fc" loadImmediate="false"/>
+    <Include href="shape/Symbol 350.xml" itemID="6da8a9ac-7dd6b0f1" loadImmediate="false"/>
+    <Include href="shape/Symbol 353.xml" itemID="6d4b6eba-5f2577e3" loadImmediate="false"/>
+    <Include href="shape/Symbol 354.xml" itemID="6dac5a56-6cfddde9" loadImmediate="false"/>
+    <Include href="shape/Symbol 357.xml" itemID="6d963f39-7376daf5" loadImmediate="false"/>
+    <Include href="shape/Symbol 358.xml" itemID="6dc8311a-024c83a7" loadImmediate="false"/>
+    <Include href="shape/Symbol 362.xml" itemID="6da39e16-2e473d7d" loadImmediate="false"/>
+    <Include href="shape/Symbol 364.xml" itemID="6d79ac7c-77f2d3b2" loadImmediate="false"/>
+    <Include href="shape/Symbol 367.xml" itemID="6dcdc3bb-08069347" loadImmediate="false"/>
+    <Include href="shape/Symbol 368.xml" itemID="6d40ba51-7a36067b" loadImmediate="false"/>
+    <Include href="shape/Symbol 371.xml" itemID="6d5568fe-124f760a" loadImmediate="false"/>
+    <Include href="shape/Symbol 374.xml" itemID="6d2a6fdb-56b875bd" loadImmediate="false"/>
+    <Include href="shape/Symbol 378.xml" itemID="6de100fc-1bd5f16e" loadImmediate="false"/>
+    <Include href="shape/Symbol 381.xml" itemID="6de484f0-24cc2d87" loadImmediate="false"/>
+    <Include href="shape/Symbol 384.xml" itemID="6d959fa2-3debf04a" loadImmediate="false"/>
+    <Include href="shape/Symbol 387.xml" itemID="6d9e3472-0c58ccf6" loadImmediate="false"/>
+    <Include href="shape/Symbol 39.xml" itemID="6da2b8e2-0aa0cc31" loadImmediate="false"/>
+    <Include href="shape/Symbol 391.xml" itemID="6d55d89d-17665df5" loadImmediate="false"/>
+    <Include href="shape/Symbol 392.xml" itemID="6dd95d59-308da5b5" loadImmediate="false"/>
+    <Include href="shape/Symbol 393.xml" itemID="6dff08ea-2f456021" loadImmediate="false"/>
+    <Include href="shape/Symbol 394.xml" itemID="6d3d4557-1bacce57" loadImmediate="false"/>
+    <Include href="shape/Symbol 395.xml" itemID="6dbd10de-6b9e732e" loadImmediate="false"/>
+    <Include href="shape/Symbol 396.xml" itemID="6d5e7041-7c6b4bc1" loadImmediate="false"/>
+    <Include href="shape/Symbol 397.xml" itemID="6d3f7aab-2bd9fc13" loadImmediate="false"/>
+    <Include href="shape/Symbol 398.xml" itemID="6d7ed7ec-2567d607" loadImmediate="false"/>
+    <Include href="shape/Symbol 399.xml" itemID="6d56ffe0-33ff4229" loadImmediate="false"/>
+    <Include href="shape/Symbol 4.xml" itemID="6da74919-0c137baf" loadImmediate="false"/>
+    <Include href="shape/Symbol 400.xml" itemID="6da54993-648c44c1" loadImmediate="false"/>
+    <Include href="shape/Symbol 401.xml" itemID="6d2cbec7-28772033" loadImmediate="false"/>
+    <Include href="shape/Symbol 402.xml" itemID="6de501e3-5fe88680" loadImmediate="false"/>
+    <Include href="shape/Symbol 403.xml" itemID="6d5e3699-0bc17615" loadImmediate="false"/>
+    <Include href="shape/Symbol 404.xml" itemID="6d0b9e88-3a0ee6f7" loadImmediate="false"/>
+    <Include href="shape/Symbol 405.xml" itemID="6d6a4977-20b4172b" loadImmediate="false"/>
+    <Include href="shape/Symbol 406.xml" itemID="6decf8ae-045f8d8d" loadImmediate="false"/>
+    <Include href="shape/Symbol 407.xml" itemID="6d64f0df-362e10ce" loadImmediate="false"/>
+    <Include href="shape/Symbol 408.xml" itemID="6dc460cb-1008f941" loadImmediate="false"/>
+    <Include href="shape/Symbol 409.xml" itemID="6d0a5c6a-5e2f8c70" loadImmediate="false"/>
+    <Include href="shape/Symbol 412.xml" itemID="6da1a465-3f8b4857" loadImmediate="false"/>
+    <Include href="shape/Symbol 417.xml" itemID="6d6e89ae-0ed15fdb" loadImmediate="false"/>
+    <Include href="shape/Symbol 418.xml" itemID="6de1d5eb-1d66bd6c" loadImmediate="false"/>
+    <Include href="shape/Symbol 419.xml" itemID="6da39974-231659f9" loadImmediate="false"/>
+    <Include href="shape/Symbol 420.xml" itemID="6d6d1922-7fc1b1f9" loadImmediate="false"/>
+    <Include href="shape/Symbol 421.xml" itemID="6d74b6ed-446f67ec" loadImmediate="false"/>
+    <Include href="shape/Symbol 422.xml" itemID="6d7856cf-79789b14" loadImmediate="false"/>
+    <Include href="shape/Symbol 5.xml" itemID="6d62fba7-719a2add" loadImmediate="false"/>
+    <Include href="shape/Symbol 5 副本.xml" itemID="6de646cc-71408452" loadImmediate="false"/>
+    <Include href="shape/Symbol 502.xml" itemID="6dae82f1-2555530d" loadImmediate="false"/>
+    <Include href="shape/Symbol 566.xml" itemID="6d828f85-1b4d654d" loadImmediate="false"/>
+    <Include href="shape/Symbol 570.xml" itemID="6d170683-3a53b470" loadImmediate="false"/>
+    <Include href="shape/Symbol 573.xml" itemID="6db9ed04-614cde9e" loadImmediate="false"/>
+    <Include href="shape/Symbol 576.xml" itemID="6d507311-1766ca03" loadImmediate="false"/>
+    <Include href="shape/Symbol 579.xml" itemID="6d26e98a-6229f6a2" loadImmediate="false"/>
+    <Include href="shape/Symbol 582.xml" itemID="6d4bb9a1-2d8b743c" loadImmediate="false"/>
+    <Include href="shape/Symbol 585.xml" itemID="6df69a34-18a95cd9" loadImmediate="false"/>
+    <Include href="shape/Symbol 588.xml" itemID="6daedcb4-7dc62325" loadImmediate="false"/>
+    <Include href="shape/Symbol 591.xml" itemID="6d944bb7-69dd5251" loadImmediate="false"/>
+    <Include href="shape/Symbol 594.xml" itemID="6d3f12bd-0ddfc8ac" loadImmediate="false"/>
+    <Include href="shape/Symbol 597.xml" itemID="6d1207b4-7e75d4ab" loadImmediate="false"/>
+    <Include href="shape/Symbol 600.xml" itemID="6d94415f-3e951006" loadImmediate="false"/>
+    <Include href="shape/Symbol 603.xml" itemID="6d2c2181-50247ae2" loadImmediate="false"/>
+    <Include href="shape/Symbol 606.xml" itemID="6df01eae-6d8ee7f1" loadImmediate="false"/>
+    <Include href="shape/Symbol 609.xml" itemID="6df0bef5-4f9cc5cf" loadImmediate="false"/>
+    <Include href="shape/Symbol 610.xml" itemID="6db1e119-5b3bc35d" loadImmediate="false"/>
+    <Include href="shape/Symbol 611.xml" itemID="6d88e8b4-73bc509f" loadImmediate="false"/>
+    <Include href="shape/Symbol 612.xml" itemID="6de85056-28578930" loadImmediate="false"/>
+    <Include href="shape/Symbol 613.xml" itemID="6de2a965-28b702ee" loadImmediate="false"/>
+    <Include href="shape/Symbol 614.xml" itemID="6d3663b4-66ecba8b" loadImmediate="false"/>
+    <Include href="shape/Symbol 615.xml" itemID="6d8f83bd-7a368cd5" loadImmediate="false"/>
+    <Include href="shape/Symbol 616.xml" itemID="6dbaa1bf-7af600fd" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12.xml" itemID="6d4b9f7b-30ace39d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1236.xml" itemID="6dfee0de-5ec7ec61" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1237.xml" itemID="6d7a7835-3d67cbfa" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1238.xml" itemID="6dc17696-18dc6283" loadImmediate="false"/>
+    <Include href="sprite/Symbol 1239.xml" itemID="6da170eb-1e800f25" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12主手刀元件.xml" itemID="6d3116cc-2e57e7e2" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12刀鞘元件.xml" itemID="6dd4ae54-3baf7299" loadImmediate="false"/>
+    <Include href="sprite/Symbol 12副手刀元件.xml" itemID="6d01c80a-231b097e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 154.xml" itemID="6dd6ecc6-2c0d903d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 156.xml" itemID="6d1d9f4d-755d72de" loadImmediate="false"/>
+    <Include href="sprite/Symbol 158.xml" itemID="6ddfb52f-06170db0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 16.xml" itemID="6d241b5f-5c884f8d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 162.xml" itemID="6d560d40-6b69ff1d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 164.xml" itemID="6d0a1b77-771ac86f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 167.xml" itemID="6dc14c9f-218b35b7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 169.xml" itemID="6d42d9dc-040aece8" loadImmediate="false"/>
+    <Include href="sprite/Symbol 171.xml" itemID="6dc015e5-60e92b25" loadImmediate="false"/>
+    <Include href="sprite/Symbol 173.xml" itemID="6d05e082-1a8a66cd" loadImmediate="false"/>
+    <Include href="sprite/Symbol 175.xml" itemID="6d9d00f3-078d522f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 177.xml" itemID="6d37181d-38c82aba" loadImmediate="false"/>
+    <Include href="sprite/Symbol 194.xml" itemID="6d0a13e8-23ff95e8" loadImmediate="false"/>
+    <Include href="sprite/Symbol 197.xml" itemID="6daea2ef-6c5a222d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 199.xml" itemID="6da88318-6ab235ab" loadImmediate="false"/>
+    <Include href="sprite/Symbol 20.xml" itemID="6d96e128-719452a4" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2006.xml" itemID="6d58715c-690df76e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2007.xml" itemID="6d3fec54-27b550b1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2008.xml" itemID="6dd44885-0763a44d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2009.xml" itemID="6d595540-02237c80" loadImmediate="false"/>
+    <Include href="sprite/Symbol 201.xml" itemID="6d69e1a4-17447bca" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2010.xml" itemID="6d38ae83-64b79a88" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2011.xml" itemID="6d550f7b-1b499d1f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2012.xml" itemID="6d2e3cf0-2633e5d5" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2013.xml" itemID="6de2627b-31982af7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2014.xml" itemID="6dd1bd19-7fb188c2" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2015.xml" itemID="6d38d457-244ae87f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2016.xml" itemID="6de4872a-020b54ce" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2017.xml" itemID="6dc780b8-1a4912d3" loadImmediate="false"/>
+    <Include href="sprite/Symbol 2019.xml" itemID="6d2c17f4-4c45fd78" loadImmediate="false"/>
+    <Include href="sprite/Symbol 203.xml" itemID="6d40815c-3b57e62c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 205.xml" itemID="6d5b24c9-7b88c112" loadImmediate="false"/>
+    <Include href="sprite/Symbol 212.xml" itemID="6dd81f1e-0a7f1f67" loadImmediate="false"/>
+    <Include href="sprite/Symbol 214.xml" itemID="6d8ee484-084edab4" loadImmediate="false"/>
+    <Include href="sprite/Symbol 216.xml" itemID="6d370320-3357adc9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 218.xml" itemID="6d572806-32b2b279" loadImmediate="false"/>
+    <Include href="sprite/Symbol 220.xml" itemID="6d5ac3eb-2079a776" loadImmediate="false"/>
+    <Include href="sprite/Symbol 222.xml" itemID="6d271492-50a3f963" loadImmediate="false"/>
+    <Include href="sprite/Symbol 224.xml" itemID="6d61a477-32d8ff4b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 226.xml" itemID="6dbe7168-6bf278eb" loadImmediate="false"/>
+    <Include href="sprite/Symbol 228.xml" itemID="6dda9c92-00250990" loadImmediate="false"/>
+    <Include href="sprite/Symbol 230.xml" itemID="6df0ede7-627a6bc8" loadImmediate="false"/>
+    <Include href="sprite/Symbol 232.xml" itemID="6d22aec3-20e17daa" loadImmediate="false"/>
+    <Include href="sprite/Symbol 234.xml" itemID="6d54716c-1d45d53c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 236.xml" itemID="6d22dd65-44507136" loadImmediate="false"/>
+    <Include href="sprite/Symbol 238.xml" itemID="6dc6993a-33912361" loadImmediate="false"/>
+    <Include href="sprite/Symbol 24.xml" itemID="6d0e7337-46ba43b5" loadImmediate="false"/>
+    <Include href="sprite/Symbol 243.xml" itemID="6d767886-08561a95" loadImmediate="false"/>
+    <Include href="sprite/Symbol 245.xml" itemID="6d3fed60-69909bf0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 247.xml" itemID="6d93ce28-668df9f0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 249.xml" itemID="6d7084c3-195e5223" loadImmediate="false"/>
+    <Include href="sprite/Symbol 252.xml" itemID="6de41c66-3e290d93" loadImmediate="false"/>
+    <Include href="sprite/Symbol 254.xml" itemID="6d7a4fe7-1120903a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 256.xml" itemID="6d952b02-5b366597" loadImmediate="false"/>
+    <Include href="sprite/Symbol 258.xml" itemID="6d163dc8-49d62650" loadImmediate="false"/>
+    <Include href="sprite/Symbol 260.xml" itemID="6d43d659-27b24d01" loadImmediate="false"/>
+    <Include href="sprite/Symbol 262.xml" itemID="6dc3b8d7-3795b4c6" loadImmediate="false"/>
+    <Include href="sprite/Symbol 264.xml" itemID="6d8767a6-6c7924e4" loadImmediate="false"/>
+    <Include href="sprite/Symbol 266.xml" itemID="6d8af7da-63e67dbf" loadImmediate="false"/>
+    <Include href="sprite/Symbol 268.xml" itemID="6d9c2242-62e1b648" loadImmediate="false"/>
+    <Include href="sprite/Symbol 270.xml" itemID="6d7eb8f3-0714f7e2" loadImmediate="false"/>
+    <Include href="sprite/Symbol 272.xml" itemID="6d08f8cc-2b3f0b60" loadImmediate="false"/>
+    <Include href="sprite/Symbol 274.xml" itemID="6dfdc46e-262911e9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 276.xml" itemID="6dd2cb8a-749985d4" loadImmediate="false"/>
+    <Include href="sprite/Symbol 278.xml" itemID="6d1e687a-678999ce" loadImmediate="false"/>
+    <Include href="sprite/Symbol 28.xml" itemID="6dab6bf4-2e6d8bf7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 280.xml" itemID="6dfdab49-63cd4cce" loadImmediate="false"/>
+    <Include href="sprite/Symbol 282.xml" itemID="6d983f5d-57d2377d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 284.xml" itemID="6dbeb2dc-2d064f9a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 286.xml" itemID="6dc71d28-1fc77997" loadImmediate="false"/>
+    <Include href="sprite/Symbol 288.xml" itemID="6d976105-3ed61516" loadImmediate="false"/>
+    <Include href="sprite/Symbol 290.xml" itemID="6d12be7c-60339d34" loadImmediate="false"/>
+    <Include href="sprite/Symbol 292.xml" itemID="6d3f6f87-566c1318" loadImmediate="false"/>
+    <Include href="sprite/Symbol 294.xml" itemID="6d89ae9e-6f3e5f85" loadImmediate="false"/>
+    <Include href="sprite/Symbol 296.xml" itemID="6d4c0cac-426ef5c1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 298.xml" itemID="6d3823e1-2c0a1d06" loadImmediate="false"/>
+    <Include href="sprite/Symbol 3.xml" itemID="6d5907ae-5b4b2edf" loadImmediate="false"/>
+    <Include href="sprite/Symbol 300.xml" itemID="6d5a9b96-4059e75c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 302.xml" itemID="6d00dc1f-5eb39142" loadImmediate="false"/>
+    <Include href="sprite/Symbol 304.xml" itemID="6ddfddf9-0e4d8c5d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 306.xml" itemID="6d96f505-64d0b19e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 308.xml" itemID="6defc78f-3a355f6f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 311.xml" itemID="6d5dc043-179d6433" loadImmediate="false"/>
+    <Include href="sprite/Symbol 313.xml" itemID="6d2b5419-4f058d3e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 315.xml" itemID="6d6d35b9-73eba351" loadImmediate="false"/>
+    <Include href="sprite/Symbol 317.xml" itemID="6d106425-204c3545" loadImmediate="false"/>
+    <Include href="sprite/Symbol 319.xml" itemID="6d1f8b2e-7783dd71" loadImmediate="false"/>
+    <Include href="sprite/Symbol 32.xml" itemID="6dfa5268-3c69aa6f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 321.xml" itemID="6dedbdd5-07c9ecd0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 323.xml" itemID="6df9e19b-3f40abd0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 325.xml" itemID="6d1c54ad-13e629ec" loadImmediate="false"/>
+    <Include href="sprite/Symbol 327.xml" itemID="6d6714bd-7c80a1a3" loadImmediate="false"/>
+    <Include href="sprite/Symbol 329.xml" itemID="6d195451-09a15256" loadImmediate="false"/>
+    <Include href="sprite/Symbol 331.xml" itemID="6dceb7ce-54eabd6b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 333.xml" itemID="6d2bef5d-747599c0" loadImmediate="false"/>
+    <Include href="sprite/Symbol 335.xml" itemID="6d3661de-0c63dd79" loadImmediate="false"/>
+    <Include href="sprite/Symbol 337.xml" itemID="6d2d773d-732d8a35" loadImmediate="false"/>
+    <Include href="sprite/Symbol 340.xml" itemID="6d3116e5-10928cff" loadImmediate="false"/>
+    <Include href="sprite/Symbol 343.xml" itemID="6d58a5b4-037cc1b1" loadImmediate="false"/>
+    <Include href="sprite/Symbol 347.xml" itemID="6d72d425-68ad580f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 352.xml" itemID="6d06bded-5242bb01" loadImmediate="false"/>
+    <Include href="sprite/Symbol 356.xml" itemID="6d701ebc-74344b49" loadImmediate="false"/>
+    <Include href="sprite/Symbol 36.xml" itemID="6d3da2a4-3d410f8d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 360.xml" itemID="6d4a5bb6-16c733a7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 366.xml" itemID="6db16d15-673f70dc" loadImmediate="false"/>
+    <Include href="sprite/Symbol 370.xml" itemID="6def2a00-57edf0be" loadImmediate="false"/>
+    <Include href="sprite/Symbol 373.xml" itemID="6dc6cdcb-13543f5d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 376.xml" itemID="6de7ad70-39417fef" loadImmediate="false"/>
+    <Include href="sprite/Symbol 380.xml" itemID="6d6ff4ae-70b597db" loadImmediate="false"/>
+    <Include href="sprite/Symbol 383.xml" itemID="6d0affd1-70df30e9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 386.xml" itemID="6dd360ed-0dc5298a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 389.xml" itemID="6dd1d882-7aefc75c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 411.xml" itemID="6d035064-162ebfb6" loadImmediate="false"/>
+    <Include href="sprite/Symbol 414.xml" itemID="6db71c03-045b5870" loadImmediate="false"/>
+    <Include href="sprite/Symbol 416.xml" itemID="6db3a1fa-2480d1bf" loadImmediate="false"/>
+    <Include href="sprite/Symbol 423.xml" itemID="6d69368c-30bfbfe8" loadImmediate="false"/>
+    <Include href="sprite/Symbol 427.xml" itemID="6d6c43a6-497f921a" loadImmediate="false"/>
+    <Include href="sprite/Symbol 429.xml" itemID="6de8c199-0cfad33d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 431.xml" itemID="6d2fc948-10fbf239" loadImmediate="false"/>
+    <Include href="sprite/Symbol 442.xml" itemID="6d5c80a6-2cf65bb6" loadImmediate="false"/>
+    <Include href="sprite/Symbol 45.xml" itemID="6d92c27b-3d10612c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 453.xml" itemID="6dec2e30-4079a17f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 455.xml" itemID="6d8b7df9-2dd1233f" loadImmediate="false"/>
+    <Include href="sprite/Symbol 473.xml" itemID="6de42d96-17c34882" loadImmediate="false"/>
+    <Include href="sprite/Symbol 475.xml" itemID="6d03782d-7690165c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 477.xml" itemID="6d62f8b8-44b1f4fe" loadImmediate="false"/>
+    <Include href="sprite/Symbol 479.xml" itemID="6d466650-589087ca" loadImmediate="false"/>
+    <Include href="sprite/Symbol 49.xml" itemID="6dd1681f-4c18d60d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 495.xml" itemID="6d70d7e6-7ee31521" loadImmediate="false"/>
+    <Include href="sprite/Symbol 497.xml" itemID="6dc423b1-17c70a3b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 507.xml" itemID="6d861b12-0f7dc0be" loadImmediate="false"/>
+    <Include href="sprite/Symbol 509.xml" itemID="6dd385a3-01e3bcda" loadImmediate="false"/>
+    <Include href="sprite/Symbol 511.xml" itemID="6d17e0e3-0319ff06" loadImmediate="false"/>
+    <Include href="sprite/Symbol 518.xml" itemID="6dcb63c4-6be04282" loadImmediate="false"/>
+    <Include href="sprite/Symbol 522.xml" itemID="6dbe84e1-0fbddcc7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 525.xml" itemID="6d892db9-24c22a52" loadImmediate="false"/>
+    <Include href="sprite/Symbol 53.xml" itemID="6df66e4c-32a702e6" loadImmediate="false"/>
+    <Include href="sprite/Symbol 533.xml" itemID="6d110cd0-642bb68d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 536.xml" itemID="6d1faee2-107ab149" loadImmediate="false"/>
+    <Include href="sprite/Symbol 538.xml" itemID="6d24213d-16998ccf" loadImmediate="false"/>
+    <Include href="sprite/Symbol 540.xml" itemID="6db8b075-5568e70d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 542.xml" itemID="6df43ecc-158056ae" loadImmediate="false"/>
+    <Include href="sprite/Symbol 543.xml" itemID="6d655a82-2a61e8e7" loadImmediate="false"/>
+    <Include href="sprite/Symbol 545.xml" itemID="6d9cc200-1cc23b9b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 547.xml" itemID="6d6b573c-6e44f34d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 549.xml" itemID="6d761369-6cf839eb" loadImmediate="false"/>
+    <Include href="sprite/Symbol 551.xml" itemID="6d431324-519b4884" loadImmediate="false"/>
+    <Include href="sprite/Symbol 553.xml" itemID="6d60002b-40c93020" loadImmediate="false"/>
+    <Include href="sprite/Symbol 555.xml" itemID="6dedc224-2026f24c" loadImmediate="false"/>
+    <Include href="sprite/Symbol 557.xml" itemID="6d349462-12abf172" loadImmediate="false"/>
+    <Include href="sprite/Symbol 559.xml" itemID="6d502b73-5335dc51" loadImmediate="false"/>
+    <Include href="sprite/Symbol 561.xml" itemID="6d03bf2e-18f8002d" loadImmediate="false"/>
+    <Include href="sprite/Symbol 563.xml" itemID="6d8c7898-1e90df7e" loadImmediate="false"/>
+    <Include href="sprite/Symbol 57.xml" itemID="6d356464-7e3fe99b" loadImmediate="false"/>
+    <Include href="sprite/Symbol 6 副本.xml" itemID="6d06189a-576d4021" loadImmediate="false"/>
+    <Include href="sprite/Symbol 61.xml" itemID="6dd904fe-268ed973" loadImmediate="false"/>
+    <Include href="sprite/Symbol 66.xml" itemID="6d77c51a-5d6d6af9" loadImmediate="false"/>
+    <Include href="sprite/Symbol 70.xml" itemID="6d41fc57-4e730eac" loadImmediate="false"/>
+    <Include href="sprite/Symbol 8.xml" itemID="6d4cd06a-56b3536e" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）.xml" itemID="6d24520c-078d89bb" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）主手刀.xml" itemID="6d75d3be-727dde9e" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）刀鞘.xml" itemID="6d8ac954-65f64b79" loadImmediate="false"/>
+    <Include href="sprite/刀-新手刀（模型）副手刀.xml" itemID="6dd9947a-13d1e21d" loadImmediate="false"/>
+    <Include href="sprite/枪-手枪-m9（模型）.xml" itemID="6d15e53a-6f1ccaa8" loadImmediate="false"/>
+    <Include href="sprite/枪-长枪-G36（模型）.xml" itemID="6d77f5a5-6feb595d" loadImmediate="false"/>
+    <Include href="sprite/男变装-基本脸型.xml" itemID="6d84f7b9-464b1ca2" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体上臂.xml" itemID="6d105791-4ab56eb1" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右下臂.xml" itemID="6d8a870f-6f8872ab" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右大腿.xml" itemID="6d54838d-0ba1cd38" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体右手.xml" itemID="6d2bd3c0-25057d41" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体小腿.xml" itemID="6d81fa14-3b43f103" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体屁股.xml" itemID="6db27f0a-42604393" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左下臂.xml" itemID="6d10fe3d-4dc185f0" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左大腿.xml" itemID="6d2ba05b-6ad42475" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体左手.xml" itemID="6d1465ae-4d589b7e" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体脚.xml" itemID="6d33c2f0-121bf890" loadImmediate="false"/>
+    <Include href="sprite/男变装-裸体身体.xml" itemID="6d94d526-1b82201f" loadImmediate="false"/>
+    <Include href="sprite/红色刀光.xml" itemID="6d2c223b-479cefe7" loadImmediate="false"/>
+    <Include href="sprite/近战子弹 副本.xml" itemID="6dc80ec4-464bdbc2" loadImmediate="false"/>
+    <Include href="临时武器/1.枪械相关/KRISS相关/Symbol 4015.xml" itemID="6d7f49e1-596b0c64" loadImmediate="false"/>
+    <Include href="临时武器/1.枪械相关/手枪/Symbol 3805枪-手枪-Glock 18.xml" itemID="6d8a3ce5-5fa1c470" loadImmediate="false"/>
+    <Include href="临时武器/1.枪械相关/手枪/Symbol 3817枪-手枪-P90.xml" itemID="6d1a5ed4-0b149b10" loadImmediate="false"/>
+    <Include href="临时武器/1.枪械相关/长枪/枪-长枪-AK74.xml" itemID="6d2532a4-0940fe0e" loadImmediate="false"/>
+    <Include href="临时武器/1.枪械相关/长枪/枪-长枪-M249.xml" itemID="6da68f9b-4805db91" loadImmediate="false"/>
+    <Include href="临时武器/Symbol 5.xml" itemID="6d2306bd-70065bf6" loadImmediate="false"/>
+    <Include href="临时武器/无AS链接/Symbol 12.xml" itemID="6d885bb2-1cbe367f" loadImmediate="false"/>
+    <Include href="临时武器/无AS链接/Symbol 13.xml" itemID="6db54406-528c8d95" loadImmediate="false"/>
+    <Include href="临时武器/无AS链接/Symbol 3804.xml" itemID="6daa3eae-19591fc9" loadImmediate="false"/>
+    <Include href="临时武器/无AS链接/Symbol 4014.xml" itemID="6d94677d-0a2ae39f" loadImmediate="false"/>
+    <Include href="主角肢体素材/Symbol 6.xml" itemID="6d23a9fa-6d119510" loadImmediate="false"/>
+    <Include href="主角肢体素材/上臂.xml" itemID="6d8e1f92-5f571ae8" loadImmediate="false"/>
+    <Include href="主角肢体素材/刀.xml" itemID="6d22ce72-5bcbecaf" loadImmediate="false"/>
+    <Include href="主角肢体素材/刀-主手.xml" itemID="6de7ef5a-5043adab" loadImmediate="false"/>
+    <Include href="主角肢体素材/右大腿.xml" itemID="6de245ce-29903887" loadImmediate="false"/>
+    <Include href="主角肢体素材/右手.xml" itemID="6d82cbaa-4eb70125" loadImmediate="false"/>
+    <Include href="主角肢体素材/头.xml" itemID="6dea6f2c-1e4b5728" loadImmediate="false"/>
+    <Include href="主角肢体素材/小腿.xml" itemID="6d557fbe-186818cf" loadImmediate="false"/>
+    <Include href="主角肢体素材/屁股.xml" itemID="6d40a868-7c4ce1cc" loadImmediate="false"/>
+    <Include href="主角肢体素材/左下臂.xml" itemID="6dfc2eed-4f931b18" loadImmediate="false"/>
+    <Include href="主角肢体素材/左大腿.xml" itemID="6d56cab7-2dc0d2c1" loadImmediate="false"/>
+    <Include href="主角肢体素材/左手.xml" itemID="6d80edca-4abf5e05" loadImmediate="false"/>
+    <Include href="主角肢体素材/左手臂.xml" itemID="6d5dc4fd-4f2ddab6" loadImmediate="false"/>
+    <Include href="主角肢体素材/手枪.xml" itemID="6d889c53-598732ae" loadImmediate="false"/>
+    <Include href="主角肢体素材/手枪2.xml" itemID="6d577df7-0cbee339" loadImmediate="false"/>
+    <Include href="主角肢体素材/脚.xml" itemID="6d40af86-0ba2839e" loadImmediate="false"/>
+    <Include href="主角肢体素材/身体.xml" itemID="6d88d85f-6a0dec0a" loadImmediate="false"/>
+    <Include href="主角肢体素材/长枪.xml" itemID="6d2faeb6-55cac38c" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-一瞬千击.xml" itemID="694a6e18-00002643" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-上帝之杖.xml" itemID="69563522-00000949" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-不卸之力.xml" itemID="694a3706-00001127" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-六连.xml" itemID="694a7837-0000313c" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-兴奋剂.xml" itemID="69563382-0000093b" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-兽王崩拳.xml" itemID="695634c8-00000944" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-凶斩.xml" itemID="694abde8-0000469b" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-升天斩.xml" itemID="695634eb-00000945" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-升龙拳.xml" itemID="69563508-00000946" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-地震.xml" itemID="695637e4-0000095d" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-寸拳.xml" itemID="694954f0-00003bc6" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-小跳.xml" itemID="694ab970-0000421a" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-径庭拳-黑闪.xml" itemID="694a29bf-00001917" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-战术目镜.xml" itemID="694a274e-000016ea" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-扭转乾坤.xml" itemID="697a65ff-00004088" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-抡枪.xml" itemID="694a681b-000021f8" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-抱腿摔.xml" itemID="6956383c-00000960" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-拔刀术.xml" itemID="694a7770-000030da" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-新能量盾.xml" itemID="694a26a6-000015f5" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-日字冲拳.xml" itemID="694ac160-00004b65" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-时间停止.xml" itemID="694a6a88-0000242f" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-死亡绽放.xml" itemID="694a1cc3-000010b6" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-气动波.xml" itemID="694ac109-00004ac8" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-火力支援.xml" itemID="69563793-0000095a" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-火舞旋风.xml" itemID="69563774-00000959" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-王之财宝.xml" itemID="6aa808e4-00001311" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-瞬步斩.xml" itemID="694ab8fd-0000419f" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-移动射击.xml" itemID="694a3240-000008cf" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-空间斩.xml" itemID="694a377d-000011b1" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-组合拳.xml" itemID="694ac049-0000487b" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-翻滚换弹.xml" itemID="695637cc-0000095c" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-聚气.xml" itemID="694a270a-0000167d" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-背摔.xml" itemID="694ac0eb-00004a7f" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-能量盾.xml" itemID="694a26a6-000015f4" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-虎拳.xml" itemID="695637a0-0000095b" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-觉醒不坏金身.xml" itemID="694a73c7-00002d22" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-觉醒震地.xml" itemID="6956370b-00000956" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-觉醒霸体.xml" itemID="694a75cf-00002eb2" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-踩人.xml" itemID="694ac12b-00004b18" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-迅斩.xml" itemID="694a6ef9-0000269c" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-追猎射击.xml" itemID="694a31f1-00000882" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-重力井.xml" itemID="694a6898-0000224b" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-重力场.xml" itemID="694a6b5d-00002474" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-铁布衫.xml" itemID="694ac3d0-00004db0" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-闪现.xml" itemID="694ab994-00004272" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-震地.xml" itemID="694ac3fc-00004e26" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-霸体.xml" itemID="694ac3e6-00004db2" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-龙斩.xml" itemID="6956326f-00000936" loadImmediate="false"/>
+    <Include href="容器/技能容器/技能容器-龟派气功.xml" itemID="694c96c1-00001393" loadImmediate="false"/>
+    <Include href="容器/技能容器/！技能容器-旋风腿.xml" itemID="694a7b72-000034c1" loadImmediate="false"/>
+    <Include href="容器/技能容器/（未实装）技能容器-王之宝库.xml" itemID="694a7307-00002c46" loadImmediate="false"/>
+    <Include href="属性标签标志元件/兵器使用标签.xml" itemID="6d2e80de-513011e2" loadImmediate="false"/>
+    <Include href="属性标签标志元件/兵器攻击标志.xml" itemID="6de56e55-29e3348a" loadImmediate="false"/>
+    <Include href="属性标签标志元件/刚体标签.xml" itemID="6d6d98b4-52c4b5a6" loadImmediate="false"/>
+    <Include href="属性标签标志元件/无敌标签.xml" itemID="6d4a59e2-66edade7" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13 副本.xml" itemID="6debea66-67c29a25" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14 副本.xml" itemID="6df1cafd-1e147ed1" loadImmediate="false"/>
+    <Include href="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本.xml" itemID="6d4be367-3920a067" loadImmediate="false"/>
+    <Include href="榴弹.xml" itemID="6d9fb42e-743ae416" loadImmediate="false"/>
+    <Include href="消弹所用攻击点.xml" itemID="6de5f7dd-4348d8d6" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/上勾拳特效组件/shape 1048.xml" itemID="6d623b36-7fc93360" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/上勾拳特效组件/shape 1049.xml" itemID="6dcd0378-630250d4" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/上勾拳特效组件/shape 1050.xml" itemID="6df716e3-503b9a5a" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/上勾拳特效组件/shape 1051.xml" itemID="6df36898-1b99140d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 13.xml" itemID="6dd7019e-412d338e" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5029.xml" itemID="6d2b4bad-64f53cad" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5030.xml" itemID="6db188af-39d350f1" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5031.xml" itemID="6defc67d-6c73ca7d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5033.xml" itemID="6de5b633-0ad025f4" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5034.xml" itemID="6deff2a3-316a3bb7" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5035.xml" itemID="6da78d74-328e88b7" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5037.xml" itemID="6dc4699b-5b891c3e" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5038.xml" itemID="6d821a32-642fe822" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5039.xml" itemID="6d5645a9-761f5ec8" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5041.xml" itemID="6d09a75e-4784e150" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5043.xml" itemID="6d22f95b-24bdbf95" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5045.xml" itemID="6d0c1603-73964b32" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5047.xml" itemID="6db312cb-4454dc7f" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5049.xml" itemID="6d564eba-68ada49c" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/圆状气爆/未命名文件夹 1/Symbol 5051.xml" itemID="6d942e34-2858ac64" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1366.xml" itemID="6d58bf11-22d08c4d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1367.xml" itemID="6d4b836f-55a831dd" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1368.xml" itemID="6db1c43d-7da36541" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1369.xml" itemID="6da405c3-4fbfad9c" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1370.xml" itemID="6dd471b2-5680f341" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1371.xml" itemID="6d3fa3d6-4a8a38a9" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1372.xml" itemID="6dbadba8-27ec4347" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1373.xml" itemID="6d7ac10f-286ed685" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1374.xml" itemID="6dc7ad57-2daec6e6" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1375.xml" itemID="6d1cff05-48fee83d" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1376.xml" itemID="6da0c2fe-2e43194b" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 1377.xml" itemID="6d8efeb7-11110463" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/旋风腿旋风组件/shape 62.xml" itemID="6da042a1-4d6ad60b" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b107.xml" itemID="6d9b9e4a-2bcfd6a8" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b108.xml" itemID="6d54568e-5f5a1bb7" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b109.xml" itemID="6db93669-3a29b475" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b110.xml" itemID="6dff17ea-21a4870b" loadImmediate="false"/>
+    <Include href="特效与子弹/01.白净色系/突刺用特效/b05/b111.xml" itemID="6d16c2a8-717d34d0" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 1.xml" itemID="57e37f80-00000001" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 100.xml" itemID="57e37f80-00000064" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 102.xml" itemID="57e37f80-00000066" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 104.xml" itemID="57e37f80-00000068" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 106.xml" itemID="57e37f80-0000006a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 108.xml" itemID="57e37f80-0000006c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 11.xml" itemID="57e37f80-0000000b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 110.xml" itemID="57e37f80-0000006e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 112.xml" itemID="57e37f80-00000070" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 114.xml" itemID="57e37f80-00000072" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 116.xml" itemID="57e37f80-00000074" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 118.xml" itemID="57e37f80-00000076" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 120.xml" itemID="57e37f80-00000078" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 122.xml" itemID="57e37f80-0000007a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 124.xml" itemID="57e37f80-0000007c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 126.xml" itemID="57e37f80-0000007e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 128.xml" itemID="57e37f80-00000080" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 13.xml" itemID="57e37f80-0000000d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 130.xml" itemID="57e37f80-00000082" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 132.xml" itemID="57e37f80-00000084" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 134.xml" itemID="57e37f80-00000086" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 136.xml" itemID="57e37f80-00000088" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 138.xml" itemID="57e37f80-0000008a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 140.xml" itemID="57e37f80-0000008c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 142.xml" itemID="57e37f80-0000008e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 144.xml" itemID="57e37f80-00000090" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 146.xml" itemID="57e37f80-00000092" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 148.xml" itemID="57e37f80-00000094" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 15.xml" itemID="57e37f80-0000000f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 150.xml" itemID="57e37f80-00000096" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 152.xml" itemID="57e37f80-00000098" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 154.xml" itemID="57e37f80-0000009a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 156.xml" itemID="57e37f80-0000009c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 159.xml" itemID="57e37f80-0000009f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 161.xml" itemID="57e37f80-000000a1" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 163.xml" itemID="57e37f80-000000a3" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 165.xml" itemID="57e37f80-000000a5" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 167.xml" itemID="57e37f80-000000a7" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 169.xml" itemID="57e37f80-000000a9" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 171.xml" itemID="57e37f80-000000ab" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 173.xml" itemID="57e37f80-000000ad" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 175.xml" itemID="57e37f80-000000af" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 177.xml" itemID="57e37f80-000000b1" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 179.xml" itemID="57e37f80-000000b3" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 18.xml" itemID="57e37f80-00000012" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 181.xml" itemID="57e37f80-000000b5" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 183.xml" itemID="57e37f80-000000b7" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 185.xml" itemID="57e37f80-000000b9" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 20.xml" itemID="57e37f80-00000014" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 22.xml" itemID="57e37f80-00000016" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 24.xml" itemID="57e37f80-00000018" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 26.xml" itemID="57e37f80-0000001a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 28.xml" itemID="57e37f80-0000001c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 3.xml" itemID="57e37f80-00000003" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 30.xml" itemID="57e37f80-0000001e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 32.xml" itemID="57e37f80-00000020" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 34.xml" itemID="57e37f80-00000022" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 36.xml" itemID="57e37f80-00000024" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 38.xml" itemID="57e37f80-00000026" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 40.xml" itemID="57e37f80-00000028" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 42.xml" itemID="57e37f80-0000002a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 44.xml" itemID="57e37f80-0000002c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 48.xml" itemID="57e37f80-00000030" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 5.xml" itemID="57e37f80-00000005" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 50.xml" itemID="57e37f80-00000032" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 52.xml" itemID="57e37f80-00000034" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 54.xml" itemID="57e37f80-00000036" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 56.xml" itemID="57e37f80-00000038" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 58.xml" itemID="57e37f80-0000003a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 60.xml" itemID="57e37f80-0000003c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 7.xml" itemID="57e37f80-00000007" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 72.xml" itemID="57e37f80-00000048" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 76.xml" itemID="57e37f80-0000004c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 80.xml" itemID="57e37f80-00000050" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 84.xml" itemID="57e37f80-00000054" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 90.xml" itemID="57e37f80-0000005a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 92.xml" itemID="57e37f80-0000005c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 94.xml" itemID="57e37f80-0000005e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 96.xml" itemID="57e37f80-00000060" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/shape 98.xml" itemID="57e37f80-00000062" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 10.xml" itemID="57e37f80-0000000a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 101.xml" itemID="57e37f80-00000065" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 103.xml" itemID="57e37f80-00000067" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 105.xml" itemID="57e37f80-00000069" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 107.xml" itemID="57e37f80-0000006b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 109.xml" itemID="57e37f80-0000006d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 111.xml" itemID="57e37f80-0000006f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 113.xml" itemID="57e37f80-00000071" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 115.xml" itemID="57e37f80-00000073" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 117.xml" itemID="57e37f80-00000075" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 119.xml" itemID="57e37f80-00000077" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 12.xml" itemID="57e37f80-0000000c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 121.xml" itemID="57e37f80-00000079" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 123.xml" itemID="57e37f80-0000007b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 125.xml" itemID="57e37f80-0000007d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 127.xml" itemID="57e37f80-0000007f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 129.xml" itemID="57e37f80-00000081" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 131.xml" itemID="57e37f80-00000083" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 133.xml" itemID="57e37f80-00000085" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 135.xml" itemID="57e37f80-00000087" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 137.xml" itemID="57e37f80-00000089" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 139.xml" itemID="57e37f80-0000008b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 14.xml" itemID="57e37f80-0000000e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 141.xml" itemID="57e37f80-0000008d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 143.xml" itemID="57e37f80-0000008f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 145.xml" itemID="57e37f80-00000091" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 147.xml" itemID="57e37f80-00000093" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 149.xml" itemID="57e37f80-00000095" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 151.xml" itemID="57e37f80-00000097" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 153.xml" itemID="57e37f80-00000099" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 155.xml" itemID="57e37f80-0000009b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 157.xml" itemID="57e37f80-0000009d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 158.xml" itemID="57e37f80-0000009e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 16.xml" itemID="57e37f80-00000010" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 160.xml" itemID="57e37f80-000000a0" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 162.xml" itemID="57e37f80-000000a2" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 164.xml" itemID="57e37f80-000000a4" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 166.xml" itemID="57e37f80-000000a6" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 168.xml" itemID="57e37f80-000000a8" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 17.xml" itemID="57e37f80-00000011" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 170.xml" itemID="57e37f80-000000aa" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 172.xml" itemID="57e37f80-000000ac" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 174.xml" itemID="57e37f80-000000ae" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 176.xml" itemID="57e37f80-000000b0" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 178.xml" itemID="57e37f80-000000b2" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 180.xml" itemID="57e37f80-000000b4" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 182.xml" itemID="57e37f80-000000b6" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 184.xml" itemID="57e37f80-000000b8" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 186.xml" itemID="57e37f80-000000ba" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 19.xml" itemID="57e37f80-00000013" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 2.xml" itemID="57e37f80-00000002" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 21.xml" itemID="57e37f80-00000015" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 23.xml" itemID="57e37f80-00000017" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 25.xml" itemID="57e37f80-00000019" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 27.xml" itemID="57e37f80-0000001b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 29.xml" itemID="57e37f80-0000001d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 31.xml" itemID="57e37f80-0000001f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 33.xml" itemID="57e37f80-00000021" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 35.xml" itemID="57e37f80-00000023" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 37.xml" itemID="57e37f80-00000025" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 39.xml" itemID="57e37f80-00000027" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 4.xml" itemID="57e37f80-00000004" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 41.xml" itemID="57e37f80-00000029" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 43.xml" itemID="57e37f80-0000002b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 45.xml" itemID="57e37f80-0000002d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 47.xml" itemID="57e37f80-0000002f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 49.xml" itemID="57e37f80-00000031" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 51.xml" itemID="57e37f80-00000033" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 53.xml" itemID="57e37f80-00000035" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 55.xml" itemID="57e37f80-00000037" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 57.xml" itemID="57e37f80-00000039" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 59.xml" itemID="57e37f80-0000003b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 6.xml" itemID="57e37f80-00000006" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 61.xml" itemID="57e37f80-0000003d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 63.xml" itemID="57e37f80-0000003f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 65.xml" itemID="57e37f80-00000041" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 67.xml" itemID="57e37f80-00000043" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 69.xml" itemID="57e37f80-00000045" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 71.xml" itemID="57e37f80-00000047" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 73.xml" itemID="57e37f80-00000049" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 75.xml" itemID="57e37f80-0000004b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 77.xml" itemID="57e37f80-0000004d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 79.xml" itemID="57e37f80-0000004f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 8.xml" itemID="57e37f80-00000008" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 81.xml" itemID="57e37f80-00000051" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 83.xml" itemID="57e37f80-00000053" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 85.xml" itemID="57e37f80-00000055" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 87.xml" itemID="57e37f80-00000057" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 89.xml" itemID="57e37f80-00000059" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 91.xml" itemID="57e37f80-0000005b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 93.xml" itemID="57e37f80-0000005d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 95.xml" itemID="57e37f80-0000005f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 97.xml" itemID="57e37f80-00000061" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/sprite 99.xml" itemID="57e37f80-00000063" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/超级气功球.xml" itemID="694d2819-00001af6" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 46.xml" itemID="691da90d-00004719" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 62.xml" itemID="691da90d-0000471a" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 64.xml" itemID="691da90d-00004721" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 66.xml" itemID="691da90d-0000471e" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 68.xml" itemID="691da90d-0000471b" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 70.xml" itemID="691da90d-00004722" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 74.xml" itemID="691da90d-0000471c" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 78.xml" itemID="691da90d-0000471f" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 82.xml" itemID="691da90d-00004723" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 86.xml" itemID="691da90d-0000471d" loadImmediate="false"/>
+    <Include href="特效与子弹/06.青蓝色系/超级气功球/重复项目文件夹/shape 88.xml" itemID="691da90d-00004720" loadImmediate="false"/>
+    <Include href="特效与子弹/上勾拳特效删减.xml" itemID="6d373e97-6d52f77c" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光1.xml" itemID="673b0fa9-000003f2" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光10.xml" itemID="673b1005-00000416" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光2.xml" itemID="673b0fb5-000003f6" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光3.xml" itemID="673b0fc4-000003fa" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光4.xml" itemID="673b0fd0-000003fe" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光5.xml" itemID="673b0fd8-00000402" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光6.xml" itemID="673b0fe2-00000406" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光7.xml" itemID="673b0feb-0000040a" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光8.xml" itemID="673b0ff2-0000040e" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光9.xml" itemID="673b0ffd-00000412" loadImmediate="false"/>
+    <Include href="特效与子弹/刀光/火舞旋风刀光特效.xml" itemID="673b1fad-000023a8" loadImmediate="false"/>
+    <Include href="特效与子弹/幻影/前闪幻影.xml" itemID="6dc39956-548ca213" loadImmediate="false"/>
+    <Include href="特效与子弹/幻影/组合拳幻影2.xml" itemID="674c9a69-0000301c" loadImmediate="false"/>
+    <Include href="特效与子弹/幻影/组合拳幻影3.xml" itemID="674c9d5d-000031be" loadImmediate="false"/>
+    <Include href="特效与子弹/幻影/组合拳幻影4‘.xml" itemID="674dba4f-00000597" loadImmediate="false"/>
+    <Include href="特效与子弹/战术目镜特效.xml" itemID="6d6ce757-67ffc876" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 425.xml" itemID="6d1f5817-050f055a" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 456.xml" itemID="6d3c4373-6b912f9d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 457.xml" itemID="6dfdf500-6a465ad8" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 458.xml" itemID="6d7f05eb-29d91447" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 459.xml" itemID="6dd354a0-1ec02f0f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 460.xml" itemID="6ded1a29-45325c12" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 461.xml" itemID="6dd71fff-5fd48c2a" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 462.xml" itemID="6d13b456-707c616e" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 463.xml" itemID="6d4d3f99-23290623" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 464.xml" itemID="6d1e3033-2aebd128" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 465.xml" itemID="6dfdac5c-76d62da8" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 466.xml" itemID="6dc9f435-277fa123" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 467.xml" itemID="6dd8b778-3db0606e" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 468.xml" itemID="6de50b36-40d030bc" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 469.xml" itemID="6d48979d-7e216d23" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 470.xml" itemID="6d3f1926-10d0b24d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 471.xml" itemID="6d668e57-11886c17" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 480.xml" itemID="6df43dd7-40995497" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 481.xml" itemID="6d58bdd2-66ba4734" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 482.xml" itemID="6d4745b2-3f847de8" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 483.xml" itemID="6d918c3b-626ceda7" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 484.xml" itemID="6d2b175e-685dbe65" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 485.xml" itemID="6d95f13e-38967417" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 486.xml" itemID="6daadf02-31293968" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 487.xml" itemID="6d3863d1-284c3ace" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 489.xml" itemID="6df38281-31eeb73d" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 490.xml" itemID="6deda057-1d1ebeeb" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 491.xml" itemID="6de0dd9f-74da6e08" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 492.xml" itemID="6d3e9b6b-6492b71a" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 493.xml" itemID="6d8ad3ff-04c5f1b3" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 498.xml" itemID="6d6e76ea-0ff79cf4" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 499.xml" itemID="6dac7cb6-3d1dc83f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 500.xml" itemID="6df1d103-21e0bc59" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 501.xml" itemID="6d911b2e-53d53f92" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 503.xml" itemID="6d4ae0cc-635b6ad8" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 504.xml" itemID="6d710dab-1b85eb05" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 505.xml" itemID="6d3580f4-124919fd" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 512.xml" itemID="6d6af6ef-1d807591" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 513.xml" itemID="6d6ea818-2892d2e9" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 514.xml" itemID="6d79ba74-4ccef38f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 515.xml" itemID="6d0330d9-55b05c32" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 516.xml" itemID="6d8d2d71-1a26905f" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 520.xml" itemID="6d274c0e-32e73cfa" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 523.xml" itemID="6dfe2c7e-57347303" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 526.xml" itemID="6d7dc265-4c383fd7" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 527.xml" itemID="6d852850-6d19bb29" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 528.xml" itemID="6db6aa23-2463083c" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 529.xml" itemID="6d0bc73e-19ccfb5a" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 530.xml" itemID="6d41e43f-4b15ae63" loadImmediate="false"/>
+    <Include href="特效与子弹/新地震素材/Symbol 531.xml" itemID="6d40c001-2d272e81" loadImmediate="false"/>
+    <Include href="特效与子弹/旋风腿旋风短.xml" itemID="6d6b046e-35c316db" loadImmediate="false"/>
+    <Include href="特效与子弹/日字冲拳残影.xml" itemID="67cc950f-00000672" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/波动拳发射.xml" itemID="6d99e128-2fca8944" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 17 副本 28.xml" itemID="6d544325-597403dc" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 19 副本 24.xml" itemID="6dcb467c-1a45649b" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 27 副本 25.xml" itemID="6d8e906d-7fb625c2" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 29 副本 22.xml" itemID="6d6cf2a6-3faa2abb" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 37 副本 15.xml" itemID="6d670094-2e879e10" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 39 副本 17.xml" itemID="6d415ca5-54846bcc" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 47 副本 14.xml" itemID="6d877271-11bb719d" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 49 副本 14.xml" itemID="6d68d34f-4547e2c3" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 55 副本 13.xml" itemID="6db58032-044c462b" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 57 副本 16.xml" itemID="6d575495-2ea0fa4b" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 59 副本 15.xml" itemID="6d12eb85-11eae523" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 61 副本 11.xml" itemID="6d24872f-46cb98d2" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 7 副本 28.xml" itemID="6d9364d8-2b579314" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/shape 9 副本 27.xml" itemID="6d41f212-1ec1f086" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 10 副本 21.xml" itemID="6dbf5ddf-78a61155" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 18 副本 22.xml" itemID="6d0a5ffa-396844c5" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 20 副本 19.xml" itemID="6d68a9f0-2b28506d" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 28 副本 18.xml" itemID="6d395d17-1295a7ff" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 30 副本 19.xml" itemID="6df0a933-2319c578" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 38 副本 15.xml" itemID="6dc07190-6ba52aba" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 40 副本 15.xml" itemID="6d768228-7389229a" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 48 副本 10.xml" itemID="6db8b7e7-74dc6d65" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 50 副本 10.xml" itemID="6dc87463-5e6a6983" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 56 副本 11.xml" itemID="6d62fd0d-58b99c84" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 58 副本 12.xml" itemID="6d76ef63-5c1ce958" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 60 副本 10.xml" itemID="6d09fc8d-270d5891" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 62 副本 9.xml" itemID="6d06b085-29bc7cfb" loadImmediate="false"/>
+    <Include href="特效与子弹/波动拳发射/组件/sprite 8 副本 23.xml" itemID="6d1c3242-7373c897" loadImmediate="false"/>
+    <Include href="特效与子弹/波球.xml" itemID="694d305d-00002835" loadImmediate="false"/>
+    <Include href="特效与子弹/波球-长波.xml" itemID="694d334c-00002848" loadImmediate="false"/>
+    <Include href="特效与子弹/火舞旋风刀光特效 黑.xml" itemID="68166a6b-00000ce4" loadImmediate="false"/>
+    <Include href="特效与子弹/目镜特效.xml" itemID="6d9de758-77a11c74" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 1 副本 22.xml" itemID="6d1903e4-6d8b496a" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 11 副本 20.xml" itemID="6db1426a-440ae568" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 13 副本 19.xml" itemID="6d8b66f8-61beb0b0" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 15 副本 16.xml" itemID="6d63c47f-5992b8be" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 17 副本 17.xml" itemID="6d4591d4-2d19392f" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 19 副本 15.xml" itemID="6d033ee2-4fa4c86c" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 21 副本 14.xml" itemID="6d451003-683650d0" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 23 副本 20.xml" itemID="6d287879-79f2a03e" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 25 副本 18.xml" itemID="6d21ff03-639d2e2a" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 27 副本 19.xml" itemID="6db81b46-28f2e0b5" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 29 副本 15.xml" itemID="6d5b7356-3f0608d2" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 3 副本 19.xml" itemID="6de69301-33d117f4" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 31 副本 15.xml" itemID="6d239408-53ffc21d" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 33 副本 16.xml" itemID="6dcd0306-764bf326" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 35 副本 16.xml" itemID="6dd7466f-3894fea6" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 5 副本 19.xml" itemID="6dd6ca15-2d40017e" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 7 副本 17.xml" itemID="6dbf622e-24cced68" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/shape 9 副本 17.xml" itemID="6dda0e94-2b5d76fe" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 10 副本 14.xml" itemID="6de136c8-22bb8dd8" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 12 副本 17.xml" itemID="6dc092c4-4641e7a5" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 14 副本 19.xml" itemID="6dde4b6f-1c3b9534" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 16 副本 15.xml" itemID="6d32f27d-5ea68a6d" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 18 副本 15.xml" itemID="6d3cf8be-7fd6c47c" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 2 副本 16.xml" itemID="6d617698-24a3e96f" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 20 副本 14.xml" itemID="6d49a285-4db676f0" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 22 副本 13.xml" itemID="6d961b5f-7ac78cb1" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 24 副本 18.xml" itemID="6d5b2040-70af2cb2" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 26 副本 15.xml" itemID="6dd297e8-31f758cb" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 28 副本 15.xml" itemID="6d5aa21b-7b355de3" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 30 副本 13.xml" itemID="6d2a59bd-26f13136" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 32 副本 12.xml" itemID="6df476fa-7331437c" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 34 副本 16.xml" itemID="6d301dcf-517086d0" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 36 副本 13.xml" itemID="6d5a07d3-6ebd93a4" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 4 副本 14.xml" itemID="6d571503-2a50b667" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 6 副本 16.xml" itemID="6d7fbb9b-786f117d" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/sprite 8 副本 15.xml" itemID="6d750224-2b1484ff" loadImmediate="false"/>
+    <Include href="特效与子弹/集气过程/集气过程.xml" itemID="6dcc8ea0-7d8e30d2" loadImmediate="false"/>
+    <Include href="特效与子弹/龟派气功-特效动画.xml" itemID="694d32b0-0000283e" loadImmediate="false"/>
+    <Include href="特效与子弹/龟派气功-特效动画收尾.xml" itemID="694d35eb-00002f6c" loadImmediate="false"/>
+    <Include href="通用透明控件.xml" itemID="6dc7fbdd-4ee8750e" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 1373.xml" itemID="6dc422ec-26c05834" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 1374.xml" itemID="6d4c85f3-7b0b6124" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 1375.xml" itemID="6d49df59-7637d8cf" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 1376.xml" itemID="6d101788-4cff302c" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 1377.xml" itemID="6d3e2f80-38848d46" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 62.xml" itemID="6d7b3b11-6d5b8ca2" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 713.xml" itemID="6dad7bd6-189f2727" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 714.xml" itemID="6d4bd048-119e61b7" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 715.xml" itemID="6d28fef4-2921efc8" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 716.xml" itemID="6d14760e-2c29dedf" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 717.xml" itemID="6d6559f6-4cbe7c88" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 718.xml" itemID="6d38d101-46765c54" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 719.xml" itemID="6d506272-3827afc6" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 720.xml" itemID="6d150e41-38d9e120" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 721.xml" itemID="6dd9b2d0-2bfbc3aa" loadImmediate="false"/>
+    <Include href="重复项目文件夹/shape 722.xml" itemID="6db060b8-6ea8e7ad" loadImmediate="false"/>
+    <Include href="图形参考Symbol 22.xml" itemID="6d5a03ff-6b5df26b" loadImmediate="false"/>
+    <Include href="图形参考Symbol 1260.xml" itemID="6daa433a-285eaaf7" loadImmediate="false"/>
+    <Include href="图形参考Symbol 1261.xml" itemID="6d5aa8e5-1ffcb1ac" loadImmediate="false"/>
+    <Include href="图形参考Symbol 1262.xml" itemID="6da11089-38fe8dd4" loadImmediate="false"/>
+    <Include href="加载MC库-00-技能.xml" itemID="6ddf58c2-2ddd4df9" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="Scene 1">
+      <layers>
+        <DOMLayer name="共享库" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="加载MC库-00-技能">
+                  <matrix>
+                    <Matrix tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

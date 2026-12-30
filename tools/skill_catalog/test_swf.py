@@ -15,6 +15,7 @@ if not __package__:
 
 from tools.skill_catalog.swf import _inventory, read_swf
 from tools.skill_catalog.xfl import discover
+from tools.things0.layout import MODULES
 
 
 def u16(n):
@@ -146,9 +147,9 @@ class PublishedSkillTests(unittest.TestCase):
     def test_things0_scripts_and_nested_load_match_source(self):
         # Read the live XML for timing, so intentional retiming and republishing
         # does not require copying new first-attack numbers into this test.
-        arts = ROOT / "flashswf/arts"
-        inventory = read_swf(arts / "things0.swf")
-        sources = discover(arts / "things0")
+        library = ROOT / MODULES["skills"]["path"]
+        inventory = read_swf(library.with_suffix(".swf"))
+        sources = discover(library)
         for name, hook, kind in [("凶斩", "凶斩攻击", "script"), ("虎拳", "子弹区域shoot传递", "clip")]:
             path = sources["技能容器-" + name]
             symbol = ET.parse(path).getroot()

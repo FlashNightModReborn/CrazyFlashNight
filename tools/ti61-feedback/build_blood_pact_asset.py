@@ -7,7 +7,7 @@ from lxml import etree as E
 from xfl_asset_writer import AssetWriter
 
 ROOT = Path(__file__).resolve().parents[2]
-DEST = ROOT / 'flashswf/arts/things0'
+DEST = ROOT / 'flashswf/arts/new/things0_codex'
 ICON_SOURCE = ROOT / 'flashswf/arts/new/Codex专用素材/LIBRARY'
 NS = {'x': 'http://ns.adobe.com/xfl/2008/'}
 URI = NS['x']
@@ -289,7 +289,7 @@ def compose_tail(symbols, mist):
 
 def build():
     pending_symbols = {}
-    donor = DEST / 'LIBRARY/容器/战技容器/战技容器-撼地烈狱.xml'
+    donor = ROOT / 'flashswf/arts/new/things0_arts/LIBRARY/容器/战技容器/战技容器-撼地烈狱.xml'
     document = load(donor)
     identity(document.getroot(), SKILL, '战技容器-猩红天秤')
     layers = document.find('.//x:DOMTimeline/x:layers', NS)

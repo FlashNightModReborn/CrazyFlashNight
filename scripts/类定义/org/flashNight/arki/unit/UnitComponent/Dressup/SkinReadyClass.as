@@ -14,6 +14,15 @@ dynamic class org.flashNight.arki.unit.UnitComponent.Dressup.SkinReadyClass exte
         // 空构造：initObject (__unit / __publishKey) 由 Flash 在 PlaceObject 后注入
     }
 
+    // Missing endpoints and NaN can pass both forms of AVM1 range checks.
+    // Require the positive integral frame numbers emitted by the XFL builder.
+    public static function acceptsGaitFrame(gait:Object, frame:Number):Boolean {
+        var first:Number = gait.first;
+        var last:Number = gait.last;
+        return !gait.retired && first === (first | 0) && last === (last | 0)
+            && frame === (frame | 0) && first > 0 && frame >= first && frame <= last;
+    }
+
     /** Called after attachMovie returns and before the deferred native load flush.
      * Capture ordinary identity here, never from this inside a delayed callback:
      * an old MovieClip reference may already resolve to a same-path successor.
@@ -24,7 +33,15 @@ dynamic class org.flashNight.arki.unit.UnitComponent.Dressup.SkinReadyClass exte
         var publishKey:String=key;
         var identity:Object=expected;
         var registryKey:String=placementKey;
+        // A persistent gait keeps man across poses. A pending walk skin may
+        // finish loading after the actor entered run but before the new pose
+        // has replaced its holders. Capture the old range and identity now.
+        // Read the originating holder, never unit.man: during a native jump
+        // from knockdown the latter can still resolve to the outgoing clip.
+        var gait:Object=skin._parent._parent._parent.__gaitPlacement;
         skin.onLoad=function():Void {
+            if (gait != undefined && !org.flashNight.arki.unit.UnitComponent.Dressup.SkinReadyClass.acceptsGaitFrame(
+                    gait, actor._currentframe)) return;
             org.flashNight.arki.unit.UnitComponent.Dressup.SkinReadyClass.publishPlacement(
                 actor,publishKey,identity,registryKey);
         };

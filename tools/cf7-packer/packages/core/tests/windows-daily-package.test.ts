@@ -7,6 +7,9 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { stageFixture } from "./stage-motion-fixture.js";
 
+// @ts-expect-error Same JavaScript parser as the shipping payload check.
+import { verifyThings0Runtime } from "../../../scripts/things0-runtime.mjs";
+
 const tool = path.resolve(import.meta.dirname, "../../..");
 const repo = path.resolve(tool, "../..");
 const sha = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex").toUpperCase();
@@ -137,11 +140,28 @@ function commitFixture(source: string) {
   fixtureGit(source, ["add", "."]);
   fixtureGit(source, ["-c", "user.name=CF7 fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture"]);
 }
+// The two-hop RSL test needs valid SWFs. Discover the real dependency set
+// once, then copy it only into closure fixtures. Installer tests stay tiny.
+const playerFiles = new Set<string>();
+function copyPlayerFiles(source: string) {
+  if (!playerFiles.size) {
+    verifyThings0Runtime((file: string) => {
+      playerFiles.add(file);
+      return fs.readFileSync(path.join(repo, file));
+    });
+  }
+  for (const file of playerFiles) {
+    const dst = path.join(source, file);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(path.join(repo, file), dst);
+  }
+}
 function auditFixture() {
   const root = fixture();
   const source = path.join(root, "repo");
   const target = path.join(root, "payload");
   payload(source);
+  copyPlayerFiles(source);
   fs.cpSync(source, target, { recursive: true });
   stageFixture(source, target);
   copyOfficial(source);
@@ -225,6 +245,20 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     ok(result);
     expect(text(result)).toContain("RuntimeBundleV2] OK");
     expect(text(result)).toContain("SettingsCompatibility] OK");
+  }, 30_000);
+  it("源和成品同时缺少动作库或声音时仍拒绝", () => {
+    const f = auditFixture();
+    const missing = [
+      "flashswf/arts/new/things0_skills.swf", "sounds/export/特效/things0_收刀.wav",
+      "sounds/export/武器/things0_换弹_05.wav", "sounds/export/特效/子弹上膛.wav"
+    ];
+    for (const file of missing) {
+      for (const dir of [f.source, f.target]) fs.unlinkSync(path.join(dir, file));
+    }
+    commitFixture(f.source);
+    const result = audit(f.source, f.target);
+    expect(result.status).not.toBe(0);
+    for (const file of missing) expect(text(result)).toContain(file);
   }, 30_000);
   it("拒绝实际旧 SWF，不允许现有 manifest 代签协议", () => {
     const f = auditFixture();

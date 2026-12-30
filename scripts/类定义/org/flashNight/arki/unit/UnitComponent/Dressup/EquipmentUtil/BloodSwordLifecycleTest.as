@@ -291,7 +291,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BloodSwordLif
         watch.waitTicks = 0;
         watch.onEnterFrame = function():Void { if (++this.waitTicks >= 300) BloodSwordLifecycleTest.die("血浪素材加载超时"); };
         waveAssets = _root.createEmptyMovieClip("__bloodWaveAssets", _root.getNextHighestDepth());
-        if (!loader.loadClip("../flashswf/arts/things0.swf", waveAssets)) die("血浪素材无法提交加载");
+        if (!loader.loadClip("../flashswf/arts/new/things0_codex.swf", waveAssets)) die("血浪素材无法提交加载");
     }
     private static function startWave(loaded:MovieClip):Void {
         _root.gameworld = loaded;

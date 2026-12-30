@@ -13,18 +13,23 @@ from pathlib import Path
 
 from PIL import Image
 
+if __package__:
+    from . import gym_shape_pins
+else:
+    import gym_shape_pins
 
-PINNED_SWF = "1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
-PINNED_FFDEC = "c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+
+PINNED_SWF = gym_shape_pins.SWF
+PINNED_FFDEC = gym_shape_pins.JAR
 PINNED_XFL = {
-    "shape/Symbol 621": "0b8f0bbd054d599a28673b5f3a037d41996d4b665e34bc36019141c8dd9be299",
-    "shape/Symbol 622": "f6de9d9c24a9d714f383dd9c870a556208bb7380225380a3a99da9ba45d9c375",
-    "shape/Symbol 623": "05965f8278cc97211e8700bbc100fb6a575c3b486bbcddaad3646e713ea058cb",
+    "shape/Symbol 621": "01c9569022d9cbcea413ccaac54ea78689ede048b04e374d3a669395a44bf8a5",
+    "shape/Symbol 622": "a047c218871dd07d478e39a7d983449e175179a1ca9e62a7f9354e2ad977ccad",
+    "shape/Symbol 623": "525ae790d328ee8fc4896bbb3939a46af3b3f200c5d1d1c9c53d85b0e63780b6",
 }
 PINNED_SHAPES = {
-    "shape/Symbol 621": (3209, "effect-621.svg", (504, 265), 81316),
-    "shape/Symbol 622": (3210, "effect-622.svg", (1277, 392), 198147),
-    "shape/Symbol 623": (3211, "wood-dummy-623.svg", (340, 841), 176692),
+    "shape/Symbol 621": ("effect-621.svg", (504, 265), 81316),
+    "shape/Symbol 622": ("effect-622.svg", (1277, 392), 198147),
+    "shape/Symbol 623": ("wood-dummy-623.svg", (340, 841), 176692),
 }
 NS = {"x": "http://ns.adobe.com/xfl/2008/"}
 
@@ -79,6 +84,12 @@ def main() -> int:
             elif sha(path) != source.get("sha256"):
                 errors.append(f"source digest mismatch: {key}/{subkey}")
 
+    native = repo / "flashswf/arts/things0.swf"
+    try:
+        ids = gym_shape_pins.resolve(native)
+    except (KeyError, ValueError, OSError) as exc:
+        ids = {}
+        errors.append("Unable to verify native gym shapes: " + str(exc))
     if sources.get("compiledSwf", {}).get("sha256") != PINNED_SWF:
         errors.append("manifest is not pinned to the audited things0.swf")
     if sources.get("ffdecCli", {}).get("sha256") != PINNED_FFDEC:
@@ -185,7 +196,10 @@ def main() -> int:
         if not source.is_file() or sha(source) != vector.get("sourceSha256"):
             errors.append("vector source hash mismatch: " + symbol)
         if symbol in PINNED_SHAPES:
-            cid, _, expected_size, expected_alpha = PINNED_SHAPES[symbol]
+            _, expected_size, expected_alpha = PINNED_SHAPES[symbol]
+            cid = ids.get(symbol)
+            if vector.get("defineShapeSha256") != gym_shape_pins.PAYLOADS[symbol]:
+                errors.append("Equipment payload fingerprint mismatch: " + symbol)
             if vector.get("backend") != "FFDec compiled SWF shape export" or vector.get("characterId") != cid:
                 errors.append("FFDec character mapping mismatch: " + symbol)
             if vector.get("compiledSwf", {}).get("sha256") != PINNED_SWF:
@@ -207,15 +221,17 @@ def main() -> int:
     # the package did not silently fall back to the defective XFL edge grouping.
     cli = repo / sources.get("ffdecCli", {}).get("repoRelativePath", "")
     swf = repo / sources.get("compiledSwf", {}).get("repoRelativePath", "")
-    if cli.is_file() and swf.is_file():
+    if cli != repo / "tools/ffdec/ffdec.jar" or swf != native:
+        errors.append("Unexpected FFDec or SWF location")
+    elif ids and cli.is_file() and sha(cli)==PINNED_FFDEC and swf.is_file() and sha(swf)==PINNED_SWF:
         with tempfile.TemporaryDirectory(prefix=".verify-gym-", dir=str(root)) as temporary:
             temp = Path(temporary)
             svg_dir, png_dir = temp / "svg", temp / "png"
             svg_dir.mkdir()
             png_dir.mkdir()
             commands = [
-                [str(cli), "-selectid", "3209-3211", "-format", "shape:svg", "-zoom", "4", "-export", "shape", str(svg_dir), str(swf)],
-                [str(cli), "-selectid", "3209-3211", "-format", "shape:png", "-zoom", "4", "-export", "shape", str(png_dir), str(swf)],
+                ["java", "-jar", str(cli), "-selectid", gym_shape_pins.select(ids), "-format", "shape:svg", "-zoom", "4", "-export", "shape", str(svg_dir), str(swf)],
+                ["java", "-jar", str(cli), "-selectid", gym_shape_pins.select(ids), "-format", "shape:png", "-zoom", "4", "-export", "shape", str(png_dir), str(swf)],
             ]
             for command in commands:
                 try:
@@ -223,7 +239,8 @@ def main() -> int:
                 except (subprocess.CalledProcessError, OSError) as error:
                     errors.append("FFDec source-reference re-export failed: " + str(error))
                     break
-            for symbol, (cid, svg_name, size, alpha) in PINNED_SHAPES.items():
+            for symbol, (svg_name, size, alpha) in PINNED_SHAPES.items():
+                cid = ids[symbol]
                 packaged = root / manifest.get("vectors", {}).get(symbol, {}).get("uri", "")
                 fresh_svg, fresh_png = svg_dir / f"{cid}.svg", png_dir / f"{cid}.png"
                 if not fresh_svg.is_file() or not fresh_png.is_file():

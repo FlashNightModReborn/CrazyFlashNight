@@ -2612,10 +2612,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="64" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="64" duration="43" keyMode="9728" soundName="sound/sound642.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="64" duration="43" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_06.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -2625,10 +2625,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="70" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="70" duration="37" keyMode="9728" soundName="sound/sound641.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="70" duration="37" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_05.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -2638,10 +2638,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="89" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="89" duration="18" keyMode="9728" soundName="sound/sound148.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="89" duration="18" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_02.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>
@@ -2651,10 +2651,10 @@ gotoAndStop("空闲");]]></script>
             <DOMFrame index="0" duration="95" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="95" duration="12" keyMode="9728" soundName="sound/sound641.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="95" duration="12" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if (!_root.暂停) { _root.播放音效("things0_换弹_05.wav"); }]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

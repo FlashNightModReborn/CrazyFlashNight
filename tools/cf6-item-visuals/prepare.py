@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-HOST = ROOT / 'tmp-cf6-item-visuals-host'
+HOST = ROOT / 'scripts/tmp-cf6-item-visuals-host'
 TEST = ROOT / 'scripts/类定义/org/flashNight/arki/scene/Cf6ItemVisualTest.as'
 N = '{http://ns.adobe.com/xfl/2008/}'
 ET.register_namespace('', N[1:-1])
@@ -72,7 +72,7 @@ def build(check=False):
     symbols = ET.SubElement(document, N + 'symbols')
     timeline = ET.SubElement(ET.SubElement(document, N + 'timelines'), N + 'DOMTimeline', {'name':'CF6 Item Visuals'})
     frame = ET.SubElement(ET.SubElement(ET.SubElement(ET.SubElement(timeline,N+'layers'),N+'DOMLayer',{'name':'Original RSL'}),N+'frames'),N+'DOMFrame',{'index':'0','keyMode':'9728'})
-    ET.SubElement(ET.SubElement(frame,N+'Actionscript'),N+'script').text = 'stop();\n#include "../scripts/TestLoader.as"\n'
+    ET.SubElement(ET.SubElement(frame,N+'Actionscript'),N+'script').text = 'stop();\n#include "../TestLoader.as"\n'
     elements = ET.SubElement(frame,N+'elements')
     outputs = {}
     imports = [('Hero','加载MC库-00','flashswf/arts/things0.swf'),
@@ -93,9 +93,10 @@ def build(check=False):
     settings = ET.fromstring(read(seed/'PublishSettings.xml'))
     settings.find('.//PublishFormatProperties/defaultNames').text = '0'
     settings.find('.//PublishFormatProperties/flashDefaultName').text = '0'
-    # Root-level XFL testMovie resolves this name from the document's parent root.
-    # A ../ prefix escapes CrazyFlashNight and also rebases the real RSL URLs.
-    settings.find('.//PublishFormatProperties/flashFileName').text = 'Cf6ItemVisualNativeHost.swf'
+    # Keep #include "../macros" rooted under scripts. The movie must still
+    # resolve the game's XML and RSL URLs from the repository root.
+    settings.find('.//PackagePaths').text = '类定义;'
+    settings.find('.//PublishFormatProperties/flashFileName').text = '../Cf6ItemVisualNativeHost.swf'
     outputs[HOST/'PublishSettings.xml'] = ET.tostring(settings,encoding='utf-8',xml_declaration=True)
     test = read(HERE/'Cf6ItemVisualTest.as.txt')
     outputs[TEST] = b'\xef\xbb\xbf' + test
@@ -106,7 +107,7 @@ def build(check=False):
     manifest = {'schema':'cf6-item-visual-native-fixture.v1','state':'source-prepared-not-executed',
         'expectedAssertions':54,'inputs':inputs,'nativeWalkingLegs':native_legs,
         'actualRslExports':{name:exports[name] for name in ['图标-CAR','枪-长枪-CAR']},
-        'target':'tmp-cf6-item-visuals-host/Cf6ItemVisualNativeHost.xfl',
+        'target':(HOST/'Cf6ItemVisualNativeHost.xfl').relative_to(ROOT).as_posix(),
         'swf':'Cf6ItemVisualNativeHost.swf',
         'boundary':'Actual production XMLParser and native hero gun rack; does not certify full soldier initialization, combat, physical drops or player acceptance.',
         'outputs':{path.relative_to(ROOT).as_posix():{'sha256':sha(raw),'bytes':len(raw)} for path,raw in outputs.items()}}

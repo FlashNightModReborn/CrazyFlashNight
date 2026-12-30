@@ -4,23 +4,28 @@ from collections import Counter
 from pathlib import Path
 from PIL import Image
 
+if __package__:
+    from . import gym_shape_pins
+else:
+    import gym_shape_pins
+
 NS={"x":"http://ns.adobe.com/xfl/2008/"}
 BARE_AMP=re.compile(r"&(?!#\d+;|#x[0-9A-Fa-f]+;|[A-Za-z][A-Za-z0-9_.:-]*;)")
 DIRECT_CALL=re.compile(r'配置装扮\(\s*this\s*,\s*(?:自机|_parent\._parent\._parent)\.([\w\u4e00-\u9fff]+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"',re.UNICODE)
 ALIAS=re.compile(r'var\s+([\w\u4e00-\u9fff]+)\s*=\s*_parent\._parent\._parent\.([\w\u4e00-\u9fff]+)\s*;',re.UNICODE)
 ALIAS_CALL=re.compile(r'配置装扮\(\s*this\s*,\s*([\w\u4e00-\u9fff]+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"',re.UNICODE)
 VECTOR_SYMBOLS={"shape/Symbol 621":"effect-621","shape/Symbol 622":"effect-622","shape/Symbol 623":"wood-dummy-623","主角肢体素材/Symbol 3":"fragment-symbol-3"}
-AUDITED_SWF_SHA256="1f2d0126c3c84b7f817bf1f6e9f40db4bfa69a1f57476f6ce8645a25d35b88f7"
-AUDITED_FFDEC_SHA256="c03ad5d22008246b9f2523a70830502ed0d01610f4054912b43ae70f58dddd86"
+AUDITED_SWF_SHA256=gym_shape_pins.SWF
+AUDITED_FFDEC_SHA256=gym_shape_pins.JAR
 AUDITED_XFL_SHAPES={
- "shape/Symbol 621":"0b8f0bbd054d599a28673b5f3a037d41996d4b665e34bc36019141c8dd9be299",
- "shape/Symbol 622":"f6de9d9c24a9d714f383dd9c870a556208bb7380225380a3a99da9ba45d9c375",
- "shape/Symbol 623":"05965f8278cc97211e8700bbc100fb6a575c3b486bbcddaad3646e713ea058cb",
+ "shape/Symbol 621":"01c9569022d9cbcea413ccaac54ea78689ede048b04e374d3a669395a44bf8a5",
+ "shape/Symbol 622":"a047c218871dd07d478e39a7d983449e175179a1ca9e62a7f9354e2ad977ccad",
+ "shape/Symbol 623":"525ae790d328ee8fc4896bbb3939a46af3b3f200c5d1d1c9c53d85b0e63780b6",
 }
 FFDEC_SHAPES={
- "shape/Symbol 621":{"characterId":3209,"slug":"effect-621","size":[504,265],"alphaAtLeast128":81316,"fillColors":["#3F3F3F","#626262","#898989"]},
- "shape/Symbol 622":{"characterId":3210,"slug":"effect-622","size":[1277,392],"alphaAtLeast128":198147,"fillColors":["#3F3F3F","#626262","#898989"]},
- "shape/Symbol 623":{"characterId":3211,"slug":"wood-dummy-623","size":[340,841],"alphaAtLeast128":176692,"fillColors":["#848484","#AEAEAE","#CCCCCC"]},
+ "shape/Symbol 621":{"slug":"effect-621","size":[504,265],"alphaAtLeast128":81316,"fillColors":["#3F3F3F","#626262","#898989"]},
+ "shape/Symbol 622":{"slug":"effect-622","size":[1277,392],"alphaAtLeast128":198147,"fillColors":["#3F3F3F","#626262","#898989"]},
+ "shape/Symbol 623":{"slug":"wood-dummy-623","size":[340,841],"alphaAtLeast128":176692,"fillColors":["#848484","#AEAEAE","#CCCCCC"]},
 }
 def digest_bytes(data):return hashlib.sha256(data).hexdigest()
 def digest_file(path):
@@ -87,7 +92,7 @@ def build_components(library):
   entries[path.stem]={"sourcePath":str(path),"sourceSha256":digest_file(path),"hostSymbol":inst.get("libraryItemName",""),"wrapperMatrix":wrapper,"fields":list(dict.fromkeys(x["field"] for x in calls)),"bindings":calls,"basicHiddenAtLoad":"this.基本款._visible = 0" in script or "this.基本款._visible = false" in script,"attachConditional":"!= undefined" in script or "!=undefined" in script}
  return entries
 def validate_audited_sources(repo):
- swf=repo/"flashswf"/"arts"/"things0.swf";ffdec=repo/"tools"/"ffdec"/"ffdec-cli.exe"
+ swf=repo/"flashswf"/"arts"/"things0.swf";ffdec=repo/"tools"/"ffdec"/"ffdec.jar"
  if digest_file(swf)!=AUDITED_SWF_SHA256:raise ValueError("things0.swf digest differs from audited FFDec mapping; stop for re-audit")
  if digest_file(ffdec)!=AUDITED_FFDEC_SHA256:raise ValueError("FFDec CLI digest differs from audited exporter; stop for re-audit")
  for symbol,expected in AUDITED_XFL_SHAPES.items():
@@ -106,12 +111,14 @@ def render_symbol_assets(repo,asset_dir):
  renderer=mod.Renderer(library,set());out={};symbols_dir=asset_dir/"symbols";symbols_dir.mkdir(parents=True,exist_ok=True)
  with tempfile.TemporaryDirectory(prefix=".gym-export-",dir=str(asset_dir)) as temp:
   root=Path(temp);svg_dir=root/"svg";png_dir=root/"png";svg_dir.mkdir();png_dir.mkdir()
-  svg_cmd=[str(ffdec),"-selectid","3209-3211","-format","shape:svg","-zoom","4","-export","shape",str(svg_dir),str(swf)]
-  png_cmd=[str(ffdec),"-selectid","3209-3211","-format","shape:png","-zoom","4","-export","shape",str(png_dir),str(swf)]
+  ids=gym_shape_pins.resolve(swf)
+  select=gym_shape_pins.select(ids)
+  svg_cmd=["java","-jar",str(ffdec),"-selectid",select,"-format","shape:svg","-zoom","4","-export","shape",str(svg_dir),str(swf)]
+  png_cmd=["java","-jar",str(ffdec),"-selectid",select,"-format","shape:png","-zoom","4","-export","shape",str(png_dir),str(swf)]
   subprocess.run(svg_cmd,check=True,capture_output=True,text=True,encoding="utf-8")
   subprocess.run(png_cmd,check=True,capture_output=True,text=True,encoding="utf-8")
   for symbol,record in FFDEC_SHAPES.items():
-   cid=record["characterId"];slug=record["slug"]
+   cid=ids[symbol];slug=record["slug"]
    xfl=library/(symbol+".xml");source_sha=digest_file(xfl)
    if source_sha!=AUDITED_XFL_SHAPES[symbol]:raise ValueError("XFL shape digest changed during export: "+symbol)
    png=png_dir/(str(cid)+".png");svg=svg_dir/(str(cid)+".svg")
@@ -127,9 +134,10 @@ def render_symbol_assets(repo,asset_dir):
     "backend":"FFDec compiled SWF shape export","characterId":cid,
     "compiledSwf":{"repoRelativePath":swf.relative_to(repo).as_posix(),"sha256":swf_sha},
     "ffdecCli":{"repoRelativePath":ffdec.relative_to(repo).as_posix(),"sha256":ffdec_sha},
-    "ffdecExportCommand":"ffdec-cli.exe -selectid 3209-3211 -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
+    "ffdecExportCommand":f"java -jar tools/ffdec/ffdec.jar -selectid {select} -format shape:svg -zoom 4 -export shape <scratch-output> flashswf/arts/things0.swf",
     "referencePngCoverage":coverage,"fillColors":record["fillColors"],
-    "mappingEvidence":"XFL fill palette and local dimensions match this compiled DefineShape ID; Symbol 623 is also placed on the compiled 木人桩 frame. The SWF is a pinned compiled reference, not an editable source.",
+    "defineShapeSha256":gym_shape_pins.PAYLOADS[symbol],
+    "mappingEvidence":"The audited DefineShape4 payload and gym placements select the ID in this SWF. FFDec verifies fill colors and raster coverage.",
    }
   symbol="主角肢体素材/Symbol 3";slug=VECTOR_SYMBOLS[symbol]
   symbol_out=root/"symbol-3";cmd=[sys.executable,str(tool),"--library",str(library),"--symbol",symbol,"--frame","0","--stage","1024x576","--out",str(symbol_out),"--portrait-symbols","","--button-ids",""]

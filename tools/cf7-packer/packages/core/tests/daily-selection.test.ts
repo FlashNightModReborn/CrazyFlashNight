@@ -20,6 +20,7 @@ const runtime = [
   'launcher/web/modules/minigames/warlord/vendor/three.core.min.js',
   'launcher/web/modules/minigames/warlord/runtime-manifest.json',
   'flashswf/_ruffle/core.new.wasm', 'flashswf/arts/new/new-production.swf',
+  'flashswf/arts/things0.swf', 'flashswf/arts/new/things0_skills.swf',
   ...['runner.html', 'runner.js', 'codegen.wasm', 'LICENSES.txt'].map(name => 'flashswf/_swf2es/' + name),
   'flashswf/originals/crazy-flasher-1.swf', 'flashswf/backgrounds/cf6/preparation/CF6_Transport1868.swf',
   'data/stages/books/cowboy-test.json', 'data/stages/books/cf6-sting.runtime.json',
@@ -29,6 +30,7 @@ const runtime = [
   'launcher/web/assets/cursor/native/manifest.json',
 ];
 const development = [
+  'flashswf/arts/things0.html', 'flashswf/arts/new/things0_skills.html', 'flashswf/arts/new/nested/preview.html',
   'flashswf/_swf2es/private.mjs', 'flashswf/_swf2es/extra.js', 'flashswf/_swf2es/dev.wasm',
   'flashswf/arts/new/Codex素材源稿/new.png', 'flashswf/arts/new/Antigravity素材源稿/new.swf',
   'flashswf/UI/玩家信息界面.html', 'data/stages/books/cf6-sting-source/maps.fragment.json',
@@ -79,6 +81,13 @@ describe('每日发行目录归属与双向闭包', () => {
   });
   it('自动承接运行资产，保留名称含 test/preparation 的实际消费者', () => {
     expect(filterFiles([...runtime, ...development], config).included.map(e => e.path)).toEqual(runtime);
+  });
+  it('保留 CF6 关卡成品，排除同目录的矢量候选和诊断文件', () => {
+    const dir = 'flashswf/backgrounds/cf6/';
+    const shipped = [dir + 'CF6_A01_BG.swf', dir + 'preparation/CF6_Transport1868.swf'];
+    const previews = ['CF6_A01_VectorCandidate01.swf', 'CF6_A03_GlowDiagnostic01.swf',
+      'CF6_A05_PartsDiagnostic02.swf'].map(file => dir + file);
+    expect(filterFiles([...shipped, ...previews], config).included.map(e => e.path)).toEqual(shipped);
   });
   it('Warlord 生成清单的完整 runtime/vendor 字节闭包均由每日 selector 收入', () => {
     const manifestPath = path.resolve(import.meta.dirname,

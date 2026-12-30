@@ -166,9 +166,18 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         check(body.nearHand.getDepth()>front && body.nearFore.getDepth()>front
             && body.nearUpper.getDepth()>front && body.枪.getDepth()>front,"held weapon clears leg "+index);
         if (current.mode=="双枪") {
-            check(body.farHand.getDepth()>front && body.farFore.getDepth()>front && body.枪2.getDepth()>front
-                && body.head.getDepth()>body.farHand.getDepth() && body.body.getDepth()>body.farUpper.getDepth(),
-                "off hand clears belt with shoulder behind torso "+index);
+            // CFN107 waist reload: fingers and pistol clear the belt.
+            // Both arm links stay behind the torso so the elbow cannot cross the chest.
+            var fingers:Number=body.farHand.getDepth();
+            var pistol:Number=body.枪2.getDepth();
+            var forearm:Number=body.farFore.getDepth();
+            check(body.head.getDepth()>fingers && fingers>pistol && pistol>front
+                && body.nearHand.getDepth()>fingers && body.nearFore.getDepth()>fingers
+                && body.nearUpper.getDepth()>fingers && body.枪.getDepth()>fingers,
+                "off hand fingers above pistol and belt, below head and near arm "+index);
+            check(body.pelvis.getDepth()>body.body.getDepth() && body.body.getDepth()>forearm
+                && forearm>body.farUpper.getDepth(),
+                "off hand forearm behind torso and ahead of shoulder "+index);
         }
     }
     // Advance only the private test clock. The actor, limbs and guns are the

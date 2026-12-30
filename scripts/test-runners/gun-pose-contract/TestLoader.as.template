@@ -6,4 +6,24 @@ _root.cfn107PersistentComplete=function():Void {
     delete _root.cfn107PersistentComplete;
     trace("FocusedTestRunId gun-pose-contract Complete: __FOCUSED_RUN_ID__");
 };
-org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest.runAllTests();
+// BootSequencer loads the mechanism profiles before the actor can spawn.
+// Without them the driver deliberately plays every authored rack cue.
+var gunPoseUrl:String=unescape(_root._url).split("\\").join("/");
+org.flashNight.gesh.path.PathManager.setBasePaths([gunPoseUrl.substring(0,gunPoseUrl.lastIndexOf("/")+1)]);
+org.flashNight.arki.unit.Action.Shoot.GunVisualData.preload();
+var gunPoseWait:MovieClip=_root.createEmptyMovieClip("gunPoseWait",30308);
+gunPoseWait.onEnterFrame=function():Void {
+    if (!org.flashNight.arki.unit.Action.Shoot.GunVisualData.settled()) return;
+    delete this.onEnterFrame;
+    this.removeMovieClip();
+    var state:Object=org.flashNight.arki.unit.Action.Shoot.GunVisualData.inspect();
+    var rifle:Object=org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot.tuning("枪-长枪-M4A1");
+    var pistol:Object=org.flashNight.arki.unit.Action.Shoot.GunAtlasPilot.tuning("枪-手枪-Desert Eagle");
+    if (!state.ready || rifle.rack!=4 || pistol.rack!=6 || pistol.dualRack!=6) {
+        trace("[FAIL] CFN107 gun data unavailable or unexpected rack cues "+state.status);
+        _root.cfn107PersistentComplete();
+        return;
+    }
+    trace("[CFN107-DATA] ready count="+state.count+" rack="+rifle.rack+","+pistol.rack+","+pistol.dualRack);
+    org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest.runAllTests();
+};

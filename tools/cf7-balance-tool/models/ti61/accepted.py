@@ -32,7 +32,7 @@ def cast(b, hp, mp, shield):
 
 def blood_wave_profile():
     """读取真实动作的独立发射次数；不把联弹段数或视觉个数当击溃次数。"""
-    path = 'flashswf/arts/things0/LIBRARY/Codex/Ti61-血剑战技/战技容器-猩红天秤.xml'
+    path = 'flashswf/arts/new/things0_codex/LIBRARY/Codex/Ti61-血剑战技/战技容器-猩红天秤.xml'
     j.m.SOURCES.add(path)
     ns = {'x': 'http://ns.adobe.com/xfl/2008/'}
     tree = ET.parse(j.ROOT / path)

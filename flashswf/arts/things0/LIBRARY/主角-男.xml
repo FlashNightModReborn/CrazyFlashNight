@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角-男" itemID="665305af-00000da4" linkageExportForAS="true" linkageIdentifier="主角-男" lastModified="1797433643" lastUniqueIdentifier="320">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角-男" itemID="665305af-00000da4" lastModified="1797433643" lastUniqueIdentifier="320" linkageExportForAS="true" linkageIdentifier="主角-男">
   <timeline>
     <DOMTimeline name="主角-男" currentFrame="2">
       <layers>
@@ -737,40 +737,51 @@ else
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="2" duration="7" keyMode="9728">
+            <DOMFrame index="2" duration="27" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/空手待机" name="man" selected="true" centerPoint3DX="191.6" centerPoint3DY="218">
+                <DOMSymbolInstance libraryItemName="主角动画层/空手步态" name="man" selected="true" centerPoint3DX="191.6" centerPoint3DY="218">
                   <matrix>
                     <Matrix a="0.277084350585938" d="0.276901245117188" tx="3.4" ty="-62.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="9" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 120" name="man" selected="true" centerPoint3DX="154.05" centerPoint3DY="220.05">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="19" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/空手跑" name="man" centerPoint3DX="240.85" centerPoint3DY="219.5">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <Actionscript><script><![CDATA[onClipEvent(load) {
+this.__gaitFamily = "空手";
+this.__selectGait = function(frame:Number):Void {
+    if (frame >= 20) {
+        if (this.__gaitFirst == 269) return;
+        this.__gaitFirst = 269;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:20, last:29};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(269);
+        return;
+    }
+    if (frame >= 10) {
+        if (this.__gaitFirst == 246) return;
+        this.__gaitFirst = 246;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:10, last:19};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(246);
+        return;
+    }
+    if (frame >= 3) {
+        if (this.__gaitFirst == 1) return;
+        this.__gaitFirst = 1;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:3, last:9};
+        this._x = 3.4; this._y = -62.35;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276901245117188 * 100;
+        this.gotoAndPlay(1);
+        return;
+    }
+};
+this.__selectGait(_parent._currentframe);
+}]]></script></Actionscript></DOMSymbolInstance>
               </elements>
             </DOMFrame>
             <DOMFrame index="29" duration="12" keyMode="9728">
@@ -1355,51 +1366,51 @@ onClipEvent(load){
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="289" duration="9" keyMode="9728">
+            <DOMFrame index="289" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/手雷站立" name="man" selected="true" centerPoint3DX="188.65" centerPoint3DY="216">
+                <DOMSymbolInstance libraryItemName="主角动画层/手雷步态" name="man" selected="true" centerPoint3DX="188.65" centerPoint3DY="216">
                   <matrix>
                     <Matrix a="0.277084350585938" d="0.276901245117188" tx="3.4" ty="-62.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[/*onClipEvent(load){
-   function 检查下是否有弹夹()
-   {
-      i = 0;
-      while(i < _root.物品栏总数)
-      {
-         if(_root.物品栏[i][0] == 使用弹夹名称)
-         {
-            return _root.物品栏[i][1];
-         }
-         i++;
-      }
-      return 0;
-   }
-   if(_parent.格斗架势 == false)
-   {
-      gotoAndStop("站立");
-      play();
-   }
-   else if(_parent.格斗架势 == true)
-   {
-      gotoAndStop("格斗架势");
-      play();
-   }
-   if(_root.控制目标 == _parent._name)
-   {
-      弹夹容量 = _parent.手雷属性.capacity;
-      使用弹夹名称 = _parent.手雷属性.clipname;
-      剩余弹夹数 = 检查下是否有弹夹();
-      _root.玩家信息界面.玩家必要信息界面.子弹数 = 弹夹容量 - _parent.手雷射击次数;
-      _root.玩家信息界面.玩家必要信息界面.弹夹数 = 剩余弹夹数;
-   }
-}
-*/
-onClipEvent(load){
+                  <Actionscript><script><![CDATA[onClipEvent(load){
+this.__gaitFamily = "手雷";
+this.__selectGait = function(frame:Number):Void {
+    if (frame >= 309) {
+        if (this.__gaitFirst == 141) return;
+        this.__gaitFirst = 141;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:309, last:318};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(141);
+        return;
+    }
+    if (frame >= 299) {
+        if (this.__gaitFirst == 118) return;
+        this.__gaitFirst = 118;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:299, last:308};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(118);
+        return;
+    }
+    if (frame >= 290) {
+        if (this.__gaitFirst == 1) return;
+        this.__gaitFirst = 1;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:290, last:298};
+        this._x = 3.4; this._y = -62.35;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276901245117188 * 100;
+        this.gotoAndPlay(1);
+        return;
+    }
+};
+this.__selectGait(_parent._currentframe);
+
 	未切换按键 = true;
 	if (!_parent.手雷抛出模式)
 	{
@@ -1434,111 +1445,7 @@ onClipEvent (enterFrame) {
 			未切换按键 = true;
 		}
 	}
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="298" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/手雷行走" name="man" centerPoint3DX="154.05" centerPoint3DY="220.05">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	未切换按键 = true;
-	if (!_parent.手雷抛出模式)
-	{
-		_parent.手雷抛出模式 = "高抛";
-	}
-}
-onClipEvent (enterFrame) {
-	if (_parent._name == _root.控制目标)
-	{
-		if (Key.isDown(_root.武器变形键))
-		{
-			if (未切换按键)
-			{
-				if (_parent.手雷抛出模式 == "高抛")
-				{
-					_parent.手雷抛出模式 = "低抛";
-				}
-				else if (_parent.手雷抛出模式 == "低抛")
-				{
-					_parent.手雷抛出模式 = "高抛";
-				}
-				else
-				{
-					_parent.手雷抛出模式 = "低抛";
-				}
-				_root.发布消息("手雷抛出模式切换为"+_parent.手雷抛出模式);
-			}
-			未切换按键 = false;
-		}
-		else
-		{
-			未切换按键 = true;
-		}
-	}
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="308" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/手雷跑" name="man" selected="true" centerPoint3DX="240.85" centerPoint3DY="219.5">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	未切换按键 = true;
-	if (!_parent.手雷抛出模式)
-	{
-		_parent.手雷抛出模式 = "高抛";
-	}
-}
-onClipEvent (enterFrame) {
-	if (_parent._name == _root.控制目标)
-	{
-		if (Key.isDown(_root.武器变形键))
-		{
-			if (未切换按键)
-			{
-				if (_parent.手雷抛出模式 == "高抛")
-				{
-					_parent.手雷抛出模式 = "低抛";
-				}
-				else if (_parent.手雷抛出模式 == "低抛")
-				{
-					_parent.手雷抛出模式 = "高抛";
-				}
-				else
-				{
-					_parent.手雷抛出模式 = "低抛";
-				}
-				_root.发布消息("手雷抛出模式切换为"+_parent.手雷抛出模式);
-			}
-			未切换按键 = false;
-		}
-		else
-		{
-			未切换按键 = true;
-		}
-	}
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
+}]]></script></Actionscript></DOMSymbolInstance>
               </elements>
             </DOMFrame>
             <DOMFrame index="318" duration="40" keyMode="9728">
@@ -1700,102 +1607,108 @@ onClipEvent(load){
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="407" duration="9" keyMode="9728">
+            <DOMFrame index="407" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/兵器待机" name="man" selected="true" centerPoint3DX="223.1" centerPoint3DY="209.55">
+                <DOMSymbolInstance libraryItemName="主角动画层/兵器步态" name="man" selected="true" centerPoint3DX="223.1" centerPoint3DY="209.55">
                   <matrix>
                     <Matrix a="0.277084350585938" d="0.276992797851563" tx="3.4" ty="-62.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-	if (_parent.兵器动作类型 == "短兵")
-	{
-		if (_parent.格斗架势 == false)
-		{
-			gotoAndPlay("短兵站立");
-		}
-		else
-		{
-			gotoAndPlay("短兵格斗架势");
-		}
-
-	}
-	else if (_parent.兵器动作类型 == "双刀")
-	{
-		if (_parent.格斗架势 == false)
-		{
-			gotoAndPlay("双刀站立");
-		}
-		else
-		{
-			gotoAndPlay("双刀格斗架势");
-		}
-	}	
-	else if (_parent.兵器动作类型 == "疾影")
-	{
-		if (_parent.格斗架势 == false)
-		{
-			gotoAndPlay("疾影站立");
-		}
-		else
-		{
-			gotoAndPlay("疾影格斗架势");
-		}
-	}
-	else if (_parent.兵器动作类型 == "长柄" || _parent.兵器动作类型 == "长枪" || _parent.兵器动作类型 == "长棍")
-	{
-		if (_parent.格斗架势 == false)
-		{
-			gotoAndPlay("长柄站立");
-		}
-		else
-		{
-			gotoAndPlay("长柄格斗架势");
-		}
-	}
-	else
-	{
-		if (_parent.格斗架势 == false)
-		{
-			gotoAndStop("站立");
-			play();
-		}
-		else if (_parent.格斗架势 == true)
-		{
-			gotoAndStop("格斗架势");
-			play();
-		}
-	}
-}]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="416" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/兵器走路" name="man" centerPoint3DX="274.4" centerPoint3DY="213.6">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="426" duration="10" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="sprite/兵器跑" name="man" centerPoint3DX="301.9" centerPoint3DY="292.35">
-                  <matrix>
-                    <Matrix a="0.277084350585938" d="0.276809692382813" tx="3.35" ty="-60.9"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                  <Actionscript><script><![CDATA[onClipEvent(load) {
+this.__gaitFamily = "兵器";
+this.__selectGait = function(frame:Number):Void {
+    if (frame >= 427) {
+        if (this.__gaitFirst == 712) return;
+        this.__gaitFirst = 712;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:427, last:436};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(712);
+        return;
+    }
+    if (frame >= 417) {
+        if (this.__gaitFirst == 587) return;
+        this.__gaitFirst = 587;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:417, last:426};
+        this._x = 3.35; this._y = -60.9;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276809692382813 * 100;
+        this.gotoAndPlay(587);
+        return;
+    }
+    if (frame >= 408) {
+        if (this.__gaitFirst == 1) return;
+        this.__gaitFirst = 1;
+        if (this.__gaitPlacement) this.__gaitPlacement.retired = true;
+        this.__gaitPlacement = {first:408, last:416};
+        this._x = 3.4; this._y = -62.3;
+        this._xscale = 0.277084350585938 * 100; this._yscale = 0.276992797851563 * 100;
+        this.gotoAndPlay(1);
+        if (this._parent.兵器动作类型 == "短兵")
+            {
+                if (this._parent.格斗架势 == false)
+                {
+                    this.gotoAndPlay("短兵站立");
+                }
+                else
+                {
+                    this.gotoAndPlay("短兵格斗架势");
+                }
+            }
+            else if (this._parent.兵器动作类型 == "双刀")
+            {
+                if (this._parent.格斗架势 == false)
+                {
+                    this.gotoAndPlay("双刀站立");
+                }
+                else
+                {
+                    this.gotoAndPlay("双刀格斗架势");
+                }
+            }
+            else if (this._parent.兵器动作类型 == "疾影")
+            {
+                if (this._parent.格斗架势 == false)
+                {
+                    this.gotoAndPlay("疾影站立");
+                }
+                else
+                {
+                    this.gotoAndPlay("疾影格斗架势");
+                }
+            }
+            else if (this._parent.兵器动作类型 == "长柄" || this._parent.兵器动作类型 == "长枪" || this._parent.兵器动作类型 == "长棍")
+            {
+                if (this._parent.格斗架势 == false)
+                {
+                    this.gotoAndPlay("长柄站立");
+                }
+                else
+                {
+                    this.gotoAndPlay("长柄格斗架势");
+                }
+            }
+            else
+            {
+                if (this._parent.格斗架势 == false)
+                {
+                    this.gotoAndStop("站立");
+                    this.play();
+                }
+                else if (this._parent.格斗架势 == true)
+                {
+                    this.gotoAndStop("格斗架势");
+                    this.play();
+                }
+            }
+        return;
+    }
+};
+this.__selectGait(_parent._currentframe);
+}]]></script></Actionscript></DOMSymbolInstance>
               </elements>
             </DOMFrame>
             <DOMFrame index="436" duration="20" keyMode="9728">
@@ -2252,7 +2165,177 @@ onClipEvent(load){
             </DOMFrame>
           </frames>
         </DOMLayer>
-      </layers>
+      <DOMLayer name="步态转发" color="#777777"><frames><DOMFrame index="0" keyMode="9728" duration="2"><elements/></DOMFrame><DOMFrame index="2" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="3" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="4" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="5" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="6" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="7" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="8" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="9" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="10" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="11" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="12" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="13" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="14" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="15" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="16" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="17" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="18" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="19" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="20" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="21" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="22" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="23" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="24" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="25" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="26" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="27" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="28" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "空手" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="29" keyMode="9728" duration="260"><elements/></DOMFrame><DOMFrame index="289" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="290" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="291" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="292" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="293" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="294" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="295" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="296" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="297" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="298" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="299" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="300" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="301" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="302" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="303" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="304" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="305" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="306" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="307" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="308" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="309" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="310" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="311" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="312" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="313" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="314" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="315" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="316" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="317" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "手雷" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="318" keyMode="9728" duration="89"><elements/></DOMFrame><DOMFrame index="407" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="408" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="409" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="410" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="411" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="412" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="413" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="414" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="415" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="416" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="417" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="418" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="419" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="420" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="421" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="422" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="423" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="424" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="425" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="426" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="427" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="428" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="429" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="430" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="431" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="432" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="433" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="434" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame><DOMFrame index="435" keyMode="9728"><Actionscript><script><![CDATA[if (this.man.__gaitFamily == "兵器" && this.man._parent === this && this.man.getDepth() < 0) {
+    this.man.__selectGait(this._currentframe);
+}]]></script></Actionscript><elements/></DOMFrame></frames></DOMLayer></layers>
     </DOMTimeline>
   </timeline>
 </DOMSymbolItem>

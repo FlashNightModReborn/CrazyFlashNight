@@ -10,7 +10,7 @@ python -X utf8 -B tools/cf6-item-visuals/prepare.py --check
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/cf6-item-visuals/run-tests.ps1
 ```
 
-最后一条只由持有 CS6 队列的主控串行执行，沿用现役 focused runner 的 scratch 备份/恢复、exact runId、新鲜 Compiler 0/0 与行为门。精确目标是 `tmp-cf6-item-visuals-host/Cf6ItemVisualNativeHost.xfl`，输出 `Cf6ItemVisualNativeHost.swf`；不使用活动文档或 main 兜底。保持独立宿主目录与原 RSL 路径不变，目标 SWF 位于仓库根，因此实际 XML URL 与 RSL URL 均从仓库根解析。
+最后一条只由持有 CS6 队列的主控串行执行，沿用现役 focused runner 的 scratch 备份/恢复、exact runId、新鲜 Compiler 0/0 与行为门。精确目标是 `scripts/tmp-cf6-item-visuals-host/Cf6ItemVisualNativeHost.xfl`，输出 `Cf6ItemVisualNativeHost.swf`；不使用活动文档或 main 兜底。宿主放在 `scripts/` 下，使用与 TestLoader 相同的相对宏和类路径，避免依赖已缓存的 ASO。发布文件名带 `../`，实际 XML 和 RSL 仍从仓库根解析。
 
 预期 `Cf6ItemVisualTest Tests Passed: 54`、`Tests Failed: 0` 和本轮唯一闭合 `FocusedTestRunId cf6-item-visuals`。XML 异步加载或链接缺失必须失败，不能降低断言数后收口。
 

@@ -9,10 +9,10 @@ X='http://ns.adobe.com/xfl/2008/'
 def node(parent,tag,**attrs):return E.SubElement(parent,'{'+X+'}'+tag,{k:str(v) for k,v in attrs.items()})
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    imports=[('技能容器-小跳','flashswf/arts/things0.swf'),
-             ('技能容器-闪现','flashswf/arts/things0.swf'),
-             ('战技容器-战技小跳','flashswf/arts/things0.swf'),
-             ('技能容器-拔刀术','flashswf/arts/things0.swf')]
+    imports=[('技能容器-小跳','flashswf/arts/new/things0_skills.swf'),
+             ('技能容器-闪现','flashswf/arts/new/things0_skills.swf'),
+             ('战技容器-战技小跳','flashswf/arts/new/things0_arts.swf'),
+             ('技能容器-拔刀术','flashswf/arts/new/things0_skills.swf')]
     files={}
     doc=E.Element('{'+X+'}DOMDocument',nsmap={None:X},width='500',height='400',frameRate='30',xflVersion='2.2',creatorInfo='Adobe Flash Professional CS6',platform='Windows')
     includes=node(doc,'symbols')

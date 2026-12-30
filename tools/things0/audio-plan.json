@@ -1,0 +1,753 @@
+{
+  "schema": 2,
+  "media": {
+    "base": {
+      "sound/BERSERKER ON.wav": {
+        "href": "sound/BERSERKER ON.wav",
+        "cache": "M 106 1743661116.dat",
+        "sourceSHA": "6e413616f681e176081afa331845f154d2b64511aeeb7564aa79800a59a74268",
+        "cacheSHA": "9442d17034139d1c46f742b4dda7f39f1bc244dca1b1111bb44d9800b5351e85",
+        "samples": 807930,
+        "role": "source"
+      },
+      "sound/sound1014.mp3": {
+        "href": "sound/sound1014.mp3",
+        "cache": "M 64 1702344344.dat",
+        "sourceSHA": "4d547c14aec5fbebcd92ad7dd228f3bef919b7e30cc6e695a9ced3ef20592557",
+        "cacheSHA": "8a135ff592befbb12a175c54651b6d3f59d39ee577146d51a645d0537828ed28",
+        "samples": 3456,
+        "role": "source"
+      },
+      "sound/sound1038.mp3": {
+        "href": "sound/sound1038.mp3",
+        "cache": "M 69 1702344344.dat",
+        "sourceSHA": "6168c888b01fe1e5e8ac2f27f1ecae21c5adc17c7c12cd453881f7a2d6461d2b",
+        "cacheSHA": "fe18823e806b9e85084dd45b14eeeb65e7c4cec633b089ad7120b49fdbd81e28",
+        "samples": 10368,
+        "role": "source"
+      },
+      "sound/sound1044.mp3": {
+        "href": "sound/sound1044.mp3",
+        "cache": "M 70 1702344344.dat",
+        "sourceSHA": "d18d89a286314a5b35ad909a0611817d5488fc05111ecfa6d59b644612951679",
+        "cacheSHA": "ae84834a7c81bdb5d086edea9e27eb0b73079cf2cbf11e189727b6f184d2899d",
+        "samples": 7488,
+        "export": "9mmclip.wav",
+        "publishedSHA": "88193b95467edcf243c84cbcc33312b7758abbfc79a5c5fe8961a2245d239fa8",
+        "role": "public"
+      },
+      "sound/sound1045.mp3": {
+        "href": "sound/sound1045.mp3",
+        "cache": "M 71 1702344344.dat",
+        "sourceSHA": "d2fb7ce5eb281a414a416b190a77f85a6e6678e580819026fddfdc31bc4ac947",
+        "cacheSHA": "3f7bab03242c5425adb7c117348ee1b666e29a6cba3c3b8c728e52d1c93dc82e",
+        "samples": 10944,
+        "role": "source"
+      },
+      "sound/sound1067.mp3": {
+        "href": "sound/sound1067.mp3",
+        "cache": "M 74 1702344344.dat",
+        "sourceSHA": "3d7e45d1098ed5d649bcdfcb77fdde593fecadff3a75f27ce7355dd9db51d736",
+        "cacheSHA": "1456b29820d41c6941feefb2687fb2be56d763cb2de18db5337491fcbde7fcc7",
+        "samples": 4032,
+        "role": "source"
+      },
+      "sound/sound1068.mp3": {
+        "href": "sound/sound1068.mp3",
+        "cache": "M 75 1702344344.dat",
+        "sourceSHA": "fdbf98cd404977308ec111c4b43e4a5c8e0783d237ad508efa1cfdb2fde54fef",
+        "cacheSHA": "d2e160fa758cd282e631adb6931c3d6eb84a341e1eb0550ed94626811d1cd770",
+        "samples": 4608,
+        "role": "source"
+      },
+      "sound/sound145.mp3": {
+        "href": "sound/sound145.mp3",
+        "cache": "M 3 1702344343.dat",
+        "sourceSHA": "8eeb2fa54cf109736ab80107828fe6ffa08771fe195c1684995c5d9d541f2960",
+        "cacheSHA": "147164c39c79200e854fe6dd4c8426ac06e004d14a35c9772bdcac004fef3ee2",
+        "samples": 12672,
+        "export": "ammopickup1.wav",
+        "publishedSHA": "299657228ed9fa030ffd3fc8ef28a09fcbe2da9c14c4b1ab9c685a4dc90cc3d5",
+        "role": "public"
+      },
+      "sound/sound147.mp3": {
+        "href": "sound/sound147.wav",
+        "cache": "M 5 1702344343.dat",
+        "sourceSHA": "57b25429f709754fe1851248e4f4642b241e4ce13678f33a0daa8e5b27e10253",
+        "cacheSHA": "b7803005637671a087652cebb5fc8e6a4bca1ca108e310d0ebe6cc899d0632b0",
+        "samples": 22050,
+        "role": "source"
+      },
+      "sound/sound148.mp3": {
+        "href": "sound/sound148.wav",
+        "cache": "M 6 1702344343.dat",
+        "sourceSHA": "8f8f02bd946c02a3a8b77c4f91dbd165cf32509f49b88c015abc627a6bea678f",
+        "cacheSHA": "09a308a3c6be1741cdfe50434fc7ce0a8fa1abc5db17ce0847c888e8a1b05043",
+        "samples": 22050,
+        "publishedSHA": "2631478df460bb0ba0ecb3e64ae728636e65ec52d8e5a32802fde9778b56e36f",
+        "role": "external-reload"
+      },
+      "sound/sound150.mp3": {
+        "href": "sound/sound150.mp3",
+        "cache": "M 8 1702344343.dat",
+        "sourceSHA": "b4688ea9576ffb4ddda389a4712d0e60f76455ac2d24e90cbe6c039fac949509",
+        "cacheSHA": "5f12b3c11e6d7d676c2ab1262eb5bf26214c3d0a1f7d4646d3c1d1e76b1d2035",
+        "samples": 8064,
+        "role": "source"
+      },
+      "sound/sound159.mp3": {
+        "href": "sound/sound159.mp3",
+        "cache": "M 9 1702344343.dat",
+        "sourceSHA": "5d03f8c51631eb583b1ebab3a42a8727e33f5d1953cc89f891f2cd53c266db1d",
+        "cacheSHA": "fd6c547d6544f790650c6716a6f4b189e4b82e2c067ced22dcd70d6a5db268d2",
+        "samples": 14400,
+        "role": "source"
+      },
+      "sound/sound195.mp3": {
+        "href": "sound/sound195.mp3",
+        "cache": "M 12 1702344343.dat",
+        "sourceSHA": "b53f03e56d6bf0801aaeabf4ab700c74e49622f04d7e218c09c9b1886962f7f4",
+        "cacheSHA": "1d3b54758fca872c4a9c3dd125459de851b079bb9417cb79b72a2592db3e34c1",
+        "samples": 26496,
+        "role": "source"
+      },
+      "sound/sound210.mp3": {
+        "href": "sound/sound210.wav",
+        "cache": "M 13 1702344343.dat",
+        "sourceSHA": "3bbf72c4a7df05cfe819e5d719411f3581b611cd7ddc00a2f78f6e50c85bf0a2",
+        "cacheSHA": "29984f07287ef787347a94c5c9df643dd6dd609993aee31a3e1a2a03552adb4c",
+        "samples": 27227,
+        "publishedSHA": "c151b0ab5d094a99bea446d2d6c3544cba8a3be1c7a83761815f0d0042f1c2e5",
+        "role": "external"
+      },
+      "sound/sound309.mp3": {
+        "href": "sound/sound309.mp3",
+        "cache": "M 15 1702344343.dat",
+        "sourceSHA": "43a8f748430b1171b05ac072abd40d264f16fb7711a6b22d832eaba4156adc5d",
+        "cacheSHA": "8dbf640b7457d2b0c9baeea1f78b24e82f2a2b87c98a31000442df704b31ed52",
+        "samples": 43776,
+        "role": "source"
+      },
+      "sound/sound519.mp3": {
+        "href": "sound/sound519.mp3",
+        "cache": "M 24 1702344343.dat",
+        "sourceSHA": "a8e7498563e2f5207b3a8aeb1c046facb2ea3cb52afe15f6873488d937cbea90",
+        "cacheSHA": "47476324632287b5eb09d7f91d1783f0a949c6bf4660e00871bd966d0b752155",
+        "samples": 28224,
+        "export": "awp1.wav",
+        "publishedSHA": "8f9b2ad31c17584a6454a9edbb85745151d102e0741385a700f76699c8a8ab0d",
+        "role": "public"
+      },
+      "sound/sound534.mp3": {
+        "href": "sound/sound534.mp3",
+        "cache": "M 25 1702344343.dat",
+        "sourceSHA": "e499685a8106df7cbb3233c947507f274be925f53631ba157d29b01068f43369",
+        "cacheSHA": "df01111276c2c01d7f78634bf0bdbdb349f37dcd71f9270ae19f922182bcc9d1",
+        "samples": 34560,
+        "role": "source"
+      },
+      "sound/sound567.mp3": {
+        "href": "sound/sound567.mp3",
+        "cache": "M 28 1702344343.dat",
+        "sourceSHA": "0c6a13623c50ee149ea2c680353cba6ead35fa79ff65717659fb45648f553c45",
+        "cacheSHA": "e7bde054a4e7b696743545c6c3a300f43448eab439e5330fb2ef2c9d56b5888d",
+        "samples": 43776,
+        "role": "source"
+      },
+      "sound/sound635.mp3": {
+        "href": "sound/sound635.wav",
+        "cache": "M 57 1702344344.dat",
+        "sourceSHA": "120aea948152178b2ca04b79943e749029a6e3ed3c116e4a598948f093cd387c",
+        "cacheSHA": "4de9e976f44ee117cb35a0489e899c21c09a78e515530fbb931643260b37662e",
+        "samples": 42321,
+        "publishedSHA": "89a667974039aa1d3d1f85950a509ca0616eab460d6936d2e1d358b74e438366",
+        "role": "external-reload"
+      },
+      "sound/sound641.mp3": {
+        "href": "sound/sound641.wav",
+        "cache": "M 58 1702344344.dat",
+        "sourceSHA": "9c91515b88494897560fb178b630e9b4127cfb78739b232dd4c14af14137391b",
+        "cacheSHA": "cbf9e1b9358abf9788e277b9b74c5b9063bbc15048414126ffa97df9e10bcdf4",
+        "samples": 31280,
+        "export": "9mmclip2.wav",
+        "publishedSHA": "f1381ca6661cb87c324d744f64bdcf31f5c0095eb16a98bfbabf42f2547b84f2",
+        "role": "external-public-reload"
+      },
+      "sound/sound642.mp3": {
+        "href": "sound/sound642.wav",
+        "cache": "M 59 1702344344.dat",
+        "sourceSHA": "5efcea26859989e8544eeb8c158f12500a07b257eeab2f88a77cb619a154d20b",
+        "cacheSHA": "620f5586f65f09ff22715932e53746719697db36c77df8444a0b2061843c4fc4",
+        "samples": 45995,
+        "publishedSHA": "c04cf182dae58483b0376a16336b42367a454c0aa8ebfb0d4f0069dd4d36cdc3",
+        "role": "external-reload"
+      },
+      "sound/soundgrenade.wav": {
+        "href": "sound/soundgrenade.wav",
+        "cache": "M 108 1721755950.dat",
+        "sourceSHA": "4670d4bcef2da609b2fb7f66dad99a1f992964165bff50ca49d930f3e3a78531",
+        "cacheSHA": "28725a2efe8ba67a46f30fd1284795f29d49c6233308d631a8a07d6ae416b73e",
+        "samples": 19316,
+        "role": "source"
+      },
+      "sound/spear_1.wav": {
+        "href": "sound/spear_1.wav",
+        "cache": "M 155 1716646684.dat",
+        "sourceSHA": "7a42c640c7485b60a9c739222a45a7bc2ca14119bc355dcb6ea29b2c26fa0a63",
+        "cacheSHA": "11b1cb8478ec1e9ecb1ba987b8fef15697c2b28bedfa3dc14b7affdcd7d6e46e",
+        "samples": 5247,
+        "role": "source"
+      },
+      "sound/spear_2.wav": {
+        "href": "sound/spear_2.wav",
+        "cache": "M 156 1716646684.dat",
+        "sourceSHA": "d048c73167687c8e07a87bdab57287d3a0193a085f0ec0f88228938c54c8285a",
+        "cacheSHA": "89f8e5c984d924d5aacd67f8535a945573f7f4db7483feaa05c96099c9a1b139",
+        "samples": 4413,
+        "role": "source"
+      },
+      "sound/spear_3.wav": {
+        "href": "sound/spear_3.wav",
+        "cache": "M 157 1716646684.dat",
+        "sourceSHA": "93a798da09498c5c089002da249e0bd50d006b95957b80b0c338eee9dd2a1848",
+        "cacheSHA": "330f6069f9ac2c1febecd8ee8347cec6786477387567a888f34f3380dfaf863b",
+        "samples": 7082,
+        "role": "source"
+      },
+      "sound/spear_5.wav": {
+        "href": "sound/spear_5.wav",
+        "cache": "M 159 1716646684.dat",
+        "sourceSHA": "7a3ff045cd911dbb47c9f9c2d087c137cf50f109070b37e1f624c956d4aeae1d",
+        "cacheSHA": "d247d0770a2865c9180918b3114a2c15dee4c520d65421e1a35fd2e8284f0d03",
+        "samples": 8825,
+        "role": "source"
+      },
+      "sound/拔刀出鞘.mp3": {
+        "href": "sound/拔刀出鞘.mp3",
+        "cache": "M 66 1702344344.dat",
+        "sourceSHA": "d465f7fa0b4c3f0a6e18e89a38e3cb66a3c5d11123bcd8eaa16dfe392925cf3b",
+        "cacheSHA": "d0fe492de11ff355fe8a7d6cce53503d73a29ff890d1fe5f0dc94ce57ed89ed5",
+        "samples": 29376,
+        "role": "source"
+      },
+      "sound/钝器打击反馈.wav": {
+        "href": "sound/钝器打击反馈.wav",
+        "cache": "M 127 1708258183.dat",
+        "sourceSHA": "4af4010e0c187d3c068b61023b97f34726540c945945148fb96658aed1ff1cb0",
+        "cacheSHA": "8bd60f857d90ecc1b0a052fc00257048260720f1416c28b3d2f24a1746e540a6",
+        "samples": 22515,
+        "export": "钝器打击反馈.wav",
+        "publishedSHA": "4b977ea2818e8df7b366207a0b3f4856fc6eef0b0f9a8380bc38573995887f5a",
+        "role": "public"
+      },
+      "sound/枪花2.wav": {
+        "href": "sound/枪花2.wav",
+        "cache": "M 162 1716646684.dat",
+        "sourceSHA": "ad1c4fcc52a40bc207126e38243a24b2d2a0ef026522a9c54fc7d0858a6c9c98",
+        "cacheSHA": "ac39445223d280603e7090f02143d207e7346864ef9b8929861ebfe948e3f6e7",
+        "samples": 17705,
+        "role": "source"
+      },
+      "sound/枪械上膛.mp3": {
+        "href": "sound/枪械上膛.mp3",
+        "cache": "M 63 1702344344.dat",
+        "sourceSHA": "842ca28f83c2a9e61aaa5e03332acb916b8a1df51336f69a88f24309e8b57896",
+        "cacheSHA": "474137174baa77261773a6dde6de03aeb22bc5b41d43b6107aa6fd83588daca1",
+        "samples": 6336,
+        "role": "source"
+      },
+      "sound/枪械上膛2.mp3": {
+        "href": "sound/枪械上膛2.mp3",
+        "cache": "M 65 1702344344.dat",
+        "sourceSHA": "382c9b40acebe55df3c22fd27daf74563cccd47debe23e435e341feb1fb2bfb5",
+        "cacheSHA": "985539167316dff08767bf0ebde2bc1145f38fb42b4c4860bded9798999f0980",
+        "samples": 5184,
+        "role": "source"
+      },
+      "sound/兽王爪击1.wav": {
+        "href": "sound/兽王爪击1.wav",
+        "cache": "M 118 1718451433.dat",
+        "sourceSHA": "0a75b3b69424c178d565aa9864cd435b0905de385d9d46f0160f58c0ffd49af4",
+        "cacheSHA": "8d269f9b97de9650a7f0cddf680f1871f60ee081d5d583e52d542baa1d43abe3",
+        "samples": 16695,
+        "role": "source"
+      },
+      "sound/兽王爪击2.wav": {
+        "href": "sound/兽王爪击2.wav",
+        "cache": "M 119 1718451433.dat",
+        "sourceSHA": "6ac630169f591b0e6a15c08412baa05dae3b56dd2424b9345f0846cf74382158",
+        "cacheSHA": "c2986651f3ef88c35a0fcf55667b917c78ec8bb8622c56788039e3fe002f6d30",
+        "samples": 10914,
+        "role": "source"
+      },
+      "sound/兽王爪击3.wav": {
+        "href": "sound/兽王爪击3.wav",
+        "cache": "M 120 1718451433.dat",
+        "sourceSHA": "aefb4ca4d506c5c4571e7939d83911b780b09710d4c0bfa227ce16a70cf81750",
+        "cacheSHA": "d7579a2558fe566d857ca91b7cc784aaf60babad293ca164ce5547a16a0f04f3",
+        "samples": 7910,
+        "role": "source"
+      },
+      "sound/兽王爪击4.wav": {
+        "href": "sound/兽王爪击4.wav",
+        "cache": "M 121 1718451433.dat",
+        "sourceSHA": "3d201933d99f4580d7e377a886fdd50abc297c0e61a9df8d804de497965bbd87",
+        "cacheSHA": "c4cfde43d4d36d413ca24d8b77e71f0ce7f071911768b8f911db1a6af98d7330",
+        "samples": 10356,
+        "role": "source"
+      },
+      "sound/兽王爪击5.wav": {
+        "href": "sound/兽王爪击5.wav",
+        "cache": "M 122 1718451433.dat",
+        "sourceSHA": "7cb8a368703bba0fee36e1f16e8a9eadefff7261353a888a4fc85f94d2523cdb",
+        "cacheSHA": "ce14eb560481778ddf97758ca65e97355cc5ba7baabc24b156b6aaccd36ddfaa",
+        "samples": 5674,
+        "role": "source"
+      },
+      "sound/重武器.wav": {
+        "href": "sound/重武器.wav",
+        "cache": "M 112 1706686860.dat",
+        "sourceSHA": "5a4eb5721ba96b1f6b15af81600417102b18b885eebee30b28ea8b2d2bb9c72e",
+        "cacheSHA": "ffe54f0edc4dc5187a08fa601ae5fad751fcf487399182ef16b59d779e3a693b",
+        "samples": 13688,
+        "role": "source"
+      }
+    },
+    "arts": {
+      "音效/armorfoley.wav": {
+        "href": "音效/armorfoley.wav",
+        "cache": "M 96 1767715906.dat",
+        "sourceSHA": "6284031ae38165834307425856d764a6e9584f0459983de262bae539078ad298",
+        "cacheSHA": "2df8138802d05e83a0b2f7442591c37ac4bf82e15897dbef0cba1b09eba65981",
+        "samples": 22050,
+        "donor": "flashswf/arts/things4/LIBRARY/音效/armorfoley.wav",
+        "publishedSHA": "e6745cdfab881078425130b9a6ebc99898029be7e94e84be39af59f6d584a44f",
+        "role": "external"
+      },
+      "音效/sowrdwhoosh.wav": {
+        "href": "音效/sowrdwhoosh.wav",
+        "cache": "M 97 1767715906.dat",
+        "sourceSHA": "8d832e54d25d36284e3cd89010a93ad24c7f1b9f26f0c357bb01ca8829ae67bb",
+        "cacheSHA": "94d5c8bda3cca95eb8439740a20950ddf3f0e2c323881e34702157e22f63ab0e",
+        "samples": 46086,
+        "donor": "flashswf/arts/things4/LIBRARY/音效/sowrdwhoosh.wav",
+        "publishedSHA": "602b1a3799928fc669a3a94389937b542639b211124bbb722be8949479aa1803",
+        "role": "external"
+      },
+      "音效/swordwhoosh1.wav": {
+        "href": "音效/swordwhoosh1.wav",
+        "cache": "M 99 1767715906.dat",
+        "sourceSHA": "7a10333fc68f438563280f227ef0c290fac4b896f5f00ace91688fb628604810",
+        "cacheSHA": "9cd77d2389c732e29f336a0c0081e80f5a4f9686e8b7137ac73102588c92d88b",
+        "samples": 33075,
+        "donor": "flashswf/arts/things4/LIBRARY/音效/swordwhoosh1.wav",
+        "publishedSHA": "a25c2cecb386d3ba435dbce7ffc2e214366ce426f873b9c19a27ca172558753e",
+        "role": "external"
+      },
+      "音效/收刀.wav": {
+        "href": "音效/收刀.wav",
+        "cache": "M 101 1767715906.dat",
+        "sourceSHA": "ded4a6c15678cb555bce38787c3647db13eee01c2e85b6a7fc0a1d850543fa7a",
+        "cacheSHA": "03522a2cce6be1644625ba6b89c9a801a446590c513342a2da47851f5c625207",
+        "samples": 37309,
+        "donor": "flashswf/arts/things4/LIBRARY/音效/收刀.wav",
+        "publishedSHA": "118b3e6a706b372b9b2df9a31e701ee886f5b41754b3d5a28527fcc228af7adb",
+        "role": "external"
+      }
+    }
+  },
+  "external": {
+    "things0_armorfoley.wav": {
+      "pack": "特效",
+      "sha256": "6284031ae38165834307425856d764a6e9584f0459983de262bae539078ad298",
+      "source": "flashswf/arts/things4/LIBRARY/音效/armorfoley.wav"
+    },
+    "things0_sowrdwhoosh.wav": {
+      "pack": "特效",
+      "sha256": "8d832e54d25d36284e3cd89010a93ad24c7f1b9f26f0c357bb01ca8829ae67bb",
+      "source": "flashswf/arts/things4/LIBRARY/音效/sowrdwhoosh.wav"
+    },
+    "things0_swordwhoosh1.wav": {
+      "pack": "特效",
+      "sha256": "7a10333fc68f438563280f227ef0c290fac4b896f5f00ace91688fb628604810",
+      "source": "flashswf/arts/things4/LIBRARY/音效/swordwhoosh1.wav"
+    },
+    "things0_收刀.wav": {
+      "pack": "特效",
+      "sha256": "ded4a6c15678cb555bce38787c3647db13eee01c2e85b6a7fc0a1d850543fa7a",
+      "source": "flashswf/arts/things4/LIBRARY/音效/收刀.wav"
+    },
+    "重武器.wav": {
+      "pack": "武器",
+      "sha256": "5a4eb5721ba96b1f6b15af81600417102b18b885eebee30b28ea8b2d2bb9c72e",
+      "source": "flashswf/arts/things0/LIBRARY/sound/重武器.wav"
+    },
+    "重劈.mp3": {
+      "pack": "人物",
+      "sha256": "456e3fe015801ecd963b55b76ac75bf0ebf28f1a50c8509ad1006d01989c54cf"
+    },
+    "sao_1.wav": {
+      "pack": "人物",
+      "sha256": "edd0376d82c04c2e7d4dab1cf7060d899fe0dd0ee1c5a1ccf0f86a10fb2cfea1"
+    },
+    "狂瀑顶.wav": {
+      "pack": "特效",
+      "sha256": "69b3f65c3df498fe1013079dd95144a52dca7b460d1ff1f8132cc81432df25c1"
+    },
+    "things0_击倒.wav": {
+      "pack": "特效",
+      "sha256": "3bbf72c4a7df05cfe819e5d719411f3581b611cd7ddc00a2f78f6e50c85bf0a2",
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound210.wav"
+    },
+    "things0_换弹_02.wav": {
+      "pack": "武器",
+      "sha256": "8f8f02bd946c02a3a8b77c4f91dbd165cf32509f49b88c015abc627a6bea678f",
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound148.wav"
+    },
+    "things0_换弹_03.wav": {
+      "pack": "武器",
+      "sha256": "120aea948152178b2ca04b79943e749029a6e3ed3c116e4a598948f093cd387c",
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound635.wav"
+    },
+    "things0_换弹_05.wav": {
+      "pack": "武器",
+      "sha256": "9c91515b88494897560fb178b630e9b4127cfb78739b232dd4c14af14137391b",
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound641.wav"
+    },
+    "things0_换弹_06.wav": {
+      "pack": "武器",
+      "sha256": "5efcea26859989e8544eeb8c158f12500a07b257eeab2f88a77cb619a154d20b",
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound642.wav"
+    },
+    "子弹上膛.wav": {
+      "pack": "特效",
+      "sha256": "e9dc04d944aee34da5700f83fcf15d7e2b0889c5216133c28fe5ebae6bd2f5e6"
+    }
+  },
+  "events": [
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-一文字落雷",
+      "frame": 26,
+      "asset": "音效/armorfoley.wav",
+      "sfx": "things0_armorfoley.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 1,
+      "asset": "音效/armorfoley.wav",
+      "sfx": "things0_armorfoley.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 2,
+      "asset": "音效/sowrdwhoosh.wav",
+      "sfx": "things0_sowrdwhoosh.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 7,
+      "asset": "音效/sowrdwhoosh.wav",
+      "sfx": "things0_sowrdwhoosh.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 13,
+      "asset": "音效/armorfoley.wav",
+      "sfx": "things0_armorfoley.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 14,
+      "asset": "音效/sowrdwhoosh.wav",
+      "sfx": "things0_sowrdwhoosh.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 17,
+      "asset": "音效/swordwhoosh1.wav",
+      "sfx": "things0_swordwhoosh1.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 24,
+      "asset": "音效/sowrdwhoosh.wav",
+      "sfx": "things0_sowrdwhoosh.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 33,
+      "asset": "音效/sowrdwhoosh.wav",
+      "sfx": "things0_sowrdwhoosh.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 38,
+      "asset": "音效/armorfoley.wav",
+      "sfx": "things0_armorfoley.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 39,
+      "asset": "音效/swordwhoosh1.wav",
+      "sfx": "things0_swordwhoosh1.wav"
+    },
+    {
+      "library": "arts",
+      "symbol": "容器/战技容器/战技容器-刀剑乱舞",
+      "frame": 53,
+      "asset": "音效/收刀.wav",
+      "sfx": "things0_收刀.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "CFN107/ReloadSounds",
+      "frame": 2,
+      "asset": "sound/sound148.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_02.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "CFN107/ReloadSounds",
+      "frame": 3,
+      "asset": "sound/sound635.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_03.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "CFN107/ReloadSounds",
+      "frame": 5,
+      "asset": "sound/sound641.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_05.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "CFN107/ReloadSounds",
+      "frame": 6,
+      "asset": "sound/sound642.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_06.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "sprite/被击飞击倒",
+      "frame": 120,
+      "asset": "sound/sound210.mp3",
+      "sfx": "things0_击倒.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/双枪上身",
+      "frame": 65,
+      "asset": "sound/sound642.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_06.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/双枪上身",
+      "frame": 71,
+      "asset": "sound/sound641.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_05.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/双枪上身",
+      "frame": 90,
+      "asset": "sound/sound148.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_02.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/双枪上身",
+      "frame": 96,
+      "asset": "sound/sound641.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_05.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪2上身",
+      "frame": 40,
+      "asset": "sound/sound148.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_02.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪2上身",
+      "frame": 56,
+      "asset": "sound/sound641.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_05.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪2上身",
+      "frame": 64,
+      "asset": "sound/sound642.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_06.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪上身",
+      "frame": 40,
+      "asset": "sound/sound148.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_02.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪上身",
+      "frame": 56,
+      "asset": "sound/sound641.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_05.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/手枪上身",
+      "frame": 64,
+      "asset": "sound/sound642.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_06.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/长枪上身",
+      "frame": 51,
+      "asset": "sound/sound148.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_02.wav"
+    },
+    {
+      "library": "base",
+      "symbol": "移动射击动画层/长枪上身",
+      "frame": 56,
+      "asset": "sound/sound635.mp3",
+      "reload": true,
+      "sfx": "things0_换弹_03.wav"
+    }
+  ],
+  "repairs": [
+    {
+      "library": "base",
+      "symbol": "sprite/兵器跳跃",
+      "frames": [
+        83
+      ],
+      "prior": "重劈",
+      "sfx": "重劈.mp3"
+    },
+    {
+      "library": "base",
+      "symbol": "sprite/兵器跳跃",
+      "frames": [
+        102
+      ],
+      "prior": "重劈.wav",
+      "sfx": "重劈.mp3"
+    },
+    {
+      "library": "base",
+      "symbol": "sprite/空手跑攻",
+      "frames": [
+        119,
+        123,
+        127,
+        131,
+        135,
+        139,
+        143,
+        154,
+        157,
+        160,
+        163,
+        166,
+        169,
+        172
+      ],
+      "prior": "sao_1.mp3",
+      "sfx": "sao_1.wav"
+    },
+    {
+      "library": "unarmed",
+      "symbol": "容器/空手攻击容器/平A/空手攻击容器-破极拳1连招",
+      "frames": [
+        2
+      ],
+      "prior": "重武器.wav",
+      "sfx": "重武器.wav"
+    },
+    {
+      "library": "unarmed",
+      "symbol": "容器/空手攻击容器/平A/空手攻击容器-迅驰腿1连招",
+      "frames": [
+        52
+      ],
+      "prior": "狂暴顶.wav",
+      "sfx": "狂瀑顶.wav"
+    },
+    {
+      "library": "unarmed",
+      "symbol": "容器/空手攻击容器/平A/空手攻击容器-迅驰腿1连招",
+      "frames": [
+        4,
+        12,
+        73,
+        80,
+        87,
+        118
+      ],
+      "prior": "重武器.wav",
+      "sfx": "重武器.wav"
+    }
+  ],
+  "reloadRack": {
+    "library": "base",
+    "sfx": "子弹上膛.wav",
+    "locations": [
+      {
+        "symbol": "CFN107/ReloadSounds",
+        "frame": 4,
+        "reload": true
+      },
+      {
+        "symbol": "移动射击动画层/长枪上身",
+        "frame": 64,
+        "reload": true
+      },
+      {
+        "symbol": "sprite/攻击模式切换",
+        "frame": 9
+      }
+    ]
+  },
+  "cueFrames": {
+    "CFN107/ReloadSounds": 6,
+    "移动射击动画层/双枪上身": 107,
+    "移动射击动画层/手枪2上身": 128,
+    "移动射击动画层/手枪上身": 76,
+    "移动射击动画层/长枪上身": 78,
+    "sprite/被击飞击倒": 138,
+    "sprite/攻击模式切换": 69,
+    "容器/战技容器/战技容器-刀剑乱舞": 53,
+    "容器/战技容器/战技容器-一文字落雷": 43
+  }
+}

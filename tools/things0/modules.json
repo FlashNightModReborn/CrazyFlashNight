@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "base": "flashswf/arts/things0",
+  "parent": "flashswf/arts/things-new",
+  "modules": {
+    "codex": {
+      "path": "flashswf/arts/new/things0_codex",
+      "anchor": "加载MC库-00-专属战技",
+      "roots": ["Codex/Ti61-血剑战技/", "Codex/摇滚女皇/"],
+      "catalog": true
+    },
+    "weapon": {
+      "path": "flashswf/arts/new/things0_weapon",
+      "anchor": "加载MC库-00-兵器",
+      "roots": ["容器/兵器攻击容器/"]
+    },
+    "unarmed": {
+      "path": "flashswf/arts/new/things0_unarmed_gun",
+      "anchor": "加载MC库-00-空手与手枪",
+      "roots": ["容器/空手攻击容器/", "容器/手枪搓招容器/"]
+    },
+    "skills": {
+      "path": "flashswf/arts/new/things0_skills",
+      "anchor": "加载MC库-00-技能",
+      "roots": ["容器/技能容器/"],
+      "catalog": true
+    },
+    "arts": {
+      "path": "flashswf/arts/new/things0_arts",
+      "anchor": "加载MC库-00-战技",
+      "roots": ["容器/战技容器/"],
+      "catalog": true
+    }
+  }
+}

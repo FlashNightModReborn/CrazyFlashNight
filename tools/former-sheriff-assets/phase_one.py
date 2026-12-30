@@ -8,13 +8,17 @@ from pathlib import Path
 import argparse, copy, hashlib, json, re, shutil
 from lxml import etree as E
 import build as b
+import sys
+sys.path.insert(0, str(b.ROOT))
+from tools.things0.layout import donor, library
+from media_inputs import index as media_index, plan_copies
 
 PREFIX = 'Codex/前治安官/'
-DONOR = b.ROOT / 'flashswf/arts/things0/LIBRARY'
+DONOR = library('base')
 GENERATED = {}
 MAPPING = {}
 MEDIA = {}
-DONOR_DOC = E.parse(str(DONOR.parent/'DOMDocument.xml'), b.PARSER)
+MEDIA_PROJECT = {}
 BAKED_PLACEMENTS = 0
 ARMOR = {field+'_引用': b.PREFIX+'部件/'+field for field in
          ['身体','上臂','左下臂','右下臂','左手','右手','屁股','左大腿','右大腿','小腿','脚']}
@@ -115,25 +119,42 @@ def copy_rush():
 
 
 def read(name):
-    return E.parse(str(DONOR / (name + '.xml')), b.PARSER).getroot()
+    return E.parse(str(donor(name)), b.PARSER).getroot()
 
 
-def import_symbol(name):
+def project_of(path):
+    return next(x for x in path.parents if x.name == 'LIBRARY').parent
+
+
+def rewrite_references(root, project):
+    for el in root.iter():
+        for attr in ('libraryItemName', 'bitmapPath', 'soundName'):
+            ref = el.get(attr)
+            if ref:
+                el.set(attr, import_symbol(ref, project))
+
+
+def import_symbol(name, project=DONOR.parent):
     if name.startswith('Codex/'):
         return name
+    item = media_index(project).get(name)
     if name in MAPPING:
-        return MAPPING[name]
+        assigned = MAPPING[name]
+        if (item is not None) != (assigned in MEDIA) or (
+                item is not None and MEDIA_PROJECT[assigned] != project):
+            raise ValueError('Ambiguous cross-library media name: '+name)
+        return assigned
     renamed = PREFIX + '原生/' + name
     MAPPING[name] = renamed
-    if not (DONOR/(name+'.xml')).exists():
-        item = next((x for x in DONOR_DOC.findall('x:media/*', b.NS) if x.get('name') == name), None)
-        if item is None: raise ValueError('Missing native dependency: '+name)
+    if item is not None:
+        MEDIA_PROJECT[renamed] = project
         item = copy.deepcopy(item)
         item.set('name', renamed)
         item.attrib.pop('itemID', None)
         MEDIA[renamed] = item
         return renamed
-    root = copy.deepcopy(read(name))
+    path = donor(name)
+    root = E.parse(str(path), b.PARSER).getroot()
     root.set('name', renamed)
     for key in list(root.attrib):
         if key.startswith('linkage') or key in ('itemID', 'lastModified'):
@@ -157,19 +178,14 @@ def import_symbol(name):
         script.text=E.CDATA(text)
     bake_placements(root)
     GENERATED[renamed] = root
-    for el in root.iter():
-        ref = el.get('libraryItemName')
-        if ref:
-            el.set('libraryItemName', import_symbol(ref))
+    rewrite_references(root, project_of(path))
     return renamed
 
 
 def copied_element(el):
     el = copy.deepcopy(el)
-    for child in el.iter():
-        ref = child.get('libraryItemName')
-        if ref:
-            child.set('libraryItemName', import_symbol(ref))
+    # The actor timeline itself belongs to the base project.
+    rewrite_references(el, DONOR.parent)
     return el
 
 
@@ -200,15 +216,13 @@ def visual_slice(source, start, count, name):
         for script in list(lay.findall('.//x:Actionscript', b.NS)):
             script.getparent().remove(script)
     bake_placements(root)
-    for el in root.iter():
-        if el.get('libraryItemName'):
-            el.set('libraryItemName', import_symbol(el.get('libraryItemName')))
+    rewrite_references(root, project_of(donor(source)))
     GENERATED[name] = root
     return name
 
 
 def assemble():
-    original = read('主角-男')
+    original = read('主角动画层/主角状态编排')
     source_layers = original.findall('x:timeline/x:DOMTimeline/x:layers/x:DOMLayer', b.NS)
     states = [('容器', 1), ('空手站立', 2), ('长枪站立', 142), ('长枪行走', 151),
               ('长枪跑', 161), ('手枪站立', 191), ('手枪行走', 200), ('手枪跑', 210),
@@ -294,8 +308,15 @@ def assemble():
 
 
 def main():
-    parser = argparse.ArgumentParser(); parser.add_argument('--check', action='store_true')
-    args = parser.parse_args(); states = assemble()
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--check', action='store_true')
+    group.add_argument('--check-donors', action='store_true',
+                       help='Verify the source closure and report edited NPC symbols without replacing them')
+    args = parser.parse_args()
+    checking = args.check or args.check_donors
+    states = assemble()
+    copies = plan_copies(b.OWNER, MEDIA, MEDIA_PROJECT, check=checking)
     stale = []
     for name, root in GENERATED.items():
         # Donor scripts contain tab-only blank lines and mixed indentation.
@@ -313,9 +334,9 @@ def main():
         raw = E.tostring(root, encoding='utf-8', pretty_print=True)
         if not path.exists() or path.read_bytes() != raw:
             stale.append(name)
-            if not args.check: b.write_xml(path, root)
+            if not checking: b.write_xml(path, root)
     if args.check and stale: raise SystemExit('Stale sheriff symbols: '+str(stale[:8]))
-    if not args.check:
+    if not checking:
         # Retire only this generator's obsolete closure, never donor/player art.
         owned=(b.OWNER/'LIBRARY'/PREFIX).resolve()
         for path in owned.rglob('*.xml'):
@@ -336,24 +357,22 @@ def main():
             old = next((x for x in media if x.get('name') == name), None)
             if old is not None: media.remove(old)
             media.append(item)
-            for attr, folder in [('bitmapDataHRef','bin'), ('soundDataHRef','bin'), ('href','LIBRARY')]:
-                ref = item.get(attr)
-                if not ref: continue
-                src = DONOR.parent/folder/ref
-                if not src.exists(): continue  # bitmap DAT is the XFL authority
-                dst = b.OWNER/folder/ref
-                if dst.exists() and dst.read_bytes() != src.read_bytes():
-                    raise ValueError('Media collision: '+str(dst))
+        for dst, src in copies.items():
+            if not dst.exists():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src,dst)
         b.write_xml(b.OWNER/'DOMDocument.xml', doc.getroot())
     report = {'unit':'敌人-前治安官', 'owner':str(b.OWNER.relative_to(b.ROOT)),
               'symbols':len(GENERATED), 'media':len(MEDIA), 'states':[x[0] for x in states],
-              'donor':'flashswf/arts/things0', 'genericAI':False,
+              'donors':[library(k).parent.relative_to(b.ROOT).as_posix() for k in ('base','skills','weapon')], 'genericAI':False,
               'runtimeDressup':False,'bakedPlacements':BAKED_PLACEMENTS,
               'transitionFrames':{'knockdown':9,'landing':9,'getup':16},
-              'sourceSha256':hashlib.sha256((DONOR/'主角-男.xml').read_bytes()).hexdigest()}
-    if not args.check:
+              'sourceSha256':hashlib.sha256((DONOR/'主角动画层/主角状态编排.xml').read_bytes()).hexdigest()}
+    if args.check_donors:
+        report['differentSymbols'] = stale
+        report['mediaOwners'] = {name: project.relative_to(b.ROOT).as_posix()
+                                 for name,project in MEDIA_PROJECT.items()}
+    if not checking:
         out=b.ROOT/'tmp/former-sheriff-phase-one';out.mkdir(parents=True,exist_ok=True)
         (out/'asset-manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),'utf8')
     print(json.dumps(report,ensure_ascii=False))

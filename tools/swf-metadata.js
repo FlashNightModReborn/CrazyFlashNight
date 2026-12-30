@@ -9,7 +9,7 @@ const digest = data => crypto.createHash("sha256").update(data).digest("hex");
 // Parser edits invalidate cached metadata automatically; policy verdicts are always recomputed.
 const VERSION = "1-" + digest(fs.readFileSync(__filename)).slice(0, 16);
 
-function parseSwf(raw) {
+function parseSwf(raw, options = {}) {
     if (raw.length < 12) throw new Error("Truncated SWF header");
     const signature = raw.toString("ascii", 0, 3);
     const body = signature === "FWS" ? raw.subarray(8) :
@@ -84,7 +84,7 @@ function parseSwf(raw) {
                 requireBytes(rec, p, 2); const count = rec.readUInt16LE(p); p += 2; const names = [];
                 for (let i = 0; i < count; i++) { requireBytes(rec, p, 2); const name = str(rec, p + 2); names.push(name.text); p = name.next; }
                 if (p !== rec.length) throw new Error("Invalid ImportAssets length");
-                imports.push({ url: url.text, names });
+                imports.push(options.linkage ? { url: url.text, names, frame: frame + 1, sprite } : { url: url.text, names });
             }
             if (code === 1) frame++;
             off = next;
@@ -100,7 +100,9 @@ function parseSwf(raw) {
         classes.push({ fqn: entry.name.slice(11), spriteId: entry.id, ...inits.get(entry.id) });
     }
     functions.sort((a, b) => b.codeSize - a.codeSize);
-    return { parserVersion: VERSION, signature, swfVersion: raw[3], bytes: raw.length, sha256: digest(raw), classes, imports, functions };
+    const result = { parserVersion: VERSION, signature, swfVersion: raw[3], bytes: raw.length, sha256: digest(raw), classes, imports, functions };
+    if (options.linkage) result.exports = exports;
+    return result;
 }
 
 function scanSwf(file, cacheDir) {

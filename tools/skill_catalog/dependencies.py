@@ -97,6 +97,22 @@ class _Def:
     owner: str = ''
 
 
+# These generated test entries live beside real root sources during a CS6 run.
+# Match exact filenames so an unrelated new production script is still indexed.
+_TEST_ENTRIES = frozenset(name.casefold() for name in (
+    'TestLoader.as',
+    'IronGuardMergedFunctionalEntry.as', 'IronGuardMergedTwoDogsEntry.as',
+    'IronGuardFinalFunctionalEntry.as', 'IronGuardFinalTwoDogsEntry.as',
+))
+
+
+def root_scripts(root: Path):
+    """Root AS2 inputs shared by dependency discovery and the watch guard."""
+    for path in sorted((root / 'scripts').glob('*.as')):
+        if path.name.casefold() not in _TEST_ENTRIES and path.is_file():
+            yield path
+
+
 class _Index:
     def __init__(self, root: Path):
         self.root = root
@@ -110,7 +126,7 @@ class _Index:
         self.loaded = set()
         self.imports = {}
         scripts = root / 'scripts'
-        for p in sorted(scripts.glob('*.as')):
+        for p in root_scripts(root):
             self._load(p.relative_to(root).as_posix())
         for folder in [scripts / x for x in _SOURCES]:
             for p in sorted(folder.rglob('*.as')):

@@ -55,7 +55,7 @@ def main():
         assert int(shadow.getparent().getparent().get('duration')) == clip['frames']
         if clip['timing']:
             pose_roles=timing.roles(clip['id'])
-            neutral=timing.neutral_pose(b.DEST/'LIBRARY',clip['id'])
+            neutral=timing.neutral_pose(b.BASE/'LIBRARY',clip['id'])
             for role,slot in pose_roles.items():
                 nodes=node.findall('.//x:DOMSymbolInstance[@name="'+slot+'"]',b.NS)
                 assert len(nodes)==clip['frames'], (clip['id'],slot)
@@ -76,7 +76,7 @@ def main():
     report = {'clips':14,'frames':manifest['totalFrames'],'ownedSymbols':len(own),'packedDependencies':len(seen),
               'missingDependencies':0,'newLinkageCollisions':0,'bossScripts':0}
     if args.swf:
-        path = b.ROOT / 'flashswf/arts/things0.swf'
+        path = b.DEST.with_suffix('.swf')
         raw = path.read_bytes()
         assert raw[:3] in (b'CWS', b'FWS')
         body = zlib.decompress(raw[8:]) if raw[:3] == b'CWS' else raw[8:]

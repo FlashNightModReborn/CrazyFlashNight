@@ -111,6 +111,9 @@ layers:
       - "unused/**"
       - "miniGames/**"
       - "ComicTool/**"
+      # CF6 地图工具在成品旁生成的矢量候选和诊断文件，与 .gitignore 同步。
+      - "backgrounds/cf6/*VectorCandidate*.swf"
+      - "backgrounds/cf6/*Diagnostic*.swf"
       # XFL 项目展开结构（防御性显式排除：即便后续 include 白名单放宽到 **/*.xml
       # 或 **/* 也不会泄漏 LIBRARY/META-INF/bin 与 4 个工程描述文件）
       - "**/LIBRARY/**"
@@ -137,8 +140,9 @@ layers:
       - "**/AI草稿/**"
       - "arts/new/Codex素材源稿/**"
       - "arts/new/Antigravity素材源稿/**"
-      # CS6 Publish HTML 副产物；实际 UI 消费 SWF。
+      # 排除 CS6 发布的 UI 和美术库预览页，保留 _swf2es/runner.html。
       - "UI/*.html"
+      - "arts/**/*.html"
       # 其他排除
       - "**/*.fla"
       - "**/*.xlsx"

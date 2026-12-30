@@ -85,17 +85,7 @@ else if (_parent.兵器动作类型 == "双刀")
             </DOMFrame>
             <DOMFrame index="114" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("站立");
-   play();
-}
-else if(_parent.格斗架势 == true)
-{
-   gotoAndStop("格斗架势");
-   play();
-}
-]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "格斗架势" : "站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -111,17 +101,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="229" duration="36" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("短兵站立");
-   play();
-}
-else if(_parent.格斗架势 == true)
-{
-   gotoAndStop("短兵格斗架势");
-   play();
-}
-]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "短兵格斗架势" : "短兵站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -134,17 +114,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="353" duration="20" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("双刀站立");
-   play();
-}
-else if(_parent.格斗架势 == true)
-{
-   gotoAndStop("双刀格斗架势");
-   play();
-}
-]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "双刀格斗架势" : "双刀站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -156,11 +126,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="462" duration="40" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("疾影站立");
-   play();
-}]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "疾影格斗架势" : "疾影站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -172,11 +138,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="584" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[if(_parent.格斗架势 == false)
-{
-   gotoAndStop("长柄站立");
-   play();
-}]]></script>
+                <script><![CDATA[gotoAndPlay(_parent.格斗架势 == true ? "长柄格斗架势" : "长柄站立");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

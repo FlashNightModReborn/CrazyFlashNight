@@ -148,8 +148,6 @@ try {
 $compileMutex = $null
 $machineCompileMutex = $null
 $activeLockMetaPath = $null
-$followImportCopy = $null
-$followImportHash = $null
 $compileLease = $null
 $runId = [System.Guid]::NewGuid().ToString('N')
 $installedHash = $null
@@ -403,21 +401,6 @@ try {
         -CompileLease $compileLease -OwnerKind ('focused:' + $DomainId)
     Assert-Cf7TestLoaderScratchReadyToInstall -Transaction $scratchTransaction
 
-    if ($DomainId -in @('ground-follow-assets','ground-follow-qualification')) {
-        # Flash resolves things0's ImportAssets2 URL against the top-level TestLoader in scripts/.
-        $import = Join-Path $projectDir 'flashswf/arts/新版人物文字信息.swf'
-        $followImportHash = (Get-FileHash -LiteralPath $import).Hash
-        $testImport = Join-Path $scriptsDir 'flashswf/arts/新版人物文字信息.swf'
-        if ([IO.File]::Exists($testImport)) {
-            if ((Get-FileHash -LiteralPath $testImport).Hash -ne $followImportHash) {
-                throw "Conflicting Flash test import at $testImport"
-            }
-        } else {
-            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($testImport))
-            [IO.File]::Copy($import,$testImport,$false)
-            $followImportCopy = $testImport
-        }
-    }
     Copy-Item -LiteralPath $templatePath -Destination $runnerPath -Force
     $runnerText = [System.IO.File]::ReadAllText(
         $runnerPath, [System.Text.Encoding]::UTF8)
@@ -693,18 +676,9 @@ try {
                 [IO.File]::WriteAllText((Join-Path $archiveDirectory 'cleanup.json'),($cleanupReceipt | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
             }
         } finally {
-            try {
-                if ($followImportCopy) {
-                    if ((Get-FileHash -LiteralPath $followImportCopy).Hash -ne $followImportHash) {
-                        throw "Flash test import changed concurrently. Preserved $followImportCopy"
-                    }
-                    [IO.File]::Delete($followImportCopy)
-                }
-            } finally {
-                if ($activeLockMetaPath) { Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath }
-                if ($machineCompileMutex) { $machineCompileMutex.ReleaseMutex(); $machineCompileMutex.Dispose() }
-                if ($compileMutex) { $compileMutex.ReleaseMutex(); $compileMutex.Dispose() }
-            }
+            if ($activeLockMetaPath) { Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath }
+            if ($machineCompileMutex) { $machineCompileMutex.ReleaseMutex(); $machineCompileMutex.Dispose() }
+            if ($compileMutex) { $compileMutex.ReleaseMutex(); $compileMutex.Dispose() }
             if ($scratchTransaction -and
                 (Test-Path -LiteralPath $scratchTransaction.MarkerPath)) {
                 Write-Warning ("TestLoader scratch transaction remains blocked; recovery backup: {0}" -f

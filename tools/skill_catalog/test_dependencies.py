@@ -3,10 +3,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.skill_catalog import dependencies, xfl
+from tools.skill_catalog import dependencies, pipeline, xfl
 
 
 def script(body, kind='script'):
@@ -55,6 +56,31 @@ class org.flashNight.arki.unit.Action.Skill.SkillDamageCore {
 
     def get(self):
         return dependencies.analyze_dependencies(self.root, self.entries)
+
+    def test_focused_runner_does_not_override_live_functions(self):
+        self.entries['根目录'] = script('_root.子弹属性初始化();')
+        src = 'scripts/camera_run.as'
+        self.put(src, '_root.子弹属性初始化 = function() { return 1; };')
+        live = self.get()
+        self.assertIn(src + '#_root.子弹属性初始化', live['根目录']['dependencies'])
+        for name in ('TestLoader.as', 'IronGuardFinalFunctionalEntry.as',
+                     'IronGuardFinalTwoDogsEntry.as', 'IronGuardMergedFunctionalEntry.as',
+                     'IronGuardMergedTwoDogsEntry.as'):
+            self.put('scripts/' + name, '_root.子弹属性初始化 = function() { return 2; };')
+        self.assertEqual(live, self.get())
+        self.put(src, '_root.子弹属性初始化 = function() { return 3; };')
+        self.assertNotEqual(live['根目录'], self.get()['根目录'])
+
+    def test_watch_root_scripts_ignores_only_scratch_entries(self):
+        with patch.object(pipeline, 'LIBRARIES', ()):
+            initial = pipeline.inputs(self.root)
+            self.put('scripts/TestLoader.as', 'trace("temporary");')
+            self.assertEqual(initial, pipeline.inputs(self.root))
+            self.put('scripts/asLoaderBootstrap.as', 'trace("production");')
+            changed = pipeline.inputs(self.root)
+            self.assertNotEqual(initial, changed)
+            self.put('scripts/asLoaderBootstrap.as', 'trace("production edit");')
+            self.assertNotEqual(changed, pipeline.inputs(self.root))
 
     def test_lexing_aliases_and_qualified_calls(self):
         result = self.get()

@@ -5,6 +5,16 @@ on:
     paths: &skill_inputs
       - 'flashswf/arts/things0/**'
       - 'flashswf/arts/things0.swf'
+      - 'flashswf/arts/new/things0_*/**'
+      - 'flashswf/arts/new/things0_*.swf'
+      - 'tools/things0/**'
+      - 'tools/cfn-396/audit-eligibility.py'
+      - 'tools/former-sheriff-assets/media_inputs.py'
+      - 'flashswf/arts/things4/LIBRARY/音效/**'
+      - 'sounds/export/**'
+      - 'flashswf/arts/things-new.fla'
+      - 'flashswf/arts/things-new.swf'
+      - 'tools/linkage_scanner/scan_linkage.py'
       - 'flashswf/arts/new/Codex专用素材/**'
       - 'flashswf/arts/new/Codex专用素材.swf'
       - 'scripts/**/*.as'
@@ -29,8 +39,22 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/skill_catalog/
+            /tools/things0/
+            /tools/cfn-396/audit-eligibility.py
+            /tools/former-sheriff-assets/media_inputs.py
+            /flashswf/arts/things4/LIBRARY/音效/
+            /sounds/export/
+            /tools/linkage_scanner/scan_linkage.py
+            /flashswf/arts/things-new.fla
+            /flashswf/arts/things-new.swf
+            /flashswf/arts/new/things0_*/bin/
+            /flashswf/arts/things0/bin/
+            /flashswf/arts/new/things0_*.swf
+            /flashswf/arts/new/things0_*/DOMDocument.xml
+            /flashswf/arts/new/things0_*/LIBRARY/
             /data/skills/
             /data/items/
+            /scripts/*.as
             /scripts/类定义/
             /scripts/逻辑/
             /scripts/展现/
@@ -47,11 +71,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install lxml==6.1.1
+      - run: python -B -m unittest tools.things0.test_modules -v
+      - run: python -B -m tools.things0.audio --inventory tmp/things0-audio.json
+      - run: python -B -m tools.things0.check
+      - run: python -B -m tools.things0.remap
       - run: python -B -m unittest discover -s tools/skill_catalog -v
       - run: python -B -m tools.skill_catalog
       - run: python -B -m tools.skill_catalog --check
       - uses: actions/upload-artifact@v4
         with:
           name: skill-catalog
-          path: tmp/skill-catalog/skills.v1.json
+          path: |
+            tmp/skill-catalog/skills.v1.json
+            tmp/things0-audio.json
           if-no-files-found: error

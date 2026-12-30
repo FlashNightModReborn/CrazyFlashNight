@@ -34,6 +34,27 @@ VARIANTS = {"疾影十字": "猎影十字", "日曜三段突": "十六夜月华"
 ALIASES = {"能量喷泉1段": "能量喷泉", "气功波": "气动波", "径庭拳": "径庭拳/黑闪", "黑闪": "径庭拳/黑闪"}
 
 
+def published_assets(document):
+    """Keep a duplicate only when one published source survives. Never choose by order."""
+    assets, ambiguous, seen = {}, set(), set()
+    for row in document:
+        name = row.get('id')
+        if not name or row.tag not in ('asset', 'duplicate', 'conflict'):
+            continue
+        if name in seen or row.tag == 'conflict':
+            assets.pop(name, None)
+            ambiguous.add(name)
+        else:
+            candidates = [row] if row.tag == 'asset' else row.findall('source')
+            live = [x for x in candidates if x.get('orphan', 'false').lower() == 'false']
+            if len(live) == 1 and live[0].get('swf'):
+                assets[name] = dict(live[0].attrib, id=name)
+            elif len(live) > 1:
+                ambiguous.add(name)
+        seen.add(name)
+    return assets, ambiguous
+
+
 def scan_route_files(pattern, roots, suffixes):
     """等价于 `rg -l`：返回命中正则的相对路径（posix）集合；无法读取时返回 None。
 
@@ -185,23 +206,35 @@ def main():
 
     pistol_text = read(PISTOL, True)
     pistol_names = dict(re.findall(r'\{技能:\s*"([^\"]+)",\s*键:\s*"([^\"]+)"\}', pistol_text))
-    include_text = read("flashswf/arts/things0/DOMDocument.xml")
-    includes = {x.get("href") for x in ET.fromstring(include_text).findall(".//x:Include", NS)}
-    asset_map = {x.get("id"): x.attrib for x in ET.fromstring(read("data/items/asset_source_map.xml")).findall("asset")}
+    registry = json.loads(read("tools/things0/modules.json"))
+    libraries = [registry["base"], *(v["path"] for v in registry["modules"].values())]
+    includes = set()
+    for library in libraries:
+        doc = ET.fromstring(read(library + "/DOMDocument.xml"))
+        includes.update(library + "/LIBRARY/" + x.attrib["href"] for x in doc.findall(".//x:Include", NS)
+                        if x.attrib["href"].startswith("容器/"))
+    asset_map, ambiguous = published_assets(ET.fromstring(read("data/items/asset_source_map.xml")))
     container_index = {}
-    for path in sorted((ROOT / "flashswf/arts/things0/LIBRARY/容器").glob("*容器/*.xml")):
+    for rel in sorted(includes):
+        path = ROOT / rel
         data = path.read_text(encoding="utf-8-sig")
         linkage = re.search(r'\blinkageIdentifier="([^\"]+)"', data[:1500])
-        if linkage:
-            container_index[linkage.group(1)] = (path.relative_to(ROOT).as_posix(), data)
+        if linkage and 'linkageExportForAS="true"' in data[:1500]:
+            if linkage.group(1) in container_index:
+                raise ValueError("Duplicate exported container " + linkage.group(1))
+            container_index[linkage.group(1)] = rel
 
     def container_evidence(linkage):
         if linkage not in container_index:
             return {"linkage": linkage, "status": "not_in_things0_container_source_index"}
-        path, _ = container_index[linkage]
+        path = container_index[linkage]
         text = read(path)
         tree = ET.fromstring(text)
-        href = path.split("/LIBRARY/", 1)[1]
+        owner = path.split("/LIBRARY/", 1)[0]
+        if linkage in ambiguous:
+            errors.append("ambiguous asset map owner for " + linkage)
+        elif asset_map.get(linkage, {}).get("swf") != owner + ".swf":
+            errors.append("wrong asset map owner for " + linkage)
         calls, writes, exits, derived = {}, [], [], set()
         for frame in tree.findall(".//x:DOMFrame", NS):
             for script in frame.findall(".//x:Actionscript/x:script", NS):
@@ -215,7 +248,7 @@ def main():
                     exits.append(index)
                 derived.update(re.findall(r'(?:attachMovie|重复射击|技能标签跳转|空手攻击标签跳转)\([^\n]*?"([^\"]+)"', code))
         return {"linkage": linkage, "source": path, "status": "source_export_resolved",
-            "includedInDOMDocument": href in includes, "exportForAS": tree.get("linkageExportForAS"),
+            "includedInDOMDocument": path in includes, "exportForAS": tree.get("linkageExportForAS"),
             "declaredPublishAsset": asset_map.get(linkage), "nativeSWFFreshness": "not_verified",
             "skillFunctionCalls": {k: sorted(v) for k, v in calls.items()},
             "directDamageWriteXflIndices": sorted(set(writes)), "endOrStateChangeXflIndices": sorted(set(exits)),
@@ -331,7 +364,8 @@ def main():
             "pistol_command_excluded": {"entry": "单位函数_雾人_手枪搓招指令 hardcoded table", "accounting": "outside both combo styles"}},
         "endOwnership": "candidate ComboExecution identity + RoutingLifecycle/ContainerAttachAction/explicit takeover; global skillEnd is not combo authority",
         "publication": {"logic": "affected asLoader boot/logic/shared modules per tools/asloader-modules.json",
-                        "containerProject": "flashswf/arts/things0/things0.xfl", "containerSWF": "flashswf/arts/things0.swf",
+                        "containerProjects": [lib + "/" + Path(lib).name + ".xfl" for lib in libraries],
+                        "containerSWFs": [lib + ".swf" for lib in libraries],
                         "status": "candidate source only; existing SWF is not rebuilt evidence"},
         "rows": rows, "sources": sources, "errors": errors}
     if args.output:

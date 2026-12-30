@@ -8,7 +8,7 @@ NS = {'x': 'http://ns.adobe.com/xfl/2008/'}
 N = '{' + NS['x'] + '}'
 PREFIX = 'Codex/蛮蛮/'
 TOTAL = 48
-REFERENCE = Path(__file__).resolve().parents[2] / 'flashswf/arts/things0/LIBRARY/容器/战技容器/战技容器-狼跳.xml'
+REFERENCE = Path(__file__).resolve().parents[2] / 'flashswf/arts/new/things0_arts/LIBRARY/容器/战技容器/战技容器-狼跳.xml'
 IDENTITY = (1, 0, 0, 1, 0, 0)
 
 

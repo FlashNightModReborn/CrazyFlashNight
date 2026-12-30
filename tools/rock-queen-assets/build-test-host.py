@@ -16,7 +16,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     clips = json.loads((Path(__file__).parent/'manifest.json').read_text('utf-8'))['clips']
-    imports = [(c['linkage'], '../flashswf/arts/things0.swf') for c in clips]
+    imports = [(c['linkage'], '../flashswf/arts/new/things0_codex.swf') for c in clips]
     imports += [(v, '../flashswf/arts/new/fs配置素材.swf') for v in ['刀-主唱光剑','刀-键盘镰刀','枪-长枪-吉他喷火器']]
     imports += [('新版人物文字信息', '../flashswf/arts/新版人物文字信息.swf')]
     files = {}

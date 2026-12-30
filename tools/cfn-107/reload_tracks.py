@@ -1,5 +1,5 @@
 """Extract the events and the art independently. XFL indices are zero based.
-Only the unchanged donor clips carry reload scripts. The #107 clips stay at idle.
+The donor clips own reload timing. The #107 firing bodies stay at idle.
 """
 from copy import deepcopy
 import math
@@ -8,12 +8,21 @@ from lxml import etree as ET
 
 N = "{http://ns.adobe.com/xfl/2008/}"
 SOUNDS = "CFN107/ReloadSounds"
-# This one event was migrated from a timeline sound to the audio service.
-# Keep its donor frame and palette slot. Do not copy arbitrary frame code.
-RACK_CUE = '_root.播放音效("子弹上膛.wav");'
+# Keep the existing rack event and the four other original palette slots.
+# These are the only snippets copied out of the authored reload timeline.
+RACK_CUE = 'if (!_root.暂停) { _root.播放音效("子弹上膛.wav"); }'
+CUES = {n: 'if (!_root.暂停) { _root.播放音效("things0_换弹_0%d.wav"); }' % n
+        for n in (2, 3, 5, 6)}
+CUES[4] = RACK_CUE
+SLOTS = {code: n for n, code in CUES.items()}
+TRACKS = {"长枪":[2, 3, 4], "手枪":[2, 5, 6], "手枪2":[2, 5, 6], "双枪":[6, 5, 2, 5]}
 
 
 def events(body, cues):
+    owner = body.get("name", "")
+    mode = next((m for m in TRACKS if owner in ("移动射击动画层/"+m+"上身", "CFN107/持枪容器-"+m)), None)
+    if mode is None:
+        raise ValueError("Unexpected reload donor: "+owner)
     sections = []
     finish = tail = 0
     sounds = []
@@ -21,11 +30,8 @@ def events(body, cues):
         n = int(frame.get("index", 0))+1
         if frame.get("name") == "换弹结束":
             tail = n
-        sound = frame.get("soundName")
-        if sound:
-            if sound not in cues:
-                cues[sound] = deepcopy(frame)
-            sounds.append([n, list(cues).index(sound)+2])
+        if frame.get("soundName") or frame.find(N+"SoundEnvelope") is not None:
+            raise ValueError("Embedded reload audio reintroduced: "+owner)
         for script in frame.findall(N+"Actionscript/"+N+"script"):
             code = (script.text or "").strip()
             match = re.fullmatch(r"_root.主角函数.(双枪)?初始化换弹负担\(this,\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*\[([\d, ]+)\]\);", code)
@@ -35,10 +41,16 @@ def events(body, cues):
                     raise ValueError("Invalid reload section")
                 sections.append(dict(start=start, gate=gate, loop=loop, limit=limit,
                                      audio=list(map(int, match[6].split(',')))))
-            elif (code == RACK_CUE and n == 64 and not sound
-                  and body.get("name") in ("移动射击动画层/长枪上身", "CFN107/持枪容器-长枪")):
-                cues.setdefault(RACK_CUE, deepcopy(frame))
-                sounds.append([n, list(cues).index(RACK_CUE)+2])
+            elif code in SLOTS:
+                slot = SLOTS[code]
+                if slot == 4 and (mode != "长枪" or n != 64):
+                    raise ValueError("Unexpected rifle rack position")
+                if (set(frame.attrib)-{"index","duration","keyMode"}
+                        or [child.tag for child in frame] != [N+"Actionscript", N+"elements"]
+                        or len(frame.findall(".//"+N+"script"))!=1 or len(frame[1])):
+                    raise ValueError("Mixed content in audio key: "+owner)
+                cues.setdefault(slot, deepcopy(frame))
+                sounds.append([n, slot])
             elif code == "结束换弹();":
                 finish = n
             elif code in ("换弹匣();", "主手换弹匣();", "副手换弹匣();"):
@@ -55,6 +67,8 @@ def events(body, cues):
         raise ValueError("Incomplete reload lifecycle")
     if sorted(x[0] for x in sounds) != sorted(n for s in sections for n in s["audio"]):
         raise ValueError("Audio frame mismatch")
+    if [slot for _,slot in sorted(sounds)] != TRACKS[mode]:
+        raise ValueError("Wrong reload cue order: "+mode)
     return dict(sections=sections, finish=finish, tail=tail, sounds=sorted(sounds))
 
 
@@ -69,11 +83,15 @@ def sound_bank(cues):
     blank=ET.SubElement(frames,N+"DOMFrame",index="0",keyMode="9728")
     ET.SubElement(ET.SubElement(blank,N+"Actionscript"),N+"script").text=ET.CDATA("stop();")
     ET.SubElement(blank,N+"elements")
-    for i,(key,cue) in enumerate(cues.items(),1):
-        cue.set("index",str(i))
+    if set(cues) != set(CUES):
+        raise ValueError("Incomplete reload sound palette")
+    for slot in sorted(cues):
+        cue = deepcopy(cues[slot])
+        cue.set("index",str(slot-1))
         cue.attrib.pop("duration",None)
         scripts=[s.text for s in cue.iter(N+"script")]
-        if scripts != ([RACK_CUE] if key==RACK_CUE else []) or list(cue.iter(N+"DOMSymbolInstance")):
+        if (scripts != [CUES[slot]] or list(cue.iter(N+"DOMSymbolInstance"))
+                or cue.get("soundName") or cue.find(N+"SoundEnvelope") is not None):
             raise ValueError("Not a pure sound cue")
         frames.append(cue)
     ET.indent(root, space="  ")

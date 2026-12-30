@@ -2087,7 +2087,7 @@ _parent.攻击呐喊();]]></script>
             </DOMFrame>
             <DOMFrame index="82" duration="4" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[_root.播放音效("重劈");]]></script>
+                <script><![CDATA[_root.播放音效("重劈.mp3");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -2102,7 +2102,7 @@ _parent.UpdateSmallState("崩山击落地");]]></script>
               <Actionscript>
                 <script><![CDATA[_parent.攻击呐喊();
 //_root.播放音效("青年稚气-打斗8_01.wav");
-_root.播放音效("重劈.wav");]]></script>
+_root.播放音效("重劈.mp3");]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

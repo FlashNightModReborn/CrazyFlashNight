@@ -1,7 +1,7 @@
 ﻿# Native tests only. The game has a resident and a shared class module.
 # Preload them before entering the original suite at frame 2. No boot/game entry is run.
 function Set-Cf7NativeTestLibraries {
-    param([string]$Project,[string]$HostPath)
+    param([string]$Project,[string]$HostPath,[switch]$ScriptsOutput)
     if ((Split-Path $HostPath -Leaf) -notlike 'tmp-*') {throw 'Expected a temporary test host.'}
     $ErrorActionPreference='Stop'
     $utf8=[Text.UTF8Encoding]::new($false)
@@ -51,7 +51,7 @@ _root.__libPlayer.loadClip("scripts/asLoader.swf",_root.createEmptyMovieClip("__
 #include "../TestLoader.as"
 '@
     # Keep the original RSL instance alive across the asynchronous module handoff.
-    if ((Split-Path $HostPath -Leaf) -like 'tmp-huofeng-*' -or (Split-Path $HostPath -Leaf) -eq 'tmp-combat-load-host') {
+    if ($ScriptsOutput -or (Split-Path $HostPath -Leaf) -like 'tmp-huofeng-*' -or (Split-Path $HostPath -Leaf) -eq 'tmp-combat-load-host') {
         $loader = $loader.Replace('scripts/asLoader','asLoader')
     }
     $xml=$xml.Replace($marker,$loader+[Environment]::NewLine)

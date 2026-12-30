@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from html import unescape
 
 ROOT = Path(__file__).resolve().parents[2]
-XFL = ROOT / "flashswf/arts/things0"
+XFL = ROOT / "flashswf/arts/new/things0_skills"
 ASSETS = XFL / "LIBRARY/容器/技能容器"
 MODIFIED = [ASSETS / ("技能容器-" + name + ".xml")
             for name in ("一瞬千击", "径庭拳-黑闪", "觉醒震地")]
@@ -33,7 +33,7 @@ def main():
     subprocess.run(["git", "cat-file", "-e", args.baseline + "^{commit}"],
                    cwd=ROOT, check=True, capture_output=True)
     changed = subprocess.check_output(
-        ["git", "diff", "--name-only", "-z", args.baseline, "--", "flashswf/arts/things0"], cwd=ROOT)
+        ["git", "diff", "--name-only", "-z", args.baseline, "--", "flashswf/arts/new/things0_skills"], cwd=ROOT)
     changed = {name.decode("utf8") for name in changed.split(b"\0") if name}
     expected = {p.relative_to(ROOT).as_posix() for p in MODIFIED}
     assert changed == expected, "Audit overlay requires exactly the three recorded, non-renamed CDATA edits"
@@ -80,7 +80,7 @@ def main():
         path = ASSETS / ("技能容器-" + name + ".xml")
         symbol = ET.fromstring(path.read_bytes())
         assert path.relative_to(XFL / "LIBRARY").as_posix() in includes
-        assert asset_map[symbol.attrib["linkageIdentifier"]] == "flashswf/arts/things0.swf"
+        assert asset_map[symbol.attrib["linkageIdentifier"]] == "flashswf/arts/new/things0_skills.swf"
         pending, seen, missing = [symbol.attrib["name"]], set(), set()
         while pending:
             current = pending.pop()

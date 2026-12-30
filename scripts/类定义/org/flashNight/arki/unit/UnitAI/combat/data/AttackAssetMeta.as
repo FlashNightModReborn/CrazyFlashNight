@@ -10,8 +10,8 @@
  *   L3 not in scope：目标 HP 感知 / 即时弹药状态
  *
  * 数据来源：Step 0 per-asset 采集（1连招 XML 里逐 helper + shoot 调用统计）
- *   空手容器：flashswf/arts/things0/LIBRARY/容器/空手攻击容器/平A/
- *   兵器容器：flashswf/arts/things0/LIBRARY/容器/兵器攻击容器/平A/
+ *   空手容器：flashswf/arts/new/things0_unarmed_gun/LIBRARY/容器/空手攻击容器/平A/
+ *   兵器容器：flashswf/arts/new/things0_weapon/LIBRARY/容器/兵器攻击容器/平A/
  *   换弹：scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as 的 docstring
  */
 class org.flashNight.arki.unit.UnitAI.combat.data.AttackAssetMeta {

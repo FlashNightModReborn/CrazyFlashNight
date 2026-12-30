@@ -5,7 +5,7 @@ from xml.etree import ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
 root=Path(__file__).resolve().parents[2]
-lib=root/'flashswf/arts/things0/LIBRARY'
+lib=root/'flashswf/arts/new/things0_unarmed_gun/LIBRARY'
 host=root/'scripts/tmp-skill-container-native-host'
 original='容器/空手攻击容器/平A/空手攻击容器-1连招'
 copy=original.replace('-1连招','-试编1连招')

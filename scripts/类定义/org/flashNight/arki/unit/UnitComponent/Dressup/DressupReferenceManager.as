@@ -296,8 +296,25 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
     private static function pruneInactiveManBranchEntries(unit:MovieClip,
             movieClip:MovieClip, referenceName:String, instanceName:String):Void {
         var activeMan:MovieClip = unit.man;
-        if (!activeMan || !movieClip || !movieClip._parent
-                || movieClip._parent._parent !== activeMan) return;
+        if (!activeMan || !movieClip || !movieClip._parent) return;
+        var incoming:MovieClip = movieClip._parent._parent;
+        // AVM1 可让同路径 MovieClip 比较为相等。步态记录是普通对象，
+        // 生命周期只属于一次挂载，因此可以区分正在换代的两个 man。
+        var gait:Object = incoming.__gaitPlacement;
+        var retiring:Boolean = gait != undefined && gait !== activeMan.__gaitPlacement;
+        if (retiring) {
+            // 倒地切步态时，带 unload 的旧 man 可能已移到时间轴下方，
+            // 同名查询却仍返回它。只允许当前帧已实际挂载的步态接管。
+            // 其他分支（含动态动作、非主角和同名预览）维持原有规则。
+            if (incoming._name != "man" || incoming._parent !== unit
+                    || !SkinReadyClass.acceptsGaitFrame(gait, unit._currentframe)) return;
+            var floor:Number = -16384;
+            var depth:Number = incoming.getDepth();
+            if (!(activeMan.getDepth() < floor && depth >= floor && depth < 0)
+                    || unit.getInstanceAtDepth(depth).__gaitPlacement !== gait) return;
+        } else if (incoming !== activeMan) {
+            return;
+        }
 
         var registry:Object = unit.dressupRegistry;
         for (var key:String in registry) {
@@ -309,7 +326,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             // _parent 仍存在但已不属于 unit.man：这是动作时间轴替换产生的旧视觉分支，
             // 不能继续占用规范引用，否则所有按 unit[referenceName] 驱动的生命周期都会
             // 更新隐藏武器。dead entry 仍交给下方既有判活路径回收。
-            if (oldMc && oldMc._parent && oldMc._parent._parent !== activeMan) {
+            // 名称仍滞后时只清退旧分支，保留新 man 内真正并存的挂点。
+            if (oldMc && oldMc._parent && (retiring
+                    ? (oldMc._parent._parent.getDepth() < floor && oldMc._parent._parent.__gaitPlacement !== gait)
+                    : oldMc._parent._parent !== activeMan)) {
                 detachPlacement(entry.identity,null);
                 delete registry[key];
             }

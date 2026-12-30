@@ -30,11 +30,18 @@ class org.flashNight.arki.unit.Action.Skill.RockQueenBattleSkillTest {
     private static var healTargets:Array;
     private static var titles:Array = ["主唱突刺","旋镰横掠","吉他震地","吉他机枪扫射","吉他持续喷火"];
     private static function check(ok:Boolean, label:String):Void {
-        if (ok) passed++; else {failed++;trace("RockQueenBattleSkillTest FAIL: case="+index+" "+label);}
+        if (ok) passed++;
+        else {
+            failed++;
+            trace("RockQueenBattleSkillTest FAIL: case="+index+" "+label);
+            if (_root.__rockFailures != undefined) _root.__rockFailures.push(index+" "+label);
+        }
     }
     public static function runAllTests():Void {
         passed=failed=age=total=index=xmlIndex=0;finished=false;items=[];libs=[];
         _root.暂停=false;_root.当前玩家总数=1;_root.技能点数=10;
+        // Direct fire now uses the effective game frame, distinct from the raw test tick.
+        _root.server={currentFrame:0,gameFrame:0,gameFrameAdvanced:false};
         _root.是否阴影=true;Mover.init();
         _root.帧计时器={当前帧数:0,毫秒每帧:.03,添加冷却任务:function():Void{}};
         _root.装备引用配置={配置装扮:DressupReferenceManager.attach};
@@ -155,7 +162,14 @@ class org.flashNight.arki.unit.Action.Skill.RockQueenBattleSkillTest {
             机枪弹容上限:48,机枪剩余弹容:48,skill_1:p.skill_1,skill_2:p.skill_2};
         ref.rockBlade=p.rockBlade;
         RockQueenBattleSkill.bindEquipment(ref,slot==0?"vocal":(slot==1?"keyboard":"guitar"));
-        if(slot==3){u.长枪属性.bullet=p.machineGunBullet;u.长枪属性.power*=p.machineGunPowerCoeff;u.长枪属性.velocity*=p.machineGunVelocityMultiplier;u.长枪弹匣容量*=p.machineGunCapacityMultiplier;}
+        if(slot==3) {
+            u.长枪属性.bullet=p.machineGunBullet;
+            u.长枪属性.power*=p.machineGunPowerCoeff;
+            u.长枪属性.velocity*=p.machineGunVelocityMultiplier;
+            // Match the machine-gun interval projected by DressupInitializer.
+            u.长枪属性.interval=Math.floor(item.data.interval/p.machineGunIntervalDivisor);
+            u.长枪弹匣容量*=p.machineGunCapacityMultiplier;
+        }
         if(slot>=3)RockQueenBattleSkill.syncGunSkill(ref);
         else u.装载主动战技(slot==0?item.skill:(slot==2?RockQueenBattleSkill.slamSkill(ref,p.skill_0):p.skill_0),"兵器",item.name);
         u.状态改变(u.攻击模式+"站立");_root.控制目标=u._name;
@@ -342,6 +356,9 @@ class org.flashNight.arki.unit.Action.Skill.RockQueenBattleSkillTest {
     private static function advance():Void {
         if(finished)return;if(++total>4500){check(false,"watchdog");finish();return;}
         ++age;++_root.帧计时器.当前帧数;
+        _root.server.currentFrame++;
+        _root.server.gameFrameAdvanced = _root.暂停 !== true;
+        if(_root.server.gameFrameAdvanced) _root.server.gameFrame++;
         var step:Number=Math.abs(u._x-previousX);travel+=step;maxStep=Math.max(maxStep,step);previousX=u._x;
         if(index==19){u.左行=age<14;u.右行=age>=14;}
         if(index==20){u.右行=age<30;u.左行=age>=30;u.上行=age>15 && age<25;}
@@ -421,6 +438,6 @@ class org.flashNight.arki.unit.Action.Skill.RockQueenBattleSkillTest {
         if(finished)return;finished=true;delete driver.onEnterFrame;_root.暂停=false;
         trace("RockQueenBattleSkillTest Tests Passed: "+passed);
         trace("RockQueenBattleSkillTest Tests Failed: "+failed);
-        _root.rockQueenTestComplete();
+        _root.rockQueenTestComplete(passed,failed,index);
     }
 }

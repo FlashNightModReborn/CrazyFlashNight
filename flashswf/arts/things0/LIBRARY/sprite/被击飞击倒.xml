@@ -8038,10 +8038,8 @@ onClipEvent(load){
             <DOMFrame index="0" duration="119" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="119" duration="19" keyMode="9728" soundName="sound/sound210.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="119" duration="19" keyMode="9728">
+              <Actionscript><script><![CDATA[if (!_root.暂停 && this === _parent.man) { _root.播放音效("things0_击倒.wav"); }]]></script></Actionscript>
               <elements/>
             </DOMFrame>
           </frames>

@@ -48,7 +48,7 @@ def library(root, lib, profile):
 
 def summarize(containers, profiles):
     merc = [containers['技能容器-' + n] for n in profiles['mercenary']]
-    roots = ('flashswf/arts/things0/LIBRARY/容器/技能容器', 'flashswf/arts/things0/LIBRARY/容器/战技容器')
+    roots = {f'{lib}/LIBRARY/容器/{family}' for lib in LIBRARIES for family in ('技能容器', '战技容器')}
     return {
         'containers': len(containers),
         'originalFolders': sum(r['path'].rsplit('/', 1)[0] in roots for r in containers.values()),
