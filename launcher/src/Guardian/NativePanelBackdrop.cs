@@ -33,6 +33,8 @@ namespace CF7Launcher.Guardian
 
         private static readonly IntPtr HWND_TOP = new IntPtr(0);
         private const int SW_HIDE = 0;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOACTIVATE = 0x0010;
         private const uint SWP_SHOWWINDOW = 0x0040;
         private const uint SWP_FRAMECHANGED = 0x0020;
@@ -60,7 +62,11 @@ namespace CF7Launcher.Guardian
         private Bitmap _composed;
         private Rectangle _composedDrawRect;
         private Rectangle _backdropBounds;
+        private bool _isShown;
         private Rectangle? _panelRectClient; // panel 矩形 → backdrop client 坐标，OnMouseDown 用
+
+        internal bool IsShown => _isShown;
+        internal int HideCount { get; private set; }
 
         /// <summary>
         /// panel 矩形外的 click。PanelHostController 订阅 → PostToWeb panel_esc。
@@ -100,14 +106,18 @@ namespace CF7Launcher.Guardian
             {
                 _composed.Dispose();
             }
+            bool sameVisibleBounds = _isShown && _backdropBounds == backdropScreen;
             _composed = composed;
             _composedDrawRect = ResolveComposedDrawRect(backdropScreen, anchorScreen);
             _backdropBounds = backdropScreen;
+            _isShown = true;
 
+            uint swpFlags = SWP_NOACTIVATE | SWP_SHOWWINDOW
+                | (sameVisibleBounds ? (SWP_NOMOVE | SWP_NOSIZE) : SWP_FRAMECHANGED);
             SetWindowPos(this.Handle, HWND_TOP,
                 backdropScreen.X, backdropScreen.Y,
                 backdropScreen.Width, backdropScreen.Height,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+                swpFlags);
             this.Invalidate();
         }
 
@@ -156,6 +166,7 @@ namespace CF7Launcher.Guardian
         {
             _composedDrawRect = ResolveComposedDrawRect(backdropScreen, anchorScreen);
             _backdropBounds = backdropScreen;
+            _isShown = true;
             SetWindowPos(this.Handle, IntPtr.Zero,
                 backdropScreen.X, backdropScreen.Y,
                 backdropScreen.Width, backdropScreen.Height,
@@ -178,6 +189,8 @@ namespace CF7Launcher.Guardian
 
         public new void Hide()
         {
+            if (_isShown) HideCount++;
+            _isShown = false;
             ShowWindow(this.Handle, SW_HIDE);
             if (_composed != null)
             {

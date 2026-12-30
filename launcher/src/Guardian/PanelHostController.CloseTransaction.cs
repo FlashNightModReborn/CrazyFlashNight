@@ -84,6 +84,20 @@ namespace CF7Launcher.Guardian
                 or "help" or "intelligence";
         }
 
+        internal static bool ShouldHoldBackdropForPanelSwitch(
+            ClosePlanKind plan,
+            bool hasImmediateNextOpen,
+            bool isTransitionSettlement,
+            bool isBackdropShown,
+            AuthorityCommitState authority)
+        {
+            if (isTransitionSettlement || !isBackdropShown) return false;
+            if (plan == ClosePlanKind.CleanupOnly || authority == AuthorityCommitState.Unknown) return false;
+            return plan == ClosePlanKind.Navigate
+                || plan == ClosePlanKind.ReturnStack
+                || hasImmediateNextOpen;
+        }
+
         private bool DoCloseTransaction(HostCloseContext context)
         {
             if (!OwnsClosingCleanup(context)) return false;
@@ -133,9 +147,28 @@ namespace CF7Launcher.Guardian
                     context.SourceRetired=true;
                 });
                 RunCloseCleanup(context,"shield",()=>_shield?.ExitTelemetryMode());
-                RunCloseCleanup(context,"backdrop",()=>_backdrop?.Hide());
-                RunCloseCleanup(context,"hud",()=>_hud?.Resume());
-                RunCloseCleanup(context,"companion",ResumeHudCompanion);
+                // issue #564：切换至下一个 Web 面板（Navigate / ReturnStack / 队列紧邻 Open）时保持 Backdrop
+                // 持续遮蔽且不恢复 HUD，避免中间闪回底层 Flash；若后续 Open 被拒绝或队列排空未成活，由
+                // ReleaseHandoffBackdropIfHeld 兜底释放，绝不残留孤立遮罩。
+                bool holdBackdropForHandoff = ShouldHoldBackdropForPanelSwitch(
+                    context.Plan,
+                    PeekNextQueuedCommandIsOpen(),
+                    settlement,
+                    _backdrop != null && _backdrop.IsShown,
+                    context.Authority);
+                if (holdBackdropForHandoff)
+                {
+                    _handoffBackdropHeld = true;
+                    LogManager.Log("[PanelHost] holding backdrop across panel switch panel="
+                        + panel + " plan=" + context.Plan);
+                }
+                else
+                {
+                    _handoffBackdropHeld = false;
+                    RunCloseCleanup(context,"backdrop",()=>_backdrop?.Hide());
+                    RunCloseCleanup(context,"hud",()=>_hud?.Resume());
+                    RunCloseCleanup(context,"companion",ResumeHudCompanion);
+                }
                 RunCloseCleanup(context,"escape",()=>_escSource?.SetPanelEscapeEnabled(false));
                 RunCloseCleanup(context,"cursor",()=> {
                     ReTopOverlay(_cursor as System.Windows.Forms.Form);

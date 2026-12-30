@@ -1486,6 +1486,8 @@ namespace CF7Launcher.Guardian
                 }
                 if (queueDrained)
                 {
+                    if (_activePanel == null)
+                        ReleaseHandoffBackdropIfHeld("queue_drained_no_panel");
                     CompleteVisualRetireWaitersIfIdle();
                     return;
                 }
@@ -1578,10 +1580,15 @@ namespace CF7Launcher.Guardian
                     _consecutiveFailures = 0;
                     return;
                 }
-                if (_activePanel != null) DoClose();
-                if (!IsNavigationOpenCurrent(cmd)) return;
+                if (_activePanel != null) DoClose(true);
+                if (!IsNavigationOpenCurrent(cmd))
+                {
+                    ReleaseHandoffBackdropIfHeld("navigation_open_superseded");
+                    return;
+                }
                 if (!DoOpen(cmd.Name, cmd.InitDataJson))
                 {
+                    ReleaseHandoffBackdropIfHeld("switch_open_failed");
                     RejectUnpostedOpen(cmd.Name, "open_failed");
                     _consecutiveFailures = 0;
                     return;
@@ -2151,6 +2158,28 @@ namespace CF7Launcher.Guardian
                         return true;
                 return false;
             }
+        }
+
+        private bool _handoffBackdropHeld;
+
+        private bool PeekNextQueuedCommandIsOpen()
+        {
+            lock (_queueLock)
+            {
+                if (_queue.Count == 0) return false;
+                PanelCommand next = _queue.Peek();
+                return next.Kind == PanelCommandKind.Open && !next.IsVisualRetire;
+            }
+        }
+
+        private void ReleaseHandoffBackdropIfHeld(string reason)
+        {
+            if (!_handoffBackdropHeld) return;
+            _handoffBackdropHeld = false;
+            try { _backdrop?.Hide(); } catch { }
+            try { _hud?.Resume(); } catch { }
+            try { ResumeHudCompanion(); } catch { }
+            LogManager.Log("[PanelHost] released handoff backdrop reason=" + reason);
         }
 
         private void CompleteVisualRetireWaitersIfIdle()
@@ -2911,6 +2940,7 @@ namespace CF7Launcher.Guardian
                 using (PerfTrace.PanelScope("panel.open.present", name))
                 {
                     _backdrop.SetComposedAndShow(composed, provisional.BackdropRect, provisional.AnchorRect);
+                    _handoffBackdropHeld = false;
                     _backdrop.SetPanelRect(panelRect);
                     if (!ResumePanelSurface(panelRect))
                         throw new InvalidOperationException(
@@ -3446,11 +3476,11 @@ namespace CF7Launcher.Guardian
             }
         }
 
-        private void DoClose()
+        private void DoClose(bool switchingToNextPanel = false)
         {
             if (_activePanel == null) return;
             var context = CaptureHostClose(_activePanel, _activePanelInstanceId);
-            if (System.Threading.Volatile.Read(ref _pendingInputOwner) != null) context.Plan = ClosePlanKind.Navigate;
+            if (switchingToNextPanel || System.Threading.Volatile.Read(ref _pendingInputOwner) != null) context.Plan = ClosePlanKind.Navigate;
             else if (_returnStack.Count > 0) context.Plan = ClosePlanKind.ReturnStack;
             if (context.TryExecuteOnce() && TryEnterClosing(context)) DoCloseTransaction(context);
         }
@@ -3542,6 +3572,7 @@ namespace CF7Launcher.Guardian
                 try { _ownerLayoutSettleTimer.Dispose(); } catch { }
                 _ownerLayoutSettleTimer = null;
             }
+            _handoffBackdropHeld = false;
             try
             {
                 if (_backdrop != null)
@@ -3729,6 +3760,7 @@ namespace CF7Launcher.Guardian
                     else if (AnyCompositionPanelSelected) RetireCompositionPanel();
                     else _web?.ForceIdleState(resetTag);
                 });
+                _handoffBackdropHeld = false;
                 cleanup(()=>_backdrop?.Hide()); cleanup(()=>_hud?.Resume());
                 cleanup(ResumeHudCompanion); cleanup(()=>_shield?.ExitTelemetryMode());
                 cleanup(()=>_escSource?.SetPanelEscapeEnabled(false));

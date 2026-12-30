@@ -68,5 +68,29 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(new Rectangle(94, 0, 2372, 1334), NativePanelBackdrop.ResolveComposedDrawRect(fullHost, anchor16x9));
             Assert.Equal(new Rectangle(0, 80, 1024, 576), NativePanelBackdrop.ResolveComposedDrawRect(narrowHost, narrowAnchor));
         }
+
+        [Fact]
+        public void PanelSwitchBackdropHandoff_HoldsOnlyForSafeSuccessorSwitches()
+        {
+            // issue #564：面板切换（Navigate / ReturnStack / 队列紧邻 Open）保持 Backdrop 不隐藏，杜绝闪回 Flash
+            Assert.True(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.Navigate, false, false, true, AuthorityCommitState.NotStarted));
+            Assert.True(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.ReturnStack, false, false, true, AuthorityCommitState.Committed));
+            Assert.True(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.ReturnGame, true, false, true, AuthorityCommitState.NotStarted));
+
+            // 常规关闭回游戏、CleanupOnly、转场结算、未知写权威或 Backdrop 本身未显示时，绝不保留遮罩
+            Assert.False(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.ReturnGame, false, false, true, AuthorityCommitState.NotStarted));
+            Assert.False(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.CleanupOnly, true, false, true, AuthorityCommitState.NotStarted));
+            Assert.False(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.Navigate, true, true, true, AuthorityCommitState.NotStarted));
+            Assert.False(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.Navigate, true, false, false, AuthorityCommitState.NotStarted));
+            Assert.False(PanelHostController.ShouldHoldBackdropForPanelSwitch(
+                ClosePlanKind.Navigate, true, false, true, AuthorityCommitState.Unknown));
+        }
     }
 }
