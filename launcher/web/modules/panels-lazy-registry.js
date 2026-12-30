@@ -504,6 +504,7 @@
          'modules/merc/merc-loadout-drop-policy.js',
          'modules/merc/merc-loadout-channel.js',
          'modules/equipment-compare.js',
+         'modules/merc/merc-loadout-actions.js',
          'modules/merc/merc-loadout-picker.js',
          'modules/portrait-resolver.js',
          'modules/pet-panel.js',

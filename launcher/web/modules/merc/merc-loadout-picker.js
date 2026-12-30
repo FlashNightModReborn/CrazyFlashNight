@@ -39,7 +39,10 @@
     var policy = typeof module !== 'undefined' && module.exports
         ? require('./merc-loadout-drop-policy.js')
         : root && root.MercLoadoutDropPolicy;
-    var api = factory(picker, components, focus, policy);
+    var actions = typeof module !== 'undefined' && module.exports
+        ? require('./merc-loadout-actions.js')
+        : root && root.MercLoadoutActions;
+    var api = factory(picker, components, focus, policy, actions);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) {
         root.CF7 = root.CF7 || {};
@@ -47,7 +50,7 @@
         root.MercLoadoutPicker = api;
     }
 })(typeof window !== 'undefined' ? window : globalThis,
-function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyModule) {
+function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyModule, Actions) {
     'use strict';
     if (!LoadoutPickerModule || typeof LoadoutPickerModule.install !== 'function'
             || typeof LoadoutPickerModule.initState !== 'function') {
@@ -63,12 +66,12 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         throw new Error('merc-loadout-picker.js requires MercLoadoutDropPolicy');
     }
 
+    if (!Actions || typeof Actions.sync !== 'function' || typeof Actions.canToggle !== 'function') {
+        throw new Error('merc-loadout-picker.js requires MercLoadoutActions');
+    }
+
     var ARMOR_IDS = ['6', '7', '8', '9', '10', '11'];
     var WEAPON_IDS = ['12', '13', '14', '15'];
-    var CORRUPT_REASON = '装备数据异常，已暂停修改；请保留存档并反馈';
-    var NO_CUSTODY_REASON = '该槽位没有托管装备，无可取回';
-    var NO_PRESET_REASON = '该槽位没有自带预设装备，无需屏蔽';
-    var CUSTODY_SUPPRESS_REASON = '请先取回该槽托管装备，再屏蔽预设装备';
     var POLICY = DropPolicyModule.create();
     var viewSequence = 0;
 
@@ -353,7 +356,7 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
                 var key = slot.getAttribute('data-roving-key');
                 var state = self._slotStateOf(slot.getAttribute('data-slot-id'));
                 if (state === 'custody_corrupt') {
-                    self._showStatusNotice('blocked', CORRUPT_REASON);
+                    self._showStatusNotice('blocked', Actions.CORRUPT_REASON);
                     return;
                 }
                 self._selectSlot(key);
@@ -407,89 +410,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         var sync = actionView.sync;
         actionView.sync = function() {
             sync.call(this);
-            self._syncActionVerbs();
+            Actions.sync(self, ACTION_TEXTS.commitEquip);
         };
-    };
-    MercLoadoutPickerView.prototype._syncActionVerbs = function() {
-        var commitBtn = this.root.querySelector('[data-build-action="commit"]');
-        var unequipBtn = this.root.querySelector('[data-build-action="unequip"]');
-        var suppressBtn = this.root.querySelector('[data-merc-action="suppress"]');
-        if (!commitBtn || !unequipBtn) return;
-        var slotKey = this._selectedSlotKey;
-        var slotId = slotKey ? String(slotKey).split(':')[1] : '';
-        var slotInfo = slotId && this._loadoutSlots ? this._loadoutSlots[String(slotId)] : null;
-        var state = slotId ? this._slotStateOf(slotId) : '';
-        if (!slotKey || !state) {
-            unequipBtn.disabled = true;
-            commitBtn.removeAttribute('title');
-            commitBtn.removeAttribute('data-blocked-reason');
-            if (suppressBtn) {
-                suppressBtn.disabled = true;
-                suppressBtn.textContent = '屏蔽预设';
-                suppressBtn.setAttribute('data-suppress-mode', 'suppress');
-                suppressBtn.setAttribute('aria-label', '先选择槽位再屏蔽或恢复自带装备');
-                suppressBtn.removeAttribute('title');
-                suppressBtn.removeAttribute('data-blocked-reason');
-            }
-            // 装备锁定：沿用共享 sync 的禁用与灰石牌样式，只把无选中槽时降级的
-            // 「先选择槽位」钉回主动词，避免文案变化顶坏排版。
-            var lockedMerc = this._merc;
-            if (lockedMerc && lockedMerc.loadout && lockedMerc.loadout.equipLocked) {
-                commitBtn.textContent = ACTION_TEXTS.commitEquip;
-                commitBtn.setAttribute('aria-label', this._operateReason);
-            }
-            return;
-        }
-        var corrupt = state === 'custody_corrupt';
-        commitBtn.textContent = state === 'custody' ? '确认替换' : '确认交付';
-        commitBtn.setAttribute('aria-label', state === 'custody'
-            ? '确认替换该槽托管装备' : '确认交付所选装备到该槽');
-        if (corrupt) {
-            commitBtn.disabled = true;
-            commitBtn.title = CORRUPT_REASON;
-            commitBtn.setAttribute('data-blocked-reason', CORRUPT_REASON);
-            this._showStatusNotice('blocked', CORRUPT_REASON);
-        } else {
-            commitBtn.removeAttribute('title');
-            commitBtn.removeAttribute('data-blocked-reason');
-        }
-        unequipBtn.disabled = this._interactionState !== 'idle' || state !== 'custody';
-        if (state === 'custody') {
-            unequipBtn.removeAttribute('title');
-            unequipBtn.removeAttribute('data-blocked-reason');
-        } else {
-            var reason = corrupt ? CORRUPT_REASON : NO_CUSTODY_REASON;
-            unequipBtn.title = reason;
-            unequipBtn.setAttribute('data-blocked-reason', reason);
-        }
-        if (suppressBtn) {
-            var hasPreset = !!(slotInfo && slotInfo.preset);
-            var isSuppressed = state === 'suppressed';
-            var canToggleSuppress = this._interactionState === 'idle'
-                && (isSuppressed || (state === 'preset' && hasPreset));
-            suppressBtn.textContent = isSuppressed ? '恢复预设' : '屏蔽预设';
-            suppressBtn.setAttribute('data-suppress-mode', isSuppressed ? 'restore' : 'suppress');
-            suppressBtn.setAttribute('aria-label', isSuppressed
-                ? '恢复该槽自带预设装备'
-                : '屏蔽该槽自带预设装备（不进入玩家背包）');
-            suppressBtn.disabled = !canToggleSuppress;
-            if (canToggleSuppress) {
-                suppressBtn.removeAttribute('title');
-                suppressBtn.removeAttribute('data-blocked-reason');
-            } else {
-                var suppressReason = this._operateReason
-                    || (corrupt ? CORRUPT_REASON
-                        : state === 'custody' ? CUSTODY_SUPPRESS_REASON
-                        : !hasPreset ? NO_PRESET_REASON : '');
-                if (suppressReason) {
-                    suppressBtn.title = suppressReason;
-                    suppressBtn.setAttribute('data-blocked-reason', suppressReason);
-                } else {
-                    suppressBtn.removeAttribute('title');
-                    suppressBtn.removeAttribute('data-blocked-reason');
-                }
-            }
-        }
     };
 
     // ── picker 宿主契约：通道回调路由（准入门拒 → false → 乐观切换回滚）──
@@ -534,11 +456,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         var slotId = String(slotKey).split(':')[1];
         var state = this._slotStateOf(slotId);
         var slotInfo = this._loadoutSlots && this._loadoutSlots[String(slotId)];
-        var nextSuppressed;
-        if (state === 'suppressed') nextSuppressed = false;
-        else if (state === 'preset' && slotInfo && slotInfo.preset) nextSuppressed = true;
-        else return false;
-        this._onToggleSuppressCb(slotId, nextSuppressed,
+        if (!Actions.canToggle(state, slotInfo)) return false;
+        this._onToggleSuppressCb(slotId, state !== 'suppressed',
             this.root.querySelector('[data-merc-action="suppress"]'));
         return true;
     };

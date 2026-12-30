@@ -386,6 +386,7 @@ function Get-Cf7ProductionChecks {
         'modules\stage-select-data.js', 'modules\stage-select-panel.js',
         'modules\pet-panel.js', 'modules\merc-data.js', 'modules\merc-panel.js',
         'modules\merc\merc-loadout-drop-policy.js', 'modules\merc\merc-loadout-channel.js',
+        'modules\merc\merc-loadout-actions.js',
         'modules\merc\merc-loadout-picker.js',
         'modules\team\team-shared.js', 'modules\team\team-panel.js', 'modules\arena-meta-rosters.js', 'modules\arena-factions.js',
         'modules\arena-unit-catalog.js', 'modules\arena-unit-param-presets.js',
