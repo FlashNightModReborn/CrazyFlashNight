@@ -29,7 +29,7 @@
 {
 	_parent.读取当前飞行状态();
 }
-//_parent._rotation = 0;   
+//_parent._rotation = 0;
 if (_parent.性别 === "女")
 {
 	gotoAndPlay(_parent.格斗架势 ? "格斗架势-女" : "站立-女");

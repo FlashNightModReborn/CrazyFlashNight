@@ -1924,7 +1924,7 @@ onClipEvent(load){
 			_parent.跳跃中移动速度 = _parent.跑X速度;
 			_parent.状态改变("兵器跳");
 	}
-	
+
 	this.onUnload = function()
 	{
 		_parent.UpdateBigSmallState("冲击结束","兵器冲击结束");
