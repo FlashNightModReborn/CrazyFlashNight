@@ -1933,6 +1933,17 @@ class Program
             if (socketServer.IsClientReady) commandRouter.PushRagTerminalAvailability();
         }
 
+        // issue #442：将本地战斗操作偏好同步至 Flash（每次连接就绪与实时切换均推送，默认 false）
+        void SyncCombatControlPrefsToFlash()
+        {
+            if (userPrefs == null || !socketServer.IsClientReady) return;
+            socketServer.TrySend(
+                "{\"task\":\"combat_control_prefs\",\"disableHitTurn\":"
+                + (userPrefs.DisableHitTurn ? "true" : "false") + "}\0");
+        }
+        socketServer.OnClientReady += SyncCombatControlPrefsToFlash;
+        if (socketServer.IsClientReady) SyncCombatControlPrefsToFlash();
+
         // === Native HUD + PanelHostController 完整装配（唯一路径）===
         // 所有 panel 打开走 PanelHost.OpenPanel → snapshot/backdrop/EX_STYLE/HUD-suspend 序列。
         NativeHudOverlay nativeHud = null;
@@ -2763,6 +2774,8 @@ class Program
                 webOverlay.PushAudioPrefs();
             if (key is "mouseFireMode" or "mouseTurnMode" or "mouseSwap")
                 dispatchToUi(ApplyMousePrefs);
+            if (key == "disableHitTurn")
+                SyncCombatControlPrefsToFlash();
             if (key == "hudMotionMode")
                 dispatchToUi(() => CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode));
             if (key == "reducedPresentation")

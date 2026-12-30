@@ -94,6 +94,17 @@ test("snapshot adopts exact authority and leaves the retired performance field u
   }
   response.hostPrefs.hudMotionMode = 'invalid';
   assert.strictEqual(runtime.normalizeSnapshot(response).hostPrefs.hudMotionMode, 'full');
+  assert.strictEqual(model.hostPrefs.disableHitTurnAvailable, false);
+  assert.strictEqual(model.hostPrefs.disableHitTurn, false);
+  response.hostPrefs.disableHitTurn = true;
+  const withHitTurnOff = runtime.normalizeSnapshot(response);
+  assert.strictEqual(withHitTurnOff.hostPrefs.disableHitTurnAvailable, true);
+  assert.strictEqual(withHitTurnOff.hostPrefs.disableHitTurn, true);
+  response.hostPrefs.disableHitTurn = false;
+  const withHitTurnOn = runtime.normalizeSnapshot(response);
+  assert.strictEqual(withHitTurnOn.hostPrefs.disableHitTurnAvailable, true);
+  assert.strictEqual(withHitTurnOn.hostPrefs.disableHitTurn, false);
+  delete response.hostPrefs.disableHitTurn;
   const draft = runtime.gameDraft(model);
   draft.settings.setGlobalVolume = 79;
   assert.strictEqual(runtime.hasGameChanges(model, draft), true);

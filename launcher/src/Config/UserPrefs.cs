@@ -53,6 +53,8 @@ namespace CF7Launcher.Config
         public string MouseFireMode { get; set; } = "both";
         public string MouseTurnMode { get; set; } = "aim";
         public bool MouseSwap { get; set; }
+        /// <summary>issue #442：关闭玩家受击强制转向；默认 false 保持原版受击面向攻击源行为。</summary>
+        public bool DisableHitTurn { get; set; }
         public int HitNumberWorldRowLimit { get; set; }
         public bool ReducedPresentation { get; set; }
         public bool CasEnabled { get; set; } = true;
@@ -172,6 +174,7 @@ namespace CF7Launcher.Config
                 MouseFireMode = NormalizeMouseFireMode(obj["mouseFireMode"]?.Type == JTokenType.String ? obj.Value<string>("mouseFireMode") : null);
                 MouseTurnMode = NormalizeMouseTurnMode(obj["mouseTurnMode"]?.Type == JTokenType.String ? obj.Value<string>("mouseTurnMode") : null);
                 MouseSwap = obj["mouseSwap"]?.Type == JTokenType.Boolean && obj.Value<bool>("mouseSwap");
+                DisableHitTurn = obj["disableHitTurn"]?.Type == JTokenType.Boolean && obj.Value<bool>("disableHitTurn");
                 int? hitNumberLimit = obj.Value<int?>("hitNumberWorldRowLimit");
                 if (hitNumberLimit.HasValue)
                     HitNumberWorldRowLimit = NormalizeHitNumberWorldRowLimit(hitNumberLimit.Value);
@@ -205,6 +208,7 @@ namespace CF7Launcher.Config
                 MouseFireMode = "both";
                 MouseTurnMode = "aim";
                 MouseSwap = false;
+                DisableHitTurn = false;
                 HitNumberWorldRowLimit = HitNumberWorldRowLimitDefault;
                 ReducedPresentation = false;
                 CasEnabled = true;
@@ -237,6 +241,7 @@ namespace CF7Launcher.Config
                 obj["mouseFireMode"] = NormalizeMouseFireMode(MouseFireMode);
                 obj["mouseTurnMode"] = NormalizeMouseTurnMode(MouseTurnMode);
                 obj["mouseSwap"] = MouseSwap;
+                obj["disableHitTurn"] = DisableHitTurn;
                 obj["hitNumberWorldRowLimit"] =
                     NormalizeHitNumberWorldRowLimit(HitNumberWorldRowLimit);
                 obj["reducedPresentation"] = ReducedPresentation;

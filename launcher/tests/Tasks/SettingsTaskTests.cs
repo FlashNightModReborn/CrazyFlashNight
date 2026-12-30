@@ -289,12 +289,14 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("mouseFireMode", "left", "both", "right")]
         [InlineData("mouseTurnMode", "fire", "aim", "always")]
         [InlineData("mouseSwap", true, false, "false")]
+        [InlineData("disableHitTurn", true, false, "false")]
         public void MouseSettingsPersistLocallyAndRejectUnknownOrFailedChanges(string key, object value, object original, object bad)
         {
             using var h = new Harness();
             int notices = 0;
             object Read(UserPrefs p) => key == "mouseFireMode" ? p.MouseFireMode :
-                key == "mouseTurnMode" ? p.MouseTurnMode : p.MouseSwap;
+                key == "mouseTurnMode" ? p.MouseTurnMode :
+                key == "disableHitTurn" ? (object)p.DisableHitTurn : p.MouseSwap;
             void Set(object v, string id) => h.Send("host_set", new JObject {
                 ["v"]=1, ["key"]=key, ["value"]=new JValue(v)
             }, "mouse." + id);

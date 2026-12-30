@@ -91,6 +91,7 @@
         '游戏内画面与立绘': 'WORLD & PORTRAIT',
         '战斗信息动效': 'HUD MOTION',
         '鼠标操作': 'MOUSE AIM',
+        '战斗操作': 'COMBAT CONTROL',
         '36 项游戏键位': 'INPUT MAP',
         '移动与操作': 'MOVEMENT',
         '攻击模式': 'COMBAT MODE',
@@ -911,6 +912,17 @@
         updateMouseBinding();
     }
 
+    function renderCombatControlSection() {
+        var card = section('战斗操作',
+            '调整受击时的朝向反馈。仅影响当前操作的主角，不影响敌人、佣兵及击退位移方向。',
+            {scope: 'local'});
+        var grid = node('div', 'settings-grid two');
+        grid.appendChild(hostBoolean('disableHitTurn', '关闭挨打强制转向',
+            '开启后，背后或侧面受击时保持当前朝向，不强行转向攻击来源'));
+        card.appendChild(grid);
+        _content.appendChild(card);
+    }
+
     function updateMouseBinding() {
         var title = _content && _content.querySelector('.settings-mouse-binding');
         if (!title) return;
@@ -1629,6 +1641,7 @@
 
     function renderKeys() {
         if (_snapshot.hostPrefs.mouseAimAvailable) renderMouseAimSection();
+        if (_snapshot.hostPrefs.disableHitTurnAvailable) renderCombatControlSection();
         var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         var searchInput = document.createElement('input');
         searchInput.type = 'search';

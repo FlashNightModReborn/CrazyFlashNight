@@ -540,6 +540,8 @@
         hostPrefs.mouseAimAvailable = ['off','left','both'].indexOf(hostPrefs.mouseFireMode) >= 0
             && ['off','fire','aim'].indexOf(hostPrefs.mouseTurnMode) >= 0
             && typeof hostPrefs.mouseSwap === 'boolean';
+        hostPrefs.disableHitTurnAvailable = typeof hostPrefs.disableHitTurn === 'boolean';
+        hostPrefs.disableHitTurn = hostPrefs.disableHitTurn === true;
         hostPrefs.hudMotionMode = ['full','reduced','static'].indexOf(hostPrefs.hudMotionMode) >= 0 ? hostPrefs.hudMotionMode : 'full';
         return {revision:response.revision, settings:settings, keys:keys,
             defaultKeys:copy(response.defaultKeys), allowedKeyCodes:copy(response.allowedKeyCodes),

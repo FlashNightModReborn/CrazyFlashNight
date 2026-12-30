@@ -405,6 +405,7 @@ namespace CF7Launcher.Tasks
             string oldHudMotionMode = _userPrefs.HudMotionMode;
             string oldFire = _userPrefs.MouseFireMode, oldTurn = _userPrefs.MouseTurnMode;
             bool oldSwap = _userPrefs.MouseSwap;
+            bool oldDisableHitTurn = _userPrefs.DisableHitTurn;
             string oldHitNumberMode = _userPrefs.HitNumberMode;
             int oldHitNumberWorldRowLimit = _userPrefs.HitNumberWorldRowLimit;
             var oldPerformance = _userPrefs.Performance;
@@ -431,6 +432,7 @@ namespace CF7Launcher.Tasks
                 _userPrefs.MouseFireMode = oldFire;
                 _userPrefs.MouseTurnMode = oldTurn;
                 _userPrefs.MouseSwap = oldSwap;
+                _userPrefs.DisableHitTurn = oldDisableHitTurn;
                 _userPrefs.HitNumberMode = oldHitNumberMode;
                 _userPrefs.HitNumberWorldRowLimit = oldHitNumberWorldRowLimit;
                 _userPrefs.Performance = oldPerformance;
@@ -610,6 +612,11 @@ namespace CF7Launcher.Tasks
                     _userPrefs.MouseSwap = value.Value<bool>();
                     normalized = new JValue(_userPrefs.MouseSwap);
                     return true;
+                case "disableHitTurn":
+                    if (value?.Type != JTokenType.Boolean) return false;
+                    _userPrefs.DisableHitTurn = value.Value<bool>();
+                    normalized = new JValue(_userPrefs.DisableHitTurn);
+                    return true;
                 case "hudMotionMode":
                     if (value?.Type != JTokenType.String) return false;
                     var hudMode = value.Value<string>();
@@ -665,6 +672,7 @@ namespace CF7Launcher.Tasks
                 ["mouseFireMode"] = UserPrefs.NormalizeMouseFireMode(_userPrefs.MouseFireMode),
                 ["mouseTurnMode"] = UserPrefs.NormalizeMouseTurnMode(_userPrefs.MouseTurnMode),
                 ["mouseSwap"] = _userPrefs.MouseSwap,
+                ["disableHitTurn"] = _userPrefs.DisableHitTurn,
                 ["hitNumberMode"] =
                     UserPrefs.NormalizeHitNumberMode(_userPrefs.HitNumberMode),
                 ["hitNumberWorldRowLimit"] =

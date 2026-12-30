@@ -1384,6 +1384,11 @@ class org.flashNight.neur.Server.ServerManager {
             org.flashNight.arki.render.BulletVisualProbe.configure(response);
             return;
         }
+        // issue #442 Part B：战斗操作本地偏好同步（Launcher → Flash，默认 false）
+        if (response.task == "combat_control_prefs") {
+            _root.禁用受击转向 = (response.disableHitTurn === true);
+            return;
+        }
         if (response.task == "worker_projection_offer" || response.task == "worker_projection_commit") {
             org.flashNight.arki.render.WorkerProjectionPolicy.handle(response);
             return;
