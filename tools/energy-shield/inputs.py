@@ -9,8 +9,7 @@ fields = ("Name", "Type", "UnlockLevel", "MaxLevel", "UnlockSP", "UpgradeSP", "C
 
 
 def read_config(skill_id, name):
-    # The live table shares ID 99 with 钢铁之舞. Require the complete pair,
-    # and still reject a missing or repeated shield definition.
+    # Require the name/id pair, and still reject a missing or repeated shield definition.
     skill, = [s for s in skills.findall("Skill") if s.findtext("Name") == name]
     if skill.get("id") != skill_id:
         raise ValueError(f"{name} expected ID {skill_id}, got {skill.get('id')}")
@@ -30,5 +29,5 @@ cast, shot = read_container("技能容器-能量盾.xml")
 new_cast, new_shot = read_container("技能容器-新能量盾.xml")
 print(json.dumps(dict(
     config=read_config("57", "能量盾"), cast=cast, shot=shot,
-    newConfig=read_config("99", "新能量盾"), newCast=new_cast, newShot=new_shot,
+    newConfig=read_config("100", "新能量盾"), newCast=new_cast, newShot=new_shot,
 )))

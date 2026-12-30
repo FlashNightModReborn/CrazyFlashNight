@@ -7,7 +7,7 @@ const payment = ['能量电池', 1, 'skill_cost', 'energy_shield'];
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('新能量盾技能配置', () => {
-  assert.deepEqual(newConfig, {id: '99', Name: '新能量盾', Type: '科技', UnlockLevel: '10',
+  assert.deepEqual(newConfig, {id: '100', Name: '新能量盾', Type: '科技', UnlockLevel: '10',
     MaxLevel: '10', UnlockSP: '35', UpgradeSP: '25', CD: '60000', MP: '100'});
 });
 
