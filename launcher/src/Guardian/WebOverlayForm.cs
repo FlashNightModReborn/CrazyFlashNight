@@ -8495,6 +8495,7 @@ namespace CF7Launcher.Guardian
                 case "loadout_withdraw":
                 case "loadout_candidates":
                 case "loadout_tooltip":
+                case "loadout_suppress":
                 case "world_adopt":  // 世界内招募战宠（panel=="pets" → PetTask）
                     {
                         string panel = parsed.Value<string>("panel") ?? "";

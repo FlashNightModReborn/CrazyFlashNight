@@ -2992,6 +2992,11 @@
     background: var(--wb-accent-soft);
     border-color: color-mix(in srgb, var(--wb-accent) 58%, var(--wb-line-soft));
 }
+.team-workbench .team-custody-badge[data-custody-tone="suppressed"] {
+    color: var(--wb-warning);
+    background: color-mix(in srgb, var(--wb-warning) 12%, var(--wb-bg));
+    border-color: color-mix(in srgb, var(--wb-warning) 52%, var(--wb-line-soft));
+}
 .team-workbench .team-custody-badge[data-custody-tone="danger"] {
     color: var(--wb-semantic-danger);
     background: color-mix(in srgb, var(--wb-semantic-danger) 10%, var(--wb-bg));
@@ -3156,6 +3161,12 @@
 .team-workbench .merc-loadout-slot[data-empty="true"] .merc-loadout-slot-card {
     border-style: dashed;
 }
+.team-workbench .merc-loadout-slot[data-loadout-state="suppressed"] .merc-loadout-slot-card {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--wb-warning) 55%, var(--wb-line-soft));
+    filter: grayscale(0.75);
+    opacity: 0.72;
+}
 .team-workbench .merc-loadout-slot[data-blocked="true"] .merc-loadout-slot-card {
     border-color: var(--wb-danger);
 }
@@ -3279,6 +3290,14 @@
 .team-workbench .merc-loadout-candidate-actions > [data-build-action="unequip"]:not(:disabled) {
     color: var(--wb-warning);
     border-color: color-mix(in srgb, var(--wb-warning) 55%, var(--wb-line));
+}
+.team-workbench .merc-loadout-candidate-actions > [data-merc-action="suppress"]:not(:disabled) {
+    color: var(--wb-text);
+    border-color: color-mix(in srgb, var(--wb-warning) 48%, var(--wb-line));
+}
+.team-workbench .merc-loadout-candidate-actions > [data-merc-action="suppress"][data-suppress-mode="restore"]:not(:disabled) {
+    color: var(--wb-accent);
+    border-color: color-mix(in srgb, var(--wb-accent) 60%, var(--wb-line));
 }
 .team-workbench .merc-loadout-candidate-actions > button:disabled {
     color: var(--wb-muted);

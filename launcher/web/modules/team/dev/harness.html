@@ -168,6 +168,7 @@ var HIRE_POOL=(function(){
 function attachMercLoadout(m){
   m.id='merc-'+m.slotIndex;
   var custodyMap=MockHost.mercLoadoutCustody[m.slotIndex]||{};
+  var suppressedMap=MockHost.mercLoadoutSuppressed[m.slotIndex]||{};
   var deployed=!MockHost.mercDead[m.slotIndex]&&!!MockHost.mercDeploy[m.slotIndex];
   var dead=!!MockHost.mercDead[m.slotIndex];
   var deployState=dead?-1:(deployed?1:0);
@@ -183,6 +184,9 @@ function attachMercLoadout(m){
     }else if(rec){
       slots[String(s)]={state:'custody',preset:preset,custody:{name:rec.name,displayname:rec.displayname,icon:rec.icon,level:rec.level}};
       bySlot[s]={slot:s,name:rec.name,displayname:rec.displayname,icon:rec.icon,level:rec.level,raw:rec.name};
+    }else if(suppressedMap[String(s)]===true && preset){
+      slots[String(s)]={state:'suppressed',preset:preset,custody:null};
+      delete bySlot[s];
     }else{
       slots[String(s)]={state:'preset',preset:preset,custody:null};
     }
@@ -215,6 +219,7 @@ var MockHost = {
   // ── 佣兵装备托管（一期）fixture：slotIndex → { slotKey → 托管物 | 'corrupt' 损坏占位 } ──
   // 流年（slot 1）：slot 13 托管中 / slot 15 损坏占位；revision 随写递增（初始 7）
   mercLoadoutCustody:{1:{'13':{name:'测试托管UZI',displayname:'测试托管UZI',icon:'测试UZI',level:7},'15':'corrupt'}},
+  mercLoadoutSuppressed:{},
   mercLoadoutRevision:{1:7},
   // 佣兵丙（slot 2，初始阵亡）：mercenaries.json equiplocked=true 的等价 fixture，
   // 用于验证数据侧装备锁先于阵亡/出战门生效
@@ -499,21 +504,30 @@ var MockHost = {
         return true;
       }
     }
-    if(msg.panel==='mercs' && (msg.cmd==='loadout_deliver' || msg.cmd==='loadout_replace' || msg.cmd==='loadout_withdraw')){
+    if(msg.panel==='mercs' && (msg.cmd==='loadout_deliver' || msg.cmd==='loadout_replace' || msg.cmd==='loadout_withdraw' || msg.cmd==='loadout_suppress')){
       if(msg.cmd==='loadout_deliver') this.lastLoadoutDeliver=msg;
       if(msg.cmd==='loadout_replace') this.lastLoadoutReplace=msg;
       if(msg.cmd==='loadout_withdraw') this.lastLoadoutWithdraw=msg;
+      if(msg.cmd==='loadout_suppress') this.lastLoadoutSuppress=msg;
       var cust=this.mercLoadoutCustody[msg.mercIndex]||(this.mercLoadoutCustody[msg.mercIndex]={});
+      var supp=this.mercLoadoutSuppressed[msg.mercIndex]||(this.mercLoadoutSuppressed[msg.mercIndex]={});
       var curRev=this.mercLoadoutRevision[msg.mercIndex]||0;
       var writeErr='';
       // 与 AS2 validateWriteContext 同序：装备锁先于 revision 乐观锁
       if((MockHost.mercEquipLocked||{})[msg.mercIndex]) writeErr='equip_locked';
       else if(msg.expectedLoadoutRevision!==curRev) writeErr='stale_state';
+      else if(msg.cmd==='loadout_suppress'){
+        if(cust[msg.slotKey]==='corrupt') writeErr='custody_corrupt';
+        else if(cust[msg.slotKey]) writeErr='custody_exists';
+        else if(msg.suppressed===true && supp[msg.slotKey]===true) writeErr='already_suppressed';
+        else if(msg.suppressed===false && supp[msg.slotKey]!==true) writeErr='not_suppressed';
+        else if(msg.suppressed!==true && msg.suppressed!==false) writeErr='invalid_param';
+      }
       else if(msg.cmd==='loadout_deliver' && cust[msg.slotKey]) writeErr='custody_exists';
       else if(msg.cmd!=='loadout_deliver' && !cust[msg.slotKey]) writeErr='no_custody';
       else if(msg.cmd==='loadout_withdraw' && cust[msg.slotKey]==='corrupt') writeErr='custody_corrupt';
       var picked=null;
-      if(!writeErr && msg.cmd!=='loadout_withdraw'){
+      if(!writeErr && msg.cmd!=='loadout_withdraw' && msg.cmd!=='loadout_suppress'){
         var candList=(this.mercLoadoutCandidates[msg.slotKey]||[]).concat(this.mercLoadoutBackpack||[]);
         for(var ci=0;ci<candList.length;ci++){
           var cc=candList[ci];
@@ -527,7 +541,15 @@ var MockHost = {
       }else{
         // 结果未知口径：drop 注入（下方 mercDropResponseCmd 通用分支）时写已应用、仅回包丢失
         if(msg.cmd==='loadout_withdraw') delete cust[msg.slotKey];
-        else cust[msg.slotKey]={name:picked.item.name,displayname:picked.item.displayName,icon:picked.item.icon,level:picked.item.enhancementLevel||1};
+        else if(msg.cmd==='loadout_suppress'){
+          if(msg.suppressed) supp[msg.slotKey]=true;
+          else delete supp[msg.slotKey];
+          resp.suppressed=!!msg.suppressed;
+        }
+        else {
+          delete supp[msg.slotKey];
+          cust[msg.slotKey]={name:picked.item.name,displayname:picked.item.displayName,icon:picked.item.icon,level:picked.item.enhancementLevel||1};
+        }
         this.mercLoadoutRevision[msg.mercIndex]=curRev+1;
         resp.operation=msg.cmd.replace('loadout_','');
         resp.mercIndex=msg.mercIndex; resp.slotKey=msg.slotKey;
@@ -1905,6 +1927,31 @@ var MockHost = {
       mLdSlot('6').getAttribute('data-loadout-state')==='preset' &&
       toastHas('还不确定佣兵操作是否完成'),
       'timeoutState='+mLdTimeoutState+', lockState='+mLdLockState+', writeDelta='+((MockHost.mercRequestCounts.loadout_withdraw||0)-mLdWdBefore));
+    // ── issue #612：屏蔽/恢复自带预设装备，无 source、不走取回、严禁进入玩家背包 ──
+    mLdSlot('6').click();
+    await waitFor(function(){ return mLdList().getAttribute('data-candidate-state')==='ready'; },2000);
+    var mLdSuppressBtn=function(){ return mLdPage.querySelector('[data-merc-action="suppress"]'); };
+    var mLdSupBefore=mLdSuppressBtn();
+    var mLdSupCanClick=!!mLdSupBefore && !mLdSupBefore.disabled && mLdSupBefore.textContent==='屏蔽预设';
+    mLdSupBefore && mLdSupBefore.click();
+    await waitFor(function(){ return mLdSlot('6') && mLdSlot('6').getAttribute('data-loadout-state')==='suppressed'; },2000);
+    var mLdSupBadge=mLdSlot('6').querySelector('.team-custody-badge');
+    var mLdSupBtnAfter=mLdSuppressBtn();
+    var mLdSupOnOk=mLdSupCanClick &&
+      MockHost.lastLoadoutSuppress && MockHost.lastLoadoutSuppress.cmd==='loadout_suppress' &&
+      MockHost.lastLoadoutSuppress.suppressed===true && !MockHost.lastLoadoutSuppress.source &&
+      mLdSupBadge && mLdSupBadge.textContent==='已屏蔽' &&
+      mLdSupBtnAfter && !mLdSupBtnAfter.disabled && mLdSupBtnAfter.textContent==='恢复预设' &&
+      mLdUnequip().disabled===true &&
+      toastHas('不会进入背包');
+    mLdSupBtnAfter && mLdSupBtnAfter.click();
+    await waitFor(function(){ return mLdSlot('6') && mLdSlot('6').getAttribute('data-loadout-state')==='preset'; },2000);
+    assert('team-merc-loadout-suppress','屏蔽/恢复自带预设：无 source、取回禁用、徽章切「已屏蔽」并可恢复回「预设」',
+      mLdSupOnOk &&
+      MockHost.lastLoadoutSuppress && MockHost.lastLoadoutSuppress.suppressed===false &&
+      mLdSlot('6').querySelector('.team-custody-badge').textContent==='预设' &&
+      mLdSuppressBtn() && mLdSuppressBtn().textContent==='屏蔽预设',
+      'supOnOk='+mLdSupOnOk+', state='+mLdSlot('6').getAttribute('data-loadout-state'));
     // ── 解雇前置守卫：slot 15 损坏占位仍在 → 解雇前本地阻断并指引前往装备调配，零无效协议 ──
     var dismissBeforeGuard=MockHost.mercRequestCounts.dismiss||0;
     mLdPage.querySelector('.team-merc-act-dismiss').click(); await wait(10);

@@ -67,6 +67,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
     var WEAPON_IDS = ['12', '13', '14', '15'];
     var CORRUPT_REASON = '装备数据异常，已暂停修改；请保留存档并反馈';
     var NO_CUSTODY_REASON = '该槽位没有托管装备，无可取回';
+    var NO_PRESET_REASON = '该槽位没有自带预设装备，无需屏蔽';
+    var CUSTODY_SUPPRESS_REASON = '请先取回该槽托管装备，再屏蔽预设装备';
     var POLICY = DropPolicyModule.create();
     var viewSequence = 0;
 
@@ -202,6 +204,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         this._onDropEquipCb = typeof options.onSlotDropEquip === 'function'
             ? options.onSlotDropEquip : function() { return false; };
         this._onWithdrawCb = typeof options.onWithdraw === 'function' ? options.onWithdraw : function() {};
+        this._onToggleSuppressCb = typeof options.onToggleSuppress === 'function'
+            ? options.onToggleSuppress : function() {};
         this._renderOwnedSlot = function(label, slot, opts) {
             return renderCard(self._document, self._iconHtml, label, slot, opts);
         };
@@ -284,7 +288,8 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
             +        '背包总览 · 拖到高亮槽位，或选择槽位进入筛选</div>'
             + '    <div class="merc-loadout-candidate-actions" role="toolbar" aria-label="托管操作">'
             + '      <button type="button" data-build-action="commit" aria-label="先选择目标槽位" disabled>交付</button>'
-            + '      <button type="button" data-build-action="unequip" aria-label="取回该槽托管装备" disabled>取回</button></div>'
+            + '      <button type="button" data-build-action="unequip" aria-label="取回该槽托管装备" disabled>取回</button>'
+            + '      <button type="button" data-merc-action="suppress" aria-label="屏蔽或恢复该槽自带装备" disabled>屏蔽预设</button></div>'
             + '    <div class="equipment-compare-strip merc-loadout-compare-strip" data-merc-compare-strip role="region" aria-label="佣兵装备属性对比" hidden></div>'
             + '    <div class="merc-loadout-candidate-scroll" data-scroll-region="merc-loadout-candidates">'
             + '      <div class="merc-loadout-candidate-list inventory-owned-grid" data-merc-candidate-list role="listbox" aria-label="可交付装备候选"></div></div>'
@@ -385,6 +390,13 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
             if (node.hasAttribute('data-candidate-key')) self._focusCandidate(key);
             else self._focusSlot(key);
         });
+        var suppressBtn = this.root.querySelector('[data-merc-action="suppress"]');
+        if (suppressBtn) {
+            listen(this._listeners, suppressBtn, 'click', function() {
+                if (suppressBtn.disabled || self._interactionState !== 'idle') return;
+                self._toggleSuppressSelected();
+            });
+        }
     };
 
     /* 动作条动词方言：交付/替换随选中槽托管态切换；取回仅 custody 槽可用；
@@ -401,14 +413,24 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
     MercLoadoutPickerView.prototype._syncActionVerbs = function() {
         var commitBtn = this.root.querySelector('[data-build-action="commit"]');
         var unequipBtn = this.root.querySelector('[data-build-action="unequip"]');
+        var suppressBtn = this.root.querySelector('[data-merc-action="suppress"]');
         if (!commitBtn || !unequipBtn) return;
         var slotKey = this._selectedSlotKey;
         var slotId = slotKey ? String(slotKey).split(':')[1] : '';
+        var slotInfo = slotId && this._loadoutSlots ? this._loadoutSlots[String(slotId)] : null;
         var state = slotId ? this._slotStateOf(slotId) : '';
         if (!slotKey || !state) {
             unequipBtn.disabled = true;
             commitBtn.removeAttribute('title');
             commitBtn.removeAttribute('data-blocked-reason');
+            if (suppressBtn) {
+                suppressBtn.disabled = true;
+                suppressBtn.textContent = '屏蔽预设';
+                suppressBtn.setAttribute('data-suppress-mode', 'suppress');
+                suppressBtn.setAttribute('aria-label', '先选择槽位再屏蔽或恢复自带装备');
+                suppressBtn.removeAttribute('title');
+                suppressBtn.removeAttribute('data-blocked-reason');
+            }
             // 装备锁定：沿用共享 sync 的禁用与灰石牌样式，只把无选中槽时降级的
             // 「先选择槽位」钉回主动词，避免文案变化顶坏排版。
             var lockedMerc = this._merc;
@@ -439,6 +461,34 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
             var reason = corrupt ? CORRUPT_REASON : NO_CUSTODY_REASON;
             unequipBtn.title = reason;
             unequipBtn.setAttribute('data-blocked-reason', reason);
+        }
+        if (suppressBtn) {
+            var hasPreset = !!(slotInfo && slotInfo.preset);
+            var isSuppressed = state === 'suppressed';
+            var canToggleSuppress = this._interactionState === 'idle'
+                && (isSuppressed || (state === 'preset' && hasPreset));
+            suppressBtn.textContent = isSuppressed ? '恢复预设' : '屏蔽预设';
+            suppressBtn.setAttribute('data-suppress-mode', isSuppressed ? 'restore' : 'suppress');
+            suppressBtn.setAttribute('aria-label', isSuppressed
+                ? '恢复该槽自带预设装备'
+                : '屏蔽该槽自带预设装备（不进入玩家背包）');
+            suppressBtn.disabled = !canToggleSuppress;
+            if (canToggleSuppress) {
+                suppressBtn.removeAttribute('title');
+                suppressBtn.removeAttribute('data-blocked-reason');
+            } else {
+                var suppressReason = this._operateReason
+                    || (corrupt ? CORRUPT_REASON
+                        : state === 'custody' ? CUSTODY_SUPPRESS_REASON
+                        : !hasPreset ? NO_PRESET_REASON : '');
+                if (suppressReason) {
+                    suppressBtn.title = suppressReason;
+                    suppressBtn.setAttribute('data-blocked-reason', suppressReason);
+                } else {
+                    suppressBtn.removeAttribute('title');
+                    suppressBtn.removeAttribute('data-blocked-reason');
+                }
+            }
         }
     };
 
@@ -478,6 +528,20 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         this._onWithdrawCb(slotId, this.root.querySelector('[data-build-action="unequip"]'));
         return true;
     };
+    MercLoadoutPickerView.prototype._toggleSuppressSelected = function() {
+        var slotKey = this._selectedSlotKey;
+        if (!slotKey) return false;
+        var slotId = String(slotKey).split(':')[1];
+        var state = this._slotStateOf(slotId);
+        var slotInfo = this._loadoutSlots && this._loadoutSlots[String(slotId)];
+        var nextSuppressed;
+        if (state === 'suppressed') nextSuppressed = false;
+        else if (state === 'preset' && slotInfo && slotInfo.preset) nextSuppressed = true;
+        else return false;
+        this._onToggleSuppressCb(slotId, nextSuppressed,
+            this.root.querySelector('[data-merc-action="suppress"]'));
+        return true;
+    };
 
     // picker 面板状态条（aria-live 唯一复读出口；kind = browsing/blocked/error/write/...）
     MercLoadoutPickerView.prototype.showActionNotice = function(kind, message) {
@@ -509,6 +573,7 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         return {
             name: name,
             meta: state === 'custody' ? '托管'
+                : state === 'suppressed' ? '已屏蔽'
                 : state === 'custody_corrupt' ? '托管异常' : '预设',
             presentation: {
                 displayName: name,
@@ -549,14 +614,18 @@ function(LoadoutPickerModule, WorkbenchComponents, WorkbenchFocus, DropPolicyMod
         }
         this._loadoutSlots = merc && merc.loadout && merc.loadout.slots ? merc.loadout.slots : {};
         var armor = {}, weapon = {};
-        var i, id;
+        var i, id, state, slotEq;
         for (i = 0; i < ARMOR_IDS.length; i++) {
             id = ARMOR_IDS[i];
-            armor[id] = this._slotItem(equips[Number(id)], this._slotStateOf(id));
+            state = this._slotStateOf(id);
+            slotEq = equips[Number(id)] || (state === 'suppressed' && this._loadoutSlots[id] ? this._loadoutSlots[id].preset : null);
+            armor[id] = this._slotItem(slotEq, state);
         }
         for (i = 0; i < WEAPON_IDS.length; i++) {
             id = WEAPON_IDS[i];
-            weapon[id] = this._slotItem(equips[Number(id)], this._slotStateOf(id));
+            state = this._slotStateOf(id);
+            slotEq = equips[Number(id)] || (state === 'suppressed' && this._loadoutSlots[id] ? this._loadoutSlots[id].preset : null);
+            weapon[id] = this._slotItem(slotEq, state);
         }
         this._renderSlotGroup(this._armorGrid, this._armorDefs, armor, 'armor', this._armorRoving);
         this._renderSlotGroup(this._weaponGrid, this._weaponDefs, weapon, 'weapon', this._weaponRoving);

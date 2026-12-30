@@ -47,6 +47,7 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
             // 重复调用跳过注册与 _json 初始化，故本用例必须排在其后。
             testCandidatesScopeHandler();
             testVipNeckEquipmentDefaultLevel();
+            testSuppressPresetAndAntiStripInvariant();
         } finally {
             restoreCatalogFixture(catalogReceipt);
         }
@@ -1130,8 +1131,9 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
                     && typeof _root.gameCommands["mercLoadoutReplace"] == "function"
                     && typeof _root.gameCommands["mercLoadoutWithdraw"] == "function"
                     && typeof _root.gameCommands["mercLoadoutCandidates"] == "function"
-                    && typeof _root.gameCommands["mercLoadoutTooltip"] == "function",
-                "install 注册 5 个托管 gameCommands");
+                    && typeof _root.gameCommands["mercLoadoutTooltip"] == "function"
+                    && typeof _root.gameCommands["mercLoadoutSuppress"] == "function",
+                "install 注册 6 个托管 gameCommands");
 
             bag.add(0, new BaseItem("测试长枪B", {level:6}, 111));
             MercLoadoutService.deliver(0, "m1", "12", 0, snapshotRef(bag, 0, 2));
@@ -1200,6 +1202,135 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
         check(MercLoadoutService.buildLoadoutProjection(custodyVip, -1).slots["12"].preset.level == 13
                 && MercLoadoutService.buildLoadoutProjection(custodyPlain, -1).slots["12"].preset.level == 8,
             "佣兵托管颈部装备覆盖预设槽的 VIP 默认强化判定");
+    }
+
+    /** issue #612：屏蔽/恢复佣兵自带预设装备，严禁玩家从佣兵处获取装备。 */
+    private static function testSuppressPresetAndAntiStripInvariant():Void {
+        var s:Object = saveRoot();
+        try {
+            var scene:Object = setupMercScene(4);
+            var m:Array = scene.merc;
+            var bag:ArrayInventory = scene.bag;
+            m[11] = "测试VIP项链";
+            m[15] = "测试刀";
+            m[19] = {是否杂交:false};
+            _root.可雇佣兵 = [];
+            _root.隐藏的可雇佣兵 = [];
+            _root.同伴数 = 1;
+            _root.gameworld = {};
+            var sent:Array = [];
+            _root.server = {sendSocketMessage:function(msg:String):Void { sent.push(String(msg)); }};
+
+            // 1. 屏蔽预设刀（槽 15）：成功且背包零变化，预设字符串不变，buildSpawnLoadout 输出空串
+            var sup:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "15", 0, true);
+            check(sup.success === true && sup.suppressed === true && sup.loadoutRevision == 1
+                    && m[15] == "测试刀" && _root.存档系统.dirtyMark === true
+                    && bag.getFirstVacancy() == 0 && bag.getItem("0") == null,
+                "屏蔽自带武器成功且预设不可变、背包严格零写入（防剥装备红线）");
+
+            // 2. 出战解析与面板投影：刀为空串，长枪/头盔保留；投影 state=suppressed 且保留 preset，tooltip 可读
+            var spawn1:Object = MercLoadoutService.buildSpawnLoadout(m);
+            var proj1:Object = MercLoadoutService.buildLoadoutProjection(m, 0);
+            var tip1:Object = MercLoadoutService.buildSlotTooltip(m, 15, null);
+            check(spawn1["刀"] === "" && spawn1["长枪"] == "测试长枪A" && spawn1["头部装备"] == "测试头盔"
+                    && proj1.slots["15"].state == "suppressed" && proj1.slots["15"].preset != null
+                    && proj1.slots["15"].custody == null && tip1.success === true,
+                "已屏蔽槽出战解析为空串、投影为 suppressed 保留预设并可读 tooltip");
+
+            // 3. 对已屏蔽槽与预设槽发起 withdraw 严格拒绝，背包仍为空
+            var wdSup:Object = MercLoadoutService.withdraw(0, "m1", "15", 1);
+            var wdPre:Object = MercLoadoutService.withdraw(0, "m1", "12", 1);
+            check(wdSup.success !== true && wdSup.error == "no_custody"
+                    && wdPre.success !== true && wdPre.error == "no_custody"
+                    && bag.getFirstVacancy() == 0,
+                "对已屏蔽槽与预设槽 withdraw 严格 fail-closed(no_custody) 且背包零变动");
+
+            // 4. 错误路径：重复屏蔽 / 空槽屏蔽 / 非法参数 / stale_state / equip_locked / deployed / combat_locked
+            check(MercLoadoutService.setSlotSuppressed(0, "m1", "15", 1, true).error == "already_suppressed"
+                    && MercLoadoutService.setSlotSuppressed(0, "m1", "13", 1, true).error == "no_preset"
+                    && MercLoadoutService.setSlotSuppressed(0, "m1", "12", 1, "yes").error == "invalid_param"
+                    && MercLoadoutService.setSlotSuppressed(0, "m1", "12", 99, true).error == "stale_state",
+                "屏蔽错误门控：already_suppressed / no_preset / invalid_param / stale_state");
+
+            m[19].装备锁定 = true;
+            var lockErr:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "12", 1, true);
+            delete m[19].装备锁定;
+            _root.佣兵是否出战信息[0] = 1;
+            var depErr:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "12", 1, true);
+            _root.佣兵是否出战信息[0] = 0;
+            _root.当前为战斗地图 = true;
+            var cbtErr:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "12", 1, true);
+            _root.当前为战斗地图 = false;
+            check(lockErr.error == "equip_locked" && depErr.error == "merc_deployed"
+                    && cbtErr.error == "combat_locked",
+                "屏蔽写操作共享 equip_locked / merc_deployed / combat_locked 写门");
+
+            // 5. 屏蔽 VIP 颈部装备时默认强化度回落非 VIP 曲线
+            m[0] = 70;
+            var vipBefore:Number = MercLoadoutService.buildLoadoutProjection(m, 0).slots["12"].preset.level;
+            var supNeck:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "11", 1, true);
+            var vipAfter:Number = MercLoadoutService.buildLoadoutProjection(m, 0).slots["12"].preset.level;
+            check(supNeck.success === true && vipBefore == 13 && vipAfter == 8
+                    && MercLoadoutService.buildSpawnLoadout(m)["颈部装备"] === "",
+                "屏蔽 VIP 颈部装备后有效颈部为空且默认强化度回落普通曲线");
+            MercLoadoutService.setSlotSuppressed(0, "m1", "11", 2, false);
+            m[0] = 10;
+
+            // 6. 屏蔽后直接交付玩家装备到该槽 -> 自动解除屏蔽并转托管；托管中不可再屏蔽；取回回干净预设
+            bag.add(0, new BaseItem("测试长枪B", {level:6}, 111));
+            var supGun:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "12", 3, true);
+            var delOnSup:Object = MercLoadoutService.deliver(0, "m1", "12", 4, snapshotRef(bag, 0, 4));
+            var supOnCustody:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "12", 5, true);
+            var wdBack:Object = MercLoadoutService.withdraw(0, "m1", "12", 5);
+            check(supGun.success === true && delOnSup.success === true
+                    && !MercLoadoutService.isSlotSuppressed(m, 12)
+                    && supOnCustody.error == "custody_exists"
+                    && wdBack.success === true
+                    && MercLoadoutService.buildLoadoutProjection(m, 0).slots["12"].state == "preset",
+                "屏蔽槽交付托管自动解除屏蔽、托管中拒绝屏蔽、取回后回到干净预设");
+
+            // 7. 恢复预设刀成功 + 重复恢复报 not_suppressed + 背包仅保留原有 1 件长枪无新增
+            var resKnife:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "15", 6, false);
+            var resAgain:Object = MercLoadoutService.setSlotSuppressed(0, "m1", "15", 7, false);
+            check(resKnife.success === true && resKnife.suppressed === false
+                    && resAgain.error == "not_suppressed"
+                    && MercLoadoutService.buildSpawnLoadout(m)["刀"] == "测试刀"
+                    && bag.getItem("0") != null && bag.getItem("0").name == "测试长枪B"
+                    && bag.getItem("1") == null,
+                "恢复预设成功、重复恢复报 not_suppressed 且玩家背包零新增自带装备");
+
+            // 8. 通过 MercPanelService.handleLoadoutSuppress 全链路执行屏蔽
+            MercPanelService.handleLoadoutSuppress({
+                callId:"sup1", mercIndex:0, mercId:"m1", slotKey:"15",
+                expectedLoadoutRevision:7, suppressed:true
+            });
+            check(sent.length > 0 && sent[sent.length - 1].indexOf("\"suppressed\":true") > -1
+                    && sent[sent.length - 1].indexOf("\"state\":\"suppressed\"") > -1
+                    && MercLoadoutService.isSlotSuppressed(m, 15),
+                "handleLoadoutSuppress 全链路屏蔽并回传 suppressed 投影");
+
+            // 9. 仅有屏蔽设置（无托管物）不阻塞解雇，且 removeMerc 回池前清空屏蔽标记
+            check(!MercLoadoutService.hasAnyCustody(m),
+                "仅含正常屏蔽设置（无托管物品）不阻塞解雇");
+            var rem:Object = MercSpawner.removeMerc("m1");
+            check(rem != undefined && rem.success === true
+                    && _root.可雇佣兵.length == 1
+                    && !MercLoadoutService.isSlotSuppressed(_root.可雇佣兵[0], 15),
+                "removeMerc 放行仅含屏蔽的佣兵并在回池前清空屏蔽标记");
+
+            // 10. suppressedSlots 结构损坏时 fail-closed（阻塞解雇 + 拒绝写入）
+            var bad:Array = merc(10, "m-bad-sup");
+            bad[15] = "测试刀";
+            bad[19] = {装备托管:{version:1, loadoutRevision:1, slots:{}, suppressedSlots:"corrupt"}};
+            _root.同伴数据 = [bad];
+            _root.佣兵是否出战信息 = [0];
+            _root.同伴数 = 1;
+            check(MercLoadoutService.hasAnyCustody(bad) === true
+                    && MercLoadoutService.setSlotSuppressed(0, "m-bad-sup", "15", 1, true).error == "custody_corrupt",
+                "suppressedSlots 结构损坏时 hasAnyCustody 与写操作 fail-closed");
+        } finally {
+            restoreRoot(s);
+        }
     }
 
     private static function check(condition:Boolean, message:String):Void {

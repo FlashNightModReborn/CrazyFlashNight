@@ -133,17 +133,22 @@
 
     function writeCommand(operation) {
         return operation === 'replace' ? 'loadout_replace'
-            : operation === 'withdraw' ? 'loadout_withdraw' : 'loadout_deliver';
+            : operation === 'withdraw' ? 'loadout_withdraw'
+            : operation === 'suppress' ? 'loadout_suppress' : 'loadout_deliver';
     }
 
-    function writePayload(merc, slotId, operation, candidate, revision) {
+    function writePayload(merc, slotId, operation, candidate, revision, extra) {
         var payload = {
             mercIndex: merc.slotIndex,
             mercId: merc.id || '',
             slotKey: text(slotId, ''),
             expectedLoadoutRevision: Number(revision) || 0
         };
-        if (operation !== 'withdraw') payload.source = candidate && candidate.source || null;
+        if (operation === 'suppress') {
+            payload.suppressed = !!(extra && extra.suppressed);
+        } else if (operation !== 'withdraw') {
+            payload.source = candidate && candidate.source || null;
+        }
         return payload;
     }
 

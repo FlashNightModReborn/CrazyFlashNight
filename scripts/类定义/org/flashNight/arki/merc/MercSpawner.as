@@ -39,6 +39,8 @@ class org.flashNight.arki.merc.MercSpawner {
             return {success:false, error:"custody_not_empty"};
         }
         var record:Array = _root.同伴数据[idx];
+        // 清空自带装备屏蔽标记，避免回池记录带着旧雇主的屏蔽偏好重新刷出/被再雇佣。
+        MercLoadoutService.clearSuppressedSlots(record);
         var meta:Object = record[19];
         // 解雇必须回池，否则这个人在本次会话里再也刷不出来、雇佣列表也看不到（与面板雇佣同语义）。
         // 世界副本回池前必须先复位身份（prepareForPool）：createMercData 把 [2] 改写成了

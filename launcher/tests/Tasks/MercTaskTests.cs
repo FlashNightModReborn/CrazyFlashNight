@@ -47,6 +47,7 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("loadout_withdraw", "mercLoadoutWithdraw")]
         [InlineData("loadout_candidates", "mercLoadoutCandidates")]
         [InlineData("loadout_tooltip", "mercLoadoutTooltip")]
+        [InlineData("loadout_suppress", "mercLoadoutSuppress")]
         public void HandleWebRequest_KnownCommand_ForwardsTrustedAction(
             string cmd, string action)
         {
@@ -200,6 +201,8 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("legacy_custody", true)]
         [InlineData("dead_merc", true)]
         [InlineData("hireable_merc", true)]
+        [InlineData("suppressed_preset", true)]
+        [InlineData("suppressed_without_preset", false)]
         [InlineData("plain_grenade", true)]
         [InlineData("three_mods", true)]
         [InlineData("missing_rarity", false)]
@@ -251,6 +254,16 @@ namespace CF7Launcher.Tests.Tasks
                     loadout["canOperate"] = false;
                     loadout["deployState"] = variant == "dead_merc" ? new JValue(-1) : JValue.CreateNull();
                     merc["loadout"] = loadout;
+                    break;
+                case "suppressed_preset":
+                case "suppressed_without_preset":
+                    var supPreset = (JObject)brief.DeepClone();
+                    supPreset.Remove("slot");
+                    merc.Remove("equips");
+                    JObject supLoadout = EquipLoadout("12", supPreset, false);
+                    supLoadout["slots"]["12"]["state"] = "suppressed";
+                    if (variant == "suppressed_without_preset") supLoadout["slots"]["12"]["preset"] = JValue.CreateNull();
+                    merc["loadout"] = supLoadout;
                     break;
                 case "plain_grenade":
                 case "grenade_with_stats":
@@ -452,6 +465,7 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("loadout_withdraw", "mercLoadoutWithdraw")]
         [InlineData("loadout_candidates", "mercLoadoutCandidates")]
         [InlineData("loadout_tooltip", "mercLoadoutTooltip")]
+        [InlineData("loadout_suppress", "mercLoadoutSuppress")]
         public void WebOverlayRoute_LoadoutCommandsReachMercTask(string command, string action)
         {
             // 防漏配回归（战宠事故教训）：5 个托管命令必须同时存在于

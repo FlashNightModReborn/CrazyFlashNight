@@ -76,6 +76,9 @@ class org.flashNight.arki.merc.MercPanelService {
         _root.gameCommands["mercLoadoutTooltip"] = function(params) {
             org.flashNight.arki.merc.MercPanelService.handleLoadoutTooltip(params);
         };
+        _root.gameCommands["mercLoadoutSuppress"] = function(params) {
+            org.flashNight.arki.merc.MercPanelService.handleLoadoutSuppress(params);
+        };
 
         // 世界内雇佣（佣兵+战宠）web 迁移：openWebHire = NPC 交互入口（判 kind 发 panel_request）；
         // mercWorldHire = 佣兵确认写回（pet 走 PetPanelService.petWorldAdopt）。设计见
@@ -615,6 +618,10 @@ class org.flashNight.arki.merc.MercPanelService {
         handleLoadoutWrite("withdraw", params);
     }
 
+    public static function handleLoadoutSuppress(params:Object):Void {
+        handleLoadoutWrite("suppress", params);
+    }
+
     private static function handleLoadoutWrite(operation:String, params:Object):Void {
         var callId = params.callId;
         var mercIndex:Number = Number(params.mercIndex);
@@ -625,6 +632,9 @@ class org.flashNight.arki.merc.MercPanelService {
         } else if (operation == "replace") {
             result = MercLoadoutService.replace(mercIndex, params.mercId, params.slotKey,
                 params.expectedLoadoutRevision, params.source);
+        } else if (operation == "suppress") {
+            result = MercLoadoutService.setSlotSuppressed(mercIndex, params.mercId, params.slotKey,
+                params.expectedLoadoutRevision, params.suppressed);
         } else {
             result = MercLoadoutService.withdraw(mercIndex, params.mercId, params.slotKey,
                 params.expectedLoadoutRevision);
@@ -637,7 +647,7 @@ class org.flashNight.arki.merc.MercPanelService {
             return;
         }
         var merc:Array = _root.同伴数据[mercIndex];
-        sendResponse({
+        var resp:Object = {
             task: "merc_response",
             callId: callId,
             success: true,
@@ -647,7 +657,11 @@ class org.flashNight.arki.merc.MercPanelService {
             loadoutRevision: Number(result.loadoutRevision),
             loadout: MercLoadoutService.buildLoadoutProjection(merc, mercIndex),
             inventorySnapshot: InventoryPanelService.buildExternalSnapshot("背包", 0, 50)
-        });
+        };
+        if (operation == "suppress") {
+            resp.suppressed = result.suppressed === true;
+        }
+        sendResponse(resp);
     }
 
     // candidates 响应带 loadoutRevision（设计 §4）；快照按需单发，不随轮签发背包 lease。

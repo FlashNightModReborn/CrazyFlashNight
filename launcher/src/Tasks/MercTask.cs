@@ -24,7 +24,7 @@ namespace CF7Launcher.Tasks
             public string WebCmd;
             public string PanelInstanceId;
             public bool IsMutation => WebCmd is "hire" or "world_hire" or "deploy" or "dismiss" or "revive"
-                or "loadout_deliver" or "loadout_replace" or "loadout_withdraw";
+                or "loadout_deliver" or "loadout_replace" or "loadout_withdraw" or "loadout_suppress";
         }
 
         private const int DefaultTimeoutMs = 10000;
@@ -181,6 +181,9 @@ namespace CF7Launcher.Tasks
                     break;
                 case "loadout_tooltip":
                     action = "mercLoadoutTooltip";
+                    break;
+                case "loadout_suppress":
+                    action = "mercLoadoutSuppress";
                     break;
                 default:
                     RespondError(webCallId, cmd, requestedInstance, "unsupported_cmd");
@@ -356,8 +359,9 @@ namespace CF7Launcher.Tasks
                     || !TrySanitizeOptionalBrief(slot["preset"], true, out JToken preset)
                     || !TrySanitizeOptionalBrief(slot["custody"], false, out JToken custody)) return false;
                 string state = slot.Value<string>("state");
-                if (!(state is "preset" or "custody" or "custody_corrupt")
-                    || ((state == "custody") != (custody.Type == JTokenType.Object))) return false;
+                if (!(state is "preset" or "suppressed" or "custody" or "custody_corrupt")
+                    || ((state == "custody") != (custody.Type == JTokenType.Object))
+                    || (state == "suppressed" && preset.Type != JTokenType.Object)) return false;
                 cleanSlots[property.Name] = new JObject { ["state"] = state, ["preset"] = preset, ["custody"] = custody };
             }
             clean = new JObject

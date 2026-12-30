@@ -436,6 +436,7 @@
     // 色板（team.css）。未知 state 按托管异常投影（fail-closed，未知即视为不可操作）。
     var CUSTODY_BADGE_SPECS = {
         preset:          { label: '预设',   tone: 'default' },
+        suppressed:      { label: '已屏蔽', tone: 'suppressed' },
         custody:         { label: '托管',   tone: 'managed' },
         custody_corrupt: { label: '托管异常', tone: 'danger' }
     };

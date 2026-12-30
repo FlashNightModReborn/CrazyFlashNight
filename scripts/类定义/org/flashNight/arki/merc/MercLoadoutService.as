@@ -45,7 +45,7 @@ class org.flashNight.arki.merc.MercLoadoutService {
         return String(SLOT_USE_KEYS[Number(slot) - SLOT_MIN]);
     }
 
-    /** 解雇守卫：slots 有任何键（含损坏记录）即视为存在托管。 */
+    /** 解雇守卫：slots 有任何键（含损坏记录）或屏蔽域结构损坏即视为存在托管；正常屏蔽不阻塞解雇。 */
     public static function hasAnyCustody(merc:Array):Boolean {
         var custody:Object = readCustody(merc);
         if (custody == null) return false;
@@ -54,10 +54,34 @@ class org.flashNight.arki.merc.MercLoadoutService {
         if (Number(custody.version) != 1) return true;
         var slots:Object = custody.slots;
         if (slots == undefined || typeof slots != "object") return true;
+        if (custody.suppressedSlots != undefined && typeof custody.suppressedSlots != "object") {
+            return true;
+        }
         for (var key:String in slots) {
             if (slots[key] != null) return true;
         }
         return false;
+    }
+
+    /** 某可写槽位的自带预设是否处于屏蔽态（托管记录占槽时优先按托管态处理）。 */
+    public static function isSlotSuppressed(merc:Array, slot):Boolean {
+        if (!isWritableSlot(slot)) return false;
+        var slotNum:Number = Number(slot);
+        if (readSlotRecord(merc, slotNum) != null) return false;
+        var custody:Object = readCustody(merc);
+        if (custody == null || !isHealthyCustody(custody)) return false;
+        var suppressed:Object = custody.suppressedSlots;
+        if (suppressed == undefined || typeof suppressed != "object") return false;
+        return suppressed[String(slotNum)] === true;
+    }
+
+    /** 解雇回池前清空屏蔽设置，避免上一次雇主的屏蔽偏好污染可雇佣池。 */
+    public static function clearSuppressedSlots(merc:Array):Void {
+        var custody:Object = readCustody(merc);
+        if (custody == null || !isHealthyCustody(custody)) return;
+        if (custody.suppressedSlots != undefined) {
+            delete custody.suppressedSlots;
+        }
     }
 
     /** 无托管对象返回 0（旧档兼容，同 价格倍率 先例）。 */
@@ -302,19 +326,42 @@ class org.flashNight.arki.merc.MercLoadoutService {
     }
 
     /**
+     * 屏蔽或恢复佣兵自带预设装备（issue #612）。
+     * 硬红线：绝不触碰玩家背包或资产事务；严禁通过任何路径将佣兵自带装备转移给玩家。
+     */
+    public static function setSlotSuppressed(mercIndex, mercId, slotKey,
+                                             expectedLoadoutRevision, suppressed):Object {
+        if (_busy) return fail("busy");
+        _busy = true;
+        var result:Object;
+        try {
+            result = setSlotSuppressedInternal(mercIndex, mercId, slotKey,
+                expectedLoadoutRevision, suppressed);
+        } finally {
+            _busy = false;
+        }
+        return result;
+    }
+
+    /**
      * 出战生成解析：恒返回十键（头部装备/上装装备/手部装备/下装装备/脚部装备/
      * 颈部装备/长枪/手枪/手枪2/刀）。托管槽经 createRuntimeItem 复证成功放
      * BaseItem 克隆（DressupInitializer.loadEquipment 对非字符串值原样透传），
-     * 损坏/无托管放预设字符串；每次调用全新克隆。不返回手雷键。
+     * 损坏占位放预设字符串，屏蔽预设放空串 ""，其余放预设字符串；每次调用全新克隆。
+     * 不返回手雷键。
      */
     public static function buildSpawnLoadout(merc:Array):Object {
         var loadout:Object = {};
         for (var slot:Number = SLOT_MIN; slot <= SLOT_MAX; slot++) {
             var resolved = merc == undefined ? undefined : merc[slot];
             var record:Object = readSlotRecord(merc, slot);
-            if (record != null && Number(record.version) == 1) {
-                var runtime:BaseItem = createRuntimeItem(slot, record.item);
-                if (runtime != null) resolved = runtime;
+            if (record != null) {
+                if (Number(record.version) == 1) {
+                    var runtime:BaseItem = createRuntimeItem(slot, record.item);
+                    if (runtime != null) resolved = runtime;
+                }
+            } else if (isSlotSuppressed(merc, slot)) {
+                resolved = "";
             }
             loadout[slotUseKey(slot)] = resolved;
         }
@@ -396,6 +443,8 @@ class org.flashNight.arki.merc.MercLoadoutService {
             return fail(rollbackComplete ? "commit_failed" : "rollback_failed");
         }
 
+        // 背包移除成功后自动解除该槽可能存在的自带预设屏蔽标记，让新托管装备正常生效。
+        clearSingleSuppressedSlot(custody, key);
         custody.loadoutRevision = getLoadoutRevision(merc) + 1;
         markDirty();
         publishCommittedSlot(inventory, srcSlot, "removed");
@@ -516,6 +565,78 @@ class org.flashNight.arki.merc.MercLoadoutService {
         };
     }
 
+    private static function setSlotSuppressedInternal(mercIndex, mercId, slotKey,
+                                                      expectedLoadoutRevision, suppressed):Object {
+        var ctx:Object = validateWriteContext(mercIndex, mercId, slotKey,
+            expectedLoadoutRevision);
+        if (ctx.success !== true) return ctx;
+        if (suppressed !== true && suppressed !== false) return fail("invalid_param");
+        var merc:Array = ctx.merc;
+        var slot:Number = ctx.slot;
+        var key:String = String(slot);
+
+        var existingCustody:Object = readCustody(merc);
+        if (existingCustody != null && !isHealthyCustody(existingCustody)) {
+            return fail("custody_corrupt");
+        }
+        var record:Object = readSlotRecord(merc, slot);
+        if (record != null) {
+            if (Number(record.version) == 1 && createRuntimeItem(slot, record.item) != null) {
+                return fail("custody_exists");
+            }
+            return fail("custody_corrupt");
+        }
+
+        var currentlySuppressed:Boolean = isSlotSuppressed(merc, slot);
+        if (suppressed === true) {
+            if (!hasPresetItem(merc, slot)) return fail("no_preset");
+            if (currentlySuppressed) return fail("already_suppressed");
+            var custody:Object = ensureCustody(merc);
+            if (!isHealthyCustody(custody)) return fail("custody_corrupt");
+            if (custody.suppressedSlots == undefined) custody.suppressedSlots = {};
+            custody.suppressedSlots[key] = true;
+            custody.loadoutRevision = getLoadoutRevision(merc) + 1;
+            markDirty();
+            return {
+                success:true,
+                operation:"suppress",
+                mercIndex:ctx.index,
+                slotKey:key,
+                suppressed:true,
+                loadoutRevision:Number(custody.loadoutRevision)
+            };
+        }
+
+        if (!currentlySuppressed) return fail("not_suppressed");
+        clearSingleSuppressedSlot(existingCustody, key);
+        existingCustody.loadoutRevision = getLoadoutRevision(merc) + 1;
+        markDirty();
+        return {
+            success:true,
+            operation:"suppress",
+            mercIndex:ctx.index,
+            slotKey:key,
+            suppressed:false,
+            loadoutRevision:Number(existingCustody.loadoutRevision)
+        };
+    }
+
+    private static function hasPresetItem(merc:Array, slot:Number):Boolean {
+        var raw = merc == undefined ? undefined : merc[slot];
+        if (raw == undefined || String(raw) == "" || String(raw) == "null") return false;
+        return BaseItem.createFromString(String(raw)) != null;
+    }
+
+    private static function clearSingleSuppressedSlot(custody:Object, key:String):Void {
+        if (custody == null || custody.suppressedSlots == undefined
+                || typeof custody.suppressedSlots != "object") return;
+        delete custody.suppressedSlots[key];
+        for (var remaining:String in custody.suppressedSlots) {
+            if (custody.suppressedSlots[remaining] === true) return;
+        }
+        delete custody.suppressedSlots;
+    }
+
     /**
      * 写操作公共门（顺序即断言顺序）：mercIndex 合法 → 同伴数据存在 → mercId 匹配
      * → 数据侧装备锁 → 槽位可写 → 非战斗地图 → 出战（1=merc_deployed）/阵亡（-1=merc_dead）
@@ -569,7 +690,8 @@ class org.flashNight.arki.merc.MercLoadoutService {
 
     private static function isHealthyCustody(custody:Object):Boolean {
         return custody != null && Number(custody.version) == 1
-            && custody.slots != undefined && typeof custody.slots == "object";
+            && custody.slots != undefined && typeof custody.slots == "object"
+            && (custody.suppressedSlots == undefined || typeof custody.suppressedSlots == "object");
     }
 
     private static function readSlotRecord(merc:Array, slot:Number):Object {
@@ -598,6 +720,8 @@ class org.flashNight.arki.merc.MercLoadoutService {
             } else {
                 view.state = "custody_corrupt";
             }
+        } else if (isSlotSuppressed(merc, slot) && view.preset != null) {
+            view.state = "suppressed";
         }
         return view;
     }
@@ -609,6 +733,7 @@ class org.flashNight.arki.merc.MercLoadoutService {
             var runtime:BaseItem = createRuntimeItem(11, record.item);
             if (runtime != null) return runtime;
         }
+        if (record == null && isSlotSuppressed(merc, 11)) return "";
         return merc[11];
     }
 

@@ -298,7 +298,7 @@
             ariaLabel: '佣兵管理帮助',
             message: '名册点选佣兵卡后，右栏可出战 · 休息（阵亡佣兵改为复活，消耗 1 枚复活币，余额不足会写明原因）、'
                 + '查看性格特质 / 战斗技能 / 装备概要；「培养 →」进入培养页查看造型预览、六维特质、完整技能与'
-                + '装备调配（选中候选装备可查看结构化属性对比，支持交付 / 替换 / 取回托管装备，手雷不参与），解雇也在培养页。',
+                + '装备调配（选中候选装备可查看结构化属性对比，支持交付 / 替换 / 取回托管装备，也可屏蔽或恢复佣兵自带预设装备且不进入玩家背包，手雷不参与），解雇也在培养页。',
             detail: '「＋ 雇佣佣兵」打开雇佣市场：左侧按等级定位（全部 / Lv.20+ / 40+ / 60+ / 80+）并无缝下滑浏览，'
                 + '右侧确认价格与余额后提交唯一「确认雇佣」。佣兵栏已满 / 金币不足 / K点不足会写明原因且不可提交；'
                 + '世界内雇佣候选以「候选」卡置顶，契约金满足即可在右栏确认。'
@@ -490,10 +490,11 @@
         dismiss: true,
         revive: true,
         world_hire: true,
-        // 佣兵装备托管一期：三个 exact 写命令沿用同一 client_timeout/timeout/delivery_unknown 锁存合同
+        // 佣兵装备托管一期：写命令沿用同一 client_timeout/timeout/delivery_unknown 锁存合同
         loadout_deliver: true,
         loadout_replace: true,
-        loadout_withdraw: true
+        loadout_withdraw: true,
+        loadout_suppress: true
     };
 
     function clearPendingRequests() {
@@ -2195,6 +2196,10 @@
             onWithdraw: function(slotId, btn) {
                 var merc = findMercBySlot(_detailSlot);
                 if (merc) onLoadoutWithdraw(merc, slotId, btn);
+            },
+            onToggleSuppress: function(slotId, nextSuppressed, btn) {
+                var merc = findMercBySlot(_detailSlot);
+                if (merc) onLoadoutSuppress(merc, slotId, nextSuppressed, btn);
             }
         });
         _loadoutPickerMerc = _detailSlot;
@@ -2325,6 +2330,21 @@
             });
     }
 
+    // 屏蔽/恢复自带预设装备（无 source，绝不触碰背包；revision 取当前投影，AS2 复查）
+    function onLoadoutSuppress(merc, slotKey, suppressed, btn) {
+        if (guardMutation()) return;
+        var revision = merc.loadout ? Number(merc.loadout.loadoutRevision) || 0 : 0;
+        var op = suppressed ? 'suppress_on' : 'suppress_off';
+        beginOp(btn);
+        if (_loadoutPicker) _loadoutPicker.setWritePending(true);
+        sendPanelMsg('loadout_suppress',
+            MercLoadoutChannel.writePayload(merc, slotKey, 'suppress', null, revision,
+                { suppressed: !!suppressed }),
+            function(data) {
+                handleLoadoutWriteResponse(merc, slotKey, op, btn, data);
+            });
+    }
+
     // 托管写统一响应：成功用响应里的 loadout + inventorySnapshot 对账（投影即刻生效、
     // 背包快照留存供核对），再重拉权威快照刷新有效装备投影；确定失败按错误码给可读原因；
     // 可疑失败（client_timeout/timeout/delivery_unknown）由锁存合同接管，不乐观改库存。
@@ -2340,7 +2360,11 @@
                 ? slotName + ' 已交付，下次出战生成时生效'
                 : operation === 'replace'
                     ? slotName + ' 托管装备已替换，原托管物已放回来源背包格'
-                    : slotName + ' 托管装备已取回，该槽回落预设';
+                    : operation === 'suppress_on'
+                        ? slotName + ' 自带装备已屏蔽（不会进入背包），下次出战不携带'
+                        : operation === 'suppress_off'
+                            ? slotName + ' 自带装备已恢复，下次出战生成时生效'
+                            : slotName + ' 托管装备已取回，该槽回落预设';
             if (_loadoutPicker) {
                 _loadoutPicker.showActionNotice('success', okText);
                 _loadoutPicker.setWritePending(false);
@@ -2350,7 +2374,10 @@
             requestSnapshot();   // 有效装备投影与背包 lease 已随写变化，重拉权威
             return;
         }
-        var opLabel = operation === 'deliver' ? '交付' : operation === 'replace' ? '替换' : '取回';
+        var opLabel = operation === 'deliver' ? '交付'
+            : operation === 'replace' ? '替换'
+            : operation === 'suppress_on' ? '屏蔽预设'
+            : operation === 'suppress_off' ? '恢复预设' : '取回';
         var failText = opLabel + '失败：' + loadoutErrorText(data);
         if (_loadoutPicker) {
             _loadoutPicker.showActionNotice('error', failText);
@@ -2409,8 +2436,12 @@
             level_locked: '佣兵等级不足，无法装备',
             item_incompatible: '装备与槽位不匹配',
             invalid_item: '该物品无法用于佣兵托管',
-            custody_exists: '该槽位已有托管装备，请改用替换',
+            custody_exists: '该槽位已有托管装备，请改用替换或先取回托管装备',
             no_custody: '该槽位没有托管装备',
+            no_preset: '该槽位没有自带预设装备',
+            already_suppressed: '该槽位自带装备已处于屏蔽状态',
+            not_suppressed: '该槽位自带装备尚未屏蔽',
+            invalid_param: '参数无效，请刷新后重试',
             custody_corrupt: '装备数据异常，已暂停修改',
             inventory_full: '背包没有空位',
             inventory_unavailable: '背包尚未就绪',
@@ -2531,6 +2562,15 @@
     // ═══════════════════════════════════════════════════════════
     // 操作处理（协议与现役逐条一致；按钮 pending + blocked 可读原因）
     // ═══════════════════════════════════════════════════════════
+    function syncMercLoadoutDeployState(merc) {
+        if (!merc || !merc.loadout) return;
+        var nextState = merc.dead ? -1 : (merc.deployed ? 1 : 0);
+        merc.loadout.deployState = nextState;
+        merc.loadout.canOperate = !merc.loadout.equipLocked
+            && !merc.loadout.combatLocked
+            && nextState === 0;
+    }
+
     function onDeploy(slotIndex, btn) {
         if (guardMutation()) return;
         var merc = findMercBySlot(slotIndex);
@@ -2540,6 +2580,7 @@
             endOp(btn);
             if (data.success) {
                 merc.deployed = data.deployed;
+                syncMercLoadoutDeployState(merc);
                 updateHeaderMetrics();
                 refreshCard(slotIndex);
                 if (_selectedSlot === slotIndex) renderDetail();
@@ -2569,6 +2610,7 @@
             }
             merc.dead = false;
             merc.deployed = false;
+            syncMercLoadoutDeployState(merc);
             updateHeaderMetrics();
             refreshCard(slotIndex);
             if (_selectedSlot === slotIndex) renderDetail();

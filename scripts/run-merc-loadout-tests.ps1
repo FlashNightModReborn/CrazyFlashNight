@@ -17,9 +17,10 @@ if ($loadoutServiceSource -notmatch 'class\s+org\.flashNight\.arki\.merc\.MercLo
     throw 'MercLoadoutService must keep the expected fully-qualified class declaration.'
 }
 foreach ($requiredMethod in @(
-        'isWritableSlot', 'isEquipLocked', 'hasAnyCustody', 'getLoadoutRevision', 'evaluateItemForSlot',
+        'isWritableSlot', 'isEquipLocked', 'hasAnyCustody', 'isSlotSuppressed',
+        'clearSuppressedSlots', 'getLoadoutRevision', 'evaluateItemForSlot',
         'buildLoadoutProjection', 'buildCandidates', 'buildSlotTooltip',
-        'deliver', 'replace', 'withdraw', 'buildSpawnLoadout',
+        'deliver', 'replace', 'withdraw', 'setSlotSuppressed', 'buildSpawnLoadout',
         'createRuntimeItem', 'freezeItem')) {
     if ($loadoutServiceSource -notmatch ('public\s+static\s+function\s+' + $requiredMethod + '\s*\(')) {
         throw "MercLoadoutService is missing public static method: $requiredMethod"
@@ -38,8 +39,8 @@ if ($loadoutServiceSource -notmatch '手雷') {
 $mercPanelPath = Join-Path $repoRoot 'scripts\类定义\org\flashNight\arki\merc\MercPanelService.as'
 $mercPanelSource = Get-Content -LiteralPath $mercPanelPath -Raw -Encoding UTF8
 if ([regex]::Matches($mercPanelSource,
-        '_root\.gameCommands\["mercLoadout(Deliver|Replace|Withdraw|Candidates|Tooltip)"\]').Count -ne 5) {
-    throw 'MercPanelService.install must register exactly the five mercLoadout gameCommands.'
+        '_root\.gameCommands\["mercLoadout(Deliver|Replace|Withdraw|Candidates|Tooltip|Suppress)"\]').Count -ne 6) {
+    throw 'MercPanelService.install must register exactly the six mercLoadout gameCommands.'
 }
 $dismissStart = $mercPanelSource.IndexOf('public static function handleDismiss(')
 $dismissEnd = $mercPanelSource.IndexOf('public static function handleHire(', $dismissStart)
@@ -106,8 +107,8 @@ $loadoutTestPath = Join-Path $repoRoot 'scripts\类定义\org\flashNight\arki\me
 $loadoutTestSource = Get-Content -LiteralPath $loadoutTestPath -Raw -Encoding UTF8
 $loadoutCheckCallSites = [regex]::Matches(
     $loadoutTestSource, '(?m)^\s*check\s*\(').Count
-if ($loadoutCheckCallSites -ne 125) {
-    throw "MercLoadoutServiceTest check call-site count drifted: expected 125, actual $loadoutCheckCallSites. Recalculate the 133 runtime assertion contract."
+if ($loadoutCheckCallSites -ne 137) {
+    throw "MercLoadoutServiceTest check call-site count drifted: expected 137, actual $loadoutCheckCallSites. Recalculate the 145 runtime assertion contract."
 }
 if ($loadoutTestSource -notmatch 'class\s+org\.flashNight\.arki\.merc\.MercLoadoutServiceTest\s*\{' -or
     $loadoutTestSource -notmatch 'custody_not_empty' -or
@@ -355,7 +356,7 @@ $focusedRun = @{
         'scripts\逻辑\关卡系统\关卡系统_lsy_场景转换.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^MercLoadoutServiceTest Tests Passed: 133\r?$'
+        '(?m)^MercLoadoutServiceTest Tests Passed: 145\r?$'
         '(?m)^MercLoadoutServiceTest Tests Failed: 0\r?$'
         '(?m)^MercPersonalityTest Tests Passed: 24\r?$'
         '(?m)^MercPersonalityTest Tests Failed: 0\r?$'
@@ -364,7 +365,7 @@ $focusedRun = @{
         '(?m)^MercDefinitionCacheTest Tests Passed: 21\r?$'
         '(?m)^MercDefinitionCacheTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'MercLoadoutServiceTest 133/133 + MercPersonalityTest 24/24 + MercDialogueTest 31/31 + MercDefinitionCacheTest 21/21 passed'
+    SuccessSummary = 'MercLoadoutServiceTest 145/145 + MercPersonalityTest 24/24 + MercDialogueTest 31/31 + MercDefinitionCacheTest 21/21 passed'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

@@ -93,9 +93,11 @@ namespace CF7Launcher.Tests.Tasks
         [InlineData("loadout_deliver", false)]
         [InlineData("loadout_replace", false)]
         [InlineData("loadout_withdraw", false)]
+        [InlineData("loadout_suppress", false)]
         [InlineData("loadout_deliver", true)]
         [InlineData("loadout_replace", true)]
         [InlineData("loadout_withdraw", true)]
+        [InlineData("loadout_suppress", true)]
         public void BalanceSummaryMercWriteReceiptRetainsInventoryAndUnknownResultProofs(string command, bool corruptIdentity)
         {
             JObject sent = null, web = null;
