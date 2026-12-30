@@ -219,7 +219,11 @@ namespace CF7Launcher.Guardian
             internal int OwnerHandleGeneration;
             internal int FocusGeneration;
             internal Rectangle AnchorRect;
+            internal Rectangle BackdropRect;
             internal Rectangle PanelRect;
+            internal Point BackdropComposedOffset => new Point(
+                AnchorRect.X - BackdropRect.X,
+                AnchorRect.Y - BackdropRect.Y);
             internal string Source;
             internal string ValidReason;
             internal string MonitorDeviceName;
@@ -229,6 +233,7 @@ namespace CF7Launcher.Guardian
             {
                 return other != null
                     && AnchorRect.Equals(other.AnchorRect)
+                    && BackdropRect.Equals(other.BackdropRect)
                     && PanelRect.Equals(other.PanelRect);
             }
 
@@ -1797,7 +1802,7 @@ namespace CF7Launcher.Guardian
                 _activePanelInstanceId = plan.TargetInstanceId;
                 if (replaceGeometry != null)
                 {
-                    RepositionBackdrop(replaceGeometry.AnchorRect, false);
+                    RepositionBackdrop(replaceGeometry.BackdropRect, replaceGeometry.AnchorRect, false);
                     _backdrop.SetPanelRect(replaceGeometry.PanelRect);
                     RepositionPanelSurface(replaceGeometry.PanelRect, false);
                     if (_shield != null)
@@ -1805,7 +1810,7 @@ namespace CF7Launcher.Guardian
                         _shield.EnterTelemetryMode(
                             replaceGeometry.PanelRect,
                             _ownerForm.Handle,
-                            replaceGeometry.AnchorRect,
+                            replaceGeometry.BackdropRect,
                             PanelSurfaceHandle);
                     }
                     if (!CommitGeometry(
@@ -2323,6 +2328,28 @@ namespace CF7Launcher.Guardian
                 reason ?? "fallback");
         }
 
+        /// <summary>
+        /// 计算 NativePanelBackdrop 的完整遮蔽区域（issue #565）：
+        /// 非 16:9 宽屏/窄屏窗口下，Flash showAll 舞台外内容可能溢出到 letterbox 区域；
+        /// Backdrop 必须取 16:9 AnchorRect 与宿主客户区的并集，用纯黑 BackColor 完整遮蔽边缘。
+        /// </summary>
+        internal static Rectangle ResolveBackdropCoverageRect(Rectangle anchorRect, Rectangle hostClientRect)
+        {
+            if (hostClientRect.Width > 1 && hostClientRect.Height > 1)
+                return Rectangle.Union(anchorRect, hostClientRect);
+            return anchorRect;
+        }
+
+        private Rectangle MeasureBackdropCoverageRect(Rectangle anchorRect)
+        {
+            PanelGeometryMeasurement hostClient = MeasureFlashPanelAnchor();
+            if (hostClient.Kind != PanelGeometryMeasurementKind.Valid)
+                hostClient = MeasureOwnerClientAnchor();
+            return ResolveBackdropCoverageRect(
+                anchorRect,
+                hostClient.Kind == PanelGeometryMeasurementKind.Valid ? hostClient.Rect : Rectangle.Empty);
+        }
+
         private bool TryCreateProvisionalGeometry(
             string panelName,
             string localOpenIdentity,
@@ -2380,6 +2407,7 @@ namespace CF7Launcher.Guardian
                 return false;
             }
 
+            Rectangle backdropRect = MeasureBackdropCoverageRect(measurement.Rect);
             provisional = new PanelGeometrySnapshot
             {
                 PanelName = panelName,
@@ -2388,6 +2416,7 @@ namespace CF7Launcher.Guardian
                 OwnerHandleGeneration = _ownerHandleGeneration,
                 FocusGeneration = 0,
                 AnchorRect = measurement.Rect,
+                BackdropRect = backdropRect,
                 PanelRect = panelRect,
                 Source = measurement.Source,
                 ValidReason = measurement.Reason,
@@ -2881,7 +2910,7 @@ namespace CF7Launcher.Guardian
 
                 using (PerfTrace.PanelScope("panel.open.present", name))
                 {
-                    _backdrop.SetComposedAndShow(composed, anchor);
+                    _backdrop.SetComposedAndShow(composed, provisional.BackdropRect, provisional.AnchorRect);
                     _backdrop.SetPanelRect(panelRect);
                     if (!ResumePanelSurface(panelRect))
                         throw new InvalidOperationException(
@@ -2893,7 +2922,7 @@ namespace CF7Launcher.Guardian
                     _shield.EnterTelemetryMode(
                         panelRect,
                         _ownerForm.Handle,
-                        anchor,
+                        provisional.BackdropRect,
                         PanelSurfaceHandle);
                 }
                 EnsurePanelZOrder();
@@ -3084,7 +3113,7 @@ namespace CF7Launcher.Guardian
             }
             _activePanelInstanceId = instanceId;
             int focusGeneration = PanelSurfaceGeneration;
-            RepositionBackdrop(provisional.AnchorRect, false);
+            RepositionBackdrop(provisional.BackdropRect, provisional.AnchorRect, false);
             _backdrop.SetPanelRect(provisional.PanelRect);
             RepositionPanelSurface(provisional.PanelRect, false);
             if (_shield != null)
@@ -3092,7 +3121,7 @@ namespace CF7Launcher.Guardian
                 _shield.EnterTelemetryMode(
                     provisional.PanelRect,
                     _ownerForm.Handle,
-                    provisional.AnchorRect,
+                    provisional.BackdropRect,
                     PanelSurfaceHandle);
             }
             if (!CommitGeometry(provisional, focusGeneration))
@@ -3381,7 +3410,7 @@ namespace CF7Launcher.Guardian
                     || committed.PanelRect.Width != newPanelRect.Width
                     || committed.PanelRect.Height != newPanelRect.Height;
 
-                RepositionBackdrop(newAnchor, ensureVisible);
+                RepositionBackdrop(candidate.BackdropRect, candidate.AnchorRect, ensureVisible);
                 _backdrop.SetPanelRect(newPanelRect);
                 RepositionPanelSurface(newPanelRect, ensureVisible);
 
@@ -3398,7 +3427,7 @@ namespace CF7Launcher.Guardian
 
                 if (_shield != null)
                 {
-                    try { _shield.EnterTelemetryMode(newPanelRect, _ownerForm.Handle, newAnchor,
+                    try { _shield.EnterTelemetryMode(newPanelRect, _ownerForm.Handle, candidate.BackdropRect,
                         PanelSurfaceHandle); }
                     catch (Exception ex) { LogManager.Log("[PanelHost] shield reposition failed: " + ex.Message); }
                 }
@@ -3595,23 +3624,16 @@ namespace CF7Launcher.Guardian
         }
 
         private void RepositionBackdrop(
+            Rectangle backdropRect,
             Rectangle anchorRect,
             bool ensureVisible)
         {
             if (!ensureVisible)
             {
-                _backdrop.RepositionTo(anchorRect);
+                _backdrop.RepositionTo(backdropRect, anchorRect);
                 return;
             }
-            SetWindowPos(
-                _backdrop.Handle,
-                IntPtr.Zero,
-                anchorRect.X,
-                anchorRect.Y,
-                anchorRect.Width,
-                anchorRect.Height,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            _backdrop.Invalidate();
+            _backdrop.ApplyVisibleBounds(backdropRect, anchorRect);
         }
 
         private bool ReplayCommittedPanelGroup(
@@ -3624,7 +3646,7 @@ namespace CF7Launcher.Guardian
                 return false;
             try
             {
-                RepositionBackdrop(committed.AnchorRect, true);
+                RepositionBackdrop(committed.BackdropRect, committed.AnchorRect, true);
                 _backdrop.SetPanelRect(committed.PanelRect);
                 bool webReplayed = ReplayPanelSurface(
                     committed.PanelRect,
@@ -3635,7 +3657,7 @@ namespace CF7Launcher.Guardian
                     _shield.EnterTelemetryMode(
                         committed.PanelRect,
                         _ownerForm.Handle,
-                        committed.AnchorRect,
+                        committed.BackdropRect,
                         PanelSurfaceHandle);
                 }
                 EnsurePanelZOrder();

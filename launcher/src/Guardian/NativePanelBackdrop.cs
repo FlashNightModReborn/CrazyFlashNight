@@ -58,6 +58,8 @@ namespace CF7Launcher.Guardian
         }
 
         private Bitmap _composed;
+        private Rectangle _composedDrawRect;
+        private Rectangle _backdropBounds;
         private Rectangle? _panelRectClient; // panel 矩形 → backdrop client 坐标，OnMouseDown 用
 
         /// <summary>
@@ -80,33 +82,47 @@ namespace CF7Launcher.Guardian
         }
 
         /// <summary>
-        /// 设置 pre-composed 背景图并显示在 anchorScreen（屏幕坐标）位置。
+        /// 设置 pre-composed 背景图并显示在 backdropScreen（屏幕坐标）位置。
         /// PanelHostController.DoOpen step 3 调用。
         /// </summary>
         public void SetComposedAndShow(Bitmap composed, Rectangle anchorScreen)
+        {
+            SetComposedAndShow(composed, anchorScreen, anchorScreen);
+        }
+
+        /// <summary>
+        /// 设置 pre-composed 背景图并显示在覆盖整个宿主客户区的 backdropScreen 位置，
+        /// 将 16:9 暗化截图严格绘制在 anchorScreen 对应的舞台区内，letterbox 边缘由纯黑 BackColor 完全遮蔽（issue #565）。
+        /// </summary>
+        public void SetComposedAndShow(Bitmap composed, Rectangle backdropScreen, Rectangle anchorScreen)
         {
             if (_composed != null && _composed != composed)
             {
                 _composed.Dispose();
             }
             _composed = composed;
+            _composedDrawRect = ResolveComposedDrawRect(backdropScreen, anchorScreen);
+            _backdropBounds = backdropScreen;
 
             SetWindowPos(this.Handle, HWND_TOP,
-                anchorScreen.X, anchorScreen.Y,
-                anchorScreen.Width, anchorScreen.Height,
+                backdropScreen.X, backdropScreen.Y,
+                backdropScreen.Width, backdropScreen.Height,
                 SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED);
             this.Invalidate();
         }
 
         /// <summary>
         /// 通知 backdrop panel 矩形位置（屏幕坐标）。OnMouseDown 用此判断 click 是内/外。
-        /// 必须在 SetComposedAndShow 之后调用（依赖 this.Bounds 已就绪）。
+        /// 必须在 SetComposedAndShow 之后调用。
         /// </summary>
         public void SetPanelRect(Rectangle panelRectScreen)
         {
+            Rectangle origin = _backdropBounds.Width > 0 && _backdropBounds.Height > 0
+                ? _backdropBounds
+                : this.Bounds;
             _panelRectClient = new Rectangle(
-                panelRectScreen.X - this.Bounds.X,
-                panelRectScreen.Y - this.Bounds.Y,
+                panelRectScreen.X - origin.X,
+                panelRectScreen.Y - origin.Y,
                 panelRectScreen.Width,
                 panelRectScreen.Height);
         }
@@ -118,10 +134,46 @@ namespace CF7Launcher.Guardian
         /// </summary>
         public void RepositionTo(Rectangle anchorScreen)
         {
+            RepositionTo(anchorScreen, anchorScreen);
+        }
+
+        public void RepositionTo(Rectangle backdropScreen, Rectangle anchorScreen)
+        {
+            Rectangle nextDrawRect = ResolveComposedDrawRect(backdropScreen, anchorScreen);
+            bool layoutChanged = _composedDrawRect != nextDrawRect
+                || _backdropBounds.Width != backdropScreen.Width
+                || _backdropBounds.Height != backdropScreen.Height;
+            _composedDrawRect = nextDrawRect;
+            _backdropBounds = backdropScreen;
             SetWindowPos(this.Handle, IntPtr.Zero,
-                anchorScreen.X, anchorScreen.Y,
-                anchorScreen.Width, anchorScreen.Height,
+                backdropScreen.X, backdropScreen.Y,
+                backdropScreen.Width, backdropScreen.Height,
                 SWP_NOACTIVATE | SWP_NOZORDER);
+            if (layoutChanged) this.Invalidate();
+        }
+
+        internal void ApplyVisibleBounds(Rectangle backdropScreen, Rectangle anchorScreen)
+        {
+            _composedDrawRect = ResolveComposedDrawRect(backdropScreen, anchorScreen);
+            _backdropBounds = backdropScreen;
+            SetWindowPos(this.Handle, IntPtr.Zero,
+                backdropScreen.X, backdropScreen.Y,
+                backdropScreen.Width, backdropScreen.Height,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            this.Invalidate();
+        }
+
+        internal static Rectangle ResolveComposedDrawRect(Rectangle backdropScreen, Rectangle anchorScreen)
+        {
+            if (anchorScreen.Width <= 0 || anchorScreen.Height <= 0)
+            {
+                return new Rectangle(0, 0, Math.Max(0, backdropScreen.Width), Math.Max(0, backdropScreen.Height));
+            }
+            return new Rectangle(
+                anchorScreen.X - backdropScreen.X,
+                anchorScreen.Y - backdropScreen.Y,
+                anchorScreen.Width,
+                anchorScreen.Height);
         }
 
         public new void Hide()
@@ -132,6 +184,8 @@ namespace CF7Launcher.Guardian
                 _composed.Dispose();
                 _composed = null;
             }
+            _composedDrawRect = Rectangle.Empty;
+            _backdropBounds = Rectangle.Empty;
             _panelRectClient = null;
         }
 
@@ -139,7 +193,25 @@ namespace CF7Launcher.Guardian
         {
             if (_composed != null)
             {
-                e.Graphics.DrawImageUnscaled(_composed, 0, 0);
+                Rectangle drawRect = _composedDrawRect.Width > 0 && _composedDrawRect.Height > 0
+                    ? _composedDrawRect
+                    : new Rectangle(0, 0, _composed.Width, _composed.Height);
+                bool coversClient = drawRect.X <= 0
+                    && drawRect.Y <= 0
+                    && drawRect.Right >= ClientSize.Width
+                    && drawRect.Bottom >= ClientSize.Height;
+                if (!coversClient)
+                {
+                    e.Graphics.Clear(BackColor);
+                }
+                if (drawRect.Width == _composed.Width && drawRect.Height == _composed.Height)
+                {
+                    e.Graphics.DrawImageUnscaled(_composed, drawRect.X, drawRect.Y);
+                }
+                else
+                {
+                    e.Graphics.DrawImage(_composed, drawRect);
+                }
             }
             // 否则显示 BackColor=Black 兜底
         }

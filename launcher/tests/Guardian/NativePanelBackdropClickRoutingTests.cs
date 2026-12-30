@@ -44,5 +44,29 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(NativePanelBackdrop.ShouldFireOutsidePanelClick(rect, new Point(100, 50))); // 右边界 = 外
             Assert.True(NativePanelBackdrop.ShouldFireOutsidePanelClick(rect, new Point(50, 100))); // 下边界 = 外
         }
+
+        [Fact]
+        public void BackdropCoverageRect_CoversFullHostClientInUltrawideAndLetterboxWindows()
+        {
+            // issue #565：2560x1334 窗口中 16:9 舞台居于 X=94..2466，Backdrop 必须并入全客户区以完全遮住两侧 Flash 溢出
+            var anchor16x9 = new Rectangle(94, 34, 2372, 1334);
+            var fullHost = new Rectangle(0, 34, 2560, 1334);
+            Rectangle coverage = PanelHostController.ResolveBackdropCoverageRect(anchor16x9, fullHost);
+            Assert.Equal(fullHost, coverage);
+            Assert.Equal(new Point(94, 0), new Point(anchor16x9.X - coverage.X, anchor16x9.Y - coverage.Y));
+
+            // 窄屏上下 letterbox 同样全覆盖
+            var narrowAnchor = new Rectangle(100, 180, 1024, 576);
+            var narrowHost = new Rectangle(100, 100, 1024, 736);
+            Rectangle narrowCoverage = PanelHostController.ResolveBackdropCoverageRect(narrowAnchor, narrowHost);
+            Assert.Equal(narrowHost, narrowCoverage);
+
+            // 宿主客户区不可用时安全回退 anchorRect
+            Assert.Equal(anchor16x9, PanelHostController.ResolveBackdropCoverageRect(anchor16x9, Rectangle.Empty));
+
+            // 动态缩放时，composed 绘制矩形严格收敛到当前 16:9 舞台区，防止旧尺寸截图溢出到上下/左右黑边
+            Assert.Equal(new Rectangle(94, 0, 2372, 1334), NativePanelBackdrop.ResolveComposedDrawRect(fullHost, anchor16x9));
+            Assert.Equal(new Rectangle(0, 80, 1024, 576), NativePanelBackdrop.ResolveComposedDrawRect(narrowHost, narrowAnchor));
+        }
     }
 }
