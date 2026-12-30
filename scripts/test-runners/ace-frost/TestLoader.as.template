@@ -1,0 +1,6 @@
+﻿import org.flashNight.arki.unit.Action.Melee.*;
+_root.aceFrostAssetComplete = function():Void {
+    trace("FocusedTestRunId ace-frost Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId ace-frost Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Melee.AceFrostAssetTest.runAllTests();
