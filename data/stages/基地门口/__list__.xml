@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Stages><StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>商业区</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>14</UnlockCondition>
@@ -8,6 +9,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>地铁站</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>21</UnlockCondition>
@@ -15,6 +17,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>废墟武器店</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>5</UnlockCondition>
@@ -22,6 +25,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>新手练习场</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>1</UnlockCondition>
@@ -29,6 +33,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>废弃关卡</Subtype>
         <Name>突围</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>182</UnlockCondition>
@@ -36,6 +41,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>第一防线</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>13</UnlockCondition>
@@ -43,6 +49,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>第三集结点</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>16</UnlockCondition>
@@ -50,6 +57,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>贫民窟</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>17</UnlockCondition>
@@ -57,6 +65,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>超市废墟</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>3</UnlockCondition>
@@ -64,6 +73,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>郊区</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>12</UnlockCondition>
@@ -71,6 +81,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>闹市区</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>19</UnlockCondition>
@@ -78,6 +89,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-第一防线防区</Name>
         <UnlockCondition>14</UnlockCondition>
         <Description> </Description>
@@ -86,6 +98,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>自来水厂</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>19</UnlockCondition>
@@ -93,6 +106,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>废城环线</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>19</UnlockCondition>
@@ -100,6 +114,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>医院</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>19</UnlockCondition>
@@ -107,6 +122,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>地铁站隧道</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>45</UnlockCondition>
@@ -114,6 +130,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-隧道据点</Name>
         <UnlockCondition>45</UnlockCondition>
         <Description> </Description>
@@ -122,6 +139,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-地下研究所</Name>
         <UnlockCondition>1</UnlockCondition>
         <Description> </Description>

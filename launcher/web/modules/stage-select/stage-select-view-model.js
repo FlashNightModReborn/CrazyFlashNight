@@ -140,6 +140,174 @@ var StageSelectViewModel = (function() {
         };
     }
 
+    var FILTERABLE_SUBTYPES = ['主线关卡', '支线关卡', '挑战关卡', '友方据点', '废弃关卡'];
+    var DEPRECATED_SUBTYPE = '废弃关卡';
+
+    function canShowDeprecated() {
+        return isForceUnlockActive();
+    }
+
+    function createDefaultSubtypeFilter() {
+        var map = {};
+        for (var i = 0; i < FILTERABLE_SUBTYPES.length; i += 1) {
+            map[FILTERABLE_SUBTYPES[i]] = true;
+        }
+        return map;
+    }
+
+    function ensureSubtypeFilter() {
+        if (!S._subtypeFilter || typeof S._subtypeFilter !== 'object') {
+            S._subtypeFilter = createDefaultSubtypeFilter();
+        }
+        return S._subtypeFilter;
+    }
+
+    function resetSubtypeFilter() {
+        S._subtypeFilter = createDefaultSubtypeFilter();
+        S._showLockedStages = true;
+        return S._subtypeFilter;
+    }
+
+    function isLockedFilterEnabled() {
+        return S._showLockedStages !== false;
+    }
+
+    function setLockedFilterEnabled(visible) {
+        S._showLockedStages = !!visible;
+        return S._showLockedStages;
+    }
+
+    function hasAnyActiveFilter() {
+        var current = ensureSubtypeFilter();
+        for (var i = 0; i < FILTERABLE_SUBTYPES.length; i += 1) {
+            var key = FILTERABLE_SUBTYPES[i];
+            if (key === DEPRECATED_SUBTYPE && !canShowDeprecated()) continue;
+            if (current[key] === false) return true;
+        }
+        return !isLockedFilterEnabled();
+    }
+
+    function getSubtypeFilter() {
+        var current = ensureSubtypeFilter();
+        var copy = {};
+        for (var i = 0; i < FILTERABLE_SUBTYPES.length; i += 1) {
+            var key = FILTERABLE_SUBTYPES[i];
+            copy[key] = current[key] !== false;
+        }
+        return copy;
+    }
+
+    function setSubtypeFilter(subtype, visible) {
+        if (FILTERABLE_SUBTYPES.indexOf(subtype) < 0) return false;
+        var current = ensureSubtypeFilter();
+        current[subtype] = !!visible;
+        return true;
+    }
+
+    function countActiveSubtypeFilters() {
+        var current = ensureSubtypeFilter();
+        var count = 0;
+        for (var i = 0; i < FILTERABLE_SUBTYPES.length; i += 1) {
+            var key = FILTERABLE_SUBTYPES[i];
+            if (key === DEPRECATED_SUBTYPE && !canShowDeprecated()) continue;
+            if (current[key] !== false) count += 1;
+        }
+        return count;
+    }
+
+    function getStageSubtype(button) {
+        var stageName = button && button.stageName || '';
+        if (stageName) {
+            var state = getStageState(stageName);
+            if (state.stageSubtype) return state.stageSubtype;
+        }
+        if (button && typeof button.stageSubtype === 'string' && button.stageSubtype) {
+            return button.stageSubtype;
+        }
+        var kind = button && button.entryKind || 'difficulty';
+        if (kind === 'map') return '友方据点';
+        if (kind === 'task') return '挑战关卡';
+        return '主线关卡';
+    }
+
+    function isDeprecatedStage(button) {
+        return getStageSubtype(button) === DEPRECATED_SUBTYPE;
+    }
+
+    function isStageVisible(button) {
+        if (!button) return false;
+        var subtype = getStageSubtype(button);
+        if (subtype === DEPRECATED_SUBTYPE && !canShowDeprecated()) return false;
+        var filter = ensureSubtypeFilter();
+        if (Object.prototype.hasOwnProperty.call(filter, subtype) && filter[subtype] === false) {
+            return false;
+        }
+        if (!isLockedFilterEnabled() && button.stageName && !getStageState(button.stageName).unlocked) {
+            return false;
+        }
+        return true;
+    }
+
+    function isFrameVisible(frameLabel) {
+        var frame = StageSelectData.getFrame(frameLabel);
+        if (!frame) return false;
+        if (canShowDeprecated()) return true;
+        var buttons = frame.stageButtons || [];
+        if (!buttons.length) return true;
+        for (var i = 0; i < buttons.length; i += 1) {
+            if (!isDeprecatedStage(buttons[i])) return true;
+        }
+        return false;
+    }
+
+    function getVisibleFrameOrder() {
+        var manifest = StageSelectData.getManifest();
+        var order = manifest && manifest.frameOrder || [];
+        var visible = [];
+        for (var i = 0; i < order.length; i += 1) {
+            if (isFrameVisible(order[i])) visible.push(order[i]);
+        }
+        return visible.length ? visible : order.slice();
+    }
+
+    function getVisibleStageButtons(frame) {
+        var buttons = frame && frame.stageButtons || [];
+        var result = [];
+        for (var i = 0; i < buttons.length; i += 1) {
+            if (isStageVisible(buttons[i])) result.push(buttons[i]);
+        }
+        return result;
+    }
+
+    function getFrameSubtypeCounts(frame) {
+        var counts = { locked: 0 };
+        for (var i = 0; i < FILTERABLE_SUBTYPES.length; i += 1) {
+            counts[FILTERABLE_SUBTYPES[i]] = 0;
+        }
+        var allowDeprecated = canShowDeprecated();
+        var buttons = frame && frame.stageButtons || [];
+        for (var j = 0; j < buttons.length; j += 1) {
+            var btn = buttons[j];
+            var sub = getStageSubtype(btn);
+            if (sub === DEPRECATED_SUBTYPE && !allowDeprecated) continue;
+            if (Object.prototype.hasOwnProperty.call(counts, sub)) {
+                counts[sub] += 1;
+            }
+            if (btn.stageName && !getStageState(btn.stageName).unlocked) {
+                counts.locked += 1;
+            }
+        }
+        return counts;
+    }
+
+    function isNavButtonVisible(nav) {
+        if (!nav) return false;
+        if (nav.actionKind === 'localFrame' && nav.targetFrameLabel) {
+            return isFrameVisible(nav.targetFrameLabel);
+        }
+        return true;
+    }
+
     function getStageState(stageName) {
         var stages = S._fixture && S._fixture.stages || {};
         var base = stages[stageName] || {};
@@ -158,6 +326,7 @@ var StageSelectViewModel = (function() {
             materialDetail: base.materialDetail || '',
             limitDetail: base.limitDetail || '',
             stageType: base.stageType || '',
+            stageSubtype: typeof base.stageSubtype === 'string' ? base.stageSubtype : '',
             lockReason: typeof base.lockReason === 'string' ? base.lockReason : ''
         };
         var live = S._runtimeSnapshot && S._runtimeSnapshot.stageDetails && S._runtimeSnapshot.stageDetails[stageName] || null;
@@ -171,6 +340,7 @@ var StageSelectViewModel = (function() {
             if (live.limitations) state.limitDetail = renderLimitDetail(live.limitations, live.limitLevel);
             else if (typeof live.limitDetail === 'string') state.limitDetail = live.limitDetail;
             state.stageType = live.stageType || state.stageType;
+            if (typeof live.stageSubtype === 'string') state.stageSubtype = live.stageSubtype;
             // 逐关锁定原因（启动器规则求值生成，仅锁定时非空）；缺省/非字符串按空串，
             // inspector 对空串回退通用文案。
             state.lockReason = typeof live.lockReason === 'string' ? live.lockReason : state.lockReason;
@@ -204,11 +374,13 @@ var StageSelectViewModel = (function() {
         var total = 0;
 
         (manifest.frames || []).forEach(function(frame) {
+            if (!isFrameVisible(frame.frameLabel)) return;
             var frameCount = 0;
             var frameStageSeen = {};
             (frame.stageButtons || []).forEach(function(button) {
                 var name = button.stageName || '';
                 if (!name || frameStageSeen[name]) return;
+                if (isDeprecatedStage(button) && !canShowDeprecated()) return;
                 frameStageSeen[name] = true;
                 if (!getStageState(name).task) return;
                 frameCount += 1;
@@ -306,7 +478,7 @@ var StageSelectViewModel = (function() {
     // 返回候选 stageButton 或 null；焦点移交 / roving tabindex 回写由 renderer 执行。
     function computeNavTarget(button, key, directSizer) {
         var frame = StageSelectData.getFrame(S._currentFrameLabel);
-        var buttons = frame && frame.stageButtons || [];
+        var buttons = getVisibleStageButtons(frame);
         if (buttons.length < 2) return null;
         var origin = getStageNavPoint(button, directSizer);
         var best = null;
@@ -344,7 +516,7 @@ var StageSelectViewModel = (function() {
         var id = S._cardHoverStageId || S._hoverStageId || focusCard || S._pinnedStageId || '';
         if (!id || id === S._selectedStageId) return '';
         var button = findStageButtonById(id);
-        if (!button || isDirectEntry(button)) return '';
+        if (!button || isDirectEntry(button) || !isStageVisible(button)) return '';
         if (!getStageState(button.stageName).unlocked) return '';
         return id;
     }
@@ -353,7 +525,7 @@ var StageSelectViewModel = (function() {
     // 选中金环 / roving tabindex / 检查器渲染等 DOM 反映由 inspector/renderer 编排。
     function applySelection(stageId) {
         var button = findStageButtonById(stageId);
-        if (!button || isDirectEntry(button)) return false;
+        if (!button || isDirectEntry(button) || !isStageVisible(button)) return false;
         S._selectedStageId = stageId;
         S._tabbableStageId = stageId;
         return true;
@@ -398,6 +570,10 @@ var StageSelectViewModel = (function() {
                 && (!StageSelectData.hasFrame || StageSelectData.hasFrame(S._runtimeSnapshot.currentFrameLabel))) {
             S._currentFrameLabel = S._runtimeSnapshot.currentFrameLabel;
         }
+        if (!isFrameVisible(S._currentFrameLabel)) {
+            var visibleFrames = getVisibleFrameOrder();
+            if (visibleFrames.length) S._currentFrameLabel = visibleFrames[0];
+        }
         if (typeof S._runtimeSnapshot.returnFrameLabel === 'string' && S._runtimeSnapshot.returnFrameLabel) {
             S._returnFrameLabel = S._runtimeSnapshot.returnFrameLabel;
         }
@@ -438,6 +614,24 @@ var StageSelectViewModel = (function() {
     return {
         LIMITATION_DESC: LIMITATION_DESC,
         FRAME_ACCENT_MAP: FRAME_ACCENT_MAP,
+        FILTERABLE_SUBTYPES: FILTERABLE_SUBTYPES,
+        DEPRECATED_SUBTYPE: DEPRECATED_SUBTYPE,
+        canShowDeprecated: canShowDeprecated,
+        resetSubtypeFilter: resetSubtypeFilter,
+        isLockedFilterEnabled: isLockedFilterEnabled,
+        setLockedFilterEnabled: setLockedFilterEnabled,
+        hasAnyActiveFilter: hasAnyActiveFilter,
+        getSubtypeFilter: getSubtypeFilter,
+        setSubtypeFilter: setSubtypeFilter,
+        countActiveSubtypeFilters: countActiveSubtypeFilters,
+        getStageSubtype: getStageSubtype,
+        isDeprecatedStage: isDeprecatedStage,
+        isStageVisible: isStageVisible,
+        isFrameVisible: isFrameVisible,
+        getVisibleFrameOrder: getVisibleFrameOrder,
+        getVisibleStageButtons: getVisibleStageButtons,
+        getFrameSubtypeCounts: getFrameSubtypeCounts,
+        isNavButtonVisible: isNavButtonVisible,
         getFrameAccent: getFrameAccent,
         renderLimitDetail: renderLimitDetail,
         getStageState: getStageState,

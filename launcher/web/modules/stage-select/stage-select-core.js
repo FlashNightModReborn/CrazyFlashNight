@@ -68,6 +68,11 @@
     state._lastCloseSendError = '';
     state._frameMenuOpen = false;
     state._modMenuOpen = false;
+    state._filterMenuOpen = false;
+    state._subtypeFilter = { '主线关卡': true, '支线关卡': true, '挑战关卡': true, '友方据点': true, '废弃关卡': true };
+    state._showLockedStages = true;
+    state._filterToggleEl = undefined;
+    state._filterPodEl = undefined;
     // P2：持久选中态（pinned 决策检查器触发器）+ hover 卡/焦点/roving tabindex 跟踪。
     // 选中键 = stageButton.id（全局唯一，audit 强制），跨 snapshot/busy/error 全量重建按 id 恢复。
     state._selectedStageId = '';

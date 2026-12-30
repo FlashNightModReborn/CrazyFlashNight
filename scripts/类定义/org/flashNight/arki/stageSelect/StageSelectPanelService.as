@@ -733,6 +733,7 @@ class org.flashNight.arki.stageSelect.StageSelectPanelService {
             return {
                 exists: false,
                 stageType: "",
+                stageSubtype: "",
                 detail: "",
                 materialDetail: "",
                 limitations: [],
@@ -747,6 +748,7 @@ class org.flashNight.arki.stageSelect.StageSelectPanelService {
         return {
             exists: true,
             stageType: String(stageInfo.Type || ""),
+            stageSubtype: String(stageInfo.Subtype || ""),
             detail: String(stageInfo.Description || ""),
             materialDetail: String(stageInfo.MaterialDetail || ""),
             limitations: parseLimitations(stageInfo),

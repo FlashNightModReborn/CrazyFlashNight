@@ -2244,6 +2244,196 @@ var StageSelectHarnessQA = (function() {
                         return 'tactical language floors ok';
                     });
                 });
+            }],
+            ['subtype-filter-and-deprecated-hiding', 'deprecated stages/regions hide from buttons, tabs and nav jumps; subtype filter toggles and resets on reopen', function() {
+                host.open({ mode: 'runtime', frameLabel: '基地门口' });
+                return api.waitFor(function() {
+                    return document.querySelector('#stage-select-filter-toggle') && StageSelectPanel._debugGetState().isOpen;
+                }, 2000, 'panel ready').then(function() {
+                    var manifest = StageSelectData.getManifest();
+                    var sourceFrame = null;
+                    var targetJumpNav = null;
+                    for (var fi = 0; fi < manifest.frames.length && !targetJumpNav; fi += 1) {
+                        var candidateFrame = manifest.frames[fi];
+                        var navs = candidateFrame.navButtons || [];
+                        for (var ni = 0; ni < navs.length; ni += 1) {
+                            if (navs[ni].actionKind === 'localFrame' && navs[ni].targetFrameLabel
+                                    && navs[ni].targetFrameLabel !== '基地门口') {
+                                var tf = StageSelectData.getFrame(navs[ni].targetFrameLabel);
+                                if (tf && tf.stageButtons && tf.stageButtons.length > 0) {
+                                    sourceFrame = candidateFrame;
+                                    targetJumpNav = navs[ni];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    api.assert(!!sourceFrame && !!targetJumpNav, 'found a frame with localFrame nav jump to a populated target frame');
+
+                    var targetFrameLabel = targetJumpNav.targetFrameLabel;
+                    var targetFrame = StageSelectData.getFrame(targetFrameLabel);
+                    var baseFrame = StageSelectData.getFrame('基地门口');
+                    var unlockedStages = {};
+                    var stageDetails = {};
+                    manifest.frames.forEach(function(f) {
+                        (f.stageButtons || []).forEach(function(b) {
+                            unlockedStages[b.stageName] = true;
+                            var sub = b.entryKind === 'map' ? '友方据点' : (b.entryKind === 'task' ? '挑战关卡' : '主线关卡');
+                            stageDetails[b.stageName] = { stageType: b.entryKind === 'map' ? '外交地图' : '无限过图', stageSubtype: sub };
+                        });
+                    });
+                    // Mark entire targetFrame as deprecated and one stage in 基地门口 as deprecated + one as side + one locked
+                    (targetFrame.stageButtons || []).forEach(function(b) {
+                        stageDetails[b.stageName].stageSubtype = '废弃关卡';
+                    });
+                    var deprecatedInBase = '';
+                    var sideInBase = '';
+                    var mainInBase = '';
+                    var lockedMainInBase = '';
+                    var friendlyInBase = '';
+                    (baseFrame.stageButtons || []).forEach(function(b) {
+                        if (b.entryKind === 'map') {
+                            if (!friendlyInBase) friendlyInBase = b.stageName;
+                        } else if (b.entryKind !== 'task') {
+                            if (!deprecatedInBase) {
+                                deprecatedInBase = b.stageName;
+                                stageDetails[b.stageName].stageSubtype = '废弃关卡';
+                            } else if (!sideInBase) {
+                                sideInBase = b.stageName;
+                                stageDetails[b.stageName].stageSubtype = '支线关卡';
+                            } else if (!mainInBase) {
+                                mainInBase = b.stageName;
+                                stageDetails[b.stageName].stageSubtype = '主线关卡';
+                            } else if (!lockedMainInBase) {
+                                lockedMainInBase = b.stageName;
+                                stageDetails[b.stageName].stageSubtype = '主线关卡';
+                                unlockedStages[b.stageName] = false;
+                            }
+                        }
+                    });
+                    api.assert(!!deprecatedInBase && !!sideInBase && !!mainInBase && !!lockedMainInBase && !!friendlyInBase, 'base frame has main/lockedMain/side/friendly/deprecated test stages');
+
+                    StageSelectPanel._debugApplySnapshot({
+                        currentFrameLabel: '基地门口',
+                        unlockedStages: unlockedStages,
+                        stageDetails: stageDetails
+                    });
+
+                    // 1. Filter button sits on the left inside heading, right of frame toggle
+                    var toggle = document.querySelector('#stage-select-filter-toggle');
+                    var pod = document.querySelector('#stage-select-filter-pod');
+                    var frameToggle = document.querySelector('#stage-select-frame-toggle');
+                    var heading = document.querySelector('.stage-select-heading');
+                    api.assert(!!toggle && !!pod && !!frameToggle && !!heading, 'filter toggle, pod, frame toggle and heading exist');
+                    api.assert(heading.contains(toggle), 'filter toggle is inside left heading');
+                    var ftRect = frameToggle.getBoundingClientRect();
+                    var tgRect = toggle.getBoundingClientRect();
+                    api.assert(tgRect.left >= ftRect.right - 1, 'filter toggle is positioned to the right of frame toggle');
+
+                    // 2. Deprecated stage hidden in 基地门口; all-deprecated region hidden from tabs
+                    api.assertEqual(document.querySelector('.stage-select-stage-button[data-stage-name="' + deprecatedInBase + '"]'), null, 'deprecated stage hidden');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + mainInBase + '"]'), 'main stage visible');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + lockedMainInBase + '"]'), 'locked main stage visible by default');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + sideInBase + '"]'), 'side stage visible');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + friendlyInBase + '"]'), 'friendly stage visible');
+                    api.assertEqual(document.querySelector('.stage-select-tab[data-frame-label="' + targetFrameLabel + '"]'), null, 'all-deprecated region tab hidden');
+                    api.assertEqual(StageSelectPanel._debugGetState().visibleFrameCount, manifest.frameOrder.length - 1, 'visible frame count excludes all-deprecated region');
+
+                    // 3. Nav button targeting all-deprecated region is hidden on sourceFrame
+                    StageSelectPanel._debugSetFrame(sourceFrame.frameLabel);
+                    api.assertEqual(document.querySelector('.stage-select-nav-button[data-nav-id="' + targetJumpNav.id + '"]'), null, 'nav jump to all-deprecated region hidden');
+
+                    // 4. Back to 基地门口: empty filter categories auto-hide; locked filter works
+                    StageSelectPanel._debugSetFrame('基地门口');
+                    api.assertEqual(pod.hidden, true, 'filter pod closed initially');
+                    toggle.click();
+                    api.assertEqual(pod.hidden, false, 'filter pod opens on click');
+
+                    var challengeItem = pod.querySelector('.stage-select-filter-item[data-subtype="挑战关卡"]');
+                    var deprecatedItem = pod.querySelector('.stage-select-filter-item[data-subtype="废弃关卡"]');
+                    var lockedItem = pod.querySelector('.stage-select-filter-item[data-filter-locked="true"]');
+                    var visibleItems = Array.prototype.slice.call(pod.querySelectorAll('.stage-select-filter-item')).filter(function(el) { return !el.hidden; });
+                    api.assertEqual(challengeItem.hidden, true, 'empty 挑战关卡 category is hidden in 基地门口');
+                    api.assertEqual(deprecatedItem.hidden, true, '废弃关卡 category is hidden outside forceUnlock mode');
+                    api.assertEqual(lockedItem.hidden, false, '未解锁 category is visible when locked stages exist');
+                    api.assertEqual(visibleItems.length, 4, '4 visible filter items in 基地门口 (main/side/friendly/locked)');
+                    for (var i = 0; i < visibleItems.length; i += 1) {
+                        api.assertEqual(visibleItems[i].getAttribute('aria-checked'), 'true', 'default checked');
+                    }
+
+                    // Toggle off 未解锁 -> hides locked stage, keeps unlocked stage
+                    lockedItem.click();
+                    api.assertEqual(lockedItem.getAttribute('aria-checked'), 'false', 'locked item unchecked');
+                    api.assertEqual(document.querySelector('.stage-select-stage-button[data-stage-name="' + lockedMainInBase + '"]'), null, 'locked stage hidden when 未解锁 unchecked');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + mainInBase + '"]'), 'unlocked main stage remains visible');
+                    api.assert(toggle.classList.contains('has-filter-active'), 'toggle shows active filter indicator');
+                    api.assert(toggle.textContent.indexOf('3/4') >= 0, 'toggle shows 3/4 counter');
+                    lockedItem.click();
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + lockedMainInBase + '"]'), 'locked stage restored when 未解锁 checked');
+
+                    // Toggle off 友方据点
+                    var friendlyItem = pod.querySelector('.stage-select-filter-item[data-subtype="友方据点"]');
+                    friendlyItem.click();
+                    api.assertEqual(friendlyItem.getAttribute('aria-checked'), 'false', 'friendly unchecked');
+                    api.assertEqual(document.querySelector('.stage-select-stage-button[data-stage-name="' + friendlyInBase + '"]'), null, 'friendly stage hidden by filter');
+
+                    // Select main stage (open inspector), then hide 主线关卡 -> inspector auto-closes
+                    var mainNode = document.querySelector('.stage-select-stage-button[data-stage-name="' + mainInBase + '"]');
+                    mainNode.click();
+                    api.assertEqual(StageSelectPanel._debugGetState().inspectorOpen, true, 'inspector opened for main stage');
+                    pod.querySelector('.stage-select-filter-item[data-subtype="主线关卡"]').click();
+                    api.assertEqual(document.querySelector('.stage-select-stage-button[data-stage-name="' + mainInBase + '"]'), null, 'main stage hidden by filter');
+                    api.assertEqual(StageSelectPanel._debugGetState().inspectorOpen, false, 'inspector auto-closed when selected stage hidden');
+
+                    // Reset via 全部显示
+                    pod.querySelector('#stage-select-filter-reset').click();
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + mainInBase + '"]'), 'main stage restored on reset');
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + friendlyInBase + '"]'), 'friendly stage restored on reset');
+                    api.assertEqual(toggle.classList.contains('has-filter-active'), false, 'active filter indicator cleared on reset');
+
+                    // 5. Force-unlock mode reveals deprecated stages, all-deprecated region tabs, and nav jumps
+                    var forceUnlockedStages = Object.assign({}, unlockedStages);
+                    Object.keys(forceUnlockedStages).forEach(function(k) { forceUnlockedStages[k] = true; });
+                    StageSelectPanel._debugApplySnapshot({
+                        currentFrameLabel: '基地门口',
+                        forceUnlock: true,
+                        unlockedStages: forceUnlockedStages,
+                        nativeUnlockedStages: unlockedStages,
+                        stageDetails: stageDetails
+                    });
+                    api.assert(!!document.querySelector('.stage-select-stage-button[data-stage-name="' + deprecatedInBase + '"]'), 'deprecated stage visible under forceUnlock');
+                    api.assert(!!document.querySelector('.stage-select-tab[data-frame-label="' + targetFrameLabel + '"]'), 'all-deprecated region tab visible under forceUnlock');
+                    api.assertEqual(StageSelectPanel._debugGetState().visibleFrameCount, manifest.frameOrder.length, 'all frames visible under forceUnlock');
+                    api.assertEqual(deprecatedItem.hidden, false, '废弃关卡 filter item visible under forceUnlock');
+                    api.assertEqual(lockedItem.hidden, true, '未解锁 filter item hidden when all stages unlocked');
+                    StageSelectPanel._debugSetFrame(sourceFrame.frameLabel);
+                    api.assert(!!document.querySelector('.stage-select-nav-button[data-nav-id="' + targetJumpNav.id + '"]'), 'nav jump to all-deprecated region visible under forceUnlock');
+                    // Jumping into the deprecated region and turning off forceUnlock falls back to a visible frame
+                    StageSelectPanel._debugSetFrame(targetFrameLabel);
+                    StageSelectPanel._debugApplySnapshot({
+                        currentFrameLabel: targetFrameLabel,
+                        forceUnlock: false,
+                        unlockedStages: unlockedStages,
+                        stageDetails: stageDetails
+                    });
+                    api.assert(StageSelectPanel._debugGetState().frameLabel !== targetFrameLabel, 'disabling forceUnlock routes away from all-deprecated region');
+
+                    // 6. Uncheck 支线关卡 then reopen panel -> defaults back to all checked
+                    StageSelectPanel._debugSetFrame('基地门口');
+                    pod.querySelector('.stage-select-filter-item[data-subtype="支线关卡"]').click();
+                    api.assertEqual(document.querySelector('.stage-select-stage-button[data-stage-name="' + sideInBase + '"]'), null, 'side stage hidden before reopen');
+                    host.open({ mode: 'runtime', frameLabel: '基地门口' });
+                    return api.waitFor(function() {
+                        var st = StageSelectPanel._debugGetState();
+                        return st.isOpen && st.frameLabel === '基地门口';
+                    }, 2000, 'panel reopened').then(function() {
+                        var st = StageSelectPanel._debugGetState();
+                        api.assertEqual(st.filterMenuOpen, false, 'filter pod closed on reopen');
+                        api.assertEqual(st.subtypeFilter['支线关卡'], true, 'subtype filter resets to all true on reopen');
+                        api.assertEqual(st.showLockedStages, true, 'locked filter resets to true on reopen');
+                        return 'subtype filter and deprecated hiding ok';
+                    });
+                });
             }]
         ];
 

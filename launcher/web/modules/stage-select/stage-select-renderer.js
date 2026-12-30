@@ -51,6 +51,53 @@
                         '<span class="stage-select-frame-toggle-task-badge" id="stage-select-frame-toggle-task-badge" aria-hidden="true"></span>' +
                         '<span class="stage-select-frame-toggle-icon" aria-hidden="true">▾</span>' +
                     '</button>' +
+                    '<span class="stage-select-filter-wrap">' +
+                        '<button class="stage-select-mod-btn stage-select-filter-toggle" id="stage-select-filter-toggle" type="button" aria-expanded="false" aria-controls="stage-select-filter-pod" title="筛选显示的关卡分类" data-audio-cue="navigate">筛选 ▾</button>' +
+                        '<div class="stage-select-filter-pod" id="stage-select-filter-pod" role="group" aria-label="关卡分类筛选" hidden>' +
+                            '<div class="stage-select-filter-head">' +
+                                '<span class="stage-select-filter-title">关卡筛选</span>' +
+                                '<button type="button" class="stage-select-filter-reset" id="stage-select-filter-reset" data-audio-cue="navigate">全部显示</button>' +
+                            '</div>' +
+                            '<div class="stage-select-filter-list">' +
+                                '<button type="button" class="stage-select-filter-item is-main" role="checkbox" aria-checked="true" data-subtype="主线关卡" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">主线关卡</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                                '<button type="button" class="stage-select-filter-item is-side" role="checkbox" aria-checked="true" data-subtype="支线关卡" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">支线关卡</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                                '<button type="button" class="stage-select-filter-item is-challenge" role="checkbox" aria-checked="true" data-subtype="挑战关卡" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">挑战关卡</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                                '<button type="button" class="stage-select-filter-item is-friendly" role="checkbox" aria-checked="true" data-subtype="友方据点" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">友方据点</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                                '<button type="button" class="stage-select-filter-item is-deprecated" role="checkbox" aria-checked="true" data-subtype="废弃关卡" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">废弃关卡</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                                '<button type="button" class="stage-select-filter-item is-locked" role="checkbox" aria-checked="true" data-filter-locked="true" data-audio-cue="navigate">' +
+                                    '<span class="stage-select-filter-glyph" aria-hidden="true"></span>' +
+                                    '<span class="stage-select-filter-label">未解锁</span>' +
+                                    '<span class="stage-select-filter-count" aria-hidden="true">0</span>' +
+                                    '<span class="stage-select-filter-check" aria-hidden="true"></span>' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</span>' +
                     '<span class="stage-select-region" id="stage-select-region"></span>' +
                 '</div>' +
                 '<div class="stage-select-tabs" id="stage-select-tabs"></div>' +
@@ -142,6 +189,8 @@
         S._frameToggleLabelEl = S._el.querySelector('#stage-select-frame-toggle-label');
         S._frameToggleCounterEl = S._el.querySelector('#stage-select-frame-toggle-counter');
         S._frameToggleTaskBadgeEl = S._el.querySelector('#stage-select-frame-toggle-task-badge');
+        S._filterToggleEl = S._el.querySelector('#stage-select-filter-toggle');
+        S._filterPodEl = S._el.querySelector('#stage-select-filter-pod');
         S._modToolbarEl = S._el.querySelector('#stage-select-mod-pod');
         S._modToggleEl = S._el.querySelector('#stage-select-mod-toggle');
         S._modUnlockBtnEl = S._el.querySelector('#stage-select-mod-unlock');
@@ -149,6 +198,40 @@
         // 快捷路径情报侧栏挂在舞台设计坐标系内（随 PanelScale 等比缩放），位于卡片层之上。
         StageSelectQuick.createDOM(S._stageEl);
 
+        if (S._filterToggleEl) {
+            S._filterToggleEl.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                setFilterMenuOpen(!S._filterMenuOpen);
+            });
+        }
+        if (S._filterPodEl) {
+            S._filterPodEl.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var resetBtn = e.target && e.target.closest ? e.target.closest('#stage-select-filter-reset') : null;
+                if (resetBtn) {
+                    VM.resetSubtypeFilter();
+                    renderCurrentFrame();
+                    StageSelectCore.logDev('subtype filter reset: all');
+                    return;
+                }
+                var item = e.target && e.target.closest ? e.target.closest('.stage-select-filter-item') : null;
+                if (!item || item.hidden) return;
+                if (item.getAttribute('data-filter-locked') === 'true') {
+                    var nextLocked = VM.setLockedFilterEnabled(!VM.isLockedFilterEnabled());
+                    renderCurrentFrame();
+                    StageSelectCore.logDev('locked filter: ' + (nextLocked ? 'on' : 'off'));
+                    return;
+                }
+                var subtype = item.getAttribute('data-subtype') || '';
+                var current = VM.getSubtypeFilter();
+                if (!Object.prototype.hasOwnProperty.call(current, subtype)) return;
+                VM.setSubtypeFilter(subtype, !current[subtype]);
+                renderCurrentFrame();
+                StageSelectCore.logDev('subtype filter ' + subtype + ': ' + (!current[subtype] ? 'on' : 'off'));
+            });
+            S._filterPodEl.addEventListener('keydown', handleFilterMenuKey);
+        }
         if (S._modToggleEl) {
             S._modToggleEl.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -161,6 +244,11 @@
                 e.stopPropagation();
                 if (VM.isChallengeMode() || S._forceRequest) return;
                 var next = VM.setForceUnlock(!VM.isForceUnlockActive());
+                if (!VM.isFrameVisible(S._currentFrameLabel)) {
+                    var visibleFrames = VM.getVisibleFrameOrder();
+                    if (visibleFrames.length) S._currentFrameLabel = visibleFrames[0];
+                }
+                renderTabs();
                 renderCurrentFrame();
                 StageSelectBridge.requestSnapshot({ setForceUnlock: next });
                 StageSelectCore.logDev('modifier forceUnlock: ' + (next ? 'on' : 'off'));
@@ -189,6 +277,9 @@
         });
         S._tabsEl.addEventListener('keydown', handleFrameMenuKey);
         S._el.addEventListener('click', function(e) {
+            if (S._filterMenuOpen && !StageSelectCore.isWithin(e.target, S._filterPodEl) && !StageSelectCore.isWithin(e.target, S._filterToggleEl)) {
+                setFilterMenuOpen(false);
+            }
             if (S._modMenuOpen && !StageSelectCore.isWithin(e.target, S._modToolbarEl) && !StageSelectCore.isWithin(e.target, S._modToggleEl)) {
                 setModMenuOpen(false);
             }
@@ -202,6 +293,7 @@
             // defaultPrevented = 区域菜单 toggle/tabs 已消费本次 Esc，不再落穿到检查器层。
             if (e.key !== 'Escape' || e.defaultPrevented) return;
             if (StageSelectCameraEditor.isOpen()) { e.preventDefault(); StageSelectCameraEditor.hide(); return; }
+            if (S._filterMenuOpen) { e.preventDefault(); setFilterMenuOpen(false, { restoreFocus:true }); return; }
             if (S._modMenuOpen) { e.preventDefault(); setModMenuOpen(false, { restoreFocus:true }); return; }
             if (S._frameMenuOpen && VM.isRuntimeMode()) {
                 e.preventDefault();
@@ -288,6 +380,8 @@
         if (S._el) S._el.classList.toggle('is-runtime', VM.isRuntimeMode());
         setFrameMenuOpen(false);
         setModMenuOpen(false);
+        VM.resetSubtypeFilter();
+        setFilterMenuOpen(false);
         S._lastDifficultyClick = null;
         // P2：每次打开重置选中态与卡片/焦点跟踪（create 只跑一次，元素跨 open 复用）
         S._selectedStageId = '';
@@ -356,6 +450,7 @@
     function requestClose(reason) {
         if (reason === 'escape') {
             if (StageSelectCameraEditor.isOpen()) { StageSelectCameraEditor.hide(); return; }
+            if (S._filterMenuOpen) { setFilterMenuOpen(false, { restoreFocus:true }); return; }
             if (S._modMenuOpen) { setModMenuOpen(false, { restoreFocus:true }); return; }
             if (S._frameMenuOpen) {
                 setFrameMenuOpen(false);
@@ -386,6 +481,7 @@
         StageSelectDiorama.hide();
         setFrameMenuOpen(false);
         setModMenuOpen(false);
+        setFilterMenuOpen(false);
         // scoped 测试目录只在 stage-select 活跃期间生效。只有 Panels 已接受关闭并进入
         // onClose 后才恢复 production；transport false/throw 时 requestClose 会提前返回，
         // 因而不会让仍可见的测试页突然切换数据源。
@@ -414,9 +510,10 @@
         if (S._badgeEl) S._badgeEl.textContent = S._fixture && S._fixture.challenge ? 'CHALLENGE' : 'DEV';
     }
 
-    // runtime snapshot 应用编排：ViewModel 纯状态 + 全量重建 + dev log。
+    // runtime snapshot 应用编排：ViewModel 纯状态 + 区域页签刷新 + 全量重建 + dev log。
     function applyRuntimeSnapshot(snapshot) {
         VM.applySnapshot(snapshot);
+        renderTabs();
         renderCurrentFrame();
         StageSelectCore.logDev('snapshot live: ' + VM.countUnlocked(S._runtimeSnapshot.unlockedStages) + ' unlocked');
     }
@@ -426,10 +523,10 @@
     // ════════════════════════════════════════════════════════════════════════════
     function renderTabs() {
         if (!S._tabsEl || !window.StageSelectData) return;
-        var manifest = StageSelectData.getManifest();
+        var visibleOrder = VM.getVisibleFrameOrder();
         S._tabsEl.setAttribute('role', 'listbox');
         S._tabsEl.innerHTML = '';
-        manifest.frameOrder.forEach(function(label, index) {
+        visibleOrder.forEach(function(label, index) {
             var button = document.createElement('button');
             button.type = 'button';
             button.className = 'stage-select-tab';
@@ -526,8 +623,109 @@
         StageSelectQuick.reset();
         StageSelectCameraEditor.hide();
         setModMenuOpen(false);
+        setFilterMenuOpen(false);
         StageSelectCore.logDev((source || 'route') + ': ' + label);
         renderCurrentFrame();
+    }
+
+    function syncFilterVisibility(frame) {
+        var filter = VM.getSubtypeFilter();
+        var showLocked = VM.isLockedFilterEnabled();
+        var counts = frame ? VM.getFrameSubtypeCounts(frame) : null;
+        var visibleTotal = 0;
+        var visibleChecked = 0;
+        if (S._filterPodEl) {
+            S._filterPodEl.hidden = !S._filterMenuOpen;
+            var items = S._filterPodEl.querySelectorAll('.stage-select-filter-item');
+            for (var i = 0; i < items.length; i += 1) {
+                var isLockedItem = items[i].getAttribute('data-filter-locked') === 'true';
+                var sub = items[i].getAttribute('data-subtype') || '';
+                var count = counts ? Number(isLockedItem ? counts.locked : counts[sub]) || 0 : 0;
+                var hasStages = count > 0;
+                items[i].hidden = !hasStages;
+                var checked = isLockedItem ? showLocked : (filter[sub] !== false);
+                items[i].setAttribute('aria-checked', checked ? 'true' : 'false');
+                items[i].classList.toggle('is-checked', checked);
+                var countEl = items[i].querySelector('.stage-select-filter-count');
+                if (countEl) countEl.textContent = String(count);
+                if (hasStages) {
+                    visibleTotal += 1;
+                    if (checked) visibleChecked += 1;
+                }
+            }
+        }
+        var filtered = VM.hasAnyActiveFilter() || visibleChecked < visibleTotal;
+        if (S._filterPodEl) {
+            var resetBtn = S._filterPodEl.querySelector('#stage-select-filter-reset');
+            if (resetBtn) {
+                resetBtn.disabled = !filtered;
+                resetBtn.classList.toggle('is-available', filtered);
+            }
+        }
+        if (S._filterToggleEl) {
+            S._filterToggleEl.hidden = visibleTotal === 0;
+            if (visibleTotal === 0 && S._filterMenuOpen) {
+                S._filterMenuOpen = false;
+                if (S._filterPodEl) S._filterPodEl.hidden = true;
+            }
+            S._filterToggleEl.setAttribute('aria-expanded', S._filterMenuOpen ? 'true' : 'false');
+            S._filterToggleEl.classList.toggle('has-filter-active', filtered);
+            S._filterToggleEl.textContent = visibleChecked < visibleTotal
+                ? ('筛选 ' + visibleChecked + '/' + visibleTotal + ' ▾')
+                : (filtered ? '筛选* ▾' : '筛选 ▾');
+        }
+        if (S._el) S._el.classList.toggle('is-filter-menu-open', !!S._filterMenuOpen);
+    }
+
+    function getVisibleFilterItems() {
+        if (!S._filterPodEl) return [];
+        var all = S._filterPodEl.querySelectorAll('.stage-select-filter-item');
+        var visible = [];
+        for (var i = 0; i < all.length; i += 1) {
+            if (!all[i].hidden) visible.push(all[i]);
+        }
+        return visible;
+    }
+
+    function setFilterMenuOpen(open, opts) {
+        opts = opts || {};
+        var next = !!open;
+        if (next && S._modMenuOpen) setModMenuOpen(false);
+        if (next && S._frameMenuOpen) setFrameMenuOpen(false);
+        S._filterMenuOpen = next;
+        syncFilterVisibility(StageSelectData.getFrame(S._currentFrameLabel));
+        if (next && S._filterPodEl) {
+            var visibleItems = getVisibleFilterItems();
+            if (visibleItems.length) visibleItems[0].focus({ preventScroll: true });
+        } else if (!next && opts.restoreFocus && S._filterToggleEl) {
+            S._filterToggleEl.focus();
+        }
+    }
+
+    function handleFilterMenuKey(e) {
+        if (!S._filterMenuOpen || !S._filterPodEl) return;
+        var items = getVisibleFilterItems();
+        if (!items.length) return;
+        var idx = -1;
+        for (var i = 0; i < items.length; i += 1) {
+            if (items[i] === document.activeElement) { idx = i; break; }
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            items[idx < 0 ? 0 : (idx + 1) % items.length].focus();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            items[idx < 0 ? items.length - 1 : (idx - 1 + items.length) % items.length].focus();
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            items[0].focus();
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            items[items.length - 1].focus();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            setFilterMenuOpen(false, { restoreFocus: true });
+        }
     }
 
     function modAvailable() {
@@ -549,6 +747,7 @@
     function setModMenuOpen(open, opts) {
         opts = opts || {};
         var next = !!open && modAvailable();
+        if (next && S._filterMenuOpen) setFilterMenuOpen(false);
         if (next && S._frameMenuOpen) setFrameMenuOpen(false);
         S._modMenuOpen = next;
         syncModVisibility();
@@ -557,6 +756,7 @@
     }
 
     function setFrameMenuOpen(open) {
+        if (open && S._filterMenuOpen) setFilterMenuOpen(false);
         if (open && S._modMenuOpen) setModMenuOpen(false);
         S._frameMenuOpen = !!open && VM.isRuntimeMode();
         if (S._el) S._el.classList.toggle('is-frame-menu-open', S._frameMenuOpen);
@@ -611,6 +811,7 @@
             S._modUnlockBtnEl.classList.toggle('is-active', forceActive);
         }
         syncModVisibility();
+        syncFilterVisibility(frame);
         var region = S._el.querySelector('#stage-select-region');
         if (region) region.textContent = frame.frameLabel;
         if (S._frameToggleLabelEl) S._frameToggleLabelEl.textContent = frame.frameLabel;
@@ -697,11 +898,23 @@
         (frame.decorations || []).forEach(function(item) {
             S._buttonLayerEl.appendChild(createDecoration(item));
         });
+        var visibleIds = {};
         StageSelectDiorama.orderButtons(frame).forEach(function(button) {
+            if (!VM.isStageVisible(button)) return;
+            visibleIds[button.id] = true;
             var parts = createStageButton(button);
             S._buttonLayerEl.appendChild(parts.node);
             if (parts.anchor && S._cardLayerEl) S._cardLayerEl.appendChild(parts.anchor);
         });
+        if (S._selectedStageId && !visibleIds[S._selectedStageId]) {
+            VM.clearSelectionState();
+        }
+        if (S._pinnedStageId && !visibleIds[S._pinnedStageId]) {
+            StageSelectQuick.reset();
+        }
+        if (S._hoverStageId && !visibleIds[S._hoverStageId]) S._hoverStageId = '';
+        if (S._cardHoverStageId && !visibleIds[S._cardHoverStageId]) S._cardHoverStageId = '';
+        if (S._focusStageId && !visibleIds[S._focusStageId]) S._focusStageId = '';
     }
 
     function createDecoration(item) {
@@ -1183,6 +1396,7 @@
     function renderNavButtons(frame) {
         S._navLayerEl.innerHTML = '';
         (frame.navButtons || []).forEach(function(nav) {
+            if (!VM.isNavButtonVisible(nav)) return;
             var visualKind = getNavVisualKind(nav);
             if (visualKind === 'return-garage' && S._returnFrameLabel !== '地图-联合大学') return;
             var node = document.createElement('button');
@@ -1534,6 +1748,7 @@
         applyRuntimeSnapshot: applyRuntimeSnapshot,
         setFrame: setFrame,
         setFrameMenuOpen: setFrameMenuOpen,
+        setFilterMenuOpen: setFilterMenuOpen,
         renderCurrentFrame: renderCurrentFrame,
         renderDifficulties: renderDifficulties,
         computeDirectSizing: computeDirectSizing,

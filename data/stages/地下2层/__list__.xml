@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Stages><StageInfo>
         <Type>无限过图</Type>
+        <Subtype>废弃关卡</Subtype>
         <Name>基地禁区边缘地带</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>583</UnlockCondition>
@@ -8,6 +9,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>幸存者营地</Name>
         <UnlockCondition>1</UnlockCondition>
         <Description>前往幸存者营地。</Description>
@@ -16,6 +18,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>深入禁区</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>24</UnlockCondition>
@@ -24,6 +27,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>禁区边缘</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>24</UnlockCondition>
@@ -31,6 +35,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>废弃关卡</Subtype>
         <Name>被偷袭的基地</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>581</UnlockCondition>
@@ -38,6 +43,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>废弃关卡</Subtype>
         <Name>被终结者占领的诺亚前线基地兵工厂</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>590</UnlockCondition>
@@ -45,6 +51,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>诺亚前线基地兵工厂</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>84</UnlockCondition>
@@ -52,6 +59,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>诺亚前线基地哨岗</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>81</UnlockCondition>
@@ -59,6 +67,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>核电站</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>77</UnlockCondition>
@@ -66,6 +75,7 @@
     </StageInfo>
 	    <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>同盟卸货站</Name>
         <UnlockCondition>1</UnlockCondition>
         <Description>前往节点同盟的外交枢纽。</Description>

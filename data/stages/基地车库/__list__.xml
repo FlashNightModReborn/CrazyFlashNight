@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Stages><StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>A兵团试炼场</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>43</UnlockCondition>
@@ -8,6 +9,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>DEATH MATCH入门赛</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>8</UnlockCondition>
@@ -15,6 +17,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>DEATH MATCH角斗场</Name>
         <FadeTransitionFrame>角斗场选择挑战者</FadeTransitionFrame>
         <UnlockCondition>9</UnlockCondition>
@@ -22,6 +25,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>压制摇滚公园</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>54</UnlockCondition>
@@ -29,6 +33,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>堕落城下水道入口</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>28</UnlockCondition>
@@ -36,6 +41,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>堕落城区</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>22</UnlockCondition>
@@ -44,6 +50,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>堕落城深处</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>39</UnlockCondition>
@@ -51,6 +58,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-堕落城酒吧</Name>
         <UnlockCondition>29</UnlockCondition>
         <Description> </Description>
@@ -59,6 +67,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-摇滚公园</Name>
         <UnlockCondition>74</UnlockCondition>
         <Description>和摇滚公园搞好关系。</Description>
@@ -67,6 +76,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-联合大学</Name>
         <UnlockCondition>28</UnlockCondition>
         <AltUnlockCondition chain="大学" min="7"/>
@@ -76,6 +86,7 @@
     </StageInfo>
     <StageInfo>
         <Type>外交地图</Type>
+        <Subtype>友方据点</Subtype>
         <Name>外交-堕落城商业街</Name>
         <UnlockCondition>28</UnlockCondition>
         <Description> </Description>
@@ -84,6 +95,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>大学城周边</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>27</UnlockCondition>
@@ -92,6 +104,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>摇滚公园</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>27</UnlockCondition>
@@ -101,6 +114,7 @@
     
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>摇滚内战</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>74</UnlockCondition>
@@ -108,6 +122,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>游寇基地</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>23</UnlockCondition>
@@ -116,6 +131,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>革命军哨所</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>28</UnlockCondition>
@@ -123,6 +139,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>黑铁会</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>25</UnlockCondition>
@@ -131,6 +148,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>主线关卡</Subtype>
         <Name>堕落城保卫战</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>150</UnlockCondition>
@@ -139,6 +157,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>据点M</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockRule version="1">

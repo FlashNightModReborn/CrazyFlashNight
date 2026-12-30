@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Stages><StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>电子战接入设备间</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockRule version="1">
@@ -16,6 +17,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>支线关卡</Subtype>
         <Name>试炼场深处入口</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>50</UnlockCondition>
@@ -23,6 +25,7 @@
     </StageInfo>
     <StageInfo>
         <Type>无限过图</Type>
+        <Subtype>废弃关卡</Subtype>
         <Name>锯刺陷阱</Name>
         <FadeTransitionFrame>wuxianguotu_1</FadeTransitionFrame>
         <UnlockCondition>1</UnlockCondition>
