@@ -77,7 +77,8 @@ class org.flashNight.arki.unit.Action.Melee.AceFrostAssetTest {
             };
             this.动画完毕 = function():Void {
                 this.fixtureDone = Number(this.fixtureDone || 0) + 1;
-                this.状态改变("空手站立");
+                this.状态改变(this.hp <= 0 ? "血腥死" : this.攻击模式 + "站立");
+                this.倒地 = false;
             };
             this.stop();
         };
@@ -375,6 +376,62 @@ class org.flashNight.arki.unit.Action.Melee.AceFrostAssetTest {
             check(countSummons("敌人-特殊冰块", "ace_low_kick") == 2, "骑士踢 <2/3 HP summons 2 特殊冰块, got " + countSummons("敌人-特殊冰块", "ace_low_kick"));
             check(iceSummons.length > 0 && iceSummons[0].x == 420 && iceSummons[0].y == 360, "summoned ice targets enemy coordinates (420, 360)");
 
+            clearTestUnits();
+
+            // Phase 10: 倒地期间 hp 清零不提前清理；起身播完后转入血腥死并复用变身判定。
+            // 新 attach 的帧 1 脚本要到下一帧才执行，生成后隔一拍再设状态/清血。
+            rateCalls = [];
+            loadedSpawns = [];
+            forceRateResult = true;
+            spawnJack("jack_ground_transform", undefined);
+            phase = 10;
+            waitTicks = 0;
+            return;
+        }
+        if (phase == 10) {
+            waitTicks++;
+            var groundUnit:MovieClip = library.jack_ground_transform;
+            if (waitTicks == 2) {
+                groundUnit.状态改变("倒地");
+                groundUnit.hp = 0;
+                return;
+            }
+            if (waitTicks < 60) return;
+            check(groundUnit != undefined, "grounded death stays alive through get-up until get-up completes");
+            if (groundUnit != undefined) {
+                check(groundUnit.状态 == "血腥死", "grounded death transitions to 血腥死 after get-up, got " + groundUnit.状态);
+                check(groundUnit.__王牌霜精变身中 === true, "grounded death with successful roll enters transformation");
+            }
+            check(rateCalls.length == 1 && rateCalls[0] == 20, "grounded death rolls default 20% via 血腥死, got calls=" + rateCalls.join(","));
+            clearTestUnits();
+
+            rateCalls = [];
+            forceRateResult = false;
+            spawnJack("jack_ground_no_transform", undefined);
+            phase = 11;
+            waitTicks = 0;
+            return;
+        }
+        if (phase == 11) {
+            waitTicks++;
+            var gnf:MovieClip = library.jack_ground_no_transform;
+            if (waitTicks == 2) {
+                gnf.状态改变("倒地");
+                gnf.hp = 0;
+                return;
+            }
+            if (waitTicks < 60) return;
+            check(gnf != undefined && gnf.状态 == "血腥死", "grounded death still enters 血腥死 when transform roll fails");
+            check(gnf == undefined || gnf.__王牌霜精变身中 !== true, "failed roll on grounded death does not mark transforming");
+            check(rateCalls.length == 1 && rateCalls[0] == 20, "failed grounded roll queried default 20% once, got calls=" + rateCalls.join(","));
+            phase = 12;
+            waitTicks = 0;
+            return;
+        }
+        if (phase == 12) {
+            waitTicks++;
+            if (waitTicks < 30) return;
+            check(library.jack_ground_no_transform == undefined, "grounded non-transform death removes unit after 血腥死 a0 finishes");
             clearTestUnits();
             finish();
         }
