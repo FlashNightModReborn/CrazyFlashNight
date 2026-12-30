@@ -108,6 +108,8 @@ function runXpml(){
  });
  test('Sam4Weapons native TestLoader suite source replay (not native execution)',()=>{
   const f=fixture();
+  // WeaponSkillInputService reads CombatLoad before attempting the real release.
+  f.load('arki/unit/UnitUtil'); f.load('arki/unit/CombatLoad');
   // Explicit HUD lookup port; the input, intent, cooldown and skill methods are real source.
   f.c.TargetCacheManager={findHero:()=>f.r.gameworld[f.r.控制目标]};
   for(const p of ['arki/unit/Action/Huofeng/HuofengRules','arki/unit/Action/Huofeng/HuofengInput',

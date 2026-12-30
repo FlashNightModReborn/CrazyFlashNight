@@ -60,7 +60,15 @@ class org.flashNight.arki.unit.Action.Regeneration.HealNumberContractTest {
         LifeStealDamageHandle.getInstance().handleBulletDamage(bullet,unit,victim,null,result);
         check(unit.hp === 100 && HitNumberBatchProcessor.getHealQueueLength() === 0,
             "生产吸血保留原汲字且不重复生成绿字");
-        check(result._efLifeSteal === 5,"吸血槽使用真实回读量");
+        // 结算槽先记实际回血总量，分配到两个有效段后仍须守恒。
+        result.addDamageValue(15);
+        result.addDamageValue(15);
+        result.triggerDisplay(512,360,"steal");
+        var stealQueue:Object = org.flashNight.arki.component.Effect.HitNumberBatchProcessor;
+        check(result._efLifeSteal === 10 && HitNumberBatchProcessor.getQueueLength() === 2
+            && stealQueue._efLifeSteals[0] === 5 && stealQueue._efLifeSteals[1] === 5
+            && HitNumberBatchProcessor.getHealQueueLength() === 0,"吸血真实回读10点，两个有效段各显示5点且无重复绿字");
+        HitNumberBatchProcessor.clear();
         delete unit.__huofengHpContract;
 
         var boss:MovieClip = world.createEmptyMovieClip("protected",2);
