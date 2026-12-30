@@ -88,14 +88,16 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandle extends BaseDam
             if (rValRaw != undefined) {
                 // 使用缓存的函数引用，避免 ClassName.method() 调用税
                 var isMagicTag:Boolean = _isMagicType(mAttr2);
-                var rate:Number = isMagicTag ? 0.1 : 0.5;
+                // 元素附加沿用破坏力的 10%。定向破击各取破坏力和物理分量的 20%，
+                // 仅额外部分受标签抗性影响。50 是常规配表上限，特殊表项仍可到 100。
+                var bonus:Number = isMagicTag ? power * 0.1 : (power + physPart) * 0.2;
                 var rVal:Number = Number(rValRaw);
                 rVal = ((rVal - rVal) != 0) ? 20
                     : (rVal < -1000 ? -1000
                     : (rVal > 100 ? 100
                     : rVal));
 
-                target.损伤值 = physPart + (power * rate) * (100 - rVal) / 100;
+                target.损伤值 = physPart + bonus * (100 - rVal) / 100;
 
                 result._efFlags |= 16; // EF_CRUSH_LABEL
                 result._efEmoji = isMagicTag ? "✨" : "☠";

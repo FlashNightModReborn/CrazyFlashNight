@@ -40,7 +40,7 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandleTest {
         _total++;
         var diff:Number = expected - actual;
         if (diff < 0) diff = -diff;
-        if (diff > delta) {
+        if (!isFinite(diff) || diff > delta) {
             _fail++;
             trace("[FAIL] " + msg);
             trace("  expected: " + expected + " +/-" + delta);
@@ -147,6 +147,8 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandleTest {
         test_破击_零抗性值不被误判();
         test_破击_null属性默认能();
         test_破击_剑圣原体85精确分量();
+        test_破击_定向抗性边界();
+        test_破击_高防与元素对照();
 
         // --- 边界 ---
         test_边界_防御力为零();
@@ -385,16 +387,12 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandleTest {
     }
 
     private static function test_破击_非魔法属性有抗性():Void {
-        // "斩" 不是 MagicDamageType -> rate=0.5
+        // "斩" 不是 MagicDamageType，定向分量使用减伤前后的两个值。
         var b:Object = makeBullet("破击", 100, true, "斩");
         var t:Object = makeTarget(300, 1, {斩: 50});
         var r:DamageResult = freshResult();
         handler.handleBulletDamage(b, null, t, null, r);
-        // physPart = 50
-        // rate = 0.5 (non-magic tag)
-        // magicPart = 100 * 0.5 * (100-50)/100 = 25
-        // total = 50 + 25 = 75
-        assertFloatEq(75, t.损伤值, 0.01, "破击非魔法属性: phys=50 + bonus=25 = 75");
+        assertFloatEq(65, t.损伤值, 0.01, "破击非魔法属性: 50 + (100+50)*0.2*0.5 = 65");
     }
 
     private static function test_破击_无匹配抗性退化物理():Void {
@@ -447,10 +445,8 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandleTest {
         var t:Object = makeTarget(0, 1, {能: 40});
         var r:DamageResult = freshResult();
         handler.handleBulletDamage(b, null, t, null, r);
-        // attr默认"能", "能"不是MagicDamageType -> rate=0.5
-        // physPart = 100, magicPart = 100*0.5*(100-40)/100 = 30
-        // total = 130
-        assertFloatEq(130, t.损伤值, 0.01, "破击null属性: 默认'能', phys=100+bonus=30=130");
+        // 默认“能”不在八项元素键中。
+        assertFloatEq(124, t.损伤值, 0.01, "破击null属性: 默认'能', phys=100+bonus=24=124");
     }
 
     private static function test_破击_剑圣原体85精确分量():Void {
@@ -458,10 +454,49 @@ class org.flashNight.arki.component.Damage.UniversalDamageHandleTest {
         var t:Object = makeTarget(0, 1, {原体:85});
         var r:DamageResult = freshResult();
         handler.handleBulletDamage(b, null, t, null, r);
-        // 原体是非元素定向标签：额外分量 = power * 0.5 * (100 - 85) / 100 = power * 0.075。
-        assertFloatEq(107.5, t.损伤值, 0.001,
-            "剑圣原体85: phys=100 + directed bonus=power*0.075=7.5");
+        assertTrue(!MagicDamageTypes.isMagicDamageType("原体"), "原体走定向分支");
+        assertFloatEq(106, t.损伤值, 0.001, "剑圣原体85: 零防额外6");
+        t.防御力 = 300;
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(54.5, t.损伤值, 0.001, "剑圣原体85: 物理50，额外4.5");
         assertEq("原体", r._efText, "剑圣原体破击: 展示定向标签");
+    }
+
+    private static function test_破击_定向抗性边界():Void {
+        var b:Object = makeBullet("破击", 100, false, "首领");
+        var t:Object = makeTarget(900, 50, {基础: 0});
+        var r:DamageResult = freshResult();
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(25, t.损伤值, 0.001, "缺少首领键不回退到基础抗性");
+        assertEq(0, r._efFlags & 16, "缺少首领键不显示破击");
+        // 物理 25，定向增量基数 25。缺键与显式 0 必须区分。
+        var values:Array = [0, 10, 50, 80, 100, 150, -50, -2000, NaN, Infinity];
+        var expected:Array = [50, 47.5, 37.5, 30, 25, 25, 62.5, 300, 45, 45];
+        for (var i:Number = 0; i < values.length; i++) {
+            t.魔法抗性.首领 = values[i];
+            r = freshResult();
+            handler.handleBulletDamage(b, null, t, null, r);
+            assertFloatEq(expected[i], t.损伤值, 0.001, "首领抗性 " + values[i]);
+            assertEq(16, r._efFlags & 16, "存在首领键仍显示破击 " + values[i]);
+        }
+    }
+
+    private static function test_破击_高防与元素对照():Void {
+        var b:Object = makeBullet("破击", 100, true, "首领");
+        var t:Object = makeTarget(99000, 25, {首领:10, 生化:50, 电:-100, 毒:0});
+        var r:DamageResult = freshResult();
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(18.356495, t.损伤值, 0.001, "阎凝儿反击高防帧，首领10");
+        t.防御力 = 300;
+        b.魔法伤害属性 = "生化";
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(65, t.损伤值, 0.001, "生化50与旧式70在300防御相交");
+        b.魔法伤害属性 = "毒";
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(60, t.损伤值, 0.001, "零抗毒附加保持10%");
+        b.魔法伤害属性 = "电";
+        handler.handleBulletDamage(b, null, t, null, r);
+        assertFloatEq(70, t.损伤值, 0.001, "负电抗仍能超过定向破击");
     }
 
     // ==================== 边界条件 ====================

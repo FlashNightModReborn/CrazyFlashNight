@@ -706,7 +706,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PileBunkerM7T
             bullet.hitBehavior = {type:"pileBunkerFuel",fuelUnits:1}; bullet.破坏力 = 850;
             BulletHitEffectRegistry.prepare(bullet,shooter,target);
             UniversalDamageHandle.getInstance().handleBulletDamage(bullet,shooter,target,null,new DamageResult());
-            check(target.损伤值 == 425 && bullet.魔法伤害属性 == "立场","付费快照在真实伤害处理器中恢复立场破击");
+            check(target.损伤值 == 318.75 && bullet.魔法伤害属性 == "立场","付费快照在真实伤害处理器中恢复立场破击");
         }
         var unpaid:Object = {伤害类型:"物理",hitBehavior:{type:"pileBunkerFuel",fuelUnits:0}};
         BulletHitEffectRegistry.prepare(unpaid,shooter,target);

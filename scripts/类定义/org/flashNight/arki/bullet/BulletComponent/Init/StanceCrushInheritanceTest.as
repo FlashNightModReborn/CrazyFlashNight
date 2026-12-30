@@ -57,7 +57,7 @@ class org.flashNight.arki.bullet.BulletComponent.Init.StanceCrushInheritanceTest
         var shot:Object = prepare(shooter, {子弹种类:kind});
         check(isStance(shot) && shot.是否为敌人 === shooter.是否为敌人, label + " attributes and faction");
         check(damage(shot, shooter, {}) == 50, label + " damage without stance resistance");
-        check(damage(shot, shooter, {立场:25}) == 87.5, label + " damage with stance resistance");
+        check(damage(shot, shooter, {立场:25}) == 72.5, label + " damage with stance resistance");
     }
 
     private static function prepare(shooter:Object, shot:Object):Object {
