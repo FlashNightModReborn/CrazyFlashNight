@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798372720" lastUniqueIdentifier="183">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="游戏/Lady2.0/总技能" itemID="69d8c150-00000509" lastModified="1798649029" lastUniqueIdentifier="183">
   <timeline>
-    <DOMTimeline name="总技能" currentFrame="3" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="总技能" currentFrame="357" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-79&lt;/guideline&gt;&lt;guideline direction="h"&gt;0&lt;/guideline&gt;&lt;guideline direction="v"&gt;62&lt;/guideline&gt;&lt;guideline direction="h"&gt;-455&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="招式名字" color="#9933CC" locked="true" autoNamed="false">
           <frames>
@@ -81,7 +81,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#9933CC" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#9933CC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="80" keyMode="9728">
               <Actionscript>
@@ -176,6 +176,51 @@ function 榴弹发射()
 	子弹属性.水平击退速度 = NaN;
 	子弹属性.垂直击退速度 = NaN;
 	//子弹属性.毒 = 30;
+	_root.子弹区域shoot传递(子弹属性);
+}
+function 霰弹射击()
+{
+    var 子弹属性 = _root.子弹属性初始化(this.攻击点, "横向联弹-次级穿刺子弹", _parent);
+	
+	//以下部分只需要更改需要更改的属性,其余部分可注释掉
+	子弹属性.声音 = "aa12.wav";
+	子弹属性.霰弹值 = 5;
+	子弹属性.发射效果 = "霰弹枪枪火";
+	子弹属性.子弹散射度 = 7;
+	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
+	// 等级判断
+	if (_parent.等级 >= 50) {
+		子弹属性.子弹威力 = _parent.空手攻击力 * 2;
+	} else {
+		子弹属性.子弹威力 = _parent.空手攻击力 * 1.2;
+	}
+	子弹属性.子弹速度 = 40;
+	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.击倒率 = 7;
+	子弹属性.水平击退速度 = NaN;
+	子弹属性.垂直击退速度 = NaN;
+	//子弹属性.毒 = 30;
+	
+	//非常用
+	/*
+	子弹属性.发射效果 = "";
+	子弹属性.击中地图效果 = "火花";
+	子弹属性.击中后子弹的效果 = "";
+	子弹属性.命中率 = NaN;
+	子弹属性.固伤 = NaN;
+	子弹属性.百分比伤害 = NaN;
+	子弹属性.血量上限击溃 = NaN;
+	子弹属性.防御粉碎 = NaN;
+	子弹属性.区域定位area = this.area;
+	*/
+	/*
+	//已初始化内容，通常不需要重复赋值，可注释掉
+	子弹属性.发射者 = 子弹属性.发射者;
+	子弹属性.shootX = 子弹属性.shootX;
+	子弹属性.shootY = 子弹属性.shootY;
+	子弹属性.shootZ = 子弹属性.shootZ;
+	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
+	*/
 	_root.子弹区域shoot传递(子弹属性);
 }
 
@@ -402,7 +447,7 @@ gotoAndPlay(_parent.近战招式);]]></script>
             <DOMFrame index="319" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="320" duration="68" keyMode="9728">
+            <DOMFrame index="320" duration="10" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[function 攻击时移动(慢速度, 快速度)
 {
@@ -438,6 +483,63 @@ function 攻击时四向移动(上, 下, 左, 右)
 }
 gotoAndPlay(_parent.近战招式);]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="330" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="335" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="337" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="342" duration="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="346" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="350" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="353" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="358" duration="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="362" duration="4" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="366" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="369" duration="5" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[霰弹射击();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="374" duration="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="381" duration="7" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="388" duration="2" keyMode="9728">
@@ -758,14 +860,14 @@ gotoAndPlay(_parent.近战招式);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="位移层" color="#66FFFF" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="位移层" color="#66FFFF" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="331" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="331" duration="50" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41" name="攻击点" centerPoint3DX="7.4" centerPoint3DY="-33.95">
+                <DOMSymbolInstance libraryItemName="游戏/Lady2.0/复制的攻击框1/Symbol 41 副本" name="位移点" selected="true" centerPoint3DX="7.4" centerPoint3DY="-33.95">
                   <matrix>
                     <Matrix a="8.25517272949219" d="3.90672302246094" tx="-5.1" ty="-46.45"/>
                   </matrix>
@@ -2759,54 +2861,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2825,54 +2879,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2891,54 +2897,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -2960,54 +2918,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -3029,54 +2939,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>
@@ -3098,54 +2960,6 @@ onClipEvent(load){
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[
-onClipEvent(load){
-	子弹属性 = _root.子弹属性初始化(this);
-	
-	//以下部分只需要更改需要更改的属性,其余部分可注释掉
-	子弹属性.声音 = "aa12.wav";
-	子弹属性.霰弹值 = 5;
-	子弹属性.发射效果 = "霰弹枪枪火";
-	子弹属性.子弹散射度 = 7;
-	子弹属性.子弹种类 = "横向联弹-次级穿刺子弹";
-// 等级判断
-	if (_parent._parent.等级 >= 50) {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 2;
-	} else {
-		子弹属性.子弹威力 = _parent._parent.空手攻击力 * 1.2;
-	}
-	子弹属性.子弹速度 = 40;
-	子弹属性.Z轴攻击范围 = 30.
-	子弹属性.击倒率 = 7;
-	子弹属性.水平击退速度 = NaN;
-	子弹属性.垂直击退速度 = NaN;
-	//子弹属性.毒 = 30;
-	
-	//非常用
-	/*
-	子弹属性.发射效果 = "";
-	子弹属性.击中地图效果 = "火花".
-	子弹属性.击中后子弹的效果 = "".
-	子弹属性.命中率 = NaN.
-	子弹属性.固伤 = NaN;
-	子弹属性.百分比伤害 = NaN;
-	子弹属性.血量上限击溃 = NaN;
-	子弹属性.防御粉碎 = NaN;
-	子弹属性.区域定位area = this.area;
-	*/
-	/*
-	//已初始化内容，通常不需要重复赋值，可注释掉
-	子弹属性.发射者 = 子弹属性.发射者.
-	子弹属性.shootX = 子弹属性.shootX;
-	子弹属性.shootY = 子弹属性.shootY;
-	子弹属性.shootZ = 子弹属性.shootZ;
-	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
-	*/
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
-                  </Actionscript>
                   <color>
                     <Color alphaMultiplier="0"/>
                   </color>

@@ -1,6 +1,6 @@
 <DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#999999" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" guidesLocked="true" guidesSnapTo="false" snapAlign="false" objectsSnapTo="false" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveHasPrompted="true">
      <folders>
-          <DOMFolderItem name="特效文件存放" itemID="69e33e42-000004c7" isExpanded="true"/>
+          <DOMFolderItem name="特效文件存放" itemID="69e33e42-000004c7"/>
           <DOMFolderItem name="特效文件存放/fm刺弹炮弹文件" itemID="69e337ae-00000185" isExpanded="true"/>
           <DOMFolderItem name="特效文件存放/fm刺弹炮弹文件/无AS链接" itemID="6690f257-00002761"/>
           <DOMFolderItem name="特效文件存放/fm直射刺弹素材" itemID="6a71ba56-000000e2"/>
@@ -612,6 +612,7 @@
           <Include href="游戏/Lady2.0/复制的攻击框1/Symbol 24.xml" itemIcon="1" loadImmediate="false" itemID="6567350d-00000277" lastModified="1701014702"/>
           <Include href="游戏/Lady2.0/复制的攻击框1/Symbol 25.xml" loadImmediate="false" itemID="6567350d-00000278" lastModified="1701014702"/>
           <Include href="游戏/Lady2.0/复制的攻击框1/Symbol 41.xml" loadImmediate="false" itemID="6567350d-0000027e" lastModified="1701014702"/>
+          <Include href="游戏/Lady2.0/复制的攻击框1/Symbol 41 副本.xml" loadImmediate="false" itemID="6b3534c5-000007fd" lastModified="1798649029"/>
           <Include href="游戏/Lady2.0/人物的部件/素材/发尾.xml" itemIcon="1" loadImmediate="false" itemID="65a9f3ac-00001009" lastModified="1768900547"/>
           <Include href="游戏/Lady2.0/人物的部件/素材/基础元件/1/右小腿.xml" loadImmediate="false" itemID="696b0563-000004b0" lastModified="1768900548"/>
           <Include href="游戏/Lady2.0/人物的部件/素材/基础元件/1/左小腿.xml" loadImmediate="false" itemID="696b052b-000004af" lastModified="1768900548"/>
@@ -733,7 +734,7 @@
           <Include href="游戏/Lady2.0/血迹/shape/Symbol 824.xml" itemIcon="1" loadImmediate="false" itemID="6577b699-00000b8e" lastModified="1702343951"/>
           <Include href="游戏/Lady2.0/血迹/sprite/Symbol 749.xml" loadImmediate="false" itemID="6577b699-00000b46" lastModified="1702343951"/>
           <Include href="游戏/Lady2.0/血迹/外面血.xml" itemIcon="1" loadImmediate="false" itemID="69720a80-00000280" lastModified="1769081472"/>
-          <Include href="游戏/Lady2.0/总技能.xml" loadImmediate="false" itemID="69d8c150-00000509" lastModified="1798372720"/>
+          <Include href="游戏/Lady2.0/总技能.xml" loadImmediate="false" itemID="69d8c150-00000509" lastModified="1798649029"/>
           <Include href="游戏/刀狙少女/其他/近战子弹.xml" loadImmediate="false" itemID="666aedb2-00001efc" lastModified="1718283773"/>
           <Include href="游戏/刀狙少女/未命名文件夹 1/定位子弹/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="65a55354-00001a7f" lastModified="1705337906"/>
           <Include href="游戏/刀狙少女/未命名文件夹 1/定位子弹/Symbol 14.xml" loadImmediate="false" itemID="65a55354-00001a7e" lastModified="1701884437"/>
@@ -1040,6 +1041,13 @@
      </persistentData>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="4854028" publishTime="1798649134"/>
+          <PublishItem publishSize="4854028" publishTime="1798649121"/>
+          <PublishItem publishSize="4854029" publishTime="1798649040"/>
+          <PublishItem publishSize="4853965" publishTime="1798648943"/>
+          <PublishItem publishSize="4853959" publishTime="1798648840"/>
+          <PublishItem publishSize="4853955" publishTime="1798647868"/>
+          <PublishItem publishSize="4853958" publishTime="1798647557"/>
           <PublishItem publishSize="4854406" publishTime="1798372184"/>
           <PublishItem publishSize="4854396" publishTime="1798369684"/>
           <PublishItem publishSize="4854395" publishTime="1798369460"/>
@@ -1053,12 +1061,5 @@
           <PublishItem publishSize="4854307" publishTime="1798366541"/>
           <PublishItem publishSize="4854307" publishTime="1798366369"/>
           <PublishItem publishSize="4854302" publishTime="1798366170"/>
-          <PublishItem publishSize="4854296" publishTime="1798366048"/>
-          <PublishItem publishSize="4854318" publishTime="1798365686"/>
-          <PublishItem publishSize="4854325" publishTime="1798364983"/>
-          <PublishItem publishSize="4854312" publishTime="1798364608"/>
-          <PublishItem publishSize="4854221" publishTime="1798363946"/>
-          <PublishItem publishSize="4854225" publishTime="1798363692"/>
-          <PublishItem publishSize="4854236" publishTime="1798363472"/>
      </publishHistory>
 </DOMDocument>
