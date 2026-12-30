@@ -47,16 +47,19 @@ export function auditStageRegistrations(payloadRoot, repoRoot) {
             for (const match of list.matchAll(/<StageInfo\b[^>]*>([\s\S]*?)<\/StageInfo>/g)) {
                 const name = text(match[1].match(/<Name>([^<]+)<\/Name>/)?.[1] ?? '');
                 const type = text(match[1].match(/<Type>([^<]+)<\/Type>/)?.[1] ?? '');
+                const subtype = text(match[1].match(/<Subtype>([^<]+)<\/Subtype>/)?.[1] ?? '');
                 if (!component(name)) { failures.push(registry + ': 缺失或非法 Name'); continue; }
                 if (type === '外交地图') continue; // consumer uses scene entry, not Name.xml
                 if (!['初期关卡', '无限过图'].includes(type)) { failures.push(registry + ': 未知 Type ' + type); continue; }
                 const target = 'data/stages/' + folder + '/' + name + '.xml';
                 if (regularFile(path.join(payloadRoot, target))) continue;
-                // Frozen main already marks this one entry unavailable. Do not broaden
-                // this exception to new names or to a file that now exists in source.
-                if (target === 'data/stages/基地门口/突围.xml' && !fs.existsSync(path.join(repoRoot, target))) {
-                    warnings.push(target + ': 冻结基线既有 unavailable 条目，未作为可玩路径验收');
-                } else failures.push('关卡注册目标缺失: ' + target);
+                // Deprecated entries that have no source XML are intentionally unavailable
+                // and should not emit redundant release-audit warnings. If source XML exists,
+                // packaging must still include it so test-mode access remains intact.
+                if (subtype === '废弃关卡' && !fs.existsSync(path.join(repoRoot, target))) {
+                    continue;
+                }
+                failures.push('关卡注册目标缺失: ' + target);
             }
         }
     } catch (error) { failures.push(error.message); }

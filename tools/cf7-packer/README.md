@@ -156,7 +156,7 @@ npm run compare:minify -- --minify-config /path/to/previous-pack.config.yaml
 npm run audit:closure -- --payload ./output/2026-10-28
 ```
 
-审计覆盖：关键运行时文件与 runtime manifest；`runtime/**`、`launcher/web/**`、`launcher/data/**`、`launcher/agent-assets/**`、`fonts/**`、`flashswf`、`sounds` 与仓库的差异；运行时状态不得进包（Agent 任务/文本、`data/rag/**`）；`list.xml` 注册项、`bgm_list.xml` 曲目与关卡 `<Path>` 引用；页面 / CSS / JS 引用；字体哈希链与转场图片清单。双向集合直接复用 production selector：应收未收和应拒误收都失败，不维护第二份排除名单。新增生产引用即使源码也不存在仍失败；唯一确认的历史不可用关卡 `基地门口/突围.xml` 有精确告警，且源码一旦补齐便不再豁免。
+审计覆盖：关键运行时文件与 runtime manifest；`runtime/**`、`launcher/web/**`、`launcher/data/**`、`launcher/agent-assets/**`、`fonts/**`、`flashswf`、`sounds` 与仓库的差异；运行时状态不得进包（Agent 任务/文本、`data/rag/**`）；`list.xml` 注册项、`bgm_list.xml` 曲目与关卡 `<Path>` 引用；页面 / CSS / JS 引用；字体哈希链与转场图片清单。双向集合直接复用 production selector：应收未收和应拒误收都失败，不维护第二份排除名单。新增生产引用即使源码也不存在仍失败；标为 `<Subtype>废弃关卡</Subtype>` 且源码本就无 `.xml` 的历史条目静默跳过（不再产生冗余告警），若源码存在对应 `.xml` 则仍须打包闭合。
 
 新增运行时目录或文件类型时，优先把整个运行时目录纳入 `include: [ "**/*" ]` 再用 `exclude` 收窄，而不是逐个列文件名——历史上逐文件白名单漏过 `world-lighting/`、`scene-transition.html` 等合成表面页面和两个 about 文档。确属开发产物的路径只在 `pack.config.yaml` 中排除，并注明消费者依据。Flash 源稿、军阀沙盘 src/tests/tools、构建副产物和上游导入源均排除；合法 runtime/vendor、Ruffle、书架、音视频和 `cowboy-test.json` 生产注册仍保留。
 

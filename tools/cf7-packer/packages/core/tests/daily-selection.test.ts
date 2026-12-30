@@ -126,28 +126,38 @@ describe('每日发行目录归属与双向闭包', () => {
     expect(resolveListRegistration('data/stages/list.xml', '基地门口', registry, registry)).toBe('payload');
     expect(resolveListRegistration('data/stages/list.xml', '基地门口', directory, registry)).toBe('repo');
   });
-  it('关卡注册逐级闭合；仅保留已有不可用条目，新无源目标失败', () => {
+  it('关卡注册逐级闭合；无源废弃关卡静默跳过，有源缺失或非废弃缺失失败', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cfn-stage-release-'));
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'cfn-stage-repo-'));
     const stage = path.join(root, 'data/stages/基地门口');
+    const repoStage = path.join(repo, 'data/stages/基地门口');
     try {
       fs.mkdirSync(stage, { recursive: true });
+      fs.mkdirSync(repoStage, { recursive: true });
       fs.writeFileSync(path.join(root, 'data/stages/list.xml'), '<root><stages>基地门口</stages></root>');
       fs.writeFileSync(path.join(stage, '__list__.xml'), '<root>' +
-        '<StageInfo><Type>初期关卡</Type><Name>突围</Name></StageInfo>' +
-        '<StageInfo><Type>初期关卡</Type><Name>新关卡</Name></StageInfo>' +
-        '<StageInfo><Type>外交地图</Type><Name>基地</Name></StageInfo></root>');
-      const missing = auditStageRegistrations(root, root);
-      expect(missing.warnings).toHaveLength(1);
+        '<StageInfo><Type>初期关卡</Type><Subtype>废弃关卡</Subtype><Name>突围</Name></StageInfo>' +
+        '<StageInfo><Type>初期关卡</Type><Subtype>主线关卡</Subtype><Name>新关卡</Name></StageInfo>' +
+        '<StageInfo><Type>外交地图</Type><Subtype>友方据点</Subtype><Name>基地</Name></StageInfo></root>');
+      const missing = auditStageRegistrations(root, repo);
+      expect(missing.warnings).toEqual([]);
       expect(missing.failures).toEqual(['关卡注册目标缺失: data/stages/基地门口/新关卡.xml']);
       fs.writeFileSync(path.join(stage, '新关卡.xml'), '<stage/>');
-      expect(auditStageRegistrations(root, root).failures).toEqual([]);
+      expect(auditStageRegistrations(root, repo)).toEqual({ failures: [], warnings: [] });
+      // Once source XML exists for a deprecated stage, payload must still include it.
+      fs.writeFileSync(path.join(repoStage, '突围.xml'), '<stage/>');
+      expect(auditStageRegistrations(root, repo).failures).toEqual(['关卡注册目标缺失: data/stages/基地门口/突围.xml']);
+      fs.unlinkSync(path.join(repoStage, '突围.xml'));
       // The consumer trims folder names, but does not trim Name or Type.
       fs.writeFileSync(path.join(stage, '__list__.xml'), '<root><StageInfo><Type>初期关卡</Type><Name> 新关卡 </Name></StageInfo></root>');
-      expect(auditStageRegistrations(root, root).failures).toEqual(['关卡注册目标缺失: data/stages/基地门口/ 新关卡 .xml']);
+      expect(auditStageRegistrations(root, repo).failures).toEqual(['关卡注册目标缺失: data/stages/基地门口/ 新关卡 .xml']);
       fs.writeFileSync(path.join(stage, '__list__.xml'), '<root><StageInfo><Type> 初期关卡 </Type><Name>新关卡</Name></StageInfo></root>');
-      expect(auditStageRegistrations(root, root).failures[0]).toContain('未知 Type');
+      expect(auditStageRegistrations(root, repo).failures[0]).toContain('未知 Type');
       fs.unlinkSync(path.join(stage, '__list__.xml'));
-      expect(auditStageRegistrations(root, root).failures[0]).toContain('缺少关卡目录');
-    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+      expect(auditStageRegistrations(root, repo).failures[0]).toContain('缺少关卡目录');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+      fs.rmSync(repo, { recursive: true, force: true });
+    }
   });
 });
