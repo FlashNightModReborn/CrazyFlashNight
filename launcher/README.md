@@ -266,7 +266,7 @@ Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 �
 鼠标延迟 A/B：`automation/diagnose-input.ps1 -Cursor Native` / `-Cursor System`。`CF7_INPUT_LATENCY=1` 与焦点录制同时开启才启用观察，不改配置、不注入输入；提交耗时不等于显示器延迟。
 采样窗口、日志上限与捕获诊断见 [启动与呈现优化](../docs/startup-input-presentation-optimization.md)及[U12](../docs/U12过场Web迁移与人力验收-2026-10-01.md)。
 <!-- launcher-user-prefs-registry:start -->
-当前字段为 `lastPlayedSlot`、`lastPlayedBySlot`、`introEnabled`、`sfxEnabled`、`ambientEnabled`、`mouseFireMode`、`mouseTurnMode`、`mouseSwap`、`tutorialsAutoOpen`、`uiFontScale`、`suppressedHighDpiWarningRaw`、`mapDisplayPreference`、
+当前字段为 `lastPlayedSlot`、`lastPlayedBySlot`、`introEnabled`、`sfxEnabled`、`ambientEnabled`、`mouseFireMode`、`mouseTurnMode`、`mouseSwap`、`disableHitTurn`（默认关闭，开启后仅阻止当前操控角色受击时强制转向）、`tutorialsAutoOpen`、`uiFontScale`、`suppressedHighDpiWarningRaw`、`mapDisplayPreference`、
 `hudMotionMode`（`full/reduced/static`，仅控制玩家 HUD 表现）、`hitNumberMode`、`hitNumberWorldRowLimit`、`reducedPresentation`、`casEnabled`、`motionFeedbackEnabled`、`ragTerminalAutoStart`、`performance` 和 `previousPerformance`。
 
 玩家 HUD 的交互、动效与 Buff 显示合同见 [本轮优化说明](../docs/玩家HUD交互与动效优化-2026-10-23.md)。
